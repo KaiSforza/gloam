@@ -17,6 +17,25 @@ use ratatui::crossterm::event::{
 use ratatui::layout::Rect;
 use ratatui::style::Color;
 
+/// How long the pointer (or the keyboard selection) rests on a card before
+/// its explanation appears.
+pub const TIP_DELAY_MS: u64 = 600;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TipSource {
+    Mouse,
+    Keyboard,
+}
+
+/// A card being looked at, and since when.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TipState {
+    pub source: TipSource,
+    /// The hand index, or the menu entry, being looked at.
+    pub index: usize,
+    pub since: u64,
+}
+
 /// What a screen region does when clicked or hovered.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Hit {
@@ -283,6 +302,10 @@ pub struct App {
     /// The last finished frame, for wiping from it to the next screen.
     pub prev_frame: Option<ratatui::buffer::Buffer>,
     pub last_key: Option<(u8, Screen)>,
+    /// Milliseconds since the app started, from `tick`.
+    pub clock: u64,
+    /// The card whose explanation is waiting to appear, or showing.
+    pub tip: Option<TipState>,
 }
 
 impl App {
@@ -324,6 +347,97 @@ impl App {
             anchors: Anchors::default(),
             prev_frame: None,
             last_key: None,
+            clock: 0,
+            tip: None,
+        }
+    }
+
+    // ---- card explanations -----------------------------------------------
+
+    /// The card the keyboard (or the mouse, which moves the same selection)
+    /// is on, if this screen has cards to explain.
+    fn selected_card_index(&self) -> Option<usize> {
+        match self.screen() {
+            Screen::Combat => self
+                .combat
+                .as_ref()
+                .filter(|ui| !ui.combat.hand.is_empty())
+                .map(|ui| ui.selected),
+            Screen::Rewards => self
+                .entries()
+                .get(self.cursor)
+                .and_then(|e| matches!(e.choice, Choice::RewardCard(_)).then_some(self.cursor)),
+            _ => None,
+        }
+    }
+
+    /// The card under the pointer, if any.
+    fn card_under(&self, x: u16, y: u16) -> Option<usize> {
+        match (self.hit_at(x, y)?, self.screen()) {
+            (Hit::Card(i), Screen::Combat) => Some(i),
+            (Hit::Choice(i), Screen::Rewards) => self
+                .entries()
+                .get(i)
+                .and_then(|e| matches!(e.choice, Choice::RewardCard(_)).then_some(i)),
+            _ => None,
+        }
+    }
+
+    /// Whether the explanation for card `index` should be showing: it has
+    /// been looked at, without interruption, for [`TIP_DELAY_MS`].
+    pub fn tip_ready(&self, index: usize) -> bool {
+        self.tip
+            .is_some_and(|t| t.index == index && self.clock >= t.since + TIP_DELAY_MS)
+    }
+
+    /// Track what is being looked at. Moving the mouse onto a card starts the
+    /// wait; moving it off (or onto another card) starts over. Keys restart
+    /// it for whichever card they leave selected.
+    fn update_tip(&mut self, event: &Event) {
+        let state = |source, index| TipState {
+            source,
+            index,
+            since: self.clock,
+        };
+        match event {
+            Event::Key(k) if k.kind == KeyEventKind::Press => {
+                self.tip = match self.selected_card_index() {
+                    Some(i) => match self.tip {
+                        Some(t) if t.source == TipSource::Keyboard && t.index == i => Some(t),
+                        _ => Some(state(TipSource::Keyboard, i)),
+                    },
+                    None => None,
+                };
+            }
+            Event::Mouse(m) => match m.kind {
+                MouseEventKind::Moved | MouseEventKind::Drag(_) => {
+                    match self.card_under(m.column, m.row) {
+                        Some(i) => {
+                            let same = self
+                                .tip
+                                .is_some_and(|t| t.source == TipSource::Mouse && t.index == i);
+                            if !same {
+                                self.tip = Some(state(TipSource::Mouse, i));
+                            }
+                        }
+                        None => {
+                            if self.tip.is_some_and(|t| t.source == TipSource::Mouse) {
+                                self.tip = None;
+                            }
+                        }
+                    }
+                }
+                MouseEventKind::Down(_) => {
+                    self.tip = self
+                        .card_under(m.column, m.row)
+                        .map(|i| state(TipSource::Mouse, i));
+                }
+                _ => {}
+            },
+            _ => {}
+        }
+        if self.selected_card_index().is_none() {
+            self.tip = None;
         }
     }
 
@@ -336,6 +450,7 @@ impl App {
 
     /// Advance animations by `dt_ms`.
     pub fn tick(&mut self, dt_ms: u64) {
+        self.clock += dt_ms;
         self.anim.tick(dt_ms, &self.anchors);
     }
 
@@ -1062,6 +1177,7 @@ impl App {
             _ => {}
         }
         self.sync();
+        self.update_tip(event);
         self.flush_anim();
     }
 

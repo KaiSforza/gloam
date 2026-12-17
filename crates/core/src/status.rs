@@ -65,7 +65,7 @@ impl Status {
         match self {
             Status::Miasma => format!("Turn start: {n} Poison to ALL enemies."),
             Status::Murk => format!("Turn end: gain {n} Block."),
-            Status::Fangs => format!("Attacks apply {n} Poison."),
+            Status::Fangs => format!("Unblocked hits apply {n} Poison."),
             Status::Spite => format!("On discard: {n} damage to ALL enemies."),
             other => format!("Gain {n} {}.", other.name()),
         }

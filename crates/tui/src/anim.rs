@@ -14,6 +14,7 @@ use crate::theme;
 use gloam_core::card::{Card, CardRef, CardTarget};
 use gloam_core::enemy::{EnemyKind, EnemyMove};
 use gloam_core::event::{Combatant, Event};
+use gloam_core::status::Status;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::Color;
@@ -855,17 +856,41 @@ impl Anim {
                     t += self.s(90);
                 }
                 Event::StatusChanged {
-                    who, status, delta, ..
+                    who,
+                    status,
+                    delta,
+                    total,
                 } => {
-                    let sign = if *delta >= 0 { "+" } else { "" };
-                    self.float(
-                        format!("{sign}{delta} {}", status.name()),
-                        theme::status_color(*status),
-                        anchors.anchor_of(*who),
-                        t,
-                        800,
-                    );
-                    t += self.s(90);
+                    // Poison and the timed debuffs tick down every turn;
+                    // that isn't news. Only say so when one runs out.
+                    let ticking = *delta < 0
+                        && matches!(
+                            status,
+                            Status::Poison | Status::Weak | Status::Vulnerable | Status::Frail
+                        );
+                    let at = anchors.anchor_of(*who);
+                    if ticking {
+                        if *total <= 0 {
+                            self.float(
+                                format!("{} wore off", status.name()),
+                                theme::DIM,
+                                at,
+                                t,
+                                800,
+                            );
+                            t += self.s(90);
+                        }
+                    } else {
+                        let sign = if *delta >= 0 { "+" } else { "" };
+                        self.float(
+                            format!("{sign}{delta} {}", status.name()),
+                            theme::status_color(*status),
+                            at,
+                            t,
+                            800,
+                        );
+                        t += self.s(90);
+                    }
                 }
                 Event::EnemyActed { enemy, mv } => {
                     let dur = self.s(320);
@@ -1235,7 +1260,6 @@ pub fn dissolve(art: &[&str], p: f32) -> Vec<String> {
 mod tests {
     use super::*;
     use gloam_core::card::CardId;
-    use gloam_core::status::Status;
 
     fn card(uid: u32, id: CardId) -> Card {
         Card {
@@ -1773,6 +1797,63 @@ mod tests {
         for want in ["+2 Weak", "+7", "PHASE 2", "Enraged!", "Shuffle"] {
             assert!(texts.contains(&want), "{want} in {texts:?}");
         }
+    }
+
+    #[test]
+    fn ticking_statuses_stay_quiet_until_they_wear_off() {
+        let mut a = live(AnimSpeed::Normal);
+        let an = anchors();
+        let who = Combatant::Enemy(0);
+        let tick = |status, delta, total| Event::StatusChanged {
+            who,
+            status,
+            delta,
+            total,
+        };
+        a.schedule_combat(
+            &[
+                tick(Status::Poison, -1, 3),
+                tick(Status::Weak, -1, 1),
+                tick(Status::Vulnerable, -1, 2),
+                tick(Status::Frail, -1, 1),
+            ],
+            &ctx(&an, &[], &[]),
+        );
+        assert_eq!(a.floaters.len(), 0, "nothing for a plain tick down");
+
+        a.schedule_combat(
+            &[tick(Status::Poison, -1, 0), tick(Status::Weak, -1, 0)],
+            &ctx(&an, &[], &[]),
+        );
+        let texts: Vec<&str> = a.floaters.iter().map(|f| f.text.as_str()).collect();
+        assert_eq!(texts, vec!["Poison wore off", "Weak wore off"]);
+    }
+
+    #[test]
+    fn gaining_and_losing_other_statuses_still_shows() {
+        let mut a = live(AnimSpeed::Normal);
+        let an = anchors();
+        let ev = |status, delta, total| Event::StatusChanged {
+            who: Combatant::Player,
+            status,
+            delta,
+            total,
+        };
+        a.schedule_combat(
+            &[
+                ev(Status::Poison, 4, 4),
+                ev(Status::Weak, 2, 2),
+                // Strength drained below zero is not wearing off.
+                ev(Status::Strength, -1, -1),
+                ev(Status::Strength, -1, 0),
+            ],
+            &ctx(&an, &[], &[]),
+        );
+        let texts: Vec<&str> = a.floaters.iter().map(|f| f.text.as_str()).collect();
+        assert_eq!(
+            texts,
+            vec!["+4 Poison", "+2 Weak", "-1 Strength", "-1 Strength"]
+        );
     }
 
     #[test]

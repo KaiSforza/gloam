@@ -24,31 +24,33 @@ Fast plays everything at half the duration. The setting is not saved between run
 
 ## What moves
 
-| Thing                 | How it looks                                                |
-| --------------------- | ----------------------------------------------------------- |
-| Drawing cards         | Fly from the Draw counter into the hand, one by one.        |
-| Playing a card        | Flies to its target (an enemy, you, or the middle of the    |
-|                       | stage for area cards), then to the discard pile.            |
-| Exhaust, Power        | Exhausted cards fly, tinted, to the Exhaust pile; Powers    |
-|                       | vanish into you.                                            |
-| Discarding            | Cards fly to the discard pile, one after another.           |
-| Created cards         | Fly into your hand (or discard pile), tinted.               |
-| Stolen / returned     | A stolen card flies to the thief, and back when it dies.    |
-| The rest of your hand | Slides sideways to close the gap when a card leaves.        |
-| Damage                | A floating number, a flash and a shake on whoever was hit.  |
-| HP bars               | Drain smoothly instead of jumping.                          |
-| Block, statuses       | Floating labels (`+5`, `+2 Weak`); Block flashes blue.      |
-| Energy orbs           | Change when the card that spent them lands.                 |
-| Enemy turn            | One enemy at a time: it lunges at you, its move is named,   |
-|                       | the hit lands mid-lunge, then its next intent appears.      |
-| Death                 | The enemy crumbles away. A split or summon fades in after.  |
-| Phases, enrage        | A banner over the boss, with a shake and a flash.           |
-| Relics and powers     | A label over you when they trigger.                         |
-| Turn start            | "Turn N" in the middle of the stage.                        |
-| Screens               | A diagonal wipe from the old picture to the new one.        |
-| Menus                 | The entry the cursor lands on flashes bright for a moment.  |
-| Rewards               | A claimed card flies to the Deck count in the top bar; gold |
-|                       | and relics float a label.                                   |
+| Thing                 | How it looks                                                 |
+| --------------------- | ------------------------------------------------------------ |
+| Drawing cards         | Fly from the Draw counter into the hand, one by one.         |
+| Playing a card        | Flies to its target (an enemy, you, or the middle of the     |
+|                       | stage for area cards), then to the discard pile.             |
+| Exhaust, Power        | Exhausted cards fly, tinted, to the Exhaust pile; Powers     |
+|                       | vanish into you.                                             |
+| Discarding            | Cards fly to the discard pile, one after another.            |
+| Created cards         | Fly into your hand (or discard pile), tinted.                |
+| Stolen / returned     | A stolen card flies to the thief, and back when it dies.     |
+| The rest of your hand | Slides sideways to close the gap when a card leaves.         |
+| Damage                | A floating number, a flash and a shake on whoever was hit.   |
+| HP bars               | Drain smoothly instead of jumping.                           |
+| Block, statuses       | Floating labels (`+5`, `+2 Weak`); Block flashes blue.       |
+| Wearing off           | Poison, Weak, Vulnerable and Frail ticking down say nothing; |
+|                       | "Poison wore off" shows when one reaches 0.                  |
+| Energy orbs           | Change when the card that spent them lands.                  |
+| Enemy turn            | One enemy at a time: it lunges at you, its move is named,    |
+|                       | the hit lands mid-lunge, then its next intent appears.       |
+| Death                 | The enemy crumbles away. A split or summon fades in after.   |
+| Phases, enrage        | A banner over the boss, with a shake and a flash.            |
+| Relics and powers     | A label over you when they trigger.                          |
+| Turn start            | "Turn N" in the middle of the stage.                         |
+| Screens               | A diagonal wipe from the old picture to the new one.         |
+| Menus                 | The entry the cursor lands on flashes bright for a moment.   |
+| Rewards               | A claimed card flies to the Deck count in the top bar; gold  |
+|                       | and relics float a label.                                    |
 
 The top bar now shows the deck size (`Deck 12`) because that is where reward cards fly.
 

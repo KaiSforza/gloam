@@ -50,7 +50,7 @@ makes them.
 | Wither       | Rare     | 2    | Deal damage equal to 2x the target's Poison. |
 |              |          |      | Exhaust.                                     |
 | Miasma       | Rare     | 1    | Power. Turn start: 1 Poison to ALL enemies.  |
-| Fangs        | Rare     | 1    | Power. Your Attacks apply 1 Poison.          |
+| Fangs        | Rare     | 1    | Power. Unblocked hits apply 1 Poison.        |
 
 ## Many small hits
 

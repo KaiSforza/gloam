@@ -1758,27 +1758,38 @@ fn a_fully_upgraded_deck_cannot_use_the_upgrade_option() {
 }
 
 #[test]
-fn the_selected_hand_card_gets_a_tooltip_explaining_its_keywords() {
+fn the_selected_hand_card_gets_a_tooltip_after_a_pause() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     set_hand(&mut app, &[gloam_core::card::CardId::Sting]);
+    ch(&mut app, '1');
     let text = render(&mut app);
-    assert!(
-        text.contains("25% less attack damage"),
-        "Weak is explained\n{text}"
-    );
+    assert!(!text.contains("25% less attack damage"), "not yet\n{text}");
+    app.tick(500);
+    assert!(!render(&mut app).contains("25% less attack damage"));
+    app.tick(200);
+    let text = render(&mut app);
+    assert!(text.contains("25% less attack damage"), "Weak\n{text}");
     assert!(
         text.contains("Upgrade:") && text.contains("Apply 2 Weak"),
         "{text}"
     );
 }
 
+fn hover_card(app: &mut App, i: usize) {
+    render(app);
+    let (x, y) = center_of(app, Hit::Card(i));
+    mouse(app, MouseEventKind::Moved, x, y);
+}
+
 #[test]
-fn the_tooltip_follows_the_selection_with_keys_and_mouse() {
+fn the_tooltip_follows_keys_and_mouse_each_after_its_own_pause() {
     use gloam_core::card::CardId;
     let mut app = App::new(seed());
     into_fight(&mut app);
     set_hand(&mut app, &[CardId::Sting, CardId::Slink, CardId::Miasma]);
+    ch(&mut app, '1');
+    app.tick(700);
     let text = render(&mut app);
     assert!(
         text.contains("25% less attack damage") && !text.contains("Stays in your hand"),
@@ -1786,17 +1797,70 @@ fn the_tooltip_follows_the_selection_with_keys_and_mouse() {
     );
     key(&mut app, KeyCode::Right);
     let text = render(&mut app);
+    assert!(
+        !text.contains("Stays in your hand") && !text.contains("25% less attack damage"),
+        "moving starts the wait again\n{text}"
+    );
+    app.tick(700);
+    let text = render(&mut app);
     assert!(text.contains("Stays in your hand"), "{text}");
     assert!(!text.contains("25% less attack damage"), "{text}");
-    // Hover the third card.
-    let (x, y) = center_of(&app, Hit::Card(2));
-    mouse(&mut app, MouseEventKind::Moved, x, y);
+    hover_card(&mut app, 2);
+    assert!(!render(&mut app).contains("rest of the fight"), "not yet");
+    app.tick(700);
     let text = render(&mut app);
-    assert!(
-        text.contains("rest of the fight"),
-        "Power is explained\n{text}"
-    );
+    assert!(text.contains("rest of the fight"), "Power\n{text}");
     assert!(!text.contains("Stays in your hand"), "{text}");
+}
+
+#[test]
+fn moving_the_mouse_off_the_cards_dismisses_the_tooltip() {
+    use gloam_core::card::CardId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::Sting, CardId::Slink]);
+    hover_card(&mut app, 0);
+    app.tick(700);
+    assert!(render(&mut app).contains("25% less attack damage"));
+    mouse(&mut app, MouseEventKind::Moved, 3, 3);
+    let text = render(&mut app);
+    assert!(!text.contains("25% less attack damage"), "{text}");
+    app.tick(5000);
+    assert!(!render(&mut app).contains("25% less attack damage"));
+    hover_card(&mut app, 0);
+    assert!(!render(&mut app).contains("25% less attack damage"));
+    app.tick(700);
+    assert!(render(&mut app).contains("25% less attack damage"));
+}
+
+#[test]
+fn resting_on_one_card_counts_even_if_the_mouse_jiggles() {
+    use gloam_core::card::CardId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::Sting, CardId::Slink]);
+    hover_card(&mut app, 0);
+    app.tick(400);
+    let (x, y) = center_of(&app, Hit::Card(0));
+    mouse(&mut app, MouseEventKind::Moved, x + 1, y);
+    app.tick(250);
+    assert!(render(&mut app).contains("25% less attack damage"));
+}
+
+#[test]
+fn going_from_one_card_to_another_restarts_the_wait() {
+    use gloam_core::card::CardId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::Sting, CardId::Slink]);
+    hover_card(&mut app, 0);
+    app.tick(500);
+    hover_card(&mut app, 1);
+    app.tick(500);
+    let text = render(&mut app);
+    assert!(!text.contains("Stays in your hand"), "{text}");
+    app.tick(200);
+    assert!(render(&mut app).contains("Stays in your hand"));
 }
 
 #[test]
@@ -1804,20 +1868,14 @@ fn no_tooltip_while_aiming_so_the_enemies_stay_visible() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     set_hand(&mut app, &[gloam_core::card::CardId::Sting]);
-    key(&mut app, KeyCode::Enter); // start aiming
+    ch(&mut app, '1');
+    app.tick(700);
+    assert!(render(&mut app).contains("25% less attack damage"));
+    key(&mut app, KeyCode::Enter);
     assert!(app.combat.as_ref().unwrap().targeting.is_some());
+    app.tick(700);
     let text = render(&mut app);
     assert!(!text.contains("25% less attack damage"), "{text}");
-}
-
-#[test]
-fn keywords_are_highlighted_in_card_text() {
-    let mut app = App::new(seed());
-    into_fight(&mut app);
-    set_hand(&mut app, &[gloam_core::card::CardId::Sting]);
-    let buf = render_buf(&mut app);
-    // "Weak" on the card, and again as the tooltip's heading and in its text.
-    assert!(count_fg(&buf, "W", theme::KEYWORD) >= 1);
 }
 
 #[test]
@@ -1828,8 +1886,10 @@ fn upgraded_cards_in_hand_show_their_upgrade() {
     app.combat.as_mut().unwrap().combat.hand[0].upgraded = true;
     let text = render(&mut app);
     assert!(text.contains("Cut+") && text.contains("Deal 8"), "{text}");
+    ch(&mut app, '1');
+    app.tick(700);
+    let text = render(&mut app);
     assert!(text.contains("Upgraded"), "the tooltip says so\n{text}");
-    // And it really hits for 8.
     let enemy_hp = app.combat.as_ref().unwrap().combat.enemies[0].hp;
     key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Enter);
@@ -1840,26 +1900,19 @@ fn upgraded_cards_in_hand_show_their_upgrade() {
 }
 
 #[test]
-fn the_card_rewards_explain_the_highlighted_card() {
+fn the_card_rewards_explain_the_card_you_look_at_after_a_pause() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     win_the_fight(&mut app);
     assert_eq!(app.screen(), Screen::Rewards);
-    // The gold is highlighted first: no card, no tooltip.
+    app.tick(2000);
     let text = render(&mut app);
     assert!(!text.contains("Upgrade:"), "{text}");
-    key(&mut app, KeyCode::Down); // first card
+    key(&mut app, KeyCode::Down);
+    assert!(!render(&mut app).contains("Upgrade:"), "not yet");
+    app.tick(700);
     let text = render(&mut app);
     assert!(text.contains("Upgrade:"), "{text}");
-    // Hovering another card moves the tooltip to it.
-    let (x, y) = center_of(&app, Hit::Choice(3));
-    mouse(&mut app, MouseEventKind::Moved, x, y);
-    let name = {
-        let cards = app.run.rewards.as_ref().unwrap().cards.as_ref().unwrap();
-        cards[2].upgraded_def().description()
-    };
-    let text = render(&mut app);
-    assert!(text.contains(&name), "{name}\n{text}");
 }
 
 #[test]

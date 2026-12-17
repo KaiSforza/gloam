@@ -25,6 +25,7 @@ const PANEL_H: u16 = 17;
 const BUTTON_W: u16 = 24;
 const BUTTON_H: u16 = 3;
 
+#[allow(clippy::too_many_arguments)]
 pub fn draw(
     f: &mut Frame,
     area: Rect,
@@ -33,6 +34,7 @@ pub fn draw(
     hits: &mut Vec<HitRegion>,
     anchors: &mut Anchors,
     anim: &Anim,
+    tip_ok: bool,
 ) {
     let [stage, log, hand, bottom] = Layout::vertical([
         Constraint::Min(PANEL_H),
@@ -48,7 +50,7 @@ pub fn draw(
 
     draw_stage(f, stage, ui, hits, anchors, anim);
     draw_log(f, log, ui);
-    draw_hand(f, hand, ui, hits, anchors, anim);
+    draw_hand(f, hand, ui, hits, anchors, anim, tip_ok);
     draw_bottom(f, bottom, run, ui, hits, anchors);
 
     // The result banner waits until the fight has finished playing out.
@@ -408,6 +410,7 @@ fn draw_hand(
     hits: &mut Vec<HitRegion>,
     anchors: &mut Anchors,
     anim: &Anim,
+    tip_ok: bool,
 ) {
     let c = &ui.combat;
     let n = c.hand.len() as u16;
@@ -447,12 +450,12 @@ fn draw_hand(
             rect: Rect::new(home, area.y, CARD_W, CARD_H + 1),
             hit: Hit::Card(i),
         });
-        if selected && arrived {
+        if selected && arrived && tip_ok {
             tip = Some((rect, card.card_ref()));
         }
     }
-    // Explain the selected card, unless the player is busy aiming it (the
-    // enemies must stay in view then).
+    // Explain the card being looked at (after a short pause), unless the
+    // player is busy aiming it (the enemies must stay in view then).
     if let (Some((anchor, card)), None) = (tip, ui.targeting) {
         let bounds = Rect::new(0, 1, f.area().width, f.area().height.saturating_sub(1));
         draw_card_tooltip(f, bounds, anchor, TipSide::Above, card);

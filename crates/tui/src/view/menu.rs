@@ -158,7 +158,7 @@ fn draw_rewards(
             },
             &plain_segments(card),
         );
-        if selected {
+        if selected && app.tip_ready(*i) {
             tip = Some(card);
         }
         app.hits.push(HitRegion {

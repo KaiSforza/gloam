@@ -1363,7 +1363,10 @@ mod tests {
             CardId::DuskCloak.def().description(),
             "Turn end: gain 3 Block."
         );
-        assert_eq!(CardId::Fangs.def().description(), "Attacks apply 1 Poison.");
+        assert_eq!(
+            CardId::Fangs.def().description(),
+            "Unblocked hits apply 1 Poison."
+        );
         assert_eq!(
             CardId::Grudge.def().description(),
             "On discard: 3 damage to ALL enemies."

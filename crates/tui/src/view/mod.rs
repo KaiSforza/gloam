@@ -52,6 +52,10 @@ fn draw_screen(app: &mut App, f: &mut Frame) {
 
     match screen {
         Screen::Combat => {
+            let tip_ok = app
+                .combat
+                .as_ref()
+                .is_some_and(|ui| app.tip_ready(ui.selected));
             if let Some(ui) = app.combat.as_ref() {
                 combat::draw(
                     f,
@@ -61,6 +65,7 @@ fn draw_screen(app: &mut App, f: &mut Frame) {
                     &mut app.hits,
                     &mut app.anchors,
                     &app.anim,
+                    tip_ok,
                 );
             }
         }

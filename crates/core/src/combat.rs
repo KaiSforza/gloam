@@ -393,24 +393,6 @@ impl Combat {
         }
         self.bonus_damage = 0;
 
-        // Fangs: playing an Attack poisons what it hit.
-        let fangs = self.player.statuses.get(Status::Fangs);
-        if def.kind == CardKind::Attack && fangs > 0 && !self.is_over() {
-            let hit_targets: Vec<usize> = targets
-                .iter()
-                .copied()
-                .filter(|&t| self.enemies[t].is_alive())
-                .collect();
-            if !hit_targets.is_empty() {
-                self.events.push(Event::PowerTriggered {
-                    status: Status::Fangs,
-                });
-                for t in hit_targets {
-                    self.apply_status(Combatant::Enemy(t), Status::Poison, fangs);
-                }
-            }
-        }
-
         // Where the card goes: powers stay in play, exhausting cards leave
         // the fight, everything else is discarded (not "discarded" in the
         // sense that triggers discard effects).
@@ -711,7 +693,8 @@ impl Combat {
                             &self.player.statuses,
                             &self.enemies[t].statuses,
                         );
-                        self.hit(Combatant::Enemy(t), d, false);
+                        let lost = self.hit(Combatant::Enemy(t), d, false);
+                        self.fangs_bite(t, lost);
                         self.reflect_thorns(t);
                         if self.player.hp <= 0 {
                             return;
@@ -734,7 +717,8 @@ impl Combat {
                         &self.player.statuses,
                         &self.enemies[t].statuses,
                     );
-                    self.hit(Combatant::Enemy(t), d, false);
+                    let lost = self.hit(Combatant::Enemy(t), d, false);
+                    self.fangs_bite(t, lost);
                     self.reflect_thorns(t);
                 }
             }
@@ -794,7 +778,9 @@ impl Combat {
                 });
             }
             Effect::Discard(n) => self.pending_discard += n,
-            Effect::LoseHp(n) => self.hit(Combatant::Player, n, true),
+            Effect::LoseHp(n) => {
+                self.hit(Combatant::Player, n, true);
+            }
         }
     }
 
@@ -844,7 +830,8 @@ impl Combat {
     }
 
     /// Deal `amount` damage. Unblockable damage (poison) skips block.
-    fn hit(&mut self, target: Combatant, amount: i32, unblockable: bool) {
+    /// Returns the HP actually lost.
+    fn hit(&mut self, target: Combatant, amount: i32, unblockable: bool) -> i32 {
         let (hp, block, _) = self.parts(target);
         let blocked = if unblockable { 0 } else { amount.min(*block) };
         *block -= blocked;
@@ -865,6 +852,18 @@ impl Combat {
             } else {
                 self.update_phase(enemy);
             }
+        }
+        hp_loss
+    }
+
+    /// Fangs: a hit of yours that got past Block poisons what it hit.
+    fn fangs_bite(&mut self, enemy: usize, hp_lost: i32) {
+        let fangs = self.player.statuses.get(Status::Fangs);
+        if fangs > 0 && hp_lost > 0 && self.enemies[enemy].is_alive() {
+            self.events.push(Event::PowerTriggered {
+                status: Status::Fangs,
+            });
+            self.apply_status(Combatant::Enemy(enemy), Status::Poison, fangs);
         }
     }
 
@@ -1888,7 +1887,7 @@ mod tests {
     }
 
     #[test]
-    fn fangs_poisons_what_your_attacks_hit() {
+    fn fangs_poison_what_your_hits_get_past_block_to_hurt() {
         let mut c = fight(&[LEECH, LEECH]);
         c.player.energy = 9;
         set_hand(
@@ -1902,6 +1901,50 @@ mod tests {
         assert_eq!((poison_of(&c, 0), poison_of(&c, 1)), (0, 1));
         play(&mut c, 0, None); // Gale hits both
         assert_eq!((poison_of(&c, 0), poison_of(&c, 1)), (1, 2));
+    }
+
+    #[test]
+    fn fangs_do_nothing_when_block_soaks_up_the_hit() {
+        let mut c = fight(&[LEECH]);
+        c.player.statuses.add(Status::Fangs, 1);
+        c.enemies[0].hp = 99;
+        c.enemies[0].block = 10;
+        set_hand(&mut c, &[CardId::Cut, CardId::Cut]);
+        play(&mut c, 0, Some(0)); // 6 into 10 Block
+        assert_eq!(poison_of(&c, 0), 0);
+        assert_eq!(c.enemies[0].block, 4);
+        play(&mut c, 0, Some(0)); // 6 into 4 Block: 2 gets through
+        assert_eq!(poison_of(&c, 0), 1);
+    }
+
+    #[test]
+    fn fangs_poison_every_hit_of_a_multi_hit_attack() {
+        let mut c = fight(&[LEECH]);
+        c.player.statuses.add(Status::Fangs, 1);
+        c.enemies[0].hp = 99;
+        set_hand(&mut c, &[CardId::Flurry]);
+        play(&mut c, 0, Some(0));
+        assert_eq!(poison_of(&c, 0), 3, "three hits, one Poison each");
+        // But only the hits that got through.
+        let mut c = fight(&[LEECH]);
+        c.player.statuses.add(Status::Fangs, 1);
+        c.enemies[0].hp = 99;
+        c.enemies[0].block = 7;
+        set_hand(&mut c, &[CardId::Flurry]);
+        play(&mut c, 0, Some(0)); // 3 + 3 blocked, 3rd gets 1 through... 7 block
+        assert_eq!(poison_of(&c, 0), 1);
+    }
+
+    #[test]
+    fn fangs_only_react_to_your_attacks() {
+        let mut c = fight(&[LEECH]);
+        c.player.statuses.add(Status::Fangs, 1);
+        c.enemies[0].hp = 99;
+        c.enemies[0].statuses.add(Status::Poison, 3);
+        // Poison ticking is not a hit of yours, and neither is Thorns.
+        c.enemies[0].intent = EnemyMove::WispFlicker;
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(poison_of(&c, 0), 2, "just the normal tick down");
     }
 
     #[test]

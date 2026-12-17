@@ -57,6 +57,7 @@ Keyboard and mouse both work everywhere.
 |           | `e` end turn                           | Click the End Turn button       |
 | Targeting | Left/Right pick enemy, Enter confirm   | Hover or click an enemy         |
 |           | Esc cancel                             | Right-click cancels             |
+| Card tips | Appear after resting on a card ~0.6 s  | Only while the pointer is on it |
 | Quit?     | `y` yes, `n` or Esc no, arrows + Enter | Click Yes or No                 |
 
 `d` shows your whole deck. `p` shows what is in this fight's draw, discard and
