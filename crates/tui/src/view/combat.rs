@@ -400,6 +400,7 @@ fn draw_banner(f: &mut Frame, stage: Rect, run: &Run, ui: &CombatUi, hits: &mut 
         match ui.kind {
             RoomKind::Normal => "The way is clear.",
             RoomKind::Elite => "A great foe falls.",
+            RoomKind::Boss => "The Mire loosens its grip.",
         }
     } else {
         "The Mire claims another."

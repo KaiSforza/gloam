@@ -164,6 +164,8 @@ pub enum Choice {
     Gold,
     RewardCard(usize),
     RewardRelic,
+    /// One of the boss's relics; taking it forfeits the others.
+    BossRelic(usize),
     /// Close the rewards screen and return to the map; unclaimed rewards stay
     /// available until the next room is entered.
     Proceed,
@@ -241,6 +243,7 @@ pub fn run_error_text(e: RunError) -> &'static str {
         RunError::NotEnoughGold => "Not enough gold.",
         RunError::AlreadySold => "Already sold.",
         RunError::AlreadyUpgraded => "That card is already upgraded.",
+        RunError::CannotHeal => "The Chalice of Rot forbids healing.",
     }
 }
 
@@ -482,6 +485,18 @@ impl App {
                             );
                         }
                     }
+                    if let Some(relics) = &rw.boss_relics {
+                        for (i, r) in relics.iter().enumerate() {
+                            v.push(
+                                Entry::new(
+                                    Choice::BossRelic(i),
+                                    format!("Boss relic: {}", r.name()),
+                                    r.description(),
+                                )
+                                .color(theme::GOLD),
+                            );
+                        }
+                    }
                     if let Some(r) = rw.relic {
                         v.push(
                             Entry::new(
@@ -504,13 +519,21 @@ impl App {
                 let heal = (run.max_hp * REST_HEAL_PERCENT / 100)
                     .max(1)
                     .min(run.max_hp - run.hp);
+                let cursed = run
+                    .relics
+                    .contains(&gloam_core::relic::RelicId::ChaliceOfRot);
                 vec![
                     Entry::new(
                         Choice::RestHeal,
                         "Rest",
-                        format!("Heal {heal} HP ({} / {}).", run.hp, run.max_hp),
+                        if cursed {
+                            "The Chalice of Rot forbids healing.".to_string()
+                        } else {
+                            format!("Heal {heal} HP ({} / {}).", run.hp, run.max_hp)
+                        },
                     )
-                    .color(theme::GOOD),
+                    .color(theme::GOOD)
+                    .enabled(!cursed),
                     Entry::new(
                         Choice::RestUpgrade,
                         "Upgrade a card",
@@ -641,6 +664,7 @@ impl App {
             Choice::Gold => self.run.claim_gold(),
             Choice::RewardCard(i) => self.run.claim_card(i),
             Choice::RewardRelic => self.run.claim_relic(),
+            Choice::BossRelic(i) => self.run.claim_boss_relic(i),
             Choice::Proceed => {
                 self.rewards_open = false;
                 Ok(())

@@ -42,32 +42,82 @@ pub enum RelicId {
     MarrowBead,
     /// On pickup: gain 7 max HP.
     Heartwood,
+    /// When your discard pile is reshuffled: gain 4 Block.
+    QuietBell,
+    /// The first Attack you play each combat deals 4 extra damage.
+    WhetstoneChip,
+    /// The first 0-cost card you play each turn draws a card.
+    CutpursesGlove,
+    /// When a poisoned enemy dies, its Poison spreads to every other enemy.
+    WidowsComb,
+    /// Your Block no longer expires at the start of your turn.
+    StillwaterPearl,
+    /// Boss. Gain 1 Energy each turn. Draw 1 fewer card each turn.
+    ObsidianCrown,
+    /// Boss. Start of combat: gain 3 Strength. On pickup: lose 12 max HP.
+    BloodiedBanner,
+    /// Boss. Draw 2 extra cards each turn. Lose 3 HP at the start of each turn.
+    OverfullSatchel,
+    /// Boss. Enemies start combat with 4 Poison. You can't heal after fights
+    /// or at rest sites.
+    ChaliceOfRot,
 }
 
 impl RelicId {
-    pub const ALL: [RelicId; 6] = [
+    pub const ALL: [RelicId; 15] = [
         RelicId::PaleWick,
         RelicId::RustedSpur,
         RelicId::MourningVeil,
         RelicId::AdderFang,
         RelicId::MarrowBead,
         RelicId::Heartwood,
+        RelicId::QuietBell,
+        RelicId::WhetstoneChip,
+        RelicId::CutpursesGlove,
+        RelicId::WidowsComb,
+        RelicId::StillwaterPearl,
+        RelicId::ObsidianCrown,
+        RelicId::BloodiedBanner,
+        RelicId::OverfullSatchel,
+        RelicId::ChaliceOfRot,
     ];
 
-    /// Relics that can drop or be offered (neither starter nor boss).
-    pub const OFFERABLE: [RelicId; 5] = [
+    /// Relics that can drop from elites or be sold (neither starter nor boss).
+    pub const OFFERABLE: [RelicId; 10] = [
         RelicId::RustedSpur,
         RelicId::MourningVeil,
         RelicId::AdderFang,
         RelicId::MarrowBead,
         RelicId::Heartwood,
+        RelicId::QuietBell,
+        RelicId::WhetstoneChip,
+        RelicId::CutpursesGlove,
+        RelicId::WidowsComb,
+        RelicId::StillwaterPearl,
+    ];
+
+    /// Relics a boss offers.
+    pub const BOSS: [RelicId; 4] = [
+        RelicId::ObsidianCrown,
+        RelicId::BloodiedBanner,
+        RelicId::OverfullSatchel,
+        RelicId::ChaliceOfRot,
     ];
 
     pub fn rarity(self) -> Rarity {
         match self {
             RelicId::PaleWick => Rarity::Starter,
-            RelicId::MarrowBead | RelicId::MourningVeil | RelicId::Heartwood => Rarity::Common,
-            RelicId::RustedSpur | RelicId::AdderFang => Rarity::Uncommon,
+            RelicId::MarrowBead
+            | RelicId::MourningVeil
+            | RelicId::Heartwood
+            | RelicId::QuietBell
+            | RelicId::WhetstoneChip => Rarity::Common,
+            RelicId::RustedSpur | RelicId::AdderFang | RelicId::CutpursesGlove => Rarity::Uncommon,
+            RelicId::WidowsComb | RelicId::StillwaterPearl => Rarity::Rare,
+            RelicId::ObsidianCrown
+            | RelicId::BloodiedBanner
+            | RelicId::OverfullSatchel
+            | RelicId::ChaliceOfRot => Rarity::Boss,
         }
     }
 
@@ -79,6 +129,15 @@ impl RelicId {
             RelicId::AdderFang => "Adder Fang",
             RelicId::MarrowBead => "Marrow Bead",
             RelicId::Heartwood => "Heartwood",
+            RelicId::QuietBell => "Quiet Bell",
+            RelicId::WhetstoneChip => "Whetstone Chip",
+            RelicId::CutpursesGlove => "Cutpurse's Glove",
+            RelicId::WidowsComb => "Widow's Comb",
+            RelicId::StillwaterPearl => "Stillwater Pearl",
+            RelicId::ObsidianCrown => "Obsidian Crown",
+            RelicId::BloodiedBanner => "Bloodied Banner",
+            RelicId::OverfullSatchel => "Overfull Satchel",
+            RelicId::ChaliceOfRot => "Chalice of Rot",
         }
     }
 
@@ -90,6 +149,25 @@ impl RelicId {
             RelicId::AdderFang => "Whenever you apply Poison to an enemy, apply 1 more.",
             RelicId::MarrowBead => "After winning a fight, heal 4 HP.",
             RelicId::Heartwood => "Upon pickup, gain 7 max HP.",
+            RelicId::QuietBell => "When your discard pile is reshuffled, gain 4 Block.",
+            RelicId::WhetstoneChip => {
+                "The first Attack you play each combat deals 4 extra damage."
+            }
+            RelicId::CutpursesGlove => "The first 0-cost card you play each turn draws a card.",
+            RelicId::WidowsComb => {
+                "When a poisoned enemy dies, its Poison spreads to all other enemies."
+            }
+            RelicId::StillwaterPearl => "Your Block no longer expires at the start of your turn.",
+            RelicId::ObsidianCrown => "Gain 1 Energy each turn. Draw 1 fewer card each turn.",
+            RelicId::BloodiedBanner => {
+                "At the start of each combat, gain 3 Strength. Upon pickup, lose 12 max HP."
+            }
+            RelicId::OverfullSatchel => {
+                "Draw 2 extra cards each turn. Lose 3 HP at the start of each turn."
+            }
+            RelicId::ChaliceOfRot => {
+                "Enemies start combat with 4 Poison. You no longer heal after fights or at rest sites."
+            }
         }
     }
 }
@@ -134,6 +212,20 @@ pub fn roll_elite_relic(owned: &[RelicId], rng: &mut Rng) -> Option<RelicId> {
         .collect();
     rng.pick(&of_rarity).copied()
 }
+
+/// Up to [`BOSS_RELIC_CHOICES`] distinct boss relics you don't own.
+pub fn roll_boss_relics(owned: &[RelicId], rng: &mut Rng) -> Vec<RelicId> {
+    let mut pool: Vec<RelicId> = RelicId::BOSS
+        .iter()
+        .copied()
+        .filter(|r| !owned.contains(r))
+        .collect();
+    rng.shuffle(&mut pool);
+    pool.truncate(BOSS_RELIC_CHOICES);
+    pool
+}
+
+pub const BOSS_RELIC_CHOICES: usize = 3;
 
 #[cfg(test)]
 mod tests {
@@ -206,13 +298,59 @@ mod tests {
         let mut rng = rng();
         for _ in 0..100 {
             let r = roll_elite_relic(&owned, &mut rng).unwrap();
-            assert_eq!(r.rarity(), Rarity::Uncommon);
+            assert_ne!(r.rarity(), Rarity::Common);
+        }
+        // Own the uncommons too: only rares are left.
+        let owned: Vec<RelicId> = RelicId::ALL
+            .into_iter()
+            .filter(|r| matches!(r.rarity(), Rarity::Common | Rarity::Uncommon))
+            .collect();
+        for _ in 0..100 {
+            let r = roll_elite_relic(&owned, &mut rng).unwrap();
+            assert_eq!(r.rarity(), Rarity::Rare);
         }
     }
 
     #[test]
     fn elite_relic_none_when_everything_owned() {
         assert_eq!(roll_elite_relic(&RelicId::ALL, &mut rng()), None);
+    }
+
+    #[test]
+    fn the_relic_set_matches_the_design() {
+        let count = |r: Rarity| RelicId::ALL.iter().filter(|x| x.rarity() == r).count();
+        assert_eq!(
+            [
+                count(Rarity::Starter),
+                count(Rarity::Common),
+                count(Rarity::Uncommon),
+                count(Rarity::Rare),
+                count(Rarity::Boss)
+            ],
+            [1, 5, 3, 2, 4]
+        );
+        for r in RelicId::BOSS {
+            assert_eq!(r.rarity(), Rarity::Boss);
+        }
+        assert_eq!(RelicId::BOSS.len(), count(Rarity::Boss));
+    }
+
+    #[test]
+    fn boss_relics_are_distinct_unowned_and_never_run_out_of_order() {
+        let mut rng = rng();
+        for _ in 0..100 {
+            let v = roll_boss_relics(&[], &mut rng);
+            assert_eq!(v.len(), BOSS_RELIC_CHOICES);
+            for (i, r) in v.iter().enumerate() {
+                assert!(RelicId::BOSS.contains(r));
+                assert!(!v[i + 1..].contains(r));
+            }
+        }
+        let owned = [RelicId::ObsidianCrown, RelicId::ChaliceOfRot];
+        let v = roll_boss_relics(&owned, &mut rng);
+        assert_eq!(v.len(), 2, "only two left");
+        assert!(v.iter().all(|r| !owned.contains(r)));
+        assert!(roll_boss_relics(&RelicId::BOSS, &mut rng).is_empty());
     }
 
     #[test]

@@ -83,6 +83,12 @@ pub struct Combat {
     rng_shuffle: Rng,
     rng_ai: Rng,
     pending_discard: u32,
+    /// Whetstone Chip has been used this fight.
+    whetstone_used: bool,
+    /// Extra damage waiting for the next hit of the card being played.
+    bonus_damage: i32,
+    /// Cutpurse's Glove has drawn this turn.
+    glove_used: bool,
     /// uid for the next card created during the fight.
     next_uid: u32,
     events: Vec<Event>,
@@ -206,12 +212,25 @@ impl Combat {
             rng_shuffle,
             rng_ai,
             pending_discard: 0,
+            whetstone_used: false,
+            bonus_damage: 0,
+            glove_used: false,
             next_uid,
             events: Vec::new(),
         };
         if c.has_relic(RelicId::RustedSpur) {
             c.relic_triggered(RelicId::RustedSpur);
             c.apply_status(Combatant::Player, Status::Strength, 1);
+        }
+        if c.has_relic(RelicId::BloodiedBanner) {
+            c.relic_triggered(RelicId::BloodiedBanner);
+            c.apply_status(Combatant::Player, Status::Strength, 3);
+        }
+        if c.has_relic(RelicId::ChaliceOfRot) {
+            c.relic_triggered(RelicId::ChaliceOfRot);
+            for i in 0..c.enemies.len() {
+                c.apply_status(Combatant::Enemy(i), Status::Poison, 4);
+            }
         }
         c.start_player_turn();
         c
@@ -323,9 +342,24 @@ impl Combat {
                 .filter(|_| def.target == CardTarget::Enemy),
         });
 
+        if def.cost == 0 && !self.glove_used && self.has_relic(RelicId::CutpursesGlove) {
+            self.glove_used = true;
+            self.relic_triggered(RelicId::CutpursesGlove);
+            self.draw_cards(1);
+        }
+        if def.kind == CardKind::Attack
+            && !self.whetstone_used
+            && self.has_relic(RelicId::WhetstoneChip)
+        {
+            self.whetstone_used = true;
+            self.relic_triggered(RelicId::WhetstoneChip);
+            self.bonus_damage = 4;
+        }
+
         for effect in &def.effects {
             self.resolve_effect(*effect, &targets);
         }
+        self.bonus_damage = 0;
 
         // Fangs: playing an Attack poisons what it hit.
         let fangs = self.player.statuses.get(Status::Fangs);
@@ -491,8 +525,15 @@ impl Combat {
     fn start_player_turn(&mut self) {
         self.turn += 1;
         self.events.push(Event::TurnStarted { turn: self.turn });
-        self.player.block = 0;
+        self.glove_used = false;
+        if !self.has_relic(RelicId::StillwaterPearl) {
+            self.player.block = 0;
+        }
         self.player.energy = ENERGY_PER_TURN;
+        if self.has_relic(RelicId::ObsidianCrown) {
+            self.relic_triggered(RelicId::ObsidianCrown);
+            self.player.energy += 1;
+        }
         self.events.push(Event::EnergyChanged {
             energy: self.player.energy,
         });
@@ -513,7 +554,20 @@ impl Combat {
                 self.apply_status(Combatant::Enemy(i), Status::Poison, miasma);
             }
         }
+        if self.has_relic(RelicId::OverfullSatchel) {
+            self.relic_triggered(RelicId::OverfullSatchel);
+            self.hit(Combatant::Player, 3, true);
+            if self.check_end() {
+                return;
+            }
+        }
         let mut draw = HAND_SIZE;
+        if self.has_relic(RelicId::ObsidianCrown) {
+            draw -= 1;
+        }
+        if self.has_relic(RelicId::OverfullSatchel) {
+            draw += 2;
+        }
         if self.turn == 1 && self.has_relic(RelicId::PaleWick) {
             self.relic_triggered(RelicId::PaleWick);
             draw += 2;
@@ -558,8 +612,12 @@ impl Combat {
                         if !self.enemies[t].is_alive() {
                             break;
                         }
-                        let d =
-                            calc_attack(amount, &self.player.statuses, &self.enemies[t].statuses);
+                        let extra = mem::take(&mut self.bonus_damage);
+                        let d = calc_attack(
+                            amount + extra,
+                            &self.player.statuses,
+                            &self.enemies[t].statuses,
+                        );
                         self.hit(Combatant::Enemy(t), d, false);
                     }
                 }
@@ -573,7 +631,12 @@ impl Combat {
                     if base <= 0 {
                         continue;
                     }
-                    let d = calc_attack(base, &self.player.statuses, &self.enemies[t].statuses);
+                    let extra = mem::take(&mut self.bonus_damage);
+                    let d = calc_attack(
+                        base + extra,
+                        &self.player.statuses,
+                        &self.enemies[t].statuses,
+                    );
                     self.hit(Combatant::Enemy(t), d, false);
                 }
             }
@@ -648,6 +711,10 @@ impl Combat {
                 self.draw = mem::take(&mut self.discard);
                 self.rng_shuffle.shuffle(&mut self.draw);
                 self.events.push(Event::Shuffled);
+                if self.has_relic(RelicId::QuietBell) {
+                    self.relic_triggered(RelicId::QuietBell);
+                    self.gain_block(Combatant::Player, 4);
+                }
             }
             let card = self.draw.pop().expect("draw pile refilled above");
             self.hand.push(card);
@@ -695,7 +762,28 @@ impl Combat {
         if hp_left == 0 {
             if let Combatant::Enemy(enemy) = target {
                 self.events.push(Event::EnemyDied { enemy });
+                self.spread_poison_from(enemy);
             }
+        }
+    }
+
+    /// Widow's Comb: a poisoned enemy that dies passes its Poison to the rest.
+    fn spread_poison_from(&mut self, dead: usize) {
+        let poison = self.enemies[dead].statuses.get(Status::Poison);
+        if poison <= 0 || !self.has_relic(RelicId::WidowsComb) {
+            return;
+        }
+        let others: Vec<usize> = self
+            .living_enemies()
+            .into_iter()
+            .filter(|&i| i != dead)
+            .collect();
+        if others.is_empty() {
+            return;
+        }
+        self.relic_triggered(RelicId::WidowsComb);
+        for i in others {
+            self.apply_status(Combatant::Enemy(i), Status::Poison, poison);
         }
     }
 
@@ -1847,6 +1935,303 @@ mod tests {
                 let len = uids.len();
                 uids.dedup();
                 assert_eq!(uids.len(), len, "seed {n}: duplicate card uid");
+            }
+        }
+    }
+
+    // ---- relics ----------------------------------------------------------
+
+    fn fight_relics(relics: &[RelicId], enemies: &[EnemyKind]) -> Combat {
+        Combat::with_relics(seed(), 0, &haunter_starter_deck(), 80, 80, enemies, relics)
+    }
+
+    fn glowed(events: &[Event], relic: RelicId) -> bool {
+        events.contains(&Event::RelicTriggered { relic })
+    }
+
+    #[test]
+    fn quiet_bell_blocks_when_the_discard_pile_is_reshuffled() {
+        let mut c = fight_relics(&[RelicId::QuietBell], &[LEECH]);
+        c.draw.clear();
+        c.discard = vec![
+            Card {
+                uid: 70,
+                id: CardId::Cut,
+                upgraded: false,
+            },
+            Card {
+                uid: 71,
+                id: CardId::Cut,
+                upgraded: false,
+            },
+            Card {
+                uid: 72,
+                id: CardId::Cut,
+                upgraded: false,
+            },
+        ];
+        set_hand(&mut c, &[CardId::Siphon]);
+        let events = play(&mut c, 0, None);
+        assert!(events.contains(&Event::Shuffled));
+        assert!(glowed(&events, RelicId::QuietBell));
+        assert_eq!(c.player.block, 4);
+    }
+
+    #[test]
+    fn quiet_bell_stays_quiet_without_a_reshuffle() {
+        let mut c = fight_relics(&[RelicId::QuietBell], &[LEECH]);
+        set_hand(&mut c, &[CardId::Siphon]);
+        play(&mut c, 0, None);
+        assert_eq!(c.player.block, 0);
+    }
+
+    #[test]
+    fn whetstone_chip_boosts_only_the_first_attack_of_the_fight() {
+        let mut c = fight_relics(&[RelicId::WhetstoneChip], &[LEECH]);
+        c.enemies[0].hp = 99;
+        set_hand(&mut c, &[CardId::Shroud, CardId::Cut, CardId::Cut]);
+        play(&mut c, 0, None); // a Skill doesn't use it up
+        let events = play(&mut c, 0, Some(0));
+        assert!(glowed(&events, RelicId::WhetstoneChip));
+        assert_eq!(c.enemies[0].hp, 99 - 10, "6 + 4");
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.enemies[0].hp, 99 - 10 - 6, "only the first");
+    }
+
+    #[test]
+    fn whetstone_chip_counts_strength_and_vulnerable() {
+        let mut c = fight_relics(&[RelicId::WhetstoneChip], &[LEECH]);
+        c.enemies[0].hp = 99;
+        c.player.statuses.add(Status::Strength, 2);
+        c.enemies[0].statuses.add(Status::Vulnerable, 1);
+        set_hand(&mut c, &[CardId::Cut]);
+        play(&mut c, 0, Some(0));
+        // (6 + 4 + 2) * 1.5
+        assert_eq!(c.enemies[0].hp, 99 - 18);
+    }
+
+    #[test]
+    fn whetstone_chip_boosts_one_hit_not_every_target_or_hit() {
+        let mut c = fight_relics(&[RelicId::WhetstoneChip], &[LEECH, LEECH]);
+        c.enemies[0].hp = 99;
+        c.enemies[1].hp = 99;
+        set_hand(&mut c, &[CardId::Gale]);
+        play(&mut c, 0, None);
+        assert_eq!((c.enemies[0].hp, c.enemies[1].hp), (99 - 8, 99 - 4));
+
+        let mut c = fight_relics(&[RelicId::WhetstoneChip], &[LEECH]);
+        c.enemies[0].hp = 99;
+        set_hand(&mut c, &[CardId::Flurry]);
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.enemies[0].hp, 99 - (3 + 4 + 3 + 3));
+    }
+
+    #[test]
+    fn whetstone_chip_is_not_wasted_on_a_card_that_misses_everything() {
+        // It is used up by the first Attack played, but never leaks into
+        // later damage from something else.
+        let mut c = fight_relics(&[RelicId::WhetstoneChip], &[LEECH, LEECH]);
+        c.enemies[0].hp = 1;
+        c.enemies[1].hp = 99;
+        set_hand(&mut c, &[CardId::Cut, CardId::Skitter]);
+        play(&mut c, 0, Some(0)); // kills enemy 0 using the bonus
+        play(&mut c, 0, Some(1));
+        assert_eq!(c.enemies[1].hp, 99 - 4, "2 x 2, no leftover bonus");
+    }
+
+    #[test]
+    fn cutpurses_glove_draws_on_the_first_free_card_each_turn() {
+        let mut c = fight_relics(&[RelicId::CutpursesGlove], &[LEECH]);
+        c.enemies[0].hp = 99;
+        set_hand(&mut c, &[CardId::Sting, CardId::Sting, CardId::Cut]);
+        let events = play(&mut c, 0, Some(0));
+        assert!(glowed(&events, RelicId::CutpursesGlove));
+        assert_eq!(c.hand.len(), 3, "2 left + 1 drawn");
+        let events = play(&mut c, 0, Some(0));
+        assert!(
+            !glowed(&events, RelicId::CutpursesGlove),
+            "only once a turn"
+        );
+        assert_eq!(c.hand.len(), 2);
+        // Paid cards don't count.
+        play(&mut c, 0, Some(0)); // Cut (cost 1)
+        c.apply(Action::EndTurn).unwrap();
+        set_hand(&mut c, &[CardId::Sting]);
+        let before = c.hand.len();
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.hand.len(), before - 1 + 1, "a new turn resets it");
+    }
+
+    #[test]
+    fn widows_comb_spreads_poison_from_a_dying_enemy() {
+        let mut c = fight_relics(&[RelicId::WidowsComb], &[LEECH, LEECH, LEECH]);
+        c.enemies[0].hp = 1;
+        c.enemies[0].statuses.add(Status::Poison, 5);
+        c.enemies[1].statuses.add(Status::Poison, 2);
+        c.enemies[2].hp = 0; // already dead: gets nothing
+        set_hand(&mut c, &[CardId::Cut]);
+        let events = play(&mut c, 0, Some(0));
+        assert!(glowed(&events, RelicId::WidowsComb));
+        assert_eq!(poison_of(&c, 1), 7);
+        assert_eq!(poison_of(&c, 2), 0);
+    }
+
+    #[test]
+    fn widows_comb_works_when_poison_itself_kills() {
+        let mut c = fight_relics(&[RelicId::WidowsComb], &[LEECH, LEECH]);
+        c.enemies[0].hp = 3;
+        c.enemies[0].statuses.add(Status::Poison, 5);
+        c.enemies[1].hp = 99;
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.enemies[0].hp, 0);
+        // 5 from the dead one, then one tick of it (5 -> 4)... on its own turn.
+        assert!(poison_of(&c, 1) >= 4, "{}", poison_of(&c, 1));
+    }
+
+    #[test]
+    fn without_widows_comb_poison_dies_with_the_enemy() {
+        let mut c = fight(&[LEECH, LEECH]);
+        c.enemies[0].hp = 1;
+        c.enemies[0].statuses.add(Status::Poison, 5);
+        set_hand(&mut c, &[CardId::Cut]);
+        play(&mut c, 0, Some(0));
+        assert_eq!(poison_of(&c, 1), 0);
+    }
+
+    #[test]
+    fn widows_comb_has_nothing_to_spread_to_for_the_last_enemy() {
+        let mut c = fight_relics(&[RelicId::WidowsComb], &[LEECH]);
+        c.enemies[0].hp = 1;
+        c.enemies[0].statuses.add(Status::Poison, 5);
+        set_hand(&mut c, &[CardId::Cut]);
+        let events = play(&mut c, 0, Some(0));
+        assert!(!glowed(&events, RelicId::WidowsComb));
+        assert_eq!(c.phase, Phase::Won);
+    }
+
+    #[test]
+    fn stillwater_pearl_keeps_block_across_turns() {
+        let mut c = fight_relics(&[RelicId::StillwaterPearl], &[LEECH]);
+        c.enemies[0].intent = EnemyMove::WispFlicker; // not an attack
+        set_hand(&mut c, &[CardId::Shroud]);
+        play(&mut c, 0, None);
+        assert_eq!(c.player.block, 5);
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.player.block, 5, "it did not expire");
+        set_hand(&mut c, &[CardId::Shroud]);
+        play(&mut c, 0, None);
+        assert_eq!(c.player.block, 10, "and it stacks");
+    }
+
+    #[test]
+    fn block_expires_normally_without_the_pearl() {
+        let mut c = fight(&[LEECH]);
+        c.enemies[0].intent = EnemyMove::WispFlicker;
+        set_hand(&mut c, &[CardId::Shroud]);
+        play(&mut c, 0, None);
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.player.block, 0);
+    }
+
+    #[test]
+    fn obsidian_crown_trades_a_card_for_an_energy() {
+        let mut c = fight_relics(&[RelicId::ObsidianCrown], &[LEECH]);
+        assert_eq!(c.player.energy, 4);
+        assert_eq!(c.hand.len(), 4);
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.player.energy, 4);
+        assert_eq!(c.hand.len(), 4);
+    }
+
+    #[test]
+    fn bloodied_banner_starts_each_fight_with_strength() {
+        let c = fight_relics(&[RelicId::BloodiedBanner], &[LEECH]);
+        assert_eq!(c.player.statuses.get(Status::Strength), 3);
+    }
+
+    #[test]
+    fn overfull_satchel_draws_more_and_hurts_every_turn() {
+        let mut c = fight_relics(&[RelicId::OverfullSatchel], &[LEECH]);
+        assert_eq!(c.hand.len(), 7);
+        assert_eq!(c.player.hp, 77);
+        c.enemies[0].intent = EnemyMove::WispFlicker; // harmless
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.player.hp, 74);
+        assert_eq!(c.hand.len(), 7);
+    }
+
+    #[test]
+    fn overfull_satchel_can_be_the_death_of_you() {
+        let mut c = Combat::with_relics(
+            seed(),
+            0,
+            &haunter_starter_deck(),
+            3,
+            80,
+            &[LEECH],
+            &[RelicId::OverfullSatchel],
+        );
+        assert_eq!(c.phase, Phase::Lost);
+        assert_eq!(c.player.hp, 0);
+        assert!(c.take_events().contains(&Event::Defeat));
+    }
+
+    #[test]
+    fn the_satchel_ignores_block() {
+        let mut c = fight_relics(
+            &[RelicId::OverfullSatchel, RelicId::StillwaterPearl],
+            &[LEECH],
+        );
+        c.player.block = 50;
+        c.enemies[0].intent = EnemyMove::WispFlicker;
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.player.hp, 74, "the loss skips Block");
+    }
+
+    #[test]
+    fn chalice_of_rot_poisons_every_enemy_from_the_start() {
+        let c = fight_relics(&[RelicId::ChaliceOfRot], &[LEECH, EnemyKind::BogWisp]);
+        assert_eq!(poison_of(&c, 0), 4);
+        assert_eq!(poison_of(&c, 1), 4);
+    }
+
+    #[test]
+    fn the_chalices_poison_actually_hurts() {
+        let mut c = fight_relics(&[RelicId::ChaliceOfRot], &[EnemyKind::RotHound]);
+        let hp = c.enemies[0].hp;
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.enemies[0].hp, hp - 4);
+    }
+
+    #[test]
+    fn relics_stack_without_trouble() {
+        for relics in [
+            &RelicId::ALL[..],
+            &[
+                RelicId::ObsidianCrown,
+                RelicId::OverfullSatchel,
+                RelicId::StillwaterPearl,
+            ][..],
+        ] {
+            let mut c = fight_relics(relics, &[LEECH, EnemyKind::RotHound]);
+            for _ in 0..6 {
+                if c.is_over() {
+                    break;
+                }
+                let playable: Vec<usize> = (0..c.hand.len()).filter(|&i| c.can_play(i)).collect();
+                if let Some(&i) = playable.first() {
+                    let target = c.living_enemies().first().copied();
+                    let _ = c.apply(Action::PlayCard {
+                        hand_index: i,
+                        target,
+                    });
+                    while matches!(c.phase, Phase::Discarding { .. }) {
+                        c.apply(Action::Discard { hand_index: 0 }).unwrap();
+                    }
+                }
+                if !c.is_over() {
+                    c.apply(Action::EndTurn).unwrap();
+                }
             }
         }
     }

@@ -26,6 +26,7 @@ pub const STARTING_HP: i32 = 70;
 pub const STARTING_GOLD: i32 = 99;
 const MARROW_BEAD_HEAL: i32 = 4;
 const HEARTWOOD_MAX_HP: i32 = 7;
+const BANNER_MAX_HP_LOSS: i32 = 12;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RunError {
@@ -50,6 +51,8 @@ pub enum RunError {
     AlreadySold,
     /// That card has already been upgraded.
     AlreadyUpgraded,
+    /// The Chalice of Rot stops all healing from rests.
+    CannotHeal,
 }
 
 /// The room the player is currently in, until it is finished.
@@ -222,6 +225,9 @@ impl Run {
         if self.room != Some(Room::Rest) {
             return Err(RunError::WrongRoom);
         }
+        if self.relics.contains(&RelicId::ChaliceOfRot) {
+            return Err(RunError::CannotHeal);
+        }
         let heal = (self.max_hp * REST_HEAL_PERCENT / 100).max(1);
         let before = self.hp;
         self.hp = (self.hp + heal).min(self.max_hp);
@@ -386,6 +392,7 @@ impl Run {
                     gold: None,
                     cards: Some(cards),
                     relic: None,
+                    boss_relics: None,
                 });
             }
         }
@@ -408,6 +415,9 @@ impl Run {
         self.relics.push(relic);
         if relic == RelicId::Heartwood {
             self.gain_max_hp(HEARTWOOD_MAX_HP);
+        }
+        if relic == RelicId::BloodiedBanner {
+            self.lose_max_hp(BANNER_MAX_HP_LOSS.min(self.max_hp - 1));
         }
     }
 
@@ -444,7 +454,7 @@ impl Run {
         let (kind, encounter) = match self.room {
             Some(Room::Fight) => (RoomKind::Normal, EncounterId::roll_normal(&mut rng)),
             Some(Room::Elite) => (RoomKind::Elite, EncounterId::roll_elite(&mut rng)),
-            Some(Room::Boss) => (RoomKind::Elite, EncounterId::BOSS),
+            Some(Room::Boss) => (RoomKind::Boss, EncounterId::BOSS),
             _ => return Err(RunError::WrongRoom),
         };
         let combat = self.start_combat(encounter.enemies())?;
@@ -457,7 +467,8 @@ impl Run {
         match combat.phase {
             Phase::Won => {
                 self.hp = combat.player.hp;
-                if self.relics.contains(&RelicId::MarrowBead) {
+                let cursed = self.relics.contains(&RelicId::ChaliceOfRot);
+                if self.relics.contains(&RelicId::MarrowBead) && !cursed {
                     self.hp = (self.hp + MARROW_BEAD_HEAL).min(self.max_hp);
                 }
                 // Rewards use the stream of the fight just finished.
@@ -507,6 +518,17 @@ impl Run {
     pub fn skip_cards(&mut self) -> Result<(), RunError> {
         let r = self.rewards.as_mut().ok_or(RunError::NothingToClaim)?;
         r.cards.take().ok_or(RunError::NothingToClaim)?;
+        self.tidy_rewards();
+        Ok(())
+    }
+
+    /// Take boss relic `index`; the other choices are lost.
+    pub fn claim_boss_relic(&mut self, index: usize) -> Result<(), RunError> {
+        let r = self.rewards.as_mut().ok_or(RunError::NothingToClaim)?;
+        let choices = r.boss_relics.as_ref().ok_or(RunError::NothingToClaim)?;
+        let relic = *choices.get(index).ok_or(RunError::BadChoice)?;
+        r.boss_relics = None;
+        self.gain_relic(relic);
         self.tidy_rewards();
         Ok(())
     }
@@ -1492,5 +1514,129 @@ mod tests {
             r.next_act().unwrap();
         }
         assert_eq!(a.map, b.map);
+    }
+
+    // ---- boss relics ----------------------------------------------------
+
+    #[test]
+    fn beating_the_boss_offers_three_boss_relics_and_rare_cards() {
+        use crate::card::CardRarity;
+        let mut r = ready();
+        r.room = Some(Room::Boss);
+        let (c, kind, _) = {
+            let mut c = r.start_room_combat().unwrap();
+            c.1 = RoomKind::Boss;
+            c
+        };
+        assert_eq!(kind, RoomKind::Boss, "the boss uses its own rewards");
+        let mut done = c.clone();
+        done.phase = Phase::Won;
+        r.finish_combat(&done, RoomKind::Boss);
+        let rw = r.rewards.clone().unwrap();
+        let (lo, hi) = RoomKind::Boss.gold_range();
+        assert!((lo..=hi).contains(&rw.gold.unwrap()));
+        assert_eq!(rw.relic, None, "boss relics are a separate choice");
+        let relics = rw.boss_relics.unwrap();
+        assert_eq!(relics.len(), 3);
+        assert!(relics.iter().all(|x| RelicId::BOSS.contains(x)));
+        let cards = rw.cards.unwrap();
+        assert!(
+            cards.iter().all(|c| c.rarity() == CardRarity::Rare),
+            "{cards:?}"
+        );
+        assert!(r.act_complete);
+    }
+
+    #[test]
+    fn the_boss_room_rolls_boss_rewards() {
+        let mut r = ready();
+        r.room = Some(Room::Boss);
+        let (_, kind, enc) = r.start_room_combat().unwrap();
+        assert_eq!(kind, RoomKind::Boss);
+        assert_eq!(enc, EncounterId::BOSS);
+    }
+
+    #[test]
+    fn taking_a_boss_relic_gives_it_and_forfeits_the_others() {
+        let mut r = ready();
+        r.rewards = Some(Rewards {
+            gold: None,
+            cards: None,
+            relic: None,
+            boss_relics: Some(vec![
+                RelicId::ObsidianCrown,
+                RelicId::ChaliceOfRot,
+                RelicId::OverfullSatchel,
+            ]),
+        });
+        assert_eq!(r.claim_boss_relic(7), Err(RunError::BadChoice));
+        r.claim_boss_relic(1).unwrap();
+        assert!(r.relics.contains(&RelicId::ChaliceOfRot));
+        assert!(!r.relics.contains(&RelicId::ObsidianCrown));
+        assert!(r.rewards.is_none(), "nothing left to claim");
+        assert_eq!(r.claim_boss_relic(0), Err(RunError::NothingToClaim));
+    }
+
+    #[test]
+    fn the_bloodied_banner_costs_max_hp_on_pickup() {
+        let mut r = ready();
+        r.gain_relic(RelicId::BloodiedBanner);
+        assert_eq!((r.hp, r.max_hp), (STARTING_HP - 12, STARTING_HP - 12));
+        // Owning it twice never happens, but a tiny max HP is never zeroed.
+        let mut r = ready();
+        r.max_hp = 5;
+        r.hp = 5;
+        r.gain_relic(RelicId::BloodiedBanner);
+        assert_eq!(r.max_hp, 1);
+    }
+
+    #[test]
+    fn the_chalice_stops_fight_and_rest_healing_but_not_ancient_heals() {
+        let mut r = ready();
+        r.gain_relic(RelicId::ChaliceOfRot);
+        r.gain_relic(RelicId::MarrowBead);
+        r.hp = 30;
+        won_fight(&mut r, RoomKind::Normal);
+        assert_eq!(r.hp, 30, "Marrow Bead does nothing under the Chalice");
+
+        let (mut r2, rest) = run_before(NodeKind::Rest);
+        r2.gain_relic(RelicId::ChaliceOfRot);
+        r2.enter_node(rest).unwrap();
+        r2.hp = 30;
+        assert_eq!(r2.rest_heal(), Err(RunError::CannotHeal));
+        assert!(r2.room.is_some(), "you can still do something else here");
+        assert!(r2.rest_upgrade(0).is_ok());
+
+        // An ancient's full heal still works.
+        let mut r3 = run();
+        r3.gain_relic(RelicId::ChaliceOfRot);
+        r3.hp = 10;
+        offer_of(&mut r3, Boon::gift(Gain::HealFull));
+        r3.choose_boon(0).unwrap();
+        assert_eq!(r3.hp, r3.max_hp);
+    }
+
+    #[test]
+    fn marrow_bead_still_heals_without_the_chalice() {
+        let mut r = ready();
+        r.gain_relic(RelicId::MarrowBead);
+        r.hp = 30;
+        won_fight(&mut r, RoomKind::Normal);
+        assert_eq!(r.hp, 34);
+    }
+
+    #[test]
+    fn boss_relics_are_never_dropped_sold_or_offered_by_ancients() {
+        for n in 0..60 {
+            let r = Run::new(seed(n));
+            for b in &r.offers {
+                if let Gain::Relic(x) = b.gain {
+                    assert!(!RelicId::BOSS.contains(&x), "seed {n}");
+                }
+            }
+        }
+        assert!(RelicId::BOSS
+            .iter()
+            .all(|r| !RelicId::OFFERABLE.contains(r)));
     }
 }

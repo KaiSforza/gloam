@@ -5,7 +5,7 @@
 //! the player may leave the rest behind.
 
 use crate::card::{CardId, CardRarity};
-use crate::relic::{roll_elite_relic, RelicId};
+use crate::relic::{roll_boss_relics, roll_elite_relic, RelicId};
 use crate::seed::Rng;
 
 pub const CARD_CHOICES: usize = 3;
@@ -19,6 +19,8 @@ pub fn card_weight(rarity: CardRarity, kind: RoomKind) -> u32 {
         (RoomKind::Elite, CardRarity::Common) => 50,
         (RoomKind::Elite, CardRarity::Uncommon) => 40,
         (RoomKind::Elite, CardRarity::Rare) => 10,
+        // Bosses offer only rares.
+        (RoomKind::Boss, CardRarity::Rare) => 100,
         _ => 0,
     }
 }
@@ -68,6 +70,7 @@ pub fn roll_cards(kind: RoomKind, count: usize, rng: &mut Rng) -> Vec<CardId> {
 pub enum RoomKind {
     Normal,
     Elite,
+    Boss,
 }
 
 impl RoomKind {
@@ -76,6 +79,7 @@ impl RoomKind {
         match self {
             RoomKind::Normal => (15, 25),
             RoomKind::Elite => (30, 45),
+            RoomKind::Boss => (75, 100),
         }
     }
 }
@@ -87,6 +91,8 @@ pub struct Rewards {
     /// Pick one, or skip.
     pub cards: Option<Vec<CardId>>,
     pub relic: Option<RelicId>,
+    /// Pick one boss relic; the rest are lost.
+    pub boss_relics: Option<Vec<RelicId>>,
 }
 
 impl Rewards {
@@ -99,19 +105,25 @@ impl Rewards {
         let pool = roll_cards(kind, CARD_CHOICES, rng);
 
         let relic = match kind {
-            RoomKind::Normal => None,
+            RoomKind::Normal | RoomKind::Boss => None,
             RoomKind::Elite => roll_elite_relic(owned_relics, rng),
         };
+        let boss_relics = (kind == RoomKind::Boss).then(|| roll_boss_relics(owned_relics, rng));
+        let boss_relics = boss_relics.filter(|v| !v.is_empty());
 
         Rewards {
             gold: Some(gold),
             cards: Some(pool),
             relic,
+            boss_relics,
         }
     }
 
     pub fn is_empty(&self) -> bool {
-        self.gold.is_none() && self.cards.is_none() && self.relic.is_none()
+        self.gold.is_none()
+            && self.cards.is_none()
+            && self.relic.is_none()
+            && self.boss_relics.is_none()
     }
 }
 

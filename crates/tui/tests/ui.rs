@@ -1952,3 +1952,91 @@ fn the_library_panel_follows_the_selected_card() {
     let text = render(&mut app);
     assert!(text.contains("Apply 2 Weak"), "Sting's upgrade\n{text}");
 }
+
+// ---- relics ---------------------------------------------------------------
+
+#[test]
+fn the_boss_reward_offers_a_choice_of_boss_relics() {
+    use gloam_core::relic::RelicId;
+    let mut app = App::new(seed());
+    app.run.offers.clear();
+    app.run.rewards = Some(gloam_core::rewards::Rewards {
+        gold: Some(80),
+        cards: None,
+        relic: None,
+        boss_relics: Some(vec![
+            RelicId::ObsidianCrown,
+            RelicId::BloodiedBanner,
+            RelicId::ChaliceOfRot,
+        ]),
+    });
+    app.run.act_complete = true;
+    key(&mut app, KeyCode::Char('r'));
+    assert_eq!(app.screen(), Screen::Rewards);
+    let text = render(&mut app);
+    for r in [
+        RelicId::ObsidianCrown,
+        RelicId::BloodiedBanner,
+        RelicId::ChaliceOfRot,
+    ] {
+        assert!(text.contains(r.name()), "{} missing\n{text}", r.name());
+    }
+    assert!(text.contains("Boss relic"), "{text}");
+    assert!(
+        text.contains("Max HP") || text.contains("max HP"),
+        "drawbacks are shown\n{text}"
+    );
+    // Take the second (Bloodied Banner): the others go.
+    key(&mut app, KeyCode::Down); // past the gold
+    key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Enter);
+    assert!(app.run.relics.contains(&RelicId::BloodiedBanner));
+    assert!(!app.run.relics.contains(&RelicId::ObsidianCrown));
+    assert!(app.run.rewards.as_ref().unwrap().boss_relics.is_none());
+}
+
+#[test]
+fn the_library_lists_every_relic_including_boss_relics() {
+    use gloam_core::relic::RelicId;
+    let mut app = App::main_menu(seed());
+    ch(&mut app, '3');
+    key(&mut app, KeyCode::Enter);
+    ch(&mut app, '2');
+    let text = render(&mut app);
+    assert!(text.contains("Relics (15)"), "{text}");
+    for r in RelicId::ALL {
+        assert!(text.contains(r.name()), "{} missing\n{text}", r.name());
+    }
+    assert!(text.contains("Boss"), "{text}");
+}
+
+#[test]
+fn the_chalice_disables_resting_at_a_rest_site() {
+    let mut app = at_a_rest_site();
+    app.run.gain_relic(gloam_core::relic::RelicId::ChaliceOfRot);
+    let entries = app.entries();
+    assert!(!entries[0].enabled, "Rest is off");
+    assert!(entries[0].detail.contains("Chalice"));
+    assert!(entries[1].enabled, "upgrading is still fine");
+    let text = render(&mut app);
+    assert!(text.contains("forbids healing"), "{text}");
+}
+
+#[test]
+fn relic_effects_show_up_in_the_combat_log() {
+    use gloam_core::relic::RelicId;
+    let mut app = App::new(seed());
+    app.run.offers.clear();
+    app.run.gain_relic(RelicId::BloodiedBanner);
+    app.run.enter_node(app.run.available_nodes()[0]).unwrap();
+    // The first fight starts with the Banner's Strength.
+    key(&mut app, KeyCode::Char('x')); // let the app sync
+    let ui = app.combat.as_ref().expect("in a fight");
+    assert_eq!(
+        ui.combat
+            .player
+            .statuses
+            .get(gloam_core::status::Status::Strength),
+        3
+    );
+}

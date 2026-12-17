@@ -1,48 +1,56 @@
 # Gloam: Relics
 
-Target: 15 relics. 1 starter, 5 common, 3 uncommon, 2 rare, 4 boss. "Built" shows
-what exists in `gloam-core` today; the rest is a sketch for review.
+15 relics: 1 starter, 5 common, 3 uncommon, 2 rare, 4 boss. All are built in
+`gloam-core`.
 
-| Relic            | Rarity   | Effect                                         | Built |
-| ---------------- | -------- | ---------------------------------------------- | ----- |
-| Pale Wick        | starter  | First turn of each combat: draw 2 extra cards  | yes   |
-| Marrow Bead      | common   | Heal 4 HP after winning a fight                | yes   |
-| Mourning Veil    | common   | Start of your turn: gain 2 Block               | yes   |
-| Heartwood        | common   | On pickup: gain 7 max HP                       | yes   |
-| Quiet Bell       | common   | When your discard is reshuffled: gain 4 Block  | no    |
-| Whetstone Chip   | common   | First Attack each combat deals 4 extra damage  | no    |
-| Rusted Spur      | uncommon | Start of combat: gain 1 Strength               | yes   |
-| Adder Fang       | uncommon | Applying Poison to an enemy applies 1 more     | yes   |
-| Cutpurse's Glove | uncommon | First 0-cost card each turn: draw 1 card       | no    |
-| Widow's Comb     | rare     | When a poisoned enemy dies, its Poison spreads | no    |
-| Stillwater Pearl | rare     | Your Block no longer expires on your turn      | no    |
-| Obsidian Crown   | boss     | Gain 1 Energy each turn. Draw 1 fewer card     | no    |
-| Bloodied Banner  | boss     | Start of combat: gain 3 Strength. Max HP -12   | no    |
-| Overfull Satchel | boss     | Draw 2 extra each turn. Lose 3 HP each turn    | no    |
-| Chalice of Rot   | boss     | Enemies start with 4 Poison. No fight healing  | no    |
+| Relic            | Rarity   | Effect                                                   |
+| ---------------- | -------- | -------------------------------------------------------- |
+| Pale Wick        | starter  | First turn of each combat: draw 2 extra cards            |
+| Marrow Bead      | common   | Heal 4 HP after winning a fight                          |
+| Mourning Veil    | common   | Start of your turn: gain 2 Block                         |
+| Heartwood        | common   | On pickup: gain 7 max HP                                 |
+| Quiet Bell       | common   | When your discard is reshuffled: gain 4 Block            |
+| Whetstone Chip   | common   | The first Attack each combat deals 4 extra damage        |
+| Rusted Spur      | uncommon | Start of combat: gain 1 Strength                         |
+| Adder Fang       | uncommon | Applying Poison to an enemy applies 1 more               |
+| Cutpurse's Glove | uncommon | The first 0-cost card you play each turn draws a card    |
+| Widow's Comb     | rare     | When a poisoned enemy dies, its Poison spreads to all    |
+|                  |          | other living enemies                                     |
+| Stillwater Pearl | rare     | Your Block no longer expires at the start of your turn   |
+| Obsidian Crown   | boss     | Gain 1 Energy each turn. Draw 1 fewer card each turn     |
+| Bloodied Banner  | boss     | Start of combat: gain 3 Strength. On pickup: lose 12 max |
+|                  |          | HP                                                       |
+| Overfull Satchel | boss     | Draw 2 extra cards each turn. Lose 3 HP at the start of  |
+|                  |          | each turn (Block doesn't help)                           |
+| Chalice of Rot   | boss     | Enemies start combat with 4 Poison. No healing after     |
+|                  |          | fights or at rest sites                                  |
 
-## Notes
+## How they work
 
-- **Boss relics** come from boss rewards, not ancients. Each has a drawback.
-- **Ancients** offer only common, uncommon and rare relics.
-- **New engine hooks** the unbuilt relics need:
-  - on reshuffle (Quiet Bell)
-  - first Attack played in a combat (Whetstone Chip)
-  - card played, with cost (Cutpurse's Glove)
-  - enemy death, with its statuses (Widow's Comb)
-  - skip block reset (Stillwater Pearl)
-  - energy and draw modifiers (Obsidian Crown, Overfull Satchel)
-  - turn-start HP loss (Overfull Satchel)
-  - combat-start effects on enemies (Chalice of Rot)
-  - run-level "no healing" flag (Chalice of Rot)
-- **Rarity** is in the code (`RelicId::rarity`). Elites drop a random relic that is
-  not starter, boss or owned: common 50, uncommon 33, rare 17. Until the rare relics
-  are built, elites can only drop common and uncommon ones.
+- **Whetstone Chip:** the 4 extra damage goes on the first hit of the first Attack. It is
+  added to the printed damage, so Strength, Weak and Vulnerable all apply to it. A
+  multi-hit or all-enemies Attack gets it once, not per hit or per target.
+- **Quiet Bell:** triggers whenever the draw pile runs out and the discard is shuffled
+  back in, even mid-turn.
+- **Cutpurse's Glove:** "0-cost" means the card's cost is 0 (so an upgraded Curdle
+  counts). Once per turn.
+- **Widow's Comb:** spreads the dead enemy's full Poison to every other living enemy. It
+  also works when Poison itself kills. Nothing happens if it was the last enemy.
+- **Stillwater Pearl:** Block carries into every later turn and stacks.
+- **Obsidian Crown:** the extra Energy and the smaller draw both apply from turn 1.
+- **Overfull Satchel:** the 3 HP is lost before you draw, ignores Block, and can kill
+  you.
+- **Bloodied Banner:** the Strength arrives with each combat. The max HP loss happens
+  once, on pickup, and never takes you below 1.
+- **Chalice of Rot:** stops Marrow Bead and the "Rest" option at rest sites (you can
+  still upgrade or remove a card there). It does not stop an ancient's full heal.
 
-## Open questions
+## Where they come from
 
-- Should Whetstone Chip's extra damage count Strength and Vulnerable? (Proposed: yes,
-  it is added to the base damage.)
-- Widow's Comb spreads to a random living enemy, or to all? (Proposed: all.)
-- Should Chalice of Rot's "never heal" also block ancient heals? (Proposed: no, only
-  post-fight and rest-site healing.)
+- **Starter:** Pale Wick, always.
+- **Elite drops and shops:** any common, uncommon or rare relic you don't own. Elites
+  roll rarity 50 / 33 / 17 (common / uncommon / rare). Shop prices are 150 / 250 / 300.
+- **Ancients:** the "random relic" bargains use the same pool as elites.
+- **Bosses:** beating the boss offers a choice of 3 boss relics (fewer if you already own
+  some). Taking one forfeits the others. Boss relics are never dropped, sold or offered by
+  ancients. Each has a drawback.
