@@ -1,0 +1,9 @@
+result
+.agent-stacks/
+.direnv
+.claude
+opencode.jsonc
+sts2ext/
+target/
+export-emails-test/
+.superpowers/
