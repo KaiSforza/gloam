@@ -7,11 +7,13 @@ not discussed and are easy to change. Random events are out of scope for now.
 
 1. Meet the act's ancient and choose one boon.
 2. Pick a node on the map, then play that room.
-3. Fights: win, then claim or leave the rewards. Rest and shop: act, then leave.
+3. Fights: win, then optionally claim rewards. Rest and shop: act, then leave.
+   Unclaimed rewards stay available until the next room is entered.
 4. Beat the boss to finish the act. The next act has a new map and the next ancient.
 
-`Run::available_nodes` lists where the player may go. It is empty while a boon,
-room or reward is still pending, and once the boss is beaten.
+`Run::available_nodes` lists where the player may go. It is empty while a boon or
+room is still pending, and once the boss is beaten. Unclaimed rewards don't block
+it; heading on forfeits them.
 
 ## The map
 

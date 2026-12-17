@@ -3,12 +3,15 @@
 
 use gloam_core::combat::Phase;
 use gloam_core::seed::Seed;
-use gloam_tui::app::{App, Hit, Screen};
+use gloam_tui::app::{App, Hit, Overlay, Screen};
+use gloam_tui::theme;
 use gloam_tui::view;
 use ratatui::backend::TestBackend;
+use ratatui::buffer::Buffer;
 use ratatui::crossterm::event::{
     Event, KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
+use ratatui::style::Color;
 use ratatui::Terminal;
 
 const W: u16 = 150;
@@ -129,7 +132,7 @@ fn the_map_shows_nodes_and_registers_the_available_ones() {
     let text = render(&mut app);
     assert!(text.contains("Choose your path"), "{text}");
     assert!(text.contains("Act 1"));
-    assert!(text.contains("[B]"), "boss node missing\n{text}");
+    assert!(text.contains("┃B┃"), "boss node missing\n{text}");
     let nodes = app
         .hits
         .iter()
@@ -301,16 +304,143 @@ fn escape_cancels_targeting() {
     assert!(app.combat.as_ref().unwrap().targeting.is_none());
 }
 
-#[test]
-fn q_and_ctrl_c_quit() {
-    let mut app = App::new(seed());
-    ch(&mut app, 'q');
-    assert!(app.quit);
-    let mut app = App::new(seed());
+fn ctrl_c(app: &mut App) {
     app.handle_event(&Event::Key(KeyEvent::new(
         KeyCode::Char('c'),
         KeyModifiers::CONTROL,
     )));
+}
+
+#[test]
+fn q_asks_before_quitting() {
+    let mut app = App::new(seed());
+    ch(&mut app, 'q');
+    assert!(!app.quit, "q only asks");
+    assert!(app.confirm_quit);
+    let text = render(&mut app);
+    assert!(text.contains("Leave Gloam?"), "{text}");
+    assert!(text.contains("K7QM-X2PA replays this run"), "{text}");
+    assert!(
+        text.contains("Yes (y)") && text.contains("No (n)"),
+        "{text}"
+    );
+}
+
+#[test]
+fn y_confirms_the_quit() {
+    let mut app = App::new(seed());
+    ch(&mut app, 'q');
+    ch(&mut app, 'y');
+    assert!(app.quit);
+}
+
+#[test]
+fn n_and_escape_cancel_the_quit() {
+    for cancel in [KeyCode::Char('n'), KeyCode::Esc] {
+        let mut app = App::new(seed());
+        ch(&mut app, 'q');
+        key(&mut app, cancel);
+        assert!(!app.quit && !app.confirm_quit, "{cancel:?}");
+        // And the game carries on.
+        key(&mut app, KeyCode::Enter);
+        assert_eq!(app.screen(), Screen::Map);
+    }
+}
+
+#[test]
+fn enter_picks_the_highlighted_button_which_starts_on_no() {
+    let mut app = App::new(seed());
+    ch(&mut app, 'q');
+    assert!(!app.confirm_yes, "the safe choice is the default");
+    key(&mut app, KeyCode::Enter);
+    assert!(!app.quit && !app.confirm_quit);
+
+    ch(&mut app, 'q');
+    key(&mut app, KeyCode::Left); // move to Yes
+    assert!(app.confirm_yes);
+    key(&mut app, KeyCode::Enter);
+    assert!(app.quit);
+}
+
+#[test]
+fn ctrl_c_asks_and_a_second_ctrl_c_confirms() {
+    let mut app = App::new(seed());
+    ctrl_c(&mut app);
+    assert!(!app.quit && app.confirm_quit);
+    ctrl_c(&mut app);
+    assert!(app.quit);
+}
+
+#[test]
+fn nothing_else_reacts_while_the_dialog_is_open() {
+    let mut app = App::new(seed());
+    ch(&mut app, 'q');
+    for c in ['d', 'e', '1', 'j', 'k', 'x'] {
+        ch(&mut app, c);
+    }
+    key(&mut app, KeyCode::Down);
+    assert_eq!(
+        app.screen(),
+        Screen::Ancient,
+        "the ancient is still waiting"
+    );
+    assert_eq!(app.overlay, None);
+    assert!(app.confirm_quit && !app.quit);
+}
+
+#[test]
+fn the_quit_dialog_works_with_the_mouse() {
+    let mut app = App::new(seed());
+    ch(&mut app, 'q');
+    render(&mut app);
+    let (x, y) = center_of(&app, Hit::ConfirmNo);
+    click(&mut app, x, y);
+    assert!(!app.confirm_quit && !app.quit);
+
+    ch(&mut app, 'q');
+    render(&mut app);
+    let (x, y) = center_of(&app, Hit::ConfirmYes);
+    mouse(&mut app, MouseEventKind::Moved, x, y);
+    assert!(app.confirm_yes, "hover highlights the button");
+    click(&mut app, x, y);
+    assert!(app.quit);
+}
+
+#[test]
+fn clicking_outside_the_dialog_cancels_it_without_acting() {
+    let mut app = App::new(seed());
+    key(&mut app, KeyCode::Enter);
+    ch(&mut app, 'q');
+    render(&mut app);
+    // Click right on a map node: the click only dismisses the dialog and
+    // must not also walk onto the node.
+    let (x, y) = center_of(&app, Hit::Node(0));
+    click(&mut app, x, y);
+    assert!(!app.confirm_quit);
+    assert_eq!(app.screen(), Screen::Map);
+    assert_eq!(app.run.position, None);
+}
+
+#[test]
+fn the_dialog_shows_even_on_a_tiny_terminal() {
+    let mut app = App::new(seed());
+    ch(&mut app, 'q');
+    let text = render_at(&mut app, 60, 12);
+    // The dialog sits on top of the "too small" notice.
+    assert!(text.contains("Leave Gloam?"), "{text}");
+    assert!(app.confirm_quit);
+    ch(&mut app, 'y');
+    assert!(app.quit, "you can always get out");
+}
+
+#[test]
+fn the_game_over_quit_entry_needs_no_confirmation() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    app.combat.as_mut().unwrap().combat.phase = Phase::Lost;
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::GameOver);
+    key(&mut app, KeyCode::Enter);
     assert!(app.quit);
 }
 
@@ -319,7 +449,7 @@ fn the_deck_overlay_opens_and_closes() {
     let mut app = App::new(seed());
     key(&mut app, KeyCode::Enter);
     ch(&mut app, 'd');
-    assert!(app.overlay);
+    assert_eq!(app.overlay, Some(Overlay::Deck));
     let text = render(&mut app);
     let title = format!("Your deck ({})", app.run.deck.len());
     assert!(text.contains(&title), "{title} missing\n{text}");
@@ -329,7 +459,7 @@ fn the_deck_overlay_opens_and_closes() {
     );
     // Other keys are ignored while it is open.
     key(&mut app, KeyCode::Enter);
-    assert!(!app.overlay);
+    assert_eq!(app.overlay, None);
     assert_eq!(app.screen(), Screen::Map);
 }
 
@@ -337,13 +467,14 @@ fn the_deck_overlay_opens_and_closes() {
 fn combat_overlay_shows_the_piles() {
     let mut app = App::new(seed());
     into_fight(&mut app);
-    ch(&mut app, 'd');
+    ch(&mut app, 'p');
+    assert_eq!(app.overlay, Some(Overlay::Piles));
     let text = render(&mut app);
     assert!(text.contains("Draw pile"), "{text}");
     assert!(text.contains("Discard pile"));
     assert!(text.contains("Exhausted"));
     key(&mut app, KeyCode::Esc);
-    assert!(!app.overlay);
+    assert_eq!(app.overlay, None);
 }
 
 #[test]
@@ -706,4 +837,379 @@ fn rendering_odd_sizes_never_panics() {
     ] {
         render_at(&mut app, w, h);
     }
+}
+
+// ---- round 2: previews, colors, deck vs piles, rewards, map ---------------
+
+fn render_buf(app: &mut App) -> Buffer {
+    let mut terminal = Terminal::new(TestBackend::new(W, H)).unwrap();
+    terminal.draw(|f| view::draw(app, f)).unwrap();
+    terminal.backend().buffer().clone()
+}
+
+/// How many cells show `symbol` in `color`.
+fn count_fg(buf: &Buffer, symbol: &str, color: Color) -> usize {
+    (0..H)
+        .flat_map(|y| (0..W).map(move |x| (x, y)))
+        .filter(|&(x, y)| buf[(x, y)].symbol() == symbol && buf[(x, y)].fg == color)
+        .count()
+}
+
+fn set_hand(app: &mut App, cards: &[gloam_core::card::CardId]) {
+    let ui = app.combat.as_mut().unwrap();
+    ui.combat.hand = cards
+        .iter()
+        .enumerate()
+        .map(|(i, &id)| gloam_core::card::Card {
+            uid: 900 + i as u32,
+            id,
+        })
+        .collect();
+    ui.select(0);
+}
+
+/// Leave only enemy 0 alive.
+fn only_first_enemy(app: &mut App) {
+    let ui = app.combat.as_mut().unwrap();
+    for e in ui.combat.enemies.iter_mut().skip(1) {
+        e.hp = 0;
+    }
+}
+
+#[test]
+fn a_single_enemy_still_has_to_be_chosen() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    only_first_enemy(&mut app);
+    set_hand(&mut app, &[gloam_core::card::CardId::Cut]);
+    let hp = app.combat.as_ref().unwrap().combat.enemies[0].hp;
+    key(&mut app, KeyCode::Enter);
+    let ui = app.combat.as_ref().unwrap();
+    assert!(ui.targeting.is_some(), "attacks always ask for a target");
+    assert_eq!(ui.combat.enemies[0].hp, hp);
+    key(&mut app, KeyCode::Enter);
+    assert!(app.combat.as_ref().unwrap().combat.enemies[0].hp < hp);
+}
+
+#[test]
+fn clicking_a_card_then_the_only_enemy_attacks_it() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    only_first_enemy(&mut app);
+    set_hand(&mut app, &[gloam_core::card::CardId::Cut]);
+    render(&mut app);
+    click_hit(&mut app, Hit::Card(0));
+    assert!(app.combat.as_ref().unwrap().targeting.is_some());
+    render(&mut app);
+    let hp = app.combat.as_ref().unwrap().combat.enemies[0].hp;
+    click_hit(&mut app, Hit::Enemy(0));
+    assert!(app.combat.as_ref().unwrap().combat.enemies[0].hp < hp);
+}
+
+#[test]
+fn hovering_a_vulnerable_enemy_shows_the_real_damage_in_green() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    only_first_enemy(&mut app);
+    app.combat.as_mut().unwrap().combat.enemies[0]
+        .statuses
+        .add(gloam_core::status::Status::Vulnerable, 1);
+    set_hand(&mut app, &[gloam_core::card::CardId::Cut]);
+
+    // Not aiming yet: the card shows its printed damage, no preview.
+    let text = render(&mut app);
+    assert!(!text.contains("Takes "), "{text}");
+    assert!(text.contains("Deal 6"), "{text}");
+
+    key(&mut app, KeyCode::Enter); // aim
+    let text = render(&mut app);
+    assert!(text.contains("Takes 9"), "{text}");
+    assert!(text.contains("Deal 9"), "the card agrees\n{text}");
+    let buf = render_buf(&mut app);
+    assert!(
+        count_fg(&buf, "9", theme::GOOD) >= 2,
+        "the preview and the card's number are green"
+    );
+
+    // It really does 9.
+    let hp = app.combat.as_ref().unwrap().combat.enemies[0].hp;
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.combat.as_ref().unwrap().combat.enemies[0].hp, hp - 9);
+}
+
+#[test]
+fn hovering_an_enemy_with_the_mouse_updates_the_preview() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    {
+        let ui = app.combat.as_mut().unwrap();
+        if ui.combat.enemies.len() < 2 {
+            return;
+        }
+        ui.combat.enemies[1]
+            .statuses
+            .add(gloam_core::status::Status::Vulnerable, 1);
+    }
+    set_hand(&mut app, &[gloam_core::card::CardId::Cut]);
+    render(&mut app);
+    click_hit(&mut app, Hit::Card(0));
+    let text = render(&mut app);
+    assert!(text.contains("Takes 6"), "{text}");
+    let (x, y) = center_of(&app, Hit::Enemy(1));
+    mouse(&mut app, MouseEventKind::Moved, x, y);
+    let text = render(&mut app);
+    assert!(text.contains("Takes 9"), "{text}");
+    assert!(
+        !text.contains("Takes 6"),
+        "only the hovered enemy previews\n{text}"
+    );
+}
+
+#[test]
+fn a_weakened_attacker_shows_red_and_a_strong_one_green() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[gloam_core::card::CardId::Cut]);
+
+    app.combat
+        .as_mut()
+        .unwrap()
+        .combat
+        .player
+        .statuses
+        .add(gloam_core::status::Status::Strength, 2);
+    let text = render(&mut app);
+    assert!(text.contains("Deal 8"), "{text}");
+    let buf = render_buf(&mut app);
+    assert_eq!(count_fg(&buf, "8", theme::GOOD), 1);
+
+    let ui = app.combat.as_mut().unwrap();
+    ui.combat
+        .player
+        .statuses
+        .add(gloam_core::status::Status::Strength, -2);
+    ui.combat
+        .player
+        .statuses
+        .add(gloam_core::status::Status::Weak, 1);
+    let text = render(&mut app);
+    assert!(text.contains("Deal 4"), "{text}");
+    let buf = render_buf(&mut app);
+    assert_eq!(count_fg(&buf, "4", theme::BAD), 1);
+}
+
+#[test]
+fn block_numbers_follow_dexterity_and_frail() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[gloam_core::card::CardId::Shroud]);
+    app.combat
+        .as_mut()
+        .unwrap()
+        .combat
+        .player
+        .statuses
+        .add(gloam_core::status::Status::Dexterity, 2);
+    let text = render(&mut app);
+    assert!(text.contains("Gain 7"), "{text}");
+    let buf = render_buf(&mut app);
+    assert!(count_fg(&buf, "7", theme::GOOD) >= 1);
+}
+
+#[test]
+fn area_attacks_say_they_hit_all_enemies() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[gloam_core::card::CardId::Gale]);
+    let text = render(&mut app);
+    assert!(text.contains("ALL enemies"), "{text}");
+}
+
+#[test]
+fn deck_and_piles_have_separate_keys() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    let deck_len = app.run.deck.len();
+
+    ch(&mut app, 'd');
+    assert_eq!(app.overlay, Some(Overlay::Deck));
+    let text = render(&mut app);
+    assert!(text.contains(&format!("Your deck ({deck_len})")), "{text}");
+    assert!(!text.contains("Draw pile"), "{text}");
+    key(&mut app, KeyCode::Esc);
+
+    ch(&mut app, 'p');
+    assert_eq!(app.overlay, Some(Overlay::Piles));
+    let text = render(&mut app);
+    assert!(text.contains("Draw pile"), "{text}");
+    assert!(!text.contains("Your deck"), "{text}");
+    // p toggles it closed again.
+    ch(&mut app, 'p');
+    assert_eq!(app.overlay, None);
+}
+
+#[test]
+fn piles_only_exist_in_combat() {
+    let mut app = App::new(seed());
+    key(&mut app, KeyCode::Enter);
+    ch(&mut app, 'p');
+    assert_eq!(app.overlay, None);
+}
+
+#[test]
+fn the_pile_and_deck_counts_are_clickable() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    render(&mut app);
+    click_hit(&mut app, Hit::Piles);
+    assert_eq!(app.overlay, Some(Overlay::Piles));
+    click(&mut app, 5, 5); // any click closes it
+    assert_eq!(app.overlay, None);
+    render(&mut app);
+    click_hit(&mut app, Hit::Deck);
+    assert_eq!(app.overlay, Some(Overlay::Deck));
+}
+
+#[test]
+fn the_end_turn_button_is_big() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    let text = render(&mut app);
+    assert!(text.contains("End Turn"), "{text}");
+    let r = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::EndTurn)
+        .expect("end turn region")
+        .rect;
+    assert!(r.height >= 3, "{r:?}");
+    assert!(r.width >= 20, "{r:?}");
+    assert!(r.right() <= W && r.bottom() <= H);
+    // It is drawn as a framed button.
+    let rows: Vec<&str> = text.lines().collect();
+    assert!(rows[r.y as usize].contains('┏'), "{}", rows[r.y as usize]);
+}
+
+#[test]
+fn the_haunter_looks_spooky() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    let text = render(&mut app);
+    assert!(text.contains("The Haunter"));
+    assert!(text.contains("▄▄▄▄"), "hood missing\n{text}");
+    assert!(text.contains("╲╱╲╱"), "tattered hem missing\n{text}");
+    // The eyes glow in their own color.
+    let buf = render_buf(&mut app);
+    assert_eq!(count_fg(&buf, "◉", theme::GOOD), 2);
+}
+
+#[test]
+fn the_map_uses_box_drawing_for_its_lines() {
+    let mut app = App::new(seed());
+    key(&mut app, KeyCode::Enter);
+    let text = render(&mut app);
+    // Only the map block (left of the side panel, below the top bar).
+    let map: String = text
+        .lines()
+        .skip(1)
+        .map(|l| l.chars().take(62).collect::<String>())
+        .collect::<Vec<_>>()
+        .join("\n");
+    for bad in ['/', '\\', '|', '[', ']'] {
+        assert!(!map.contains(bad), "ASCII {bad:?} on the map\n{map}");
+    }
+    assert!(map.contains('│'), "{map}");
+    assert!(
+        map.contains('┌') || map.contains('┐') || map.contains('└') || map.contains('┘'),
+        "{map}"
+    );
+    assert!(map.contains("┃B┃"), "boss token\n{map}");
+}
+
+fn win_the_fight(app: &mut App) {
+    app.combat.as_mut().unwrap().combat.phase = Phase::Won;
+    key(app, KeyCode::Enter);
+}
+
+#[test]
+fn skipped_rewards_can_be_reopened_from_the_map() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    win_the_fight(&mut app);
+    assert_eq!(app.screen(), Screen::Rewards);
+    let gold_before = app.run.gold;
+
+    // "Skip": continue to the map without taking anything.
+    key(&mut app, KeyCode::Esc);
+    assert_eq!(app.screen(), Screen::Map);
+    assert!(app.run.rewards.is_some(), "nothing is lost yet");
+    let text = render(&mut app);
+    assert!(text.contains("Unclaimed rewards"), "{text}");
+    assert!(text.contains("[r]"), "{text}");
+
+    // Go back and take the gold.
+    ch(&mut app, 'r');
+    assert_eq!(app.screen(), Screen::Rewards);
+    key(&mut app, KeyCode::Enter); // first entry is the gold
+    assert!(app.run.gold > gold_before);
+    assert_eq!(app.screen(), Screen::Rewards, "cards are still on offer");
+
+    // Leave again; the hint is still there for the cards.
+    key(&mut app, KeyCode::Esc);
+    let text = render(&mut app);
+    assert!(text.contains("Unclaimed rewards"), "{text}");
+    assert!(text.contains("a card"), "{text}");
+    assert!(!text.contains("gold,"), "gold is already taken\n{text}");
+}
+
+#[test]
+fn the_rewards_hint_is_clickable() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    win_the_fight(&mut app);
+    key(&mut app, KeyCode::Esc);
+    render(&mut app);
+    click_hit(&mut app, Hit::Rewards);
+    assert_eq!(app.screen(), Screen::Rewards);
+}
+
+#[test]
+fn continuing_is_also_a_menu_entry_and_a_click() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    win_the_fight(&mut app);
+    let text = render(&mut app);
+    assert!(text.contains("Continue to the map"), "{text}");
+    let last = app.entries().len() - 1;
+    click_hit(&mut app, Hit::Choice(last));
+    assert_eq!(app.screen(), Screen::Map);
+    assert!(app.run.rewards.is_some());
+}
+
+#[test]
+fn entering_the_next_room_forfeits_what_you_skipped() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    win_the_fight(&mut app);
+    key(&mut app, KeyCode::Esc);
+    assert!(app.run.rewards.is_some());
+    key(&mut app, KeyCode::Enter); // next node
+    assert!(app.run.rewards.is_none());
+    // Back out of that fight's screen: 'r' has nothing to reopen.
+    assert_ne!(app.screen(), Screen::Rewards);
+    assert!(!app.rewards_open);
+}
+
+#[test]
+fn claiming_everything_returns_to_the_map_by_itself() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    win_the_fight(&mut app);
+    app.run.claim_gold().unwrap();
+    app.run.skip_cards().unwrap();
+    // Nothing is left, so even with the screen "open" we land on the map.
+    key(&mut app, KeyCode::Down);
+    assert_eq!(app.screen(), Screen::Map);
+    let text = render(&mut app);
+    assert!(!text.contains("Unclaimed rewards"), "{text}");
 }

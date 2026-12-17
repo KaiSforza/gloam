@@ -3,9 +3,10 @@
 //! it, and unclaimed rewards.
 //!
 //! Flow of an act: choose a boon from the ancient, then repeatedly
-//! [`Run::enter_node`] and finish that room (fight: win and claim or leave
-//! the rewards; rest or shop: do something, then [`Run::leave_room`]), until
-//! the boss is beaten and [`Run::next_act`] is allowed.
+//! [`Run::enter_node`] and finish that room (fight: win; rest or shop: do
+//! something, then [`Run::leave_room`]), until the boss is beaten and
+//! [`Run::next_act`] is allowed. Rewards from a won fight stay claimable until
+//! the player enters the next room (or act), which forfeits what is left.
 
 use crate::ancient::{Ancient, Boon};
 use crate::card::{haunter_starter_deck, CardId};
@@ -31,7 +32,7 @@ pub enum RunError {
     /// Choose a boon from the ancient before fighting.
     BoonPending,
     NoBoonPending,
-    /// Claim or leave the rewards before fighting.
+    /// Claim or leave the rewards before starting a fight directly.
     RewardsPending,
     /// That reward isn't there (never offered, or already claimed).
     NothingToClaim,
@@ -142,6 +143,8 @@ impl Run {
         if !self.act_complete {
             return Err(RunError::ActNotComplete);
         }
+        // Moving on forfeits anything left unclaimed.
+        self.rewards = None;
         self.act += 1;
         self.begin_act();
         Ok(())
@@ -149,10 +152,11 @@ impl Run {
 
     // ---- map ------------------------------------------------------------
 
-    /// Nodes the player may enter now. Empty while a boon, room or reward is
-    /// still pending, and once the boss is beaten.
+    /// Nodes the player may enter now. Empty while a boon or room is still
+    /// pending, and once the boss is beaten. Unclaimed rewards don't block the
+    /// map: the player may head on and forfeit them.
     pub fn available_nodes(&self) -> Vec<NodeId> {
-        if self.dead || !self.offers.is_empty() || self.rewards.is_some() || self.room.is_some() {
+        if self.dead || !self.offers.is_empty() || self.room.is_some() {
             return Vec::new();
         }
         match self.position {
@@ -169,15 +173,14 @@ impl Run {
         if !self.offers.is_empty() {
             return Err(RunError::BoonPending);
         }
-        if self.rewards.is_some() {
-            return Err(RunError::RewardsPending);
-        }
         if self.room.is_some() {
             return Err(RunError::RoomPending);
         }
         if !self.available_nodes().contains(&id) {
             return Err(RunError::NotAvailable);
         }
+        // Heading on forfeits anything left unclaimed.
+        self.rewards = None;
         let kind = self.map.node(id).kind;
         self.position = Some(id);
         self.visited.push(id);
@@ -196,8 +199,7 @@ impl Run {
         Ok(kind)
     }
 
-    /// Walk out of a rest site or shop. Fight rooms end when their rewards
-    /// are claimed or left.
+    /// Walk out of a rest site or shop. Fight rooms end when the fight is won.
     pub fn leave_room(&mut self) -> Result<(), RunError> {
         match self.room {
             Some(Room::Rest) | Some(Room::Shop(_)) => {
@@ -419,6 +421,16 @@ impl Run {
                 let fight = self.fights.saturating_sub(1);
                 let mut rng = self.seed.stream_n(Stream::Rewards, fight);
                 self.rewards = Some(Rewards::roll(kind, &self.relics, &mut rng));
+                // The fight is over; the room is done even if rewards remain.
+                if self.room == Some(Room::Boss) {
+                    self.act_complete = true;
+                }
+                if matches!(
+                    self.room,
+                    Some(Room::Fight) | Some(Room::Elite) | Some(Room::Boss)
+                ) {
+                    self.room = None;
+                }
             }
             Phase::Lost => {
                 self.hp = 0;
@@ -464,32 +476,16 @@ impl Run {
         Ok(())
     }
 
-    /// Walk away from whatever is left.
+    /// Give up whatever is left. This also happens by itself when the player
+    /// enters the next room or starts the next act; until then unclaimed
+    /// rewards stay available.
     pub fn leave_rewards(&mut self) {
         self.rewards = None;
-        self.finish_combat_room();
     }
 
     fn tidy_rewards(&mut self) {
         if self.rewards.as_ref().is_some_and(Rewards::is_empty) {
             self.rewards = None;
-        }
-        self.finish_combat_room();
-    }
-
-    /// A fight room ends once its rewards are dealt with. Beating the boss
-    /// completes the act.
-    fn finish_combat_room(&mut self) {
-        if self.rewards.is_some() {
-            return;
-        }
-        match self.room {
-            Some(Room::Boss) => {
-                self.room = None;
-                self.act_complete = true;
-            }
-            Some(Room::Fight) | Some(Room::Elite) => self.room = None,
-            _ => {}
         }
     }
 }
@@ -1053,34 +1049,67 @@ mod tests {
         assert_eq!(r.position, None);
     }
 
-    #[test]
-    fn a_fight_room_ends_when_its_rewards_are_claimed() {
-        let mut r = ready();
-        let start = r.map.start_nodes()[0];
-        r.enter_node(start).unwrap();
+    fn win_at(r: &mut Run, node: NodeId, kind: RoomKind) {
+        r.enter_node(node).unwrap();
         let mut c = r.start_combat(&[EnemyKind::MireLeech]).unwrap();
         c.phase = Phase::Won;
-        r.finish_combat(&c, RoomKind::Normal);
+        r.finish_combat(&c, kind);
+    }
 
-        // Rewards come first; the room stays open until they are dealt with.
-        assert_eq!(r.room, Some(Room::Fight));
-        assert_eq!(r.enter_node(start), Err(RunError::RewardsPending));
-        assert!(r.available_nodes().is_empty());
-
-        r.claim_gold().unwrap();
-        r.skip_cards().unwrap();
+    #[test]
+    fn winning_ends_the_fight_room_and_opens_the_map_but_keeps_rewards() {
+        let mut r = ready();
+        let start = r.map.start_nodes()[0];
+        win_at(&mut r, start, RoomKind::Normal);
         assert_eq!(r.room, None);
+        assert!(r.rewards.is_some());
         assert_eq!(r.available_nodes(), r.map.node(start).next);
     }
 
     #[test]
-    fn leaving_rewards_also_ends_the_fight_room() {
+    fn rewards_can_still_be_claimed_after_skipping_ahead_on_the_map_screen() {
+        // "Skipping" is only a UI view change: nothing is forfeited until the
+        // next room is entered, so claiming still works afterwards.
         let mut r = ready();
         let start = r.map.start_nodes()[0];
-        r.enter_node(start).unwrap();
-        won_fight(&mut r, RoomKind::Normal);
+        win_at(&mut r, start, RoomKind::Normal);
+        let _ = r.available_nodes();
+        r.claim_gold().unwrap();
+        r.claim_card(0).unwrap();
+        assert!(r.rewards.is_none());
+        assert_eq!(r.deck.len(), 13);
+    }
+
+    #[test]
+    fn entering_the_next_room_forfeits_unclaimed_rewards() {
+        let mut r = ready();
+        let start = r.map.start_nodes()[0];
+        win_at(&mut r, start, RoomKind::Normal);
+        let next = r.map.node(start).next[0];
+        r.enter_node(next).unwrap();
+        assert!(r.rewards.is_none());
+        assert_eq!(r.gold, STARTING_GOLD);
+        assert_eq!(r.claim_gold(), Err(RunError::NothingToClaim));
+    }
+
+    #[test]
+    fn a_bad_move_does_not_forfeit_rewards() {
+        let mut r = ready();
+        let start = r.map.start_nodes()[0];
+        win_at(&mut r, start, RoomKind::Normal);
+        let far = r.map.floor_nodes(5)[0];
+        assert_eq!(r.enter_node(far), Err(RunError::NotAvailable));
+        assert!(r.rewards.is_some());
+    }
+
+    #[test]
+    fn leaving_rewards_forfeits_them_and_keeps_the_map_open() {
+        let mut r = ready();
+        let start = r.map.start_nodes()[0];
+        win_at(&mut r, start, RoomKind::Normal);
         r.leave_rewards();
         assert_eq!(r.room, None);
+        assert!(r.rewards.is_none());
         assert!(!r.available_nodes().is_empty());
     }
 
@@ -1250,13 +1279,15 @@ mod tests {
         let mut c = r.start_combat(&[EnemyKind::MireLeech]).unwrap();
         c.phase = Phase::Won;
         r.finish_combat(&c, RoomKind::Elite);
-        assert!(!r.act_complete, "rewards first");
-        r.leave_rewards();
+        // The act is complete as soon as the boss falls, rewards or not.
         assert!(r.act_complete);
+        assert_eq!(r.room, None);
+        assert!(r.rewards.is_some());
         assert!(r.available_nodes().is_empty());
 
         let old_map = r.map.clone();
         r.next_act().unwrap();
+        assert!(r.rewards.is_none(), "moving on forfeits what is left");
         assert_eq!(r.act, 2);
         assert_eq!(r.position, None);
         assert!(!r.act_complete);

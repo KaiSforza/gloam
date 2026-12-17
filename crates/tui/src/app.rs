@@ -25,6 +25,24 @@ pub enum Hit {
     Node(usize),
     /// Anywhere: used by the victory/defeat banner.
     Anywhere,
+    /// The draw / discard / exhaust counts in combat.
+    Piles,
+    /// The deck count.
+    Deck,
+    /// "Unclaimed rewards" on the map.
+    Rewards,
+    /// The buttons of the quit confirmation.
+    ConfirmYes,
+    ConfirmNo,
+}
+
+/// What the viewer opened with `d` or `p` shows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Overlay {
+    /// Your whole deck.
+    Deck,
+    /// Draw, discard and exhaust piles (combat only).
+    Piles,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -59,7 +77,11 @@ pub enum Choice {
     RewardCard(usize),
     SkipCards,
     RewardRelic,
+    /// Close the rewards screen and return to the map; unclaimed rewards stay
+    /// available until the next room is entered.
     Proceed,
+    /// Reopen unclaimed rewards.
+    ReviewRewards,
     RestHeal,
     RestRemove,
     ShopRemoval,
@@ -134,8 +156,15 @@ pub struct App {
     pub cursor: usize,
     pub picking: Option<Pick>,
     /// Deck / pile viewer.
-    pub overlay: bool,
+    pub overlay: Option<Overlay>,
+    /// Whether the rewards screen is showing. Closing it (to look at the map)
+    /// doesn't forfeit anything; that only happens on entering the next room.
+    pub rewards_open: bool,
     pub notice: Option<String>,
+    /// Asking whether to quit. Nothing else reacts while this is open.
+    pub confirm_quit: bool,
+    /// Which button of the quit dialog is highlighted (starts on No).
+    pub confirm_yes: bool,
     /// Regions registered by the last draw, for mouse input.
     pub hits: Vec<HitRegion>,
     pub quit: bool,
@@ -148,8 +177,11 @@ impl App {
             combat: None,
             cursor: 0,
             picking: None,
-            overlay: false,
+            overlay: None,
+            rewards_open: false,
             notice: None,
+            confirm_quit: false,
+            confirm_yes: false,
             hits: Vec::new(),
             quit: false,
         };
@@ -164,7 +196,7 @@ impl App {
             Screen::Combat
         } else if !self.run.offers.is_empty() {
             Screen::Ancient
-        } else if self.run.rewards.is_some() {
+        } else if self.run.rewards.is_some() && self.rewards_open {
             Screen::Rewards
         } else {
             match self.run.room {
@@ -178,11 +210,10 @@ impl App {
 
     /// Start a fight when the run is standing in a fight room.
     fn sync(&mut self) {
-        if self.combat.is_some()
-            || self.run.dead
-            || self.run.rewards.is_some()
-            || !self.run.offers.is_empty()
-        {
+        if self.run.rewards.is_none() {
+            self.rewards_open = false;
+        }
+        if self.combat.is_some() || self.run.dead || !self.run.offers.is_empty() {
             return;
         }
         if matches!(
@@ -201,6 +232,7 @@ impl App {
         if let Some(ui) = self.combat.take() {
             if ui.is_over() {
                 self.run.finish_combat(&ui.combat, ui.kind);
+                self.rewards_open = self.run.rewards.is_some();
             } else {
                 self.combat = Some(ui);
             }
@@ -283,8 +315,8 @@ impl App {
                 }
                 v.push(Entry::new(
                     Choice::Proceed,
-                    "Proceed",
-                    "Leave anything unclaimed behind.",
+                    "Continue to the map",
+                    "Leave the rest for now. You can come back for it until you enter the next room.",
                 ));
                 v
             }
@@ -350,11 +382,25 @@ impl App {
                 v.push(Entry::new(Choice::Leave, "Leave", "Leave the shop."));
                 v
             }
-            Screen::ActComplete => vec![Entry::new(
-                Choice::NextAct,
-                "Onward",
-                "Descend to the next act.",
-            )],
+            Screen::ActComplete => {
+                let mut v = Vec::new();
+                if run.rewards.is_some() {
+                    v.push(
+                        Entry::new(
+                            Choice::ReviewRewards,
+                            "Collect your rewards",
+                            "Anything left behind is lost when you move on.",
+                        )
+                        .color(theme::GOLD),
+                    );
+                }
+                v.push(Entry::new(
+                    Choice::NextAct,
+                    "Onward",
+                    "Descend to the next act.",
+                ));
+                v
+            }
             Screen::GameOver => vec![Entry::new(Choice::Quit, "Quit", "Leave the game.")],
             Screen::Combat | Screen::Map => Vec::new(),
         }
@@ -368,7 +414,11 @@ impl App {
             Choice::SkipCards => self.run.skip_cards(),
             Choice::RewardRelic => self.run.claim_relic(),
             Choice::Proceed => {
-                self.run.leave_rewards();
+                self.rewards_open = false;
+                Ok(())
+            }
+            Choice::ReviewRewards => {
+                self.rewards_open = self.run.rewards.is_some();
                 Ok(())
             }
             Choice::RestHeal => self.run.rest_heal().map(|_| ()),
@@ -395,7 +445,11 @@ impl App {
             Choice::BuyCard(i) => self.run.buy_card(i),
             Choice::BuyRelic(i) => self.run.buy_relic(i),
             Choice::Leave => self.run.leave_room(),
-            Choice::NextAct => self.run.next_act(),
+            Choice::NextAct => {
+                let r = self.run.next_act();
+                self.rewards_open = false;
+                r
+            }
             Choice::Quit => {
                 self.quit = true;
                 Ok(())
@@ -440,6 +494,7 @@ impl App {
         };
         match self.run.enter_node(id) {
             Ok(_) => {
+                self.rewards_open = false;
                 self.cursor = 0;
                 self.sync();
             }
@@ -469,25 +524,43 @@ impl App {
     fn on_key(&mut self, key: KeyEvent) {
         self.notice = None;
         if key.modifiers.contains(KeyModifiers::CONTROL) && key.code == KeyCode::Char('c') {
-            self.quit = true;
+            // A second Ctrl-C while asking means yes.
+            if self.confirm_quit {
+                self.quit = true;
+            } else {
+                self.ask_to_quit();
+            }
             return;
         }
-        if self.overlay {
+        if self.confirm_quit {
+            self.on_confirm_key(key.code);
+            return;
+        }
+        if self.overlay.is_some() {
             if matches!(
                 key.code,
-                KeyCode::Esc | KeyCode::Enter | KeyCode::Char('d') | KeyCode::Char(' ')
+                KeyCode::Esc
+                    | KeyCode::Enter
+                    | KeyCode::Char('d')
+                    | KeyCode::Char('p')
+                    | KeyCode::Char(' ')
             ) {
-                self.overlay = false;
+                self.overlay = None;
             }
             return;
         }
         match key.code {
             KeyCode::Char('q') => {
-                self.quit = true;
+                self.ask_to_quit();
                 return;
             }
+            // d = your deck, p = this fight's piles. They are different things.
             KeyCode::Char('d') => {
-                self.overlay = true;
+                self.overlay = Some(Overlay::Deck);
+                return;
+            }
+            KeyCode::Char('p') if self.combat.is_some() => {
+                self.overlay = Some(Overlay::Piles);
                 return;
             }
             _ => {}
@@ -496,6 +569,32 @@ impl App {
             Screen::Combat => self.on_combat_key(key.code),
             Screen::Map => self.on_map_key(key.code),
             _ => self.on_menu_key(key.code),
+        }
+    }
+
+    fn ask_to_quit(&mut self) {
+        self.confirm_quit = true;
+        self.confirm_yes = false;
+        self.overlay = None;
+    }
+
+    fn on_confirm_key(&mut self, code: KeyCode) {
+        match code {
+            KeyCode::Char('y') | KeyCode::Char('Y') => self.quit = true,
+            KeyCode::Char('n') | KeyCode::Char('N') | KeyCode::Esc => self.confirm_quit = false,
+            KeyCode::Left
+            | KeyCode::Right
+            | KeyCode::Tab
+            | KeyCode::Char('h')
+            | KeyCode::Char('l') => self.confirm_yes = !self.confirm_yes,
+            KeyCode::Enter | KeyCode::Char(' ') => {
+                if self.confirm_yes {
+                    self.quit = true;
+                } else {
+                    self.confirm_quit = false;
+                }
+            }
+            _ => {}
         }
     }
 
@@ -518,6 +617,11 @@ impl App {
             }
             KeyCode::Enter | KeyCode::Char(' ') => self.activate_cursor(),
             KeyCode::Esc if self.picking.take().is_some() => self.cursor = 0,
+            // Esc on the rewards screen is the same as continuing to the map.
+            KeyCode::Esc if self.screen() == Screen::Rewards => self.rewards_open = false,
+            KeyCode::Char('r') if self.screen() == Screen::ActComplete => {
+                self.rewards_open = self.run.rewards.is_some()
+            }
             _ => {}
         }
     }
@@ -542,6 +646,8 @@ impl App {
                 self.cursor = n.min(len.saturating_sub(1));
             }
             KeyCode::Enter | KeyCode::Char(' ') => self.enter_cursor_node(),
+            // Go back for rewards you skipped.
+            KeyCode::Char('r') => self.rewards_open = self.run.rewards.is_some(),
             _ => {}
         }
     }
@@ -600,19 +706,38 @@ impl App {
     }
 
     fn on_mouse(&mut self, m: MouseEvent) {
+        if self.confirm_quit {
+            match m.kind {
+                MouseEventKind::Moved | MouseEventKind::Drag(_) => {
+                    match self.hit_at(m.column, m.row) {
+                        Some(Hit::ConfirmYes) => self.confirm_yes = true,
+                        Some(Hit::ConfirmNo) => self.confirm_yes = false,
+                        _ => {}
+                    }
+                }
+                MouseEventKind::Down(MouseButton::Left) => match self.hit_at(m.column, m.row) {
+                    Some(Hit::ConfirmYes) => self.quit = true,
+                    // The No button, or anywhere outside the dialog.
+                    _ => self.confirm_quit = false,
+                },
+                MouseEventKind::Down(MouseButton::Right) => self.confirm_quit = false,
+                _ => {}
+            }
+            return;
+        }
         match m.kind {
             MouseEventKind::Moved | MouseEventKind::Drag(_) => self.on_hover(m.column, m.row),
             MouseEventKind::Down(MouseButton::Left) => {
                 self.notice = None;
-                if self.overlay {
-                    self.overlay = false;
+                if self.overlay.is_some() {
+                    self.overlay = None;
                     return;
                 }
                 self.on_click(m.column, m.row);
             }
             MouseEventKind::Down(MouseButton::Right) => {
-                if self.overlay {
-                    self.overlay = false;
+                if self.overlay.is_some() {
+                    self.overlay = None;
                 } else if let Some(ui) = self.combat.as_mut() {
                     ui.cancel_targeting();
                 } else if self.picking.take().is_some() {
@@ -626,7 +751,7 @@ impl App {
     }
 
     fn on_scroll(&mut self, delta: i32) {
-        if self.overlay {
+        if self.overlay.is_some() {
             return;
         }
         match self.screen() {
@@ -651,7 +776,7 @@ impl App {
     }
 
     fn on_hover(&mut self, x: u16, y: u16) {
-        if self.overlay {
+        if self.overlay.is_some() {
             return;
         }
         match self.hit_at(x, y) {
@@ -701,6 +826,14 @@ impl App {
                 }
             }
             Hit::Anywhere => self.finish_fight(),
+            Hit::Piles => {
+                if self.combat.is_some() {
+                    self.overlay = Some(Overlay::Piles);
+                }
+            }
+            Hit::Deck => self.overlay = Some(Overlay::Deck),
+            Hit::Rewards => self.rewards_open = self.run.rewards.is_some(),
+            Hit::ConfirmYes | Hit::ConfirmNo => {}
             Hit::Choice(i) => {
                 self.cursor = i;
                 self.activate_cursor();

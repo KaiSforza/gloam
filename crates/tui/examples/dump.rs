@@ -47,9 +47,33 @@ fn main() {
     if want("map") {
         println!("=== map ===\n{}", text(&mut app));
     }
+    if want("quit") {
+        press(&mut app, KeyCode::Char('q'));
+        println!("=== quit dialog ===\n{}", text(&mut app));
+        press(&mut app, KeyCode::Char('n'));
+    }
     press(&mut app, KeyCode::Enter);
     if want("combat") {
         println!("=== combat ===\n{}", text(&mut app));
+    }
+    if want("target") {
+        if let Some(ui) = app.combat.as_mut() {
+            ui.combat.enemies[0]
+                .statuses
+                .add(gloam_core::status::Status::Vulnerable, 1);
+            ui.combat
+                .player
+                .statuses
+                .add(gloam_core::status::Status::Strength, 1);
+            ui.combat.hand[0].id = gloam_core::card::CardId::Cut;
+            ui.select(0);
+        }
+        press(&mut app, KeyCode::Enter);
+        println!(
+            "=== target (aiming a Cut at a Vulnerable enemy, with +1 Strength) ===\n{}",
+            text(&mut app)
+        );
+        press(&mut app, KeyCode::Esc);
     }
     // Win the fight quickly to see rewards.
     if let Some(ui) = app.combat.as_mut() {
@@ -78,5 +102,10 @@ fn main() {
     press(&mut app, KeyCode::Enter);
     if want("rewards") {
         println!("=== rewards ===\n{}", text(&mut app));
+    }
+    // Skip, and come back to the map with the rewards still on offer.
+    press(&mut app, KeyCode::Esc);
+    if want("mapskip") {
+        println!("=== map after skipping rewards ===\n{}", text(&mut app));
     }
 }

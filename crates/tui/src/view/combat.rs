@@ -11,27 +11,29 @@ use gloam_core::combat::{Combat, Phase};
 use gloam_core::rewards::RoomKind;
 use gloam_core::run::Run;
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
-use ratatui::style::Style;
+use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Clear, Padding, Paragraph};
 use ratatui::Frame;
 
 const PANEL_W: u16 = 30;
 const PANEL_H: u16 = 17;
+const BUTTON_W: u16 = 24;
+const BUTTON_H: u16 = 3;
 
 pub fn draw(f: &mut Frame, area: Rect, run: &Run, ui: &CombatUi, hits: &mut Vec<HitRegion>) {
     let [stage, log, hand, bottom] = Layout::vertical([
         Constraint::Min(PANEL_H),
         Constraint::Length(3),
         Constraint::Length(CARD_H + 1),
-        Constraint::Length(1),
+        Constraint::Length(BUTTON_H),
     ])
     .areas(area);
 
     draw_stage(f, stage, ui, hits);
     draw_log(f, log, ui);
     draw_hand(f, hand, ui, hits);
-    draw_bottom(f, bottom, ui, hits);
+    draw_bottom(f, bottom, run, ui, hits);
 
     if ui.is_over() {
         draw_banner(f, stage, run, ui, hits);
@@ -55,7 +57,15 @@ fn draw_stage(f: &mut Frame, area: Rect, ui: &CombatUi, hits: &mut Vec<HitRegion
     for i in 0..c.enemies.len() {
         let rect = Rect::new(start + i as u16 * (PANEL_W + gap), y, PANEL_W, PANEL_H);
         let targeted = ui.targeting.is_some_and(|t| t.cursor == i);
-        draw_enemy(f, rect, c, i, targeted, ui.targeting.is_some());
+        draw_enemy(
+            f,
+            rect,
+            c,
+            i,
+            targeted,
+            ui.targeting.is_some(),
+            ui.target_preview(i),
+        );
         if c.enemies[i].is_alive() {
             hits.push(HitRegion {
                 rect,
@@ -87,7 +97,7 @@ fn draw_player(f: &mut Frame, rect: Rect, c: &Combat) {
     f.render_widget(block, rect);
 
     let mut lines = vec![Line::raw(""), Line::raw("")];
-    lines.extend(art_lines(&PLAYER_ART, theme::TEXT));
+    lines.extend(art_lines(&PLAYER_ART, theme::TEXT, theme::GOOD));
     lines.push(Line::raw(""));
     lines.push(hp_line(p.hp, p.max_hp, 10));
     lines.push(if p.block > 0 {
@@ -133,7 +143,36 @@ fn intent_line(c: &Combat, i: usize) -> Line<'static> {
     Line::from(parts)
 }
 
-fn draw_enemy(f: &mut Frame, rect: Rect, c: &Combat, i: usize, targeted: bool, targeting: bool) {
+/// "Takes 9" (or "Takes 4x3"), green if the hit is stronger than printed and
+/// red if weaker.
+fn preview_line(shown: i32, printed: i32, hits: u32) -> Line<'static> {
+    let color = if shown > printed {
+        theme::GOOD
+    } else if shown < printed {
+        theme::BAD
+    } else {
+        theme::TEXT
+    };
+    let amount = if hits > 1 {
+        format!("{shown}x{hits}")
+    } else {
+        shown.to_string()
+    };
+    Line::from(vec![
+        Span::styled("Takes ", fg(theme::DIM)),
+        Span::styled(amount, bold(color)),
+    ])
+}
+
+fn draw_enemy(
+    f: &mut Frame,
+    rect: Rect,
+    c: &Combat,
+    i: usize,
+    targeted: bool,
+    targeting: bool,
+    preview: Option<(i32, i32, u32)>,
+) {
     let e = &c.enemies[i];
     let label = enemy_label(c, i);
     if !e.is_alive() {
@@ -166,9 +205,12 @@ fn draw_enemy(f: &mut Frame, rect: Rect, c: &Combat, i: usize, targeted: bool, t
     let mut lines = vec![
         intent_line(c, i),
         Line::styled(e.intent.name().to_string(), fg(theme::DIM)),
-        Line::raw(""),
+        match preview {
+            Some((shown, printed, hits)) => preview_line(shown, printed, hits),
+            None => Line::raw(""),
+        },
     ];
-    lines.extend(art_lines(&enemy_art(e.kind), theme::TEXT));
+    lines.extend(art_lines(&enemy_art(e.kind), theme::TEXT, theme::ATTACK));
     lines.push(Line::raw(""));
     lines.push(hp_line(e.hp, e.max_hp, 10));
     lines.push(if e.block > 0 {
@@ -209,7 +251,7 @@ fn prompt(ui: &CombatUi) -> Line<'static> {
         );
     }
     Line::styled(
-        "←/→ or 1-9 select   Enter play   e end turn   d deck & piles   q quit",
+        "←/→ or 1-9 select   Enter play   e end turn   d deck   p piles   q quit",
         fg(theme::DIM),
     )
 }
@@ -253,7 +295,13 @@ fn draw_hand(f: &mut Frame, area: Rect, ui: &CombatUi, hits: &mut Vec<HitRegion>
         let y = if selected { area.y } else { area.y + 1 };
         let rect = Rect::new(x, y, CARD_W, CARD_H);
         let playable = discarding || c.can_play(i);
-        draw_card(f, rect, card.id, CardLook { selected, playable });
+        draw_card(
+            f,
+            rect,
+            card.id,
+            CardLook { selected, playable },
+            &ui.card_segments(i),
+        );
         hits.push(HitRegion {
             rect: Rect::new(x, area.y, CARD_W, CARD_H + 1),
             hit: Hit::Card(i),
@@ -261,32 +309,66 @@ fn draw_hand(f: &mut Frame, area: Rect, ui: &CombatUi, hits: &mut Vec<HitRegion>
     }
 }
 
-fn draw_bottom(f: &mut Frame, area: Rect, ui: &CombatUi, hits: &mut Vec<HitRegion>) {
+fn draw_bottom(f: &mut Frame, area: Rect, run: &Run, ui: &CombatUi, hits: &mut Vec<HitRegion>) {
     let c = &ui.combat;
-    let piles = Line::from(vec![
-        Span::styled(" Draw ", fg(theme::DIM)),
-        Span::styled(c.draw.len().to_string(), bold(theme::TEXT)),
-        Span::styled("   Discard ", fg(theme::DIM)),
-        Span::styled(c.discard.len().to_string(), bold(theme::TEXT)),
-        Span::styled("   Exhaust ", fg(theme::DIM)),
-        Span::styled(c.exhaust.len().to_string(), bold(theme::TEXT)),
-        Span::styled(format!("   Turn {}", c.turn), fg(theme::DIM)),
-    ]);
-    f.render_widget(Paragraph::new(piles), area);
 
-    let button = Rect::new(area.right().saturating_sub(22), area.y, 20, 1);
-    let can_end = c.phase == Phase::PlayerTurn;
-    let style = if can_end {
-        Style::new()
-            .fg(ratatui::style::Color::Black)
-            .bg(theme::ACCENT)
-            .add_modifier(ratatui::style::Modifier::BOLD)
-    } else {
-        fg(theme::DIM)
-    };
+    // Pile counts and the deck count, each clickable.
+    let y = area.y + area.height / 2;
+    let piles = format!(
+        " Draw {}   Discard {}   Exhaust {}  (p) ",
+        c.draw.len(),
+        c.discard.len(),
+        c.exhaust.len()
+    );
+    let deck = format!(" Deck {}  (d) ", run.deck.len());
+    let turn = format!("   Turn {}", c.turn);
+    let piles_w = piles.chars().count() as u16;
+    let deck_w = deck.chars().count() as u16;
+    let line = Line::from(vec![
+        Span::styled(piles, fg(theme::TEXT)),
+        Span::styled(deck, fg(theme::TEXT)),
+        Span::styled(turn, fg(theme::DIM)),
+    ]);
     f.render_widget(
-        Paragraph::new(Line::styled(" End Turn (e) ", style)).alignment(Alignment::Center),
-        button,
+        Paragraph::new(line),
+        Rect::new(area.x, y, area.width.saturating_sub(BUTTON_W + 2), 1),
+    );
+    hits.push(HitRegion {
+        rect: Rect::new(area.x, y, piles_w, 1),
+        hit: Hit::Piles,
+    });
+    hits.push(HitRegion {
+        rect: Rect::new(area.x + piles_w, y, deck_w, 1),
+        hit: Hit::Deck,
+    });
+
+    // A big End Turn button.
+    let button = Rect::new(
+        area.right().saturating_sub(BUTTON_W + 2),
+        area.y,
+        BUTTON_W,
+        BUTTON_H.min(area.height),
+    );
+    let can_end = c.phase == Phase::PlayerTurn;
+    let (block_style, text_style) = if can_end {
+        (
+            Style::new().fg(Color::Black).bg(theme::ACCENT),
+            Style::new()
+                .fg(Color::Black)
+                .bg(theme::ACCENT)
+                .add_modifier(Modifier::BOLD),
+        )
+    } else {
+        (fg(theme::DIM), fg(theme::DIM))
+    };
+    let block = Block::bordered()
+        .border_type(BorderType::Thick)
+        .style(block_style);
+    let inner = block.inner(button);
+    f.render_widget(block, button);
+    f.render_widget(
+        Paragraph::new(Line::styled("End Turn  (e)", text_style)).alignment(Alignment::Center),
+        inner,
     );
     if can_end {
         hits.push(HitRegion {

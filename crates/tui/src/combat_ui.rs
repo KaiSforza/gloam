@@ -1,7 +1,7 @@
 //! UI-side state for a fight: which card is selected, targeting, and the
 //! text log. All rules stay in `gloam_core::combat`.
 
-use gloam_core::card::CardId;
+use gloam_core::card::{CardId, Segment};
 use gloam_core::combat::{Action, ActionError, Combat, Phase};
 use gloam_core::encounter::EncounterId;
 use gloam_core::event::{Combatant, Event};
@@ -198,19 +198,13 @@ impl CombatUi {
         let def = self.combat.hand[hand_index].id.def();
         match def.target {
             gloam_core::card::CardTarget::Enemy => {
-                let living = self.combat.living_enemies();
-                match living.as_slice() {
-                    [] => {}
-                    [only] => self.run(Action::PlayCard {
+                // Always ask, even with a single enemy: the player confirms
+                // the target (and sees the damage preview) before it's spent.
+                if let Some(&first) = self.combat.living_enemies().first() {
+                    self.targeting = Some(Targeting {
                         hand_index,
-                        target: Some(*only),
-                    }),
-                    [first, ..] => {
-                        self.targeting = Some(Targeting {
-                            hand_index,
-                            cursor: *first,
-                        })
-                    }
+                        cursor: first,
+                    });
                 }
             }
             _ => self.run(Action::PlayCard {
@@ -278,6 +272,32 @@ impl CombatUi {
         }
     }
 
+    /// Rules text for the card at `hand_index`, with the player's statuses
+    /// applied. While that card is being aimed, the highlighted enemy's
+    /// Vulnerable counts too.
+    pub fn card_segments(&self, hand_index: usize) -> Vec<Segment> {
+        let Some(card) = self.combat.hand.get(hand_index) else {
+            return Vec::new();
+        };
+        let target = self
+            .targeting
+            .filter(|t| t.hand_index == hand_index)
+            .and_then(|t| self.combat.enemies.get(t.cursor))
+            .map(|e| &e.statuses);
+        card.id.def().segments(&self.combat.player.statuses, target)
+    }
+
+    /// What the card being aimed would do to `enemy`, if it is the highlighted
+    /// target: (damage per hit, printed damage, hits).
+    pub fn target_preview(&self, enemy: usize) -> Option<(i32, i32, u32)> {
+        let t = self.targeting.filter(|t| t.cursor == enemy)?;
+        let card = self.combat.hand.get(t.hand_index)?;
+        let e = self.combat.enemies.get(enemy)?;
+        card.id
+            .def()
+            .damage_preview(&self.combat.player.statuses, &e.statuses)
+    }
+
     pub fn pile_counts(cards: &[gloam_core::card::Card]) -> Vec<(CardId, usize)> {
         let mut counts: Vec<(CardId, usize)> = Vec::new();
         for c in cards {
@@ -332,11 +352,18 @@ mod tests {
     }
 
     #[test]
-    fn single_enemy_is_targeted_automatically() {
+    fn a_single_enemy_still_has_to_be_chosen() {
         let mut u = ui(&[LEECH]);
         set_hand(&mut u, &[CardId::Cut]);
         let hp = u.combat.enemies[0].hp;
         u.play_selected();
+        assert_eq!(u.targeting.map(|t| t.cursor), Some(0));
+        assert_eq!(
+            u.combat.enemies[0].hp, hp,
+            "nothing is spent until confirmed"
+        );
+        assert_eq!(u.combat.hand.len(), 1);
+        u.confirm_target();
         assert!(u.targeting.is_none());
         assert_eq!(u.combat.enemies[0].hp, hp - 6);
     }
@@ -389,6 +416,68 @@ mod tests {
         u.click_enemy(1);
         assert!(u.combat.hand.is_empty());
         assert!(u.combat.enemies[1].hp < u.combat.enemies[1].max_hp);
+    }
+
+    fn numbers(segs: &[Segment]) -> Vec<(i32, i32)> {
+        segs.iter()
+            .filter_map(|s| match s {
+                Segment::Number { shown, base } => Some((*shown, *base)),
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn card_text_follows_the_players_statuses() {
+        let mut u = ui(&[LEECH]);
+        set_hand(&mut u, &[CardId::Cut, CardId::Shroud]);
+        assert_eq!(numbers(&u.card_segments(0)), vec![(6, 6)]);
+        u.combat
+            .player
+            .statuses
+            .add(gloam_core::status::Status::Strength, 2);
+        u.combat
+            .player
+            .statuses
+            .add(gloam_core::status::Status::Dexterity, -1);
+        assert_eq!(numbers(&u.card_segments(0)), vec![(8, 6)]);
+        assert_eq!(numbers(&u.card_segments(1)), vec![(4, 5)]);
+        assert!(u.card_segments(9).is_empty());
+    }
+
+    #[test]
+    fn aiming_at_a_vulnerable_enemy_shows_the_real_damage() {
+        let mut u = ui(&[LEECH, LEECH]);
+        u.combat.enemies[1]
+            .statuses
+            .add(gloam_core::status::Status::Vulnerable, 1);
+        set_hand(&mut u, &[CardId::Cut, CardId::Cut]);
+        u.play(0);
+        // Aiming at the plain enemy: no change.
+        assert_eq!(numbers(&u.card_segments(0)), vec![(6, 6)]);
+        assert_eq!(u.target_preview(0), Some((6, 6, 1)));
+        assert_eq!(u.target_preview(1), None, "only the aimed enemy previews");
+        // Move to the vulnerable one: 6 -> 9.
+        u.move_target(1);
+        assert_eq!(numbers(&u.card_segments(0)), vec![(9, 6)]);
+        assert_eq!(u.target_preview(1), Some((9, 6, 1)));
+        // The other card in hand isn't being aimed, so it isn't affected.
+        assert_eq!(numbers(&u.card_segments(1)), vec![(6, 6)]);
+        // Confirming really does 9.
+        let hp = u.combat.enemies[1].hp;
+        u.confirm_target();
+        assert_eq!(u.combat.enemies[1].hp, hp - 9);
+    }
+
+    #[test]
+    fn no_preview_when_not_aiming() {
+        let mut u = ui(&[LEECH]);
+        set_hand(&mut u, &[CardId::Cut]);
+        assert_eq!(u.target_preview(0), None);
+        u.play_selected();
+        assert!(u.target_preview(0).is_some());
+        u.cancel_targeting();
+        assert_eq!(u.target_preview(0), None);
     }
 
     #[test]
@@ -450,6 +539,7 @@ mod tests {
         let mut u = ui(&[LEECH]);
         set_hand(&mut u, &[CardId::Cut]);
         u.play_selected();
+        u.confirm_target();
         let text = u.log.join("\n");
         assert!(text.contains("You play Cut."), "{text}");
         assert!(text.contains("Mire Leech takes 6 damage."), "{text}");
@@ -483,6 +573,7 @@ mod tests {
         u.combat.enemies[0].hp = 1;
         set_hand(&mut u, &[CardId::Cut, CardId::Cut]);
         u.play_selected();
+        u.confirm_target();
         assert!(u.is_over());
         let before = u.combat.hand.len();
         u.play_selected();

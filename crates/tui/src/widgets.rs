@@ -1,17 +1,20 @@
 //! Reusable drawing pieces: bars, cards, placeholder art.
 
 use crate::theme::{self, bold, fg};
-use gloam_core::card::{CardId, CardKind};
+use gloam_core::card::{CardId, CardKind, Segment};
 use gloam_core::enemy::EnemyKind;
 use gloam_core::status::Statuses;
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
-use ratatui::style::Style;
+use ratatui::style::{Color, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Clear, Paragraph, Wrap};
 use ratatui::Frame;
 
 pub const CARD_W: u16 = 14;
 pub const CARD_H: u16 = 14;
+
+/// The glyph art uses for glowing eyes; drawn in its own color.
+pub const EYE: char = '◉';
 
 /// A bar like `████░░░░`. A creature with any HP left always shows at least
 /// one filled cell.
@@ -61,54 +64,104 @@ pub fn contains(rect: Rect, x: u16, y: u16) -> bool {
 }
 
 // ---- placeholder art ----------------------------------------------------
+//
+// All art is drawn with box-drawing and block characters, not ASCII.
 
 pub fn card_art(id: CardId) -> [&'static str; 5] {
     match id {
-        CardId::Cut => ["    /", "   /", "  /", " /", "/"],
-        CardId::Shroud => [" .----. ", "/      \\", "|      |", "|      |", "'------'"],
-        CardId::Fade => [" .  .  . ", "  .   .", " .  .  .", "  .   .", " .  .  ."],
-        CardId::Sting => ["   *", "  /|\\", "   |", "   |", "   v"],
-        CardId::VenomKiss => ["  .-\"-.", " ( ~~~ )", "  \\_o_/", "   | |", "   '-'"],
-        CardId::Flurry => ["/ / /", " / / /", "  / / /", "   / / /", "    / / /"],
-        CardId::Gale => [" ~~~~~~>", "  ~~~~~>", " ~~~~~~>", "  ~~~~~>", " ~~~~~~>"],
-        CardId::Siphon => [" \\  |  /", "  \\ | /", "   \\|/", "    V", "   (_)"],
+        CardId::Cut => ["      ╱╱", "     ╱╱", "  ╲ ╱╱", "  ━╋╱", "   ┃"],
+        CardId::Shroud => [
+            "  ╭───╮  ",
+            " ╱ ╲ ╱ ╲ ",
+            "│   ╳   │",
+            "│  ╱ ╲  │",
+            "╰───────╯",
+        ],
+        CardId::Fade => [
+            "░░▒▒▓▓▒▒░░",
+            " ░░▒▒▓▒▒░░",
+            "  ░░▒▓▒░░",
+            "   ░░▒▒░░",
+            "    ░░░░",
+        ],
+        CardId::Sting => ["     ▲", "    ╱│╲", "     │", "     │", "     ╵"],
+        CardId::VenomKiss => ["    ╭╮", "   ╭╯╰╮", "  ╭╯ ◦╰╮", "  ╰╮  ╭╯", "   ╰──╯"],
+        CardId::Flurry => ["╱ ╱ ╱ ╱", " ╱ ╱ ╱ ╱", "╱ ╱ ╱ ╱", " ╱ ╱ ╱ ╱", "╱ ╱ ╱ ╱"],
+        CardId::Gale => [
+            "  ───────╮",
+            " ─────────╯",
+            "  ───────╮",
+            " ─────────╯",
+            "  ─────╮",
+        ],
+        CardId::Siphon => ["╲  │  ╱", " ╲ │ ╱", "  ╲│╱", "   ▼", "  ╰─╯"],
     }
 }
 
 pub fn enemy_art(kind: EnemyKind) -> [&'static str; 6] {
     match kind {
         EnemyKind::MireLeech => [
-            "   ________",
-            "  / o    o \\~~",
-            " |    __    |",
-            "  \\__/  \\__/",
-            "   ~~~~~~~~",
+            "     ╭──────────╮",
+            "    ╱ ◉      ◉ ╲╌╌",
+            "   │    ╰────╯   │",
+            "    ╲╱╲╱╲╱╲╱╲╱╲╱",
+            "     ╰╯╰╯╰╯╰╯",
             "",
         ],
-        EnemyKind::BogWisp => ["     .", "    /|\\", "   ( o )", "    \\|/", "    ~ ~", ""],
+        EnemyKind::BogWisp => [
+            "     ╭╮",
+            "    ╱││╲",
+            "   │ ◉◉ │",
+            "    ╲╰╯╱",
+            "    ╱╱╲╲",
+            "   ╰╯  ╰╯",
+        ],
         EnemyKind::RotHound => [
-            "   /\\_/\\",
-            "  ( x x )___",
-            "   \\ v /    \\",
-            "   /|   |\\  |",
-            "  / |___| \\_/",
-            "  ^^     ^^",
+            "    ╱╲    ╱╲",
+            "   ╱  ╲──╱  ╲",
+            "  │ ◉    ◉    ╰──╮",
+            "  │     ▼        │",
+            "  ╰╮╭╮╭╮╭╮╭╮╭──╯",
+            "   ╰╯╰╯╰╯╰╯╰╯",
         ],
     }
 }
 
+/// The Haunter: a hooded wraith with a tattered hem.
 pub const PLAYER_ART: [&str; 6] = [
-    "    .-\"\"\"-.",
-    "   /  o o  \\",
-    "  |    ^    |",
-    "  |  \\___/  |",
-    "   \\  ___  /",
-    "    ~~~~~~~",
+    "   ╭──────────╮",
+    "  ╱ ▄▄▄▄▄▄▄▄▄▄ ╲",
+    "  │ █◉      ◉█ │",
+    "  │ █  ╲╱╲╱  █ │",
+    "  │ ▀▄▄▄▄▄▄▄▄▀ │",
+    "  ╰╲╱╲╱╲╱╲╱╲╱╲╱╯",
 ];
 
-pub fn art_lines(art: &[&str], color: ratatui::style::Color) -> Vec<Line<'static>> {
+/// Art as colored lines. [`EYE`] glyphs get `eye`; everything else `base`.
+/// Lines are padded to the widest one, so centering moves the art as a block
+/// instead of each line on its own (which would shear the picture).
+pub fn art_lines(art: &[&str], base: Color, eye: Color) -> Vec<Line<'static>> {
+    let width = art.iter().map(|l| l.chars().count()).max().unwrap_or(0);
     art.iter()
-        .map(|l| Line::styled((*l).to_string(), fg(color)))
+        .map(|l| {
+            let padded = format!("{l:<width$}");
+            let mut spans: Vec<Span<'static>> = Vec::new();
+            let mut run = String::new();
+            for c in padded.chars() {
+                if c == EYE {
+                    if !run.is_empty() {
+                        spans.push(Span::styled(std::mem::take(&mut run), fg(base)));
+                    }
+                    spans.push(Span::styled(c.to_string(), bold(eye)));
+                } else {
+                    run.push(c);
+                }
+            }
+            if !run.is_empty() {
+                spans.push(Span::styled(run, fg(base)));
+            }
+            Line::from(spans)
+        })
         .collect()
 }
 
@@ -120,7 +173,36 @@ pub struct CardLook {
     pub playable: bool,
 }
 
-pub fn draw_card(f: &mut Frame, area: Rect, id: CardId, look: CardLook) {
+/// Rules text with adjusted numbers colored: green when the real value is
+/// higher than the printed one, red when lower. With `colorize` off (an
+/// unplayable card) everything uses `base`.
+pub fn segment_spans(segs: &[Segment], base: Style, colorize: bool) -> Vec<Span<'static>> {
+    segs.iter()
+        .map(|s| match s {
+            Segment::Text(t) => Span::styled(t.clone(), base),
+            Segment::Number {
+                shown,
+                base: printed,
+            } => {
+                let style = if !colorize || shown == printed {
+                    base
+                } else if shown > printed {
+                    bold(theme::GOOD)
+                } else {
+                    bold(theme::BAD)
+                };
+                Span::styled(shown.to_string(), style)
+            }
+        })
+        .collect()
+}
+
+/// The rules text of a card with no statuses in play.
+pub fn plain_segments(id: CardId) -> Vec<Segment> {
+    id.def().segments(&Statuses::default(), None)
+}
+
+pub fn draw_card(f: &mut Frame, area: Rect, id: CardId, look: CardLook, desc: &[Segment]) {
     let def = id.def();
     let color = theme::kind_color(def.kind);
     let border = if look.selected {
@@ -168,7 +250,7 @@ pub fn draw_card(f: &mut Frame, area: Rect, id: CardId, look: CardLook) {
     );
     let art_color = if look.playable { color } else { theme::DIM };
     f.render_widget(
-        Paragraph::new(art_lines(&card_art(id), art_color)).alignment(Alignment::Center),
+        Paragraph::new(art_lines(&card_art(id), art_color, art_color)).alignment(Alignment::Center),
         art_area,
     );
     let text_style: Style = if look.playable {
@@ -177,8 +259,7 @@ pub fn draw_card(f: &mut Frame, area: Rect, id: CardId, look: CardLook) {
         fg(theme::DIM)
     };
     f.render_widget(
-        Paragraph::new(def.description())
-            .style(text_style)
+        Paragraph::new(Line::from(segment_spans(desc, text_style, look.playable)))
             .wrap(Wrap { trim: true }),
         text_area,
     );
@@ -220,14 +301,11 @@ mod tests {
         assert!(!contains(r, 8, 5) && !contains(r, 5, 7) && !contains(r, 4, 5));
     }
 
-    #[test]
-    fn every_card_and_enemy_has_art_that_fits() {
+    fn all_art() -> Vec<(String, &'static str)> {
+        let mut v = Vec::new();
         for id in CardId::ALL {
             for line in card_art(id) {
-                assert!(
-                    line.chars().count() <= (CARD_W - 2) as usize,
-                    "{id:?}: {line}"
-                );
+                v.push((format!("{id:?}"), line));
             }
         }
         for kind in [
@@ -236,11 +314,76 @@ mod tests {
             EnemyKind::RotHound,
         ] {
             for line in enemy_art(kind) {
-                assert!(line.chars().count() <= 26, "{kind:?}: {line}");
+                v.push((format!("{kind:?}"), line));
             }
         }
         for line in PLAYER_ART {
-            assert!(line.chars().count() <= 26);
+            v.push(("Haunter".to_string(), line));
         }
+        v
+    }
+
+    #[test]
+    fn art_fits() {
+        for id in CardId::ALL {
+            for line in card_art(id) {
+                assert!(
+                    line.chars().count() <= (CARD_W - 2) as usize,
+                    "{id:?}: {line}"
+                );
+            }
+        }
+        for (who, line) in all_art() {
+            assert!(line.chars().count() <= 26, "{who}: {line}");
+        }
+    }
+
+    #[test]
+    fn art_uses_box_drawing_not_ascii_lines() {
+        for (who, line) in all_art() {
+            for c in line.chars() {
+                assert!(
+                    !matches!(
+                        c,
+                        '/' | '\\' | '|' | '_' | '-' | '+' | '=' | '<' | '>' | '(' | ')'
+                    ),
+                    "{who}: ASCII {c:?} in {line:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn eyes_get_their_own_color() {
+        let lines = art_lines(&PLAYER_ART, theme::TEXT, theme::GOOD);
+        let eyes: Vec<&Span> = lines
+            .iter()
+            .flat_map(|l| l.spans.iter())
+            .filter(|s| s.content.contains(EYE))
+            .collect();
+        assert_eq!(eyes.len(), 2);
+        for e in eyes {
+            assert_eq!(e.style.fg, Some(theme::GOOD));
+        }
+    }
+
+    #[test]
+    fn modified_numbers_are_colored() {
+        let base = fg(theme::TEXT);
+        let segs = vec![
+            Segment::Text("Deal ".into()),
+            Segment::Number { shown: 9, base: 6 },
+            Segment::Text(" / ".into()),
+            Segment::Number { shown: 4, base: 6 },
+            Segment::Text(" / ".into()),
+            Segment::Number { shown: 6, base: 6 },
+        ];
+        let spans = segment_spans(&segs, base, true);
+        assert_eq!(spans[1].style.fg, Some(theme::GOOD));
+        assert_eq!(spans[3].style.fg, Some(theme::BAD));
+        assert_eq!(spans[5].style.fg, Some(theme::TEXT));
+        // Unplayable cards stay uniformly dim.
+        let dim = segment_spans(&segs, fg(theme::DIM), false);
+        assert!(dim.iter().all(|s| s.style.fg == Some(theme::DIM)));
     }
 }

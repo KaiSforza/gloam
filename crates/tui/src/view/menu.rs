@@ -4,7 +4,7 @@
 use crate::app::{App, Choice, Entry, Hit, HitRegion, Screen};
 use crate::theme::{self, bold, fg};
 use crate::view::pick_title;
-use crate::widgets::{centered, draw_card, CardLook, CARD_H, CARD_W};
+use crate::widgets::{centered, draw_card, plain_segments, CardLook, CARD_H, CARD_W};
 use gloam_core::run::{Room, Run};
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Modifier, Style};
@@ -143,6 +143,7 @@ fn draw_rewards(
                 selected,
                 playable: true,
             },
+            &plain_segments(*id),
         );
         app.hits.push(HitRegion {
             rect: Rect::new(r.x, card_y, CARD_W, CARD_H + 1),

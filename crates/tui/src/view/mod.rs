@@ -6,14 +6,15 @@ mod map;
 mod menu;
 mod overlay;
 
-use crate::app::{App, Pick, Screen};
+use crate::app::{App, Hit, HitRegion, Pick, Screen};
 use crate::theme::{self, bold, fg};
 use crate::widgets::centered;
 use crate::{MIN_HEIGHT, MIN_WIDTH};
 use gloam_core::run::Run;
 use ratatui::layout::{Constraint, Layout, Rect};
+use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Clear, Paragraph};
+use ratatui::widgets::{Block, BorderType, Clear, Paragraph};
 use ratatui::Frame;
 
 pub fn draw(app: &mut App, f: &mut Frame) {
@@ -21,6 +22,9 @@ pub fn draw(app: &mut App, f: &mut Frame) {
     let area = f.area();
     if area.width < MIN_WIDTH || area.height < MIN_HEIGHT {
         draw_too_small(f, area);
+        if app.confirm_quit {
+            draw_confirm(f, area, app);
+        }
         return;
     }
     let [top, body] = Layout::vertical([Constraint::Length(1), Constraint::Min(0)]).areas(area);
@@ -45,8 +49,65 @@ pub fn draw(app: &mut App, f: &mut Frame) {
             r,
         );
     }
-    if app.overlay {
-        overlay::draw(f, body, app);
+    if let Some(which) = app.overlay {
+        overlay::draw(f, body, app, which);
+    }
+    if app.confirm_quit {
+        draw_confirm(f, area, app);
+    }
+}
+
+/// "Quit?" dialog. Drawn last, so its buttons are the topmost click targets.
+fn draw_confirm(f: &mut Frame, area: Rect, app: &mut App) {
+    let r = centered(area, 46, 10);
+    f.render_widget(Clear, r);
+    let block = Block::bordered()
+        .border_type(BorderType::Double)
+        .border_style(bold(theme::SELECT))
+        .title(Line::styled(" Quit? ", bold(theme::TEXT)));
+    let inner = block.inner(r);
+    f.render_widget(block, r);
+    f.render_widget(
+        Paragraph::new(vec![
+            Line::raw(""),
+            Line::styled("Leave Gloam?", bold(theme::TEXT)),
+            Line::styled(
+                format!("Seed {} replays this run.", app.run.seed),
+                fg(theme::DIM),
+            ),
+        ])
+        .centered(),
+        Rect::new(inner.x, inner.y, inner.width, inner.height.min(3)),
+    );
+
+    let (bw, bh, gap) = (14u16, 3u16, 4u16);
+    let total = bw * 2 + gap;
+    let x0 = inner.x + inner.width.saturating_sub(total) / 2;
+    let y = inner.bottom().saturating_sub(bh + 1).max(inner.y);
+    for (i, (label, hit)) in [("Yes (y)", Hit::ConfirmYes), ("No (n)", Hit::ConfirmNo)]
+        .into_iter()
+        .enumerate()
+    {
+        let selected = (hit == Hit::ConfirmYes) == app.confirm_yes;
+        let rect = Rect::new(x0 + i as u16 * (bw + gap), y, bw, bh);
+        let style = if selected {
+            Style::new()
+                .fg(Color::Black)
+                .bg(theme::SELECT)
+                .add_modifier(Modifier::BOLD)
+        } else {
+            fg(theme::TEXT)
+        };
+        let button = Block::bordered()
+            .border_type(BorderType::Thick)
+            .style(style);
+        let inside = button.inner(rect);
+        f.render_widget(button, rect);
+        f.render_widget(
+            Paragraph::new(Line::styled(label, style)).centered(),
+            inside,
+        );
+        app.hits.push(HitRegion { rect, hit });
     }
 }
 

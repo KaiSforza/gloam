@@ -1,10 +1,10 @@
-//! The deck / piles viewer (`d`).
+//! The deck viewer (`d`) and the combat piles viewer (`p`).
 
-use crate::app::App;
+use crate::app::{App, Overlay};
 use crate::combat_ui::CombatUi;
 use crate::theme::{self, bold, fg};
 use crate::widgets::centered;
-use gloam_core::card::CardId;
+use gloam_core::card::{Card, CardId};
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Clear, Paragraph};
@@ -30,18 +30,25 @@ fn pile_lines(title: &str, counts: &[(CardId, usize)]) -> Vec<Line<'static>> {
     lines
 }
 
-pub fn draw(f: &mut Frame, area: Rect, app: &App) {
+pub fn draw(f: &mut Frame, area: Rect, app: &App, which: Overlay) {
     let rect = centered(area, 130, 34.min(area.height));
     f.render_widget(Clear, rect);
+    let title = match which {
+        Overlay::Deck => " Deck  (Esc to close) ",
+        Overlay::Piles => " Draw, discard and exhaust piles  (Esc to close) ",
+    };
     let block = Block::bordered()
         .border_type(BorderType::Rounded)
         .border_style(bold(theme::ACCENT))
-        .title(Line::styled(" Deck  (Esc to close) ", bold(theme::TEXT)));
+        .title(Line::styled(title, bold(theme::TEXT)));
     let inner = block.inner(rect);
     f.render_widget(block, rect);
 
-    match app.combat.as_ref() {
-        Some(ui) => {
+    match which {
+        Overlay::Piles => {
+            let Some(ui) = app.combat.as_ref() else {
+                return;
+            };
             let c = &ui.combat;
             // Draw pile order is hidden: show contents only.
             let cols = Layout::horizontal([Constraint::Ratio(1, 3); 3]).split(inner);
@@ -61,13 +68,13 @@ pub fn draw(f: &mut Frame, area: Rect, app: &App) {
                 cols[2],
             );
         }
-        None => {
-            let cards: Vec<gloam_core::card::Card> = app
+        Overlay::Deck => {
+            let cards: Vec<Card> = app
                 .run
                 .deck
                 .iter()
                 .enumerate()
-                .map(|(i, &id)| gloam_core::card::Card { uid: i as u32, id })
+                .map(|(i, &id)| Card { uid: i as u32, id })
                 .collect();
             f.render_widget(
                 Paragraph::new(pile_lines("Your deck", &CombatUi::pile_counts(&cards))),

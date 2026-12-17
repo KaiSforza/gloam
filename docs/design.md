@@ -91,9 +91,12 @@ Starting deck: 5 Cut, 5 Shroud, 1 Fade, 1 Sting.
 ## Rewards
 
 `Run::finish_combat(combat, RoomKind)` rolls rewards after a win, from the
-`Rewards` stream keyed by fight number. Each reward is claimed on its own, and the
-player may leave the rest (`Run::leave_rewards`). `Run::start_combat` refuses to
-start while rewards are unclaimed.
+`Rewards` stream keyed by fight number. Each reward is claimed on its own. Winning
+ends the fight room at once and opens the map; unclaimed rewards stay claimable
+until the player enters the next room (or act), which forfeits what is left. The UI
+uses this so a player can skip the reward screen and come back to it
+(`Run::leave_rewards` forfeits explicitly). `Run::start_combat` still refuses to
+start directly while rewards are pending.
 
 | Reward      | Normal room         | Elite room            |
 | ----------- | ------------------- | --------------------- |

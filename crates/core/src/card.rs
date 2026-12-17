@@ -1,6 +1,7 @@
 //! Card definitions. Each card is data: a cost and a list of [`Effect`]s.
 
-use crate::status::Status;
+use crate::combat::{calc_attack, calc_block};
+use crate::status::{Status, Statuses};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CardKind {
@@ -53,33 +54,116 @@ pub struct CardDef {
     pub exhaust: bool,
 }
 
+/// A piece of a card's rules text. Numbers that statuses can change (damage,
+/// block) are kept apart so the UI can color them: green when the real value
+/// is higher than the printed one, red when lower.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Segment {
+    Text(String),
+    /// `shown` is what will really happen; `base` is the printed value.
+    Number {
+        shown: i32,
+        base: i32,
+    },
+}
+
+fn text(s: impl Into<String>) -> Segment {
+    Segment::Text(s.into())
+}
+
 impl CardDef {
-    /// Rules text generated from the effects, so text and behaviour can't drift.
-    pub fn description(&self) -> String {
-        let mut parts: Vec<String> = self
-            .effects
-            .iter()
-            .map(|e| match *e {
-                Effect::Damage { amount, hits: 1 } => format!("Deal {amount} damage."),
+    /// Rules text with damage and block adjusted for the player's statuses
+    /// (Strength, Weak, Dexterity, Frail) and, if `target` is given, that
+    /// enemy's (Vulnerable). Generated from the effects, so text and
+    /// behaviour can't drift.
+    pub fn segments(&self, player: &Statuses, target: Option<&Statuses>) -> Vec<Segment> {
+        let none = Statuses::default();
+        let target = target.unwrap_or(&none);
+        let to_all = if self.target == CardTarget::AllEnemies {
+            " to ALL enemies"
+        } else {
+            ""
+        };
+        let mut sentences: Vec<Vec<Segment>> = Vec::new();
+        for e in &self.effects {
+            sentences.push(match *e {
                 Effect::Damage { amount, hits } => {
-                    format!("Deal {amount} damage {hits} times.")
+                    let shown = calc_attack(amount, player, target);
+                    let times = if hits == 1 {
+                        String::new()
+                    } else {
+                        format!(" {hits} times")
+                    };
+                    vec![
+                        text("Deal "),
+                        Segment::Number {
+                            shown,
+                            base: amount,
+                        },
+                        text(format!(" damage{times}{to_all}.")),
+                    ]
                 }
-                Effect::Block(n) => format!("Gain {n} Block."),
+                Effect::Block(n) => vec![
+                    text("Gain "),
+                    Segment::Number {
+                        shown: calc_block(n, player),
+                        base: n,
+                    },
+                    text(" Block."),
+                ],
                 Effect::Apply { status, amount } => {
-                    format!("Apply {amount} {}.", status.name())
+                    vec![text(format!("Apply {amount} {}{to_all}.", status.name()))]
                 }
                 Effect::ApplySelf { status, amount } => {
-                    format!("Gain {amount} {}.", status.name())
+                    vec![text(format!("Gain {amount} {}.", status.name()))]
                 }
-                Effect::Draw(n) => format!("Draw {n}."),
-                Effect::Energy(n) => format!("Gain {n} Energy."),
-                Effect::Discard(n) => format!("Discard {n}."),
-            })
-            .collect();
-        if self.exhaust {
-            parts.push("Exhaust.".into());
+                Effect::Draw(n) => vec![text(format!("Draw {n}."))],
+                Effect::Energy(n) => vec![text(format!("Gain {n} Energy."))],
+                Effect::Discard(n) => vec![text(format!("Discard {n}."))],
+            });
         }
-        parts.join(" ")
+        if self.exhaust {
+            sentences.push(vec![text("Exhaust.")]);
+        }
+
+        // Join sentences and merge neighbouring text.
+        let mut out: Vec<Segment> = Vec::new();
+        for (i, sentence) in sentences.into_iter().enumerate() {
+            if i > 0 {
+                out.push(text(" "));
+            }
+            out.extend(sentence);
+        }
+        let mut merged: Vec<Segment> = Vec::new();
+        for seg in out {
+            match (merged.last_mut(), &seg) {
+                (Some(Segment::Text(prev)), Segment::Text(next)) => prev.push_str(next),
+                _ => merged.push(seg),
+            }
+        }
+        merged
+    }
+
+    /// Plain rules text with the printed numbers.
+    pub fn description(&self) -> String {
+        self.segments(&Statuses::default(), None)
+            .iter()
+            .map(|s| match s {
+                Segment::Text(t) => t.clone(),
+                Segment::Number { shown, .. } => shown.to_string(),
+            })
+            .collect()
+    }
+
+    /// What the card's first attack does to `target`: (damage per hit
+    /// with statuses applied, printed damage, number of hits).
+    pub fn damage_preview(&self, player: &Statuses, target: &Statuses) -> Option<(i32, i32, u32)> {
+        self.effects.iter().find_map(|e| match *e {
+            Effect::Damage { amount, hits } => {
+                Some((calc_attack(amount, player, target), amount, hits))
+            }
+            _ => None,
+        })
     }
 }
 
@@ -229,6 +313,112 @@ mod tests {
                 }
             }
         }
+    }
+
+    fn numbers(segs: &[Segment]) -> Vec<(i32, i32)> {
+        segs.iter()
+            .filter_map(|s| match s {
+                Segment::Number { shown, base } => Some((*shown, *base)),
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn all_enemy_cards_say_so() {
+        assert_eq!(
+            CardId::Gale.def().description(),
+            "Deal 4 damage to ALL enemies."
+        );
+        // Single-target and self cards don't.
+        assert!(!CardId::Cut.def().description().contains("ALL"));
+        assert!(!CardId::Shroud.def().description().contains("ALL"));
+    }
+
+    #[test]
+    fn strength_raises_and_weak_lowers_the_shown_damage() {
+        let cut = CardId::Cut.def();
+        let mut strong = Statuses::default();
+        strong.add(Status::Strength, 3);
+        assert_eq!(numbers(&cut.segments(&strong, None)), vec![(9, 6)]);
+        let mut weak = Statuses::default();
+        weak.add(Status::Weak, 1);
+        assert_eq!(numbers(&cut.segments(&weak, None)), vec![(4, 6)]);
+        assert_eq!(
+            numbers(&cut.segments(&Statuses::default(), None)),
+            vec![(6, 6)]
+        );
+    }
+
+    #[test]
+    fn a_vulnerable_target_raises_the_shown_damage() {
+        let cut = CardId::Cut.def();
+        let mut vuln = Statuses::default();
+        vuln.add(Status::Vulnerable, 1);
+        let me = Statuses::default();
+        assert_eq!(numbers(&cut.segments(&me, Some(&vuln))), vec![(9, 6)]);
+        // Without a target in mind, vulnerability isn't known.
+        assert_eq!(numbers(&cut.segments(&me, None)), vec![(6, 6)]);
+    }
+
+    #[test]
+    fn dexterity_and_frail_change_the_shown_block() {
+        let shroud = CardId::Shroud.def();
+        let mut dex = Statuses::default();
+        dex.add(Status::Dexterity, 2);
+        assert_eq!(numbers(&shroud.segments(&dex, None)), vec![(7, 5)]);
+        let mut frail = Statuses::default();
+        frail.add(Status::Frail, 1);
+        assert_eq!(numbers(&shroud.segments(&frail, None)), vec![(3, 5)]);
+    }
+
+    #[test]
+    fn segments_and_description_agree() {
+        for id in CardId::ALL {
+            let def = id.def();
+            let from_segments: String = def
+                .segments(&Statuses::default(), None)
+                .iter()
+                .map(|s| match s {
+                    Segment::Text(t) => t.clone(),
+                    Segment::Number { shown, .. } => shown.to_string(),
+                })
+                .collect();
+            assert_eq!(from_segments, def.description(), "{id:?}");
+            // Plain text, no stray double spaces.
+            assert!(!def.description().contains("  "), "{id:?}");
+        }
+    }
+
+    #[test]
+    fn only_damage_and_block_numbers_are_adjustable() {
+        for id in CardId::ALL {
+            let def = id.def();
+            let expected = def
+                .effects
+                .iter()
+                .filter(|e| matches!(e, Effect::Damage { .. } | Effect::Block(_)))
+                .count();
+            assert_eq!(
+                numbers(&def.segments(&Statuses::default(), None)).len(),
+                expected,
+                "{id:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn damage_preview() {
+        let cut = CardId::Cut.def();
+        let me = Statuses::default();
+        let mut vuln = Statuses::default();
+        vuln.add(Status::Vulnerable, 1);
+        assert_eq!(cut.damage_preview(&me, &vuln), Some((9, 6, 1)));
+        assert_eq!(
+            CardId::Flurry.def().damage_preview(&me, &vuln),
+            Some((4, 3, 3))
+        );
+        assert_eq!(CardId::Shroud.def().damage_preview(&me, &vuln), None);
     }
 
     #[test]

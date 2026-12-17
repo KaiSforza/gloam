@@ -1,4 +1,8 @@
 //! The act map, drawn bottom (floor 1) to top (boss).
+//!
+//! Paths are drawn with box-drawing characters. Each connector row is built
+//! as a grid of "which sides does a line leave this cell on" bitmasks, so
+//! lines that share a cell merge into the right junction (`┬ ┴ ├ ┤ ┼`).
 
 use crate::app::{App, Hit, HitRegion};
 use crate::theme::{self, bold, fg};
@@ -9,9 +13,66 @@ use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Paragraph, Wrap};
 use ratatui::Frame;
+use std::collections::BTreeMap;
 
 const COL_STEP: u16 = 8;
 const MAP_W: u16 = (WIDTH as u16 - 1) * COL_STEP + 3 + 8;
+
+pub const UP: u8 = 1;
+pub const DOWN: u8 = 2;
+pub const LEFT: u8 = 4;
+pub const RIGHT: u8 = 8;
+
+/// The box-drawing character for a cell with lines leaving on these sides.
+pub fn box_char(mask: u8) -> char {
+    match mask {
+        m if m == UP | DOWN => '│',
+        m if m == LEFT | RIGHT => '─',
+        m if m == DOWN | RIGHT => '┌',
+        m if m == DOWN | LEFT => '┐',
+        m if m == UP | RIGHT => '└',
+        m if m == UP | LEFT => '┘',
+        m if m == UP | DOWN | RIGHT => '├',
+        m if m == UP | DOWN | LEFT => '┤',
+        m if m == LEFT | RIGHT | DOWN => '┬',
+        m if m == LEFT | RIGHT | UP => '┴',
+        m if m == UP | DOWN | LEFT | RIGHT => '┼',
+        UP => '╵',
+        DOWN => '╷',
+        LEFT => '╴',
+        RIGHT => '╶',
+        _ => ' ',
+    }
+}
+
+/// Cells of one connector row: x -> (sides, priority). Higher priority wins
+/// the color when edges overlap.
+pub type Row = BTreeMap<u16, (u8, u8)>;
+
+/// Add a line from the node below (center `lower_x`) to the node above
+/// (center `upper_x`) to a connector row.
+pub fn add_edge(row: &mut Row, lower_x: u16, upper_x: u16, priority: u8) {
+    let mut put = |x: u16, mask: u8| {
+        let e = row.entry(x).or_insert((0, 0));
+        e.0 |= mask;
+        e.1 = e.1.max(priority);
+    };
+    if lower_x == upper_x {
+        put(lower_x, UP | DOWN);
+    } else if upper_x > lower_x {
+        put(lower_x, DOWN | RIGHT);
+        for x in lower_x + 1..upper_x {
+            put(x, LEFT | RIGHT);
+        }
+        put(upper_x, UP | LEFT);
+    } else {
+        put(lower_x, DOWN | LEFT);
+        for x in upper_x + 1..lower_x {
+            put(x, LEFT | RIGHT);
+        }
+        put(upper_x, UP | RIGHT);
+    }
+}
 
 pub fn kind_glyph(kind: NodeKind) -> char {
     match kind {
@@ -41,6 +102,14 @@ fn kind_blurb(kind: NodeKind) -> &'static str {
         NodeKind::Shop => "Spend gold on cards, relics and card removal.",
         NodeKind::Boss => "The guardian of this act.",
     }
+}
+
+/// The three-cell token for a node: the same vertical bar on both sides
+/// (heavy, or light once visited). One glyph on both sides means a font can't
+/// draw the two differently, unlike left/right half blocks.
+pub fn token(kind: NodeKind, visited: bool) -> String {
+    let bar = if visited { '│' } else { '┃' };
+    format!("{bar}{}{bar}", kind_glyph(kind))
 }
 
 /// Screen position of a node's token (3 cells wide).
@@ -73,32 +142,42 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App) {
     let map = &run.map;
     let available = run.available_nodes();
     let cursor_node = available.get(app.cursor).copied();
-    let origin = Rect::new(inner.x, inner.y, inner.width, inner.height);
+    let origin = inner;
 
-    // Edges first, so nodes draw over them.
+    // Connector rows, keyed by the y of the row they sit on.
+    let mut rows: BTreeMap<u16, Row> = BTreeMap::new();
     for (id, node) in map.nodes.iter().enumerate() {
         let (x, y) = node_pos(map, id, origin);
         for &next in &node.next {
             let (nx, _) = node_pos(map, next, origin);
-            let (ch, cx) = if nx == x {
-                ('|', x + 1)
-            } else if nx > x {
-                ('/', x + 1 + (nx - x).min(COL_STEP) / 2)
-            } else {
-                ('\\', (x + 1).saturating_sub((x - nx).min(COL_STEP) / 2))
-            };
-            let on_route = run.position == Some(id) || (run.position.is_none() && false);
             let walked = run.visited.contains(&id) && run.visited.contains(&next);
-            let style = if walked {
-                bold(theme::ACCENT)
-            } else if on_route {
-                fg(theme::TEXT)
+            let priority = if walked {
+                2
+            } else if run.position == Some(id) {
+                1
             } else {
-                fg(Color::Rgb(70, 70, 88))
+                0
             };
-            if y >= 1 && y - 1 < inner.bottom() && cx < inner.right() {
-                f.buffer_mut().set_string(cx, y - 1, ch.to_string(), style);
+            if y >= 1 {
+                add_edge(rows.entry(y - 1).or_default(), x + 1, nx + 1, priority);
             }
+        }
+    }
+    for (y, row) in &rows {
+        if *y >= inner.bottom() {
+            continue;
+        }
+        for (x, (mask, priority)) in row {
+            if *x >= inner.right() {
+                continue;
+            }
+            let style = match priority {
+                2 => bold(theme::ACCENT),
+                1 => fg(theme::TEXT),
+                _ => fg(Color::Rgb(78, 78, 100)),
+            };
+            f.buffer_mut()
+                .set_string(*x, *y, box_char(*mask).to_string(), style);
         }
     }
 
@@ -107,13 +186,10 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App) {
         if y >= inner.bottom() || x + 3 > inner.right() {
             continue;
         }
-        let glyph = kind_glyph(node.kind);
         let visited = run.visited.contains(&id);
         let is_avail = available.contains(&id);
         let is_cursor = cursor_node == Some(id);
         let here = run.position == Some(id);
-        let (open, close) = if visited { ('(', ')') } else { ('[', ']') };
-        let text = format!("{open}{glyph}{close}");
         let mut style = if visited {
             fg(theme::DIM)
         } else if is_avail {
@@ -130,7 +206,8 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App) {
                 .bg(theme::SELECT)
                 .add_modifier(Modifier::BOLD);
         }
-        f.buffer_mut().set_string(x, y, text, style);
+        f.buffer_mut()
+            .set_string(x, y, token(node.kind, visited), style);
         if is_avail {
             if let Some(i) = available.iter().position(|&a| a == id) {
                 app.hits.push(HitRegion {
@@ -142,7 +219,7 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App) {
     }
 }
 
-fn draw_side(f: &mut Frame, area: Rect, app: &App) {
+fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
     let run = &app.run;
     let available = run.available_nodes();
     let mut lines: Vec<Line<'static>> = vec![
@@ -152,12 +229,9 @@ fn draw_side(f: &mut Frame, area: Rect, app: &App) {
     if let Some(&id) = available.get(app.cursor) {
         let node = run.map.node(id);
         lines.push(Line::from(vec![
+            Span::styled(token(node.kind, false), bold(kind_color(node.kind))),
             Span::styled(
-                format!("[{}] ", kind_glyph(node.kind)),
-                bold(kind_color(node.kind)),
-            ),
-            Span::styled(
-                format!("{}  (floor {})", node.kind.name(), node.floor + 1),
+                format!(" {}  (floor {})", node.kind.name(), node.floor + 1),
                 bold(theme::TEXT),
             ),
         ]));
@@ -170,6 +244,30 @@ fn draw_side(f: &mut Frame, area: Rect, app: &App) {
         "←/→ choose   Enter go   d deck   q quit",
         fg(theme::DIM),
     ));
+
+    // Skipped rewards can be reopened until the next room is entered.
+    let mut rewards_row = None;
+    if let Some(rw) = &run.rewards {
+        lines.push(Line::raw(""));
+        lines.push(Line::styled("Unclaimed rewards", bold(theme::GOLD)));
+        let mut what: Vec<&str> = Vec::new();
+        if rw.gold.is_some() {
+            what.push("gold");
+        }
+        if rw.cards.is_some() {
+            what.push("a card");
+        }
+        if rw.relic.is_some() {
+            what.push("a relic");
+        }
+        lines.push(Line::styled(what.join(", "), fg(theme::TEXT)));
+        rewards_row = Some(lines.len());
+        lines.push(Line::styled(
+            "  [r] go back for them (lost when you enter the next room)  ",
+            bold(theme::SELECT),
+        ));
+    }
+
     lines.push(Line::raw(""));
     lines.push(Line::styled("Legend", bold(theme::TEXT)));
     for kind in [
@@ -180,8 +278,8 @@ fn draw_side(f: &mut Frame, area: Rect, app: &App) {
         NodeKind::Boss,
     ] {
         lines.push(Line::from(vec![
-            Span::styled(format!("[{}] ", kind_glyph(kind)), bold(kind_color(kind))),
-            Span::styled(kind.name().to_string(), fg(theme::TEXT)),
+            Span::styled(token(kind, false), bold(kind_color(kind))),
+            Span::styled(format!(" {}", kind.name()), fg(theme::TEXT)),
         ]));
     }
     lines.push(Line::raw(""));
@@ -205,4 +303,106 @@ fn draw_side(f: &mut Frame, area: Rect, app: &App) {
         area.height,
     );
     f.render_widget(Paragraph::new(lines).wrap(Wrap { trim: false }), r);
+    if let Some(row) = rewards_row {
+        app.hits.push(HitRegion {
+            rect: Rect::new(r.x, r.y + row as u16, r.width, 1),
+            hit: Hit::Rewards,
+        });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn junction_characters() {
+        assert_eq!(box_char(UP | DOWN), '│');
+        assert_eq!(box_char(LEFT | RIGHT), '─');
+        assert_eq!(box_char(DOWN | RIGHT), '┌');
+        assert_eq!(box_char(DOWN | LEFT), '┐');
+        assert_eq!(box_char(UP | RIGHT), '└');
+        assert_eq!(box_char(UP | LEFT), '┘');
+        assert_eq!(box_char(UP | DOWN | RIGHT), '├');
+        assert_eq!(box_char(UP | DOWN | LEFT), '┤');
+        assert_eq!(box_char(LEFT | RIGHT | DOWN), '┬');
+        assert_eq!(box_char(LEFT | RIGHT | UP), '┴');
+        assert_eq!(box_char(UP | DOWN | LEFT | RIGHT), '┼');
+        assert_eq!(box_char(0), ' ');
+    }
+
+    fn text(row: &Row, from: u16, to: u16) -> String {
+        (from..=to)
+            .map(|x| row.get(&x).map_or(' ', |(m, _)| box_char(*m)))
+            .collect()
+    }
+
+    #[test]
+    fn straight_up() {
+        let mut row = Row::new();
+        add_edge(&mut row, 5, 5, 0);
+        assert_eq!(text(&row, 4, 6), " │ ");
+    }
+
+    #[test]
+    fn up_and_right_makes_a_step() {
+        let mut row = Row::new();
+        add_edge(&mut row, 2, 6, 0);
+        // The line leaves the lower node's column going right, then turns up.
+        assert_eq!(text(&row, 1, 7), " ┌───┘ ");
+    }
+
+    #[test]
+    fn up_and_left_makes_a_step() {
+        let mut row = Row::new();
+        add_edge(&mut row, 6, 2, 0);
+        assert_eq!(text(&row, 1, 7), " └───┐ ");
+    }
+
+    #[test]
+    fn a_fork_merges_into_a_tee() {
+        let mut row = Row::new();
+        add_edge(&mut row, 4, 0, 0);
+        add_edge(&mut row, 4, 8, 0);
+        add_edge(&mut row, 4, 4, 0);
+        assert_eq!(text(&row, 0, 8), "└───┼───┘");
+    }
+
+    #[test]
+    fn a_merge_makes_a_tee() {
+        let mut row = Row::new();
+        add_edge(&mut row, 0, 4, 0);
+        add_edge(&mut row, 8, 4, 0);
+        assert_eq!(text(&row, 0, 8), "┌───┴───┐");
+    }
+
+    #[test]
+    fn overlapping_edges_keep_the_highest_priority() {
+        let mut row = Row::new();
+        add_edge(&mut row, 2, 6, 0);
+        add_edge(&mut row, 2, 6, 2);
+        assert!(row.values().all(|(_, p)| *p == 2));
+        // And never add sides that weren't asked for.
+        assert_eq!(text(&row, 1, 7), " ┌───┘ ");
+    }
+
+    #[test]
+    fn tokens_are_box_drawing_not_ascii_brackets() {
+        for kind in [
+            NodeKind::Fight,
+            NodeKind::Elite,
+            NodeKind::Rest,
+            NodeKind::Shop,
+            NodeKind::Boss,
+        ] {
+            for visited in [false, true] {
+                let t = token(kind, visited);
+                assert_eq!(t.chars().count(), 3);
+                assert!(!t.contains(['[', ']', '(', ')']), "{t}");
+                // Both sides are literally the same glyph.
+                let chars: Vec<char> = t.chars().collect();
+                assert_eq!(chars[0], chars[2], "{t}");
+            }
+        }
+    }
 }
