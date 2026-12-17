@@ -223,7 +223,10 @@ mod tests {
     #[test]
     fn parse_errors() {
         assert_eq!("ABC".parse::<Seed>(), Err(SeedParseError::Length(3)));
-        assert_eq!("ABCD-EFGU".parse::<Seed>(), Err(SeedParseError::BadChar('U')));
+        assert_eq!(
+            "ABCD-EFGU".parse::<Seed>(),
+            Err(SeedParseError::BadChar('U'))
+        );
     }
 
     #[test]
