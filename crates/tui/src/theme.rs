@@ -1,0 +1,43 @@
+//! Colors.
+
+use gloam_core::card::CardKind;
+use gloam_core::status::Status;
+use ratatui::style::{Color, Modifier, Style};
+
+pub const TEXT: Color = Color::Rgb(222, 222, 232);
+pub const DIM: Color = Color::Rgb(115, 115, 135);
+pub const ATTACK: Color = Color::Rgb(232, 96, 96);
+pub const SKILL: Color = Color::Rgb(96, 164, 240);
+pub const POWER: Color = Color::Rgb(192, 128, 240);
+pub const GOLD: Color = Color::Rgb(242, 202, 84);
+pub const HP: Color = Color::Rgb(222, 72, 72);
+pub const BLOCK: Color = Color::Rgb(112, 172, 232);
+pub const ENERGY: Color = Color::Rgb(250, 214, 90);
+pub const GOOD: Color = Color::Rgb(112, 204, 124);
+pub const BAD: Color = Color::Rgb(238, 104, 104);
+pub const ACCENT: Color = Color::Rgb(154, 124, 232);
+pub const SELECT: Color = Color::Rgb(255, 232, 130);
+
+pub fn kind_color(kind: CardKind) -> Color {
+    match kind {
+        CardKind::Attack => ATTACK,
+        CardKind::Skill => SKILL,
+        CardKind::Power => POWER,
+    }
+}
+
+pub fn status_color(status: Status) -> Color {
+    if status.is_debuff() {
+        BAD
+    } else {
+        GOOD
+    }
+}
+
+pub fn fg(color: Color) -> Style {
+    Style::new().fg(color)
+}
+
+pub fn bold(color: Color) -> Style {
+    Style::new().fg(color).add_modifier(Modifier::BOLD)
+}

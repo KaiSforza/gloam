@@ -14,7 +14,12 @@ other deckbuilders but not their names, text or art. For local testing only.
 ## Architecture
 
 - `crates/core` (`gloam-core`): pure, deterministic logic. No I/O, no rendering.
-- `crates/tui` (not yet created): ratatui + crossterm front end.
+- `crates/tui` (`gloam`): ratatui + crossterm front end. See [playing][playing] for
+  controls. The UI keeps no game rules: it turns input into engine actions and draws
+  engine state. Each frame records clickable regions, so mouse input always matches
+  what is on screen. The layout is designed for a 150x40 minimum terminal.
+- `cargo run -p gloam --example dump` prints each screen as plain text, for checking
+  layout without a terminal.
 - The engine emits an **event log** (`Event`). The UI animates from the log, so
   logic never depends on rendering and rendering never mutates state.
 - Drive combat with `Combat::apply(Action) -> Result<Vec<Event>, ActionError>`.
@@ -107,8 +112,9 @@ are renormalised over what remains.
 3. Relics, ancients, run state, rewards. Done (9 of 15 relics still to build).
 4. Map, rest sites, shops ([map][map]). Done in the engine. Elite and boss enemies,
    boss relics and random events still to do.
-5. Minimal TUI: combat screen, keyboard, mouse, colors, snapshot tests.
-6. Animation layer driven by the event log.
+5. TUI: combat, map, menus, keyboard, mouse, colors, UI tests. Done, but static:
+   no animations yet.
+6. Animation layer driven by the event log. Next.
 7. More Haunter cards, relics, potions, [enemies][enemies].
 8. ASCII card art.
 
@@ -121,4 +127,5 @@ are renormalised over what remains.
 
 [enemies]: enemies.md
 [map]: map.md
+[playing]: playing.md
 [relics]: relics.md

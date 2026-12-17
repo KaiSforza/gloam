@@ -1,0 +1,286 @@
+//! Vertical menus: ancients, rewards, rest sites, shops, card pickers and the
+//! act-complete / game-over screens.
+
+use crate::app::{App, Choice, Entry, Hit, HitRegion, Screen};
+use crate::theme::{self, bold, fg};
+use crate::view::pick_title;
+use crate::widgets::{centered, draw_card, CardLook, CARD_H, CARD_W};
+use gloam_core::run::{Room, Run};
+use ratatui::layout::Rect;
+use ratatui::style::{Color, Modifier, Style};
+use ratatui::text::{Line, Span};
+use ratatui::widgets::{Block, BorderType, Paragraph};
+use ratatui::Frame;
+
+const ROWS_PER_ENTRY: u16 = 3;
+const MENU_W: u16 = 100;
+
+fn header(app: &App) -> (String, Vec<Line<'static>>) {
+    let run: &Run = &app.run;
+    if let Some(pick) = app.picking {
+        return (
+            pick_title(pick).to_string(),
+            vec![Line::styled("Esc or Back to cancel.", fg(theme::DIM))],
+        );
+    }
+    match app.screen() {
+        Screen::Ancient => (
+            run.ancient.name().to_string(),
+            vec![
+                Line::styled(
+                    format!("\"{}\"", run.ancient.greeting()),
+                    Style::new().fg(theme::TEXT).add_modifier(Modifier::ITALIC),
+                ),
+                Line::raw(""),
+                Line::styled("Choose one.", fg(theme::DIM)),
+            ],
+        ),
+        Screen::Rewards => (
+            "Spoils".to_string(),
+            vec![Line::styled(
+                format!("Gold {}   Deck {} cards", run.gold, run.deck.len()),
+                fg(theme::GOLD),
+            )],
+        ),
+        Screen::Rest => (
+            "A quiet place".to_string(),
+            vec![Line::styled(
+                "A fire still burns here. Choose one.",
+                fg(theme::DIM),
+            )],
+        ),
+        Screen::Shop => (
+            "The Peddler".to_string(),
+            vec![Line::styled(
+                format!("You have {} gold.", run.gold),
+                fg(theme::GOLD),
+            )],
+        ),
+        Screen::ActComplete => (
+            format!("Act {} complete", run.act),
+            vec![Line::styled(
+                "The guardian falls. The path descends further.",
+                fg(theme::GOOD),
+            )],
+        ),
+        Screen::GameOver => (
+            "Your run ends".to_string(),
+            vec![
+                Line::styled(format!("Seed {}", run.seed), bold(theme::SELECT)),
+                Line::styled(
+                    format!(
+                        "Act {}, {} fights fought, {} cards in deck.",
+                        run.act,
+                        run.fights,
+                        run.deck.len()
+                    ),
+                    fg(theme::TEXT),
+                ),
+                Line::styled(
+                    "Start the game with this seed to play it again.",
+                    fg(theme::DIM),
+                ),
+            ],
+        ),
+        Screen::Combat | Screen::Map => (String::new(), Vec::new()),
+    }
+}
+
+/// Rewards: the card choices are shown as real cards, everything else as a list.
+fn draw_rewards(
+    f: &mut Frame,
+    area: Rect,
+    app: &mut App,
+    title: &str,
+    head: Vec<Line<'static>>,
+    entries: &[Entry],
+    cursor: usize,
+) {
+    let rect = centered(area, MENU_W, 37);
+    let block = Block::bordered()
+        .border_type(BorderType::Rounded)
+        .border_style(fg(theme::ACCENT))
+        .title(Line::styled(format!(" {title} "), bold(theme::TEXT)));
+    let inner = block.inner(rect);
+    f.render_widget(block, rect);
+    f.render_widget(
+        Paragraph::new(head),
+        Rect::new(inner.x + 2, inner.y + 1, inner.width.saturating_sub(4), 2),
+    );
+
+    // Cards, side by side.
+    let cards: Vec<(usize, gloam_core::card::CardId)> = entries
+        .iter()
+        .enumerate()
+        .filter_map(|(i, e)| match e.choice {
+            Choice::RewardCard(n) => app
+                .run
+                .rewards
+                .as_ref()
+                .and_then(|r| r.cards.as_ref())
+                .and_then(|c| c.get(n))
+                .map(|&id| (i, id)),
+            _ => None,
+        })
+        .collect();
+    let step = CARD_W + 2;
+    let total = (cards.len() as u16 * step).saturating_sub(2);
+    let x0 = inner.x + inner.width.saturating_sub(total) / 2;
+    let card_y = inner.y + 3;
+    for (slot, (i, id)) in cards.iter().enumerate() {
+        let selected = *i == cursor;
+        let r = Rect::new(
+            x0 + slot as u16 * step,
+            if selected { card_y } else { card_y + 1 },
+            CARD_W,
+            CARD_H,
+        );
+        draw_card(
+            f,
+            r,
+            *id,
+            CardLook {
+                selected,
+                playable: true,
+            },
+        );
+        app.hits.push(HitRegion {
+            rect: Rect::new(r.x, card_y, CARD_W, CARD_H + 1),
+            hit: Hit::Choice(*i),
+        });
+    }
+
+    // Everything else as rows below the cards.
+    let list_y = card_y + CARD_H + 2;
+    let mut row_y = list_y;
+    for (i, e) in entries.iter().enumerate() {
+        if matches!(e.choice, Choice::RewardCard(_)) {
+            continue;
+        }
+        if row_y + ROWS_PER_ENTRY > inner.bottom() {
+            break;
+        }
+        let row = Rect::new(
+            inner.x + 1,
+            row_y,
+            inner.width.saturating_sub(2),
+            ROWS_PER_ENTRY - 1,
+        );
+        draw_entry(f, row, e, i == cursor);
+        app.hits.push(HitRegion {
+            rect: row,
+            hit: Hit::Choice(i),
+        });
+        row_y += ROWS_PER_ENTRY;
+    }
+}
+
+pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
+    let (title, head) = header(app);
+    let entries = app.entries();
+    let cursor = app.cursor.min(entries.len().saturating_sub(1));
+    if app.screen() == Screen::Rewards && app.picking.is_none() {
+        draw_rewards(f, area, app, &title, head, &entries, cursor);
+        return;
+    }
+
+    let height =
+        (head.len() as u16 + 3 + entries.len() as u16 * ROWS_PER_ENTRY + 2).min(area.height);
+    let rect = centered(area, MENU_W, height.max(10));
+    let block = Block::bordered()
+        .border_type(BorderType::Rounded)
+        .border_style(fg(theme::ACCENT))
+        .title(Line::styled(format!(" {title} "), bold(theme::TEXT)));
+    let inner = block.inner(rect);
+    f.render_widget(block, rect);
+
+    let head_h = head.len() as u16 + 1;
+    f.render_widget(
+        Paragraph::new(head),
+        Rect::new(
+            inner.x + 2,
+            inner.y + 1,
+            inner.width.saturating_sub(4),
+            head_h,
+        ),
+    );
+
+    let list = Rect::new(
+        inner.x + 1,
+        inner.y + 1 + head_h,
+        inner.width.saturating_sub(2),
+        inner.height.saturating_sub(head_h + 1),
+    );
+    let visible = (list.height / ROWS_PER_ENTRY).max(1) as usize;
+    let first = if cursor >= visible {
+        cursor + 1 - visible
+    } else {
+        0
+    };
+
+    for (slot, (i, e)) in entries
+        .iter()
+        .enumerate()
+        .skip(first)
+        .take(visible)
+        .enumerate()
+    {
+        let y = list.y + slot as u16 * ROWS_PER_ENTRY;
+        let row = Rect::new(list.x, y, list.width, ROWS_PER_ENTRY - 1);
+        draw_entry(f, row, e, i == cursor);
+        app.hits.push(HitRegion {
+            rect: row,
+            hit: Hit::Choice(i),
+        });
+    }
+    if entries.len() > visible {
+        let more = format!(" {}/{} ", cursor + 1, entries.len());
+        f.render_widget(
+            Paragraph::new(Line::styled(more, fg(theme::DIM))),
+            Rect::new(
+                rect.right().saturating_sub(10),
+                rect.bottom().saturating_sub(1),
+                9,
+                1,
+            ),
+        );
+    }
+    if matches!(app.run.room, Some(Room::Shop(_))) && app.picking.is_none() {
+        // nothing extra yet; shop details are in the entries
+    }
+}
+
+fn draw_entry(f: &mut Frame, row: Rect, e: &Entry, selected: bool) {
+    let marker = if selected { "> " } else { "  " };
+    let (title_style, detail_style) = if !e.enabled {
+        (fg(theme::DIM), fg(theme::DIM))
+    } else if selected {
+        (
+            Style::new()
+                .fg(Color::Black)
+                .bg(theme::SELECT)
+                .add_modifier(Modifier::BOLD),
+            fg(theme::TEXT),
+        )
+    } else {
+        (bold(e.color), fg(theme::DIM))
+    };
+    let width = row.width as usize;
+    let price = e.price.map(|p| format!("{p} gold")).unwrap_or_default();
+    let title_len = marker.len() + e.title.chars().count();
+    let pad = width.saturating_sub(title_len + price.chars().count() + 1);
+    let title = Line::from(vec![
+        Span::styled(format!("{marker}{}", e.title), title_style),
+        Span::styled(" ".repeat(pad), title_style),
+        Span::styled(
+            price,
+            if e.enabled {
+                bold(theme::GOLD)
+            } else {
+                fg(theme::DIM)
+            },
+        ),
+    ]);
+    let detail = Line::styled(format!("    {}", e.detail), detail_style);
+    f.render_widget(Paragraph::new(vec![title, detail]), row);
+}
