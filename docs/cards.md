@@ -1,6 +1,7 @@
 # Cards
 
-32 cards: 4 starters, 27 you can be offered, and 1 token. Numbers are base values,
+33 cards: 4 starters, 27 you can be offered, and 2 that only exist mid-fight (the
+Sliver token and the Burn status card). Numbers are base values,
 before Strength, Weak, Dexterity and so on.
 
 Rarity decides how often a card shows up (see [rewards]) and what it costs in a shop
@@ -91,6 +92,15 @@ makes them.
 | Dread Gaze   | Uncommon | 1    | Apply 1 Weak and 1 Vulnerable to ALL enemies. |
 | Cold Rush    | Uncommon | 0    | Gain 1 Energy. Draw 2. Exhaust.               |
 | Fleeting Cut | Uncommon | 0    | Deal 7 damage. Ethereal.                      |
+
+## Status cards
+
+Junk that enemies put in your deck. They never appear as rewards, can't be upgraded and
+go away when the fight ends.
+
+| Card | Cost | Effect                                          | From        |
+| ---- | ---- | ----------------------------------------------- | ----------- |
+| Burn | -    | Unplayable. End of turn, if in hand: Lose 2 HP. | Cinder Moth |
 
 ## Upgrades
 

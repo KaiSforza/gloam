@@ -1,4 +1,4 @@
-//! Enemy groups. One encounter is one group fought together.
+//! Enemy groups. One encounter is one group, fought together.
 
 use crate::enemy::EnemyKind;
 use crate::seed::Rng;
@@ -8,30 +8,48 @@ pub enum EncounterId {
     LeechPair,
     WispSwarm,
     HoundAndWisp,
-    // Placeholder elites and boss, built from existing enemies until the real
-    // ones (Drowned Warden, Twin Bells, Mother Mire) exist.
-    HoundPack,
-    WildHunt,
-    MireCourt,
+    ToadAndHound,
+    SporeGarden,
+    PilgrimsProcession,
+    DrownedWarden,
+    TwinBells,
+    MotherMire,
 }
 
 impl EncounterId {
-    pub const NORMAL: [EncounterId; 3] = [
+    pub const ALL: [EncounterId; 9] = [
         EncounterId::LeechPair,
         EncounterId::WispSwarm,
         EncounterId::HoundAndWisp,
+        EncounterId::ToadAndHound,
+        EncounterId::SporeGarden,
+        EncounterId::PilgrimsProcession,
+        EncounterId::DrownedWarden,
+        EncounterId::TwinBells,
+        EncounterId::MotherMire,
     ];
-    pub const ELITE: [EncounterId; 2] = [EncounterId::HoundPack, EncounterId::WildHunt];
-    pub const BOSS: EncounterId = EncounterId::MireCourt;
+    pub const NORMAL: [EncounterId; 6] = [
+        EncounterId::LeechPair,
+        EncounterId::WispSwarm,
+        EncounterId::HoundAndWisp,
+        EncounterId::ToadAndHound,
+        EncounterId::SporeGarden,
+        EncounterId::PilgrimsProcession,
+    ];
+    pub const ELITE: [EncounterId; 2] = [EncounterId::DrownedWarden, EncounterId::TwinBells];
+    pub const BOSS: EncounterId = EncounterId::MotherMire;
 
     pub fn name(self) -> &'static str {
         match self {
             EncounterId::LeechPair => "Leech Pair",
             EncounterId::WispSwarm => "Wisp Swarm",
             EncounterId::HoundAndWisp => "Hound and Wisp",
-            EncounterId::HoundPack => "Hound Pack",
-            EncounterId::WildHunt => "The Wild Hunt",
-            EncounterId::MireCourt => "The Mire Court",
+            EncounterId::ToadAndHound => "Toad and Hound",
+            EncounterId::SporeGarden => "Spore Garden",
+            EncounterId::PilgrimsProcession => "Pilgrims' Procession",
+            EncounterId::DrownedWarden => "The Drowned Warden",
+            EncounterId::TwinBells => "Twin Bells",
+            EncounterId::MotherMire => "Mother Mire",
         }
     }
 
@@ -40,16 +58,24 @@ impl EncounterId {
             EncounterId::LeechPair => &[EnemyKind::MireLeech, EnemyKind::MireLeech],
             EncounterId::WispSwarm => &[EnemyKind::BogWisp, EnemyKind::BogWisp, EnemyKind::BogWisp],
             EncounterId::HoundAndWisp => &[EnemyKind::RotHound, EnemyKind::BogWisp],
-            EncounterId::HoundPack => &[EnemyKind::RotHound, EnemyKind::RotHound],
-            EncounterId::WildHunt => &[
-                EnemyKind::RotHound,
-                EnemyKind::MireLeech,
-                EnemyKind::MireLeech,
+            EncounterId::ToadAndHound => &[EnemyKind::LanternToad, EnemyKind::RotHound],
+            EncounterId::SporeGarden => &[
+                EnemyKind::SporeCluster,
+                EnemyKind::CinderMoth,
+                EnemyKind::SporeCluster,
             ],
-            EncounterId::MireCourt => &[
+            EncounterId::PilgrimsProcession => &[
+                EnemyKind::GutterRat,
+                EnemyKind::HollowPilgrim,
+                EnemyKind::GutterRat,
+            ],
+            EncounterId::DrownedWarden => &[EnemyKind::DrownedWarden],
+            EncounterId::TwinBells => &[EnemyKind::TwinBell, EnemyKind::TwinBell],
+            // The two Leeches are what she raises again when they fall.
+            EncounterId::MotherMire => &[
                 EnemyKind::MireLeech,
-                EnemyKind::RotHound,
-                EnemyKind::RotHound,
+                EnemyKind::MotherMire,
+                EnemyKind::MireLeech,
             ],
         }
     }
@@ -74,9 +100,39 @@ mod tests {
             assert!(e.enemies().len() >= 2, "{e:?}");
         }
         for e in EncounterId::ELITE {
-            assert!(e.enemies().len() >= 2, "{e:?}");
+            assert!(!e.enemies().is_empty(), "{e:?}");
         }
+        assert_eq!(EncounterId::TwinBells.enemies().len(), 2);
         assert!(EncounterId::BOSS.enemies().len() >= 3);
+    }
+
+    #[test]
+    fn every_enemy_but_the_spawned_ones_appears_in_a_group() {
+        for k in EnemyKind::ALL {
+            let found = EncounterId::ALL.iter().any(|e| e.enemies().contains(&k));
+            assert_eq!(found, k != EnemyKind::Sporeling, "{k:?}");
+        }
+    }
+
+    #[test]
+    fn the_lists_cover_every_group_once() {
+        let mut all: Vec<EncounterId> = EncounterId::NORMAL.to_vec();
+        all.extend(EncounterId::ELITE);
+        all.push(EncounterId::BOSS);
+        let mut a = all.clone();
+        let mut b = EncounterId::ALL.to_vec();
+        a.sort_by_key(|e| e.name());
+        b.sort_by_key(|e| e.name());
+        assert_eq!(a, b);
+    }
+
+    #[test]
+    fn the_boss_is_in_the_middle_and_nothing_is_wider_than_the_stage() {
+        let boss = EncounterId::BOSS.enemies();
+        assert_eq!(boss[1], EnemyKind::MotherMire);
+        for e in EncounterId::ALL {
+            assert!(e.enemies().len() <= 3, "{e:?}");
+        }
     }
 
     #[test]

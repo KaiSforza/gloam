@@ -141,6 +141,12 @@ fn intent_line(c: &Combat, i: usize) -> Line<'static> {
     if intent.buff {
         push("Buff".to_string(), theme::GOOD);
     }
+    if intent.steal {
+        push("Steal".to_string(), theme::POWER);
+    }
+    if intent.summon {
+        push("Summon".to_string(), theme::POWER);
+    }
     Line::from(parts)
 }
 

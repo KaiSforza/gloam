@@ -112,7 +112,7 @@ are renormalised over what remains.
 
 1. Seed and RNG streams. Done.
 2. Headless combat engine, first enemies and groups. Done.
-3. Relics, ancients, run state, rewards. Done (9 of 15 relics still to build).
+3. Relics, ancients, run state, rewards. Done (all 15 relics).
 4. Map, rest sites, shops ([map][map]). Done in the engine. Elite and boss enemies,
    boss relics and random events still to do.
 5. TUI: combat, map, menus, keyboard, mouse, colors, UI tests. Done, but static:

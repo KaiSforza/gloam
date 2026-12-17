@@ -1,7 +1,7 @@
 //! Print what each screen looks like as plain text (no colors).
 //!
 //! Usage: cargo run -p gloam --example dump -- [SEED] [SCREEN...]
-//! Screens: ancient map combat rewards rest shop (default: all).
+//! Screens: ancient map combat rewards rest shop groups (default: all).
 
 use gloam_core::seed::Seed;
 use gloam_tui::app::App;
@@ -52,6 +52,23 @@ fn main() {
             println!("=== library relics ===\n{}", text(&mut menu));
             press(&mut menu, KeyCode::Char('3'));
             println!("=== library enemies ===\n{}", text(&mut menu));
+        }
+    }
+    if args.iter().any(|a| a == "groups") {
+        use gloam_core::card::haunter_starter_deck;
+        use gloam_core::combat::Combat;
+        use gloam_core::encounter::EncounterId;
+        use gloam_core::rewards::RoomKind;
+        for enc in EncounterId::ALL {
+            let mut app = App::new(seed);
+            app.run.offers.clear();
+            let combat = Combat::new(seed, 0, &haunter_starter_deck(), 70, 70, enc.enemies());
+            app.combat = Some(gloam_tui::combat_ui::CombatUi::new(
+                combat,
+                RoomKind::Normal,
+                enc,
+            ));
+            println!("=== {} ===\n{}", enc.name(), text(&mut app));
         }
     }
     let mut app = App::new(seed);

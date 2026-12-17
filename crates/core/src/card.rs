@@ -12,6 +12,8 @@ pub enum CardKind {
     Skill,
     /// Played once per fight; its effect lasts until the fight ends.
     Power,
+    /// Junk that enemies put in your deck (shown as "Status").
+    StatusCard,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -65,6 +67,8 @@ pub enum Effect {
     Discard(u32),
     /// Discard this many cards from hand at random.
     DiscardRandom(u32),
+    /// Lose this much HP. Block doesn't help.
+    LoseHp(i32),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -87,6 +91,10 @@ pub struct CardDef {
     pub on_discard: Vec<Effect>,
     /// This is the upgraded version of the card.
     pub upgraded: bool,
+    /// Can't be played.
+    pub unplayable: bool,
+    /// Happens at the end of your turn if the card is still in your hand.
+    pub end_of_turn_in_hand: Vec<Effect>,
 }
 
 /// A piece of a card's rules text. Numbers that statuses can change (damage,
@@ -132,7 +140,19 @@ impl CardDef {
             innate: false,
             on_discard: Vec::new(),
             upgraded: false,
+            unplayable: false,
+            end_of_turn_in_hand: Vec::new(),
         }
+    }
+
+    fn unplayable(mut self) -> Self {
+        self.unplayable = true;
+        self
+    }
+
+    fn end_of_turn_in_hand(mut self, effects: Vec<Effect>) -> Self {
+        self.end_of_turn_in_hand = effects;
+        self
     }
 
     /// The name as shown to players: upgraded cards get a `+`.
@@ -303,6 +323,7 @@ impl CardDef {
             Effect::ApplySelf { status, amount } => {
                 vec![text(format!("Gain {amount} {}.", status.name()))]
             }
+            Effect::LoseHp(n) => vec![text(format!("Lose {n} HP."))],
             Effect::Draw(n) => vec![text(format!("Draw {n}."))],
             Effect::Energy(n) => vec![text(format!("Gain {n} Energy."))],
             Effect::AddToHand { card, count } => {
@@ -336,6 +357,19 @@ impl CardDef {
             .iter()
             .map(|e| self.effect_segments(e, player, target))
             .collect();
+        if self.unplayable {
+            sentences.push(vec![text("Unplayable.")]);
+        }
+        if !self.end_of_turn_in_hand.is_empty() {
+            let mut s = vec![text("End of turn, if in hand: ")];
+            for (i, e) in self.end_of_turn_in_hand.iter().enumerate() {
+                if i > 0 {
+                    s.push(text(" "));
+                }
+                s.extend(self.effect_segments(e, player, target));
+            }
+            sentences.push(s);
+        }
         if !self.on_discard.is_empty() {
             let mut s = vec![text("If discarded: ")];
             for (i, e) in self.on_discard.iter().enumerate() {
@@ -515,10 +549,13 @@ pub enum CardId {
     ColdRush,
     Ambush,
     FleetingCut,
+    // Junk added by enemies.
+    /// Unplayable; hurts if it is still in your hand at the end of your turn.
+    Burn,
 }
 
 impl CardId {
-    pub const ALL: [CardId; 32] = [
+    pub const ALL: [CardId; 33] = [
         CardId::Cut,
         CardId::Shroud,
         CardId::Fade,
@@ -551,6 +588,7 @@ impl CardId {
         CardId::ColdRush,
         CardId::Ambush,
         CardId::FleetingCut,
+        CardId::Burn,
     ];
 
     /// Cards that can appear as combat rewards and in shops: everything but
@@ -589,7 +627,7 @@ impl CardId {
         use CardRarity::*;
         match self {
             CardId::Cut | CardId::Shroud | CardId::Fade | CardId::Sting => Starter,
-            CardId::Sliver => Special,
+            CardId::Sliver | CardId::Burn => Special,
             CardId::VenomKiss
             | CardId::FesteringCut
             | CardId::CreepingRot
@@ -826,6 +864,9 @@ impl CardId {
                 vec![Damage { amount: 8, hits: 1 }],
             )
             .innate(),
+            CardId::Burn => CardDef::new("Burn", 0, StatusCard, T::None, vec![])
+                .unplayable()
+                .end_of_turn_in_hand(vec![LoseHp(2)]),
             CardId::FleetingCut => CardDef::new(
                 "Fleeting Cut",
                 0,
@@ -877,6 +918,8 @@ impl CardId {
             CardId::HauntingGaze => d.plus_apply(Status::Weak, 1),
             CardId::ColdRush => d.plus_draw(1),
             CardId::Ambush | CardId::FleetingCut => d.plus_damage(3),
+            // Junk can't be improved.
+            CardId::Burn => d.upgraded = false,
         }
         d
     }
@@ -968,14 +1011,14 @@ mod tests {
         for id in CardId::ALL {
             assert!(seen.insert(id), "{id:?} listed twice");
         }
-        assert_eq!(seen.len(), 32);
+        assert_eq!(seen.len(), 33);
     }
 
     #[test]
     fn reward_pool_is_everything_but_starters_and_created_cards() {
         let expected: Vec<CardId> = CardId::ALL
             .into_iter()
-            .filter(|c| !STARTERS.contains(c) && *c != CardId::Sliver)
+            .filter(|c| !STARTERS.contains(c) && !matches!(c, CardId::Sliver | CardId::Burn))
             .collect();
         assert_eq!(CardId::REWARD_POOL.to_vec(), expected);
         for c in haunter_starter_deck() {
@@ -1000,7 +1043,7 @@ mod tests {
             .into_iter()
             .filter(|c| c.rarity() == CardRarity::Special)
             .collect();
-        assert_eq!(special, vec![CardId::Sliver]);
+        assert_eq!(special, vec![CardId::Sliver, CardId::Burn]);
     }
 
     #[test]
@@ -1029,6 +1072,9 @@ mod tests {
     #[test]
     fn every_card_has_a_real_upgrade() {
         for id in CardId::ALL {
+            if id.def().kind == CardKind::StatusCard {
+                continue;
+            }
             let (base, up) = (id.def(), id.upgraded_def());
             assert!(up.upgraded && !base.upgraded, "{id:?}");
             let unflagged = CardDef {
@@ -1051,6 +1097,27 @@ mod tests {
                 "{id:?}"
             );
         }
+    }
+
+    #[test]
+    fn status_cards_cannot_be_upgraded() {
+        assert_eq!(
+            CardId::Burn.upgraded_def().description(),
+            CardId::Burn.def().description()
+        );
+        assert!(!CardId::Burn.upgraded_def().upgraded);
+    }
+
+    #[test]
+    fn burn_is_unplayable_junk_that_bites() {
+        let d = CardId::Burn.def();
+        assert!(d.unplayable);
+        assert_eq!(d.kind, CardKind::StatusCard);
+        assert_eq!(
+            d.description(),
+            "Unplayable. End of turn, if in hand: Lose 2 HP."
+        );
+        assert!(d.keywords().contains(&Keyword::Unplayable));
     }
 
     #[test]

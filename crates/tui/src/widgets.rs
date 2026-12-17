@@ -161,12 +161,78 @@ pub fn card_art(id: CardId) -> [&'static str; 5] {
         ],
         CardId::ColdRush => ["    ╱╲", "   ╱╱╲╲", "  ╱ ╱╲ ╲", "    ╱╲", "   ╱  ╲"],
         CardId::Ambush => ["    ▄▄▄", "   ▄███▄", "  ▀▀▀█▀▀▀", "     █", "    ▀▀▀"],
+        CardId::Burn => ["     ╭╮", "    ╱██╲", "   ╱████╲", "   │▓██▓│", "   ╰▀▀▀▀╯"],
         CardId::FleetingCut => ["     ╱╱", "    ╱╱ ░", "  ━╋╱ ░░", "   ╵ ░░░", "    ░░░░"],
     }
 }
 
 pub fn enemy_art(kind: EnemyKind) -> [&'static str; 6] {
     match kind {
+        EnemyKind::LanternToad => [
+            "       ╭─╮",
+            "    ╭──╯░╰──╮",
+            "   ╱ ◉      ◉ ╲",
+            "  │  ╰──────╯  │",
+            "  ╰╮▐▌      ▐▌╭╯",
+            "   ╰┘╰──────╯└╯",
+        ],
+        EnemyKind::CinderMoth => [
+            "  ╲╲╲      ╱╱╱",
+            "   ╲╲╲╭──╮╱╱╱",
+            "  ╱╱╱ │◉◉│ ╲╲╲",
+            " ╱╱╱  ╰┬┬╯  ╲╲╲",
+            "        ││",
+            "        ╵╵",
+        ],
+        EnemyKind::HollowPilgrim => [
+            "      ╭────╮",
+            "     ╱ ◉  ◉ ╲",
+            "    │  ╰──╯  │",
+            "    │ ▒▒▒▒▒▒ │",
+            "    │ ▒▒▒▒▒▒ │",
+            "    ╰╲╱╲╱╲╱╲╱╯",
+        ],
+        EnemyKind::SporeCluster => [
+            "     ◦   ◦",
+            "   ╭──╮╭──╮ ◦",
+            "  ╭╯◉ ╰╯ ◉╰╮",
+            "  │  ░░░░░  │",
+            "  ╰╮  ░░░  ╭╯",
+            "   ╰───────╯",
+        ],
+        EnemyKind::Sporeling => ["", "", "     ╭──╮", "    ╱◉  ◉╲", "    ╰╮░░╭╯", "     ╰╯╰╯"],
+        EnemyKind::GutterRat => [
+            "    ╭╮  ╭╮",
+            "   ╭╯╰──╯╰╮",
+            "  ╭╯ ◉  ◉ ╰──╮",
+            "  ╰──╮  ▼  ╭╯╰━",
+            "     ╰╮╭╮╭╮╱",
+            "      ╰╯╰╯╰╯",
+        ],
+        EnemyKind::DrownedWarden => [
+            "    ╭──────────╮",
+            "   ╱▓▓▓▓▓▓▓▓▓▓▓▓╲",
+            "  │▓▓ ◉▓▓▓▓▓▓◉ ▓▓│",
+            "  │▓▓▓▓╲╱╲╱▓▓▓▓▓│",
+            " ╭┤▓▓▓▓▓▓▓▓▓▓▓▓├╮",
+            " ╰╯╵ ╵  ╵  ╵ ╵╰╯",
+        ],
+        EnemyKind::TwinBell => [
+            "        ╭╮",
+            "       ╭╯╰╮",
+            "      ╱ ◉◉ ╲",
+            "     │ ▄▄▄▄ │",
+            "    ╱▀▀▀▀▀▀▀▀╲",
+            "    ╰───┬┬───╯",
+        ],
+        EnemyKind::MotherMire => [
+            "    ╭──────────────╮",
+            "   ╱ ▒▒▒▒▒▒▒▒▒▒▒▒▒▒ ╲",
+            "  │   ◉    ◉    ◉   │",
+            "  │  ╲╱╲╱╲╱╲╱╲╱╲╱  │",
+            "   ╲╲ ░░░░░░░░░░░░ ╱╱",
+            "    ╰╯╰╯╰╯╰╯╰╯╰╯╰╯╰╯",
+        ],
         EnemyKind::MireLeech => [
             "     ╭──────────╮",
             "    ╱ ◉      ◉ ╲╌╌",
@@ -274,6 +340,15 @@ pub fn plain_segments(card: CardRef) -> Vec<Segment> {
     card.def().segments(&Statuses::default(), None)
 }
 
+pub fn kind_name(kind: CardKind) -> &'static str {
+    match kind {
+        CardKind::Attack => "Attack",
+        CardKind::Skill => "Skill",
+        CardKind::Power => "Power",
+        CardKind::StatusCard => "Status",
+    }
+}
+
 /// The name as a border title: padded with spaces when it fits, tight when
 /// it only just does.
 fn card_title(name: &str) -> String {
@@ -317,11 +392,7 @@ pub fn draw_card(f: &mut Frame, area: Rect, card: CardRef, look: CardLook, desc:
         def.name.to_string()
     };
     let title = Line::styled(card_title(&name), name_style);
-    let kind = match def.kind {
-        CardKind::Attack => "Attack",
-        CardKind::Skill => "Skill",
-        CardKind::Power => "Power",
-    };
+    let kind = kind_name(def.kind);
     let mut bottom_left = Vec::new();
     if let Some(gem) = theme::rarity_color(id.rarity()) {
         bottom_left.push(Span::styled(" ◆ ", fg(gem)));
@@ -342,9 +413,14 @@ pub fn draw_card(f: &mut Frame, area: Rect, card: CardRef, look: CardLook, desc:
         Constraint::Min(0),
     ])
     .areas(inner);
-    let mut cost_line = vec![Span::styled(format!("Cost {}", def.cost), cost_style)];
+    let cost_text = if def.unplayable {
+        "Unplayable".to_string()
+    } else {
+        format!("Cost {}", def.cost)
+    };
+    let mut cost_line = vec![Span::styled(cost_text.clone(), cost_style)];
     if def.upgraded {
-        let used = format!("Cost {}", def.cost).chars().count();
+        let used = cost_text.chars().count();
         let pad = (cost_area.width as usize).saturating_sub(used + 1);
         let plus = if look.playable {
             bold(theme::GOOD)
@@ -414,11 +490,7 @@ fn keyworded(text: &str, base: Style) -> Line<'static> {
 pub fn tooltip_lines(card: CardRef, width: usize) -> Vec<Line<'static>> {
     let def = card.def();
     let mut lines: Vec<Line<'static>> = Vec::new();
-    let kind = match def.kind {
-        CardKind::Attack => "Attack",
-        CardKind::Skill => "Skill",
-        CardKind::Power => "Power",
-    };
+    let kind = kind_name(def.kind);
     let rarity = card.id.rarity();
     lines.push(Line::from(vec![
         Span::styled(

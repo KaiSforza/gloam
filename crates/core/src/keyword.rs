@@ -20,12 +20,13 @@ pub enum Keyword {
     Ethereal,
     Innate,
     Discard,
+    Unplayable,
     /// Explained for Power cards; never found in card text.
     Power,
 }
 
 impl Keyword {
-    pub const ALL: [Keyword; 14] = [
+    pub const ALL: [Keyword; 15] = [
         Keyword::Weak,
         Keyword::Vulnerable,
         Keyword::Frail,
@@ -39,6 +40,7 @@ impl Keyword {
         Keyword::Ethereal,
         Keyword::Innate,
         Keyword::Discard,
+        Keyword::Unplayable,
         Keyword::Power,
     ];
 
@@ -57,6 +59,7 @@ impl Keyword {
             Keyword::Ethereal => "Ethereal",
             Keyword::Innate => "Innate",
             Keyword::Discard => "Discard",
+            Keyword::Unplayable => "Unplayable",
             Keyword::Power => "Power",
         }
     }
@@ -98,6 +101,10 @@ impl Keyword {
                 "Discarding because of a card's effect triggers \"if \
                  discarded\" text and Spite. Cards you didn't play at the \
                  end of turn are discarded without triggering anything."
+            }
+            Keyword::Unplayable => {
+                "Can't be played. It sits in your hand until you discard it or the \
+                 fight ends."
             }
             Keyword::Power => {
                 "Played once. Its effect lasts for the rest of the fight, \
@@ -142,6 +149,7 @@ impl Keyword {
             "Ethereal" => Keyword::Ethereal,
             "Innate" => Keyword::Innate,
             "Discard" | "discard" | "discarded" => Keyword::Discard,
+            "Unplayable" => Keyword::Unplayable,
             _ => return None,
         })
     }

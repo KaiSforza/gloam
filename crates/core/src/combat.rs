@@ -4,7 +4,7 @@
 //! happened. All randomness comes from the two RNG streams it owns.
 
 use crate::card::{Card, CardDef, CardId, CardKind, CardRef, CardTarget, Effect};
-use crate::enemy::{Enemy, EnemyKind, EnemyMove, MoveAction};
+use crate::enemy::{phase_for, AiCtx, Enemy, EnemyKind, EnemyMove, MoveAction};
 use crate::event::{Combatant, Event};
 use crate::relic::RelicId;
 use crate::seed::{Rng, Seed, Stream};
@@ -54,6 +54,8 @@ pub enum ActionError {
     NotEnoughEnergy,
     NeedsTarget,
     BadTarget,
+    /// The card can't be played (a status card like Burn).
+    Unplayable,
 }
 
 /// What an enemy is about to do, with damage already adjusted for statuses.
@@ -64,6 +66,10 @@ pub struct Intent {
     pub block: bool,
     pub debuff: bool,
     pub buff: bool,
+    /// Takes a card from your hand.
+    pub steal: bool,
+    /// Brings in another enemy.
+    pub summon: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -89,6 +95,12 @@ pub struct Combat {
     bonus_damage: i32,
     /// Cutpurse's Glove has drawn this turn.
     glove_used: bool,
+    /// Enemies to bring into dead slots once the current action settles.
+    pending_spawns: Vec<(usize, EnemyKind)>,
+    /// The enemies are taking their turns.
+    in_enemy_phase: bool,
+    /// Enemies that appeared during the enemy phase: they wait a turn.
+    fresh: Vec<usize>,
     /// uid for the next card created during the fight.
     next_uid: u32,
     events: Vec<Event>,
@@ -188,6 +200,9 @@ impl Combat {
                     block: 0,
                     statuses: Statuses::default(),
                     intent: kind.first_move(&mut rng_ai),
+                    turns: 0,
+                    stolen: None,
+                    phase: 1,
                 }
             })
             .collect();
@@ -215,6 +230,9 @@ impl Combat {
             whetstone_used: false,
             bonus_damage: 0,
             glove_used: false,
+            pending_spawns: Vec::new(),
+            in_enemy_phase: false,
+            fresh: Vec::new(),
             next_uid,
             events: Vec::new(),
         };
@@ -262,7 +280,7 @@ impl Combat {
         self.phase == Phase::PlayerTurn
             && self
                 .card_def(hand_index)
-                .is_some_and(|d| d.cost <= self.player.energy)
+                .is_some_and(|d| !d.unplayable && d.cost <= self.player.energy)
     }
 
     pub fn living_enemies(&self) -> Vec<usize> {
@@ -281,6 +299,8 @@ impl Combat {
             block: false,
             debuff: false,
             buff: false,
+            steal: false,
+            summon: false,
         };
         for a in e.intent.actions() {
             match a {
@@ -290,7 +310,10 @@ impl Combat {
                 }
                 MoveAction::Block(_) => intent.block = true,
                 MoveAction::Debuff { .. } => intent.debuff = true,
-                MoveAction::Buff { .. } => intent.buff = true,
+                MoveAction::Buff { .. } | MoveAction::BuffAllies { .. } => intent.buff = true,
+                MoveAction::AddCard { .. } => intent.debuff = true,
+                MoveAction::Steal => intent.steal = true,
+                MoveAction::Summon(_) => intent.summon = true,
             }
         }
         intent
@@ -314,6 +337,9 @@ impl Combat {
         }
         let card = *self.hand.get(idx).ok_or(ActionError::BadHandIndex)?;
         let def = card.def();
+        if def.unplayable {
+            return Err(ActionError::Unplayable);
+        }
         if def.cost > self.player.energy {
             return Err(ActionError::NotEnoughEnergy);
         }
@@ -470,6 +496,19 @@ impl Combat {
         if self.phase != Phase::PlayerTurn {
             return Err(ActionError::WrongPhase);
         }
+        // Cards that bite if you are still holding them (Burn).
+        let biting: Vec<Effect> = self
+            .hand
+            .iter()
+            .flat_map(|c| c.def().end_of_turn_in_hand)
+            .collect();
+        for effect in biting {
+            self.resolve_effect(effect, &[]);
+        }
+        if self.check_end() {
+            return Ok(());
+        }
+
         // End of turn: retained cards stay, ethereal ones are exhausted, the
         // rest are discarded. None of this triggers discard effects.
         for card in mem::take(&mut self.hand) {
@@ -493,28 +532,39 @@ impl Combat {
             self.gain_block(Combatant::Player, murk);
         }
 
+        self.in_enemy_phase = true;
         for i in 0..self.enemies.len() {
-            if !self.enemies[i].is_alive() {
+            // Something that appeared this phase waits for the next one.
+            if !self.enemies[i].is_alive() || self.fresh.contains(&i) {
                 continue;
             }
             self.enemies[i].block = 0;
             self.tick_poison(Combatant::Enemy(i));
             if self.check_end() {
+                self.in_enemy_phase = false;
                 return Ok(());
             }
-            if !self.enemies[i].is_alive() {
+            if !self.enemies[i].is_alive() || self.fresh.contains(&i) {
                 continue;
             }
             self.enemy_act(i);
             if self.check_end() {
+                self.in_enemy_phase = false;
                 return Ok(());
             }
+            let ritual = self.enemies[i].statuses.get(Status::Ritual);
+            if ritual > 0 {
+                self.apply_status(Combatant::Enemy(i), Status::Strength, ritual);
+            }
             self.decay(Combatant::Enemy(i));
+            self.enemies[i].turns += 1;
+            let ctx = self.ai_ctx(i);
             let e = &self.enemies[i];
-            let next = e.kind.next_move(e.intent, &mut self.rng_ai);
+            let next = e.kind.next_move(e.intent, &ctx, &mut self.rng_ai);
             self.enemies[i].intent = next;
             self.events.push(Event::EnemyIntent { enemy: i, mv: next });
         }
+        self.in_enemy_phase = false;
 
         self.start_player_turn();
         Ok(())
@@ -526,6 +576,7 @@ impl Combat {
         self.turn += 1;
         self.events.push(Event::TurnStarted { turn: self.turn });
         self.glove_used = false;
+        self.fresh.clear();
         if !self.has_relic(RelicId::StillwaterPearl) {
             self.player.block = 0;
         }
@@ -598,6 +649,42 @@ impl Combat {
                 MoveAction::Buff { status, amount } => {
                     self.apply_status(Combatant::Enemy(i), status, amount)
                 }
+                MoveAction::BuffAllies { status, amount } => {
+                    for j in self.living_enemies() {
+                        if j != i {
+                            self.apply_status(Combatant::Enemy(j), status, amount);
+                        }
+                    }
+                }
+                MoveAction::AddCard { card, count } => {
+                    for _ in 0..count {
+                        let made = self.new_card(card);
+                        self.discard.push(made);
+                        self.events.push(Event::CardAdded { card: made });
+                    }
+                }
+                MoveAction::Steal => {
+                    // Your hand is already gone by now, so it takes from your
+                    // draw pile (or the discard pile if that is empty).
+                    if self.enemies[i].stolen.is_none() {
+                        let pile = if self.draw.is_empty() {
+                            &mut self.discard
+                        } else {
+                            &mut self.draw
+                        };
+                        if !pile.is_empty() {
+                            let k = self.rng_ai.below(pile.len() as u32) as usize;
+                            let card = pile.remove(k);
+                            self.enemies[i].stolen = Some(card);
+                            self.events.push(Event::CardStolen { enemy: i, card });
+                        }
+                    }
+                }
+                MoveAction::Summon(kind) => {
+                    if let Some(slot) = self.free_slot() {
+                        self.pending_spawns.push((slot, kind));
+                    }
+                }
             }
         }
     }
@@ -619,6 +706,10 @@ impl Combat {
                             &self.enemies[t].statuses,
                         );
                         self.hit(Combatant::Enemy(t), d, false);
+                        self.reflect_thorns(t);
+                        if self.player.hp <= 0 {
+                            return;
+                        }
                     }
                 }
             }
@@ -638,6 +729,7 @@ impl Combat {
                         &self.enemies[t].statuses,
                     );
                     self.hit(Combatant::Enemy(t), d, false);
+                    self.reflect_thorns(t);
                 }
             }
             Effect::DoubleStatus { status } => {
@@ -696,6 +788,7 @@ impl Combat {
                 });
             }
             Effect::Discard(n) => self.pending_discard += n,
+            Effect::LoseHp(n) => self.hit(Combatant::Player, n, true),
         }
     }
 
@@ -759,10 +852,114 @@ impl Combat {
             hp_loss,
             hp_left,
         });
-        if hp_left == 0 {
-            if let Combatant::Enemy(enemy) = target {
+        if let Combatant::Enemy(enemy) = target {
+            if hp_left == 0 {
                 self.events.push(Event::EnemyDied { enemy });
-                self.spread_poison_from(enemy);
+                self.on_enemy_died(enemy);
+            } else {
+                self.update_phase(enemy);
+            }
+        }
+    }
+
+    /// Everything that happens when an enemy dies.
+    fn on_enemy_died(&mut self, dead: usize) {
+        // A stolen card goes back to its owner.
+        if let Some(card) = self.enemies[dead].stolen.take() {
+            self.discard.push(card);
+            self.events.push(Event::CardReturned { card });
+        }
+        self.spread_poison_from(dead);
+        match self.enemies[dead].kind {
+            EnemyKind::SporeCluster => self.pending_spawns.push((dead, EnemyKind::Sporeling)),
+            EnemyKind::TwinBell => {
+                // Its twin flies into a rage.
+                for j in self.living_enemies() {
+                    if self.enemies[j].kind == EnemyKind::TwinBell {
+                        self.events.push(Event::Enraged { enemy: j });
+                        self.apply_status(Combatant::Enemy(j), Status::Strength, 4);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// A boss gets stronger as it is worn down.
+    fn update_phase(&mut self, i: usize) {
+        if self.enemies[i].kind != EnemyKind::MotherMire {
+            return;
+        }
+        let e = &self.enemies[i];
+        let phase = phase_for(e.hp, e.max_hp);
+        if phase > e.phase {
+            self.enemies[i].phase = phase;
+            self.events.push(Event::PhaseChanged { enemy: i, phase });
+            self.apply_status(Combatant::Enemy(i), Status::Strength, 2);
+        }
+    }
+
+    /// Thorns: attacking this enemy hurts you.
+    fn reflect_thorns(&mut self, t: usize) {
+        let thorns = self.enemies[t].statuses.get(Status::Thorns);
+        if thorns > 0 && self.player.hp > 0 {
+            self.hit(Combatant::Player, thorns, true);
+        }
+    }
+
+    fn ai_ctx(&self, i: usize) -> AiCtx {
+        let e = &self.enemies[i];
+        AiCtx {
+            turns: e.turns,
+            hp: e.hp,
+            max_hp: e.max_hp,
+            holding: e.stolen.is_some(),
+            free_slots: self.free_slots(),
+        }
+    }
+
+    /// Dead slots nothing is already about to fill.
+    fn free_slots(&self) -> usize {
+        self.enemies
+            .iter()
+            .enumerate()
+            .filter(|(i, e)| !e.is_alive() && !self.pending_spawns.iter().any(|(s, _)| s == i))
+            .count()
+    }
+
+    fn free_slot(&self) -> Option<usize> {
+        (0..self.enemies.len()).find(|i| {
+            !self.enemies[*i].is_alive() && !self.pending_spawns.iter().any(|(s, _)| s == i)
+        })
+    }
+
+    /// Bring the waiting spawns into their slots.
+    fn flush_spawns(&mut self) {
+        for (slot, kind) in mem::take(&mut self.pending_spawns) {
+            if self.enemies[slot].is_alive() {
+                continue;
+            }
+            let (lo, hi) = kind.hp_range();
+            let hp = self.rng_ai.range(lo, hi);
+            self.enemies[slot] = Enemy {
+                kind,
+                hp,
+                max_hp: hp,
+                block: 0,
+                statuses: Statuses::default(),
+                intent: kind.first_move(&mut self.rng_ai),
+                turns: 0,
+                stolen: None,
+                phase: 1,
+            };
+            self.events.push(Event::EnemySpawned { enemy: slot, kind });
+            let intent = self.enemies[slot].intent;
+            self.events.push(Event::EnemyIntent {
+                enemy: slot,
+                mv: intent,
+            });
+            if self.in_enemy_phase {
+                self.fresh.push(slot);
             }
         }
     }
@@ -824,6 +1021,7 @@ impl Combat {
 
     /// Settle win/loss. Returns true if combat is over.
     fn check_end(&mut self) -> bool {
+        self.flush_spawns();
         if self.is_over() {
             return true;
         }
@@ -845,6 +1043,7 @@ impl Combat {
 mod tests {
     use super::*;
     use crate::card::haunter_starter_deck;
+    use crate::encounter::EncounterId;
 
     fn seed() -> Seed {
         "K7QM-X2PA".parse().unwrap()
@@ -1842,6 +2041,10 @@ mod tests {
                 hand_index: 0,
                 target,
             });
+            if def.unplayable {
+                assert_eq!(r, Err(ActionError::Unplayable), "{id:?}");
+                continue;
+            }
             assert!(r.is_ok(), "{id:?}: {r:?}");
             // Finish any prompt it opened.
             while matches!(c.phase, Phase::Discarding { .. }) {
@@ -2231,6 +2434,512 @@ mod tests {
                 }
                 if !c.is_over() {
                     c.apply(Action::EndTurn).unwrap();
+                }
+            }
+        }
+    }
+
+    // ---- new enemy mechanics ------------------------------------------
+
+    fn kinds_alive(c: &Combat) -> Vec<EnemyKind> {
+        c.enemies
+            .iter()
+            .filter(|e| e.is_alive())
+            .map(|e| e.kind)
+            .collect()
+    }
+
+    fn acted(events: &[Event], enemy: usize) -> bool {
+        events
+            .iter()
+            .any(|e| matches!(e, Event::EnemyActed { enemy: x, .. } if *x == enemy))
+    }
+
+    #[test]
+    fn burn_cannot_be_played_and_bites_at_the_end_of_your_turn() {
+        let mut c = fight(&[LEECH]);
+        c.enemies[0].intent = EnemyMove::WispFlicker;
+        set_hand(&mut c, &[CardId::Burn, CardId::Burn, CardId::Cut]);
+        assert!(!c.can_play(0));
+        assert_eq!(
+            c.apply(Action::PlayCard {
+                hand_index: 0,
+                target: None
+            }),
+            Err(ActionError::Unplayable)
+        );
+        c.player.block = 50;
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.player.hp, 80 - 4, "2 each, and Block doesn't help");
+        assert_eq!(
+            c.discard.iter().filter(|x| x.id == CardId::Burn).count(),
+            2,
+            "they go to the discard pile like anything else"
+        );
+    }
+
+    #[test]
+    fn burn_can_kill_and_can_be_discarded_away() {
+        let mut c = fight(&[LEECH]);
+        c.player.hp = 2;
+        set_hand(&mut c, &[CardId::Burn]);
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.phase, Phase::Lost);
+
+        let mut c = fight(&[LEECH]);
+        set_hand(&mut c, &[CardId::Fade, CardId::Burn]);
+        play(&mut c, 0, None);
+        assert!(c.hand.is_empty(), "the only card left was discarded");
+        assert!(c.discard.iter().any(|x| x.id == CardId::Burn));
+        c.enemies[0].intent = EnemyMove::WispFlicker;
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.player.hp, 80, "discarded in time, so it never bites");
+    }
+
+    #[test]
+    fn dust_shuffles_a_burn_into_your_discard_pile() {
+        let mut c = fight(&[EnemyKind::CinderMoth]);
+        c.enemies[0].intent = EnemyMove::MothDust;
+        let events = c.apply(Action::EndTurn).unwrap();
+        let burns = |c: &Combat| {
+            c.hand
+                .iter()
+                .chain(&c.draw)
+                .chain(&c.discard)
+                .filter(|x| x.id == CardId::Burn)
+                .count()
+        };
+        assert_eq!(burns(&c), 1);
+        assert!(events
+            .iter()
+            .any(|e| matches!(e, Event::CardAdded { card } if card.id == CardId::Burn)));
+    }
+
+    #[test]
+    fn a_rat_steals_a_card_and_the_thief_gives_it_back_when_killed() {
+        let mut c = fight(&[EnemyKind::GutterRat]);
+        c.enemies[0].hp = 99;
+        c.enemies[0].intent = EnemyMove::RatSteal;
+        let total = |c: &Combat| {
+            c.hand.len()
+                + c.draw.len()
+                + c.discard.len()
+                + c.exhaust.len()
+                + c.enemies.iter().filter(|e| e.stolen.is_some()).count()
+        };
+        let before = total(&c);
+        let events = c.apply(Action::EndTurn).unwrap();
+        let stolen = c.enemies[0].stolen.expect("it stole something");
+        assert!(events.contains(&Event::CardStolen {
+            enemy: 0,
+            card: stolen
+        }));
+        assert_eq!(total(&c), before, "nothing lost: the rat is holding it");
+        assert!(![&c.hand, &c.draw, &c.discard]
+            .iter()
+            .any(|p| p.contains(&stolen)));
+
+        // Kill it.
+        c.enemies[0].hp = 1;
+        set_hand(&mut c, &[CardId::Cut]);
+        let events = play(&mut c, 0, Some(0));
+        assert!(events.contains(&Event::CardReturned { card: stolen }));
+        assert!(c.discard.contains(&stolen));
+        assert!(c.enemies[0].stolen.is_none());
+    }
+
+    #[test]
+    fn a_rat_holding_a_card_does_not_steal_a_second_one() {
+        let mut c = fight(&[EnemyKind::GutterRat]);
+        c.enemies[0].hp = 99;
+        c.enemies[0].intent = EnemyMove::RatSteal;
+        c.apply(Action::EndTurn).unwrap();
+        let first = c.enemies[0].stolen;
+        c.enemies[0].intent = EnemyMove::RatSteal;
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.enemies[0].stolen, first);
+    }
+
+    #[test]
+    fn stealing_from_empty_piles_does_nothing() {
+        let mut c = fight(&[EnemyKind::GutterRat]);
+        c.enemies[0].intent = EnemyMove::RatSteal;
+        c.draw.clear();
+        c.discard.clear();
+        c.hand.clear();
+        c.apply(Action::EndTurn).unwrap();
+        assert!(c.enemies[0].stolen.is_none());
+    }
+
+    #[test]
+    fn thorns_hurt_you_for_each_hit_and_ignore_block() {
+        let mut c = fight(&[EnemyKind::DrownedWarden]);
+        c.enemies[0].hp = 99;
+        c.enemies[0].statuses.add(Status::Thorns, 2);
+        c.player.block = 50;
+        set_hand(&mut c, &[CardId::Cut, CardId::Flurry]);
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.player.hp, 78);
+        assert_eq!(c.player.block, 50, "Block is untouched");
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.player.hp, 78 - 6, "three hits, 2 each");
+    }
+
+    #[test]
+    fn thorns_still_bite_when_the_blow_kills_and_poison_never_triggers_them() {
+        let mut c = fight(&[EnemyKind::DrownedWarden, LEECH]);
+        c.enemies[0].hp = 1;
+        c.enemies[0].statuses.add(Status::Thorns, 3);
+        set_hand(&mut c, &[CardId::Cut]);
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.player.hp, 77);
+
+        let mut c = fight(&[EnemyKind::DrownedWarden]);
+        c.enemies[0].hp = 50;
+        c.enemies[0].statuses.add(Status::Thorns, 3);
+        c.enemies[0].statuses.add(Status::Poison, 5);
+        c.enemies[0].intent = EnemyMove::WardenGuard;
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.player.hp, 80, "poison ticks don't count as attacks");
+    }
+
+    #[test]
+    fn the_warden_gains_thorns_when_it_guards() {
+        let mut c = fight(&[EnemyKind::DrownedWarden]);
+        assert_eq!(c.enemies[0].intent, EnemyMove::WardenGuard);
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.enemies[0].statuses.get(Status::Thorns), 2);
+        assert_eq!(c.enemies[0].intent, EnemyMove::WardenSmash);
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.enemies[0].intent, EnemyMove::WardenGuard);
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.enemies[0].statuses.get(Status::Thorns), 4, "it stacks");
+    }
+
+    #[test]
+    fn the_pilgrim_grows_stronger_every_turn() {
+        let mut c = Combat::new(
+            seed(),
+            0,
+            &haunter_starter_deck(),
+            200,
+            200,
+            &[EnemyKind::HollowPilgrim],
+        );
+        assert_eq!(c.enemies[0].intent, EnemyMove::PilgrimChant);
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.enemies[0].statuses.get(Status::Ritual), 2);
+        assert_eq!(c.enemies[0].statuses.get(Status::Strength), 2);
+        let mut hp = c.player.hp;
+        for expected in [8, 10, 12, 14] {
+            c.apply(Action::EndTurn).unwrap();
+            assert_eq!(hp - c.player.hp, expected);
+            hp = c.player.hp;
+        }
+    }
+
+    #[test]
+    fn croak_strengthens_the_toads_allies_but_not_the_toad() {
+        let mut c = fight(&[EnemyKind::LanternToad, LEECH, EnemyKind::RotHound]);
+        c.enemies[0].intent = EnemyMove::ToadCroak;
+        c.enemies[1].intent = EnemyMove::WispFlicker;
+        c.enemies[2].intent = EnemyMove::WispFlicker;
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.enemies[0].statuses.get(Status::Strength), 0);
+        assert_eq!(c.enemies[1].statuses.get(Status::Strength), 2);
+        assert_eq!(c.enemies[2].statuses.get(Status::Strength), 2);
+        assert_eq!(c.enemies[0].block, 6, "it guards itself instead");
+    }
+
+    #[test]
+    fn croak_skips_the_dead() {
+        let mut c = fight(&[EnemyKind::LanternToad, LEECH]);
+        c.enemies[1].hp = 0;
+        c.enemies[0].intent = EnemyMove::ToadCroak;
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.enemies[1].statuses.get(Status::Strength), 0);
+    }
+
+    #[test]
+    fn a_dying_spore_cluster_leaves_a_sporeling_in_its_place() {
+        let mut c = fight(&[EnemyKind::SporeCluster, LEECH]);
+        c.enemies[0].hp = 3;
+        set_hand(&mut c, &[CardId::Cut]);
+        let events = play(&mut c, 0, Some(0));
+        assert!(events.contains(&Event::EnemyDied { enemy: 0 }));
+        assert!(events.contains(&Event::EnemySpawned {
+            enemy: 0,
+            kind: EnemyKind::Sporeling
+        }));
+        assert_eq!(c.enemies[0].kind, EnemyKind::Sporeling);
+        assert!(c.enemies[0].is_alive());
+        let (lo, hi) = EnemyKind::Sporeling.hp_range();
+        assert!((lo..=hi).contains(&c.enemies[0].hp));
+        assert_eq!(c.phase, Phase::PlayerTurn);
+    }
+
+    #[test]
+    fn killing_the_only_cluster_does_not_win_until_the_sporeling_dies() {
+        let mut c = fight(&[EnemyKind::SporeCluster]);
+        c.enemies[0].hp = 1;
+        set_hand(&mut c, &[CardId::Cut, CardId::Cut]);
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.phase, Phase::PlayerTurn, "the Sporeling is still there");
+        c.enemies[0].hp = 1;
+        let events = play(&mut c, 0, Some(0));
+        assert_eq!(c.phase, Phase::Won);
+        assert!(events.contains(&Event::Victory));
+    }
+
+    #[test]
+    fn a_multi_hit_attack_does_not_spill_onto_the_new_sporeling() {
+        let mut c = fight(&[EnemyKind::SporeCluster, LEECH]);
+        c.enemies[0].hp = 3;
+        set_hand(&mut c, &[CardId::Flurry]);
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.enemies[0].kind, EnemyKind::Sporeling);
+        assert_eq!(c.enemies[0].hp, c.enemies[0].max_hp, "untouched");
+    }
+
+    #[test]
+    fn a_cluster_killed_by_poison_on_its_turn_spawns_a_sporeling_that_waits() {
+        let mut c = fight(&[EnemyKind::SporeCluster, LEECH]);
+        c.enemies[0].hp = 1;
+        c.enemies[0].statuses.add(Status::Poison, 5);
+        c.enemies[1].intent = EnemyMove::WispFlicker;
+        let events = c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.enemies[0].kind, EnemyKind::Sporeling);
+        assert!(!acted(&events, 0), "a newcomer sits out its first phase");
+        assert_eq!(c.player.hp, 80);
+        // It acts the turn after.
+        let events = c.apply(Action::EndTurn).unwrap();
+        assert!(acted(&events, 0));
+    }
+
+    #[test]
+    fn killing_a_twin_bell_enrages_the_other() {
+        let mut c = fight(&[EnemyKind::TwinBell, EnemyKind::TwinBell]);
+        c.enemies[0].hp = 1;
+        c.enemies[1].hp = 99;
+        set_hand(&mut c, &[CardId::Cut, CardId::Cut]);
+        let events = play(&mut c, 0, Some(0));
+        assert!(events.contains(&Event::Enraged { enemy: 1 }));
+        assert_eq!(c.enemies[1].statuses.get(Status::Strength), 4);
+        // Killing the last one just wins.
+        c.enemies[1].hp = 1;
+        let events = play(&mut c, 0, Some(1));
+        assert!(!events.iter().any(|e| matches!(e, Event::Enraged { .. })));
+        assert_eq!(c.phase, Phase::Won);
+    }
+
+    #[test]
+    fn a_lone_bell_is_not_linked_to_a_different_enemy() {
+        let mut c = fight(&[EnemyKind::TwinBell, LEECH]);
+        c.enemies[0].hp = 1;
+        set_hand(&mut c, &[CardId::Cut]);
+        let events = play(&mut c, 0, Some(0));
+        assert!(!events.iter().any(|e| matches!(e, Event::Enraged { .. })));
+        assert_eq!(c.enemies[1].statuses.get(Status::Strength), 0);
+    }
+
+    fn boss_fight() -> Combat {
+        Combat::new(
+            seed(),
+            0,
+            &haunter_starter_deck(),
+            500,
+            500,
+            EncounterId::BOSS.enemies(),
+        )
+    }
+
+    #[test]
+    fn mother_mire_enters_new_phases_and_gets_stronger() {
+        let mut c = boss_fight();
+        assert_eq!(c.enemies[1].kind, EnemyKind::MotherMire);
+        c.enemies[1].max_hp = 130;
+        c.enemies[1].hp = 90;
+        set_hand(&mut c, &[CardId::Cut, CardId::Cut, CardId::Cut]);
+        let events = play(&mut c, 0, Some(1)); // 84: past two thirds
+        assert!(events.contains(&Event::PhaseChanged { enemy: 1, phase: 2 }));
+        assert_eq!(c.enemies[1].statuses.get(Status::Strength), 2);
+        // A later hit that stays in the same phase does not repeat it.
+        let events = play(&mut c, 0, Some(1));
+        assert!(!events
+            .iter()
+            .any(|e| matches!(e, Event::PhaseChanged { .. })));
+        c.enemies[1].hp = 42;
+        let events = play(&mut c, 0, Some(1)); // 36: under a third
+        assert!(events.contains(&Event::PhaseChanged { enemy: 1, phase: 3 }));
+        assert_eq!(c.enemies[1].statuses.get(Status::Strength), 4);
+    }
+
+    #[test]
+    fn a_huge_blow_skips_straight_to_the_last_phase_once() {
+        let mut c = boss_fight();
+        c.enemies[1].max_hp = 130;
+        c.enemies[1].hp = 100;
+        c.enemies[1].hp -= 80; // as if one enormous hit landed
+        set_hand(&mut c, &[CardId::Cut]);
+        let events = play(&mut c, 0, Some(1));
+        let phases: Vec<u8> = events
+            .iter()
+            .filter_map(|e| match e {
+                Event::PhaseChanged { phase, .. } => Some(*phase),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(phases, vec![3]);
+        assert_eq!(c.enemies[1].statuses.get(Status::Strength), 2);
+    }
+
+    #[test]
+    fn mother_mire_raises_a_fallen_leech_and_it_waits_a_turn() {
+        let mut c = boss_fight();
+        c.enemies[0].hp = 1;
+        set_hand(&mut c, &[CardId::Cut]);
+        play(&mut c, 0, Some(0));
+        assert!(!c.enemies[0].is_alive());
+        c.enemies[1].hp = 999;
+        c.enemies[1].intent = EnemyMove::MireSummon;
+        c.enemies[2].intent = EnemyMove::WispFlicker;
+        let events = c.apply(Action::EndTurn).unwrap();
+        assert!(events.contains(&Event::EnemySpawned {
+            enemy: 0,
+            kind: EnemyKind::MireLeech
+        }));
+        assert!(c.enemies[0].is_alive());
+        assert!(!acted(&events, 0));
+    }
+
+    #[test]
+    fn a_summon_into_a_slot_she_has_not_reached_yet_also_waits() {
+        let mut c = boss_fight();
+        c.enemies[2].hp = 1;
+        set_hand(&mut c, &[CardId::Cut]);
+        play(&mut c, 0, Some(2));
+        c.enemies[0].intent = EnemyMove::WispFlicker;
+        c.enemies[1].intent = EnemyMove::MireSummon;
+        let events = c.apply(Action::EndTurn).unwrap();
+        assert!(c.enemies[2].is_alive());
+        assert!(!acted(&events, 2), "slot 2 comes after hers but is new");
+    }
+
+    #[test]
+    fn mother_mire_cannot_summon_without_a_free_slot() {
+        let mut c = boss_fight();
+        c.enemies[1].intent = EnemyMove::MireSummon;
+        let before = kinds_alive(&c);
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(kinds_alive(&c), before);
+    }
+
+    #[test]
+    fn mother_mire_lands_her_big_blow_on_the_fourth_turn() {
+        let mut c = boss_fight();
+        for turn in 1..=3 {
+            assert_ne!(c.enemies[1].intent, EnemyMove::MireCrush, "turn {turn}");
+            c.apply(Action::EndTurn).unwrap();
+        }
+        assert_eq!(c.enemies[1].intent, EnemyMove::MireCrush, "telegraphed");
+        let intent = c.intent(1);
+        let (dmg, hits) = intent.attack.unwrap();
+        assert_eq!(hits, 1);
+        assert!(dmg >= 26, "{dmg}");
+        let hp = c.player.hp;
+        let events = c.apply(Action::EndTurn).unwrap();
+        assert!(events.contains(&Event::EnemyActed {
+            enemy: 1,
+            mv: EnemyMove::MireCrush
+        }));
+        assert!(hp - c.player.hp >= 26);
+        // And it is not the next turn's move.
+        assert_ne!(c.enemies[1].intent, EnemyMove::MireCrush);
+    }
+
+    #[test]
+    fn draining_strength_can_leave_you_weaker_than_nothing() {
+        let mut c = boss_fight();
+        c.enemies[1].intent = EnemyMove::MireDrain;
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.player.statuses.get(Status::Strength), -1);
+        set_hand(&mut c, &[CardId::Cut]);
+        c.enemies[0].hp = 99;
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.enemies[0].hp, 99 - 5);
+    }
+
+    #[test]
+    fn intents_describe_the_new_moves() {
+        let mut c = fight(&[EnemyKind::GutterRat]);
+        c.enemies[0].intent = EnemyMove::RatSteal;
+        let i = c.intent(0);
+        assert!(i.steal && i.attack.is_some());
+        let mut c = fight(&[EnemyKind::CinderMoth]);
+        c.enemies[0].intent = EnemyMove::MothDust;
+        assert!(c.intent(0).debuff);
+        let mut c = boss_fight();
+        c.enemies[1].intent = EnemyMove::MireSummon;
+        let i = c.intent(1);
+        assert!(i.summon && i.block);
+    }
+
+    #[test]
+    fn every_group_survives_random_play_and_conserves_cards() {
+        let mut deck: Vec<CardId> = haunter_starter_deck();
+        deck.extend(CardId::REWARD_POOL);
+        for enc in EncounterId::ALL {
+            for n in 0..6u64 {
+                let mut c = Combat::new(
+                    Seed::from_bits(n * 17 + 3),
+                    0,
+                    &deck,
+                    400,
+                    400,
+                    enc.enemies(),
+                );
+                let slots = c.enemies.len();
+                let mut created =
+                    count_events(&c.take_events(), |e| matches!(e, Event::CardAdded { .. }));
+                let mut rng = Xorshift(0xDEAD_BEEF_CAFE_F00D ^ (n + 1) ^ ((enc as u64) << 20));
+                for _ in 0..300 {
+                    if c.is_over() {
+                        break;
+                    }
+                    let action = match c.phase {
+                        Phase::Discarding { .. } => Action::Discard {
+                            hand_index: rng.below(c.hand.len() as u64) as usize,
+                        },
+                        _ => {
+                            let playable: Vec<usize> =
+                                (0..c.hand.len()).filter(|&i| c.can_play(i)).collect();
+                            if playable.is_empty() || rng.below(6) == 0 {
+                                Action::EndTurn
+                            } else {
+                                let living = c.living_enemies();
+                                Action::PlayCard {
+                                    hand_index: playable[rng.below(playable.len() as u64) as usize],
+                                    target: Some(living[rng.below(living.len() as u64) as usize]),
+                                }
+                            }
+                        }
+                    };
+                    let events = c
+                        .apply(action)
+                        .unwrap_or_else(|e| panic!("{enc:?} seed {n}: {action:?}: {e:?}"));
+                    created += count_events(&events, |e| matches!(e, Event::CardAdded { .. }));
+                    let held = c.enemies.iter().filter(|e| e.stolen.is_some()).count();
+                    let total = c.hand.len()
+                        + c.draw.len()
+                        + c.discard.len()
+                        + c.exhaust.len()
+                        + c.in_play.len()
+                        + held;
+                    assert_eq!(total, deck.len() + created, "{enc:?} seed {n}: cards lost");
+                    assert_eq!(c.enemies.len(), slots, "{enc:?}: slots never change");
+                    if c.phase == Phase::Won {
+                        assert!(c.enemies.iter().all(|e| !e.is_alive()));
+                    }
                 }
             }
         }

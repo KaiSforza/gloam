@@ -2,7 +2,7 @@
 //! Logic never depends on rendering, and rendering never mutates state.
 
 use crate::card::Card;
-use crate::enemy::EnemyMove;
+use crate::enemy::{EnemyKind, EnemyMove};
 use crate::relic::RelicId;
 use crate::status::Status;
 
@@ -74,6 +74,30 @@ pub enum Event {
         mv: EnemyMove,
     },
     EnemyDied {
+        enemy: usize,
+    },
+    /// An enemy took `card` out of the player's draw pile.
+    CardStolen {
+        enemy: usize,
+        card: Card,
+    },
+    /// A stolen card went to the discard pile because its thief died.
+    CardReturned {
+        card: Card,
+    },
+    /// A new enemy appeared in the slot of one that died (a split or a
+    /// summon).
+    EnemySpawned {
+        enemy: usize,
+        kind: EnemyKind,
+    },
+    /// A boss entered its next phase.
+    PhaseChanged {
+        enemy: usize,
+        phase: u8,
+    },
+    /// A linked enemy went into a rage because its partner died.
+    Enraged {
         enemy: usize,
     },
     /// A relic did something; the UI can flash it.

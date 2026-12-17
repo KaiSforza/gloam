@@ -286,6 +286,19 @@ fn action_text(a: MoveAction) -> String {
             format!("Apply {amount} {} to you", status.name())
         }
         MoveAction::Buff { status, amount } => format!("Gain {amount} {}", status.name()),
+        MoveAction::BuffAllies { status, amount } => {
+            format!("Allies gain {amount} {}", status.name())
+        }
+        MoveAction::AddCard { card, count } => {
+            let name = card.def().name;
+            if count == 1 {
+                format!("Add a {name} to your discard pile")
+            } else {
+                format!("Add {count} {name}s to your discard pile")
+            }
+        }
+        MoveAction::Steal => "Steal a card from your draw pile".to_string(),
+        MoveAction::Summon(kind) => format!("Summon a {} into an empty slot", kind.name()),
     }
 }
 
@@ -339,6 +352,7 @@ fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
             Span::styled("HP ", fg(theme::DIM)),
             Span::styled(format!("{lo}-{hi}"), bold(theme::HP)),
         ]),
+        Line::styled(kind.blurb(), fg(theme::TEXT)),
         Line::raw(""),
         Line::styled("Moves", bold(theme::TEXT)),
     ];

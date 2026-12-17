@@ -33,6 +33,7 @@ pub fn action_error_text(e: ActionError) -> &'static str {
         ActionError::NotEnoughEnergy => "Not enough energy.",
         ActionError::NeedsTarget => "Choose a target.",
         ActionError::BadTarget => "That target is gone.",
+        ActionError::Unplayable => "That card can't be played.",
     }
 }
 
@@ -116,6 +117,22 @@ pub fn describe(combat: &Combat, event: &Event) -> Option<String> {
         Event::RelicTriggered { relic } => format!("{} glows.", relic.name()),
         Event::CardAdded { card, .. } => format!("{} is created.", card.def().display_name()),
         Event::PowerTriggered { status } => format!("{} stirs.", status.name()),
+        Event::CardStolen { enemy, card } => format!(
+            "{} steals {} from your draw pile.",
+            enemy_label(combat, *enemy),
+            card.def().display_name()
+        ),
+        Event::CardReturned { card } => {
+            format!(
+                "{} is returned to your discard pile.",
+                card.def().display_name()
+            )
+        }
+        Event::EnemySpawned { kind, .. } => format!("A {} appears.", kind.name()),
+        Event::PhaseChanged { enemy, phase } => {
+            format!("{} enters phase {phase}!", enemy_label(combat, *enemy))
+        }
+        Event::Enraged { enemy } => format!("{} flies into a rage!", enemy_label(combat, *enemy)),
         Event::Victory => "Victory!".to_string(),
         Event::Defeat => "You are defeated.".to_string(),
         Event::CardDrawn { .. } | Event::EnergyChanged { .. } | Event::EnemyIntent { .. } => {

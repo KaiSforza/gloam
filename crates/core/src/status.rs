@@ -25,6 +25,12 @@ pub enum Status {
     Fangs,
     /// Whenever you discard a card, deal this much damage to ALL enemies.
     Spite,
+    // ---- Enemy-only statuses. ----
+    /// Whenever the player attacks this creature, the player takes this much
+    /// damage (once per hit, ignoring Block).
+    Thorns,
+    /// At the end of its turn, gains this much Strength.
+    Ritual,
 }
 
 impl Status {
@@ -40,6 +46,8 @@ impl Status {
             Status::Murk => "Murk",
             Status::Fangs => "Fangs",
             Status::Spite => "Spite",
+            Status::Thorns => "Thorns",
+            Status::Ritual => "Ritual",
         }
     }
 

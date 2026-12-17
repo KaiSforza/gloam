@@ -1453,7 +1453,7 @@ fn the_library_opens_from_the_menu_and_returns_to_it() {
     assert_eq!(app.screen(), Screen::Library);
     let text = render(&mut app);
     assert!(
-        text.contains("Library") && text.contains("Cards (32)"),
+        text.contains("Library") && text.contains("Cards (33)"),
         "{text}"
     );
     assert!(text.contains("Cut") && text.contains("Shroud"), "{text}");
@@ -1514,7 +1514,7 @@ fn every_card_can_be_reached_and_seen_in_the_library() {
         assert!(text.contains(id.rarity().name()), "{text}");
         key(&mut app, KeyCode::Right);
     }
-    assert_eq!(app.library.cursor, 31, "stops at the last card");
+    assert_eq!(app.library.cursor, 32, "stops at the last card");
 }
 
 #[test]
@@ -1531,7 +1531,7 @@ fn the_card_grid_scrolls_by_rows() {
     key(&mut app, KeyCode::Up);
     assert_eq!((app.library.cursor, app.library.scroll), (0, 0));
     key(&mut app, KeyCode::End);
-    assert_eq!(app.library.cursor, 31);
+    assert_eq!(app.library.cursor, 32);
     assert_eq!(app.library.scroll, 3);
 }
 
@@ -2039,4 +2039,154 @@ fn relic_effects_show_up_in_the_combat_log() {
             .get(gloam_core::status::Status::Strength),
         3
     );
+}
+
+// ---- new enemies ---------------------------------------------------------
+
+/// A fight against exactly these enemies.
+fn fight_against(enemies: &[gloam_core::enemy::EnemyKind]) -> App {
+    use gloam_core::card::haunter_starter_deck;
+    use gloam_core::combat::Combat;
+    use gloam_core::encounter::EncounterId;
+    use gloam_core::rewards::RoomKind;
+    let mut app = App::new(seed());
+    app.run.offers.clear();
+    let combat = Combat::new(seed(), 0, &haunter_starter_deck(), 70, 70, enemies);
+    app.combat = Some(gloam_tui::combat_ui::CombatUi::new(
+        combat,
+        RoomKind::Normal,
+        EncounterId::LeechPair,
+    ));
+    app
+}
+
+#[test]
+fn burn_shows_as_an_unplayable_status_card_and_refuses_to_play() {
+    use gloam_core::card::CardId;
+    use gloam_core::enemy::EnemyKind;
+    let mut app = fight_against(&[EnemyKind::CinderMoth]);
+    set_hand(&mut app, &[CardId::Burn]);
+    let text = render(&mut app);
+    assert!(
+        text.contains("Burn") && text.contains("Unplayable"),
+        "{text}"
+    );
+    assert!(text.contains("Status"), "{text}");
+    assert!(text.contains("Lose 2 HP"), "{text}");
+    key(&mut app, KeyCode::Enter);
+    let ui = app.combat.as_ref().unwrap();
+    assert_eq!(ui.combat.hand.len(), 1, "it stays in hand");
+    assert!(ui.targeting.is_none());
+}
+
+#[test]
+fn new_intents_have_labels() {
+    use gloam_core::enemy::{EnemyKind, EnemyMove};
+    let mut app = fight_against(&[
+        EnemyKind::GutterRat,
+        EnemyKind::MotherMire,
+        EnemyKind::LanternToad,
+    ]);
+    {
+        let c = &mut app.combat.as_mut().unwrap().combat;
+        c.enemies[0].intent = EnemyMove::RatSteal;
+        c.enemies[1].intent = EnemyMove::MireSummon;
+        c.enemies[2].intent = EnemyMove::ToadCroak;
+    }
+    let text = render(&mut app);
+    assert!(text.contains("Steal"), "{text}");
+    assert!(text.contains("Summon"), "{text}");
+    assert!(text.contains("Buff"), "{text}");
+    assert!(text.contains("Mother Mire"), "{text}");
+}
+
+#[test]
+fn a_dying_cluster_is_replaced_on_screen_and_logged() {
+    use gloam_core::card::CardId;
+    use gloam_core::enemy::EnemyKind;
+    let mut app = fight_against(&[EnemyKind::SporeCluster, EnemyKind::MireLeech]);
+    app.combat.as_mut().unwrap().combat.enemies[0].hp = 1;
+    set_hand(&mut app, &[CardId::Cut]);
+    key(&mut app, KeyCode::Enter); // aim
+    key(&mut app, KeyCode::Enter); // at the first enemy
+    let text = render(&mut app);
+    assert!(text.contains("Sporeling"), "{text}");
+    assert!(text.contains("A Sporeling appears"), "{text}");
+    assert!(!text.contains("Spore Cluster"), "{text}");
+}
+
+#[test]
+fn stealing_is_logged_and_the_card_comes_back() {
+    use gloam_core::card::CardId;
+    use gloam_core::enemy::{EnemyKind, EnemyMove};
+    let mut app = fight_against(&[EnemyKind::GutterRat]);
+    {
+        let c = &mut app.combat.as_mut().unwrap().combat;
+        c.enemies[0].hp = 40;
+        c.enemies[0].intent = EnemyMove::RatSteal;
+    }
+    ch(&mut app, 'e');
+    let text = render(&mut app);
+    assert!(text.contains("steals"), "{text}");
+    {
+        let c = &mut app.combat.as_mut().unwrap().combat;
+        c.enemies[0].hp = 1;
+    }
+    set_hand(&mut app, &[CardId::Cut]);
+    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Enter);
+    let text = render(&mut app);
+    assert!(text.contains("returned to your discard pile"), "{text}");
+}
+
+#[test]
+fn the_library_describes_every_enemy_and_its_moves() {
+    use gloam_core::enemy::EnemyKind;
+    let mut app = App::main_menu(seed());
+    ch(&mut app, '3');
+    key(&mut app, KeyCode::Enter);
+    ch(&mut app, '3');
+    let text = render(&mut app);
+    for k in EnemyKind::ALL {
+        assert!(text.contains(k.name()), "{} missing\n{text}", k.name());
+    }
+    // Look at the rat.
+    let rat = EnemyKind::ALL
+        .iter()
+        .position(|k| *k == EnemyKind::GutterRat)
+        .unwrap();
+    for _ in 0..rat {
+        key(&mut app, KeyCode::Down);
+    }
+    let text = render(&mut app);
+    assert!(text.contains("Steal a card from your draw pile"), "{text}");
+    assert!(text.contains("Kill it to get the card back"), "{text}");
+    // And the boss.
+    key(&mut app, KeyCode::End);
+    let text = render(&mut app);
+    assert!(text.contains("Summon a Mire Leech"), "{text}");
+    assert!(text.contains("Mother Mire (boss)"), "{text}");
+}
+
+#[test]
+fn every_group_renders_without_overflowing_the_stage() {
+    use gloam_core::encounter::EncounterId;
+    for enc in EncounterId::ALL {
+        let mut app = fight_against(enc.enemies());
+        let text = render(&mut app);
+        for e in app.combat.as_ref().unwrap().combat.enemies.iter() {
+            assert!(
+                text.contains(e.kind.name()),
+                "{enc:?}: {} missing\n{text}",
+                e.kind.name()
+            );
+        }
+        // One click region per enemy.
+        let regions = app
+            .hits
+            .iter()
+            .filter(|h| matches!(h.hit, Hit::Enemy(_)))
+            .count();
+        assert_eq!(regions, enc.enemies().len(), "{enc:?}");
+    }
 }
