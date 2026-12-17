@@ -40,6 +40,21 @@ pub enum MoveAction {
 }
 
 impl EnemyKind {
+    pub const ALL: [EnemyKind; 3] = [
+        EnemyKind::MireLeech,
+        EnemyKind::BogWisp,
+        EnemyKind::RotHound,
+    ];
+
+    /// Every move this enemy can use.
+    pub fn moves(self) -> &'static [EnemyMove] {
+        match self {
+            EnemyKind::MireLeech => &[EnemyMove::LeechBite, EnemyMove::LeechLatch],
+            EnemyKind::BogWisp => &[EnemyMove::WispFlicker, EnemyMove::WispZap],
+            EnemyKind::RotHound => &[EnemyMove::HoundLunge, EnemyMove::HoundHowl],
+        }
+    }
+
     pub fn name(self) -> &'static str {
         match self {
             EnemyKind::MireLeech => "Mire Leech",
@@ -173,11 +188,23 @@ mod tests {
     use super::*;
     use crate::seed::{Seed, Stream};
 
-    const KINDS: [EnemyKind; 3] = [
-        EnemyKind::MireLeech,
-        EnemyKind::BogWisp,
-        EnemyKind::RotHound,
-    ];
+    const KINDS: [EnemyKind; 3] = EnemyKind::ALL;
+
+    #[test]
+    fn every_move_is_listed_for_exactly_one_kind() {
+        let all = [
+            EnemyMove::LeechBite,
+            EnemyMove::LeechLatch,
+            EnemyMove::WispFlicker,
+            EnemyMove::WispZap,
+            EnemyMove::HoundLunge,
+            EnemyMove::HoundHowl,
+        ];
+        for mv in all {
+            let owners = KINDS.iter().filter(|k| k.moves().contains(&mv)).count();
+            assert_eq!(owners, 1, "{mv:?}");
+        }
+    }
 
     #[test]
     fn moves_belong_to_their_kind() {
@@ -189,12 +216,7 @@ mod tests {
                     !mv.name().is_empty() && !mv.actions().is_empty(),
                     "{kind:?} {mv:?}"
                 );
-                let allowed: &[EnemyMove] = match kind {
-                    EnemyKind::MireLeech => &[EnemyMove::LeechBite, EnemyMove::LeechLatch],
-                    EnemyKind::BogWisp => &[EnemyMove::WispFlicker, EnemyMove::WispZap],
-                    EnemyKind::RotHound => &[EnemyMove::HoundLunge, EnemyMove::HoundHowl],
-                };
-                assert!(allowed.contains(&mv), "{kind:?} chose {mv:?}");
+                assert!(kind.moves().contains(&mv), "{kind:?} chose {mv:?}");
                 mv = kind.next_move(mv, &mut rng);
             }
         }

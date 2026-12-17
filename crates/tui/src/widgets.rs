@@ -268,6 +268,16 @@ pub fn plain_segments(id: CardId) -> Vec<Segment> {
     id.def().segments(&Statuses::default(), None)
 }
 
+/// The name as a border title: padded with spaces when it fits, tight when
+/// it only just does.
+fn card_title(name: &str) -> String {
+    if name.chars().count() + 2 <= (CARD_W - 2) as usize {
+        format!(" {name} ")
+    } else {
+        name.to_string()
+    }
+}
+
 pub fn draw_card(f: &mut Frame, area: Rect, id: CardId, look: CardLook, desc: &[Segment]) {
     let def = id.def();
     let color = theme::kind_color(def.kind);
@@ -289,7 +299,7 @@ pub fn draw_card(f: &mut Frame, area: Rect, id: CardId, look: CardLook, desc: &[
         fg(theme::DIM)
     };
     // The name fills the border title, so the cost lives inside the card.
-    let title = Line::styled(format!(" {} ", def.name), name_style);
+    let title = Line::styled(card_title(def.name), name_style);
     let kind = match def.kind {
         CardKind::Attack => "Attack",
         CardKind::Skill => "Skill",
@@ -406,6 +416,17 @@ mod tests {
         }
         for (who, line) in all_art() {
             assert!(line.chars().count() <= 26, "{who}: {line}");
+        }
+    }
+
+    #[test]
+    fn card_names_fit_the_title() {
+        for id in CardId::ALL {
+            let name = id.def().name;
+            assert!(
+                name.chars().count() <= (CARD_W - 2) as usize,
+                "{name} is too long for a card title"
+            );
         }
     }
 

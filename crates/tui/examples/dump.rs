@@ -39,6 +39,21 @@ fn main() {
     };
     let want = |name: &str| args.is_empty() || args.iter().any(|a| a == name);
 
+    if want("title") || want("library") {
+        let mut menu = App::main_menu(seed);
+        if want("title") {
+            println!("=== title ===\n{}", text(&mut menu));
+        }
+        if want("library") {
+            press(&mut menu, KeyCode::Char('3'));
+            press(&mut menu, KeyCode::Enter);
+            println!("=== library cards ===\n{}", text(&mut menu));
+            press(&mut menu, KeyCode::Char('2'));
+            println!("=== library relics ===\n{}", text(&mut menu));
+            press(&mut menu, KeyCode::Char('3'));
+            println!("=== library enemies ===\n{}", text(&mut menu));
+        }
+    }
     let mut app = App::new(seed);
     if want("ancient") {
         println!("=== ancient ===\n{}", text(&mut app));

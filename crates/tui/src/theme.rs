@@ -37,6 +37,28 @@ pub fn rarity_color(rarity: gloam_core::card::CardRarity) -> Option<Color> {
     }
 }
 
+pub fn relic_rarity_color(rarity: gloam_core::relic::Rarity) -> Color {
+    use gloam_core::relic::Rarity::*;
+    match rarity {
+        Starter => DIM,
+        Common => Color::Rgb(170, 170, 185),
+        Uncommon => Color::Rgb(110, 190, 240),
+        Rare => GOLD,
+        Boss => ATTACK,
+    }
+}
+
+pub fn relic_rarity_name(rarity: gloam_core::relic::Rarity) -> &'static str {
+    use gloam_core::relic::Rarity::*;
+    match rarity {
+        Starter => "Starter",
+        Common => "Common",
+        Uncommon => "Uncommon",
+        Rare => "Rare",
+        Boss => "Boss",
+    }
+}
+
 pub fn status_color(status: Status) -> Color {
     if status.is_debuff() {
         BAD

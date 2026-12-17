@@ -3,7 +3,7 @@
 
 use gloam_core::combat::Phase;
 use gloam_core::seed::Seed;
-use gloam_tui::app::{App, Hit, Overlay, Screen};
+use gloam_tui::app::{App, ConfirmSel, Hit, LibTab, Mode, Overlay, Screen};
 use gloam_tui::theme;
 use gloam_tui::view;
 use ratatui::backend::TestBackend;
@@ -351,13 +351,19 @@ fn n_and_escape_cancel_the_quit() {
 fn enter_picks_the_highlighted_button_which_starts_on_no() {
     let mut app = App::new(seed());
     ch(&mut app, 'q');
-    assert!(!app.confirm_yes, "the safe choice is the default");
+    assert_eq!(
+        app.confirm_sel,
+        ConfirmSel::No,
+        "the safe choice is the default"
+    );
     key(&mut app, KeyCode::Enter);
     assert!(!app.quit && !app.confirm_quit);
 
     ch(&mut app, 'q');
-    key(&mut app, KeyCode::Left); // move to Yes
-    assert!(app.confirm_yes);
+    key(&mut app, KeyCode::Left); // Menu
+    assert_eq!(app.confirm_sel, ConfirmSel::Menu);
+    key(&mut app, KeyCode::Left); // Yes
+    assert_eq!(app.confirm_sel, ConfirmSel::Yes);
     key(&mut app, KeyCode::Enter);
     assert!(app.quit);
 }
@@ -401,7 +407,11 @@ fn the_quit_dialog_works_with_the_mouse() {
     render(&mut app);
     let (x, y) = center_of(&app, Hit::ConfirmYes);
     mouse(&mut app, MouseEventKind::Moved, x, y);
-    assert!(app.confirm_yes, "hover highlights the button");
+    assert_eq!(
+        app.confirm_sel,
+        ConfirmSel::Yes,
+        "hover highlights the button"
+    );
     click(&mut app, x, y);
     assert!(app.quit);
 }
@@ -440,6 +450,7 @@ fn the_game_over_quit_entry_needs_no_confirmation() {
     app.combat.as_mut().unwrap().combat.phase = Phase::Lost;
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.screen(), Screen::GameOver);
+    key(&mut app, KeyCode::Down); // "Main menu" comes first
     key(&mut app, KeyCode::Enter);
     assert!(app.quit);
 }
@@ -623,7 +634,7 @@ fn clicks_on_nothing_do_nothing() {
 /// Press whatever keys make progress. Returns false when the run is over.
 fn bot_step(app: &mut App) -> bool {
     match app.screen() {
-        Screen::GameOver => return false,
+        Screen::GameOver | Screen::Title | Screen::Library => return false,
         Screen::Ancient | Screen::Map | Screen::Rewards | Screen::Rest | Screen::ActComplete => {
             key(app, KeyCode::Enter)
         }
@@ -736,6 +747,7 @@ fn losing_shows_the_game_over_screen_with_the_seed() {
     let text = render(&mut app);
     assert!(text.contains("Your run ends"), "{text}");
     assert!(text.contains("K7QM-X2PA"));
+    key(&mut app, KeyCode::Down); // past "Main menu"
     key(&mut app, KeyCode::Enter);
     assert!(app.quit);
 }
@@ -1222,4 +1234,389 @@ fn claiming_everything_returns_to_the_map_by_itself() {
     assert_eq!(app.screen(), Screen::Map);
     let text = render(&mut app);
     assert!(!text.contains("Unclaimed rewards"), "{text}");
+}
+
+// ---- main menu and library ----------------------------------------------
+
+fn menu_app() -> App {
+    App::main_menu(seed())
+}
+
+fn type_text(app: &mut App, text: &str) {
+    text.chars().for_each(|c| ch(app, c));
+}
+
+#[test]
+fn the_main_menu_shows_the_logo_the_entries_and_the_seed() {
+    let mut app = menu_app();
+    assert_eq!(app.screen(), Screen::Title);
+    let text = render(&mut app);
+    assert!(text.contains("██████"), "{text}");
+    for want in ["Start run", "Library", "Quit", "K7QM-X2PA"] {
+        assert!(text.contains(want), "{want} missing\n{text}");
+    }
+    assert!(!text.contains("HP "), "no run bar on the menu\n{text}");
+}
+
+#[test]
+fn starting_a_run_uses_the_seed_in_the_field() {
+    let mut app = menu_app();
+    assert!(!app.run_started);
+    key(&mut app, KeyCode::Enter); // Start run
+    assert_eq!(app.mode, Mode::Run);
+    assert_eq!(app.screen(), Screen::Ancient);
+    assert_eq!(app.run.seed, seed());
+    assert!(app.run_started);
+}
+
+#[test]
+fn r_picks_a_new_random_seed() {
+    let mut app = menu_app();
+    ch(&mut app, 'r');
+    assert_ne!(app.menu.seed, seed());
+    let text = render(&mut app);
+    assert!(text.contains(&app.menu.seed.to_string()), "{text}");
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.run.seed, app.menu.seed);
+}
+
+#[test]
+fn a_seed_can_be_typed_in() {
+    let mut app = App::main_menu(Seed::from_bits(5));
+    key(&mut app, KeyCode::Down); // Seed
+    key(&mut app, KeyCode::Enter);
+    assert!(app.menu.editing.is_some());
+    type_text(&mut app, "k7qm-x2pa");
+    let text = render(&mut app);
+    assert!(
+        text.contains("K7QM-X2PA█"),
+        "typed text shows with a cursor\n{text}"
+    );
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.menu.editing, None);
+    assert_eq!(app.menu.seed, seed());
+    // Back on Start run: go.
+    key(&mut app, KeyCode::Up);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.run.seed, seed());
+}
+
+#[test]
+fn letters_that_are_menu_keys_can_be_typed_into_the_seed() {
+    let mut app = menu_app();
+    ch(&mut app, 'e');
+    for c in ['q', 'r', 'e', 'j', 'k'] {
+        ch(&mut app, c);
+    }
+    assert!(!app.quit);
+    assert_eq!(app.menu.seed, seed(), "r did not randomize");
+    assert_eq!(app.menu.editing.as_deref(), Some("QREJK"));
+    key(&mut app, KeyCode::Backspace);
+    assert_eq!(app.menu.editing.as_deref(), Some("QREJ"));
+}
+
+#[test]
+fn seed_input_is_capped_and_a_bad_seed_is_refused() {
+    let mut app = menu_app();
+    ch(&mut app, 'e');
+    type_text(&mut app, "0123456789");
+    assert_eq!(app.menu.editing.as_deref(), Some("01234567"));
+
+    // Too short.
+    let mut app = menu_app();
+    ch(&mut app, 'e');
+    type_text(&mut app, "k7");
+    key(&mut app, KeyCode::Enter);
+    assert!(app.menu.editing.is_some(), "still editing");
+    assert_eq!(app.menu.seed, seed());
+    assert!(render(&mut app).contains("Not a seed"));
+
+    // A character outside the alphabet.
+    let mut app = menu_app();
+    ch(&mut app, 'e');
+    type_text(&mut app, "uuuuuuuu");
+    key(&mut app, KeyCode::Enter);
+    assert!(app.menu.editing.is_some());
+    assert_eq!(app.menu.seed, seed());
+}
+
+#[test]
+fn escape_abandons_a_seed_edit() {
+    let mut app = menu_app();
+    ch(&mut app, 'e');
+    type_text(&mut app, "abc");
+    key(&mut app, KeyCode::Esc);
+    assert_eq!(app.menu.editing, None);
+    assert_eq!(app.menu.seed, seed());
+    assert!(!app.quit);
+}
+
+#[test]
+fn the_seed_field_works_with_the_mouse() {
+    let mut app = menu_app();
+    render(&mut app);
+    click_hit(&mut app, Hit::Choice(1));
+    assert!(app.menu.editing.is_some());
+    type_text(&mut app, "7qmx2pak");
+    render(&mut app);
+    // Clicking another entry commits the seed first, then acts.
+    click_hit(&mut app, Hit::Choice(0));
+    assert_eq!(app.menu.seed.to_string(), "7QMX-2PAK");
+    assert_eq!(app.mode, Mode::Run);
+    assert_eq!(app.run.seed.to_string(), "7QMX-2PAK");
+}
+
+#[test]
+fn quitting_from_the_menu_needs_no_confirmation() {
+    let mut app = menu_app();
+    ch(&mut app, 'q');
+    assert!(app.quit);
+
+    let mut app = menu_app();
+    ctrl_c(&mut app);
+    assert!(app.quit);
+
+    let mut app = menu_app();
+    render(&mut app);
+    click_hit(&mut app, Hit::Choice(3));
+    assert!(app.quit);
+}
+
+#[test]
+fn the_menu_cursor_follows_the_mouse() {
+    let mut app = menu_app();
+    render(&mut app);
+    let (x, y) = center_of(&app, Hit::Choice(2));
+    mouse(&mut app, MouseEventKind::Moved, x, y);
+    assert_eq!(app.cursor, 2);
+}
+
+#[test]
+fn the_library_opens_from_the_menu_and_returns_to_it() {
+    let mut app = menu_app();
+    key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.mode, Mode::Library);
+    assert_eq!(app.screen(), Screen::Library);
+    let text = render(&mut app);
+    assert!(
+        text.contains("Library") && text.contains("Cards (32)"),
+        "{text}"
+    );
+    assert!(text.contains("Cut") && text.contains("Shroud"), "{text}");
+    key(&mut app, KeyCode::Esc);
+    assert_eq!(app.screen(), Screen::Title);
+    assert_eq!(app.cursor, 2, "the highlight stays on Library");
+    assert!(!app.quit);
+}
+
+#[test]
+fn the_library_has_cards_relics_and_enemies() {
+    let mut app = menu_app();
+    ch(&mut app, '3'); // third entry: Library
+    key(&mut app, KeyCode::Enter);
+    ch(&mut app, '2');
+    assert_eq!(app.library.tab, LibTab::Relics);
+    let text = render(&mut app);
+    for r in gloam_core::relic::RelicId::ALL {
+        assert!(text.contains(r.name()), "{} missing\n{text}", r.name());
+    }
+    assert!(
+        text.contains("draw 2 extra cards"),
+        "first relic's text\n{text}"
+    );
+
+    ch(&mut app, '3');
+    assert_eq!(app.library.tab, LibTab::Enemies);
+    let text = render(&mut app);
+    for k in gloam_core::enemy::EnemyKind::ALL {
+        assert!(text.contains(k.name()), "{} missing\n{text}", k.name());
+    }
+    assert!(text.contains("Moves") && text.contains("Bite"), "{text}");
+    assert!(text.contains("Deal 5 damage"), "{text}");
+    assert!(text.contains("Leech Pair (fight)"), "{text}");
+    assert!(text.contains("HP 11-15"), "{text}");
+
+    // Down picks the next enemy.
+    key(&mut app, KeyCode::Down);
+    let text = render(&mut app);
+    assert!(
+        text.contains("Flicker") && text.contains("Gain 6 Block"),
+        "{text}"
+    );
+}
+
+#[test]
+fn every_card_can_be_reached_and_seen_in_the_library() {
+    let mut app = menu_app();
+    ch(&mut app, '3');
+    key(&mut app, KeyCode::Enter);
+    for (i, id) in gloam_core::card::CardId::ALL.into_iter().enumerate() {
+        let text = render(&mut app);
+        assert!(
+            text.contains(id.def().name),
+            "card {i} {} isn't on screen\n{text}",
+            id.def().name
+        );
+        assert!(text.contains(id.rarity().name()), "{text}");
+        key(&mut app, KeyCode::Right);
+    }
+    assert_eq!(app.library.cursor, 31, "stops at the last card");
+}
+
+#[test]
+fn the_card_grid_scrolls_by_rows() {
+    let mut app = menu_app();
+    ch(&mut app, '3');
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.library.scroll, 0);
+    key(&mut app, KeyCode::Down); // row 1
+    assert_eq!((app.library.cursor, app.library.scroll), (9, 0));
+    key(&mut app, KeyCode::Down); // row 2: scrolls
+    assert_eq!((app.library.cursor, app.library.scroll), (18, 1));
+    key(&mut app, KeyCode::Up);
+    key(&mut app, KeyCode::Up);
+    assert_eq!((app.library.cursor, app.library.scroll), (0, 0));
+    key(&mut app, KeyCode::End);
+    assert_eq!(app.library.cursor, 31);
+    assert_eq!(app.library.scroll, 2);
+}
+
+#[test]
+fn the_library_works_with_the_mouse() {
+    let mut app = menu_app();
+    render(&mut app);
+    click_hit(&mut app, Hit::Choice(2));
+    render(&mut app);
+    click_hit(&mut app, Hit::LibTab(2));
+    assert_eq!(app.library.tab, LibTab::Enemies);
+    render(&mut app);
+    click_hit(&mut app, Hit::LibItem(2));
+    assert_eq!(app.library.cursor, 2);
+    let text = render(&mut app);
+    assert!(
+        text.contains("Rot Hound") && text.contains("Lunge"),
+        "{text}"
+    );
+    click_hit(&mut app, Hit::LibBack);
+    assert_eq!(app.screen(), Screen::Title);
+
+    // Right-click also goes back.
+    render(&mut app);
+    click_hit(&mut app, Hit::Choice(2));
+    mouse(&mut app, MouseEventKind::Down(MouseButton::Right), 5, 5);
+    assert_eq!(app.screen(), Screen::Title);
+}
+
+#[test]
+fn tab_cycles_the_library_tabs() {
+    let mut app = menu_app();
+    ch(&mut app, '3');
+    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Tab);
+    assert_eq!(app.library.tab, LibTab::Relics);
+    key(&mut app, KeyCode::Tab);
+    key(&mut app, KeyCode::Tab);
+    assert_eq!(app.library.tab, LibTab::Cards);
+    key(&mut app, KeyCode::BackTab);
+    assert_eq!(app.library.tab, LibTab::Enemies);
+}
+
+#[test]
+fn the_quit_dialog_can_abandon_the_run_for_the_menu() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    ch(&mut app, 'q');
+    let text = render(&mut app);
+    assert!(text.contains("Menu (m)"), "{text}");
+    ch(&mut app, 'm');
+    assert!(!app.quit);
+    assert_eq!(app.screen(), Screen::Title);
+    assert!(app.combat.is_none());
+    assert_eq!(
+        app.menu.seed,
+        seed(),
+        "the seed is kept so you can replay it"
+    );
+
+    // And a new run starts from scratch.
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Ancient);
+    assert_eq!(app.run.fights, 0);
+}
+
+#[test]
+fn the_dialog_menu_button_works_with_the_mouse() {
+    let mut app = App::new(seed());
+    ch(&mut app, 'q');
+    render(&mut app);
+    click_hit(&mut app, Hit::ConfirmMenu);
+    assert_eq!(app.mode, Mode::Menu);
+    assert!(!app.quit && !app.confirm_quit);
+}
+
+#[test]
+fn game_over_leads_back_to_the_menu() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    app.combat.as_mut().unwrap().combat.phase = Phase::Lost;
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::GameOver);
+    key(&mut app, KeyCode::Enter); // Main menu
+    assert_eq!(app.screen(), Screen::Title);
+    assert!(!app.quit);
+}
+
+#[test]
+fn random_input_on_the_menu_and_library_never_panics() {
+    let mut state = 0x2545_F491_4F6C_DD1Du64;
+    let mut next = move |n: u64| {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        state % n
+    };
+    for n in 0..20u64 {
+        let mut app = App::main_menu(Seed::from_bits(n));
+        for step in 0..300 {
+            if app.quit {
+                app = App::main_menu(Seed::from_bits(n));
+            }
+            match next(4) {
+                0 => {
+                    let codes = [
+                        KeyCode::Enter,
+                        KeyCode::Esc,
+                        KeyCode::Up,
+                        KeyCode::Down,
+                        KeyCode::Left,
+                        KeyCode::Right,
+                        KeyCode::Tab,
+                        KeyCode::BackTab,
+                        KeyCode::Backspace,
+                        KeyCode::Home,
+                        KeyCode::End,
+                    ];
+                    key(&mut app, codes[next(codes.len() as u64) as usize]);
+                }
+                1 => ch(&mut app, (b'a' + next(26) as u8) as char),
+                2 => ch(&mut app, (b'0' + next(10) as u8) as char),
+                _ => {
+                    let kinds = [
+                        MouseEventKind::Moved,
+                        MouseEventKind::Down(MouseButton::Left),
+                        MouseEventKind::Down(MouseButton::Right),
+                        MouseEventKind::ScrollUp,
+                        MouseEventKind::ScrollDown,
+                    ];
+                    let kind = kinds[next(kinds.len() as u64) as usize];
+                    mouse(&mut app, kind, next(150) as u16, next(40) as u16);
+                }
+            }
+            if step % 3 == 0 {
+                render(&mut app);
+            }
+        }
+    }
 }

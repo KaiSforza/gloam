@@ -8,9 +8,33 @@ Needs a terminal of at least 150x40 with mouse support.
 nix develop path:. --command cargo run -p gloam -- --seed K7QM-X2PA
 ```
 
-Leave out `--seed` for a random one. The seed is always shown in the top bar and
-printed when you quit, so you can replay the same run. A seed is 8 characters
-(`K7QM-X2PA`); case and the dash don't matter.
+The game opens on the main menu. `--seed` only fills in the menu's seed field; leave it
+out for a random one. The seed is always shown in the top bar and printed when you
+quit, so you can replay the same run. A seed is 8 characters (`K7QM-X2PA`); case and
+the dash don't matter.
+
+## Main menu
+
+| Entry     | What it does                                                         |
+| --------- | -------------------------------------------------------------------- |
+| Start run | Begins a run with the seed in the field below it.                    |
+| Seed      | Enter (or `e`) to type one: 8 letters or digits, Enter sets it, Esc  |
+|           | cancels. `r` rolls a random one.                                     |
+| Library   | Browse every card, relic and enemy (below).                          |
+| Quit      | Leaves at once. The menu never asks, since there is nothing to lose. |
+
+Quitting a run (`q`) offers **Yes** (leave the game), **Menu** (abandon the run and go
+back to the main menu) and **No**. The abandoned run's seed stays in the seed field, so
+Start replays it. The game-over screen also leads back to the menu.
+
+### Library
+
+Three tabs: Cards (all of them, drawn as real cards with their rarity), Relics (rarity,
+text, where they come from) and Enemies (art, HP, every move, and which fights they
+appear in). Everything is visible from the start; nothing has to be discovered first.
+
+Tab or `1`-`3` switch tabs, arrows move, the wheel scrolls the card grid, Esc or
+right-click goes back.
 
 In the sandbox, set `XDG_CACHE_HOME` and `CARGO_HOME` to a writable temp dir first.
 

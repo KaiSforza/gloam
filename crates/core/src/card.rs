@@ -572,7 +572,7 @@ impl CardId {
                 ],
             ),
             CardId::FesteringCut => CardDef::new(
-                "Festering Cut",
+                "Septic Cut",
                 1,
                 Attack,
                 T::Enemy,
@@ -651,7 +651,7 @@ impl CardId {
             CardId::DeepSleep => CardDef::new("Deep Sleep", 2, Skill, T::None, vec![Block(12)])
                 .on_discard(vec![Draw(2)]),
             CardId::RecklessDash => CardDef::new(
-                "Reckless Dash",
+                "Wild Dash",
                 0,
                 Skill,
                 T::None,
@@ -677,7 +677,7 @@ impl CardId {
 
             // ---- debuffs, energy and card flow ----
             CardId::HauntingGaze => CardDef::new(
-                "Haunting Gaze",
+                "Dread Gaze",
                 1,
                 Skill,
                 T::AllEnemies,

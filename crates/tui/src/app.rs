@@ -3,7 +3,10 @@
 
 use crate::combat_ui::CombatUi;
 use crate::theme;
+use gloam_core::card::CardId;
+use gloam_core::enemy::EnemyKind;
 use gloam_core::map::NodeId;
+use gloam_core::relic::RelicId;
 use gloam_core::run::{Room, Run, RunError, REST_HEAL_PERCENT};
 use gloam_core::seed::Seed;
 use ratatui::crossterm::event::{
@@ -33,7 +36,85 @@ pub enum Hit {
     Rewards,
     /// The buttons of the quit confirmation.
     ConfirmYes,
+    ConfirmMenu,
     ConfirmNo,
+    /// A tab of the library.
+    LibTab(usize),
+    /// An entry of the library (card, relic or enemy index).
+    LibItem(usize),
+    /// The library's back button.
+    LibBack,
+}
+
+/// Which button of the quit dialog is highlighted.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ConfirmSel {
+    /// Quit the game.
+    Yes,
+    /// Abandon the run and go back to the main menu.
+    Menu,
+    /// Keep playing. The default, so a stray Enter is safe.
+    No,
+}
+
+/// What the app is showing at the top level.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mode {
+    Menu,
+    Library,
+    Run,
+}
+
+/// The main menu's own state.
+#[derive(Clone, Debug)]
+pub struct MainMenu {
+    /// The seed the next run will use.
+    pub seed: Seed,
+    /// Text being typed into the seed field, if it is being edited.
+    pub editing: Option<String>,
+}
+
+pub const LIB_COLS: usize = 9;
+pub const LIB_ROWS: usize = 2;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LibTab {
+    Cards,
+    Relics,
+    Enemies,
+}
+
+impl LibTab {
+    pub const ALL: [LibTab; 3] = [LibTab::Cards, LibTab::Relics, LibTab::Enemies];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            LibTab::Cards => "Cards",
+            LibTab::Relics => "Relics",
+            LibTab::Enemies => "Enemies",
+        }
+    }
+
+    pub fn len(self) -> usize {
+        match self {
+            LibTab::Cards => CardId::ALL.len(),
+            LibTab::Relics => RelicId::ALL.len(),
+            LibTab::Enemies => EnemyKind::ALL.len(),
+        }
+    }
+
+    pub fn is_empty(self) -> bool {
+        self.len() == 0
+    }
+}
+
+/// The library browser's state.
+#[derive(Clone, Copy, Debug)]
+pub struct LibraryState {
+    pub tab: LibTab,
+    pub cursor: usize,
+    /// First visible row of the card grid.
+    pub scroll: usize,
 }
 
 /// What the viewer opened with `d` or `p` shows.
@@ -53,6 +134,9 @@ pub struct HitRegion {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Screen {
+    /// The main menu.
+    Title,
+    Library,
     GameOver,
     Combat,
     Ancient,
@@ -91,6 +175,12 @@ pub enum Choice {
     Leave,
     NextAct,
     Quit,
+    // Main menu.
+    StartRun,
+    EditSeed,
+    OpenLibrary,
+    /// Abandon the run (or leave the game-over screen) for the main menu.
+    BackToMenu,
 }
 
 #[derive(Clone, Debug)]
@@ -163,15 +253,28 @@ pub struct App {
     /// Asking whether to quit. Nothing else reacts while this is open.
     pub confirm_quit: bool,
     /// Which button of the quit dialog is highlighted (starts on No).
-    pub confirm_yes: bool,
+    pub confirm_sel: ConfirmSel,
     /// Regions registered by the last draw, for mouse input.
     pub hits: Vec<HitRegion>,
     pub quit: bool,
+    pub mode: Mode,
+    pub menu: MainMenu,
+    pub library: LibraryState,
+    /// Whether a run was ever started (so quitting can print its seed).
+    pub run_started: bool,
 }
 
 impl App {
+    /// An app already inside a run for `seed`.
     pub fn new(seed: Seed) -> App {
-        let mut app = App {
+        let mut app = App::main_menu(seed);
+        app.start_run();
+        app
+    }
+
+    /// An app on the main menu, with `seed` filled in for the next run.
+    pub fn main_menu(seed: Seed) -> App {
+        App {
             run: Run::new(seed),
             combat: None,
             cursor: 0,
@@ -180,15 +283,60 @@ impl App {
             rewards_open: false,
             notice: None,
             confirm_quit: false,
-            confirm_yes: false,
+            confirm_sel: ConfirmSel::No,
             hits: Vec::new(),
             quit: false,
-        };
-        app.sync();
-        app
+            mode: Mode::Menu,
+            menu: MainMenu {
+                seed,
+                editing: None,
+            },
+            library: LibraryState {
+                tab: LibTab::Cards,
+                cursor: 0,
+                scroll: 0,
+            },
+            run_started: false,
+        }
+    }
+
+    /// Begin a fresh run with the menu's seed.
+    pub fn start_run(&mut self) {
+        self.run = Run::new(self.menu.seed);
+        self.combat = None;
+        self.cursor = 0;
+        self.picking = None;
+        self.overlay = None;
+        self.rewards_open = false;
+        self.notice = None;
+        self.confirm_quit = false;
+        self.confirm_sel = ConfirmSel::No;
+        self.menu.editing = None;
+        self.mode = Mode::Run;
+        self.run_started = true;
+        self.sync();
+    }
+
+    /// Abandon the current run. Its seed stays in the seed field, so Start
+    /// replays it; press `r` there for a new one.
+    pub fn back_to_menu(&mut self) {
+        self.menu.seed = self.run.seed;
+        self.menu.editing = None;
+        self.combat = None;
+        self.picking = None;
+        self.overlay = None;
+        self.confirm_quit = false;
+        self.confirm_sel = ConfirmSel::No;
+        self.cursor = 0;
+        self.mode = Mode::Menu;
     }
 
     pub fn screen(&self) -> Screen {
+        match self.mode {
+            Mode::Menu => return Screen::Title,
+            Mode::Library => return Screen::Library,
+            Mode::Run => {}
+        }
         if self.run.dead && self.combat.is_none() {
             Screen::GameOver
         } else if self.combat.is_some() {
@@ -209,6 +357,9 @@ impl App {
 
     /// Start a fight when the run is standing in a fight room.
     fn sync(&mut self) {
+        if self.mode != Mode::Run {
+            return;
+        }
         if self.run.rewards.is_none() {
             self.rewards_open = false;
         }
@@ -395,8 +546,41 @@ impl App {
                 ));
                 v
             }
-            Screen::GameOver => vec![Entry::new(Choice::Quit, "Quit", "Leave the game.")],
-            Screen::Combat | Screen::Map => Vec::new(),
+            Screen::GameOver => vec![
+                Entry::new(
+                    Choice::BackToMenu,
+                    "Main menu",
+                    "Start another run, or browse the library.",
+                ),
+                Entry::new(Choice::Quit, "Quit", "Leave the game."),
+            ],
+            Screen::Title => {
+                let seed = match &self.menu.editing {
+                    Some(text) => format!("Seed   {text}█"),
+                    None => format!("Seed   {}", self.menu.seed),
+                };
+                let seed_detail = if self.menu.editing.is_some() {
+                    "Type 8 letters or digits. Enter sets it, Esc cancels."
+                } else {
+                    "Enter to type one, r for a random one. The same seed is the same run."
+                };
+                vec![
+                    Entry::new(
+                        Choice::StartRun,
+                        "Start run",
+                        "Begin as The Haunter with the seed below.",
+                    )
+                    .color(theme::GOOD),
+                    Entry::new(Choice::EditSeed, seed, seed_detail).color(theme::SELECT),
+                    Entry::new(
+                        Choice::OpenLibrary,
+                        "Library",
+                        "Every card, relic and enemy in the game.",
+                    ),
+                    Entry::new(Choice::Quit, "Quit", "Leave the game."),
+                ]
+            }
+            Screen::Library | Screen::Combat | Screen::Map => Vec::new(),
         }
     }
 
@@ -447,15 +631,171 @@ impl App {
                 self.quit = true;
                 Ok(())
             }
+            Choice::StartRun => {
+                self.start_run();
+                Ok(())
+            }
+            Choice::BackToMenu => {
+                self.back_to_menu();
+                Ok(())
+            }
+            Choice::EditSeed => {
+                self.menu.editing = Some(String::new());
+                Ok(())
+            }
+            Choice::OpenLibrary => {
+                self.open_library();
+                Ok(())
+            }
         };
         if let Err(e) = result {
             self.notice = Some(run_error_text(e).to_string());
         }
-        // Buying keeps you in the shop and keeps your place in the list.
-        if !matches!(choice, Choice::BuyCard(_) | Choice::BuyRelic(_)) {
+        // Buying keeps you in the shop and keeps your place in the list; the
+        // main menu keeps its highlight too.
+        if !matches!(
+            choice,
+            Choice::BuyCard(_) | Choice::BuyRelic(_) | Choice::EditSeed | Choice::OpenLibrary
+        ) {
             self.cursor = 0;
         }
         self.sync();
+    }
+
+    // ---- main menu and library -------------------------------------------
+
+    fn open_library(&mut self) {
+        self.library = LibraryState {
+            tab: LibTab::Cards,
+            cursor: 0,
+            scroll: 0,
+        };
+        self.mode = Mode::Library;
+    }
+
+    fn close_library(&mut self) {
+        self.mode = Mode::Menu;
+    }
+
+    /// Replace the seed field with a fresh random seed.
+    pub fn randomize_seed(&mut self) {
+        self.menu.seed = Seed::random();
+        self.menu.editing = None;
+    }
+
+    fn commit_seed(&mut self) {
+        let Some(text) = self.menu.editing.clone() else {
+            return;
+        };
+        match text.parse::<Seed>() {
+            Ok(seed) => {
+                self.menu.seed = seed;
+                self.menu.editing = None;
+            }
+            Err(e) => self.notice = Some(format!("Not a seed: {e}.")),
+        }
+    }
+
+    fn on_title_key(&mut self, key: KeyEvent) {
+        if let Some(text) = self.menu.editing.as_mut() {
+            match key.code {
+                KeyCode::Char(c) if c.is_ascii_alphanumeric() || c == '-' => {
+                    let letters = text.chars().filter(|c| *c != '-').count();
+                    if c == '-' || letters < 8 {
+                        text.push(c.to_ascii_uppercase());
+                    }
+                }
+                KeyCode::Backspace => {
+                    text.pop();
+                }
+                KeyCode::Enter => self.commit_seed(),
+                KeyCode::Esc => self.menu.editing = None,
+                _ => {}
+            }
+            return;
+        }
+        let len = self.entries().len();
+        match key.code {
+            KeyCode::Up | KeyCode::Char('k') => self.move_cursor(-1, len),
+            KeyCode::Down | KeyCode::Char('j') | KeyCode::Tab => self.move_cursor(1, len),
+            KeyCode::Char(c) if c.is_ascii_digit() => {
+                let n = if c == '0' {
+                    9
+                } else {
+                    c as usize - '1' as usize
+                };
+                self.cursor = n.min(len.saturating_sub(1));
+            }
+            KeyCode::Enter | KeyCode::Char(' ') => self.activate_cursor(),
+            KeyCode::Char('r') => self.randomize_seed(),
+            KeyCode::Char('e') => self.activate(Choice::EditSeed),
+            KeyCode::Char('q') => self.quit = true,
+            _ => {}
+        }
+    }
+
+    fn lib_columns(&self) -> usize {
+        if self.library.tab == LibTab::Cards {
+            LIB_COLS
+        } else {
+            1
+        }
+    }
+
+    /// Move the library cursor by `delta` items, keeping it on screen.
+    fn lib_move(&mut self, delta: i32) {
+        let len = self.library.tab.len();
+        let cursor = (self.library.cursor as i32 + delta).clamp(0, len as i32 - 1);
+        self.library.cursor = cursor as usize;
+        self.lib_scroll_to_cursor();
+    }
+
+    fn lib_scroll_to_cursor(&mut self) {
+        let row = self.library.cursor / self.lib_columns();
+        if row < self.library.scroll {
+            self.library.scroll = row;
+        } else if row >= self.library.scroll + LIB_ROWS {
+            self.library.scroll = row + 1 - LIB_ROWS;
+        }
+    }
+
+    fn lib_set_tab(&mut self, tab: LibTab) {
+        self.library = LibraryState {
+            tab,
+            cursor: 0,
+            scroll: 0,
+        };
+    }
+
+    fn lib_cycle_tab(&mut self, delta: i32) {
+        let i = LibTab::ALL
+            .iter()
+            .position(|t| *t == self.library.tab)
+            .unwrap_or(0) as i32;
+        let n = LibTab::ALL.len() as i32;
+        self.lib_set_tab(LibTab::ALL[(i + delta).rem_euclid(n) as usize]);
+    }
+
+    fn on_library_key(&mut self, key: KeyEvent) {
+        let cols = self.lib_columns() as i32;
+        let cards = self.library.tab == LibTab::Cards;
+        match key.code {
+            KeyCode::Esc | KeyCode::Backspace | KeyCode::Char('q') => self.close_library(),
+            KeyCode::Tab => self.lib_cycle_tab(1),
+            KeyCode::BackTab => self.lib_cycle_tab(-1),
+            KeyCode::Char('1') => self.lib_set_tab(LibTab::Cards),
+            KeyCode::Char('2') => self.lib_set_tab(LibTab::Relics),
+            KeyCode::Char('3') => self.lib_set_tab(LibTab::Enemies),
+            KeyCode::Left | KeyCode::Char('h') if cards => self.lib_move(-1),
+            KeyCode::Right | KeyCode::Char('l') if cards => self.lib_move(1),
+            KeyCode::Left | KeyCode::Char('h') => self.lib_cycle_tab(-1),
+            KeyCode::Right | KeyCode::Char('l') => self.lib_cycle_tab(1),
+            KeyCode::Up | KeyCode::Char('k') => self.lib_move(-cols),
+            KeyCode::Down | KeyCode::Char('j') => self.lib_move(cols),
+            KeyCode::Home => self.lib_move(-(self.library.cursor as i32)),
+            KeyCode::End => self.lib_move(self.library.tab.len() as i32),
+            _ => {}
+        }
     }
 
     fn activate_cursor(&mut self) {
@@ -517,13 +857,19 @@ impl App {
     fn on_key(&mut self, key: KeyEvent) {
         self.notice = None;
         if key.modifiers.contains(KeyModifiers::CONTROL) && key.code == KeyCode::Char('c') {
-            // A second Ctrl-C while asking means yes.
-            if self.confirm_quit {
+            // Outside a run there is nothing to lose. A second Ctrl-C while
+            // asking means yes.
+            if self.mode != Mode::Run || self.confirm_quit {
                 self.quit = true;
             } else {
                 self.ask_to_quit();
             }
             return;
+        }
+        match self.mode {
+            Mode::Menu => return self.on_title_key(key),
+            Mode::Library => return self.on_library_key(key),
+            Mode::Run => {}
         }
         if self.confirm_quit {
             self.on_confirm_key(key.code);
@@ -567,26 +913,33 @@ impl App {
 
     fn ask_to_quit(&mut self) {
         self.confirm_quit = true;
-        self.confirm_yes = false;
+        self.confirm_sel = ConfirmSel::No;
         self.overlay = None;
     }
 
+    fn confirm(&mut self, sel: ConfirmSel) {
+        match sel {
+            ConfirmSel::Yes => self.quit = true,
+            ConfirmSel::Menu => self.back_to_menu(),
+            ConfirmSel::No => self.confirm_quit = false,
+        }
+    }
+
     fn on_confirm_key(&mut self, code: KeyCode) {
+        use ConfirmSel::*;
+        let order = [Yes, Menu, No];
+        let at = order
+            .iter()
+            .position(|s| *s == self.confirm_sel)
+            .unwrap_or(2);
         match code {
-            KeyCode::Char('y') | KeyCode::Char('Y') => self.quit = true,
-            KeyCode::Char('n') | KeyCode::Char('N') | KeyCode::Esc => self.confirm_quit = false,
-            KeyCode::Left
-            | KeyCode::Right
-            | KeyCode::Tab
-            | KeyCode::Char('h')
-            | KeyCode::Char('l') => self.confirm_yes = !self.confirm_yes,
-            KeyCode::Enter | KeyCode::Char(' ') => {
-                if self.confirm_yes {
-                    self.quit = true;
-                } else {
-                    self.confirm_quit = false;
-                }
-            }
+            KeyCode::Char('y') | KeyCode::Char('Y') => self.confirm(Yes),
+            KeyCode::Char('m') | KeyCode::Char('M') => self.confirm(Menu),
+            KeyCode::Char('n') | KeyCode::Char('N') | KeyCode::Esc => self.confirm(No),
+            KeyCode::Left | KeyCode::Char('h') => self.confirm_sel = order[at.saturating_sub(1)],
+            KeyCode::Right | KeyCode::Char('l') => self.confirm_sel = order[(at + 1).min(2)],
+            KeyCode::Tab => self.confirm_sel = order[(at + 1) % 3],
+            KeyCode::Enter | KeyCode::Char(' ') => self.confirm(self.confirm_sel),
             _ => {}
         }
     }
@@ -699,19 +1052,26 @@ impl App {
     }
 
     fn on_mouse(&mut self, m: MouseEvent) {
+        match self.mode {
+            Mode::Menu => return self.on_title_mouse(m),
+            Mode::Library => return self.on_library_mouse(m),
+            Mode::Run => {}
+        }
         if self.confirm_quit {
             match m.kind {
                 MouseEventKind::Moved | MouseEventKind::Drag(_) => {
                     match self.hit_at(m.column, m.row) {
-                        Some(Hit::ConfirmYes) => self.confirm_yes = true,
-                        Some(Hit::ConfirmNo) => self.confirm_yes = false,
+                        Some(Hit::ConfirmYes) => self.confirm_sel = ConfirmSel::Yes,
+                        Some(Hit::ConfirmMenu) => self.confirm_sel = ConfirmSel::Menu,
+                        Some(Hit::ConfirmNo) => self.confirm_sel = ConfirmSel::No,
                         _ => {}
                     }
                 }
                 MouseEventKind::Down(MouseButton::Left) => match self.hit_at(m.column, m.row) {
-                    Some(Hit::ConfirmYes) => self.quit = true,
+                    Some(Hit::ConfirmYes) => self.confirm(ConfirmSel::Yes),
+                    Some(Hit::ConfirmMenu) => self.confirm(ConfirmSel::Menu),
                     // The No button, or anywhere outside the dialog.
-                    _ => self.confirm_quit = false,
+                    _ => self.confirm(ConfirmSel::No),
                 },
                 MouseEventKind::Down(MouseButton::Right) => self.confirm_quit = false,
                 _ => {}
@@ -739,6 +1099,69 @@ impl App {
             }
             MouseEventKind::ScrollUp => self.on_scroll(-1),
             MouseEventKind::ScrollDown => self.on_scroll(1),
+            _ => {}
+        }
+    }
+
+    fn on_title_mouse(&mut self, m: MouseEvent) {
+        match m.kind {
+            MouseEventKind::Moved | MouseEventKind::Drag(_) => {
+                if self.menu.editing.is_none() {
+                    if let Some(Hit::Choice(i)) = self.hit_at(m.column, m.row) {
+                        self.cursor = i;
+                    }
+                }
+            }
+            MouseEventKind::Down(MouseButton::Left) => {
+                self.notice = None;
+                match self.hit_at(m.column, m.row) {
+                    Some(Hit::Choice(i)) => {
+                        // Clicking away from the field ends editing.
+                        if self.menu.editing.is_some() {
+                            self.commit_seed();
+                            if self.menu.editing.is_some() {
+                                return;
+                            }
+                        }
+                        self.cursor = i;
+                        self.activate_cursor();
+                    }
+                    _ => {
+                        if self.menu.editing.is_some() {
+                            self.commit_seed();
+                        }
+                    }
+                }
+            }
+            MouseEventKind::ScrollUp if self.menu.editing.is_none() => {
+                let len = self.entries().len();
+                self.move_cursor(-1, len);
+            }
+            MouseEventKind::ScrollDown if self.menu.editing.is_none() => {
+                let len = self.entries().len();
+                self.move_cursor(1, len);
+            }
+            _ => {}
+        }
+    }
+
+    fn on_library_mouse(&mut self, m: MouseEvent) {
+        match m.kind {
+            MouseEventKind::Moved | MouseEventKind::Drag(_) => {
+                if let Some(Hit::LibItem(i)) = self.hit_at(m.column, m.row) {
+                    self.library.cursor = i;
+                }
+            }
+            MouseEventKind::Down(MouseButton::Left) => match self.hit_at(m.column, m.row) {
+                Some(Hit::LibTab(i)) => self.lib_set_tab(LibTab::ALL[i.min(2)]),
+                Some(Hit::LibItem(i)) => self.library.cursor = i,
+                Some(Hit::LibBack) => self.close_library(),
+                _ => {}
+            },
+            MouseEventKind::Down(MouseButton::Right) => self.close_library(),
+            // The wheel scrolls the card grid a row at a time.
+            MouseEventKind::ScrollUp => self.lib_move(-(self.lib_columns() as i32)),
+            MouseEventKind::ScrollDown => self.lib_move(self.lib_columns() as i32),
             _ => {}
         }
     }
@@ -826,7 +1249,12 @@ impl App {
             }
             Hit::Deck => self.overlay = Some(Overlay::Deck),
             Hit::Rewards => self.rewards_open = self.run.rewards.is_some(),
-            Hit::ConfirmYes | Hit::ConfirmNo => {}
+            Hit::ConfirmYes
+            | Hit::ConfirmMenu
+            | Hit::ConfirmNo
+            | Hit::LibTab(_)
+            | Hit::LibItem(_)
+            | Hit::LibBack => {}
             Hit::Choice(i) => {
                 self.cursor = i;
                 self.activate_cursor();

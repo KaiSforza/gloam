@@ -39,17 +39,17 @@ makes them.
 
 ## Poison
 
-| Card          | Rarity   | Cost | Effect                                       |
-| ------------- | -------- | ---- | -------------------------------------------- |
-| Venom Kiss    | Common   | 1    | Apply 5 Poison.                              |
-| Creeping Rot  | Common   | 1    | Apply 4 Poison. Apply 1 Weak.                |
-| Festering Cut | Common   | 1    | Deal 4 damage. Apply 3 Poison.               |
-| Plague Cloud  | Uncommon | 1    | Apply 3 Poison to ALL enemies.               |
-| Curdle        | Uncommon | 1    | Double the target's Poison. Exhaust.         |
-| Wither        | Rare     | 2    | Deal damage equal to 2x the target's Poison. |
-|               |          |      | Exhaust.                                     |
-| Miasma        | Rare     | 1    | Power. Turn start: 1 Poison to ALL enemies.  |
-| Fangs         | Rare     | 1    | Power. Your Attacks apply 1 Poison.          |
+| Card         | Rarity   | Cost | Effect                                       |
+| ------------ | -------- | ---- | -------------------------------------------- |
+| Venom Kiss   | Common   | 1    | Apply 5 Poison.                              |
+| Creeping Rot | Common   | 1    | Apply 4 Poison. Apply 1 Weak.                |
+| Septic Cut   | Common   | 1    | Deal 4 damage. Apply 3 Poison.               |
+| Plague Cloud | Uncommon | 1    | Apply 3 Poison to ALL enemies.               |
+| Curdle       | Uncommon | 1    | Double the target's Poison. Exhaust.         |
+| Wither       | Rare     | 2    | Deal damage equal to 2x the target's Poison. |
+|              |          |      | Exhaust.                                     |
+| Miasma       | Rare     | 1    | Power. Turn start: 1 Poison to ALL enemies.  |
+| Fangs        | Rare     | 1    | Power. Your Attacks apply 1 Poison.          |
 
 ## Many small hits
 
@@ -64,14 +64,14 @@ makes them.
 
 ## Discard
 
-| Card          | Rarity   | Cost | Effect                                       |
-| ------------- | -------- | ---- | -------------------------------------------- |
-| Shuffle Step  | Common   | 0    | Draw 2. Discard 1.                           |
-| Lost Lullaby  | Uncommon | 1    | Gain 6 Block. If discarded: gain 1 Energy.   |
-| Deep Sleep    | Uncommon | 2    | Gain 12 Block. If discarded: draw 2.         |
-| Reckless Dash | Uncommon | 0    | Draw 3. Discard 2 cards at random.           |
-| Grudge        | Rare     | 1    | Power. Whenever you discard: 3 damage to ALL |
-|               |          |      | enemies.                                     |
+| Card         | Rarity   | Cost | Effect                                       |
+| ------------ | -------- | ---- | -------------------------------------------- |
+| Shuffle Step | Common   | 0    | Draw 2. Discard 1.                           |
+| Lost Lullaby | Uncommon | 1    | Gain 6 Block. If discarded: gain 1 Energy.   |
+| Deep Sleep   | Uncommon | 2    | Gain 12 Block. If discarded: draw 2.         |
+| Wild Dash    | Uncommon | 0    | Draw 3. Discard 2 cards at random.           |
+| Grudge       | Rare     | 1    | Power. Whenever you discard: 3 damage to ALL |
+|              |          |      | enemies.                                     |
 
 ## Block
 
@@ -84,12 +84,12 @@ makes them.
 
 ## Debuffs, energy and card flow
 
-| Card          | Rarity   | Cost | Effect                                        |
-| ------------- | -------- | ---- | --------------------------------------------- |
-| Siphon        | Common   | 1    | Draw 2. Exhaust.                              |
-| Ambush        | Common   | 1    | Deal 8 damage. Innate.                        |
-| Haunting Gaze | Uncommon | 1    | Apply 1 Weak and 1 Vulnerable to ALL enemies. |
-| Cold Rush     | Uncommon | 0    | Gain 1 Energy. Draw 2. Exhaust.               |
-| Fleeting Cut  | Uncommon | 0    | Deal 7 damage. Ethereal.                      |
+| Card         | Rarity   | Cost | Effect                                        |
+| ------------ | -------- | ---- | --------------------------------------------- |
+| Siphon       | Common   | 1    | Draw 2. Exhaust.                              |
+| Ambush       | Common   | 1    | Deal 8 damage. Innate.                        |
+| Dread Gaze   | Uncommon | 1    | Apply 1 Weak and 1 Vulnerable to ALL enemies. |
+| Cold Rush    | Uncommon | 0    | Gain 1 Energy. Draw 2. Exhaust.               |
+| Fleeting Cut | Uncommon | 0    | Deal 7 damage. Ethereal.                      |
 
 [rewards]: design.md

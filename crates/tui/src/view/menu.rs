@@ -82,7 +82,9 @@ fn header(app: &App) -> (String, Vec<Line<'static>>) {
                 ),
             ],
         ),
-        Screen::Combat | Screen::Map => (String::new(), Vec::new()),
+        Screen::Combat | Screen::Map | Screen::Title | Screen::Library => {
+            (String::new(), Vec::new())
+        }
     }
 }
 
@@ -251,7 +253,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     }
 }
 
-fn draw_entry(f: &mut Frame, row: Rect, e: &Entry, selected: bool) {
+pub(super) fn draw_entry(f: &mut Frame, row: Rect, e: &Entry, selected: bool) {
     let marker = if selected { "> " } else { "  " };
     let (title_style, detail_style) = if !e.enabled {
         (fg(theme::DIM), fg(theme::DIM))

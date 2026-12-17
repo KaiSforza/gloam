@@ -2,11 +2,13 @@
 //! so mouse input always matches what is on screen.
 
 mod combat;
+mod library;
 mod map;
 mod menu;
 mod overlay;
+mod title;
 
-use crate::app::{App, Hit, HitRegion, Pick, Screen};
+use crate::app::{App, ConfirmSel, Hit, HitRegion, Pick, Screen};
 use crate::theme::{self, bold, fg};
 use crate::widgets::centered;
 use crate::{MIN_HEIGHT, MIN_WIDTH};
@@ -27,10 +29,19 @@ pub fn draw(app: &mut App, f: &mut Frame) {
         }
         return;
     }
+    let screen = app.screen();
+    if matches!(screen, Screen::Title | Screen::Library) {
+        if screen == Screen::Title {
+            title::draw(f, area, app);
+        } else {
+            library::draw(f, area, app);
+        }
+        draw_notice(f, area, app);
+        return;
+    }
     let [top, body] = Layout::vertical([Constraint::Length(1), Constraint::Min(0)]).areas(area);
     draw_top_bar(f, top, app);
 
-    let screen = app.screen();
     match screen {
         Screen::Combat => {
             if let Some(ui) = app.combat.as_ref() {
@@ -41,14 +52,7 @@ pub fn draw(app: &mut App, f: &mut Frame) {
         _ => menu::draw(f, body, app),
     }
 
-    if let Some(notice) = &app.notice {
-        let r = Rect::new(body.x, body.bottom().saturating_sub(1), body.width, 1);
-        f.render_widget(Clear, r);
-        f.render_widget(
-            Paragraph::new(Line::styled(format!(" {notice}"), bold(theme::BAD))),
-            r,
-        );
-    }
+    draw_notice(f, body, app);
     if let Some(which) = app.overlay {
         overlay::draw(f, body, app, which);
     }
@@ -57,9 +61,21 @@ pub fn draw(app: &mut App, f: &mut Frame) {
     }
 }
 
+/// A one-line message along the bottom of `body`.
+fn draw_notice(f: &mut Frame, body: Rect, app: &App) {
+    if let Some(notice) = &app.notice {
+        let r = Rect::new(body.x, body.bottom().saturating_sub(1), body.width, 1);
+        f.render_widget(Clear, r);
+        f.render_widget(
+            Paragraph::new(Line::styled(format!(" {notice}"), bold(theme::BAD))),
+            r,
+        );
+    }
+}
+
 /// "Quit?" dialog. Drawn last, so its buttons are the topmost click targets.
 fn draw_confirm(f: &mut Frame, area: Rect, app: &mut App) {
-    let r = centered(area, 46, 10);
+    let r = centered(area, 64, 10);
     f.render_widget(Clear, r);
     let block = Block::bordered()
         .border_type(BorderType::Double)
@@ -75,20 +91,25 @@ fn draw_confirm(f: &mut Frame, area: Rect, app: &mut App) {
                 format!("Seed {} replays this run.", app.run.seed),
                 fg(theme::DIM),
             ),
+            Line::styled("Menu abandons the run for the main menu.", fg(theme::DIM)),
         ])
         .centered(),
-        Rect::new(inner.x, inner.y, inner.width, inner.height.min(3)),
+        Rect::new(inner.x, inner.y, inner.width, inner.height.min(4)),
     );
 
-    let (bw, bh, gap) = (14u16, 3u16, 4u16);
-    let total = bw * 2 + gap;
+    let (bw, bh, gap) = (16u16, 3u16, 3u16);
+    let total = bw * 3 + gap * 2;
     let x0 = inner.x + inner.width.saturating_sub(total) / 2;
     let y = inner.bottom().saturating_sub(bh + 1).max(inner.y);
-    for (i, (label, hit)) in [("Yes (y)", Hit::ConfirmYes), ("No (n)", Hit::ConfirmNo)]
-        .into_iter()
-        .enumerate()
+    for (i, (label, hit, sel)) in [
+        ("Yes (y)", Hit::ConfirmYes, ConfirmSel::Yes),
+        ("Menu (m)", Hit::ConfirmMenu, ConfirmSel::Menu),
+        ("No (n)", Hit::ConfirmNo, ConfirmSel::No),
+    ]
+    .into_iter()
+    .enumerate()
     {
-        let selected = (hit == Hit::ConfirmYes) == app.confirm_yes;
+        let selected = sel == app.confirm_sel;
         let rect = Rect::new(x0 + i as u16 * (bw + gap), y, bw, bh);
         let style = if selected {
             Style::new()

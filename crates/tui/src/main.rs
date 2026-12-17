@@ -13,9 +13,9 @@ Gloam: a deck-building roguelike for the terminal.
 Usage: gloam [--seed SEED]
 
 Options:
-  -s, --seed SEED   Play the run for this seed (e.g. K7QM-X2PA).
-                    A random seed is chosen if omitted. It is shown in the top
-                    bar and printed when you quit.
+  -s, --seed SEED   Fill the main menu's seed field with this seed (e.g.
+                    K7QM-X2PA). A random seed is chosen if omitted. The seed
+                    is shown in the top bar and printed when you quit.
   -h, --help        Show this help.
 
 Needs a terminal of at least 150x40.";
@@ -72,12 +72,14 @@ fn main() -> ExitCode {
     }));
     let _ = execute!(io::stdout(), EnableMouseCapture);
 
-    let mut app = App::new(seed);
+    let mut app = App::main_menu(seed);
     let result = run(&mut terminal, &mut app);
 
     let _ = execute!(io::stdout(), DisableMouseCapture);
     ratatui::restore();
-    println!("Seed: {seed}");
+    if app.run_started {
+        println!("Seed: {}", app.run.seed);
+    }
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
