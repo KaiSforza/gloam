@@ -6,6 +6,7 @@
 use crate::card::{Card, CardDef, CardId, CardTarget, Effect};
 use crate::enemy::{Enemy, EnemyKind, EnemyMove, MoveAction};
 use crate::event::{Combatant, Event};
+use crate::relic::RelicId;
 use crate::seed::{Rng, Seed, Stream};
 use crate::status::{Status, Statuses};
 use std::mem;
@@ -76,6 +77,7 @@ pub struct Combat {
     pub exhaust: Vec<Card>,
     pub phase: Phase,
     pub turn: u32,
+    pub relics: Vec<RelicId>,
     rng_shuffle: Rng,
     rng_ai: Rng,
     pending_discard: u32,
@@ -117,6 +119,27 @@ impl Combat {
         player_hp: i32,
         player_max_hp: i32,
         enemies: &[EnemyKind],
+    ) -> Combat {
+        Self::with_relics(
+            seed,
+            fight_index,
+            deck,
+            player_hp,
+            player_max_hp,
+            enemies,
+            &[],
+        )
+    }
+
+    /// Like [`Combat::new`], with the player's relics in effect.
+    pub fn with_relics(
+        seed: Seed,
+        fight_index: u32,
+        deck: &[CardId],
+        player_hp: i32,
+        player_max_hp: i32,
+        enemies: &[EnemyKind],
+        relics: &[RelicId],
     ) -> Combat {
         let mut rng_shuffle = seed.stream_n(Stream::Combat, fight_index);
         let mut rng_ai = seed.stream_n(Stream::EnemyAi, fight_index);
@@ -160,13 +183,26 @@ impl Combat {
             exhaust: Vec::new(),
             phase: Phase::PlayerTurn,
             turn: 0,
+            relics: relics.to_vec(),
             rng_shuffle,
             rng_ai,
             pending_discard: 0,
             events: Vec::new(),
         };
+        if c.has_relic(RelicId::RustedSpur) {
+            c.relic_triggered(RelicId::RustedSpur);
+            c.apply_status(Combatant::Player, Status::Strength, 1);
+        }
         c.start_player_turn();
         c
+    }
+
+    pub fn has_relic(&self, relic: RelicId) -> bool {
+        self.relics.contains(&relic)
+    }
+
+    fn relic_triggered(&mut self, relic: RelicId) {
+        self.events.push(Event::RelicTriggered { relic });
     }
 
     /// Events produced by [`Combat::new`] (the opening draw). Later events
@@ -370,7 +406,16 @@ impl Combat {
         if self.check_end() {
             return;
         }
-        self.draw_cards(HAND_SIZE);
+        if self.has_relic(RelicId::MourningVeil) {
+            self.relic_triggered(RelicId::MourningVeil);
+            self.gain_block(Combatant::Player, 2);
+        }
+        let mut draw = HAND_SIZE;
+        if self.turn == 1 && self.has_relic(RelicId::PaleWick) {
+            self.relic_triggered(RelicId::PaleWick);
+            draw += 2;
+        }
+        self.draw_cards(draw);
         self.phase = Phase::PlayerTurn;
     }
 
@@ -418,6 +463,14 @@ impl Combat {
             }
             Effect::Block(n) => self.gain_block(Combatant::Player, n),
             Effect::Apply { status, amount } => {
+                let mut amount = amount;
+                if status == Status::Poison
+                    && !targets.is_empty()
+                    && self.has_relic(RelicId::AdderFang)
+                {
+                    self.relic_triggered(RelicId::AdderFang);
+                    amount += 1;
+                }
                 for &t in targets {
                     if self.enemies[t].is_alive() {
                         self.apply_status(Combatant::Enemy(t), status, amount);

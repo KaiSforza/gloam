@@ -62,6 +62,24 @@ other deckbuilders but not their names, text or art. For local testing only.
 
 Starting deck: 5 Cut, 5 Shroud, 1 Fade, 1 Sting.
 
+## Runs, relics and ancients
+
+- `Run` holds what persists between fights: HP, deck, relics, act, and the ancient
+  currently offering boons. `Run::start_combat` refuses to start while a boon is
+  still pending.
+- Relics are listed in [relics][relics]. Combat relics are applied inside `Combat`
+  and emit `RelicTriggered` so the UI can flash them. Run-level relics (healing,
+  max HP) are applied by `Run`.
+- An **ancient** greets the player at the start of each act and offers up to three
+  boons; the player takes one. The seed shuffles the three ancients, so each appears
+  once before any repeats.
+
+| Ancient               | Style    | Offers                                        |
+| --------------------- | -------- | --------------------------------------------- |
+| Orrin the Lamplighter | Gifts    | Three relics, take one                        |
+| Sethe, Gravewarden    | Bargains | Strong relics that cost max HP                |
+| Mother Ashweather     | Mending  | Full heal, +max HP, remove cards, gain a card |
+
 ## Roadmap
 
 1. Seed and RNG streams. Done.
@@ -80,3 +98,4 @@ Starting deck: 5 Cut, 5 Shroud, 1 Fade, 1 Sting.
 - After editing docs, run `nu scripts/mdtable.nu docs/*.md` to align tables.
 
 [enemies]: enemies.md
+[relics]: relics.md

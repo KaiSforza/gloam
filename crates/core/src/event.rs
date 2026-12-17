@@ -3,6 +3,7 @@
 
 use crate::card::Card;
 use crate::enemy::EnemyMove;
+use crate::relic::RelicId;
 use crate::status::Status;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -65,6 +66,10 @@ pub enum Event {
     },
     EnemyDied {
         enemy: usize,
+    },
+    /// A relic did something; the UI can flash it.
+    RelicTriggered {
+        relic: RelicId,
     },
     Victory,
     Defeat,
