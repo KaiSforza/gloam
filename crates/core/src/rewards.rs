@@ -23,6 +23,14 @@ pub fn card_weight(rarity: CardRarity, kind: RoomKind) -> u32 {
     }
 }
 
+/// `count` distinct cards, all of one rarity (fewer if there aren't enough).
+pub fn roll_cards_of(rarity: CardRarity, count: usize, rng: &mut Rng) -> Vec<CardId> {
+    let mut pool = CardId::of_rarity(rarity);
+    rng.shuffle(&mut pool);
+    pool.truncate(count);
+    pool
+}
+
 /// `count` distinct cards. Each slot picks a rarity by weight (among the
 /// rarities that still have cards left), then a card of that rarity.
 pub fn roll_cards(kind: RoomKind, count: usize, rng: &mut Rng) -> Vec<CardId> {

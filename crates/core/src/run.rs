@@ -8,14 +8,14 @@
 //! [`Run::next_act`] is allowed. Rewards from a won fight stay claimable until
 //! the player enters the next room (or act), which forfeits what is left.
 
-use crate::ancient::{Ancient, Boon};
+use crate::ancient::{percent_of, Ancient, Boon, Cost, Gain};
 use crate::card::{haunter_starter_deck, CardId};
 use crate::combat::{Combat, Phase};
 use crate::encounter::EncounterId;
 use crate::enemy::EnemyKind;
 use crate::map::{Map, NodeId, NodeKind};
 use crate::relic::RelicId;
-use crate::rewards::{Rewards, RoomKind};
+use crate::rewards::{roll_cards, roll_cards_of, Rewards, RoomKind, CARD_CHOICES};
 use crate::seed::{Seed, Stream};
 use crate::shop::Shop;
 
@@ -319,31 +319,42 @@ impl Run {
         Ok(())
     }
 
+    /// Pay the cost, then take the gain. A card choice opens as rewards.
     fn apply_boon(&mut self, boon: Boon) {
-        match boon {
-            Boon::Relic(r) => self.gain_relic(r),
-            Boon::Bargain { relic, max_hp_loss } => {
-                self.lose_max_hp(max_hp_loss);
-                self.gain_relic(relic);
+        if let Some(cost) = boon.cost {
+            let n = cost.amount(self);
+            match cost {
+                Cost::Gold(_) => self.gold = (self.gold - n).max(0),
+                Cost::HpPercent(_) => self.hp = (self.hp - n).max(1),
+                Cost::MaxHpPercent(_) => self.lose_max_hp(n),
             }
-            Boon::Gold(n) => self.gold += n,
-            Boon::MaxHp(n) => self.gain_max_hp(n),
-            Boon::HealFull => self.hp = self.max_hp,
-            Boon::RemoveCards { card, count } => {
+        }
+        match boon.gain {
+            Gain::Relic(r) => self.gain_relic(r),
+            // Offers always resolve this; a stray one gives nothing.
+            Gain::RandomRelic => {}
+            Gain::Gold(n) => self.gold += n,
+            Gain::MaxHpPercent(p) => self.gain_max_hp(percent_of(self.max_hp, p)),
+            Gain::HealFull => self.hp = self.max_hp,
+            Gain::RemoveCards { card, count } => {
                 for _ in 0..count {
                     if let Some(i) = self.deck.iter().position(|&c| c == card) {
                         self.deck.remove(i);
                     }
                 }
             }
-            Boon::GainCard(c) => self.deck.push(c),
-            Boon::MaxHpForGold { max_hp_loss, gold } => {
-                self.lose_max_hp(max_hp_loss);
-                self.gold += gold;
-            }
-            Boon::MaxHpForCard { max_hp_loss, card } => {
-                self.lose_max_hp(max_hp_loss);
-                self.deck.push(card);
+            Gain::GainCard(c) => self.deck.push(c),
+            Gain::CardChoice(rarity) => {
+                let mut rng = self.seed.stream_n(Stream::Events, 100 + self.act);
+                let cards = match rarity {
+                    Some(r) => roll_cards_of(r, CARD_CHOICES, &mut rng),
+                    None => roll_cards(RoomKind::Normal, CARD_CHOICES, &mut rng),
+                };
+                self.rewards = Some(Rewards {
+                    gold: None,
+                    cards: Some(cards),
+                    relic: None,
+                });
             }
         }
     }
@@ -560,68 +571,6 @@ mod tests {
     }
 
     #[test]
-    fn offers_are_deterministic() {
-        assert_eq!(run().offers, run().offers);
-    }
-
-    #[test]
-    fn offers_are_distinct_available_and_never_relics_for_now() {
-        for n in 0..60 {
-            let r = Run::new(seed(n));
-            assert!(!r.offers.is_empty() && r.offers.len() <= 3, "seed {n}");
-            for (i, b) in r.offers.iter().enumerate() {
-                assert!(b.available(&r), "seed {n}: {b:?}");
-                assert!(!r.offers[i + 1..].contains(b), "seed {n}: duplicate");
-                assert!(
-                    !matches!(b, Boon::Relic(_) | Boon::Bargain { .. }),
-                    "seed {n}: {b:?}"
-                );
-            }
-        }
-    }
-
-    #[test]
-    fn each_ancient_offers_its_own_style() {
-        for n in 0..60 {
-            let r = Run::new(seed(n));
-            for b in &r.offers {
-                let ok = match r.ancient {
-                    Ancient::Lamplighter => matches!(
-                        b,
-                        Boon::Gold(_)
-                            | Boon::MaxHp(_)
-                            | Boon::GainCard(_)
-                            | Boon::RemoveCards { .. }
-                    ),
-                    Ancient::Gravewarden => {
-                        matches!(b, Boon::MaxHpForGold { .. } | Boon::MaxHpForCard { .. })
-                    }
-                    Ancient::Ashweather => matches!(
-                        b,
-                        Boon::HealFull | Boon::MaxHp(_) | Boon::RemoveCards { .. }
-                    ),
-                };
-                assert!(ok, "seed {n}: {:?} offered {b:?}", r.ancient);
-            }
-        }
-    }
-
-    #[test]
-    fn every_ancient_can_fill_three_offers_at_the_start() {
-        for a in Ancient::ALL {
-            let r = run();
-            let mut rng = r.seed.stream_n(Stream::Events, 9);
-            assert_eq!(a.roll_offers(&r, &mut rng).len(), 3, "{a:?}");
-        }
-    }
-
-    #[test]
-    fn full_hp_run_is_not_offered_a_heal() {
-        let r = run();
-        assert!(!Boon::HealFull.available(&r));
-    }
-
-    #[test]
     fn choosing_clears_offers_and_cannot_repeat() {
         let mut r = run();
         r.choose_boon(0).unwrap();
@@ -633,6 +582,7 @@ mod tests {
     fn bad_choice_is_rejected_and_keeps_offers() {
         let mut r = run();
         let n = r.offers.len();
+        assert_eq!(n, 3);
         assert_eq!(r.choose_boon(9), Err(RunError::BadChoice));
         assert_eq!(r.offers.len(), n);
     }
@@ -645,6 +595,8 @@ mod tests {
             Err(RunError::BoonPending)
         ));
         assert_eq!(r.next_act(), Err(RunError::BoonPending));
+        // A gift that doesn't open a card choice.
+        offer_of(&mut r, Boon::gift(Gain::Gold(50)));
         r.choose_boon(0).unwrap();
         assert!(r.start_combat(&[EnemyKind::MireLeech]).is_ok());
     }
@@ -652,7 +604,7 @@ mod tests {
     #[test]
     fn relic_boon_adds_relic() {
         let mut r = run();
-        offer_of(&mut r, Boon::Relic(RelicId::AdderFang));
+        offer_of(&mut r, Boon::gift(Gain::Relic(RelicId::AdderFang)));
         r.choose_boon(0).unwrap();
         assert!(r.relics.contains(&RelicId::AdderFang));
     }
@@ -660,114 +612,176 @@ mod tests {
     #[test]
     fn heartwood_raises_max_hp_on_pickup() {
         let mut r = run();
-        offer_of(&mut r, Boon::Relic(RelicId::Heartwood));
+        offer_of(&mut r, Boon::gift(Gain::Relic(RelicId::Heartwood)));
         r.choose_boon(0).unwrap();
         assert_eq!((r.hp, r.max_hp), (STARTING_HP + 7, STARTING_HP + 7));
     }
 
     #[test]
-    fn bargain_trades_max_hp_for_a_relic() {
+    fn a_relic_for_hp_costs_a_percentage_of_current_hp_only() {
         let mut r = run();
         offer_of(
             &mut r,
-            Boon::Bargain {
-                relic: RelicId::RustedSpur,
-                max_hp_loss: 6,
-            },
+            Boon::bargain(Gain::Relic(RelicId::RustedSpur), Cost::HpPercent(15)),
         );
         r.choose_boon(0).unwrap();
         assert!(r.relics.contains(&RelicId::RustedSpur));
-        assert_eq!((r.hp, r.max_hp), (STARTING_HP - 6, STARTING_HP - 6));
+        assert_eq!(r.hp, STARTING_HP - 10);
+        assert_eq!(r.max_hp, STARTING_HP, "max HP is untouched");
     }
 
     #[test]
-    fn bargain_unavailable_if_max_hp_too_low() {
+    fn the_hp_cost_scales_with_max_hp_and_never_kills() {
         let mut r = run();
-        r.max_hp = 15;
-        let b = Boon::Bargain {
-            relic: RelicId::RustedSpur,
-            max_hp_loss: 6,
-        };
-        assert!(!b.available(&r));
-        let b = Boon::MaxHpForGold {
-            max_hp_loss: 6,
-            gold: 100,
-        };
-        assert!(!b.available(&r));
-    }
-
-    #[test]
-    fn gold_boons() {
-        let mut r = run();
-        offer_of(&mut r, Boon::Gold(100));
+        r.max_hp = 200;
+        r.hp = 200;
+        offer_of(&mut r, Boon::bargain(Gain::Gold(1), Cost::HpPercent(15)));
         r.choose_boon(0).unwrap();
-        assert_eq!(r.gold, STARTING_GOLD + 100);
+        assert_eq!(r.hp, 170, "15% of 200");
 
+        // Even a forced cost leaves one HP.
+        r.hp = 5;
+        offer_of(&mut r, Boon::bargain(Gain::Gold(1), Cost::HpPercent(15)));
+        r.choose_boon(0).unwrap();
+        assert_eq!(r.hp, 1);
+    }
+
+    #[test]
+    fn max_hp_costs_lower_both_max_and_current_hp() {
+        let mut r = run();
         offer_of(
             &mut r,
-            Boon::MaxHpForGold {
-                max_hp_loss: 7,
-                gold: 160,
-            },
+            Boon::bargain(Gain::Gold(160), Cost::MaxHpPercent(10)),
         );
         r.choose_boon(0).unwrap();
-        assert_eq!(r.gold, STARTING_GOLD + 260);
+        assert_eq!(r.gold, STARTING_GOLD + 160);
         assert_eq!((r.hp, r.max_hp), (STARTING_HP - 7, STARTING_HP - 7));
     }
 
     #[test]
-    fn max_hp_for_card_boon() {
+    fn a_gold_cost_is_paid() {
         let mut r = run();
         offer_of(
             &mut r,
-            Boon::MaxHpForCard {
-                max_hp_loss: 6,
-                card: CardId::Gale,
-            },
+            Boon::bargain(Gain::GainCard(CardId::Gale), Cost::Gold(75)),
         );
         r.choose_boon(0).unwrap();
+        assert_eq!(r.gold, STARTING_GOLD - 75);
         assert!(r.deck.contains(&CardId::Gale));
-        assert_eq!(r.max_hp, STARTING_HP - 6);
     }
 
     #[test]
-    fn heal_max_hp_and_deck_boons() {
+    fn a_card_choice_opens_as_rewards() {
+        let mut r = run();
+        offer_of(&mut r, Boon::gift(Gain::CardChoice(None)));
+        let deck = r.deck.len();
+        r.choose_boon(0).unwrap();
+        assert!(r.offers.is_empty());
+        let rw = r.rewards.clone().expect("a card choice is on offer");
+        assert_eq!((rw.gold, rw.relic), (None, None));
+        let cards = rw.cards.expect("cards");
+        assert_eq!(cards.len(), CARD_CHOICES);
+        assert!(cards.iter().all(|c| CardId::REWARD_POOL.contains(c)));
+        // It is claimed like any card reward.
+        r.claim_card(1).unwrap();
+        assert_eq!(r.deck.len(), deck + 1);
+        assert_eq!(*r.deck.last().unwrap(), cards[1]);
+        assert!(r.rewards.is_none());
+    }
+
+    #[test]
+    fn a_rare_card_choice_offers_only_rares_and_still_costs_gold() {
+        use crate::card::CardRarity;
+        let mut r = run();
+        offer_of(
+            &mut r,
+            Boon::bargain(Gain::CardChoice(Some(CardRarity::Rare)), Cost::Gold(75)),
+        );
+        r.choose_boon(0).unwrap();
+        assert_eq!(r.gold, STARTING_GOLD - 75);
+        let cards = r.rewards.unwrap().cards.unwrap();
+        assert_eq!(cards.len(), 3);
+        assert!(
+            cards.iter().all(|c| c.rarity() == CardRarity::Rare),
+            "{cards:?}"
+        );
+    }
+
+    #[test]
+    fn the_card_choice_is_the_same_for_the_same_seed() {
+        let pick = || {
+            let mut r = run();
+            offer_of(&mut r, Boon::gift(Gain::CardChoice(None)));
+            r.choose_boon(0).unwrap();
+            r.rewards.unwrap().cards.unwrap()
+        };
+        assert_eq!(pick(), pick());
+    }
+
+    #[test]
+    fn card_choice_rewards_can_be_left_and_come_back() {
+        let mut r = run();
+        offer_of(&mut r, Boon::gift(Gain::CardChoice(None)));
+        r.choose_boon(0).unwrap();
+        // Heading on forfeits it, like any reward.
+        let node = r.available_nodes()[0];
+        r.enter_node(node).unwrap();
+        assert!(r.rewards.is_none());
+    }
+
+    #[test]
+    fn gold_and_max_hp_percent_gifts() {
+        let mut r = run();
+        offer_of(&mut r, Boon::gift(Gain::Gold(50)));
+        r.choose_boon(0).unwrap();
+        assert_eq!(r.gold, STARTING_GOLD + 50);
+
+        offer_of(&mut r, Boon::gift(Gain::MaxHpPercent(10)));
+        r.choose_boon(0).unwrap();
+        assert_eq!((r.hp, r.max_hp), (STARTING_HP + 7, STARTING_HP + 7));
+    }
+
+    #[test]
+    fn heal_and_deck_gifts() {
         let mut r = run();
         r.hp = 10;
-        offer_of(&mut r, Boon::HealFull);
+        offer_of(&mut r, Boon::gift(Gain::HealFull));
         r.choose_boon(0).unwrap();
         assert_eq!(r.hp, r.max_hp);
 
-        offer_of(&mut r, Boon::MaxHp(10));
-        r.choose_boon(0).unwrap();
-        assert_eq!(r.max_hp, STARTING_HP + 10);
-        assert_eq!(r.hp, STARTING_HP + 10);
-
         offer_of(
             &mut r,
-            Boon::RemoveCards {
+            Boon::gift(Gain::RemoveCards {
                 card: CardId::Cut,
                 count: 2,
-            },
+            }),
         );
         r.choose_boon(0).unwrap();
         assert_eq!(r.deck.iter().filter(|&&c| c == CardId::Cut).count(), 3);
 
-        offer_of(&mut r, Boon::GainCard(CardId::Gale));
+        offer_of(&mut r, Boon::gift(Gain::GainCard(CardId::Gale)));
         r.choose_boon(0).unwrap();
         assert!(r.deck.contains(&CardId::Gale));
         assert_eq!(r.deck.len(), 11);
     }
 
     #[test]
-    fn remove_unavailable_without_enough_copies() {
-        let mut r = run();
-        r.deck.retain(|&c| c != CardId::Cut);
-        assert!(!Boon::RemoveCards {
-            card: CardId::Cut,
-            count: 2
+    fn every_boon_in_every_pool_can_be_taken_without_panicking() {
+        use crate::ancient::Tier;
+        for a in Ancient::ALL {
+            for tier in [Tier::Gift, Tier::Bargain] {
+                for mut boon in a.pool(tier) {
+                    if boon.gain == Gain::RandomRelic {
+                        boon.gain = Gain::Relic(RelicId::MarrowBead);
+                    }
+                    let mut r = run();
+                    r.hp = r.max_hp - 5;
+                    offer_of(&mut r, boon);
+                    r.choose_boon(0).unwrap();
+                    assert!(r.hp >= 1 && r.max_hp >= 10 && r.gold >= 0, "{boon:?}");
+                }
+            }
         }
-        .available(&r));
     }
 
     fn fight_with(relics: &[RelicId]) -> Combat {

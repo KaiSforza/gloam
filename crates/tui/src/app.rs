@@ -3,6 +3,7 @@
 
 use crate::combat_ui::CombatUi;
 use crate::theme;
+use gloam_core::ancient::Tier;
 use gloam_core::card::CardId;
 use gloam_core::enemy::EnemyKind;
 use gloam_core::map::NodeId;
@@ -422,7 +423,16 @@ impl App {
                 .iter()
                 .enumerate()
                 .map(|(i, b)| {
-                    Entry::new(Choice::Boon(i), b.name(), b.description()).color(theme::ACCENT)
+                    let (tag, color) = match b.tier() {
+                        Tier::Gift => ("Gift", theme::GOOD),
+                        Tier::Bargain => ("Bargain", theme::GOLD),
+                    };
+                    Entry::new(
+                        Choice::Boon(i),
+                        format!("[{tag}] {}", b.name()),
+                        b.description(run),
+                    )
+                    .color(color)
                 })
                 .collect(),
             Screen::Rewards => {
@@ -586,7 +596,12 @@ impl App {
 
     fn activate(&mut self, choice: Choice) {
         let result: Result<(), RunError> = match choice {
-            Choice::Boon(i) => self.run.choose_boon(i),
+            Choice::Boon(i) => {
+                let r = self.run.choose_boon(i);
+                // A card choice arrives as rewards.
+                self.rewards_open = self.run.rewards.is_some();
+                r
+            }
             Choice::Gold => self.run.claim_gold(),
             Choice::RewardCard(i) => self.run.claim_card(i),
             Choice::RewardRelic => self.run.claim_relic(),

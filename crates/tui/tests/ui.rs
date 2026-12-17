@@ -509,9 +509,60 @@ fn map_keys_choose_and_enter_a_node() {
 fn clicking_a_boon_chooses_it() {
     let mut app = App::new(seed());
     render(&mut app);
-    click_hit(&mut app, Hit::Choice(1));
-    assert_eq!(app.screen(), Screen::Map);
+    click_hit(&mut app, Hit::Choice(0));
     assert!(app.run.offers.is_empty());
+    assert_ne!(app.screen(), Screen::Ancient);
+}
+
+#[test]
+fn the_ancient_offers_a_gift_and_two_bargains_that_say_what_they_cost() {
+    let mut app = App::new(seed());
+    let entries = app.entries();
+    assert_eq!(entries.len(), 3);
+    let text = render(&mut app);
+    assert_eq!(text.matches("[Gift]").count(), 1, "{text}");
+    assert_eq!(text.matches("[Bargain]").count(), 2, "{text}");
+    assert!(text.contains("Lose "), "bargains show their cost\n{text}");
+    assert!(entries[0].title.starts_with("[Gift]"));
+    assert!(entries[1].title.starts_with("[Bargain]"));
+}
+
+#[test]
+fn a_card_choice_boon_opens_the_card_rewards_screen() {
+    use gloam_core::ancient::{Boon, Cost, Gain};
+    let mut app = App::new(seed());
+    app.run.offers = vec![Boon::bargain(
+        Gain::CardChoice(Some(gloam_core::card::CardRarity::Rare)),
+        Cost::Gold(75),
+    )];
+    let deck = app.run.deck.len();
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Rewards);
+    let text = render(&mut app);
+    for c in app.run.rewards.as_ref().unwrap().cards.as_ref().unwrap() {
+        assert!(
+            text.contains(c.def().name),
+            "{} missing\n{text}",
+            c.def().name
+        );
+    }
+    key(&mut app, KeyCode::Enter); // first card
+    assert_eq!(app.run.deck.len(), deck + 1);
+    assert_eq!(app.screen(), Screen::Map, "nothing left to claim");
+}
+
+#[test]
+fn a_card_choice_boon_can_be_set_aside_and_reopened() {
+    use gloam_core::ancient::{Boon, Gain};
+    let mut app = App::new(seed());
+    app.run.offers = vec![Boon::gift(Gain::CardChoice(None))];
+    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Esc);
+    assert_eq!(app.screen(), Screen::Map);
+    let text = render(&mut app);
+    assert!(text.contains("Unclaimed rewards"), "{text}");
+    ch(&mut app, 'r');
+    assert_eq!(app.screen(), Screen::Rewards);
 }
 
 #[test]

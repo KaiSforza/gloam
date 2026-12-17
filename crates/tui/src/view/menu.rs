@@ -32,7 +32,10 @@ fn header(app: &App) -> (String, Vec<Line<'static>>) {
                     Style::new().fg(theme::TEXT).add_modifier(Modifier::ITALIC),
                 ),
                 Line::raw(""),
-                Line::styled("Choose one.", fg(theme::DIM)),
+                Line::styled(
+                    "Choose one. A gift is free; a bargain is worth more, but costs you.",
+                    fg(theme::DIM),
+                ),
             ],
         ),
         Screen::Rewards => (
