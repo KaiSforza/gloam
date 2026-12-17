@@ -73,22 +73,43 @@ Starting deck: 5 Cut, 5 Shroud, 1 Fade, 1 Sting.
 - An **ancient** greets the player at the start of each act and offers up to three
   boons; the player takes one. The seed shuffles the three ancients, so each appears
   once before any repeats.
+- For now ancients offer plain choices (gold, HP, deck changes). Relic boons exist in
+  the code but are in no pool yet; relics from ancients come later, to make the
+  choices feel more permanent.
 
-| Ancient               | Style    | Offers                                        |
-| --------------------- | -------- | --------------------------------------------- |
-| Orrin the Lamplighter | Gifts    | Three relics, take one                        |
-| Sethe, Gravewarden    | Bargains | Strong relics that cost max HP                |
-| Mother Ashweather     | Mending  | Full heal, +max HP, remove cards, gain a card |
+| Ancient               | Style    | Offers                                          |
+| --------------------- | -------- | ----------------------------------------------- |
+| Orrin the Lamplighter | Gifts    | 100 gold, +8 max HP, a card, remove a Cut       |
+| Sethe, Gravewarden    | Bargains | Lose max HP for gold or a card                  |
+| Mother Ashweather     | Mending  | Full heal, +10 max HP, remove 2 Cuts or Shrouds |
+
+## Rewards
+
+`Run::finish_combat(combat, RoomKind)` rolls rewards after a win, from the
+`Rewards` stream keyed by fight number. Each reward is claimed on its own, and the
+player may leave the rest (`Run::leave_rewards`). `Run::start_combat` refuses to
+start while rewards are unclaimed.
+
+| Reward      | Normal room         | Elite room            |
+| ----------- | ------------------- | --------------------- |
+| Gold        | 15-25               | 30-45                 |
+| Card choice | 3 distinct, or skip | 3 distinct, or skip   |
+| Relic       | none                | 1, weighted by rarity |
+
+Elite relics are never starter, boss, or already owned. Rarity weights are common 50,
+uncommon 33, rare 17. A rarity with nothing left to give is skipped, and the weights
+are renormalised over what remains.
 
 ## Roadmap
 
 1. Seed and RNG streams. Done.
 2. Headless combat engine, first enemies and groups. Done.
-3. Minimal TUI: combat screen, keyboard, mouse, colors, snapshot tests.
-4. Animation layer driven by the event log.
-5. Run structure: map, rewards, rest sites, shops, elites, boss.
-6. More Haunter cards, relics, potions, [enemies][enemies].
-7. ASCII card art.
+3. Relics, ancients, run state, rewards. Done (9 of 15 relics still to build).
+4. Minimal TUI: combat screen, keyboard, mouse, colors, snapshot tests.
+5. Animation layer driven by the event log.
+6. Map, rest sites, shops, random events, bosses. Not designed yet.
+7. More Haunter cards, relics, potions, [enemies][enemies].
+8. ASCII card art.
 
 ## Dev notes
 

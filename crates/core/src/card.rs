@@ -107,6 +107,14 @@ impl CardId {
         CardId::Siphon,
     ];
 
+    /// Cards that can appear as combat rewards (everything but the starters).
+    pub const REWARD_POOL: [CardId; 4] = [
+        CardId::VenomKiss,
+        CardId::Flurry,
+        CardId::Gale,
+        CardId::Siphon,
+    ];
+
     pub fn def(self) -> CardDef {
         use CardKind::*;
         use CardTarget as T;
@@ -200,6 +208,15 @@ mod tests {
     #[test]
     fn starter_deck_has_twelve_cards() {
         assert_eq!(haunter_starter_deck().len(), 12);
+    }
+
+    #[test]
+    fn reward_pool_has_no_starter_cards() {
+        let starter = haunter_starter_deck();
+        for c in CardId::REWARD_POOL {
+            assert!(!starter.contains(&c), "{c:?}");
+        }
+        assert!(CardId::REWARD_POOL.len() >= 3);
     }
 
     #[test]

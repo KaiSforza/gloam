@@ -35,7 +35,9 @@ what exists in `gloam-core` today; the rest is a sketch for review.
   - turn-start HP loss (Overfull Satchel)
   - combat-start effects on enemies (Chalice of Rot)
   - run-level "no healing" flag (Chalice of Rot)
-- **Rarity** is not in the code yet. Today `RelicId::OFFERABLE` is a flat list.
+- **Rarity** is in the code (`RelicId::rarity`). Elites drop a random relic that is
+  not starter, boss or owned: common 50, uncommon 33, rare 17. Until the rare relics
+  are built, elites can only drop common and uncommon ones.
 
 ## Open questions
 

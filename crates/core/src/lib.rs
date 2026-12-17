@@ -7,6 +7,7 @@ pub mod encounter;
 pub mod enemy;
 pub mod event;
 pub mod relic;
+pub mod rewards;
 pub mod run;
 pub mod seed;
 pub mod status;
