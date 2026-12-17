@@ -54,11 +54,12 @@ Ctrl-C while it is open quits straight away.
 
 1. Meet the act's ancient and take one boon.
 2. Pick a path on the map: fights, elites, rest sites, shops, then the boss.
-3. After a win: take gold, one of 3 cards (or skip), and from elites a relic.
+3. After a win: take gold, one of 3 cards, and from elites a relic. Not
+   taking a card is just continuing to the map.
 4. Rest sites heal 30% of max HP, or remove a card. Shops sell cards, relics and
    card removal.
 
-**Skipping rewards isn't final.** Choose "Continue to the map" (or press Esc) and the
+**Leaving rewards isn't final.** Choose "Continue to the map" (or press Esc) and the
 rewards stay on offer: the map shows "Unclaimed rewards" and `r` (or a click) takes you
 back. They are only lost when you enter the next room.
 

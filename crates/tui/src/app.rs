@@ -75,7 +75,6 @@ pub enum Choice {
     Boon(usize),
     Gold,
     RewardCard(usize),
-    SkipCards,
     RewardRelic,
     /// Close the rewards screen and return to the map; unclaimed rewards stay
     /// available until the next room is entered.
@@ -296,11 +295,6 @@ impl App {
                                 .color(theme::kind_color(def.kind)),
                             );
                         }
-                        v.push(Entry::new(
-                            Choice::SkipCards,
-                            "Skip",
-                            "Take none of these cards.",
-                        ));
                     }
                     if let Some(r) = rw.relic {
                         v.push(
@@ -411,7 +405,6 @@ impl App {
             Choice::Boon(i) => self.run.choose_boon(i),
             Choice::Gold => self.run.claim_gold(),
             Choice::RewardCard(i) => self.run.claim_card(i),
-            Choice::SkipCards => self.run.skip_cards(),
             Choice::RewardRelic => self.run.claim_relic(),
             Choice::Proceed => {
                 self.rewards_open = false;

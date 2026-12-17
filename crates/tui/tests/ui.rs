@@ -1163,6 +1163,16 @@ fn skipped_rewards_can_be_reopened_from_the_map() {
 }
 
 #[test]
+fn rewards_have_no_separate_skip_button() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    win_the_fight(&mut app);
+    let text = render(&mut app);
+    assert!(!text.contains("Skip"), "{text}");
+    assert!(text.contains("Continue to the map"), "{text}");
+}
+
+#[test]
 fn the_rewards_hint_is_clickable() {
     let mut app = App::new(seed());
     into_fight(&mut app);
