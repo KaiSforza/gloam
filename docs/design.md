@@ -105,9 +105,10 @@ are renormalised over what remains.
 1. Seed and RNG streams. Done.
 2. Headless combat engine, first enemies and groups. Done.
 3. Relics, ancients, run state, rewards. Done (9 of 15 relics still to build).
-4. Minimal TUI: combat screen, keyboard, mouse, colors, snapshot tests.
-5. Animation layer driven by the event log.
-6. Map, rest sites, shops, random events, bosses. Not designed yet.
+4. Map, rest sites, shops ([map][map]). Done in the engine. Elite and boss enemies,
+   boss relics and random events still to do.
+5. Minimal TUI: combat screen, keyboard, mouse, colors, snapshot tests.
+6. Animation layer driven by the event log.
 7. More Haunter cards, relics, potions, [enemies][enemies].
 8. ASCII card art.
 
@@ -119,4 +120,5 @@ are renormalised over what remains.
 - After editing docs, run `nu scripts/mdtable.nu docs/*.md` to align tables.
 
 [enemies]: enemies.md
+[map]: map.md
 [relics]: relics.md

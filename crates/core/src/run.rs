@@ -1,13 +1,24 @@
 //! Run-level state that persists between fights: HP, gold, deck, relics, the
-//! ancient currently offering boons, and unclaimed rewards.
+//! ancient currently offering boons, the act map and where the player is on
+//! it, and unclaimed rewards.
+//!
+//! Flow of an act: choose a boon from the ancient, then repeatedly
+//! [`Run::enter_node`] and finish that room (fight: win and claim or leave
+//! the rewards; rest or shop: do something, then [`Run::leave_room`]), until
+//! the boss is beaten and [`Run::next_act`] is allowed.
 
 use crate::ancient::{Ancient, Boon};
 use crate::card::{haunter_starter_deck, CardId};
 use crate::combat::{Combat, Phase};
 use crate::enemy::EnemyKind;
+use crate::map::{Map, NodeId, NodeKind};
 use crate::relic::RelicId;
 use crate::rewards::{Rewards, RoomKind};
 use crate::seed::{Seed, Stream};
+use crate::shop::Shop;
+
+/// Share of max HP restored by resting, in percent.
+pub const REST_HEAL_PERCENT: i32 = 30;
 
 pub const STARTING_HP: i32 = 70;
 pub const STARTING_GOLD: i32 = 99;
@@ -25,6 +36,26 @@ pub enum RunError {
     NothingToClaim,
     BadChoice,
     RunOver,
+    /// Beat the boss before moving to the next act.
+    ActNotComplete,
+    /// That node isn't reachable from where you are.
+    NotAvailable,
+    /// Finish the current room first.
+    RoomPending,
+    /// You are not in a room where that can be done.
+    WrongRoom,
+    NotEnoughGold,
+    AlreadySold,
+}
+
+/// The room the player is currently in, until it is finished.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Room {
+    Fight,
+    Elite,
+    Boss,
+    Rest,
+    Shop(Shop),
 }
 
 #[derive(Clone, Debug)]
@@ -44,6 +75,14 @@ pub struct Run {
     pub offers: Vec<Boon>,
     /// Unclaimed rewards from the last fight, if any.
     pub rewards: Option<Rewards>,
+    pub map: Map,
+    /// The last node entered; `None` at the start of an act.
+    pub position: Option<NodeId>,
+    pub room: Option<Room>,
+    /// The boss is beaten; the next act may begin.
+    pub act_complete: bool,
+    /// Cards removed at shops so far (raises the price).
+    pub removals: u32,
     ancient_order: [Ancient; 3],
 }
 
@@ -66,6 +105,11 @@ impl Run {
             ancient: order[0],
             offers: Vec::new(),
             rewards: None,
+            map: Map::default(),
+            position: None,
+            room: None,
+            act_complete: false,
+            removals: 0,
             ancient_order: order,
         };
         run.begin_act();
@@ -76,6 +120,10 @@ impl Run {
         self.ancient = self.ancient_order[(self.act as usize - 1) % self.ancient_order.len()];
         let mut rng = self.seed.stream_n(Stream::Events, self.act);
         self.offers = self.ancient.roll_offers(self, &mut rng);
+        self.map = Map::generate(&mut self.seed.stream_n(Stream::Map, self.act));
+        self.position = None;
+        self.room = None;
+        self.act_complete = false;
     }
 
     /// Move on to the next act and its ancient.
@@ -86,9 +134,169 @@ impl Run {
         if !self.offers.is_empty() {
             return Err(RunError::BoonPending);
         }
+        if !self.act_complete {
+            return Err(RunError::ActNotComplete);
+        }
         self.act += 1;
         self.begin_act();
         Ok(())
+    }
+
+    // ---- map ------------------------------------------------------------
+
+    /// Nodes the player may enter now. Empty while a boon, room or reward is
+    /// still pending, and once the boss is beaten.
+    pub fn available_nodes(&self) -> Vec<NodeId> {
+        if self.dead || !self.offers.is_empty() || self.rewards.is_some() || self.room.is_some() {
+            return Vec::new();
+        }
+        match self.position {
+            None => self.map.start_nodes(),
+            Some(p) => self.map.node(p).next.clone(),
+        }
+    }
+
+    /// Step onto a node. Fights are then started with [`Run::start_combat`].
+    pub fn enter_node(&mut self, id: NodeId) -> Result<NodeKind, RunError> {
+        if self.dead {
+            return Err(RunError::RunOver);
+        }
+        if !self.offers.is_empty() {
+            return Err(RunError::BoonPending);
+        }
+        if self.rewards.is_some() {
+            return Err(RunError::RewardsPending);
+        }
+        if self.room.is_some() {
+            return Err(RunError::RoomPending);
+        }
+        if !self.available_nodes().contains(&id) {
+            return Err(RunError::NotAvailable);
+        }
+        let kind = self.map.node(id).kind;
+        self.position = Some(id);
+        self.room = Some(match kind {
+            NodeKind::Fight => Room::Fight,
+            NodeKind::Elite => Room::Elite,
+            NodeKind::Boss => Room::Boss,
+            NodeKind::Rest => Room::Rest,
+            NodeKind::Shop => {
+                let mut rng = self
+                    .seed
+                    .stream_n(Stream::Shop, self.act * 1000 + id as u32);
+                Room::Shop(Shop::roll(&self.relics, self.removals, &mut rng))
+            }
+        });
+        Ok(kind)
+    }
+
+    /// Walk out of a rest site or shop. Fight rooms end when their rewards
+    /// are claimed or left.
+    pub fn leave_room(&mut self) -> Result<(), RunError> {
+        match self.room {
+            Some(Room::Rest) | Some(Room::Shop(_)) => {
+                self.room = None;
+                Ok(())
+            }
+            _ => Err(RunError::WrongRoom),
+        }
+    }
+
+    // ---- rest site ------------------------------------------------------
+
+    /// Heal [`REST_HEAL_PERCENT`]% of max HP. Returns the HP actually healed.
+    pub fn rest_heal(&mut self) -> Result<i32, RunError> {
+        if self.room != Some(Room::Rest) {
+            return Err(RunError::WrongRoom);
+        }
+        let heal = (self.max_hp * REST_HEAL_PERCENT / 100).max(1);
+        let before = self.hp;
+        self.hp = (self.hp + heal).min(self.max_hp);
+        self.room = None;
+        Ok(self.hp - before)
+    }
+
+    /// Instead of healing, remove the card at `deck_index` from the deck.
+    pub fn rest_remove(&mut self, deck_index: usize) -> Result<CardId, RunError> {
+        if self.room != Some(Room::Rest) {
+            return Err(RunError::WrongRoom);
+        }
+        if deck_index >= self.deck.len() {
+            return Err(RunError::BadChoice);
+        }
+        self.room = None;
+        Ok(self.deck.remove(deck_index))
+    }
+
+    // ---- shop -----------------------------------------------------------
+
+    fn shop_mut(&mut self) -> Result<&mut Shop, RunError> {
+        match &mut self.room {
+            Some(Room::Shop(s)) => Ok(s),
+            _ => Err(RunError::WrongRoom),
+        }
+    }
+
+    pub fn buy_card(&mut self, index: usize) -> Result<(), RunError> {
+        let gold = self.gold;
+        let item = self
+            .shop_mut()?
+            .cards
+            .get_mut(index)
+            .ok_or(RunError::BadChoice)?;
+        if item.sold {
+            return Err(RunError::AlreadySold);
+        }
+        if item.price > gold {
+            return Err(RunError::NotEnoughGold);
+        }
+        item.sold = true;
+        let (card, price) = (item.item, item.price);
+        self.gold -= price;
+        self.deck.push(card);
+        Ok(())
+    }
+
+    pub fn buy_relic(&mut self, index: usize) -> Result<(), RunError> {
+        let gold = self.gold;
+        let item = self
+            .shop_mut()?
+            .relics
+            .get_mut(index)
+            .ok_or(RunError::BadChoice)?;
+        if item.sold {
+            return Err(RunError::AlreadySold);
+        }
+        if item.price > gold {
+            return Err(RunError::NotEnoughGold);
+        }
+        item.sold = true;
+        let (relic, price) = (item.item, item.price);
+        self.gold -= price;
+        self.gain_relic(relic);
+        Ok(())
+    }
+
+    /// Pay to remove the card at `deck_index`. Once per shop; the price rises
+    /// each time it is bought during the run.
+    pub fn buy_removal(&mut self, deck_index: usize) -> Result<CardId, RunError> {
+        let gold = self.gold;
+        let deck_len = self.deck.len();
+        let shop = self.shop_mut()?;
+        if shop.removal_used {
+            return Err(RunError::AlreadySold);
+        }
+        if deck_index >= deck_len {
+            return Err(RunError::BadChoice);
+        }
+        if shop.removal_price > gold {
+            return Err(RunError::NotEnoughGold);
+        }
+        shop.removal_used = true;
+        let price = shop.removal_price;
+        self.gold -= price;
+        self.removals += 1;
+        Ok(self.deck.remove(deck_index))
     }
 
     // ---- ancients -------------------------------------------------------
@@ -238,11 +446,29 @@ impl Run {
     /// Walk away from whatever is left.
     pub fn leave_rewards(&mut self) {
         self.rewards = None;
+        self.finish_combat_room();
     }
 
     fn tidy_rewards(&mut self) {
         if self.rewards.as_ref().is_some_and(Rewards::is_empty) {
             self.rewards = None;
+        }
+        self.finish_combat_room();
+    }
+
+    /// A fight room ends once its rewards are dealt with. Beating the boss
+    /// completes the act.
+    fn finish_combat_room(&mut self) {
+        if self.rewards.is_some() {
+            return;
+        }
+        match self.room {
+            Some(Room::Boss) => {
+                self.room = None;
+                self.act_complete = true;
+            }
+            Some(Room::Fight) | Some(Room::Elite) => self.room = None,
+            _ => {}
         }
     }
 }
@@ -294,6 +520,7 @@ mod tests {
         let mut seen = vec![r.ancient];
         for _ in 0..2 {
             r.offers.clear();
+            r.act_complete = true;
             r.next_act().unwrap();
             seen.push(r.ancient);
         }
@@ -303,6 +530,7 @@ mod tests {
         assert_eq!(seen, all);
         let first = r.ancient_order[0];
         r.offers.clear();
+        r.act_complete = true;
         r.next_act().unwrap();
         assert_eq!(r.ancient, first);
     }
@@ -754,5 +982,276 @@ mod tests {
         r.leave_rewards();
         assert_eq!(r.gold, STARTING_GOLD);
         assert_eq!(r.deck.len(), 12);
+    }
+
+    // ---- map, rooms, rest, shop ----------------------------------------
+
+    /// A ready run standing just below a node of `kind`, and that node.
+    fn run_before(kind: NodeKind) -> (Run, NodeId) {
+        for n in 0..500u64 {
+            let mut r = Run::new(seed(n));
+            r.offers.clear();
+            let Some(t) = r.map.nodes.iter().position(|x| x.kind == kind) else {
+                continue;
+            };
+            let Some(p) = r.map.nodes.iter().position(|x| x.next.contains(&t)) else {
+                continue;
+            };
+            r.position = Some(p);
+            return (r, t);
+        }
+        panic!("no map with a {kind:?} node");
+    }
+
+    #[test]
+    fn map_nodes_unavailable_until_the_boon_is_chosen() {
+        let mut r = run();
+        assert!(r.available_nodes().is_empty());
+        assert_eq!(r.enter_node(0), Err(RunError::BoonPending));
+        r.choose_boon(0).unwrap();
+        assert_eq!(r.available_nodes(), r.map.start_nodes());
+    }
+
+    #[test]
+    fn entering_a_node_opens_its_room() {
+        let mut r = ready();
+        let start = r.map.start_nodes()[0];
+        assert_eq!(r.enter_node(start), Ok(NodeKind::Fight));
+        assert_eq!(r.position, Some(start));
+        assert_eq!(r.room, Some(Room::Fight));
+        assert!(r.available_nodes().is_empty());
+        let other = r.map.start_nodes()[1];
+        assert_eq!(r.enter_node(other), Err(RunError::RoomPending));
+    }
+
+    #[test]
+    fn cannot_skip_ahead_on_the_map() {
+        let mut r = ready();
+        let far = r.map.floor_nodes(3)[0];
+        assert_eq!(r.enter_node(far), Err(RunError::NotAvailable));
+        assert_eq!(r.position, None);
+    }
+
+    #[test]
+    fn a_fight_room_ends_when_its_rewards_are_claimed() {
+        let mut r = ready();
+        let start = r.map.start_nodes()[0];
+        r.enter_node(start).unwrap();
+        let mut c = r.start_combat(&[EnemyKind::MireLeech]).unwrap();
+        c.phase = Phase::Won;
+        r.finish_combat(&c, RoomKind::Normal);
+
+        // Rewards come first; the room stays open until they are dealt with.
+        assert_eq!(r.room, Some(Room::Fight));
+        assert_eq!(r.enter_node(start), Err(RunError::RewardsPending));
+        assert!(r.available_nodes().is_empty());
+
+        r.claim_gold().unwrap();
+        r.skip_cards().unwrap();
+        assert_eq!(r.room, None);
+        assert_eq!(r.available_nodes(), r.map.node(start).next);
+    }
+
+    #[test]
+    fn leaving_rewards_also_ends_the_fight_room() {
+        let mut r = ready();
+        let start = r.map.start_nodes()[0];
+        r.enter_node(start).unwrap();
+        won_fight(&mut r, RoomKind::Normal);
+        r.leave_rewards();
+        assert_eq!(r.room, None);
+        assert!(!r.available_nodes().is_empty());
+    }
+
+    #[test]
+    fn a_dead_run_has_nowhere_to_go() {
+        let mut r = ready();
+        r.dead = true;
+        assert!(r.available_nodes().is_empty());
+        assert_eq!(r.enter_node(0), Err(RunError::RunOver));
+    }
+
+    #[test]
+    fn resting_heals_a_share_of_max_hp() {
+        let (mut r, rest) = run_before(NodeKind::Rest);
+        assert_eq!(r.enter_node(rest), Ok(NodeKind::Rest));
+        r.hp = 30;
+        assert_eq!(r.rest_heal(), Ok(21)); // 30% of 70
+        assert_eq!(r.hp, 51);
+        assert_eq!(r.room, None);
+    }
+
+    #[test]
+    fn resting_never_overheals() {
+        let (mut r, rest) = run_before(NodeKind::Rest);
+        r.enter_node(rest).unwrap();
+        r.hp = 65;
+        assert_eq!(r.rest_heal(), Ok(5));
+        assert_eq!(r.hp, r.max_hp);
+    }
+
+    #[test]
+    fn resting_can_remove_a_card_instead() {
+        let (mut r, rest) = run_before(NodeKind::Rest);
+        r.enter_node(rest).unwrap();
+        let first = r.deck[0];
+        assert_eq!(r.rest_remove(99), Err(RunError::BadChoice));
+        assert!(r.room.is_some(), "a bad choice keeps the room");
+        assert_eq!(r.rest_remove(0), Ok(first));
+        assert_eq!(r.deck.len(), 11);
+        assert_eq!(r.room, None);
+    }
+
+    #[test]
+    fn rest_actions_need_a_rest_site() {
+        let mut r = ready();
+        assert_eq!(r.rest_heal(), Err(RunError::WrongRoom));
+        assert_eq!(r.rest_remove(0), Err(RunError::WrongRoom));
+        let start = r.map.start_nodes()[0];
+        r.enter_node(start).unwrap();
+        assert_eq!(r.rest_heal(), Err(RunError::WrongRoom));
+    }
+
+    #[test]
+    fn you_can_walk_out_of_rest_sites_and_shops_but_not_fights() {
+        let (mut r, rest) = run_before(NodeKind::Rest);
+        r.enter_node(rest).unwrap();
+        assert_eq!(r.leave_room(), Ok(()));
+        assert_eq!(r.room, None);
+
+        let (mut r, shop) = run_before(NodeKind::Shop);
+        r.enter_node(shop).unwrap();
+        assert_eq!(r.leave_room(), Ok(()));
+
+        let mut r = ready();
+        let start = r.map.start_nodes()[0];
+        r.enter_node(start).unwrap();
+        assert_eq!(r.leave_room(), Err(RunError::WrongRoom));
+        assert_eq!(ready().leave_room(), Err(RunError::WrongRoom));
+    }
+
+    fn in_shop() -> Run {
+        let (mut r, shop) = run_before(NodeKind::Shop);
+        assert_eq!(r.enter_node(shop), Ok(NodeKind::Shop));
+        assert!(matches!(r.room, Some(Room::Shop(_))));
+        r
+    }
+
+    fn shop(r: &Run) -> &Shop {
+        match &r.room {
+            Some(Room::Shop(s)) => s,
+            other => panic!("not in a shop: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn buying_a_card() {
+        let mut r = in_shop();
+        let card = shop(&r).cards[0].item;
+        r.buy_card(0).unwrap();
+        assert_eq!(r.gold, STARTING_GOLD - 50);
+        assert_eq!(*r.deck.last().unwrap(), card);
+        assert!(shop(&r).cards[0].sold);
+        assert_eq!(r.buy_card(0), Err(RunError::AlreadySold));
+        // 49 gold left: not enough for another 50-gold card.
+        assert_eq!(r.buy_card(1), Err(RunError::NotEnoughGold));
+        assert_eq!(r.buy_card(99), Err(RunError::BadChoice));
+        assert_eq!(r.deck.len(), 13);
+    }
+
+    #[test]
+    fn buying_a_relic() {
+        let mut r = in_shop();
+        r.gold = 1000;
+        let item = shop(&r).relics[0];
+        r.buy_relic(0).unwrap();
+        assert!(r.relics.contains(&item.item));
+        assert_eq!(r.gold, 1000 - item.price);
+        assert_eq!(r.buy_relic(0), Err(RunError::AlreadySold));
+        assert_eq!(r.buy_relic(9), Err(RunError::BadChoice));
+    }
+
+    #[test]
+    fn relics_can_be_too_expensive() {
+        let mut r = in_shop();
+        r.gold = 10;
+        assert_eq!(r.buy_relic(0), Err(RunError::NotEnoughGold));
+        assert_eq!(r.gold, 10);
+        assert!(!r.relics.contains(&shop(&r).relics[0].item));
+    }
+
+    #[test]
+    fn buying_a_removal() {
+        let mut r = in_shop();
+        r.gold = 1000;
+        let first = r.deck[0];
+        assert_eq!(r.buy_removal(99), Err(RunError::BadChoice));
+        assert_eq!(r.buy_removal(0), Ok(first));
+        assert_eq!(r.gold, 1000 - 75);
+        assert_eq!(r.deck.len(), 11);
+        assert_eq!(r.removals, 1);
+        assert_eq!(r.buy_removal(0), Err(RunError::AlreadySold));
+    }
+
+    #[test]
+    fn removal_needs_the_gold_and_gets_pricier() {
+        let mut r = in_shop();
+        r.gold = 74;
+        assert_eq!(r.buy_removal(0), Err(RunError::NotEnoughGold));
+        assert_eq!(r.deck.len(), 12);
+        r.removals = 2;
+        r.leave_room().unwrap();
+        // A later shop charges more.
+        let (mut r2, shop2) = run_before(NodeKind::Shop);
+        r2.removals = 2;
+        r2.enter_node(shop2).unwrap();
+        assert_eq!(shop(&r2).removal_price, 125);
+    }
+
+    #[test]
+    fn shop_actions_need_a_shop() {
+        let mut r = ready();
+        assert_eq!(r.buy_card(0), Err(RunError::WrongRoom));
+        assert_eq!(r.buy_relic(0), Err(RunError::WrongRoom));
+        assert_eq!(r.buy_removal(0), Err(RunError::WrongRoom));
+    }
+
+    #[test]
+    fn shops_are_the_same_for_the_same_seed() {
+        assert_eq!(shop(&in_shop()), shop(&in_shop()));
+    }
+
+    #[test]
+    fn beating_the_boss_completes_the_act() {
+        let (mut r, boss) = run_before(NodeKind::Boss);
+        assert_eq!(r.next_act(), Err(RunError::ActNotComplete));
+        assert_eq!(r.enter_node(boss), Ok(NodeKind::Boss));
+        let mut c = r.start_combat(&[EnemyKind::MireLeech]).unwrap();
+        c.phase = Phase::Won;
+        r.finish_combat(&c, RoomKind::Elite);
+        assert!(!r.act_complete, "rewards first");
+        r.leave_rewards();
+        assert!(r.act_complete);
+        assert!(r.available_nodes().is_empty());
+
+        let old_map = r.map.clone();
+        r.next_act().unwrap();
+        assert_eq!(r.act, 2);
+        assert_eq!(r.position, None);
+        assert!(!r.act_complete);
+        assert_ne!(r.map, old_map);
+    }
+
+    #[test]
+    fn the_same_seed_gives_the_same_maps() {
+        let mut a = run();
+        let mut b = run();
+        assert_eq!(a.map, b.map);
+        for r in [&mut a, &mut b] {
+            r.offers.clear();
+            r.act_complete = true;
+            r.next_act().unwrap();
+        }
+        assert_eq!(a.map, b.map);
     }
 }

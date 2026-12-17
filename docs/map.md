@@ -1,0 +1,60 @@
+# Gloam: Map, Rest Sites and Shops
+
+The numbers here are defaults chosen to get started. Items marked **(review)** were
+not discussed and are easy to change. Random events are out of scope for now.
+
+## Flow of an act
+
+1. Meet the act's ancient and choose one boon.
+2. Pick a node on the map, then play that room.
+3. Fights: win, then claim or leave the rewards. Rest and shop: act, then leave.
+4. Beat the boss to finish the act. The next act has a new map and the next ancient.
+
+`Run::available_nodes` lists where the player may go. It is empty while a boon,
+room or reward is still pending, and once the boss is beaten.
+
+## The map
+
+- 15 floors of up to 7 columns, plus a boss node above the top floor. **(review)**
+- Built from 6 random paths from the bottom to the top. Paths can share nodes, split
+  and merge, but never cross. Each step moves at most one column.
+- The first two paths start in different columns, so the first floor always has a
+  real choice.
+- Seeded from the `Map` stream, keyed by act number.
+
+| Rule                   | Value                                             |
+| ---------------------- | ------------------------------------------------- |
+| Floor 1                | Always a fight                                    |
+| Last floor before boss | Always a rest site                                |
+| Elites                 | Floor 6 and up                                    |
+| Rest sites             | Floor 4 and up, never on the second-to-last floor |
+| Shops                  | Floor 3 and up                                    |
+| Back to back           | Elite, rest and shop never follow themselves      |
+| Weights                | Fight 55, rest 14, elite 10, shop 6               |
+
+## Rest site
+
+Choose one. **(review)**
+
+| Option | Effect                           |
+| ------ | -------------------------------- |
+| Rest   | Heal 30% of max HP, up to max HP |
+| Remove | Remove one card from the deck    |
+
+## Shop
+
+| Stock        | Count                  | Price                                       |
+| ------------ | ---------------------- | ------------------------------------------- |
+| Cards        | Up to 5, distinct      | 50 each                                     |
+| Relics       | 2, distinct, not owned | Common 150, uncommon 250, rare 300          |
+| Card removal | 1 per shop             | 75, plus 25 for each removal earlier in run |
+
+Relics use the same rarity weights as elite drops (common 50, uncommon 33, rare 17).
+Only 4 non-starter cards exist, so shops currently stock at most 4 cards. **(review)**
+
+## Not built yet
+
+- Which enemy groups appear at which node. Elite and boss enemies do not exist yet;
+  `Run` only tracks the room, and the caller picks the fight.
+- Boss reward (uses the elite table for now) and the boss relic choice.
+- Random events, treasure rooms.
