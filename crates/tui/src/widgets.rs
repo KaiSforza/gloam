@@ -11,7 +11,7 @@ use ratatui::widgets::{Block, BorderType, Clear, Paragraph, Wrap};
 use ratatui::Frame;
 
 pub const CARD_W: u16 = 14;
-pub const CARD_H: u16 = 14;
+pub const CARD_H: u16 = 15;
 
 /// The glyph art uses for glowing eyes; drawn in its own color.
 pub const EYE: char = '◉';
@@ -95,6 +95,72 @@ pub fn card_art(id: CardId) -> [&'static str; 5] {
             "  ─────╮",
         ],
         CardId::Siphon => ["╲  │  ╱", " ╲ │ ╱", "  ╲│╱", "   ▼", "  ╰─╯"],
+        CardId::CreepingRot => ["  ╭╮ ╭╮", " ╭╯╰╮│╰╮", " │ ◦ ╰╯ │", " ╰╮ ◦ ╭╯", "  ╰───╯"],
+        CardId::FesteringCut => ["     ╱╱", "  ◦ ╱╱ ◦", "  ━━╋╱", "  ◦ ╵ ◦", "   ◦"],
+        CardId::Curdle => ["  ╭─╮ ╭─╮", "  │◦│ │◦│", "  ╰┬╯ ╰┬╯", "   ╰─╥─╯", "     ╨"],
+        CardId::Wither => ["    ╷ ╷", "  ╷ │ │ ╷", "  │ │ │ │", "  ╰╮│ │╭╯", "   ╰╧═╧╯"],
+        CardId::PlagueCloud => [
+            "  ╭──╮ ╭─╮",
+            " ╭╯◦ ╰─╯ ╰╮",
+            " │ ◦  ◦  ◦ │",
+            " ╰╮ ◦  ◦ ╭╯",
+            "  ╰──────╯",
+        ],
+        CardId::Miasma => ["  ░░▒▒░░", " ░▒▓▓▓▒░░", "░░▒▓▓▓▓▒░", " ░▒▒▓▒▒░", "  ░░▒░░"],
+        CardId::Fangs => ["╲╲╲╲╲╲╲╲", " ╲╲╲╲╲╲╲", "  ╲╲╲╲╲╲", "   ╲╲╲╲╲", "    ▼  ▼"],
+        CardId::Skitter => ["", " ╱╲  ╱╲", "╱╱╲╲╱╱╲╲", "╵╵ ╵╵ ╵╵", ""],
+        CardId::NeedleStorm => [
+            "▲ ▲ ▲ ▲ ▲",
+            "│ │ │ │ │",
+            "╵ ╵ ╵ ╵ ╵",
+            "  ▲ ▲ ▲ ▲",
+            "  │ │ │ │",
+        ],
+        CardId::SliverStorm => ["  ╱ ╱ ╱ ╱", " ◢ ◢ ◢ ◢", "  ╱ ╱ ╱ ╱", " ◢ ◢ ◢ ◢", "  ╱ ╱ ╱"],
+        CardId::Sliver => ["", "     ╱╱", "    ◢╱", "   ╱╱", ""],
+        CardId::ShuffleStep => ["┌──┐", "│  │ ┌──┐", "└┬─┘ │  │", " └──▶└──┘", ""],
+        CardId::LostLullaby => [
+            "   ╭───╮",
+            "  ╱ ♪   ╲",
+            " │    ♪  │",
+            "  ╲ ♪   ╱",
+            "   ╰───╯",
+        ],
+        CardId::DeepSleep => ["  ╭────╮", "  ╰──╮ ╰╮", "     ╰──╯", "   z  Z", "    z   Z"],
+        CardId::RecklessDash => ["  ╱╱ ╱╱ ╱╱▶", " ╱╱ ╱╱ ╱╱▶", "  ╱╱ ╱╱ ╱╱▶", " ╱╱ ╱╱ ╱╱▶", ""],
+        CardId::Grudge => ["  ╲╲  ╱╱", "   ╲╲╱╱", "    ╳╳", "   ╱╱╲╲", "  ╱╱  ╲╲"],
+        CardId::DuskCloak => [
+            "  ╭──────╮",
+            " ╱▓▓▓▓▓▓▓▓╲",
+            "│▓▓▓▓▓▓▓▓▓▓│",
+            "│▓▓▓▓▓▓▓▓▓▓│",
+            "╰╲╱╲╱╲╱╲╱╲╱╯",
+        ],
+        CardId::Slink => [
+            "    ╭─╮",
+            "   ╭╯ ╰╮",
+            "  ╭╯   ╰─╮",
+            " ╭╯  ◉   ╰╮",
+            "╰╯╲╱╲╱╲╱╲╱╯",
+        ],
+        CardId::Slipstream => [
+            "  ──────╮",
+            " ─────╮ │",
+            "  ─────╯",
+            " ───────╮",
+            "  ──────╯",
+        ],
+        CardId::SwiftShadow => ["▓▒░", "▓▓▒▒░░  ◢▶", "▓▓▓▒▒▒░░░▶", "▓▓▒▒░░  ◥▶", "▓▒░"],
+        CardId::HauntingGaze => [
+            "  ╭──────╮",
+            " ╱  ╭──╮  ╲",
+            "│   │◉◉│   │",
+            " ╲  ╰──╯  ╱",
+            "  ╰──────╯",
+        ],
+        CardId::ColdRush => ["    ╱╲", "   ╱╱╲╲", "  ╱ ╱╲ ╲", "    ╱╲", "   ╱  ╲"],
+        CardId::Ambush => ["    ▄▄▄", "   ▄███▄", "  ▀▀▀█▀▀▀", "     █", "    ▀▀▀"],
+        CardId::FleetingCut => ["     ╱╱", "    ╱╱ ░", "  ━╋╱ ░░", "   ╵ ░░░", "    ░░░░"],
     }
 }
 
@@ -229,10 +295,15 @@ pub fn draw_card(f: &mut Frame, area: Rect, id: CardId, look: CardLook, desc: &[
         CardKind::Skill => "Skill",
         CardKind::Power => "Power",
     };
+    let mut bottom_left = Vec::new();
+    if let Some(gem) = theme::rarity_color(id.rarity()) {
+        bottom_left.push(Span::styled(" ◆ ", fg(gem)));
+    }
     let block = Block::bordered()
         .border_type(BorderType::Rounded)
         .border_style(border)
         .title(title)
+        .title_bottom(Line::from(bottom_left))
         .title_bottom(Line::styled(format!(" {kind} "), fg(color)).right_aligned());
     let inner = block.inner(area);
     f.render_widget(Clear, area);
@@ -335,6 +406,35 @@ mod tests {
         }
         for (who, line) in all_art() {
             assert!(line.chars().count() <= 26, "{who}: {line}");
+        }
+    }
+
+    #[test]
+    fn card_text_fits_in_the_card() {
+        let rows = (CARD_H - 2 - 1 - 5) as usize;
+        let width = (CARD_W - 2) as usize;
+        for id in CardId::ALL {
+            let text: String = plain_segments(id)
+                .iter()
+                .map(|s| match s {
+                    Segment::Text(t) => t.clone(),
+                    Segment::Number { shown, .. } => shown.to_string(),
+                })
+                .collect();
+            let mut lines = 1;
+            let mut len = 0;
+            for word in text.split_whitespace() {
+                let w = word.chars().count();
+                if len == 0 {
+                    len = w;
+                } else if len + 1 + w <= width {
+                    len += 1 + w;
+                } else {
+                    lines += 1;
+                    len = w;
+                }
+            }
+            assert!(lines <= rows, "{id:?} needs {lines} rows: {text}");
         }
     }
 

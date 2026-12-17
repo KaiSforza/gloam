@@ -26,6 +26,17 @@ pub fn kind_color(kind: CardKind) -> Color {
     }
 }
 
+/// The color of a card's rarity gem. Starter and special cards have none.
+pub fn rarity_color(rarity: gloam_core::card::CardRarity) -> Option<Color> {
+    use gloam_core::card::CardRarity::*;
+    match rarity {
+        Common => Some(Color::Rgb(170, 170, 185)),
+        Uncommon => Some(Color::Rgb(110, 190, 240)),
+        Rare => Some(GOLD),
+        Starter | Special => None,
+    }
+}
+
 pub fn status_color(status: Status) -> Color {
     if status.is_debuff() {
         BAD

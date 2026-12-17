@@ -1,4 +1,6 @@
-//! Card definitions. Each card is data: a cost and a list of [`Effect`]s.
+//! Card definitions. Each card is data: a cost, a list of [`Effect`]s and a
+//! few keywords. Rules text is generated from that data so text and behaviour
+//! can't drift apart.
 
 use crate::combat::{calc_attack, calc_block};
 use crate::status::{Status, Statuses};
@@ -7,6 +9,7 @@ use crate::status::{Status, Statuses};
 pub enum CardKind {
     Attack,
     Skill,
+    /// Played once per fight; its effect lasts until the fight ends.
     Power,
 }
 
@@ -26,22 +29,41 @@ pub enum Effect {
         amount: i32,
         hits: u32,
     },
+    /// Attack damage equal to `multiplier` times the target's stacks of
+    /// `status` (e.g. twice its Poison). Affected by Strength, Weak and
+    /// Vulnerable like any attack.
+    DamageFromStatus {
+        status: Status,
+        multiplier: i32,
+    },
     Block(i32),
     /// Apply a status to the card's target(s).
     Apply {
         status: Status,
         amount: i32,
     },
-    /// Apply a status to the player.
+    /// Double the target's stacks of a status (nothing if it has none).
+    DoubleStatus {
+        status: Status,
+    },
+    /// Apply a status to the player. Power statuses make a card a Power.
     ApplySelf {
         status: Status,
         amount: i32,
     },
     Draw(u32),
     Energy(i32),
+    /// Create `count` copies of a card in hand (in the discard pile if the
+    /// hand is full).
+    AddToHand {
+        card: CardId,
+        count: u32,
+    },
     /// The player chooses this many cards from hand to discard.
     /// Must be the last effect on a card.
     Discard(u32),
+    /// Discard this many cards from hand at random.
+    DiscardRandom(u32),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -51,7 +73,17 @@ pub struct CardDef {
     pub kind: CardKind,
     pub target: CardTarget,
     pub effects: Vec<Effect>,
+    /// Removed from the fight after being played.
     pub exhaust: bool,
+    /// Stays in hand at end of turn instead of being discarded.
+    pub retain: bool,
+    /// Exhausted at end of turn if still in hand.
+    pub ethereal: bool,
+    /// Always in your opening hand.
+    pub innate: bool,
+    /// Happens when the card is discarded from hand by a card effect (not at
+    /// end of turn). Must not need a target or a choice.
+    pub on_discard: Vec<Effect>,
 }
 
 /// A piece of a card's rules text. Numbers that statuses can change (damage,
@@ -71,59 +103,165 @@ fn text(s: impl Into<String>) -> Segment {
     Segment::Text(s.into())
 }
 
+fn plural(n: u32, one: &str, many: &str) -> String {
+    format!("{n} {}", if n == 1 { one } else { many })
+}
+
 impl CardDef {
+    fn new(
+        name: &'static str,
+        cost: i32,
+        kind: CardKind,
+        target: CardTarget,
+        effects: Vec<Effect>,
+    ) -> CardDef {
+        CardDef {
+            name,
+            cost,
+            kind,
+            target,
+            effects,
+            exhaust: false,
+            retain: false,
+            ethereal: false,
+            innate: false,
+            on_discard: Vec::new(),
+        }
+    }
+
+    fn exhaust(mut self) -> Self {
+        self.exhaust = true;
+        self
+    }
+
+    fn retain(mut self) -> Self {
+        self.retain = true;
+        self
+    }
+
+    fn ethereal(mut self) -> Self {
+        self.ethereal = true;
+        self
+    }
+
+    fn innate(mut self) -> Self {
+        self.innate = true;
+        self
+    }
+
+    fn on_discard(mut self, effects: Vec<Effect>) -> Self {
+        self.on_discard = effects;
+        self
+    }
+
+    /// Text for one effect.
+    fn effect_segments(&self, e: &Effect, player: &Statuses, target: &Statuses) -> Vec<Segment> {
+        let all = self.target == CardTarget::AllEnemies;
+        let to_all = if all { " to ALL enemies" } else { "" };
+        match *e {
+            Effect::Damage { amount, hits } => {
+                let shown = calc_attack(amount, player, target);
+                let times = if hits == 1 {
+                    String::new()
+                } else {
+                    format!(" {hits} times")
+                };
+                vec![
+                    text("Deal "),
+                    Segment::Number {
+                        shown,
+                        base: amount,
+                    },
+                    text(format!(" damage{times}{to_all}.")),
+                ]
+            }
+            Effect::DamageFromStatus { status, multiplier } => {
+                let by = if multiplier == 1 {
+                    String::new()
+                } else {
+                    format!("{multiplier}x ")
+                };
+                vec![text(format!(
+                    "Deal damage equal to {by}the target's {}.",
+                    status.name()
+                ))]
+            }
+            Effect::Block(n) => vec![
+                text("Gain "),
+                Segment::Number {
+                    shown: calc_block(n, player),
+                    base: n,
+                },
+                text(" Block."),
+            ],
+            Effect::Apply { status, amount } => {
+                vec![text(format!("Apply {amount} {}{to_all}.", status.name()))]
+            }
+            Effect::DoubleStatus { status } => {
+                if all {
+                    vec![text(format!("Double ALL enemies' {}.", status.name()))]
+                } else {
+                    vec![text(format!("Double the target's {}.", status.name()))]
+                }
+            }
+            Effect::ApplySelf { status, amount } if status.is_power() => {
+                vec![text(status.power_text(amount))]
+            }
+            Effect::ApplySelf { status, amount } => {
+                vec![text(format!("Gain {amount} {}.", status.name()))]
+            }
+            Effect::Draw(n) => vec![text(format!("Draw {n}."))],
+            Effect::Energy(n) => vec![text(format!("Gain {n} Energy."))],
+            Effect::AddToHand { card, count } => {
+                let name = card.def().name;
+                let n = if count == 1 {
+                    format!("1 {name}")
+                } else {
+                    format!("{count} {name}s")
+                };
+                vec![text(format!("Add {n} to your hand."))]
+            }
+            Effect::Discard(n) => vec![text(format!("Discard {n}."))],
+            Effect::DiscardRandom(n) => {
+                vec![text(format!(
+                    "Discard {} at random.",
+                    plural(n, "card", "cards")
+                ))]
+            }
+        }
+    }
+
     /// Rules text with damage and block adjusted for the player's statuses
     /// (Strength, Weak, Dexterity, Frail) and, if `target` is given, that
-    /// enemy's (Vulnerable). Generated from the effects, so text and
-    /// behaviour can't drift.
+    /// enemy's (Vulnerable).
     pub fn segments(&self, player: &Statuses, target: Option<&Statuses>) -> Vec<Segment> {
         let none = Statuses::default();
         let target = target.unwrap_or(&none);
-        let to_all = if self.target == CardTarget::AllEnemies {
-            " to ALL enemies"
-        } else {
-            ""
-        };
-        let mut sentences: Vec<Vec<Segment>> = Vec::new();
-        for e in &self.effects {
-            sentences.push(match *e {
-                Effect::Damage { amount, hits } => {
-                    let shown = calc_attack(amount, player, target);
-                    let times = if hits == 1 {
-                        String::new()
-                    } else {
-                        format!(" {hits} times")
-                    };
-                    vec![
-                        text("Deal "),
-                        Segment::Number {
-                            shown,
-                            base: amount,
-                        },
-                        text(format!(" damage{times}{to_all}.")),
-                    ]
+
+        let mut sentences: Vec<Vec<Segment>> = self
+            .effects
+            .iter()
+            .map(|e| self.effect_segments(e, player, target))
+            .collect();
+        if !self.on_discard.is_empty() {
+            let mut s = vec![text("If discarded: ")];
+            for (i, e) in self.on_discard.iter().enumerate() {
+                if i > 0 {
+                    s.push(text(" "));
                 }
-                Effect::Block(n) => vec![
-                    text("Gain "),
-                    Segment::Number {
-                        shown: calc_block(n, player),
-                        base: n,
-                    },
-                    text(" Block."),
-                ],
-                Effect::Apply { status, amount } => {
-                    vec![text(format!("Apply {amount} {}{to_all}.", status.name()))]
-                }
-                Effect::ApplySelf { status, amount } => {
-                    vec![text(format!("Gain {amount} {}.", status.name()))]
-                }
-                Effect::Draw(n) => vec![text(format!("Draw {n}."))],
-                Effect::Energy(n) => vec![text(format!("Gain {n} Energy."))],
-                Effect::Discard(n) => vec![text(format!("Discard {n}."))],
-            });
+                s.extend(self.effect_segments(e, player, target));
+            }
+            sentences.push(s);
         }
-        if self.exhaust {
-            sentences.push(vec![text("Exhaust.")]);
+        for (on, word) in [
+            (self.exhaust, "Exhaust."),
+            (self.retain, "Retain."),
+            (self.ethereal, "Ethereal."),
+            (self.innate, "Innate."),
+        ] {
+            if on {
+                sentences.push(vec![text(word)]);
+            }
         }
 
         // Join sentences and merge neighbouring text.
@@ -162,13 +300,60 @@ impl CardDef {
             Effect::Damage { amount, hits } => {
                 Some((calc_attack(amount, player, target), amount, hits))
             }
+            Effect::DamageFromStatus { status, multiplier } => {
+                let base = target.get(status) * multiplier;
+                Some((calc_attack(base, player, target), base, 1))
+            }
             _ => None,
         })
+    }
+
+    /// Whether the card needs a chosen or implied enemy to do anything.
+    pub fn needs_enemies(&self) -> bool {
+        self.effects.iter().any(|e| {
+            matches!(
+                e,
+                Effect::Damage { .. }
+                    | Effect::DamageFromStatus { .. }
+                    | Effect::Apply { .. }
+                    | Effect::DoubleStatus { .. }
+            )
+        })
+    }
+}
+
+/// How common a card is in rewards and shops. Curses, status cards and the
+/// like will get their own variants when they exist.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum CardRarity {
+    /// In the starting deck; never offered.
+    Starter,
+    Common,
+    Uncommon,
+    Rare,
+    /// Only exists by being created mid-fight (tokens); never offered.
+    Special,
+}
+
+impl CardRarity {
+    /// The rarities cards can be offered at.
+    pub const OFFERED: [CardRarity; 3] =
+        [CardRarity::Common, CardRarity::Uncommon, CardRarity::Rare];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            CardRarity::Starter => "Starter",
+            CardRarity::Common => "Common",
+            CardRarity::Uncommon => "Uncommon",
+            CardRarity::Rare => "Rare",
+            CardRarity::Special => "Special",
+        }
     }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum CardId {
+    // Starter and early cards.
     Cut,
     Shroud,
     Fade,
@@ -177,10 +362,40 @@ pub enum CardId {
     Flurry,
     Gale,
     Siphon,
+    // Poison.
+    CreepingRot,
+    FesteringCut,
+    Curdle,
+    Wither,
+    PlagueCloud,
+    Miasma,
+    Fangs,
+    // Many small hits.
+    Skitter,
+    NeedleStorm,
+    SliverStorm,
+    /// Created by Sliver Storm; never offered as a reward.
+    Sliver,
+    // Discard.
+    ShuffleStep,
+    LostLullaby,
+    DeepSleep,
+    RecklessDash,
+    Grudge,
+    // Block.
+    DuskCloak,
+    Slink,
+    Slipstream,
+    SwiftShadow,
+    // Debuffs, energy and card flow.
+    HauntingGaze,
+    ColdRush,
+    Ambush,
+    FleetingCut,
 }
 
 impl CardId {
-    pub const ALL: [CardId; 8] = [
+    pub const ALL: [CardId; 32] = [
         CardId::Cut,
         CardId::Shroud,
         CardId::Fade,
@@ -189,32 +404,130 @@ impl CardId {
         CardId::Flurry,
         CardId::Gale,
         CardId::Siphon,
+        CardId::CreepingRot,
+        CardId::FesteringCut,
+        CardId::Curdle,
+        CardId::Wither,
+        CardId::PlagueCloud,
+        CardId::Miasma,
+        CardId::Fangs,
+        CardId::Skitter,
+        CardId::NeedleStorm,
+        CardId::SliverStorm,
+        CardId::Sliver,
+        CardId::ShuffleStep,
+        CardId::LostLullaby,
+        CardId::DeepSleep,
+        CardId::RecklessDash,
+        CardId::Grudge,
+        CardId::DuskCloak,
+        CardId::Slink,
+        CardId::Slipstream,
+        CardId::SwiftShadow,
+        CardId::HauntingGaze,
+        CardId::ColdRush,
+        CardId::Ambush,
+        CardId::FleetingCut,
     ];
 
-    /// Cards that can appear as combat rewards (everything but the starters).
-    pub const REWARD_POOL: [CardId; 4] = [
+    /// Cards that can appear as combat rewards and in shops: everything but
+    /// the starters and cards that only exist by being created.
+    pub const REWARD_POOL: [CardId; 27] = [
         CardId::VenomKiss,
         CardId::Flurry,
         CardId::Gale,
         CardId::Siphon,
+        CardId::CreepingRot,
+        CardId::FesteringCut,
+        CardId::Curdle,
+        CardId::Wither,
+        CardId::PlagueCloud,
+        CardId::Miasma,
+        CardId::Fangs,
+        CardId::Skitter,
+        CardId::NeedleStorm,
+        CardId::SliverStorm,
+        CardId::ShuffleStep,
+        CardId::LostLullaby,
+        CardId::DeepSleep,
+        CardId::RecklessDash,
+        CardId::Grudge,
+        CardId::DuskCloak,
+        CardId::Slink,
+        CardId::Slipstream,
+        CardId::SwiftShadow,
+        CardId::HauntingGaze,
+        CardId::ColdRush,
+        CardId::Ambush,
+        CardId::FleetingCut,
     ];
+
+    pub fn rarity(self) -> CardRarity {
+        use CardRarity::*;
+        match self {
+            CardId::Cut | CardId::Shroud | CardId::Fade | CardId::Sting => Starter,
+            CardId::Sliver => Special,
+            CardId::VenomKiss
+            | CardId::FesteringCut
+            | CardId::CreepingRot
+            | CardId::Skitter
+            | CardId::Flurry
+            | CardId::Gale
+            | CardId::Slink
+            | CardId::Slipstream
+            | CardId::ShuffleStep
+            | CardId::Siphon
+            | CardId::Ambush => Common,
+            CardId::PlagueCloud
+            | CardId::Curdle
+            | CardId::NeedleStorm
+            | CardId::SliverStorm
+            | CardId::LostLullaby
+            | CardId::DeepSleep
+            | CardId::RecklessDash
+            | CardId::HauntingGaze
+            | CardId::ColdRush
+            | CardId::FleetingCut => Uncommon,
+            CardId::Wither
+            | CardId::Miasma
+            | CardId::Fangs
+            | CardId::Grudge
+            | CardId::DuskCloak
+            | CardId::SwiftShadow => Rare,
+        }
+    }
+
+    /// The cards that can be offered at `rarity`, in [`CardId::REWARD_POOL`]
+    /// order.
+    pub fn of_rarity(rarity: CardRarity) -> Vec<CardId> {
+        Self::REWARD_POOL
+            .iter()
+            .copied()
+            .filter(|c| c.rarity() == rarity)
+            .collect()
+    }
 
     pub fn def(self) -> CardDef {
         use CardKind::*;
         use CardTarget as T;
         use Effect::*;
-        let (name, cost, kind, target, effects, exhaust) = match self {
-            CardId::Cut => (
+        let poison = |amount| Apply {
+            status: Status::Poison,
+            amount,
+        };
+        let me = |status, amount| ApplySelf { status, amount };
+        match self {
+            // ---- starter and early cards ----
+            CardId::Cut => CardDef::new(
                 "Cut",
                 1,
                 Attack,
                 T::Enemy,
                 vec![Damage { amount: 6, hits: 1 }],
-                false,
             ),
-            CardId::Shroud => ("Shroud", 1, Skill, T::None, vec![Block(5)], false),
-            CardId::Fade => ("Fade", 1, Skill, T::None, vec![Block(7), Discard(1)], false),
-            CardId::Sting => (
+            CardId::Shroud => CardDef::new("Shroud", 1, Skill, T::None, vec![Block(5)]),
+            CardId::Fade => CardDef::new("Fade", 1, Skill, T::None, vec![Block(7), Discard(1)]),
+            CardId::Sting => CardDef::new(
                 "Sting",
                 0,
                 Attack,
@@ -226,44 +539,178 @@ impl CardId {
                         amount: 1,
                     },
                 ],
-                false,
             ),
-            CardId::VenomKiss => (
-                "Venom Kiss",
-                1,
-                Skill,
-                T::Enemy,
-                vec![Apply {
-                    status: Status::Poison,
-                    amount: 5,
-                }],
-                false,
-            ),
-            CardId::Flurry => (
+            CardId::VenomKiss => CardDef::new("Venom Kiss", 1, Skill, T::Enemy, vec![poison(5)]),
+            CardId::Flurry => CardDef::new(
                 "Flurry",
                 1,
                 Attack,
                 T::Enemy,
                 vec![Damage { amount: 3, hits: 3 }],
-                false,
             ),
-            CardId::Gale => (
+            CardId::Gale => CardDef::new(
                 "Gale",
                 1,
                 Attack,
                 T::AllEnemies,
                 vec![Damage { amount: 4, hits: 1 }],
-                false,
             ),
-            CardId::Siphon => ("Siphon", 1, Skill, T::None, vec![Draw(2)], true),
-        };
-        CardDef {
-            name,
-            cost,
-            kind,
-            target,
-            effects,
-            exhaust,
+            CardId::Siphon => CardDef::new("Siphon", 1, Skill, T::None, vec![Draw(2)]).exhaust(),
+
+            // ---- poison ----
+            CardId::CreepingRot => CardDef::new(
+                "Creeping Rot",
+                1,
+                Skill,
+                T::Enemy,
+                vec![
+                    poison(4),
+                    Apply {
+                        status: Status::Weak,
+                        amount: 1,
+                    },
+                ],
+            ),
+            CardId::FesteringCut => CardDef::new(
+                "Festering Cut",
+                1,
+                Attack,
+                T::Enemy,
+                vec![Damage { amount: 4, hits: 1 }, poison(3)],
+            ),
+            CardId::Curdle => CardDef::new(
+                "Curdle",
+                1,
+                Skill,
+                T::Enemy,
+                vec![DoubleStatus {
+                    status: Status::Poison,
+                }],
+            )
+            .exhaust(),
+            CardId::Wither => CardDef::new(
+                "Wither",
+                2,
+                Attack,
+                T::Enemy,
+                vec![DamageFromStatus {
+                    status: Status::Poison,
+                    multiplier: 2,
+                }],
+            )
+            .exhaust(),
+            CardId::PlagueCloud => {
+                CardDef::new("Plague Cloud", 1, Skill, T::AllEnemies, vec![poison(3)])
+            }
+            CardId::Miasma => {
+                CardDef::new("Miasma", 1, Power, T::None, vec![me(Status::Miasma, 1)])
+            }
+            CardId::Fangs => CardDef::new("Fangs", 1, Power, T::None, vec![me(Status::Fangs, 1)]),
+
+            // ---- many small hits ----
+            CardId::Skitter => CardDef::new(
+                "Skitter",
+                0,
+                Attack,
+                T::Enemy,
+                vec![Damage { amount: 2, hits: 2 }],
+            ),
+            CardId::NeedleStorm => CardDef::new(
+                "Needle Storm",
+                2,
+                Attack,
+                T::AllEnemies,
+                vec![Damage { amount: 3, hits: 2 }],
+            ),
+            CardId::SliverStorm => CardDef::new(
+                "Sliver Storm",
+                1,
+                Skill,
+                T::None,
+                vec![AddToHand {
+                    card: CardId::Sliver,
+                    count: 3,
+                }],
+            )
+            .exhaust(),
+            CardId::Sliver => CardDef::new(
+                "Sliver",
+                0,
+                Attack,
+                T::Enemy,
+                vec![Damage { amount: 4, hits: 1 }],
+            )
+            .exhaust(),
+
+            // ---- discard ----
+            CardId::ShuffleStep => {
+                CardDef::new("Shuffle Step", 0, Skill, T::None, vec![Draw(2), Discard(1)])
+            }
+            CardId::LostLullaby => CardDef::new("Lost Lullaby", 1, Skill, T::None, vec![Block(6)])
+                .on_discard(vec![Energy(1)]),
+            CardId::DeepSleep => CardDef::new("Deep Sleep", 2, Skill, T::None, vec![Block(12)])
+                .on_discard(vec![Draw(2)]),
+            CardId::RecklessDash => CardDef::new(
+                "Reckless Dash",
+                0,
+                Skill,
+                T::None,
+                vec![Draw(3), DiscardRandom(2)],
+            ),
+            CardId::Grudge => CardDef::new("Grudge", 1, Power, T::None, vec![me(Status::Spite, 3)]),
+
+            // ---- block ----
+            CardId::DuskCloak => {
+                CardDef::new("Dusk Cloak", 1, Power, T::None, vec![me(Status::Murk, 3)])
+            }
+            CardId::Slink => CardDef::new("Slink", 1, Skill, T::None, vec![Block(8)]).retain(),
+            CardId::Slipstream => {
+                CardDef::new("Slipstream", 1, Skill, T::None, vec![Block(4), Draw(1)])
+            }
+            CardId::SwiftShadow => CardDef::new(
+                "Swift Shadow",
+                1,
+                Power,
+                T::None,
+                vec![me(Status::Dexterity, 2)],
+            ),
+
+            // ---- debuffs, energy and card flow ----
+            CardId::HauntingGaze => CardDef::new(
+                "Haunting Gaze",
+                1,
+                Skill,
+                T::AllEnemies,
+                vec![
+                    Apply {
+                        status: Status::Weak,
+                        amount: 1,
+                    },
+                    Apply {
+                        status: Status::Vulnerable,
+                        amount: 1,
+                    },
+                ],
+            ),
+            CardId::ColdRush => {
+                CardDef::new("Cold Rush", 0, Skill, T::None, vec![Energy(1), Draw(2)]).exhaust()
+            }
+            CardId::Ambush => CardDef::new(
+                "Ambush",
+                1,
+                Attack,
+                T::Enemy,
+                vec![Damage { amount: 8, hits: 1 }],
+            )
+            .innate(),
+            CardId::FleetingCut => CardDef::new(
+                "Fleeting Cut",
+                0,
+                Attack,
+                T::Enemy,
+                vec![Damage { amount: 7, hits: 1 }],
+            )
+            .ethereal(),
         }
     }
 }
@@ -289,18 +736,83 @@ pub fn haunter_starter_deck() -> Vec<CardId> {
 mod tests {
     use super::*;
 
+    const STARTERS: [CardId; 4] = [CardId::Cut, CardId::Shroud, CardId::Fade, CardId::Sting];
+
     #[test]
     fn starter_deck_has_twelve_cards() {
         assert_eq!(haunter_starter_deck().len(), 12);
     }
 
     #[test]
-    fn reward_pool_has_no_starter_cards() {
-        let starter = haunter_starter_deck();
-        for c in CardId::REWARD_POOL {
-            assert!(!starter.contains(&c), "{c:?}");
+    fn all_lists_every_card_exactly_once() {
+        let mut seen = std::collections::HashSet::new();
+        for id in CardId::ALL {
+            assert!(seen.insert(id), "{id:?} listed twice");
         }
-        assert!(CardId::REWARD_POOL.len() >= 3);
+        assert_eq!(seen.len(), 32);
+    }
+
+    #[test]
+    fn reward_pool_is_everything_but_starters_and_created_cards() {
+        let expected: Vec<CardId> = CardId::ALL
+            .into_iter()
+            .filter(|c| !STARTERS.contains(c) && *c != CardId::Sliver)
+            .collect();
+        assert_eq!(CardId::REWARD_POOL.to_vec(), expected);
+        for c in haunter_starter_deck() {
+            assert!(!CardId::REWARD_POOL.contains(&c), "{c:?}");
+        }
+    }
+
+    #[test]
+    fn rarities_match_how_cards_are_obtained() {
+        for id in CardId::ALL {
+            let in_pool = CardId::REWARD_POOL.contains(&id);
+            let offered = CardRarity::OFFERED.contains(&id.rarity());
+            assert_eq!(in_pool, offered, "{id:?} is {:?}", id.rarity());
+        }
+        for id in STARTERS {
+            assert_eq!(id.rarity(), CardRarity::Starter, "{id:?}");
+        }
+        for id in haunter_starter_deck() {
+            assert_eq!(id.rarity(), CardRarity::Starter, "{id:?}");
+        }
+        let special: Vec<CardId> = CardId::ALL
+            .into_iter()
+            .filter(|c| c.rarity() == CardRarity::Special)
+            .collect();
+        assert_eq!(special, vec![CardId::Sliver]);
+    }
+
+    #[test]
+    fn every_offered_rarity_has_cards() {
+        let counts: Vec<usize> = CardRarity::OFFERED
+            .iter()
+            .map(|&r| CardId::of_rarity(r).len())
+            .collect();
+        assert_eq!(counts, vec![11, 10, 6]);
+        assert_eq!(counts.iter().sum::<usize>(), CardId::REWARD_POOL.len());
+    }
+
+    #[test]
+    fn powers_that_shape_a_deck_are_rare() {
+        for id in [CardId::Miasma, CardId::Fangs, CardId::Grudge] {
+            assert_eq!(id.rarity(), CardRarity::Rare, "{id:?}");
+        }
+    }
+
+    #[test]
+    fn rarity_names() {
+        assert_eq!(CardRarity::Uncommon.name(), "Uncommon");
+        assert_eq!(CardRarity::Special.name(), "Special");
+    }
+
+    #[test]
+    fn card_names_are_unique() {
+        let mut names = std::collections::HashSet::new();
+        for id in CardId::ALL {
+            assert!(names.insert(id.def().name), "{id:?}");
+        }
     }
 
     #[test]
@@ -312,6 +824,139 @@ mod tests {
                     assert_eq!(i, effects.len() - 1, "{id:?}");
                 }
             }
+        }
+    }
+
+    #[test]
+    fn discard_triggers_never_need_a_choice_or_a_target() {
+        for id in CardId::ALL {
+            for e in id.def().on_discard {
+                assert!(
+                    matches!(
+                        e,
+                        Effect::Draw(_)
+                            | Effect::Energy(_)
+                            | Effect::Block(_)
+                            | Effect::ApplySelf { .. }
+                    ),
+                    "{id:?}: {e:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_card_targets_enemies_exactly_when_it_affects_them() {
+        for id in CardId::ALL {
+            let def = id.def();
+            assert_eq!(
+                def.needs_enemies(),
+                def.target != CardTarget::None,
+                "{id:?}: target {:?} vs effects {:?}",
+                def.target,
+                def.effects
+            );
+        }
+    }
+
+    #[test]
+    fn powers_apply_power_statuses_and_nothing_else_is_a_power() {
+        for id in CardId::ALL {
+            let def = id.def();
+            let applies_power = def
+                .effects
+                .iter()
+                .any(|e| matches!(e, Effect::ApplySelf { status, .. } if status.is_power()));
+            if applies_power {
+                assert_eq!(def.kind, CardKind::Power, "{id:?}");
+            }
+            if def.kind == CardKind::Power {
+                assert_eq!(def.target, CardTarget::None, "{id:?}");
+                assert!(!def.exhaust, "powers leave play on their own: {id:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn costs_are_sane() {
+        for id in CardId::ALL {
+            let c = id.def().cost;
+            assert!((0..=3).contains(&c), "{id:?} costs {c}");
+        }
+    }
+
+    #[test]
+    fn keywords_show_in_the_text() {
+        assert!(CardId::Slink.def().description().contains("Retain."));
+        assert!(CardId::FleetingCut
+            .def()
+            .description()
+            .contains("Ethereal."));
+        assert!(CardId::Ambush.def().description().contains("Innate."));
+        assert!(CardId::Siphon.def().description().contains("Exhaust."));
+        assert!(CardId::LostLullaby
+            .def()
+            .description()
+            .contains("If discarded: Gain 1 Energy."));
+    }
+
+    #[test]
+    fn new_effect_texts() {
+        assert_eq!(
+            CardId::Curdle.def().description(),
+            "Double the target's Poison. Exhaust."
+        );
+        assert_eq!(
+            CardId::Wither.def().description(),
+            "Deal damage equal to 2x the target's Poison. Exhaust."
+        );
+        assert_eq!(
+            CardId::SliverStorm.def().description(),
+            "Add 3 Slivers to your hand. Exhaust."
+        );
+        assert_eq!(
+            CardId::RecklessDash.def().description(),
+            "Draw 3. Discard 2 cards at random."
+        );
+        assert_eq!(
+            CardId::NeedleStorm.def().description(),
+            "Deal 3 damage 2 times to ALL enemies."
+        );
+        assert_eq!(
+            CardId::HauntingGaze.def().description(),
+            "Apply 1 Weak to ALL enemies. Apply 1 Vulnerable to ALL enemies."
+        );
+    }
+
+    #[test]
+    fn power_texts_say_what_the_power_does() {
+        assert_eq!(
+            CardId::Miasma.def().description(),
+            "Turn start: 1 Poison to ALL enemies."
+        );
+        assert_eq!(
+            CardId::DuskCloak.def().description(),
+            "Turn end: gain 3 Block."
+        );
+        assert_eq!(CardId::Fangs.def().description(), "Attacks apply 1 Poison.");
+        assert_eq!(
+            CardId::Grudge.def().description(),
+            "On discard: 3 damage to ALL enemies."
+        );
+        assert_eq!(CardId::SwiftShadow.def().description(), "Gain 2 Dexterity.");
+    }
+
+    #[test]
+    fn descriptions_are_tidy_and_not_too_long_for_a_card() {
+        for id in CardId::ALL {
+            let d = id.def().description();
+            assert!(!d.is_empty(), "{id:?}");
+            assert!(!d.contains("  "), "{id:?}: {d:?}");
+            assert!(!d.ends_with(' '), "{id:?}: {d:?}");
+            assert!(
+                d.chars().count() <= 70,
+                "{id:?} text too long to fit a card: {d:?}"
+            );
         }
     }
 
@@ -333,6 +978,13 @@ mod tests {
         // Single-target and self cards don't.
         assert!(!CardId::Cut.def().description().contains("ALL"));
         assert!(!CardId::Shroud.def().description().contains("ALL"));
+        // Every area card says so somewhere.
+        for id in CardId::ALL {
+            let def = id.def();
+            if def.target == CardTarget::AllEnemies {
+                assert!(def.description().contains("ALL enemies"), "{id:?}");
+            }
+        }
     }
 
     #[test]
@@ -385,8 +1037,6 @@ mod tests {
                 })
                 .collect();
             assert_eq!(from_segments, def.description(), "{id:?}");
-            // Plain text, no stray double spaces.
-            assert!(!def.description().contains("  "), "{id:?}");
         }
     }
 
@@ -397,6 +1047,7 @@ mod tests {
             let expected = def
                 .effects
                 .iter()
+                .chain(def.on_discard.iter())
                 .filter(|e| matches!(e, Effect::Damage { .. } | Effect::Block(_)))
                 .count();
             assert_eq!(
@@ -419,6 +1070,22 @@ mod tests {
             Some((4, 3, 3))
         );
         assert_eq!(CardId::Shroud.def().damage_preview(&me, &vuln), None);
+    }
+
+    #[test]
+    fn wither_previews_twice_the_targets_poison() {
+        let wither = CardId::Wither.def();
+        let me = Statuses::default();
+        let mut target = Statuses::default();
+        target.add(Status::Poison, 6);
+        assert_eq!(wither.damage_preview(&me, &target), Some((12, 12, 1)));
+        target.add(Status::Vulnerable, 1);
+        assert_eq!(wither.damage_preview(&me, &target), Some((18, 12, 1)));
+        // Nothing to detonate: zero.
+        assert_eq!(
+            wither.damage_preview(&me, &Statuses::default()),
+            Some((0, 0, 1))
+        );
     }
 
     #[test]

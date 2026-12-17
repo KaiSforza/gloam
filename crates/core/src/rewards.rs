@@ -4,11 +4,57 @@
 //! skip). Elites also drop a relic. Each reward is claimed independently and
 //! the player may leave the rest behind.
 
-use crate::card::CardId;
+use crate::card::{CardId, CardRarity};
 use crate::relic::{roll_elite_relic, RelicId};
 use crate::seed::Rng;
 
 pub const CARD_CHOICES: usize = 3;
+
+/// Relative chance of a card rarity. Elites are kinder about rares.
+pub fn card_weight(rarity: CardRarity, kind: RoomKind) -> u32 {
+    match (kind, rarity) {
+        (RoomKind::Normal, CardRarity::Common) => 60,
+        (RoomKind::Normal, CardRarity::Uncommon) => 37,
+        (RoomKind::Normal, CardRarity::Rare) => 3,
+        (RoomKind::Elite, CardRarity::Common) => 50,
+        (RoomKind::Elite, CardRarity::Uncommon) => 40,
+        (RoomKind::Elite, CardRarity::Rare) => 10,
+        _ => 0,
+    }
+}
+
+/// `count` distinct cards. Each slot picks a rarity by weight (among the
+/// rarities that still have cards left), then a card of that rarity.
+pub fn roll_cards(kind: RoomKind, count: usize, rng: &mut Rng) -> Vec<CardId> {
+    let mut chosen: Vec<CardId> = Vec::new();
+    for _ in 0..count {
+        let options: Vec<(CardRarity, Vec<CardId>)> = CardRarity::OFFERED
+            .iter()
+            .map(|&r| {
+                let left: Vec<CardId> = CardId::of_rarity(r)
+                    .into_iter()
+                    .filter(|c| !chosen.contains(c))
+                    .collect();
+                (r, left)
+            })
+            .filter(|(r, left)| !left.is_empty() && card_weight(*r, kind) > 0)
+            .collect();
+        let total: u32 = options.iter().map(|(r, _)| card_weight(*r, kind)).sum();
+        if total == 0 {
+            break;
+        }
+        let mut roll = rng.below(total);
+        for (rarity, left) in &options {
+            let w = card_weight(*rarity, kind);
+            if roll < w {
+                chosen.push(*rng.pick(left).expect("non-empty"));
+                break;
+            }
+            roll -= w;
+        }
+    }
+    chosen
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RoomKind {
@@ -42,9 +88,7 @@ impl Rewards {
         let (lo, hi) = kind.gold_range();
         let gold = rng.range(lo, hi);
 
-        let mut pool = CardId::REWARD_POOL.to_vec();
-        rng.shuffle(&mut pool);
-        pool.truncate(CARD_CHOICES);
+        let pool = roll_cards(kind, CARD_CHOICES, rng);
 
         let relic = match kind {
             RoomKind::Normal => None,
@@ -70,6 +114,73 @@ mod tests {
 
     fn rng(n: u64) -> Rng {
         Seed::from_bits(n).stream(Stream::Rewards)
+    }
+
+    fn rarity_counts(kind: RoomKind, rolls: u64) -> [u32; 3] {
+        let mut counts = [0u32; 3];
+        let mut rng = rng(11);
+        for _ in 0..rolls {
+            for c in roll_cards(kind, CARD_CHOICES, &mut rng) {
+                match c.rarity() {
+                    CardRarity::Common => counts[0] += 1,
+                    CardRarity::Uncommon => counts[1] += 1,
+                    CardRarity::Rare => counts[2] += 1,
+                    other => panic!("{c:?} is {other:?}"),
+                }
+            }
+        }
+        counts
+    }
+
+    #[test]
+    fn card_rewards_favor_common_and_rarely_show_rares() {
+        let [common, uncommon, rare] = rarity_counts(RoomKind::Normal, 3000);
+        let total = (common + uncommon + rare) as f64;
+        assert_eq!(total as u32, 9000);
+        // Weights are 60/37/3, but picking without replacement among a small
+        // rare pool shifts things a little; allow slack.
+        assert!(common as f64 / total > 0.5, "{common} {uncommon} {rare}");
+        assert!(uncommon > rare * 4, "{common} {uncommon} {rare}");
+        assert!(rare > 0, "rares do show up");
+        assert!((rare as f64 / total) < 0.08, "{common} {uncommon} {rare}");
+    }
+
+    #[test]
+    fn elites_show_more_rares_than_normal_fights() {
+        let normal = rarity_counts(RoomKind::Normal, 3000)[2];
+        let elite = rarity_counts(RoomKind::Elite, 3000)[2];
+        assert!(elite > normal * 2, "normal {normal}, elite {elite}");
+    }
+
+    #[test]
+    fn card_choices_are_distinct_from_the_reward_pool() {
+        let mut rng = rng(3);
+        for _ in 0..500 {
+            let cards = roll_cards(RoomKind::Elite, CARD_CHOICES, &mut rng);
+            assert_eq!(cards.len(), CARD_CHOICES);
+            for (i, c) in cards.iter().enumerate() {
+                assert!(CardId::REWARD_POOL.contains(c));
+                assert!(!cards[i + 1..].contains(c), "duplicate {c:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn asking_for_more_cards_than_exist_gives_what_exists() {
+        let all = roll_cards(RoomKind::Normal, 100, &mut rng(1));
+        assert_eq!(all.len(), CardId::REWARD_POOL.len());
+        let mut sorted: Vec<String> = all.iter().map(|c| format!("{c:?}")).collect();
+        sorted.sort();
+        sorted.dedup();
+        assert_eq!(sorted.len(), CardId::REWARD_POOL.len());
+    }
+
+    #[test]
+    fn starters_and_tokens_have_no_weight() {
+        for r in [CardRarity::Starter, CardRarity::Special] {
+            assert_eq!(card_weight(r, RoomKind::Normal), 0);
+            assert_eq!(card_weight(r, RoomKind::Elite), 0);
+        }
     }
 
     #[test]

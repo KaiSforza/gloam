@@ -114,6 +114,8 @@ pub fn describe(combat: &Combat, event: &Event) -> Option<String> {
         }
         Event::EnemyDied { enemy } => format!("{} dies.", enemy_label(combat, *enemy)),
         Event::RelicTriggered { relic } => format!("{} glows.", relic.name()),
+        Event::CardAdded { card, .. } => format!("{} is created.", card.id.def().name),
+        Event::PowerTriggered { status } => format!("{} stirs.", status.name()),
         Event::Victory => "Victory!".to_string(),
         Event::Defeat => "You are defeated.".to_string(),
         Event::CardDrawn { .. } | Event::EnergyChanged { .. } | Event::EnemyIntent { .. } => {

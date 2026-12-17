@@ -3,7 +3,7 @@
 //! Drive it with [`Combat::apply`]; each call returns the [`Event`]s that
 //! happened. All randomness comes from the two RNG streams it owns.
 
-use crate::card::{Card, CardDef, CardId, CardTarget, Effect};
+use crate::card::{Card, CardDef, CardId, CardKind, CardTarget, Effect};
 use crate::enemy::{Enemy, EnemyKind, EnemyMove, MoveAction};
 use crate::event::{Combatant, Event};
 use crate::relic::RelicId;
@@ -75,12 +75,16 @@ pub struct Combat {
     pub draw: Vec<Card>,
     pub discard: Vec<Card>,
     pub exhaust: Vec<Card>,
+    /// Power cards played this fight. They stay out of every pile.
+    pub in_play: Vec<Card>,
     pub phase: Phase,
     pub turn: u32,
     pub relics: Vec<RelicId>,
     rng_shuffle: Rng,
     rng_ai: Rng,
     pending_discard: u32,
+    /// uid for the next card created during the fight.
+    next_uid: u32,
     events: Vec<Event>,
 }
 
@@ -151,6 +155,13 @@ impl Combat {
             .map(|(i, &id)| Card { uid: i as u32, id })
             .collect();
         rng_shuffle.shuffle(&mut draw);
+        // Innate cards go on top of the draw pile (the end of the vec), so
+        // they are in the opening hand.
+        let (innate, mut rest): (Vec<Card>, Vec<Card>) =
+            draw.into_iter().partition(|c| c.id.def().innate);
+        rest.extend(innate);
+        let draw = rest;
+        let next_uid = deck.len() as u32;
 
         let enemies = enemies
             .iter()
@@ -181,12 +192,14 @@ impl Combat {
             draw,
             discard: Vec::new(),
             exhaust: Vec::new(),
+            in_play: Vec::new(),
             phase: Phase::PlayerTurn,
             turn: 0,
             relics: relics.to_vec(),
             rng_shuffle,
             rng_ai,
             pending_discard: 0,
+            next_uid,
             events: Vec::new(),
         };
         if c.has_relic(RelicId::RustedSpur) {
@@ -307,7 +320,30 @@ impl Combat {
             self.resolve_effect(*effect, &targets);
         }
 
-        if def.exhaust {
+        // Fangs: playing an Attack poisons what it hit.
+        let fangs = self.player.statuses.get(Status::Fangs);
+        if def.kind == CardKind::Attack && fangs > 0 && !self.is_over() {
+            let hit_targets: Vec<usize> = targets
+                .iter()
+                .copied()
+                .filter(|&t| self.enemies[t].is_alive())
+                .collect();
+            if !hit_targets.is_empty() {
+                self.events.push(Event::PowerTriggered {
+                    status: Status::Fangs,
+                });
+                for t in hit_targets {
+                    self.apply_status(Combatant::Enemy(t), Status::Poison, fangs);
+                }
+            }
+        }
+
+        // Where the card goes: powers stay in play, exhausting cards leave
+        // the fight, everything else is discarded (not "discarded" in the
+        // sense that triggers discard effects).
+        if def.kind == CardKind::Power {
+            self.in_play.push(card);
+        } else if def.exhaust {
             self.exhaust.push(card);
             self.events.push(Event::CardExhausted { card });
         } else {
@@ -318,6 +354,7 @@ impl Combat {
             self.pending_discard = 0;
         } else {
             self.begin_discard();
+            self.check_end();
         }
         Ok(())
     }
@@ -329,14 +366,13 @@ impl Combat {
         if idx >= self.hand.len() {
             return Err(ActionError::BadHandIndex);
         }
-        let card = self.hand.remove(idx);
-        self.discard.push(card);
-        self.events.push(Event::CardDiscarded { card });
-        self.phase = if count <= 1 || self.hand.is_empty() {
+        self.phase = if count <= 1 || self.hand.len() <= 1 {
             Phase::PlayerTurn
         } else {
             Phase::Discarding { count: count - 1 }
         };
+        self.discard_from_hand(idx);
+        self.check_end();
         Ok(())
     }
 
@@ -346,24 +382,74 @@ impl Combat {
             return;
         }
         if self.hand.len() as u32 <= n {
-            for card in mem::take(&mut self.hand) {
-                self.discard.push(card);
-                self.events.push(Event::CardDiscarded { card });
+            // Only the cards that were in hand: triggers may draw more.
+            let uids: Vec<u32> = self.hand.iter().map(|c| c.uid).collect();
+            for uid in uids {
+                if let Some(i) = self.hand.iter().position(|c| c.uid == uid) {
+                    self.discard_from_hand(i);
+                }
             }
         } else {
             self.phase = Phase::Discarding { count: n };
         }
     }
 
+    /// Discard the card at `idx` because of a card effect. This is what
+    /// triggers "if discarded" text and Spite; end-of-turn discards don't.
+    fn discard_from_hand(&mut self, idx: usize) {
+        let card = self.hand.remove(idx);
+        self.discard.push(card);
+        self.events.push(Event::CardDiscarded { card });
+        for effect in card.id.def().on_discard {
+            self.resolve_effect(effect, &[]);
+        }
+        let spite = self.player.statuses.get(Status::Spite);
+        if spite > 0 {
+            self.events.push(Event::PowerTriggered {
+                status: Status::Spite,
+            });
+            for i in self.living_enemies() {
+                self.hit(Combatant::Enemy(i), spite, false);
+            }
+        }
+    }
+
+    /// A new card made during the fight (a token, a created copy).
+    fn new_card(&mut self, id: CardId) -> Card {
+        let card = Card {
+            uid: self.next_uid,
+            id,
+        };
+        self.next_uid += 1;
+        card
+    }
+
     fn end_turn(&mut self) -> Result<(), ActionError> {
         if self.phase != Phase::PlayerTurn {
             return Err(ActionError::WrongPhase);
         }
+        // End of turn: retained cards stay, ethereal ones are exhausted, the
+        // rest are discarded. None of this triggers discard effects.
         for card in mem::take(&mut self.hand) {
-            self.discard.push(card);
-            self.events.push(Event::CardDiscarded { card });
+            let def = card.id.def();
+            if def.retain {
+                self.hand.push(card);
+            } else if def.ethereal {
+                self.exhaust.push(card);
+                self.events.push(Event::CardExhausted { card });
+            } else {
+                self.discard.push(card);
+                self.events.push(Event::CardDiscarded { card });
+            }
         }
         self.decay(Combatant::Player);
+        let murk = self.player.statuses.get(Status::Murk);
+        if murk > 0 {
+            self.events.push(Event::PowerTriggered {
+                status: Status::Murk,
+            });
+            self.gain_block(Combatant::Player, murk);
+        }
 
         for i in 0..self.enemies.len() {
             if !self.enemies[i].is_alive() {
@@ -409,6 +495,15 @@ impl Combat {
         if self.has_relic(RelicId::MourningVeil) {
             self.relic_triggered(RelicId::MourningVeil);
             self.gain_block(Combatant::Player, 2);
+        }
+        let miasma = self.player.statuses.get(Status::Miasma);
+        if miasma > 0 {
+            self.events.push(Event::PowerTriggered {
+                status: Status::Miasma,
+            });
+            for i in self.living_enemies() {
+                self.apply_status(Combatant::Enemy(i), Status::Poison, miasma);
+            }
         }
         let mut draw = HAND_SIZE;
         if self.turn == 1 && self.has_relic(RelicId::PaleWick) {
@@ -459,6 +554,48 @@ impl Combat {
                             calc_attack(amount, &self.player.statuses, &self.enemies[t].statuses);
                         self.hit(Combatant::Enemy(t), d, false);
                     }
+                }
+            }
+            Effect::DamageFromStatus { status, multiplier } => {
+                for &t in targets {
+                    if !self.enemies[t].is_alive() {
+                        continue;
+                    }
+                    let base = self.enemies[t].statuses.get(status) * multiplier;
+                    if base <= 0 {
+                        continue;
+                    }
+                    let d = calc_attack(base, &self.player.statuses, &self.enemies[t].statuses);
+                    self.hit(Combatant::Enemy(t), d, false);
+                }
+            }
+            Effect::DoubleStatus { status } => {
+                for &t in targets {
+                    let current = self.enemies[t].statuses.get(status);
+                    if self.enemies[t].is_alive() && current > 0 {
+                        self.apply_status(Combatant::Enemy(t), status, current);
+                    }
+                }
+            }
+            Effect::AddToHand { card, count } => {
+                for _ in 0..count {
+                    let made = self.new_card(card);
+                    // A full hand sends the new card to the discard pile.
+                    if self.hand.len() < MAX_HAND {
+                        self.hand.push(made);
+                    } else {
+                        self.discard.push(made);
+                    }
+                    self.events.push(Event::CardAdded { card: made });
+                }
+            }
+            Effect::DiscardRandom(n) => {
+                for _ in 0..n {
+                    if self.hand.is_empty() {
+                        break;
+                    }
+                    let idx = self.rng_shuffle.below(self.hand.len() as u32) as usize;
+                    self.discard_from_hand(idx);
                 }
             }
             Effect::Block(n) => self.gain_block(Combatant::Player, n),
@@ -1093,5 +1230,613 @@ mod tests {
             matches!(pa, Phase::Won | Phase::Lost),
             "fight should finish"
         );
+    }
+
+    // ---- new cards, keywords and powers ----------------------------------
+
+    fn poison_of(c: &Combat, i: usize) -> i32 {
+        c.enemies[i].statuses.get(Status::Poison)
+    }
+
+    fn count_events(events: &[Event], f: impl Fn(&Event) -> bool) -> usize {
+        events.iter().filter(|e| f(e)).count()
+    }
+
+    #[test]
+    fn curdle_doubles_poison_and_does_nothing_without_any() {
+        let mut c = fight(&[LEECH]);
+        c.enemies[0].statuses.add(Status::Poison, 5);
+        set_hand(&mut c, &[CardId::Curdle]);
+        play(&mut c, 0, Some(0));
+        assert_eq!(poison_of(&c, 0), 10);
+        assert_eq!(c.exhaust.len(), 1);
+
+        let mut c = fight(&[LEECH]);
+        set_hand(&mut c, &[CardId::Curdle]);
+        let events = play(&mut c, 0, Some(0));
+        assert_eq!(poison_of(&c, 0), 0);
+        assert_eq!(
+            count_events(&events, |e| matches!(e, Event::StatusChanged { .. })),
+            0
+        );
+    }
+
+    #[test]
+    fn wither_hits_for_twice_the_poison_and_respects_vulnerable() {
+        let mut c = fight(&[LEECH]);
+        c.enemies[0].hp = 60;
+        c.enemies[0].statuses.add(Status::Poison, 6);
+        set_hand(&mut c, &[CardId::Wither]);
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.enemies[0].hp, 48);
+
+        let mut c = fight(&[LEECH]);
+        c.enemies[0].hp = 60;
+        c.enemies[0].statuses.add(Status::Poison, 6);
+        c.enemies[0].statuses.add(Status::Vulnerable, 1);
+        set_hand(&mut c, &[CardId::Wither]);
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.enemies[0].hp, 42, "12 * 1.5 = 18");
+    }
+
+    #[test]
+    fn wither_with_no_poison_deals_nothing() {
+        let mut c = fight(&[LEECH]);
+        let hp = c.enemies[0].hp;
+        set_hand(&mut c, &[CardId::Wither]);
+        let events = play(&mut c, 0, Some(0));
+        assert_eq!(c.enemies[0].hp, hp);
+        assert_eq!(
+            count_events(&events, |e| matches!(e, Event::Damage { .. })),
+            0
+        );
+    }
+
+    #[test]
+    fn wither_preview_matches_the_real_hit() {
+        let mut c = fight(&[LEECH]);
+        c.enemies[0].hp = 99;
+        c.enemies[0].statuses.add(Status::Poison, 4);
+        c.player.statuses.add(Status::Strength, 1);
+        let def = CardId::Wither.def();
+        let (shown, _, _) = def
+            .damage_preview(&c.player.statuses, &c.enemies[0].statuses)
+            .unwrap();
+        set_hand(&mut c, &[CardId::Wither]);
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.enemies[0].hp, 99 - shown);
+    }
+
+    #[test]
+    fn plague_cloud_poisons_every_living_enemy() {
+        let mut c = fight(&[LEECH, LEECH, LEECH]);
+        c.enemies[1].hp = 0;
+        set_hand(&mut c, &[CardId::PlagueCloud]);
+        play(&mut c, 0, None);
+        assert_eq!(poison_of(&c, 0), 3);
+        assert_eq!(poison_of(&c, 1), 0, "the dead are left alone");
+        assert_eq!(poison_of(&c, 2), 3);
+    }
+
+    #[test]
+    fn creeping_rot_and_festering_cut_combine_effects() {
+        let mut c = fight(&[LEECH]);
+        let hp = c.enemies[0].hp;
+        set_hand(&mut c, &[CardId::CreepingRot, CardId::FesteringCut]);
+        play(&mut c, 0, Some(0));
+        assert_eq!(poison_of(&c, 0), 4);
+        assert_eq!(c.enemies[0].statuses.get(Status::Weak), 1);
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.enemies[0].hp, hp - 4);
+        assert_eq!(poison_of(&c, 0), 7);
+    }
+
+    #[test]
+    fn sliver_storm_creates_three_playable_slivers() {
+        let mut c = fight(&[LEECH]);
+        set_hand(&mut c, &[CardId::SliverStorm]);
+        let events = play(&mut c, 0, None);
+        assert_eq!(c.hand.len(), 3);
+        assert!(c.hand.iter().all(|x| x.id == CardId::Sliver));
+        assert_eq!(
+            count_events(&events, |e| matches!(e, Event::CardAdded { .. })),
+            3
+        );
+        assert_eq!(c.exhaust.len(), 1, "the storm itself exhausts");
+        // Created cards have unique ids that don't clash with the deck's.
+        let mut uids: Vec<u32> = c.hand.iter().map(|x| x.uid).collect();
+        uids.extend(c.draw.iter().map(|x| x.uid));
+        uids.extend(c.exhaust.iter().map(|x| x.uid));
+        uids.sort();
+        let n = uids.len();
+        uids.dedup();
+        assert_eq!(uids.len(), n);
+
+        // They are free, hit for 4 and exhaust.
+        let hp = c.enemies[0].hp;
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.enemies[0].hp, hp - 4);
+        assert_eq!(c.player.energy, 2, "storm cost 1, sliver cost 0");
+        assert_eq!(c.exhaust.len(), 2);
+    }
+
+    #[test]
+    fn created_cards_go_to_the_discard_pile_when_the_hand_is_full() {
+        let mut c = fight(&[LEECH]);
+        let mut hand = vec![CardId::SliverStorm];
+        hand.extend([CardId::Cut; 9]);
+        set_hand(&mut c, &hand);
+        play(&mut c, 0, None);
+        assert_eq!(c.hand.len(), MAX_HAND);
+        assert_eq!(c.hand.iter().filter(|x| x.id == CardId::Sliver).count(), 1);
+        assert_eq!(
+            c.discard.iter().filter(|x| x.id == CardId::Sliver).count(),
+            2
+        );
+    }
+
+    #[test]
+    fn small_attacks_hit_the_right_number_of_times() {
+        let mut c = fight(&[LEECH]);
+        set_hand(&mut c, &[CardId::Skitter]);
+        let events = play(&mut c, 0, Some(0));
+        assert_eq!(
+            count_events(&events, |e| matches!(e, Event::Damage { .. })),
+            2
+        );
+
+        let mut c = fight(&[LEECH, LEECH]);
+        set_hand(&mut c, &[CardId::NeedleStorm]);
+        let events = play(&mut c, 0, None);
+        assert_eq!(
+            count_events(&events, |e| matches!(e, Event::Damage { .. })),
+            4
+        );
+    }
+
+    #[test]
+    fn shuffle_step_draws_then_asks_for_a_discard() {
+        let mut c = fight(&[LEECH]);
+        set_hand(&mut c, &[CardId::ShuffleStep, CardId::Cut]);
+        play(&mut c, 0, None);
+        assert_eq!(c.hand.len(), 3);
+        assert_eq!(c.phase, Phase::Discarding { count: 1 });
+        assert_eq!(c.player.energy, 3, "it was free");
+    }
+
+    #[test]
+    fn a_discarded_lullaby_pays_out_energy() {
+        let mut c = fight(&[LEECH]);
+        set_hand(&mut c, &[CardId::Fade, CardId::LostLullaby, CardId::Cut]);
+        play(&mut c, 0, None); // Fade costs 1
+        assert_eq!(c.player.energy, 2);
+        assert_eq!(c.phase, Phase::Discarding { count: 1 });
+        c.apply(Action::Discard { hand_index: 0 }).unwrap(); // the Lullaby
+        assert_eq!(c.player.energy, 3, "+1 from being discarded");
+        assert_eq!(c.player.block, 7, "but its block never happens");
+    }
+
+    #[test]
+    fn a_discarded_deep_sleep_draws_two() {
+        let mut c = fight(&[LEECH]);
+        set_hand(&mut c, &[CardId::Fade, CardId::DeepSleep]);
+        c.draw = (0..6)
+            .map(|i| Card {
+                uid: 700 + i,
+                id: CardId::Cut,
+            })
+            .collect();
+        play(&mut c, 0, None); // only card left is discarded automatically
+        assert_eq!(c.hand.len(), 2);
+        assert_eq!(c.discard.len(), 2, "Fade and Deep Sleep");
+    }
+
+    #[test]
+    fn end_of_turn_discards_trigger_nothing() {
+        let mut c = fight(&[LEECH]);
+        c.player.statuses.add(Status::Spite, 5);
+        set_hand(&mut c, &[CardId::LostLullaby, CardId::DeepSleep]);
+        let hp = c.enemies[0].hp;
+        c.take_events();
+        let events = c.apply(Action::EndTurn).unwrap();
+        // Energy is reset once for the new turn and nothing else changes it.
+        assert_eq!(
+            count_events(&events, |e| matches!(e, Event::EnergyChanged { .. })),
+            1
+        );
+        assert_eq!(
+            count_events(&events, |e| matches!(e, Event::PowerTriggered { .. })),
+            0
+        );
+        assert_eq!(c.enemies[0].hp, hp);
+    }
+
+    #[test]
+    fn reckless_dash_discards_random_cards_deterministically() {
+        let run = || {
+            let mut c = fight(&[LEECH]);
+            set_hand(&mut c, &[CardId::RecklessDash, CardId::Cut, CardId::Shroud]);
+            play(&mut c, 0, None);
+            (c.hand.clone(), c.discard.clone())
+        };
+        let (hand, discard) = run();
+        assert_eq!(run(), (hand.clone(), discard.clone()));
+        // 2 other cards + 3 drawn - 2 discarded = 3 in hand.
+        assert_eq!(hand.len(), 3);
+        assert_eq!(discard.len(), 3, "the dash and the two discarded cards");
+    }
+
+    #[test]
+    fn random_discards_trigger_discard_effects() {
+        for n in 0..20 {
+            let mut c = Combat::new(
+                Seed::from_bits(n),
+                0,
+                &haunter_starter_deck(),
+                80,
+                80,
+                &[LEECH],
+            );
+            c.draw = (0..3)
+                .map(|i| Card {
+                    uid: 800 + i,
+                    id: CardId::Cut,
+                })
+                .collect();
+            set_hand(&mut c, &[CardId::RecklessDash, CardId::LostLullaby]);
+            play(&mut c, 0, None);
+            let lullaby_gone = c.discard.iter().any(|x| x.id == CardId::LostLullaby);
+            assert_eq!(
+                c.player.energy,
+                if lullaby_gone { 4 } else { 3 },
+                "seed {n}"
+            );
+        }
+    }
+
+    #[test]
+    fn reckless_dash_with_a_small_hand_discards_what_it_can() {
+        let mut c = fight(&[LEECH]);
+        c.draw.clear();
+        c.discard.clear();
+        set_hand(&mut c, &[CardId::RecklessDash, CardId::Cut]);
+        play(&mut c, 0, None);
+        assert!(c.hand.is_empty());
+        assert_eq!(c.discard.len(), 2);
+    }
+
+    #[test]
+    fn grudge_punishes_every_discard_and_leaves_play_for_good() {
+        let mut c = fight(&[LEECH, LEECH]);
+        set_hand(
+            &mut c,
+            &[CardId::Grudge, CardId::Fade, CardId::Cut, CardId::Cut],
+        );
+        play(&mut c, 0, None);
+        assert_eq!(c.in_play.len(), 1);
+        assert!(
+            c.discard.is_empty() && c.exhaust.is_empty(),
+            "powers use no pile"
+        );
+        let hp: Vec<i32> = c.enemies.iter().map(|e| e.hp).collect();
+        play(&mut c, 0, None); // Fade
+        c.apply(Action::Discard { hand_index: 0 }).unwrap();
+        for (i, e) in c.enemies.iter().enumerate() {
+            assert_eq!(e.hp, hp[i] - 3, "enemy {i}");
+        }
+    }
+
+    #[test]
+    fn grudge_can_win_the_fight() {
+        let mut c = fight(&[LEECH]);
+        c.player.statuses.add(Status::Spite, 3);
+        c.enemies[0].hp = 3;
+        set_hand(&mut c, &[CardId::Fade, CardId::Cut, CardId::Cut]);
+        play(&mut c, 0, None);
+        let events = c.apply(Action::Discard { hand_index: 0 }).unwrap();
+        assert_eq!(c.phase, Phase::Won);
+        assert_eq!(events.last(), Some(&Event::Victory));
+    }
+
+    #[test]
+    fn miasma_poisons_everyone_at_the_start_of_each_turn() {
+        let mut c = fight(&[LEECH, LEECH]);
+        c.enemies[0].hp = 50;
+        c.enemies[1].hp = 50;
+        set_hand(&mut c, &[CardId::Miasma]);
+        play(&mut c, 0, None);
+        assert_eq!(poison_of(&c, 0), 0, "it works from next turn");
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!((poison_of(&c, 0), poison_of(&c, 1)), (1, 1));
+        assert_eq!(c.enemies[0].hp, 50);
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.enemies[0].hp, 49, "one tick of poison");
+        assert_eq!(poison_of(&c, 0), 1, "ticked down, then Miasma added one");
+        c.apply(Action::EndTurn).unwrap();
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.enemies[0].hp, 47, "powers last the whole fight");
+    }
+
+    #[test]
+    fn miasma_stacks() {
+        let mut c = fight(&[LEECH]);
+        c.player.energy = 9;
+        set_hand(&mut c, &[CardId::Miasma, CardId::Miasma]);
+        play(&mut c, 0, None);
+        play(&mut c, 0, None);
+        assert_eq!(c.player.statuses.get(Status::Miasma), 2);
+        assert_eq!(c.in_play.len(), 2);
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(poison_of(&c, 0), 2);
+    }
+
+    #[test]
+    fn dusk_cloak_blocks_before_the_enemies_act() {
+        let mut c = fight(&[LEECH]);
+        c.enemies[0].intent = EnemyMove::LeechBite; // 5 damage
+        set_hand(&mut c, &[CardId::DuskCloak]);
+        play(&mut c, 0, None);
+        let events = c.apply(Action::EndTurn).unwrap();
+        assert!(events.contains(&Event::PowerTriggered {
+            status: Status::Murk
+        }));
+        assert_eq!(c.player.hp, 80 - 2, "3 of the 5 damage was blocked");
+    }
+
+    #[test]
+    fn fangs_poisons_what_your_attacks_hit() {
+        let mut c = fight(&[LEECH, LEECH]);
+        c.player.energy = 9;
+        set_hand(
+            &mut c,
+            &[CardId::Fangs, CardId::Cut, CardId::Shroud, CardId::Gale],
+        );
+        play(&mut c, 0, None); // Fangs
+        play(&mut c, 0, Some(1)); // Cut on enemy 1
+        assert_eq!((poison_of(&c, 0), poison_of(&c, 1)), (0, 1));
+        play(&mut c, 0, None); // Shroud: not an attack
+        assert_eq!((poison_of(&c, 0), poison_of(&c, 1)), (0, 1));
+        play(&mut c, 0, None); // Gale hits both
+        assert_eq!((poison_of(&c, 0), poison_of(&c, 1)), (1, 2));
+    }
+
+    #[test]
+    fn fangs_do_not_poison_a_target_the_attack_killed() {
+        let mut c = fight(&[LEECH, LEECH]);
+        c.player.statuses.add(Status::Fangs, 2);
+        c.enemies[0].hp = 1;
+        set_hand(&mut c, &[CardId::Cut]);
+        play(&mut c, 0, Some(0));
+        assert_eq!(poison_of(&c, 0), 0);
+    }
+
+    #[test]
+    fn swift_shadow_makes_later_block_bigger() {
+        let mut c = fight(&[LEECH]);
+        set_hand(&mut c, &[CardId::SwiftShadow, CardId::Shroud]);
+        play(&mut c, 0, None);
+        assert_eq!(c.player.statuses.get(Status::Dexterity), 2);
+        play(&mut c, 0, None);
+        assert_eq!(c.player.block, 7);
+    }
+
+    #[test]
+    fn powers_stay_out_of_the_piles_even_across_reshuffles() {
+        let mut c = fight(&[LEECH]);
+        set_hand(&mut c, &[CardId::Miasma]);
+        c.draw.clear();
+        c.discard.clear();
+        play(&mut c, 0, None);
+        for _ in 0..4 {
+            c.apply(Action::EndTurn).unwrap();
+        }
+        let in_piles = c.hand.len() + c.draw.len() + c.discard.len() + c.exhaust.len();
+        assert_eq!(in_piles, 0, "nothing else was in this deck");
+        assert_eq!(c.in_play.len(), 1);
+    }
+
+    #[test]
+    fn retained_cards_stay_in_hand() {
+        let mut c = fight(&[LEECH]);
+        set_hand(&mut c, &[CardId::Slink, CardId::Cut]);
+        let slink = c.hand[0];
+        c.apply(Action::EndTurn).unwrap();
+        assert!(c.hand.contains(&slink));
+        assert_eq!(c.hand.len(), 6, "5 new cards plus the retained one");
+        assert!(!c.discard.contains(&slink));
+        assert_eq!(c.discard.iter().filter(|x| x.id == CardId::Cut).count(), 1);
+        // And it is still there a turn later.
+        c.apply(Action::EndTurn).unwrap();
+        assert!(c.hand.contains(&slink));
+    }
+
+    #[test]
+    fn ethereal_cards_exhaust_if_unplayed_but_not_if_played() {
+        let mut c = fight(&[LEECH]);
+        set_hand(&mut c, &[CardId::FleetingCut, CardId::FleetingCut]);
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.discard.len(), 1, "a played ethereal card is discarded");
+        let events = c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.exhaust.len(), 1, "the unplayed one is exhausted");
+        assert!(events
+            .iter()
+            .any(|e| matches!(e, Event::CardExhausted { card } if card.id == CardId::FleetingCut)));
+    }
+
+    #[test]
+    fn innate_cards_open_in_your_hand() {
+        let mut deck = vec![CardId::Cut; 20];
+        deck.push(CardId::Ambush);
+        for n in 0..40 {
+            let c = Combat::new(Seed::from_bits(n), 0, &deck, 80, 80, &[LEECH]);
+            assert!(
+                c.hand.iter().any(|x| x.id == CardId::Ambush),
+                "seed {n}: {:?}",
+                c.hand
+            );
+        }
+    }
+
+    #[test]
+    fn several_innate_cards_all_open_in_hand_and_stay_deterministic() {
+        let mut deck = vec![CardId::Cut; 20];
+        deck.extend([CardId::Ambush; 3]);
+        let a = Combat::new(Seed::from_bits(9), 0, &deck, 80, 80, &[LEECH]);
+        let b = Combat::new(Seed::from_bits(9), 0, &deck, 80, 80, &[LEECH]);
+        assert_eq!(a.hand, b.hand);
+        assert_eq!(a.hand.iter().filter(|x| x.id == CardId::Ambush).count(), 3);
+    }
+
+    #[test]
+    fn a_deck_without_innate_cards_shuffles_as_before() {
+        // The partition must not disturb ordinary decks.
+        let a = fight(&[LEECH]);
+        let mut expected = haunter_starter_deck();
+        expected.sort_by_key(|c| c.def().name);
+        let mut got: Vec<CardId> = a.hand.iter().chain(a.draw.iter()).map(|c| c.id).collect();
+        got.sort_by_key(|c| c.def().name);
+        assert_eq!(got, expected);
+    }
+
+    #[test]
+    fn energy_and_draw_cards() {
+        let mut c = fight(&[LEECH]);
+        set_hand(&mut c, &[CardId::ColdRush, CardId::Slipstream]);
+        let draw_before = c.draw.len();
+        play(&mut c, 0, None);
+        assert_eq!(c.player.energy, 4);
+        assert_eq!(c.draw.len(), draw_before - 2);
+        assert_eq!(c.exhaust.len(), 1);
+        play(&mut c, 0, None); // Slipstream; drawn cards go after it
+        assert_eq!(c.player.block, 4);
+    }
+
+    #[test]
+    fn haunting_gaze_weakens_and_exposes_everyone() {
+        let mut c = fight(&[LEECH, LEECH]);
+        set_hand(&mut c, &[CardId::HauntingGaze]);
+        play(&mut c, 0, None);
+        for e in &c.enemies {
+            assert_eq!(e.statuses.get(Status::Weak), 1);
+            assert_eq!(e.statuses.get(Status::Vulnerable), 1);
+        }
+    }
+
+    #[test]
+    fn ambush_hits_hard() {
+        let mut c = fight(&[LEECH]);
+        let hp = c.enemies[0].hp;
+        set_hand(&mut c, &[CardId::Ambush]);
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.enemies[0].hp, hp - 8);
+    }
+
+    #[test]
+    fn every_card_can_be_played_from_a_fresh_fight() {
+        for id in CardId::ALL {
+            let mut c = fight(&[LEECH, LEECH]);
+            set_hand(&mut c, &[id, CardId::Cut, CardId::Shroud]);
+            c.player.energy = 3;
+            let def = id.def();
+            let target = (def.target == CardTarget::Enemy).then_some(0);
+            let r = c.apply(Action::PlayCard {
+                hand_index: 0,
+                target,
+            });
+            assert!(r.is_ok(), "{id:?}: {r:?}");
+            // Finish any prompt it opened.
+            while matches!(c.phase, Phase::Discarding { .. }) {
+                c.apply(Action::Discard { hand_index: 0 }).unwrap();
+            }
+            c.apply(Action::EndTurn).unwrap();
+        }
+    }
+
+    struct Xorshift(u64);
+    impl Xorshift {
+        fn below(&mut self, n: u64) -> u64 {
+            self.0 ^= self.0 << 13;
+            self.0 ^= self.0 >> 7;
+            self.0 ^= self.0 << 17;
+            self.0 % n
+        }
+    }
+
+    /// Every card in the game, many times over, thrown at the engine: cards
+    /// are never lost or duplicated, and nothing panics.
+    #[test]
+    fn cards_are_conserved_across_random_play_with_every_card() {
+        let mut deck: Vec<CardId> = CardId::ALL
+            .into_iter()
+            .filter(|c| *c != CardId::Sliver)
+            .collect();
+        deck.extend(CardId::REWARD_POOL);
+        for n in 0..24u64 {
+            let mut c = Combat::new(
+                Seed::from_bits(n * 31 + 5),
+                0,
+                &deck,
+                200,
+                200,
+                &[LEECH, EnemyKind::RotHound, EnemyKind::BogWisp],
+            );
+            let mut created =
+                count_events(&c.take_events(), |e| matches!(e, Event::CardAdded { .. }));
+            let mut rng = Xorshift(0x9E37_79B9_7F4A_7C15 ^ (n + 1));
+            for _ in 0..400 {
+                if c.is_over() {
+                    break;
+                }
+                let action = match c.phase {
+                    Phase::Discarding { .. } => Action::Discard {
+                        hand_index: rng.below(c.hand.len() as u64) as usize,
+                    },
+                    _ => {
+                        let playable: Vec<usize> =
+                            (0..c.hand.len()).filter(|&i| c.can_play(i)).collect();
+                        if playable.is_empty() || rng.below(10) == 0 {
+                            Action::EndTurn
+                        } else {
+                            let i = playable[rng.below(playable.len() as u64) as usize];
+                            let living = c.living_enemies();
+                            Action::PlayCard {
+                                hand_index: i,
+                                target: Some(living[rng.below(living.len() as u64) as usize]),
+                            }
+                        }
+                    }
+                };
+                let events = c
+                    .apply(action)
+                    .unwrap_or_else(|e| panic!("seed {n}: {action:?}: {e:?}"));
+                created += count_events(&events, |e| matches!(e, Event::CardAdded { .. }));
+
+                let total = c.hand.len()
+                    + c.draw.len()
+                    + c.discard.len()
+                    + c.exhaust.len()
+                    + c.in_play.len();
+                assert_eq!(
+                    total,
+                    deck.len() + created,
+                    "seed {n}: cards lost or duplicated"
+                );
+                assert!(c.hand.len() <= MAX_HAND, "seed {n}");
+                assert!(c.player.energy >= 0, "seed {n}");
+                let mut uids: Vec<u32> = c
+                    .hand
+                    .iter()
+                    .chain(&c.draw)
+                    .chain(&c.discard)
+                    .chain(&c.exhaust)
+                    .chain(&c.in_play)
+                    .map(|x| x.uid)
+                    .collect();
+                uids.sort();
+                let len = uids.len();
+                uids.dedup();
+                assert_eq!(uids.len(), len, "seed {n}: duplicate card uid");
+            }
+        }
     }
 }

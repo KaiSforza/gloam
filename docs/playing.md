@@ -68,9 +68,11 @@ back. They are only lost when you enter the next room.
 - **All art is placeholder**, drawn with box-drawing and block characters.
 - **Elite and boss fights use stand-in groups** built from the three normal enemies
   (Hound Pack, The Wild Hunt, The Mire Court).
-- **Only 8 cards exist**, 4 of them as rewards, so card choices repeat a lot.
+- **32 cards exist** (see [cards]); more are planned, plus curses and status cards.
 - **Only 6 of the planned 15 relics exist**, and boss relics are not offered yet.
 - Gold has no use outside shops. There are no random events or potions.
 - A run does not end after the boss; the next act repeats the same content.
 - Fonts differ: if the map icons or art look uneven, it is likely your font's
   box-drawing glyphs rather than the layout.
+
+[cards]: cards.md

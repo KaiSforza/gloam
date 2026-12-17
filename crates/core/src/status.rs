@@ -16,6 +16,15 @@ pub enum Status {
     Frail,
     /// Lose this much HP (ignoring block) at turn start, then decrease by 1.
     Poison,
+    // ---- Powers: permanent effects the player gets from Power cards. ----
+    /// At the start of your turn, apply this much Poison to ALL enemies.
+    Miasma,
+    /// At the end of your turn, gain this much Block.
+    Murk,
+    /// Whenever you play an Attack, apply this much Poison to its target(s).
+    Fangs,
+    /// Whenever you discard a card, deal this much damage to ALL enemies.
+    Spite,
 }
 
 impl Status {
@@ -27,6 +36,30 @@ impl Status {
             Status::Vulnerable => "Vulnerable",
             Status::Frail => "Frail",
             Status::Poison => "Poison",
+            Status::Miasma => "Miasma",
+            Status::Murk => "Murk",
+            Status::Fangs => "Fangs",
+            Status::Spite => "Spite",
+        }
+    }
+
+    /// Statuses that exist to be triggered by the combat engine, not read by
+    /// damage and block math.
+    pub fn is_power(self) -> bool {
+        matches!(
+            self,
+            Status::Miasma | Status::Murk | Status::Fangs | Status::Spite
+        )
+    }
+
+    /// What a power does at `n` stacks, for card text.
+    pub fn power_text(self, n: i32) -> String {
+        match self {
+            Status::Miasma => format!("Turn start: {n} Poison to ALL enemies."),
+            Status::Murk => format!("Turn end: gain {n} Block."),
+            Status::Fangs => format!("Attacks apply {n} Poison."),
+            Status::Spite => format!("On discard: {n} damage to ALL enemies."),
+            other => format!("Gain {n} {}.", other.name()),
         }
     }
 
@@ -79,6 +112,25 @@ mod tests {
         assert_eq!(s.add(Status::Poison, -1), 2);
         assert_eq!(s.add(Status::Poison, -2), 0);
         assert_eq!(s.iter().count(), 0);
+    }
+
+    #[test]
+    fn powers_are_buffs_that_never_decay() {
+        for s in [Status::Miasma, Status::Murk, Status::Fangs, Status::Spite] {
+            assert!(s.is_power());
+            assert!(!s.is_debuff() && !s.decays(), "{s:?}");
+            assert!(s.power_text(2).contains('2'), "{s:?}");
+        }
+        for s in [
+            Status::Strength,
+            Status::Dexterity,
+            Status::Weak,
+            Status::Vulnerable,
+            Status::Frail,
+            Status::Poison,
+        ] {
+            assert!(!s.is_power(), "{s:?}");
+        }
     }
 
     #[test]

@@ -1197,14 +1197,17 @@ mod tests {
     #[test]
     fn buying_a_card() {
         let mut r = in_shop();
-        let card = shop(&r).cards[0].item;
+        let first = shop(&r).cards[0];
+        let second_price = shop(&r).cards[1].price;
         r.buy_card(0).unwrap();
-        assert_eq!(r.gold, STARTING_GOLD - 50);
-        assert_eq!(*r.deck.last().unwrap(), card);
+        assert_eq!(r.gold, STARTING_GOLD - first.price);
+        assert_eq!(*r.deck.last().unwrap(), first.item);
         assert!(shop(&r).cards[0].sold);
         assert_eq!(r.buy_card(0), Err(RunError::AlreadySold));
-        // 49 gold left: not enough for another 50-gold card.
+        // Too poor for the next one.
+        r.gold = second_price - 1;
         assert_eq!(r.buy_card(1), Err(RunError::NotEnoughGold));
+        assert_eq!(r.gold, second_price - 1);
         assert_eq!(r.buy_card(99), Err(RunError::BadChoice));
         assert_eq!(r.deck.len(), 13);
     }

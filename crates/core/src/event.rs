@@ -33,6 +33,15 @@ pub enum Event {
     CardExhausted {
         card: Card,
     },
+    /// A card was created during the fight (into hand, or the discard pile
+    /// if the hand was full).
+    CardAdded {
+        card: Card,
+    },
+    /// A Power did something; the UI can flash it.
+    PowerTriggered {
+        status: Status,
+    },
     EnergyChanged {
         energy: i32,
     },
