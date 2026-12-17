@@ -1,0 +1,73 @@
+# Animations
+
+Animations are purely visual. The game state is always already final when something is
+drawn moving; the animator replays the combat events as short movements on top of it.
+That means they can never change an outcome, and turning them off changes nothing but
+the picture.
+
+## Setting
+
+| Where                   | What                                      |
+| ----------------------- | ----------------------------------------- |
+| Main menu, "Animations" | Enter steps through Off, Fast and Normal. |
+| `--animations SPEED`    | `off`, `fast` or `normal` (the default).  |
+| `--no-animations`       | Same as `--animations off`.               |
+
+Fast plays everything at half the duration. The setting is not saved between runs.
+
+## Never in the way
+
+- **Any key press or click skips ahead.** Everything that is playing jumps to its end, and
+  then the key does what it normally does. Moving the mouse doesn't skip.
+- New actions queue after whatever is still playing, unless you skip.
+- The victory and defeat banner waits until the fight has finished playing out.
+
+## What moves
+
+| Thing                 | How it looks                                                |
+| --------------------- | ----------------------------------------------------------- |
+| Drawing cards         | Fly from the Draw counter into the hand, one by one.        |
+| Playing a card        | Flies to its target (an enemy, you, or the middle of the    |
+|                       | stage for area cards), then to the discard pile.            |
+| Exhaust, Power        | Exhausted cards fly, tinted, to the Exhaust pile; Powers    |
+|                       | vanish into you.                                            |
+| Discarding            | Cards fly to the discard pile, one after another.           |
+| Created cards         | Fly into your hand (or discard pile), tinted.               |
+| Stolen / returned     | A stolen card flies to the thief, and back when it dies.    |
+| The rest of your hand | Slides sideways to close the gap when a card leaves.        |
+| Damage                | A floating number, a flash and a shake on whoever was hit.  |
+| HP bars               | Drain smoothly instead of jumping.                          |
+| Block, statuses       | Floating labels (`+5`, `+2 Weak`); Block flashes blue.      |
+| Energy orbs           | Change when the card that spent them lands.                 |
+| Enemy turn            | One enemy at a time: it lunges at you, its move is named,   |
+|                       | the hit lands mid-lunge, then its next intent appears.      |
+| Death                 | The enemy crumbles away. A split or summon fades in after.  |
+| Phases, enrage        | A banner over the boss, with a shake and a flash.           |
+| Relics and powers     | A label over you when they trigger.                         |
+| Turn start            | "Turn N" in the middle of the stage.                        |
+| Screens               | A diagonal wipe from the old picture to the new one.        |
+| Menus                 | The entry the cursor lands on flashes bright for a moment.  |
+| Rewards               | A claimed card flies to the Deck count in the top bar; gold |
+|                       | and relics float a label.                                   |
+
+The top bar now shows the deck size (`Deck 12`) because that is where reward cards fly.
+
+## How it works
+
+Everything lives in `crates/tui/src/anim.rs`.
+
+- **Events become scripts.** After each action, the fight's events are placed on a
+  timeline (`Anim::schedule_combat`): each one starts when the previous one's main beat
+  ends, so a turn reads in order. Durations scale with the speed setting.
+- **Anchors, not coordinates.** Movements go between named places ("hand card 7",
+  "enemy 1", "the discard pile"). Drawing records where each one is every frame
+  (`Anchors`), so a card follows its target even when the layout changes under it.
+- **Shown values.** HP, energy and enemy intents are replayed from the events, so the bar
+  and the orbs lag behind the real numbers until the hit lands. When nothing is playing,
+  the real values are shown.
+- **Hidden cards.** A card still flying in from the draw pile isn't drawn in the hand
+  yet.
+- **Time is explicit.** `App::tick(ms)` advances the clock, so tests step time by hand.
+  The main loop redraws every 16 ms while something moves and every 100 ms otherwise.
+- **Off is really off.** Nothing is scheduled, so screens behave exactly as they did
+  before animations existed. Tests run with animations off unless they ask otherwise.

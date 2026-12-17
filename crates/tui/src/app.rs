@@ -1,10 +1,11 @@
 //! Application state and input handling. Keyboard and mouse both end up as
 //! the same few operations, so everything is reachable either way.
 
+use crate::anim::{Anchor, Anchors, Anim, AnimSpeed, SchedCtx};
 use crate::combat_ui::CombatUi;
 use crate::theme;
 use gloam_core::ancient::Tier;
-use gloam_core::card::CardId;
+use gloam_core::card::{CardId, CardRef};
 use gloam_core::enemy::EnemyKind;
 use gloam_core::map::NodeId;
 use gloam_core::relic::RelicId;
@@ -186,6 +187,8 @@ pub enum Choice {
     StartRun,
     EditSeed,
     OpenLibrary,
+    /// Step through Off / Fast / Normal animations.
+    CycleAnim,
     /// Abandon the run (or leave the game-over screen) for the main menu.
     BackToMenu,
 }
@@ -273,6 +276,13 @@ pub struct App {
     pub library: LibraryState,
     /// Whether a run was ever started (so quitting can print its seed).
     pub run_started: bool,
+    /// Animation state. Off unless switched on, so tests see final states.
+    pub anim: Anim,
+    /// Where things were on screen in the last frame.
+    pub anchors: Anchors,
+    /// The last finished frame, for wiping from it to the next screen.
+    pub prev_frame: Option<ratatui::buffer::Buffer>,
+    pub last_key: Option<(u8, Screen)>,
 }
 
 impl App {
@@ -310,7 +320,46 @@ impl App {
                 upgraded: false,
             },
             run_started: false,
+            anim: Anim::default(),
+            anchors: Anchors::default(),
+            prev_frame: None,
+            last_key: None,
         }
+    }
+
+    // ---- animation -----------------------------------------------------
+
+    pub fn set_anim_speed(&mut self, speed: AnimSpeed) {
+        self.anim.set_speed(speed);
+        self.prev_frame = None;
+    }
+
+    /// Advance animations by `dt_ms`.
+    pub fn tick(&mut self, dt_ms: u64) {
+        self.anim.tick(dt_ms, &self.anchors);
+    }
+
+    /// Something is moving, so the screen should redraw quickly.
+    pub fn animating(&self) -> bool {
+        self.anim.busy()
+    }
+
+    /// Hand the fight's new events to the animator.
+    fn flush_anim(&mut self) {
+        let Some(ui) = self.combat.as_mut() else {
+            return;
+        };
+        let events = ui.take_events();
+        if events.is_empty() || !self.anim.enabled() {
+            return;
+        }
+        let kinds: Vec<_> = ui.combat.enemies.iter().map(|e| e.kind).collect();
+        let ctx = SchedCtx {
+            anchors: &self.anchors,
+            hand: &ui.combat.hand,
+            kinds: &kinds,
+        };
+        self.anim.schedule_combat(&events, &ctx);
     }
 
     /// Begin a fresh run with the menu's seed.
@@ -646,6 +695,11 @@ impl App {
                         "Library",
                         "Every card, relic and enemy in the game.",
                     ),
+                    Entry::new(
+                        Choice::CycleAnim,
+                        format!("Animations   {}", self.anim.speed().name()),
+                        "How much things move. Enter steps through Off, Fast and Normal.",
+                    ),
                     Entry::new(Choice::Quit, "Quit", "Leave the game."),
                 ]
             }
@@ -653,7 +707,55 @@ impl App {
         }
     }
 
+    /// Show a claimed reward heading for the deck, the gold or the relics.
+    fn animate_claim(
+        &mut self,
+        choice: Choice,
+        card: Option<gloam_core::card::CardId>,
+        gold: Option<i32>,
+        spot: Option<Rect>,
+    ) {
+        if !self.anim.enabled() {
+            return;
+        }
+        match choice {
+            Choice::RewardCard(_) => {
+                if let (Some(id), Some(rect)) = (card, spot) {
+                    self.anim.fly_to_deck(CardRef::new(id), rect);
+                }
+            }
+            Choice::Gold => {
+                if let Some(g) = gold {
+                    self.anim
+                        .float_at(format!("+{g} gold"), theme::GOLD, Anchor::Gold);
+                }
+            }
+            Choice::RewardRelic | Choice::BossRelic(_) => {
+                self.anim
+                    .float_at("New relic", theme::ACCENT, Anchor::Relics);
+            }
+            _ => {}
+        }
+    }
+
     fn activate(&mut self, choice: Choice) {
+        // Where the card being claimed is on screen, before it disappears.
+        let claimed_spot = if self.anim.enabled() && matches!(choice, Choice::RewardCard(_)) {
+            self.entries()
+                .iter()
+                .position(|e| e.choice == choice)
+                .and_then(|idx| self.hits.iter().find(|h| h.hit == Hit::Choice(idx)))
+                .map(|h| h.rect)
+        } else {
+            None
+        };
+        let (claimed_card, claimed_gold) = match (choice, &self.run.rewards) {
+            (Choice::RewardCard(i), Some(rw)) => {
+                (rw.cards.as_ref().and_then(|c| c.get(i)).copied(), None)
+            }
+            (Choice::Gold, Some(rw)) => (None, rw.gold),
+            _ => (None, None),
+        };
         let result: Result<(), RunError> = match choice {
             Choice::Boon(i) => {
                 let r = self.run.choose_boon(i);
@@ -727,15 +829,26 @@ impl App {
                 self.open_library();
                 Ok(())
             }
+            Choice::CycleAnim => {
+                let next = self.anim.speed().next();
+                self.set_anim_speed(next);
+                Ok(())
+            }
         };
         if let Err(e) = result {
             self.notice = Some(run_error_text(e).to_string());
+        } else {
+            self.animate_claim(choice, claimed_card, claimed_gold, claimed_spot);
         }
         // Buying keeps you in the shop and keeps your place in the list; the
         // main menu keeps its highlight too.
         if !matches!(
             choice,
-            Choice::BuyCard(_) | Choice::BuyRelic(_) | Choice::EditSeed | Choice::OpenLibrary
+            Choice::BuyCard(_)
+                | Choice::BuyRelic(_)
+                | Choice::EditSeed
+                | Choice::OpenLibrary
+                | Choice::CycleAnim
         ) {
             self.cursor = 0;
         }
@@ -929,12 +1042,27 @@ impl App {
     // ---- input ----------------------------------------------------------
 
     pub fn handle_event(&mut self, event: &Event) {
+        // Any key or click skips what is playing, so animations never make
+        // you wait. Moving the mouse doesn't count.
+        if matches!(
+            event,
+            Event::Key(KeyEvent {
+                kind: KeyEventKind::Press,
+                ..
+            }) | Event::Mouse(MouseEvent {
+                kind: MouseEventKind::Down(_),
+                ..
+            })
+        ) {
+            self.anim.finish_all();
+        }
         match event {
             Event::Key(k) if k.kind == KeyEventKind::Press => self.on_key(*k),
             Event::Mouse(m) => self.on_mouse(*m),
             _ => {}
         }
         self.sync();
+        self.flush_anim();
     }
 
     fn on_key(&mut self, key: KeyEvent) {

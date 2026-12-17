@@ -1,7 +1,7 @@
 //! Print what each screen looks like as plain text (no colors).
 //!
 //! Usage: cargo run -p gloam --example dump -- [SEED] [SCREEN...]
-//! Screens: ancient map combat rewards rest shop groups (default: all).
+//! Screens: ancient map combat rewards rest shop groups anim (default: all).
 
 use gloam_core::seed::Seed;
 use gloam_tui::app::App;
@@ -52,6 +52,72 @@ fn main() {
             println!("=== library relics ===\n{}", text(&mut menu));
             press(&mut menu, KeyCode::Char('3'));
             println!("=== library enemies ===\n{}", text(&mut menu));
+        }
+    }
+    if args.iter().any(|a| a == "anim") {
+        use gloam_core::card::{haunter_starter_deck, CardId};
+        use gloam_core::combat::Combat;
+        use gloam_core::encounter::EncounterId;
+        use gloam_core::enemy::EnemyKind;
+        use gloam_core::rewards::RoomKind;
+        let mut app = App::new(seed);
+        app.run.offers.clear();
+        let combat = Combat::new(
+            seed,
+            0,
+            &haunter_starter_deck(),
+            70,
+            70,
+            &[EnemyKind::MireLeech, EnemyKind::RotHound],
+        );
+        app.combat = Some(gloam_tui::combat_ui::CombatUi::new(
+            combat,
+            RoomKind::Normal,
+            EncounterId::LeechPair,
+        ));
+        app.set_anim_speed(gloam_tui::anim::AnimSpeed::Normal);
+        app.handle_event(&Event::Mouse(ratatui::crossterm::event::MouseEvent {
+            kind: ratatui::crossterm::event::MouseEventKind::Moved,
+            column: 0,
+            row: 0,
+            modifiers: KeyModifiers::NONE,
+        }));
+        let _ = text(&mut app);
+        for step in 0..12 {
+            app.tick(100);
+            if step % 4 == 3 {
+                println!(
+                    "=== dealing at {} ms ===\n{}",
+                    app.anim.now(),
+                    text(&mut app)
+                );
+            } else {
+                let _ = text(&mut app);
+            }
+        }
+        for _ in 0..30 {
+            app.tick(100);
+            let _ = text(&mut app);
+        }
+        {
+            let c = &mut app.combat.as_mut().unwrap().combat;
+            c.hand[0].id = CardId::Cut;
+            c.enemies[0].hp = 40;
+        }
+        let _ = text(&mut app);
+        press(&mut app, KeyCode::Enter);
+        press(&mut app, KeyCode::Enter);
+        for step in 0..8 {
+            app.tick(90);
+            if step == 2 || step == 5 {
+                println!(
+                    "=== playing a card at {} ms ===\n{}",
+                    app.anim.now(),
+                    text(&mut app)
+                );
+            } else {
+                let _ = text(&mut app);
+            }
         }
     }
     if args.iter().any(|a| a == "groups") {

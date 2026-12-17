@@ -15,13 +15,14 @@ the dash don't matter.
 
 ## Main menu
 
-| Entry     | What it does                                                         |
-| --------- | -------------------------------------------------------------------- |
-| Start run | Begins a run with the seed in the field below it.                    |
-| Seed      | Enter (or `e`) to type one: 8 letters or digits, Enter sets it, Esc  |
-|           | cancels. `r` rolls a random one.                                     |
-| Library   | Browse every card, relic and enemy (below).                          |
-| Quit      | Leaves at once. The menu never asks, since there is nothing to lose. |
+| Entry      | What it does                                                         |
+| ---------- | -------------------------------------------------------------------- |
+| Start run  | Begins a run with the seed in the field below it.                    |
+| Seed       | Enter (or `e`) to type one: 8 letters or digits, Enter sets it, Esc  |
+|            | cancels. `r` rolls a random one.                                     |
+| Library    | Browse every card, relic and enemy (below).                          |
+| Animations | Off, Fast or Normal; Enter steps through them.                       |
+| Quit       | Leaves at once. The menu never asks, since there is nothing to lose. |
 
 Quitting a run (`q`) offers **Yes** (leave the game), **Menu** (abandon the run and go
 back to the main menu) and **No**. The abandoned run's seed stays in the seed field, so
@@ -94,7 +95,7 @@ back. They are only lost when you enter the next room.
 
 ## Placeholders and known gaps
 
-- **No animations yet.** Cards don't move; the selected card is just raised.
+- **Animations** move cards, numbers and enemies; see [animations]. Any key skips them.
 - **All art is placeholder**, drawn with box-drawing and block characters.
 - **33 cards exist** (see [cards]); more are planned, plus curses.
 - **All 15 relics exist** (see [relics]). Beating the boss offers a choice of boss relics.
@@ -105,3 +106,4 @@ back. They are only lost when you enter the next room.
 
 [cards]: cards.md
 [relics]: relics.md
+[animations]: animations.md

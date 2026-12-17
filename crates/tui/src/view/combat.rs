@@ -1,5 +1,6 @@
 //! The combat screen: enemies on top, you on the left, your hand below.
 
+use crate::anim::{dissolve as dissolve_art, Anchors, Anim, EnemySnap, SlotView};
 use crate::app::{Hit, HitRegion};
 use crate::combat_ui::{enemy_label, CombatUi};
 use crate::theme::{self, bold, fg};
@@ -9,6 +10,8 @@ use crate::widgets::{
 };
 use gloam_core::card::CardRef;
 use gloam_core::combat::{Combat, Phase};
+use gloam_core::enemy::{EnemyKind, EnemyMove};
+use gloam_core::event::Combatant;
 use gloam_core::rewards::RoomKind;
 use gloam_core::run::Run;
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
@@ -22,7 +25,15 @@ const PANEL_H: u16 = 17;
 const BUTTON_W: u16 = 24;
 const BUTTON_H: u16 = 3;
 
-pub fn draw(f: &mut Frame, area: Rect, run: &Run, ui: &CombatUi, hits: &mut Vec<HitRegion>) {
+pub fn draw(
+    f: &mut Frame,
+    area: Rect,
+    run: &Run,
+    ui: &CombatUi,
+    hits: &mut Vec<HitRegion>,
+    anchors: &mut Anchors,
+    anim: &Anim,
+) {
     let [stage, log, hand, bottom] = Layout::vertical([
         Constraint::Min(PANEL_H),
         Constraint::Length(3),
@@ -31,23 +42,55 @@ pub fn draw(f: &mut Frame, area: Rect, run: &Run, ui: &CombatUi, hits: &mut Vec<
     ])
     .areas(area);
 
-    draw_stage(f, stage, ui, hits);
-    draw_log(f, log, ui);
-    draw_hand(f, hand, ui, hits);
-    draw_bottom(f, bottom, run, ui, hits);
+    anchors.bounds = f.area();
+    anchors.hand_area = hand;
+    anchors.center = stage;
 
-    if ui.is_over() {
+    draw_stage(f, stage, ui, hits, anchors, anim);
+    draw_log(f, log, ui);
+    draw_hand(f, hand, ui, hits, anchors, anim);
+    draw_bottom(f, bottom, run, ui, hits, anchors);
+
+    // The result banner waits until the fight has finished playing out.
+    if ui.is_over() && !anim.busy() {
         draw_banner(f, stage, run, ui, hits);
     }
 }
 
 // ---- stage ---------------------------------------------------------------
 
-fn draw_stage(f: &mut Frame, area: Rect, ui: &CombatUi, hits: &mut Vec<HitRegion>) {
+/// `rect` moved `dx` columns sideways, kept on the screen.
+fn nudged(rect: Rect, dx: i16, bounds: Rect) -> Rect {
+    let x = (rect.x as i32 + dx as i32).clamp(
+        bounds.x as i32,
+        (bounds.right().saturating_sub(rect.width)) as i32,
+    );
+    Rect::new(x as u16, rect.y, rect.width, rect.height)
+}
+
+fn draw_stage(
+    f: &mut Frame,
+    area: Rect,
+    ui: &CombatUi,
+    hits: &mut Vec<HitRegion>,
+    anchors: &mut Anchors,
+    anim: &Anim,
+) {
     let c = &ui.combat;
     let y = area.y + (area.height.saturating_sub(PANEL_H)) / 2;
+    let bounds = f.area();
 
-    draw_player(f, Rect::new(area.x + 2, y, PANEL_W, PANEL_H), c);
+    let player_rect = Rect::new(area.x + 2, y, PANEL_W, PANEL_H);
+    anchors.player = player_rect;
+    let who = Combatant::Player;
+    draw_player(
+        f,
+        nudged(player_rect, anim.nudge(who), bounds),
+        c,
+        anim.hp(who, c.player.hp),
+        anim.energy(c.player.energy),
+        anim.flash(who),
+    );
 
     let n = c.enemies.len() as u16;
     let gap = 2;
@@ -55,19 +98,38 @@ fn draw_stage(f: &mut Frame, area: Rect, ui: &CombatUi, hits: &mut Vec<HitRegion
     let left = area.x + 2 + PANEL_W + 2;
     let space = area.right().saturating_sub(left);
     let start = left + space.saturating_sub(total) / 2;
+    anchors.enemies.clear();
     for i in 0..c.enemies.len() {
         let rect = Rect::new(start + i as u16 * (PANEL_W + gap), y, PANEL_W, PANEL_H);
         let targeted = ui.targeting.is_some_and(|t| t.cursor == i);
+        let who = Combatant::Enemy(i);
+        let view = anim.slot(i);
+        let intent = anim.intent(i, c.enemies[i].intent);
+        let shown_kind = match view {
+            SlotView::Ghost { kind, .. } => kind,
+            _ => c.enemies[i].kind,
+        };
+        anchors.enemies.push(EnemySnap {
+            rect,
+            kind: shown_kind,
+            intent,
+        });
         draw_enemy(
             f,
-            rect,
-            c,
-            i,
-            targeted,
-            ui.targeting.is_some(),
-            ui.target_preview(i),
+            nudged(rect, anim.nudge(who), bounds),
+            EnemyView {
+                combat: c,
+                index: i,
+                slot: view,
+                hp: anim.hp(who, c.enemies[i].hp),
+                intent,
+                flash: anim.flash(who),
+                targeted,
+                targeting: ui.targeting.is_some(),
+                preview: ui.target_preview(i),
+            },
         );
-        if c.enemies[i].is_alive() {
+        if c.enemies[i].is_alive() && view == SlotView::Normal {
             hits.push(HitRegion {
                 rect,
                 hit: Hit::Enemy(i),
@@ -91,16 +153,20 @@ fn hp_line(hp: i32, max: i32, width: usize) -> Line<'static> {
     ])
 }
 
-fn draw_player(f: &mut Frame, rect: Rect, c: &Combat) {
+fn draw_player(f: &mut Frame, rect: Rect, c: &Combat, hp: i32, energy: i32, flash: Option<Color>) {
     let p = &c.player;
-    let block = panel_block("The Haunter".to_string(), fg(theme::ACCENT));
+    let border = match flash {
+        Some(color) => bold(color),
+        None => fg(theme::ACCENT),
+    };
+    let block = panel_block("The Haunter".to_string(), border);
     let inner = block.inner(rect);
     f.render_widget(block, rect);
 
     let mut lines = vec![Line::raw(""), Line::raw("")];
     lines.extend(art_lines(&PLAYER_ART, theme::TEXT, theme::GOOD));
     lines.push(Line::raw(""));
-    lines.push(hp_line(p.hp, p.max_hp, 10));
+    lines.push(hp_line(hp, p.max_hp, 10));
     lines.push(if p.block > 0 {
         Line::styled(format!("Block {}", p.block), bold(theme::BLOCK))
     } else {
@@ -109,14 +175,14 @@ fn draw_player(f: &mut Frame, rect: Rect, c: &Combat) {
     lines.push(Line::from(status_spans(&p.statuses)));
     lines.push(Line::from(vec![
         Span::styled("Energy ", fg(theme::DIM)),
-        Span::styled(orbs(p.energy, 3), bold(theme::ENERGY)),
-        Span::styled(format!(" {}/3", p.energy), fg(theme::ENERGY)),
+        Span::styled(orbs(energy, 3), bold(theme::ENERGY)),
+        Span::styled(format!(" {energy}/3"), fg(theme::ENERGY)),
     ]));
     f.render_widget(Paragraph::new(lines), inner);
 }
 
-fn intent_line(c: &Combat, i: usize) -> Line<'static> {
-    let intent = c.intent(i);
+fn intent_line(c: &Combat, i: usize, mv: EnemyMove) -> Line<'static> {
+    let intent = c.intent_for(i, mv);
     let mut parts: Vec<Span<'static>> = Vec::new();
     let mut push = |text: String, color| {
         if !parts.is_empty() {
@@ -171,17 +237,61 @@ fn preview_line(shown: i32, printed: i32, hits: u32) -> Line<'static> {
     ])
 }
 
-fn draw_enemy(
-    f: &mut Frame,
-    rect: Rect,
-    c: &Combat,
-    i: usize,
+/// Everything drawing an enemy panel needs.
+struct EnemyView<'a> {
+    combat: &'a Combat,
+    index: usize,
+    /// What the animator says this slot looks like right now.
+    slot: SlotView,
+    /// HP as it should be shown (it drains smoothly).
+    hp: i32,
+    intent: EnemyMove,
+    flash: Option<Color>,
     targeted: bool,
     targeting: bool,
     preview: Option<(i32, i32, u32)>,
-) {
+}
+
+/// Art with part of it crumbled away (or none, when `dissolve` is 0).
+fn crumbled_art(kind: EnemyKind, dissolve: f32) -> Vec<Line<'static>> {
+    let art = enemy_art(kind);
+    if dissolve <= 0.0 {
+        return art_lines(&art, theme::TEXT, theme::ATTACK);
+    }
+    let lines = dissolve_art(&art, dissolve);
+    let refs: Vec<&str> = lines.iter().map(String::as_str).collect();
+    art_lines(&refs, theme::TEXT, theme::ATTACK)
+}
+
+fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
+    let c = v.combat;
+    let i = v.index;
     let e = &c.enemies[i];
     let label = enemy_label(c, i);
+
+    match v.slot {
+        SlotView::Ghost { kind, dissolve } => {
+            // The enemy that is leaving, crumbling away.
+            let border = match v.flash {
+                Some(color) => bold(color),
+                None => fg(theme::ATTACK),
+            };
+            let block = panel_block(kind.name().to_string(), border);
+            let inner = block.inner(rect);
+            f.render_widget(block, rect);
+            let mut lines = vec![Line::raw(""), Line::raw(""), Line::raw("")];
+            lines.extend(crumbled_art(kind, dissolve));
+            f.render_widget(Paragraph::new(lines), inner);
+            return;
+        }
+        SlotView::Vacant => {
+            let block = panel_block(String::new(), fg(theme::DIM));
+            f.render_widget(block, rect);
+            return;
+        }
+        SlotView::Normal | SlotView::Appearing { .. } => {}
+    }
+
     if !e.is_alive() {
         let block = panel_block(label, fg(theme::DIM));
         let inner = block.inner(rect);
@@ -198,9 +308,11 @@ fn draw_enemy(
         );
         return;
     }
-    let border = if targeted {
+    let border = if let Some(color) = v.flash {
+        bold(color)
+    } else if v.targeted {
         bold(theme::SELECT)
-    } else if targeting {
+    } else if v.targeting {
         fg(theme::TEXT)
     } else {
         fg(theme::ATTACK)
@@ -209,17 +321,21 @@ fn draw_enemy(
     let inner = block.inner(rect);
     f.render_widget(block, rect);
 
+    let veil = match v.slot {
+        SlotView::Appearing { dissolve } => dissolve,
+        _ => 0.0,
+    };
     let mut lines = vec![
-        intent_line(c, i),
-        Line::styled(e.intent.name().to_string(), fg(theme::DIM)),
-        match preview {
+        intent_line(c, i, v.intent),
+        Line::styled(v.intent.name().to_string(), fg(theme::DIM)),
+        match v.preview {
             Some((shown, printed, hits)) => preview_line(shown, printed, hits),
             None => Line::raw(""),
         },
     ];
-    lines.extend(art_lines(&enemy_art(e.kind), theme::TEXT, theme::ATTACK));
+    lines.extend(crumbled_art(e.kind, veil));
     lines.push(Line::raw(""));
-    lines.push(hp_line(e.hp, e.max_hp, 10));
+    lines.push(hp_line(v.hp, e.max_hp, 10));
     lines.push(if e.block > 0 {
         Line::styled(format!("Block {}", e.block), bold(theme::BLOCK))
     } else {
@@ -285,9 +401,17 @@ fn draw_log(f: &mut Frame, area: Rect, ui: &CombatUi) {
     f.render_widget(Paragraph::new(lines), area);
 }
 
-fn draw_hand(f: &mut Frame, area: Rect, ui: &CombatUi, hits: &mut Vec<HitRegion>) {
+fn draw_hand(
+    f: &mut Frame,
+    area: Rect,
+    ui: &CombatUi,
+    hits: &mut Vec<HitRegion>,
+    anchors: &mut Anchors,
+    anim: &Anim,
+) {
     let c = &ui.combat;
     let n = c.hand.len() as u16;
+    anchors.hand.clear();
     if n == 0 {
         return;
     }
@@ -298,23 +422,32 @@ fn draw_hand(f: &mut Frame, area: Rect, ui: &CombatUi, hits: &mut Vec<HitRegion>
     let mut tip: Option<(Rect, CardRef)> = None;
     for (i, card) in c.hand.iter().enumerate() {
         let selected = i == ui.selected && !ui.is_over();
-        let x = x0 + i as u16 * step;
+        let home = x0 + i as u16 * step;
+        anchors
+            .hand
+            .push((card.uid, Rect::new(home, area.y + 1, CARD_W, CARD_H)));
+        // Cards slide sideways to close a gap.
+        let x = anim.hand_x(card.uid, home);
         // The selected card is raised one row.
         let y = if selected { area.y } else { area.y + 1 };
         let rect = Rect::new(x, y, CARD_W, CARD_H);
         let playable = discarding || c.can_play(i);
-        draw_card(
-            f,
-            rect,
-            card.card_ref(),
-            CardLook { selected, playable },
-            &ui.card_segments(i),
-        );
+        // A card still flying in from the draw pile isn't there yet.
+        let arrived = !anim.hidden(card.uid);
+        if arrived {
+            draw_card(
+                f,
+                rect,
+                card.card_ref(),
+                CardLook { selected, playable },
+                &ui.card_segments(i),
+            );
+        }
         hits.push(HitRegion {
-            rect: Rect::new(x, area.y, CARD_W, CARD_H + 1),
+            rect: Rect::new(home, area.y, CARD_W, CARD_H + 1),
             hit: Hit::Card(i),
         });
-        if selected {
+        if selected && arrived {
             tip = Some((rect, card.card_ref()));
         }
     }
@@ -326,17 +459,28 @@ fn draw_hand(f: &mut Frame, area: Rect, ui: &CombatUi, hits: &mut Vec<HitRegion>
     }
 }
 
-fn draw_bottom(f: &mut Frame, area: Rect, run: &Run, ui: &CombatUi, hits: &mut Vec<HitRegion>) {
+fn draw_bottom(
+    f: &mut Frame,
+    area: Rect,
+    run: &Run,
+    ui: &CombatUi,
+    hits: &mut Vec<HitRegion>,
+    anchors: &mut Anchors,
+) {
     let c = &ui.combat;
 
     // Pile counts and the deck count, each clickable.
     let y = area.y + area.height / 2;
-    let piles = format!(
-        " Draw {}   Discard {}   Exhaust {}  (p) ",
-        c.draw.len(),
-        c.discard.len(),
-        c.exhaust.len()
-    );
+    let draw_label = format!(" Draw {}", c.draw.len());
+    let discard_label = format!("Discard {}", c.discard.len());
+    let exhaust_label = format!("Exhaust {}", c.exhaust.len());
+    let w = |s: &str| s.chars().count() as u16;
+    let discard_x = area.x + w(&draw_label) + 3;
+    let exhaust_x = discard_x + w(&discard_label) + 3;
+    anchors.draw_pile = Rect::new(area.x, y, w(&draw_label), 1);
+    anchors.discard_pile = Rect::new(discard_x, y, w(&discard_label), 1);
+    anchors.exhaust_pile = Rect::new(exhaust_x, y, w(&exhaust_label), 1);
+    let piles = format!("{draw_label}   {discard_label}   {exhaust_label}  (p) ");
     let deck = format!(" Deck {}  (d) ", run.deck.len());
     let turn = format!("   Turn {}", c.turn);
     let piles_w = piles.chars().count() as u16;

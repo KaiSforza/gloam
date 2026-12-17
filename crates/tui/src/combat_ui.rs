@@ -24,6 +24,8 @@ pub struct CombatUi {
     pub selected: usize,
     pub targeting: Option<Targeting>,
     pub log: Vec<String>,
+    /// Events not yet handed to the animator.
+    events: Vec<Event>,
 }
 
 pub fn action_error_text(e: ActionError) -> &'static str {
@@ -151,6 +153,7 @@ impl CombatUi {
             selected: 0,
             targeting: None,
             log: vec![format!("{} bars the way.", encounter.name())],
+            events: Vec::new(),
         };
         ui.log_events(&opening);
         ui
@@ -160,7 +163,13 @@ impl CombatUi {
         self.combat.is_over()
     }
 
+    /// The events since the last call, for the animator.
+    pub fn take_events(&mut self) -> Vec<Event> {
+        std::mem::take(&mut self.events)
+    }
+
     fn log_events(&mut self, events: &[Event]) {
+        self.events.extend_from_slice(events);
         for e in events {
             if let Some(line) = describe(&self.combat, e) {
                 self.log.push(line);

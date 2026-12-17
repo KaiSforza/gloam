@@ -293,6 +293,12 @@ impl Combat {
     }
 
     pub fn intent(&self, enemy: usize) -> Intent {
+        self.intent_for(enemy, self.enemies[enemy].intent)
+    }
+
+    /// What `mv` would look like as `enemy`'s intent (damage adjusted for
+    /// the statuses in play now).
+    pub fn intent_for(&self, enemy: usize, mv: EnemyMove) -> Intent {
         let e = &self.enemies[enemy];
         let mut intent = Intent {
             attack: None,
@@ -302,7 +308,7 @@ impl Combat {
             steal: false,
             summon: false,
         };
-        for a in e.intent.actions() {
+        for a in mv.actions() {
             match a {
                 MoveAction::Attack { damage, hits } => {
                     let d = calc_attack(damage, &e.statuses, &self.player.statuses);

@@ -1,28 +1,35 @@
 use gloam_core::seed::Seed;
+use gloam_tui::anim::AnimSpeed;
 use gloam_tui::app::App;
 use gloam_tui::view;
 use ratatui::crossterm::event::{self, DisableMouseCapture, EnableMouseCapture};
 use ratatui::crossterm::execute;
 use std::io;
 use std::process::ExitCode;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 const USAGE: &str = "\
 Gloam: a deck-building roguelike for the terminal.
 
-Usage: gloam [--seed SEED]
+Usage: gloam [--seed SEED] [--animations off|fast|normal]
 
 Options:
   -s, --seed SEED   Fill the main menu's seed field with this seed (e.g.
                     K7QM-X2PA). A random seed is chosen if omitted. The seed
                     is shown in the top bar and printed when you quit.
+  -a, --animations SPEED
+                    Off, fast or normal (the default). Can also be changed on
+                    the main menu.
+      --no-animations
+                    Same as --animations off.
   -h, --help        Show this help.
 
 Needs a terminal of at least 150x40.";
 
-fn parse_args() -> Result<Seed, String> {
+fn parse_args() -> Result<(Seed, AnimSpeed), String> {
     let mut args = std::env::args().skip(1);
     let mut seed = None;
+    let mut speed = AnimSpeed::Normal;
     while let Some(a) = args.next() {
         match a.as_str() {
             "-h" | "--help" => {
@@ -37,25 +44,38 @@ fn parse_args() -> Result<Seed, String> {
                         .map_err(|e| format!("bad seed: {e}"))?,
                 );
             }
+            "--no-animations" => speed = AnimSpeed::Off,
+            "-a" | "--animations" => {
+                let value = args.next().ok_or("--animations needs a value")?;
+                speed = AnimSpeed::parse(&value).ok_or(format!(
+                    "bad animation speed {value:?} (off, fast or normal)"
+                ))?;
+            }
             other => return Err(format!("unknown argument {other:?}\n\n{USAGE}")),
         }
     }
-    Ok(seed.unwrap_or_else(Seed::random))
+    Ok((seed.unwrap_or_else(Seed::random), speed))
 }
 
 fn run(terminal: &mut ratatui::DefaultTerminal, app: &mut App) -> io::Result<()> {
+    let mut last = Instant::now();
     while !app.quit {
         terminal.draw(|f| view::draw(app, f))?;
-        if event::poll(Duration::from_millis(100))? {
+        // Redraw quickly while something moves, lazily otherwise.
+        let wait = if app.animating() { 16 } else { 100 };
+        if event::poll(Duration::from_millis(wait))? {
             let ev = event::read()?;
             app.handle_event(&ev);
         }
+        let now = Instant::now();
+        app.tick(now.duration_since(last).as_millis() as u64);
+        last = now;
     }
     Ok(())
 }
 
 fn main() -> ExitCode {
-    let seed = match parse_args() {
+    let (seed, speed) = match parse_args() {
         Ok(s) => s,
         Err(msg) => {
             eprintln!("{msg}");
@@ -73,6 +93,7 @@ fn main() -> ExitCode {
     let _ = execute!(io::stdout(), EnableMouseCapture);
 
     let mut app = App::main_menu(seed);
+    app.set_anim_speed(speed);
     let result = run(&mut terminal, &mut app);
 
     let _ = execute!(io::stdout(), DisableMouseCapture);

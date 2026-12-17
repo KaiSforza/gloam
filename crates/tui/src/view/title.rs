@@ -22,6 +22,7 @@ const ROWS_PER_ENTRY: u16 = 3;
 const MENU_W: u16 = 80;
 
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
+    app.anim.observe_cursor(app.screen() as u8, app.cursor);
     let entries = app.entries();
     let cursor = app.cursor.min(entries.len().saturating_sub(1));
 
@@ -60,7 +61,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
             inner.width.saturating_sub(2),
             ROWS_PER_ENTRY - 1,
         );
-        draw_entry(f, row, e, i == cursor);
+        draw_entry(f, row, e, i == cursor, app.anim.pulse(i));
         app.hits.push(HitRegion {
             rect: row,
             hit: Hit::Choice(i),

@@ -1,6 +1,7 @@
 //! Vertical menus: ancients, rewards, rest sites, shops, card pickers and the
 //! act-complete / game-over screens.
 
+use crate::anim::mix;
 use crate::app::{App, Choice, Entry, Hit, HitRegion, Screen};
 use crate::theme::{self, bold, fg};
 use crate::view::pick_title;
@@ -189,7 +190,7 @@ fn draw_rewards(
             inner.width.saturating_sub(2),
             ROWS_PER_ENTRY - 1,
         );
-        draw_entry(f, row, e, i == cursor);
+        draw_entry(f, row, e, i == cursor, app.anim.pulse(i));
         app.hits.push(HitRegion {
             rect: row,
             hit: Hit::Choice(i),
@@ -199,6 +200,7 @@ fn draw_rewards(
 }
 
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
+    app.anim.observe_cursor(app.screen() as u8, app.cursor);
     let (title, head) = header(app);
     let entries = app.entries();
     let cursor = app.cursor.min(entries.len().saturating_sub(1));
@@ -250,7 +252,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     {
         let y = list.y + slot as u16 * ROWS_PER_ENTRY;
         let row = Rect::new(list.x, y, list.width, ROWS_PER_ENTRY - 1);
-        draw_entry(f, row, e, i == cursor);
+        draw_entry(f, row, e, i == cursor, app.anim.pulse(i));
         app.hits.push(HitRegion {
             rect: row,
             hit: Hit::Choice(i),
@@ -273,7 +275,8 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     }
 }
 
-pub(super) fn draw_entry(f: &mut Frame, row: Rect, e: &Entry, selected: bool) {
+/// `pulse` (0..1) brightens the highlight just after the cursor lands.
+pub(super) fn draw_entry(f: &mut Frame, row: Rect, e: &Entry, selected: bool, pulse: f32) {
     let marker = if selected { "> " } else { "  " };
     let (title_style, detail_style) = if !e.enabled {
         (fg(theme::DIM), fg(theme::DIM))
@@ -281,7 +284,7 @@ pub(super) fn draw_entry(f: &mut Frame, row: Rect, e: &Entry, selected: bool) {
         (
             Style::new()
                 .fg(Color::Black)
-                .bg(theme::SELECT)
+                .bg(mix(theme::SELECT, Color::Rgb(255, 255, 255), pulse * 0.9))
                 .add_modifier(Modifier::BOLD),
             fg(theme::TEXT),
         )

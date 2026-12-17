@@ -1,6 +1,7 @@
 //! Terminal front end for Gloam. All game rules live in `gloam-core`; this
 //! crate only turns input into engine actions and engine state into pixels.
 
+pub mod anim;
 pub mod app;
 pub mod combat_ui;
 pub mod theme;
