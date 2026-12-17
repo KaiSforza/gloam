@@ -1,0 +1,12 @@
+//! Terminal front end for Gloam. All game rules live in `gloam-core`; this
+//! crate only turns input into engine actions and engine state into pixels.
+
+pub mod app;
+pub mod combat_ui;
+pub mod theme;
+pub mod view;
+pub mod widgets;
+
+/// The smallest terminal the layout is designed for.
+pub const MIN_WIDTH: u16 = 150;
+pub const MIN_HEIGHT: u16 = 40;

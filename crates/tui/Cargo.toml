@@ -1,0 +1,15 @@
+[package]
+name = "gloam"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "gloam_tui"
+
+[[bin]]
+name = "gloam"
+path = "src/main.rs"
+
+[dependencies]
+gloam-core = { path = "../core" }
+ratatui = { workspace = true }

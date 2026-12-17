@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/core"]
+members = ["crates/core", "crates/tui"]
 
 [workspace.package]
 version = "0.1.0"
@@ -9,3 +9,4 @@ edition = "2021"
 [workspace.dependencies]
 rand = "0.8"
 rand_chacha = "0.3"
+ratatui = "0.30"

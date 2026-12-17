@@ -10,6 +10,7 @@
 use crate::ancient::{Ancient, Boon};
 use crate::card::{haunter_starter_deck, CardId};
 use crate::combat::{Combat, Phase};
+use crate::encounter::EncounterId;
 use crate::enemy::EnemyKind;
 use crate::map::{Map, NodeId, NodeKind};
 use crate::relic::RelicId;
@@ -78,6 +79,8 @@ pub struct Run {
     pub map: Map,
     /// The last node entered; `None` at the start of an act.
     pub position: Option<NodeId>,
+    /// Every node entered this act, in order.
+    pub visited: Vec<NodeId>,
     pub room: Option<Room>,
     /// The boss is beaten; the next act may begin.
     pub act_complete: bool,
@@ -107,6 +110,7 @@ impl Run {
             rewards: None,
             map: Map::default(),
             position: None,
+            visited: Vec::new(),
             room: None,
             act_complete: false,
             removals: 0,
@@ -122,6 +126,7 @@ impl Run {
         self.offers = self.ancient.roll_offers(self, &mut rng);
         self.map = Map::generate(&mut self.seed.stream_n(Stream::Map, self.act));
         self.position = None;
+        self.visited.clear();
         self.room = None;
         self.act_complete = false;
     }
@@ -175,6 +180,7 @@ impl Run {
         }
         let kind = self.map.node(id).kind;
         self.position = Some(id);
+        self.visited.push(id);
         self.room = Some(match kind {
             NodeKind::Fight => Room::Fight,
             NodeKind::Elite => Room::Elite,
@@ -383,6 +389,21 @@ impl Run {
         );
         self.fights += 1;
         Ok(combat)
+    }
+
+    /// Start the fight for the room the player is in: picks the enemy group
+    /// from the `Encounters` stream. Returns the combat, the reward table to
+    /// use when it ends, and which group was picked.
+    pub fn start_room_combat(&mut self) -> Result<(Combat, RoomKind, EncounterId), RunError> {
+        let mut rng = self.seed.stream_n(Stream::Encounters, 10_000 + self.fights);
+        let (kind, encounter) = match self.room {
+            Some(Room::Fight) => (RoomKind::Normal, EncounterId::roll_normal(&mut rng)),
+            Some(Room::Elite) => (RoomKind::Elite, EncounterId::roll_elite(&mut rng)),
+            Some(Room::Boss) => (RoomKind::Elite, EncounterId::BOSS),
+            _ => return Err(RunError::WrongRoom),
+        };
+        let combat = self.start_combat(encounter.enemies())?;
+        Ok((combat, kind, encounter))
     }
 
     /// Carry the result of a finished fight back into the run. A win rolls
@@ -1240,6 +1261,58 @@ mod tests {
         assert_eq!(r.position, None);
         assert!(!r.act_complete);
         assert_ne!(r.map, old_map);
+    }
+
+    #[test]
+    fn visited_nodes_are_tracked_per_act() {
+        let mut r = ready();
+        let start = r.map.start_nodes()[0];
+        r.enter_node(start).unwrap();
+        assert_eq!(r.visited, vec![start]);
+        r.act_complete = true;
+        r.room = None;
+        r.next_act().unwrap();
+        assert!(r.visited.is_empty());
+    }
+
+    #[test]
+    fn room_combat_picks_the_group_for_the_room() {
+        let mut r = ready();
+        let start = r.map.start_nodes()[0];
+        r.enter_node(start).unwrap();
+        let (c, kind, enc) = r.start_room_combat().unwrap();
+        assert_eq!(kind, RoomKind::Normal);
+        assert!(EncounterId::NORMAL.contains(&enc));
+        assert_eq!(c.enemies.len(), enc.enemies().len());
+
+        let (mut r, elite) = run_before(NodeKind::Elite);
+        r.enter_node(elite).unwrap();
+        let (_, kind, enc) = r.start_room_combat().unwrap();
+        assert_eq!(kind, RoomKind::Elite);
+        assert!(EncounterId::ELITE.contains(&enc));
+
+        let (mut r, boss) = run_before(NodeKind::Boss);
+        r.enter_node(boss).unwrap();
+        let (_, _, enc) = r.start_room_combat().unwrap();
+        assert_eq!(enc, EncounterId::BOSS);
+    }
+
+    #[test]
+    fn room_combat_needs_a_fight_room_and_is_deterministic() {
+        let mut r = ready();
+        assert!(matches!(r.start_room_combat(), Err(RunError::WrongRoom)));
+        let (mut r, rest) = run_before(NodeKind::Rest);
+        r.enter_node(rest).unwrap();
+        assert!(matches!(r.start_room_combat(), Err(RunError::WrongRoom)));
+
+        let go = || {
+            let mut r = ready();
+            let start = r.map.start_nodes()[0];
+            r.enter_node(start).unwrap();
+            let (c, _, enc) = r.start_room_combat().unwrap();
+            (enc, c.hand)
+        };
+        assert_eq!(go(), go());
     }
 
     #[test]
