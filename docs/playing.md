@@ -46,6 +46,7 @@ Keyboard and mouse both work everywhere.
 | --------- | -------------------------------------- | ------------------------------- |
 | Anywhere  | `d` deck, `q` or Ctrl-C quit (asks)    | Click anywhere to close it      |
 | Combat    | `p` draw, discard and exhaust piles    | Click the pile or deck counts   |
+|           | `u` (in a viewer) show all upgraded    |                                 |
 | Menus     | Arrows or hjkl move, `1`-`9` jump      | Hover highlights, click chooses |
 |           | Enter or Space choose, Esc go back     | Right-click goes back           |
 | Map       | Left/Right pick a path, Enter go       | Click an open node              |
@@ -72,6 +73,9 @@ Ctrl-C while it is open quits straight away.
   Dexterity and Frail, and the enemy's Vulnerable while you aim. A number higher than
   the printed one is green; a lower one is red.
 - Cards that hit every enemy say "to ALL enemies".
+- **Game words are highlighted** in card text, and the selected card pops up an
+  explanation of each one (Weak, Poison, Exhaust, ...) and of its upgrade. The popup
+  hides while you are aiming, so the enemies stay in view.
 - Cards that make you discard (like Fade) ask you to choose the card to discard.
 
 ## A run
@@ -80,7 +84,8 @@ Ctrl-C while it is open quits straight away.
 2. Pick a path on the map: fights, elites, rest sites, shops, then the boss.
 3. After a win: take gold, one of 3 cards, and from elites a relic. Not
    taking a card is just continuing to the map.
-4. Rest sites heal 30% of max HP, or remove a card. Shops sell cards, relics and
+4. Rest sites heal 30% of max HP, **upgrade a card** (once per card, see [cards]), or
+   remove a card. Shops sell cards, relics and
    card removal.
 
 **Leaving rewards isn't final.** Choose "Continue to the map" (or press Esc) and the

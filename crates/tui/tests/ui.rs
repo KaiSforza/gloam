@@ -926,6 +926,7 @@ fn set_hand(app: &mut App, cards: &[gloam_core::card::CardId]) {
         .map(|(i, &id)| gloam_core::card::Card {
             uid: 900 + i as u32,
             id,
+            upgraded: false,
         })
         .collect();
     ui.select(0);
@@ -1523,15 +1524,15 @@ fn the_card_grid_scrolls_by_rows() {
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.library.scroll, 0);
     key(&mut app, KeyCode::Down); // row 1
-    assert_eq!((app.library.cursor, app.library.scroll), (9, 0));
+    assert_eq!((app.library.cursor, app.library.scroll), (7, 0));
     key(&mut app, KeyCode::Down); // row 2: scrolls
-    assert_eq!((app.library.cursor, app.library.scroll), (18, 1));
+    assert_eq!((app.library.cursor, app.library.scroll), (14, 1));
     key(&mut app, KeyCode::Up);
     key(&mut app, KeyCode::Up);
     assert_eq!((app.library.cursor, app.library.scroll), (0, 0));
     key(&mut app, KeyCode::End);
     assert_eq!(app.library.cursor, 31);
-    assert_eq!(app.library.scroll, 2);
+    assert_eq!(app.library.scroll, 3);
 }
 
 #[test]
@@ -1670,4 +1671,284 @@ fn random_input_on_the_menu_and_library_never_panics() {
             }
         }
     }
+}
+
+// ---- upgrades and card tooltips -------------------------------------------
+
+/// A run standing at a rest site.
+fn at_a_rest_site() -> App {
+    let mut app = App::new(seed());
+    app.run.offers.clear();
+    app.run.room = Some(gloam_core::run::Room::Rest);
+    assert_eq!(app.screen(), Screen::Rest);
+    app
+}
+
+#[test]
+fn rest_sites_offer_an_upgrade() {
+    let mut app = at_a_rest_site();
+    let text = render(&mut app);
+    for want in ["Rest", "Upgrade a card", "Remove a card", "Leave"] {
+        assert!(text.contains(want), "{want} missing\n{text}");
+    }
+    let titles: Vec<String> = app.entries().into_iter().map(|e| e.title).collect();
+    assert_eq!(
+        titles,
+        vec!["Rest", "Upgrade a card", "Remove a card", "Leave"]
+    );
+}
+
+#[test]
+fn upgrading_a_card_at_a_rest_site() {
+    let mut app = at_a_rest_site();
+    let hp = app.run.hp;
+    app.run.hp = hp - 10;
+    ch(&mut app, '2'); // Upgrade a card
+    key(&mut app, KeyCode::Enter);
+    let text = render(&mut app);
+    assert!(text.contains("Upgrade which card?"), "{text}");
+    // Shows before and after.
+    assert!(
+        text.contains("Deal 6 damage.") && text.contains("Deal 8 damage."),
+        "{text}"
+    );
+    assert!(text.contains("→"), "{text}");
+    // Pick the first card.
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.run.deck.iter().filter(|c| c.upgraded).count(), 1);
+    assert!(app.run.deck[0].upgraded);
+    assert_eq!(app.run.hp, hp - 10, "upgrading is instead of resting");
+    assert_eq!(app.screen(), Screen::Map);
+}
+
+#[test]
+fn upgrade_picker_can_be_backed_out_of() {
+    let mut app = at_a_rest_site();
+    ch(&mut app, '2');
+    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Esc);
+    assert_eq!(app.screen(), Screen::Rest);
+    assert!(app.run.deck.iter().all(|c| !c.upgraded));
+}
+
+#[test]
+fn upgraded_cards_are_greyed_out_in_the_upgrade_picker() {
+    let mut app = at_a_rest_site();
+    app.run.deck[0].upgraded = true;
+    ch(&mut app, '2');
+    key(&mut app, KeyCode::Enter);
+    let entries = app.entries();
+    assert!(!entries[0].enabled && entries[0].title.contains("Cut+"));
+    assert!(entries[0].detail.contains("Already upgraded"));
+    assert!(entries[1].enabled);
+    // Choosing the disabled one does nothing.
+    app.run.hp -= 1;
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Rest);
+    assert!(app.notice.is_some());
+}
+
+#[test]
+fn a_fully_upgraded_deck_cannot_use_the_upgrade_option() {
+    let mut app = at_a_rest_site();
+    app.run.deck.iter_mut().for_each(|c| c.upgraded = true);
+    let entries = app.entries();
+    assert!(!entries[1].enabled);
+    assert!(entries[1].detail.contains("already upgraded"));
+}
+
+#[test]
+fn the_selected_hand_card_gets_a_tooltip_explaining_its_keywords() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[gloam_core::card::CardId::Sting]);
+    let text = render(&mut app);
+    assert!(
+        text.contains("25% less attack damage"),
+        "Weak is explained\n{text}"
+    );
+    assert!(
+        text.contains("Upgrade:") && text.contains("Apply 2 Weak"),
+        "{text}"
+    );
+}
+
+#[test]
+fn the_tooltip_follows_the_selection_with_keys_and_mouse() {
+    use gloam_core::card::CardId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::Sting, CardId::Slink, CardId::Miasma]);
+    let text = render(&mut app);
+    assert!(
+        text.contains("25% less attack damage") && !text.contains("Stays in your hand"),
+        "{text}"
+    );
+    key(&mut app, KeyCode::Right);
+    let text = render(&mut app);
+    assert!(text.contains("Stays in your hand"), "{text}");
+    assert!(!text.contains("25% less attack damage"), "{text}");
+    // Hover the third card.
+    let (x, y) = center_of(&app, Hit::Card(2));
+    mouse(&mut app, MouseEventKind::Moved, x, y);
+    let text = render(&mut app);
+    assert!(
+        text.contains("rest of the fight"),
+        "Power is explained\n{text}"
+    );
+    assert!(!text.contains("Stays in your hand"), "{text}");
+}
+
+#[test]
+fn no_tooltip_while_aiming_so_the_enemies_stay_visible() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[gloam_core::card::CardId::Sting]);
+    key(&mut app, KeyCode::Enter); // start aiming
+    assert!(app.combat.as_ref().unwrap().targeting.is_some());
+    let text = render(&mut app);
+    assert!(!text.contains("25% less attack damage"), "{text}");
+}
+
+#[test]
+fn keywords_are_highlighted_in_card_text() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[gloam_core::card::CardId::Sting]);
+    let buf = render_buf(&mut app);
+    // "Weak" on the card, and again as the tooltip's heading and in its text.
+    assert!(count_fg(&buf, "W", theme::KEYWORD) >= 1);
+}
+
+#[test]
+fn upgraded_cards_in_hand_show_their_upgrade() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[gloam_core::card::CardId::Cut]);
+    app.combat.as_mut().unwrap().combat.hand[0].upgraded = true;
+    let text = render(&mut app);
+    assert!(text.contains("Cut+") && text.contains("Deal 8"), "{text}");
+    assert!(text.contains("Upgraded"), "the tooltip says so\n{text}");
+    // And it really hits for 8.
+    let enemy_hp = app.combat.as_ref().unwrap().combat.enemies[0].hp;
+    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(
+        app.combat.as_ref().unwrap().combat.enemies[0].hp,
+        enemy_hp - 8
+    );
+}
+
+#[test]
+fn the_card_rewards_explain_the_highlighted_card() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    win_the_fight(&mut app);
+    assert_eq!(app.screen(), Screen::Rewards);
+    // The gold is highlighted first: no card, no tooltip.
+    let text = render(&mut app);
+    assert!(!text.contains("Upgrade:"), "{text}");
+    key(&mut app, KeyCode::Down); // first card
+    let text = render(&mut app);
+    assert!(text.contains("Upgrade:"), "{text}");
+    // Hovering another card moves the tooltip to it.
+    let (x, y) = center_of(&app, Hit::Choice(3));
+    mouse(&mut app, MouseEventKind::Moved, x, y);
+    let name = {
+        let cards = app.run.rewards.as_ref().unwrap().cards.as_ref().unwrap();
+        cards[2].upgraded_def().description()
+    };
+    let text = render(&mut app);
+    assert!(text.contains(&name), "{name}\n{text}");
+}
+
+#[test]
+fn u_shows_the_deck_upgraded_and_back() {
+    let mut app = App::new(seed());
+    key(&mut app, KeyCode::Enter);
+    ch(&mut app, 'd');
+    let text = render(&mut app);
+    assert!(
+        !text.contains("Cut+") && text.contains("Deal 6 damage."),
+        "{text}"
+    );
+    ch(&mut app, 'u');
+    assert!(app.show_upgrades);
+    assert_eq!(app.overlay, Some(Overlay::Deck), "u does not close it");
+    let text = render(&mut app);
+    assert!(
+        text.contains("Cut+") && text.contains("Deal 8 damage."),
+        "{text}"
+    );
+    assert!(text.contains("Showing every card upgraded"), "{text}");
+    ch(&mut app, 'u');
+    let text = render(&mut app);
+    assert!(!text.contains("Cut+"), "{text}");
+}
+
+#[test]
+fn the_deck_lists_real_upgrades_separately() {
+    let mut app = App::new(seed());
+    app.run.offers.clear();
+    app.run.deck[0].upgraded = true; // one of the five Cuts
+    ch(&mut app, 'd');
+    let text = render(&mut app);
+    assert!(
+        text.contains("1 x Cut+") && text.contains("4 x Cut"),
+        "{text}"
+    );
+}
+
+#[test]
+fn the_upgrade_preview_resets_when_the_viewer_reopens() {
+    let mut app = App::new(seed());
+    key(&mut app, KeyCode::Enter);
+    ch(&mut app, 'd');
+    ch(&mut app, 'u');
+    key(&mut app, KeyCode::Esc);
+    ch(&mut app, 'd');
+    assert!(!app.show_upgrades);
+}
+
+#[test]
+fn u_shows_the_library_upgraded() {
+    let mut app = App::main_menu(seed());
+    ch(&mut app, '3');
+    key(&mut app, KeyCode::Enter);
+    let text = render(&mut app);
+    assert!(text.contains("Deal 6") && !text.contains("Cut+"), "{text}");
+    assert!(text.contains("u: show upgraded cards"), "{text}");
+    ch(&mut app, 'u');
+    assert!(app.library.upgraded);
+    let text = render(&mut app);
+    assert!(text.contains("Cut+") && text.contains("Deal 8"), "{text}");
+    assert!(text.contains("u: showing upgraded cards"), "{text}");
+    // The panel for the selected card explains keywords.
+    key(&mut app, KeyCode::Right);
+    key(&mut app, KeyCode::Right);
+    key(&mut app, KeyCode::Right); // Sting
+    let text = render(&mut app);
+    assert!(text.contains("25% less attack damage"), "{text}");
+    assert!(text.contains("Upgraded"), "{text}");
+    // It survives changing tabs and back.
+    ch(&mut app, '2');
+    ch(&mut app, '1');
+    assert!(app.library.upgraded);
+}
+
+#[test]
+fn the_library_panel_follows_the_selected_card() {
+    let mut app = App::main_menu(seed());
+    ch(&mut app, '3');
+    key(&mut app, KeyCode::Enter);
+    let text = render(&mut app);
+    assert!(
+        text.contains("Upgrade:") && text.contains("Deal 8 damage."),
+        "{text}"
+    );
+    for _ in 0..3 {
+        key(&mut app, KeyCode::Right);
+    }
+    let text = render(&mut app);
+    assert!(text.contains("Apply 2 Weak"), "Sting's upgrade\n{text}");
 }

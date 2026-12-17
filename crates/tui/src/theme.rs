@@ -17,6 +17,8 @@ pub const GOOD: Color = Color::Rgb(112, 204, 124);
 pub const BAD: Color = Color::Rgb(238, 104, 104);
 pub const ACCENT: Color = Color::Rgb(154, 124, 232);
 pub const SELECT: Color = Color::Rgb(255, 232, 130);
+/// Game words in card text (Weak, Exhaust, ...).
+pub const KEYWORD: Color = Color::Rgb(120, 214, 232);
 
 pub fn kind_color(kind: CardKind) -> Color {
     match kind {

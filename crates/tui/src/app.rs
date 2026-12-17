@@ -75,7 +75,7 @@ pub struct MainMenu {
     pub editing: Option<String>,
 }
 
-pub const LIB_COLS: usize = 9;
+pub const LIB_COLS: usize = 7;
 pub const LIB_ROWS: usize = 2;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -116,6 +116,8 @@ pub struct LibraryState {
     pub cursor: usize,
     /// First visible row of the card grid.
     pub scroll: usize,
+    /// Show cards in their upgraded form.
+    pub upgraded: bool,
 }
 
 /// What the viewer opened with `d` or `p` shows.
@@ -151,6 +153,7 @@ pub enum Screen {
 /// Choosing a card from the deck to remove.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Pick {
+    RestUpgrade,
     RestRemove,
     ShopRemoval,
 }
@@ -167,6 +170,7 @@ pub enum Choice {
     /// Reopen unclaimed rewards.
     ReviewRewards,
     RestHeal,
+    RestUpgrade,
     RestRemove,
     ShopRemoval,
     Pick(usize),
@@ -236,6 +240,7 @@ pub fn run_error_text(e: RunError) -> &'static str {
         RunError::WrongRoom => "Not here.",
         RunError::NotEnoughGold => "Not enough gold.",
         RunError::AlreadySold => "Already sold.",
+        RunError::AlreadyUpgraded => "That card is already upgraded.",
     }
 }
 
@@ -247,6 +252,8 @@ pub struct App {
     pub picking: Option<Pick>,
     /// Deck / pile viewer.
     pub overlay: Option<Overlay>,
+    /// The deck / piles viewer shows every card upgraded.
+    pub show_upgrades: bool,
     /// Whether the rewards screen is showing. Closing it (to look at the map)
     /// doesn't forfeit anything; that only happens on entering the next room.
     pub rewards_open: bool,
@@ -281,6 +288,7 @@ impl App {
             cursor: 0,
             picking: None,
             overlay: None,
+            show_upgrades: false,
             rewards_open: false,
             notice: None,
             confirm_quit: false,
@@ -296,6 +304,7 @@ impl App {
                 tab: LibTab::Cards,
                 cursor: 0,
                 scroll: 0,
+                upgraded: false,
             },
             run_started: false,
         }
@@ -395,19 +404,35 @@ impl App {
 
     pub fn entries(&self) -> Vec<Entry> {
         let run = &self.run;
-        if self.picking.is_some() {
+        if let Some(pick) = self.picking {
             let mut v: Vec<Entry> = run
                 .deck
                 .iter()
                 .enumerate()
-                .map(|(i, id)| {
-                    let def = id.def();
-                    Entry::new(
-                        Choice::Pick(i),
-                        format!("{}  [{}]", def.name, def.cost),
-                        def.description(),
-                    )
-                    .color(theme::kind_color(def.kind))
+                .map(|(i, card)| {
+                    let def = card.def();
+                    let title = format!("{}  [{}]", def.display_name(), def.cost);
+                    let color = if def.upgraded {
+                        theme::GOOD
+                    } else {
+                        theme::kind_color(def.kind)
+                    };
+                    if pick == Pick::RestUpgrade {
+                        // Show what the upgrade does: before, then after.
+                        if def.upgraded {
+                            return Entry::new(Choice::Pick(i), title, "Already upgraded.")
+                                .enabled(false);
+                        }
+                        let up = card.id.upgraded_def();
+                        let detail = format!(
+                            "{}  →  {}  [{}]",
+                            def.description(),
+                            up.description(),
+                            up.cost
+                        );
+                        return Entry::new(Choice::Pick(i), title, detail).color(color);
+                    }
+                    Entry::new(Choice::Pick(i), title, def.description()).color(color)
                 })
                 .collect();
             v.push(Entry::new(
@@ -486,6 +511,17 @@ impl App {
                         format!("Heal {heal} HP ({} / {}).", run.hp, run.max_hp),
                     )
                     .color(theme::GOOD),
+                    Entry::new(
+                        Choice::RestUpgrade,
+                        "Upgrade a card",
+                        if run.has_upgradable_card() {
+                            "Improve a card in your deck for the rest of the run."
+                        } else {
+                            "Every card in your deck is already upgraded."
+                        },
+                    )
+                    .color(theme::KEYWORD)
+                    .enabled(run.has_upgradable_card()),
                     Entry::new(
                         Choice::RestRemove,
                         "Remove a card",
@@ -614,6 +650,10 @@ impl App {
                 Ok(())
             }
             Choice::RestHeal => self.run.rest_heal().map(|_| ()),
+            Choice::RestUpgrade => {
+                self.picking = Some(Pick::RestUpgrade);
+                Ok(())
+            }
             Choice::RestRemove => {
                 self.picking = Some(Pick::RestRemove);
                 Ok(())
@@ -625,6 +665,7 @@ impl App {
             Choice::Pick(i) => {
                 let pick = self.picking.take();
                 match pick {
+                    Some(Pick::RestUpgrade) => self.run.rest_upgrade(i).map(|_| ()),
                     Some(Pick::RestRemove) => self.run.rest_remove(i).map(|_| ()),
                     Some(Pick::ShopRemoval) => self.run.buy_removal(i).map(|_| ()),
                     None => Ok(()),
@@ -684,6 +725,7 @@ impl App {
             tab: LibTab::Cards,
             cursor: 0,
             scroll: 0,
+            upgraded: false,
         };
         self.mode = Mode::Library;
     }
@@ -779,6 +821,7 @@ impl App {
             tab,
             cursor: 0,
             scroll: 0,
+            ..self.library
         };
     }
 
@@ -798,6 +841,7 @@ impl App {
             KeyCode::Esc | KeyCode::Backspace | KeyCode::Char('q') => self.close_library(),
             KeyCode::Tab => self.lib_cycle_tab(1),
             KeyCode::BackTab => self.lib_cycle_tab(-1),
+            KeyCode::Char('u') => self.library.upgraded = !self.library.upgraded,
             KeyCode::Char('1') => self.lib_set_tab(LibTab::Cards),
             KeyCode::Char('2') => self.lib_set_tab(LibTab::Relics),
             KeyCode::Char('3') => self.lib_set_tab(LibTab::Enemies),
@@ -891,6 +935,10 @@ impl App {
             return;
         }
         if self.overlay.is_some() {
+            if key.code == KeyCode::Char('u') {
+                self.show_upgrades = !self.show_upgrades;
+                return;
+            }
             if matches!(
                 key.code,
                 KeyCode::Esc
@@ -910,11 +958,11 @@ impl App {
             }
             // d = your deck, p = this fight's piles. They are different things.
             KeyCode::Char('d') => {
-                self.overlay = Some(Overlay::Deck);
+                self.open_overlay(Overlay::Deck);
                 return;
             }
             KeyCode::Char('p') if self.combat.is_some() => {
-                self.overlay = Some(Overlay::Piles);
+                self.open_overlay(Overlay::Piles);
                 return;
             }
             _ => {}
@@ -924,6 +972,11 @@ impl App {
             Screen::Map => self.on_map_key(key.code),
             _ => self.on_menu_key(key.code),
         }
+    }
+
+    fn open_overlay(&mut self, which: Overlay) {
+        self.overlay = Some(which);
+        self.show_upgrades = false;
     }
 
     fn ask_to_quit(&mut self) {
@@ -1259,10 +1312,10 @@ impl App {
             Hit::Anywhere => self.finish_fight(),
             Hit::Piles => {
                 if self.combat.is_some() {
-                    self.overlay = Some(Overlay::Piles);
+                    self.open_overlay(Overlay::Piles);
                 }
             }
-            Hit::Deck => self.overlay = Some(Overlay::Deck),
+            Hit::Deck => self.open_overlay(Overlay::Deck),
             Hit::Rewards => self.rewards_open = self.run.rewards.is_some(),
             Hit::ConfirmYes
             | Hit::ConfirmMenu

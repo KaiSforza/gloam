@@ -9,7 +9,7 @@
 //! the player enters the next room (or act), which forfeits what is left.
 
 use crate::ancient::{percent_of, Ancient, Boon, Cost, Gain};
-use crate::card::{haunter_starter_deck, CardId};
+use crate::card::{haunter_starter_deck, CardRef};
 use crate::combat::{Combat, Phase};
 use crate::encounter::EncounterId;
 use crate::enemy::EnemyKind;
@@ -48,6 +48,8 @@ pub enum RunError {
     WrongRoom,
     NotEnoughGold,
     AlreadySold,
+    /// That card has already been upgraded.
+    AlreadyUpgraded,
 }
 
 /// The room the player is currently in, until it is finished.
@@ -66,7 +68,7 @@ pub struct Run {
     pub hp: i32,
     pub max_hp: i32,
     pub gold: i32,
-    pub deck: Vec<CardId>,
+    pub deck: Vec<CardRef>,
     pub relics: Vec<RelicId>,
     pub act: u32,
     /// Fights started so far; keys each fight's RNG streams.
@@ -101,7 +103,10 @@ impl Run {
             hp: STARTING_HP,
             max_hp: STARTING_HP,
             gold: STARTING_GOLD,
-            deck: haunter_starter_deck(),
+            deck: haunter_starter_deck()
+                .into_iter()
+                .map(CardRef::from)
+                .collect(),
             relics: vec![RelicId::PaleWick],
             act: 1,
             fights: 0,
@@ -225,7 +230,7 @@ impl Run {
     }
 
     /// Instead of healing, remove the card at `deck_index` from the deck.
-    pub fn rest_remove(&mut self, deck_index: usize) -> Result<CardId, RunError> {
+    pub fn rest_remove(&mut self, deck_index: usize) -> Result<CardRef, RunError> {
         if self.room != Some(Room::Rest) {
             return Err(RunError::WrongRoom);
         }
@@ -234,6 +239,27 @@ impl Run {
         }
         self.room = None;
         Ok(self.deck.remove(deck_index))
+    }
+
+    /// Instead of healing, upgrade the card at `deck_index`. Each card can be
+    /// upgraded once.
+    pub fn rest_upgrade(&mut self, deck_index: usize) -> Result<CardRef, RunError> {
+        if self.room != Some(Room::Rest) {
+            return Err(RunError::WrongRoom);
+        }
+        let card = self.deck.get_mut(deck_index).ok_or(RunError::BadChoice)?;
+        if card.upgraded {
+            return Err(RunError::AlreadyUpgraded);
+        }
+        card.upgraded = true;
+        let upgraded = *card;
+        self.room = None;
+        Ok(upgraded)
+    }
+
+    /// Whether the deck has any card left to upgrade.
+    pub fn has_upgradable_card(&self) -> bool {
+        self.deck.iter().any(|c| !c.upgraded)
     }
 
     // ---- shop -----------------------------------------------------------
@@ -261,7 +287,7 @@ impl Run {
         item.sold = true;
         let (card, price) = (item.item, item.price);
         self.gold -= price;
-        self.deck.push(card);
+        self.deck.push(CardRef::new(card));
         Ok(())
     }
 
@@ -287,7 +313,7 @@ impl Run {
 
     /// Pay to remove the card at `deck_index`. Once per shop; the price rises
     /// each time it is bought during the run.
-    pub fn buy_removal(&mut self, deck_index: usize) -> Result<CardId, RunError> {
+    pub fn buy_removal(&mut self, deck_index: usize) -> Result<CardRef, RunError> {
         let gold = self.gold;
         let deck_len = self.deck.len();
         let shop = self.shop_mut()?;
@@ -338,12 +364,18 @@ impl Run {
             Gain::HealFull => self.hp = self.max_hp,
             Gain::RemoveCards { card, count } => {
                 for _ in 0..count {
-                    if let Some(i) = self.deck.iter().position(|&c| c == card) {
+                    // Plain copies go first; upgraded ones are kept if possible.
+                    let at = self
+                        .deck
+                        .iter()
+                        .position(|c| c.id == card && !c.upgraded)
+                        .or_else(|| self.deck.iter().position(|c| c.id == card));
+                    if let Some(i) = at {
                         self.deck.remove(i);
                     }
                 }
             }
-            Gain::GainCard(c) => self.deck.push(c),
+            Gain::GainCard(c) => self.deck.push(CardRef::new(c)),
             Gain::CardChoice(rarity) => {
                 let mut rng = self.seed.stream_n(Stream::Events, 100 + self.act);
                 let cards = match rarity {
@@ -467,7 +499,7 @@ impl Run {
         let choices = r.cards.as_ref().ok_or(RunError::NothingToClaim)?;
         let card = *choices.get(index).ok_or(RunError::BadChoice)?;
         r.cards = None;
-        self.deck.push(card);
+        self.deck.push(CardRef::new(card));
         self.tidy_rewards();
         Ok(())
     }
@@ -504,6 +536,7 @@ impl Run {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::card::CardId;
     use crate::combat::Action;
 
     fn seed(n: u64) -> Seed {
@@ -667,7 +700,7 @@ mod tests {
         );
         r.choose_boon(0).unwrap();
         assert_eq!(r.gold, STARTING_GOLD - 75);
-        assert!(r.deck.contains(&CardId::Gale));
+        assert!(r.deck.contains(&CardRef::new(CardId::Gale)));
     }
 
     #[test]
@@ -685,7 +718,7 @@ mod tests {
         // It is claimed like any card reward.
         r.claim_card(1).unwrap();
         assert_eq!(r.deck.len(), deck + 1);
-        assert_eq!(*r.deck.last().unwrap(), cards[1]);
+        assert_eq!(*r.deck.last().unwrap(), CardRef::new(cards[1]));
         assert!(r.rewards.is_none());
     }
 
@@ -757,11 +790,11 @@ mod tests {
             }),
         );
         r.choose_boon(0).unwrap();
-        assert_eq!(r.deck.iter().filter(|&&c| c == CardId::Cut).count(), 3);
+        assert_eq!(r.deck.iter().filter(|c| c.id == CardId::Cut).count(), 3);
 
         offer_of(&mut r, Boon::gift(Gain::GainCard(CardId::Gale)));
         r.choose_boon(0).unwrap();
-        assert!(r.deck.contains(&CardId::Gale));
+        assert!(r.deck.contains(&CardRef::new(CardId::Gale)));
         assert_eq!(r.deck.len(), 11);
     }
 
@@ -821,6 +854,7 @@ mod tests {
         c.hand = vec![crate::card::Card {
             uid: 900,
             id: CardId::VenomKiss,
+            upgraded: false,
         }];
         c.apply(Action::PlayCard {
             hand_index: 0,
@@ -936,7 +970,7 @@ mod tests {
 
         r.claim_card(1).unwrap();
         assert_eq!(r.deck.len(), 13);
-        assert_eq!(*r.deck.last().unwrap(), card);
+        assert_eq!(*r.deck.last().unwrap(), CardRef::new(card));
         // Everything claimed: the reward screen is done.
         assert!(r.rewards.is_none());
     }
@@ -1167,10 +1201,94 @@ mod tests {
     }
 
     #[test]
+    fn resting_can_upgrade_a_card_instead() {
+        let (mut r, rest) = run_before(NodeKind::Rest);
+        r.enter_node(rest).unwrap();
+        r.hp = 30;
+        let card = r.deck[3];
+        assert!(!card.upgraded);
+        assert_eq!(r.rest_upgrade(99), Err(RunError::BadChoice));
+        assert!(r.room.is_some(), "a bad choice keeps the room");
+        assert_eq!(r.rest_upgrade(3), Ok(CardRef::upgraded(card.id)));
+        assert!(r.deck[3].upgraded);
+        assert_eq!(r.deck.len(), 12, "nothing added or removed");
+        assert_eq!(r.hp, 30, "upgrading is instead of resting");
+        assert_eq!(r.room, None);
+        assert_eq!(r.deck.iter().filter(|c| c.upgraded).count(), 1);
+    }
+
+    #[test]
+    fn a_card_can_only_be_upgraded_once() {
+        let (mut r, rest) = run_before(NodeKind::Rest);
+        r.enter_node(rest).unwrap();
+        r.deck[0].upgraded = true;
+        assert_eq!(r.rest_upgrade(0), Err(RunError::AlreadyUpgraded));
+        assert!(r.room.is_some(), "the room is kept");
+        assert!(r.has_upgradable_card());
+        r.deck.iter_mut().for_each(|c| c.upgraded = true);
+        assert!(!r.has_upgradable_card());
+    }
+
+    #[test]
+    fn upgraded_cards_fight_as_upgraded() {
+        let mut r = ready();
+        let sting = r.deck.iter().position(|c| c.id == CardId::Sting).unwrap();
+        r.deck[sting].upgraded = true;
+        let mut c = r.start_combat(&[EnemyKind::MireLeech]).unwrap();
+        let upgraded_in_play: Vec<_> = c
+            .hand
+            .iter()
+            .chain(&c.draw)
+            .filter(|x| x.upgraded)
+            .collect();
+        assert_eq!(upgraded_in_play.len(), 1);
+        assert_eq!(upgraded_in_play[0].id, CardId::Sting);
+
+        // Play it: 4 damage and 2 Weak.
+        c.hand = vec![*upgraded_in_play[0]];
+        let hp = c.enemies[0].hp;
+        c.apply(Action::PlayCard {
+            hand_index: 0,
+            target: Some(0),
+        })
+        .unwrap();
+        assert_eq!(c.enemies[0].hp, hp - 4);
+        assert_eq!(c.enemies[0].statuses.get(crate::status::Status::Weak), 2);
+    }
+
+    #[test]
+    fn removing_a_card_prefers_a_plain_copy_over_an_upgraded_one() {
+        let mut r = run();
+        r.deck
+            .iter_mut()
+            .filter(|c| c.id == CardId::Cut)
+            .take(1)
+            .for_each(|c| c.upgraded = true);
+        // The upgraded Cut comes first in the deck.
+        offer_of(
+            &mut r,
+            Boon::gift(Gain::RemoveCards {
+                card: CardId::Cut,
+                count: 1,
+            }),
+        );
+        r.choose_boon(0).unwrap();
+        assert_eq!(r.deck.iter().filter(|c| c.id == CardId::Cut).count(), 4);
+        assert_eq!(
+            r.deck
+                .iter()
+                .filter(|c| c.id == CardId::Cut && c.upgraded)
+                .count(),
+            1
+        );
+    }
+
+    #[test]
     fn rest_actions_need_a_rest_site() {
         let mut r = ready();
         assert_eq!(r.rest_heal(), Err(RunError::WrongRoom));
         assert_eq!(r.rest_remove(0), Err(RunError::WrongRoom));
+        assert_eq!(r.rest_upgrade(0), Err(RunError::WrongRoom));
         let start = r.map.start_nodes()[0];
         r.enter_node(start).unwrap();
         assert_eq!(r.rest_heal(), Err(RunError::WrongRoom));
@@ -1215,7 +1333,7 @@ mod tests {
         let second_price = shop(&r).cards[1].price;
         r.buy_card(0).unwrap();
         assert_eq!(r.gold, STARTING_GOLD - first.price);
-        assert_eq!(*r.deck.last().unwrap(), first.item);
+        assert_eq!(*r.deck.last().unwrap(), CardRef::new(first.item));
         assert!(shop(&r).cards[0].sold);
         assert_eq!(r.buy_card(0), Err(RunError::AlreadySold));
         // Too poor for the next one.

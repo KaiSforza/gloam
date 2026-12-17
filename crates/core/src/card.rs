@@ -3,6 +3,7 @@
 //! can't drift apart.
 
 use crate::combat::{calc_attack, calc_block};
+use crate::keyword::{split_keywords, Keyword};
 use crate::status::{Status, Statuses};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -84,6 +85,8 @@ pub struct CardDef {
     /// Happens when the card is discarded from hand by a card effect (not at
     /// end of turn). Must not need a target or a choice.
     pub on_discard: Vec<Effect>,
+    /// This is the upgraded version of the card.
+    pub upgraded: bool,
 }
 
 /// A piece of a card's rules text. Numbers that statuses can change (damage,
@@ -97,6 +100,8 @@ pub enum Segment {
         shown: i32,
         base: i32,
     },
+    /// A game word the UI highlights and can explain.
+    Keyword(Keyword, String),
 }
 
 fn text(s: impl Into<String>) -> Segment {
@@ -126,6 +131,94 @@ impl CardDef {
             ethereal: false,
             innate: false,
             on_discard: Vec::new(),
+            upgraded: false,
+        }
+    }
+
+    /// The name as shown to players: upgraded cards get a `+`.
+    pub fn display_name(&self) -> String {
+        if self.upgraded {
+            format!("{}+", self.name)
+        } else {
+            self.name.to_string()
+        }
+    }
+
+    // ---- upgrade helpers: bump the first matching effect ----
+
+    fn plus_damage(&mut self, n: i32) {
+        for e in &mut self.effects {
+            if let Effect::Damage { amount, .. } = e {
+                *amount += n;
+                return;
+            }
+        }
+    }
+
+    fn plus_block(&mut self, n: i32) {
+        for e in &mut self.effects {
+            if let Effect::Block(b) = e {
+                *b += n;
+                return;
+            }
+        }
+    }
+
+    fn plus_apply(&mut self, which: Status, n: i32) {
+        for e in &mut self.effects {
+            if let Effect::Apply { status, amount } = e {
+                if *status == which {
+                    *amount += n;
+                    return;
+                }
+            }
+        }
+    }
+
+    fn plus_self(&mut self, which: Status, n: i32) {
+        for e in &mut self.effects {
+            if let Effect::ApplySelf { status, amount } = e {
+                if *status == which {
+                    *amount += n;
+                    return;
+                }
+            }
+        }
+    }
+
+    fn plus_draw(&mut self, n: u32) {
+        for e in &mut self.effects {
+            if let Effect::Draw(d) = e {
+                *d += n;
+                return;
+            }
+        }
+    }
+
+    fn plus_multiplier(&mut self, n: i32) {
+        for e in &mut self.effects {
+            if let Effect::DamageFromStatus { multiplier, .. } = e {
+                *multiplier += n;
+                return;
+            }
+        }
+    }
+
+    fn plus_added_cards(&mut self, n: u32) {
+        for e in &mut self.effects {
+            if let Effect::AddToHand { count, .. } = e {
+                *count += n;
+                return;
+            }
+        }
+    }
+
+    fn fewer_random_discards(&mut self, n: u32) {
+        for e in &mut self.effects {
+            if let Effect::DiscardRandom(d) = e {
+                *d = d.saturating_sub(n);
+                return;
+            }
         }
     }
 
@@ -279,7 +372,20 @@ impl CardDef {
                 _ => merged.push(seg),
             }
         }
+        // Mark the game words so they can be highlighted.
         merged
+            .into_iter()
+            .flat_map(|seg| match seg {
+                Segment::Text(t) => split_keywords(&t)
+                    .into_iter()
+                    .map(|(k, s)| match k {
+                        Some(k) => Segment::Keyword(k, s),
+                        None => Segment::Text(s),
+                    })
+                    .collect::<Vec<_>>(),
+                other => vec![other],
+            })
+            .collect()
     }
 
     /// Plain rules text with the printed numbers.
@@ -287,10 +393,27 @@ impl CardDef {
         self.segments(&Statuses::default(), None)
             .iter()
             .map(|s| match s {
-                Segment::Text(t) => t.clone(),
+                Segment::Text(t) | Segment::Keyword(_, t) => t.clone(),
                 Segment::Number { shown, .. } => shown.to_string(),
             })
             .collect()
+    }
+
+    /// The game words this card uses, once each, in the order they appear
+    /// (plus Power for Power cards), for explaining them.
+    pub fn keywords(&self) -> Vec<Keyword> {
+        let mut out: Vec<Keyword> = Vec::new();
+        for seg in self.segments(&Statuses::default(), None) {
+            if let Segment::Keyword(k, _) = seg {
+                if !out.contains(&k) {
+                    out.push(k);
+                }
+            }
+        }
+        if self.kind == CardKind::Power && !out.contains(&Keyword::Power) {
+            out.insert(0, Keyword::Power);
+        }
+        out
     }
 
     /// What the card's first attack does to `target`: (damage per hit
@@ -713,14 +836,110 @@ impl CardId {
             .ethereal(),
         }
     }
+
+    /// The card after a rest-site upgrade. Each upgrade is a modest bump
+    /// (a few points, one more stack, or a cheaper cost), never a rewrite.
+    pub fn upgraded_def(self) -> CardDef {
+        let mut d = self.def();
+        d.upgraded = true;
+        match self {
+            CardId::Cut => d.plus_damage(2),
+            CardId::Shroud => d.plus_block(2),
+            CardId::Fade => d.plus_block(3),
+            // Weak lasts 2 turns instead of 1, and a little more damage.
+            CardId::Sting => {
+                d.plus_damage(1);
+                d.plus_apply(Status::Weak, 1);
+            }
+            CardId::VenomKiss => d.plus_apply(Status::Poison, 2),
+            CardId::Flurry => d.plus_damage(1),
+            CardId::Gale => d.plus_damage(2),
+            CardId::Siphon => d.plus_draw(1),
+            CardId::CreepingRot => d.plus_apply(Status::Poison, 2),
+            CardId::FesteringCut => {
+                d.plus_damage(1);
+                d.plus_apply(Status::Poison, 1);
+            }
+            CardId::Curdle => d.cost = 0,
+            CardId::Wither => d.plus_multiplier(1),
+            CardId::PlagueCloud => d.plus_apply(Status::Poison, 1),
+            CardId::Miasma | CardId::Fangs => d.cost = 0,
+            CardId::Skitter | CardId::NeedleStorm => d.plus_damage(1),
+            CardId::SliverStorm => d.plus_added_cards(1),
+            CardId::Sliver => d.plus_damage(2),
+            CardId::ShuffleStep => d.plus_draw(1),
+            CardId::LostLullaby | CardId::DeepSleep | CardId::Slink => d.plus_block(3),
+            CardId::RecklessDash => d.fewer_random_discards(1),
+            CardId::Grudge => d.plus_self(Status::Spite, 1),
+            CardId::DuskCloak => d.plus_self(Status::Murk, 1),
+            CardId::SwiftShadow => d.plus_self(Status::Dexterity, 1),
+            CardId::Slipstream => d.plus_block(2),
+            CardId::HauntingGaze => d.plus_apply(Status::Weak, 1),
+            CardId::ColdRush => d.plus_draw(1),
+            CardId::Ambush | CardId::FleetingCut => d.plus_damage(3),
+        }
+        d
+    }
+
+    pub fn def_for(self, upgraded: bool) -> CardDef {
+        if upgraded {
+            self.upgraded_def()
+        } else {
+            self.def()
+        }
+    }
 }
 
-/// A specific card in the deck. `uid` distinguishes duplicates (so the UI can
+/// A card as it sits in the deck: which card, and whether it is upgraded.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct CardRef {
+    pub id: CardId,
+    pub upgraded: bool,
+}
+
+impl CardRef {
+    pub fn new(id: CardId) -> CardRef {
+        CardRef {
+            id,
+            upgraded: false,
+        }
+    }
+
+    pub fn upgraded(id: CardId) -> CardRef {
+        CardRef { id, upgraded: true }
+    }
+
+    pub fn def(self) -> CardDef {
+        self.id.def_for(self.upgraded)
+    }
+}
+
+impl From<CardId> for CardRef {
+    fn from(id: CardId) -> CardRef {
+        CardRef::new(id)
+    }
+}
+
+/// A specific card in a fight. `uid` distinguishes duplicates (so the UI can
 /// track one card as it moves between piles).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Card {
     pub uid: u32,
     pub id: CardId,
+    pub upgraded: bool,
+}
+
+impl Card {
+    pub fn def(self) -> CardDef {
+        self.id.def_for(self.upgraded)
+    }
+
+    pub fn card_ref(self) -> CardRef {
+        CardRef {
+            id: self.id,
+            upgraded: self.upgraded,
+        }
+    }
 }
 
 /// The Haunter's starting deck.
@@ -805,6 +1024,145 @@ mod tests {
     fn rarity_names() {
         assert_eq!(CardRarity::Uncommon.name(), "Uncommon");
         assert_eq!(CardRarity::Special.name(), "Special");
+    }
+
+    #[test]
+    fn every_card_has_a_real_upgrade() {
+        for id in CardId::ALL {
+            let (base, up) = (id.def(), id.upgraded_def());
+            assert!(up.upgraded && !base.upgraded, "{id:?}");
+            let unflagged = CardDef {
+                upgraded: false,
+                ..up.clone()
+            };
+            assert_ne!(base, unflagged, "{id:?} upgrade changes nothing");
+            assert!(
+                base.description() != up.description() || up.cost < base.cost,
+                "{id:?}"
+            );
+            assert_eq!(base.name, up.name, "{id:?}");
+            assert_eq!(base.kind, up.kind, "{id:?}");
+            assert_eq!(base.target, up.target, "{id:?}");
+            assert!(up.cost <= base.cost, "{id:?} got dearer");
+            // Keywords stay as they are.
+            assert_eq!(
+                (base.exhaust, base.retain, base.ethereal, base.innate),
+                (up.exhaust, up.retain, up.ethereal, up.innate),
+                "{id:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn upgrades_are_modest() {
+        // Raising a number never more than doubles it, and a card never both
+        // gets cheaper and gets bigger numbers.
+        for id in CardId::ALL {
+            let (base, up) = (id.def(), id.upgraded_def());
+            let nums = |d: &CardDef| -> Vec<i32> {
+                d.segments(&Statuses::default(), None)
+                    .into_iter()
+                    .filter_map(|s| match s {
+                        Segment::Number { base, .. } => Some(base),
+                        _ => None,
+                    })
+                    .collect()
+            };
+            let (b, u) = (nums(&base), nums(&up));
+            assert_eq!(b.len(), u.len(), "{id:?}");
+            for (x, y) in b.iter().zip(&u) {
+                assert!(y <= &(x * 2), "{id:?}: {x} -> {y}");
+            }
+            if up.cost < base.cost {
+                assert_eq!(b, u, "{id:?} is cheaper and bigger");
+            }
+        }
+    }
+
+    #[test]
+    fn sting_plus_weakens_for_two_turns_and_hits_a_little_harder() {
+        let (base, up) = (CardId::Sting.def(), CardId::Sting.upgraded_def());
+        assert_eq!(base.description(), "Deal 3 damage. Apply 1 Weak.");
+        assert_eq!(up.description(), "Deal 4 damage. Apply 2 Weak.");
+        assert_eq!(up.display_name(), "Sting+");
+        assert_eq!(base.display_name(), "Sting");
+    }
+
+    #[test]
+    fn upgraded_cards_keep_their_rules() {
+        assert!(CardId::Slink.upgraded_def().retain);
+        assert!(CardId::Wither.upgraded_def().exhaust);
+        assert_eq!(CardId::Curdle.upgraded_def().cost, 0);
+        assert_eq!(
+            CardId::SliverStorm.upgraded_def().description(),
+            "Add 4 Slivers to your hand. Exhaust."
+        );
+        assert_eq!(
+            CardId::RecklessDash.upgraded_def().description(),
+            "Draw 3. Discard 1 card at random."
+        );
+    }
+
+    #[test]
+    fn card_refs_resolve_to_the_right_def() {
+        assert!(!CardRef::new(CardId::Cut).def().upgraded);
+        assert!(CardRef::upgraded(CardId::Cut).def().upgraded);
+        assert_eq!(CardRef::from(CardId::Cut), CardRef::new(CardId::Cut));
+        let c = Card {
+            uid: 1,
+            id: CardId::Cut,
+            upgraded: true,
+        };
+        assert_eq!(c.def(), CardId::Cut.upgraded_def());
+        assert_eq!(c.card_ref(), CardRef::upgraded(CardId::Cut));
+    }
+
+    #[test]
+    fn card_text_marks_its_keywords() {
+        let segs = CardId::Sting.def().segments(&Statuses::default(), None);
+        assert!(segs.contains(&Segment::Keyword(Keyword::Weak, "Weak".to_string())));
+        assert_eq!(CardId::Sting.def().keywords(), vec![Keyword::Weak]);
+        assert_eq!(
+            CardId::Slink.def().keywords(),
+            vec![Keyword::Block, Keyword::Retain]
+        );
+        // Powers always explain what a Power is.
+        assert_eq!(CardId::Miasma.def().keywords()[0], Keyword::Power);
+        assert!(CardId::Miasma.def().keywords().contains(&Keyword::Poison));
+        // Plain text is unchanged by the marking.
+        assert_eq!(CardId::Cut.def().description(), "Deal 6 damage.");
+    }
+
+    #[test]
+    fn every_keyword_in_card_text_can_be_explained() {
+        for id in CardId::ALL {
+            for up in [false, true] {
+                for k in id.def_for(up).keywords() {
+                    assert!(!k.explain().is_empty(), "{id:?} {k:?}");
+                }
+            }
+        }
+        // And the common ones really do show up somewhere.
+        let seen: std::collections::HashSet<Keyword> = CardId::ALL
+            .iter()
+            .flat_map(|c| c.def().keywords())
+            .collect();
+        for k in [
+            Keyword::Weak,
+            Keyword::Vulnerable,
+            Keyword::Poison,
+            Keyword::Block,
+            Keyword::Exhaust,
+            Keyword::Retain,
+            Keyword::Ethereal,
+            Keyword::Innate,
+            Keyword::Discard,
+            Keyword::Energy,
+            Keyword::Dexterity,
+            Keyword::Power,
+        ] {
+            assert!(seen.contains(&k), "{k:?} appears on no card");
+        }
     }
 
     #[test]
@@ -1032,7 +1390,7 @@ mod tests {
                 .segments(&Statuses::default(), None)
                 .iter()
                 .map(|s| match s {
-                    Segment::Text(t) => t.clone(),
+                    Segment::Text(t) | Segment::Keyword(_, t) => t.clone(),
                     Segment::Number { shown, .. } => shown.to_string(),
                 })
                 .collect();

@@ -92,4 +92,58 @@ makes them.
 | Cold Rush    | Uncommon | 0    | Gain 1 Energy. Draw 2. Exhaust.               |
 | Fleeting Cut | Uncommon | 0    | Deal 7 damage. Ethereal.                      |
 
+## Upgrades
+
+At a rest site you can **upgrade a card** instead of resting (or removing a card). Each
+card can be upgraded once, for the rest of the run. An upgrade is a modest bump: a few
+points, one more stack, or a lower cost. It never changes what the card is, and its
+keywords (Exhaust, Retain, ...) stay. Upgraded cards show a green name with a `+`.
+
+| Card         | Before                         | After                          |
+| ------------ | ------------------------------ | ------------------------------ |
+| Cut          | Deal 6 damage.                 | Deal 8 damage.                 |
+| Shroud       | Gain 5 Block.                  | Gain 7 Block.                  |
+| Fade         | Gain 7 Block.                  | Gain 10 Block.                 |
+| Sting        | Deal 3 damage. Apply 1 Weak.   | Deal 4 damage. Apply 2 Weak.   |
+| Venom Kiss   | Apply 5 Poison.                | Apply 7 Poison.                |
+| Flurry       | Deal 3 damage 3 times.         | Deal 4 damage 3 times.         |
+| Gale         | Deal 4 damage to ALL enemies.  | Deal 6 damage to ALL enemies.  |
+| Siphon       | Draw 2.                        | Draw 3.                        |
+| Creeping Rot | Apply 4 Poison.                | Apply 6 Poison.                |
+| Septic Cut   | Deal 4 damage. Apply 3 Poison. | Deal 5 damage. Apply 4 Poison. |
+| Curdle       | Costs 1.                       | Costs 0.                       |
+| Wither       | 2x the target's Poison.        | 3x the target's Poison.        |
+| Plague Cloud | Apply 3 Poison to ALL.         | Apply 4 Poison to ALL.         |
+| Miasma       | Costs 1.                       | Costs 0.                       |
+| Fangs        | Costs 1.                       | Costs 0.                       |
+| Skitter      | Deal 2 damage 2 times.         | Deal 3 damage 2 times.         |
+| Needle Storm | Deal 3 damage 2 times to ALL.  | Deal 4 damage 2 times to ALL.  |
+| Sliver Storm | Add 3 Slivers.                 | Add 4 Slivers.                 |
+| Sliver       | Deal 4 damage.                 | Deal 6 damage.                 |
+| Shuffle Step | Draw 2.                        | Draw 3.                        |
+| Lost Lullaby | Gain 6 Block.                  | Gain 9 Block.                  |
+| Deep Sleep   | Gain 12 Block.                 | Gain 15 Block.                 |
+| Wild Dash    | Discard 2 at random.           | Discard 1 at random.           |
+| Grudge       | 3 damage per discard.          | 4 damage per discard.          |
+| Dusk Cloak   | Turn end: 3 Block.             | Turn end: 4 Block.             |
+| Slink        | Gain 8 Block.                  | Gain 11 Block.                 |
+| Slipstream   | Gain 4 Block.                  | Gain 6 Block.                  |
+| Swift Shadow | Gain 2 Dexterity.              | Gain 3 Dexterity.              |
+| Dread Gaze   | Apply 1 Weak to ALL.           | Apply 2 Weak to ALL.           |
+| Cold Rush    | Draw 2.                        | Draw 3.                        |
+| Ambush       | Deal 8 damage.                 | Deal 11 damage.                |
+| Fleeting Cut | Deal 7 damage.                 | Deal 10 damage.                |
+
+Only the changed part is listed; everything else on the card stays the same. Sting is the
+example from the design: Weak lasts 2 turns instead of 1, and it hits for 1 more.
+
+Press `u` in the deck viewer, the pile viewer or the library to see every card upgraded.
+
+## Keywords in card text
+
+Game words in card text are highlighted (cyan). The card the player is looking at (the
+selected card in hand, the highlighted reward, the card under the cursor in the library)
+gets a popup that says what the card's upgrade does and explains each of its game words.
+The explanations live in `crates/core/src/keyword.rs`.
+
 [rewards]: design.md

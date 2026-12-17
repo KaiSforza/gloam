@@ -1,7 +1,7 @@
 //! UI-side state for a fight: which card is selected, targeting, and the
 //! text log. All rules stay in `gloam_core::combat`.
 
-use gloam_core::card::{CardId, Segment};
+use gloam_core::card::{CardRef, Segment};
 use gloam_core::combat::{Action, ActionError, Combat, Phase};
 use gloam_core::encounter::EncounterId;
 use gloam_core::event::{Combatant, Event};
@@ -66,9 +66,9 @@ pub fn describe(combat: &Combat, event: &Event) -> Option<String> {
     Some(match event {
         Event::TurnStarted { turn } => format!("-- Turn {turn} --"),
         Event::Shuffled => "The discard pile is shuffled into your draw pile.".to_string(),
-        Event::CardPlayed { card, .. } => format!("You play {}.", card.id.def().name),
-        Event::CardDiscarded { card } => format!("You discard {}.", card.id.def().name),
-        Event::CardExhausted { card } => format!("{} is exhausted.", card.id.def().name),
+        Event::CardPlayed { card, .. } => format!("You play {}.", card.def().display_name()),
+        Event::CardDiscarded { card } => format!("You discard {}.", card.def().display_name()),
+        Event::CardExhausted { card } => format!("{} is exhausted.", card.def().display_name()),
         Event::Damage {
             target,
             blocked,
@@ -114,7 +114,7 @@ pub fn describe(combat: &Combat, event: &Event) -> Option<String> {
         }
         Event::EnemyDied { enemy } => format!("{} dies.", enemy_label(combat, *enemy)),
         Event::RelicTriggered { relic } => format!("{} glows.", relic.name()),
-        Event::CardAdded { card, .. } => format!("{} is created.", card.id.def().name),
+        Event::CardAdded { card, .. } => format!("{} is created.", card.def().display_name()),
         Event::PowerTriggered { status } => format!("{} stirs.", status.name()),
         Event::Victory => "Victory!".to_string(),
         Event::Defeat => "You are defeated.".to_string(),
@@ -197,7 +197,7 @@ impl CombatUi {
             ));
             return;
         }
-        let def = self.combat.hand[hand_index].id.def();
+        let def = self.combat.hand[hand_index].def();
         match def.target {
             gloam_core::card::CardTarget::Enemy => {
                 // Always ask, even with a single enemy: the player confirms
@@ -286,7 +286,7 @@ impl CombatUi {
             .filter(|t| t.hand_index == hand_index)
             .and_then(|t| self.combat.enemies.get(t.cursor))
             .map(|e| &e.statuses);
-        card.id.def().segments(&self.combat.player.statuses, target)
+        card.def().segments(&self.combat.player.statuses, target)
     }
 
     /// What the card being aimed would do to `enemy`, if it is the highlighted
@@ -295,20 +295,24 @@ impl CombatUi {
         let t = self.targeting.filter(|t| t.cursor == enemy)?;
         let card = self.combat.hand.get(t.hand_index)?;
         let e = self.combat.enemies.get(enemy)?;
-        card.id
-            .def()
+        card.def()
             .damage_preview(&self.combat.player.statuses, &e.statuses)
     }
 
-    pub fn pile_counts(cards: &[gloam_core::card::Card]) -> Vec<(CardId, usize)> {
-        let mut counts: Vec<(CardId, usize)> = Vec::new();
+    /// How many of each distinct card (upgraded ones counted apart), by name.
+    pub fn pile_counts(cards: &[gloam_core::card::Card]) -> Vec<(CardRef, usize)> {
+        Self::count_refs(cards.iter().map(|c| c.card_ref()))
+    }
+
+    pub fn count_refs(cards: impl IntoIterator<Item = CardRef>) -> Vec<(CardRef, usize)> {
+        let mut counts: Vec<(CardRef, usize)> = Vec::new();
         for c in cards {
-            match counts.iter_mut().find(|(id, _)| *id == c.id) {
+            match counts.iter_mut().find(|(r, _)| *r == c) {
                 Some((_, n)) => *n += 1,
-                None => counts.push((c.id, 1)),
+                None => counts.push((c, 1)),
             }
         }
-        counts.sort_by_key(|(id, _)| id.def().name);
+        counts.sort_by_key(|(r, _)| (r.id.def().name, r.upgraded));
         counts
     }
 }
@@ -316,7 +320,7 @@ impl CombatUi {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gloam_core::card::{haunter_starter_deck, Card};
+    use gloam_core::card::{haunter_starter_deck, Card, CardId};
     use gloam_core::enemy::EnemyKind;
     use gloam_core::seed::Seed;
 
@@ -339,6 +343,7 @@ mod tests {
             .map(|(i, &id)| Card {
                 uid: 500 + i as u32,
                 id,
+                upgraded: false,
             })
             .collect();
     }
@@ -561,11 +566,18 @@ mod tests {
         let cards: Vec<Card> = [CardId::Shroud, CardId::Cut, CardId::Shroud]
             .iter()
             .enumerate()
-            .map(|(i, &id)| Card { uid: i as u32, id })
+            .map(|(i, &id)| Card {
+                uid: i as u32,
+                id,
+                upgraded: false,
+            })
             .collect();
         assert_eq!(
             CombatUi::pile_counts(&cards),
-            vec![(CardId::Cut, 1), (CardId::Shroud, 2)]
+            vec![
+                (CardRef::new(CardId::Cut), 1),
+                (CardRef::new(CardId::Shroud), 2)
+            ]
         );
     }
 

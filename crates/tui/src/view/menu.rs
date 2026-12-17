@@ -4,7 +4,10 @@
 use crate::app::{App, Choice, Entry, Hit, HitRegion, Screen};
 use crate::theme::{self, bold, fg};
 use crate::view::pick_title;
-use crate::widgets::{centered, draw_card, plain_segments, CardLook, CARD_H, CARD_W};
+use crate::widgets::{
+    centered, draw_card, draw_card_tooltip, plain_segments, CardLook, TipSide, CARD_H, CARD_W,
+};
+use gloam_core::card::CardRef;
 use gloam_core::run::{Room, Run};
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Modifier, Style};
@@ -14,6 +17,7 @@ use ratatui::Frame;
 
 const ROWS_PER_ENTRY: u16 = 3;
 const MENU_W: u16 = 100;
+const REWARDS_W: u16 = 144;
 
 fn header(app: &App) -> (String, Vec<Line<'static>>) {
     let run: &Run = &app.run;
@@ -101,7 +105,8 @@ fn draw_rewards(
     entries: &[Entry],
     cursor: usize,
 ) {
-    let rect = centered(area, MENU_W, 37);
+    // Wide enough to leave room beside the cards for the card's tooltip.
+    let rect = centered(area, REWARDS_W, 37);
     let block = Block::bordered()
         .border_type(BorderType::Rounded)
         .border_style(fg(theme::ACCENT))
@@ -132,6 +137,7 @@ fn draw_rewards(
     let total = (cards.len() as u16 * step).saturating_sub(2);
     let x0 = inner.x + inner.width.saturating_sub(total) / 2;
     let card_y = inner.y + 3;
+    let mut tip: Option<CardRef> = None;
     for (slot, (i, id)) in cards.iter().enumerate() {
         let selected = *i == cursor;
         let r = Rect::new(
@@ -140,20 +146,31 @@ fn draw_rewards(
             CARD_W,
             CARD_H,
         );
+        let card = CardRef::new(*id);
         draw_card(
             f,
             r,
-            *id,
+            card,
             CardLook {
                 selected,
                 playable: true,
             },
-            &plain_segments(*id),
+            &plain_segments(card),
         );
+        if selected {
+            tip = Some(card);
+        }
         app.hits.push(HitRegion {
             rect: Rect::new(r.x, card_y, CARD_W, CARD_H + 1),
             hit: Hit::Choice(*i),
         });
+    }
+
+    // Explain the highlighted card in a popup to the right of the whole row,
+    // so it never hides the other choices.
+    if let Some(card) = tip {
+        let last = Rect::new(x0 + total.saturating_sub(CARD_W), card_y, CARD_W, CARD_H);
+        draw_card_tooltip(f, inner, last, TipSide::Beside, card);
     }
 
     // Everything else as rows below the cards.

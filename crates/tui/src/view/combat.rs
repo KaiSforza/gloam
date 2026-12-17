@@ -4,9 +4,10 @@ use crate::app::{Hit, HitRegion};
 use crate::combat_ui::{enemy_label, CombatUi};
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
-    art_lines, bar, centered, draw_card, enemy_art, orbs, status_spans, CardLook, CARD_H, CARD_W,
-    PLAYER_ART,
+    art_lines, bar, centered, draw_card, draw_card_tooltip, enemy_art, orbs, status_spans,
+    CardLook, TipSide, CARD_H, CARD_W, PLAYER_ART,
 };
+use gloam_core::card::CardRef;
 use gloam_core::combat::{Combat, Phase};
 use gloam_core::rewards::RoomKind;
 use gloam_core::run::Run;
@@ -288,6 +289,7 @@ fn draw_hand(f: &mut Frame, area: Rect, ui: &CombatUi, hits: &mut Vec<HitRegion>
     let total = n * step - 1;
     let x0 = area.x + area.width.saturating_sub(total) / 2;
     let discarding = matches!(c.phase, Phase::Discarding { .. });
+    let mut tip: Option<(Rect, CardRef)> = None;
     for (i, card) in c.hand.iter().enumerate() {
         let selected = i == ui.selected && !ui.is_over();
         let x = x0 + i as u16 * step;
@@ -298,7 +300,7 @@ fn draw_hand(f: &mut Frame, area: Rect, ui: &CombatUi, hits: &mut Vec<HitRegion>
         draw_card(
             f,
             rect,
-            card.id,
+            card.card_ref(),
             CardLook { selected, playable },
             &ui.card_segments(i),
         );
@@ -306,6 +308,15 @@ fn draw_hand(f: &mut Frame, area: Rect, ui: &CombatUi, hits: &mut Vec<HitRegion>
             rect: Rect::new(x, area.y, CARD_W, CARD_H + 1),
             hit: Hit::Card(i),
         });
+        if selected {
+            tip = Some((rect, card.card_ref()));
+        }
+    }
+    // Explain the selected card, unless the player is busy aiming it (the
+    // enemies must stay in view then).
+    if let (Some((anchor, card)), None) = (tip, ui.targeting) {
+        let bounds = Rect::new(0, 1, f.area().width, f.area().height.saturating_sub(1));
+        draw_card_tooltip(f, bounds, anchor, TipSide::Above, card);
     }
 }
 

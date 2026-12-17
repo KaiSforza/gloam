@@ -1,8 +1,9 @@
 //! Reusable drawing pieces: bars, cards, placeholder art.
 
 use crate::theme::{self, bold, fg};
-use gloam_core::card::{CardId, CardKind, Segment};
+use gloam_core::card::{CardId, CardKind, CardRef, Segment};
 use gloam_core::enemy::EnemyKind;
+use gloam_core::keyword::split_keywords;
 use gloam_core::status::Statuses;
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use ratatui::style::{Color, Style};
@@ -240,12 +241,17 @@ pub struct CardLook {
 }
 
 /// Rules text with adjusted numbers colored: green when the real value is
-/// higher than the printed one, red when lower. With `colorize` off (an
-/// unplayable card) everything uses `base`.
+/// higher than the printed one, red when lower, and game words (Weak,
+/// Exhaust, ...) highlighted. With `colorize` off (an unplayable card)
+/// everything uses `base`.
 pub fn segment_spans(segs: &[Segment], base: Style, colorize: bool) -> Vec<Span<'static>> {
     segs.iter()
         .map(|s| match s {
             Segment::Text(t) => Span::styled(t.clone(), base),
+            Segment::Keyword(_, t) => {
+                let style = if colorize { bold(theme::KEYWORD) } else { base };
+                Span::styled(t.clone(), style)
+            }
             Segment::Number {
                 shown,
                 base: printed,
@@ -264,8 +270,8 @@ pub fn segment_spans(segs: &[Segment], base: Style, colorize: bool) -> Vec<Span<
 }
 
 /// The rules text of a card with no statuses in play.
-pub fn plain_segments(id: CardId) -> Vec<Segment> {
-    id.def().segments(&Statuses::default(), None)
+pub fn plain_segments(card: CardRef) -> Vec<Segment> {
+    card.def().segments(&Statuses::default(), None)
 }
 
 /// The name as a border title: padded with spaces when it fits, tight when
@@ -278,8 +284,9 @@ fn card_title(name: &str) -> String {
     }
 }
 
-pub fn draw_card(f: &mut Frame, area: Rect, id: CardId, look: CardLook, desc: &[Segment]) {
-    let def = id.def();
+pub fn draw_card(f: &mut Frame, area: Rect, card: CardRef, look: CardLook, desc: &[Segment]) {
+    let id = card.id;
+    let def = card.def();
     let color = theme::kind_color(def.kind);
     let border = if look.selected {
         bold(theme::SELECT)
@@ -288,18 +295,28 @@ pub fn draw_card(f: &mut Frame, area: Rect, id: CardId, look: CardLook, desc: &[
     } else {
         fg(theme::DIM)
     };
-    let name_style = if look.playable {
-        bold(theme::TEXT)
-    } else {
+    let name_style = if !look.playable {
         fg(theme::DIM)
+    } else if def.upgraded {
+        bold(theme::GOOD)
+    } else {
+        bold(theme::TEXT)
     };
     let cost_style = if look.playable {
         bold(theme::ENERGY)
     } else {
         fg(theme::DIM)
     };
-    // The name fills the border title, so the cost lives inside the card.
-    let title = Line::styled(card_title(def.name), name_style);
+    // The name fills the border title, so the cost lives inside the card. An
+    // upgraded name gets its "+" when it fits; the "+" is always on the cost
+    // row too, so long names don't lose it.
+    let shown = def.display_name();
+    let name = if shown.chars().count() <= (CARD_W - 2) as usize {
+        shown
+    } else {
+        def.name.to_string()
+    };
+    let title = Line::styled(card_title(&name), name_style);
     let kind = match def.kind {
         CardKind::Attack => "Attack",
         CardKind::Skill => "Skill",
@@ -325,10 +342,19 @@ pub fn draw_card(f: &mut Frame, area: Rect, id: CardId, look: CardLook, desc: &[
         Constraint::Min(0),
     ])
     .areas(inner);
-    f.render_widget(
-        Paragraph::new(Line::styled(format!("Cost {}", def.cost), cost_style)),
-        cost_area,
-    );
+    let mut cost_line = vec![Span::styled(format!("Cost {}", def.cost), cost_style)];
+    if def.upgraded {
+        let used = format!("Cost {}", def.cost).chars().count();
+        let pad = (cost_area.width as usize).saturating_sub(used + 1);
+        let plus = if look.playable {
+            bold(theme::GOOD)
+        } else {
+            fg(theme::DIM)
+        };
+        cost_line.push(Span::raw(" ".repeat(pad)));
+        cost_line.push(Span::styled("+", plus));
+    }
+    f.render_widget(Paragraph::new(Line::from(cost_line)), cost_area);
     let art_color = if look.playable { color } else { theme::DIM };
     f.render_widget(
         Paragraph::new(art_lines(&card_art(id), art_color, art_color)).alignment(Alignment::Center),
@@ -343,6 +369,152 @@ pub fn draw_card(f: &mut Frame, area: Rect, id: CardId, look: CardLook, desc: &[
         Paragraph::new(Line::from(segment_spans(desc, text_style, look.playable)))
             .wrap(Wrap { trim: true }),
         text_area,
+    );
+}
+
+// ---- card tooltips --------------------------------------------------------
+
+pub const TIP_W: u16 = 40;
+
+/// Greedy word wrap.
+pub fn wrap_text(text: &str, width: usize) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    let mut cur = String::new();
+    for word in text.split_whitespace() {
+        let len = cur.chars().count();
+        if len > 0 && len + 1 + word.chars().count() > width {
+            lines.push(std::mem::take(&mut cur));
+        }
+        if !cur.is_empty() {
+            cur.push(' ');
+        }
+        cur.push_str(word);
+    }
+    if !cur.is_empty() {
+        lines.push(cur);
+    }
+    lines
+}
+
+/// A line of ordinary text with game words highlighted.
+fn keyworded(text: &str, base: Style) -> Line<'static> {
+    Line::from(
+        split_keywords(text)
+            .into_iter()
+            .map(|(k, s)| match k {
+                Some(_) => Span::styled(s, bold(theme::KEYWORD)),
+                None => Span::styled(s, base),
+            })
+            .collect::<Vec<_>>(),
+    )
+}
+
+/// What the popup next to a card says: which card it is, what its upgrade
+/// would do (or that it has one), and what each of its game words means.
+pub fn tooltip_lines(card: CardRef, width: usize) -> Vec<Line<'static>> {
+    let def = card.def();
+    let mut lines: Vec<Line<'static>> = Vec::new();
+    let kind = match def.kind {
+        CardKind::Attack => "Attack",
+        CardKind::Skill => "Skill",
+        CardKind::Power => "Power",
+    };
+    let rarity = card.id.rarity();
+    lines.push(Line::from(vec![
+        Span::styled(
+            rarity.name(),
+            bold(theme::rarity_color(rarity).unwrap_or(theme::DIM)),
+        ),
+        Span::styled(format!("  {kind}  Cost {}", def.cost), fg(theme::DIM)),
+    ]));
+    if def.upgraded {
+        lines.push(Line::styled("Upgraded", bold(theme::GOOD)));
+    } else {
+        let up = card.id.upgraded_def();
+        lines.push(Line::styled("Upgrade:", fg(theme::DIM)));
+        for l in wrap_text(&up.description(), width) {
+            lines.push(keyworded(&l, fg(theme::TEXT)));
+        }
+        if up.cost < def.cost {
+            lines.push(Line::styled(
+                format!("Costs {} instead of {}.", up.cost, def.cost),
+                fg(theme::GOOD),
+            ));
+        }
+    }
+    for k in def.keywords() {
+        lines.push(Line::raw(""));
+        lines.push(Line::styled(k.name(), bold(theme::KEYWORD)));
+        for l in wrap_text(k.explain(), width) {
+            lines.push(keyworded(&l, fg(theme::TEXT)));
+        }
+    }
+    lines
+}
+
+/// Where a tooltip goes relative to the card it describes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TipSide {
+    /// Above the card, centered on it.
+    Above,
+    /// Beside the card: on its right if there is room, else its left.
+    Beside,
+}
+
+/// The rect for a popup of `w` x `h` next to `anchor`, kept inside `bounds`.
+pub fn tooltip_rect(bounds: Rect, anchor: Rect, side: TipSide, w: u16, h: u16) -> Rect {
+    let w = w.min(bounds.width);
+    let h = h.min(bounds.height);
+    let (x, y) = match side {
+        TipSide::Above => (
+            (anchor.x + anchor.width / 2).saturating_sub(w / 2),
+            anchor.y.saturating_sub(h),
+        ),
+        TipSide::Beside => {
+            let right = anchor.right() + 1;
+            let x = if right + w <= bounds.right() {
+                right
+            } else {
+                anchor.x.saturating_sub(w + 1)
+            };
+            (x, anchor.y)
+        }
+    };
+    let x = x.clamp(bounds.x, bounds.right().saturating_sub(w).max(bounds.x));
+    let y = y.clamp(bounds.y, bounds.bottom().saturating_sub(h).max(bounds.y));
+    Rect::new(x, y, w, h)
+}
+
+/// Draw the popup for `card` next to `anchor`. Drawn on top of whatever is
+/// there, so call it after the cards.
+pub fn draw_card_tooltip(f: &mut Frame, bounds: Rect, anchor: Rect, side: TipSide, card: CardRef) {
+    let lines = tooltip_lines(card, (TIP_W - 4) as usize);
+    let h = lines.len() as u16 + 2;
+    let rect = tooltip_rect(bounds, anchor, side, TIP_W, h);
+    draw_tooltip_box(f, rect, card, lines);
+}
+
+/// The popup, drawn into exactly `rect`.
+pub fn draw_tooltip_box(f: &mut Frame, rect: Rect, card: CardRef, lines: Vec<Line<'static>>) {
+    let def = card.def();
+    f.render_widget(Clear, rect);
+    let block = Block::bordered()
+        .border_type(BorderType::Rounded)
+        .border_style(bold(theme::ACCENT))
+        .title(Line::styled(
+            format!(" {} ", def.display_name()),
+            bold(theme::kind_color(def.kind)),
+        ));
+    let inner = block.inner(rect);
+    f.render_widget(block, rect);
+    f.render_widget(
+        Paragraph::new(lines),
+        Rect::new(
+            inner.x + 1,
+            inner.y,
+            inner.width.saturating_sub(2),
+            inner.height,
+        ),
     );
 }
 
@@ -435,28 +607,170 @@ mod tests {
         let rows = (CARD_H - 2 - 1 - 5) as usize;
         let width = (CARD_W - 2) as usize;
         for id in CardId::ALL {
-            let text: String = plain_segments(id)
-                .iter()
-                .map(|s| match s {
-                    Segment::Text(t) => t.clone(),
-                    Segment::Number { shown, .. } => shown.to_string(),
-                })
-                .collect();
-            let mut lines = 1;
-            let mut len = 0;
-            for word in text.split_whitespace() {
-                let w = word.chars().count();
-                if len == 0 {
-                    len = w;
-                } else if len + 1 + w <= width {
-                    len += 1 + w;
-                } else {
-                    lines += 1;
-                    len = w;
+            for upgraded in [false, true] {
+                let card = CardRef { id, upgraded };
+                let text: String = plain_segments(card)
+                    .iter()
+                    .map(|s| match s {
+                        Segment::Text(t) | Segment::Keyword(_, t) => t.clone(),
+                        Segment::Number { shown, .. } => shown.to_string(),
+                    })
+                    .collect();
+                let lines = wrap_text(&text, width).len();
+                assert!(lines <= rows, "{card:?} needs {lines} rows: {text}");
+            }
+        }
+    }
+
+    #[test]
+    fn keywords_in_card_text_are_highlighted() {
+        let segs = plain_segments(CardRef::new(CardId::Sting));
+        let spans = segment_spans(&segs, fg(theme::TEXT), true);
+        let weak = spans.iter().find(|s| s.content == "Weak").expect("Weak");
+        assert_eq!(weak.style.fg, Some(theme::KEYWORD));
+        let plain = spans.iter().find(|s| s.content.contains("Deal")).unwrap();
+        assert_eq!(plain.style.fg, Some(theme::TEXT));
+        // Unplayable cards stay uniformly dim.
+        let dim = segment_spans(&segs, fg(theme::DIM), false);
+        assert!(dim.iter().all(|s| s.style.fg == Some(theme::DIM)));
+    }
+
+    fn tip_text(card: CardRef) -> String {
+        tooltip_lines(card, (TIP_W - 4) as usize)
+            .iter()
+            .map(|l| {
+                l.spans
+                    .iter()
+                    .map(|s| s.content.as_ref())
+                    .collect::<String>()
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
+    #[test]
+    fn tooltips_explain_each_keyword_on_the_card() {
+        let t = tip_text(CardRef::new(CardId::Sting));
+        assert!(
+            t.contains("Weak") && t.contains("25% less attack damage"),
+            "{t}"
+        );
+        let t = tip_text(CardRef::new(CardId::Slink));
+        assert!(t.contains("Block") && t.contains("Retain"), "{t}");
+        assert!(t.contains("Stays in your hand"), "{t}");
+        let t = tip_text(CardRef::new(CardId::Miasma));
+        assert!(
+            t.contains("Power") && t.contains("rest of the fight"),
+            "{t}"
+        );
+        assert!(t.contains("Poison"), "{t}");
+    }
+
+    #[test]
+    fn tooltips_say_what_the_upgrade_does_or_that_it_happened() {
+        let t = tip_text(CardRef::new(CardId::Sting));
+        assert!(
+            t.contains("Upgrade:") && t.contains("Deal 4 damage. Apply 2 Weak."),
+            "{t}"
+        );
+        let t = tip_text(CardRef::upgraded(CardId::Sting));
+        assert!(t.contains("Upgraded") && !t.contains("Upgrade:"), "{t}");
+        let t = tip_text(CardRef::new(CardId::Curdle));
+        assert!(t.contains("Costs 0 instead of 1"), "{t}");
+    }
+
+    #[test]
+    fn every_tooltip_fits_the_screen_and_its_lines_fit_the_box() {
+        for id in CardId::ALL {
+            for upgraded in [false, true] {
+                let card = CardRef { id, upgraded };
+                let lines = tooltip_lines(card, (TIP_W - 4) as usize);
+                assert!(lines.len() + 2 <= 30, "{card:?}: {} lines", lines.len());
+                for l in &lines {
+                    let w: usize = l.spans.iter().map(|s| s.content.chars().count()).sum();
+                    assert!(w <= (TIP_W - 4) as usize, "{card:?}: {l:?}");
                 }
             }
-            assert!(lines <= rows, "{id:?} needs {lines} rows: {text}");
         }
+    }
+
+    #[test]
+    fn tooltip_placement_stays_inside_the_screen() {
+        let bounds = Rect::new(0, 1, 150, 39);
+        // Above a hand card near the right edge: shifted left to fit.
+        let hand_card = Rect::new(136, 22, CARD_W, CARD_H);
+        let r = tooltip_rect(bounds, hand_card, TipSide::Above, 40, 14);
+        assert!(r.right() <= 150 && r.bottom() <= hand_card.y, "{r:?}");
+        // Beside: right when there is room, left when there isn't.
+        let a = Rect::new(20, 5, CARD_W, CARD_H);
+        let r = tooltip_rect(bounds, a, TipSide::Beside, 40, 14);
+        assert_eq!(r.x, a.right() + 1);
+        let a = Rect::new(120, 5, CARD_W, CARD_H);
+        let r = tooltip_rect(bounds, a, TipSide::Beside, 40, 14);
+        assert!(r.right() < a.x, "{r:?}");
+        // Too tall: pulled back on screen.
+        let r = tooltip_rect(
+            bounds,
+            Rect::new(20, 30, CARD_W, CARD_H),
+            TipSide::Beside,
+            40,
+            25,
+        );
+        assert!(r.bottom() <= bounds.bottom(), "{r:?}");
+        // Above a card at the very top is pushed down, not off screen.
+        let r = tooltip_rect(
+            bounds,
+            Rect::new(20, 2, CARD_W, CARD_H),
+            TipSide::Above,
+            40,
+            14,
+        );
+        assert!(r.y >= bounds.y);
+    }
+
+    #[test]
+    fn wrapping_never_exceeds_the_width() {
+        for line in wrap_text("one two three four five six seven eight nine ten", 12) {
+            assert!(line.chars().count() <= 12, "{line}");
+        }
+        assert!(wrap_text("", 10).is_empty());
+        assert_eq!(
+            wrap_text("supercalifragilistic", 5),
+            vec!["supercalifragilistic"]
+        );
+    }
+
+    #[test]
+    fn upgraded_cards_look_upgraded() {
+        use ratatui::backend::TestBackend;
+        use ratatui::Terminal;
+        let mut t = Terminal::new(TestBackend::new(CARD_W, CARD_H)).unwrap();
+        let card = CardRef::upgraded(CardId::Cut);
+        t.draw(|f| {
+            draw_card(
+                f,
+                Rect::new(0, 0, CARD_W, CARD_H),
+                card,
+                CardLook {
+                    selected: false,
+                    playable: true,
+                },
+                &plain_segments(card),
+            )
+        })
+        .unwrap();
+        let buf = t.backend().buffer().clone();
+        let row = |y: u16| -> String { (0..CARD_W).map(|x| buf[(x, y)].symbol()).collect() };
+        assert!(row(0).contains("Cut+"), "{}", row(0));
+        assert!(
+            row(1).contains("Cost 1") && row(1).contains('+'),
+            "{}",
+            row(1)
+        );
+        assert!(row(7).contains("Deal 8"), "{}", row(7));
+        // The name is green.
+        let name_cell = (0..CARD_W).find(|&x| buf[(x, 0)].symbol() == "C").unwrap();
+        assert_eq!(buf[(name_cell, 0)].fg, theme::GOOD);
     }
 
     #[test]

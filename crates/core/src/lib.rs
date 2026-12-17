@@ -6,6 +6,7 @@ pub mod combat;
 pub mod encounter;
 pub mod enemy;
 pub mod event;
+pub mod keyword;
 pub mod map;
 pub mod relic;
 pub mod rewards;

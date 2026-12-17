@@ -279,7 +279,7 @@ impl Boon {
             Gain::RandomRelic => RelicId::OFFERABLE.iter().any(|r| !run.relics.contains(r)),
             Gain::HealFull => run.hp < run.max_hp,
             Gain::RemoveCards { card, count } => {
-                run.deck.iter().filter(|&&c| c == card).count() >= count as usize
+                run.deck.iter().filter(|c| c.id == card).count() >= count as usize
             }
             Gain::Gold(_) | Gain::MaxHpPercent(_) | Gain::GainCard(_) | Gain::CardChoice(_) => true,
         };
@@ -488,7 +488,7 @@ mod tests {
     #[test]
     fn remove_is_unavailable_without_enough_copies() {
         let mut r = run();
-        r.deck.retain(|&c| c != CardId::Cut);
+        r.deck.retain(|c| c.id != CardId::Cut);
         let b = Boon::gift(Gain::RemoveCards {
             card: CardId::Cut,
             count: 2,

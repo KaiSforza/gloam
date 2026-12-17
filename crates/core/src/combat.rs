@@ -3,7 +3,7 @@
 //! Drive it with [`Combat::apply`]; each call returns the [`Event`]s that
 //! happened. All randomness comes from the two RNG streams it owns.
 
-use crate::card::{Card, CardDef, CardId, CardKind, CardTarget, Effect};
+use crate::card::{Card, CardDef, CardId, CardKind, CardRef, CardTarget, Effect};
 use crate::enemy::{Enemy, EnemyKind, EnemyMove, MoveAction};
 use crate::event::{Combatant, Event};
 use crate::relic::RelicId;
@@ -116,10 +116,10 @@ pub fn calc_block(base: i32, who: &Statuses) -> i32 {
 impl Combat {
     /// Start a fight. `fight_index` makes each fight in a run use its own
     /// RNG sequences.
-    pub fn new(
+    pub fn new<D: Into<CardRef> + Copy>(
         seed: Seed,
         fight_index: u32,
-        deck: &[CardId],
+        deck: &[D],
         player_hp: i32,
         player_max_hp: i32,
         enemies: &[EnemyKind],
@@ -136,10 +136,10 @@ impl Combat {
     }
 
     /// Like [`Combat::new`], with the player's relics in effect.
-    pub fn with_relics(
+    pub fn with_relics<D: Into<CardRef> + Copy>(
         seed: Seed,
         fight_index: u32,
-        deck: &[CardId],
+        deck: &[D],
         player_hp: i32,
         player_max_hp: i32,
         enemies: &[EnemyKind],
@@ -152,13 +152,20 @@ impl Combat {
         let mut draw: Vec<Card> = deck
             .iter()
             .enumerate()
-            .map(|(i, &id)| Card { uid: i as u32, id })
+            .map(|(i, &c)| {
+                let c: CardRef = c.into();
+                Card {
+                    uid: i as u32,
+                    id: c.id,
+                    upgraded: c.upgraded,
+                }
+            })
             .collect();
         rng_shuffle.shuffle(&mut draw);
         // Innate cards go on top of the draw pile (the end of the vec), so
         // they are in the opening hand.
         let (innate, mut rest): (Vec<Card>, Vec<Card>) =
-            draw.into_iter().partition(|c| c.id.def().innate);
+            draw.into_iter().partition(|c| c.def().innate);
         rest.extend(innate);
         let draw = rest;
         let next_uid = deck.len() as u32;
@@ -229,7 +236,7 @@ impl Combat {
     }
 
     pub fn card_def(&self, hand_index: usize) -> Option<CardDef> {
-        self.hand.get(hand_index).map(|c| c.id.def())
+        self.hand.get(hand_index).map(|c| c.def())
     }
 
     pub fn can_play(&self, hand_index: usize) -> bool {
@@ -287,7 +294,7 @@ impl Combat {
             return Err(ActionError::WrongPhase);
         }
         let card = *self.hand.get(idx).ok_or(ActionError::BadHandIndex)?;
-        let def = card.id.def();
+        let def = card.def();
         if def.cost > self.player.energy {
             return Err(ActionError::NotEnoughEnergy);
         }
@@ -400,7 +407,7 @@ impl Combat {
         let card = self.hand.remove(idx);
         self.discard.push(card);
         self.events.push(Event::CardDiscarded { card });
-        for effect in card.id.def().on_discard {
+        for effect in card.def().on_discard {
             self.resolve_effect(effect, &[]);
         }
         let spite = self.player.statuses.get(Status::Spite);
@@ -419,6 +426,7 @@ impl Combat {
         let card = Card {
             uid: self.next_uid,
             id,
+            upgraded: false,
         };
         self.next_uid += 1;
         card
@@ -431,7 +439,7 @@ impl Combat {
         // End of turn: retained cards stay, ethereal ones are exhausted, the
         // rest are discarded. None of this triggers discard effects.
         for card in mem::take(&mut self.hand) {
-            let def = card.id.def();
+            let def = card.def();
             if def.retain {
                 self.hand.push(card);
             } else if def.ethereal {
@@ -766,6 +774,7 @@ mod tests {
             .map(|(i, &id)| Card {
                 uid: 1000 + i as u32,
                 id,
+                upgraded: false,
             })
             .collect();
     }
@@ -1424,6 +1433,7 @@ mod tests {
             .map(|i| Card {
                 uid: 700 + i,
                 id: CardId::Cut,
+                upgraded: false,
             })
             .collect();
         play(&mut c, 0, None); // only card left is discarded automatically
@@ -1481,6 +1491,7 @@ mod tests {
                 .map(|i| Card {
                     uid: 800 + i,
                     id: CardId::Cut,
+                    upgraded: false,
                 })
                 .collect();
             set_hand(&mut c, &[CardId::RecklessDash, CardId::LostLullaby]);

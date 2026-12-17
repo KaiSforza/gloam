@@ -183,6 +183,7 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &App) {
 /// Title for the card-removal picker.
 pub(crate) fn pick_title(pick: Pick) -> &'static str {
     match pick {
+        Pick::RestUpgrade => "Upgrade which card?",
         Pick::RestRemove => "Remove which card?",
         Pick::ShopRemoval => "Pay to remove which card?",
     }
