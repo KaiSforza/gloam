@@ -102,6 +102,8 @@ pub enum Hit {
     Choice(usize),
     /// An available node on the map (index into `available_nodes`).
     Node(usize),
+    /// Any room on the map, to point at (it can't be clicked).
+    MapNode(usize),
     /// Anywhere: used by the victory/defeat banner.
     Anywhere,
     /// The draw / discard / exhaust counts in combat.
@@ -409,6 +411,8 @@ pub struct App {
     /// The card being looked at in the deck / piles viewer.
     /// How the deck viewer is filtered and sorted.
     pub deck_view: CardView,
+    /// The map room the pointer is over.
+    pub map_hover: Option<usize>,
     pub overlay_cursor: usize,
     /// The pile showing in the piles viewer (draw, discard, exhaust).
     pub overlay_tab: usize,
@@ -509,6 +513,7 @@ impl App {
                 view: CardView::default(),
             },
             deck_view: CardView::default(),
+            map_hover: None,
             run_started: false,
             anim: Anim::default(),
             anchors: Anchors::default(),
@@ -2131,6 +2136,15 @@ impl App {
             Mode::Library => return self.on_library_mouse(m),
             Mode::Run => {}
         }
+        // The room under the pointer, for the map to light up its way.
+        self.map_hover = match m.kind {
+            MouseEventKind::Moved | MouseEventKind::Drag(_) => match self.hit_at(m.column, m.row) {
+                Some(Hit::MapNode(id)) => Some(id),
+                Some(Hit::Node(i)) => self.run.available_nodes().get(i).copied(),
+                _ => None,
+            },
+            _ => None,
+        };
         if self.confirm_quit {
             match m.kind {
                 MouseEventKind::Moved | MouseEventKind::Drag(_) => {
@@ -2359,7 +2373,7 @@ impl App {
             Hit::MapButton => self.open_overlay(Overlay::Map),
             Hit::Return => self.return_to_room(),
             Hit::Options => self.open_options(),
-            Hit::Relic(_) | Hit::OptRow(_) | Hit::Player => {}
+            Hit::Relic(_) | Hit::OptRow(_) | Hit::Player | Hit::MapNode(_) => {}
             Hit::Rewards => self.rewards_open = self.run.rewards.is_some(),
             Hit::ConfirmYes
             | Hit::ConfirmMenu

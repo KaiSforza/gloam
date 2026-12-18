@@ -198,11 +198,25 @@ fn centered_line(spans: Vec<Span<'static>>) -> Line<'static> {
 
 /// The health bar. With Block the whole bar turns blue (even the missing
 /// part) and the amount sits inside its left end.
-fn health_bar(hp: i32, max: i32, block: i32) -> Line<'static> {
-    let filled = if max <= 0 || hp <= 0 {
-        0
-    } else {
-        ((hp as usize * BAR_W).div_ceil(max as usize)).clamp(1, BAR_W)
+///
+/// `doomed` is the health an attack being aimed would remove: that part of
+/// the bar flashes (steadily lit when there is no animation clock).
+fn health_bar(hp: i32, max: i32, block: i32, doomed: i32, pulse_ms: Option<u64>) -> Line<'static> {
+    let cells = |hp: i32| {
+        if max <= 0 || hp <= 0 {
+            0
+        } else {
+            ((hp as usize * BAR_W).div_ceil(max as usize)).clamp(1, BAR_W)
+        }
+    };
+    let filled = cells(hp);
+    let kept = cells(hp - doomed.clamp(0, hp.max(0)));
+    let flash = match pulse_ms {
+        Some(ms) => {
+            let wave = 0.5 + 0.5 * (ms as f32 / 1000.0 * std::f32::consts::TAU * 2.0).sin();
+            theme::mix(theme::ATTACK, Color::Rgb(255, 255, 255), wave)
+        }
+        None => theme::ATTACK,
     };
     let colour = if block > 0 { theme::BLOCK } else { theme::HP };
     let label: Vec<char> = if block > 0 {
@@ -219,6 +233,7 @@ fn health_bar(hp: i32, max: i32, block: i32) -> Line<'static> {
                     .bg(theme::BLOCK)
                     .add_modifier(Modifier::BOLD),
             ),
+            None if doomed > 0 && (kept..filled).contains(&i) => Span::styled("█", fg(flash)),
             None => Span::styled(if i < filled { "█" } else { "░" }, fg(colour)),
         })
         .collect();
@@ -240,7 +255,7 @@ fn draw_player(f: &mut Frame, rect: Rect, c: &Combat, hp: i32, energy: i32, flas
         Vec::new(),
         center_block(art_lines(&PLAYER_ART, body, theme::GOOD), rect.width),
     );
-    lines.push(health_bar(hp, p.max_hp, p.block));
+    lines.push(health_bar(hp, p.max_hp, p.block, 0, None));
     lines.push(hp_number(hp, p.max_hp));
     lines.push(centered_line(vec![
         Span::styled("Energy ", fg(theme::DIM)),
@@ -433,7 +448,11 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
     let head = vec![marker, intent_line(c, i, v.intent, v.pulse_ms, v.hurts)];
     let art = center_block(crumbled_art(e.kind, veil, body), w);
     let mut lines = stack(head, art);
-    lines.push(health_bar(v.hp, e.max_hp, e.block));
+    // What the aimed attack would take off after Block soaks some of it.
+    let doomed = v
+        .preview
+        .map_or(0, |(shown, _, hits)| (shown * hits as i32 - e.block).max(0));
+    lines.push(health_bar(v.hp, e.max_hp, e.block, doomed, v.pulse_ms));
     lines.push(hp_number(v.hp, e.max_hp));
     lines.push(match v.preview {
         Some((shown, printed, hits)) => preview_line(shown, printed, hits),
@@ -748,4 +767,29 @@ fn draw_banner(f: &mut Frame, stage: Rect, run: &Run, ui: &CombatUi, hits: &mut 
         rect: stage,
         hit: Hit::Anywhere,
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn flashing(line: &Line<'_>) -> usize {
+        line.spans
+            .iter()
+            .filter(|s| s.content == "█" && s.style.fg == Some(theme::ATTACK))
+            .count()
+    }
+
+    #[test]
+    fn the_part_of_the_bar_an_attack_would_remove_flashes() {
+        // 30 of 40: the bar is 3/4 full; 10 damage takes a third of that.
+        let none = health_bar(30, 40, 0, 0, None);
+        assert_eq!(flashing(&none), 0);
+        let hit = health_bar(30, 40, 0, 10, None);
+        let n = flashing(&hit);
+        assert!(n > 0 && n < BAR_W, "{n}");
+        // A killing blow flashes everything that is left.
+        let kill = health_bar(30, 40, 0, 99, None);
+        assert_eq!(flashing(&kill), (30 * BAR_W).div_ceil(40));
+    }
 }

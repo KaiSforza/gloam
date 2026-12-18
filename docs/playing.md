@@ -71,7 +71,9 @@ Keyboard and mouse both work everywhere.
 | Quit?     | `y` yes, `n` or Esc no, arrows + Enter | Click Yes or No                 |
 
 `d` shows your whole deck, and `m` (or the Map button, top right) lays the act map over
-whatever you are doing, even in a fight: it is only for looking. `p` shows what is in
+whatever you are doing, even in a fight: it is only for looking. Point at any room with
+the mouse, clickable or not, and the way to it from where you stand lights up.
+`p` shows what is in
 this fight's draw, discard and exhaust piles. They are different things, so they have
 different keys.
 
@@ -129,7 +131,8 @@ Ctrl-C while it is open quits straight away.
 
 - **Attacks always ask for a target**, even with one enemy. While you choose, the
   enemy you are pointing at shows how much damage the card will really do ("Takes 9"),
-  and the card's own text changes to match.
+  and the card's own text changes to match. The part of its health bar that the attack
+  would remove flashes.
 - **Numbers change with statuses.** Damage and Block on a card use your Strength, Weak,
   Dexterity and Frail, and the enemy's Vulnerable while you aim. A number higher than
   the printed one is green; a lower one is red.

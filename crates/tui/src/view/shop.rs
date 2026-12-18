@@ -403,7 +403,11 @@ fn draw_register(f: &mut Frame, st: &Stage, spent: u32, selected: bool) {
         Line::styled("  ╭────────┴───────┴─────────╮", body),
         Line::styled(" ╱ ▄▄ ▄▄ ▄▄ ▄▄ ▄▄    ▄▄▄▄▄   ╲", body),
         Line::styled("│  ▀▀ ▀▀ ▀▀ ▀▀ ▀▀    ▀▀▀▀▀    │", body),
-        Line::styled("│  ▄▄ ▄▄ ▄▄ ▄▄ ▄▄     ◉  ◉    │", body),
+        Line::from(vec![
+            Span::styled("│  ▄▄ ▄▄ ▄▄ ▄▄ ▄▄     ", body),
+            Span::styled("◉  ◉", bold(theme::BLOCK)),
+            Span::styled("    │", body),
+        ]),
         Line::styled("╰╮ ▀▀ ▀▀ ▀▀ ▀▀ ▀▀              ╭╯", body),
         Line::styled(" │▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔│", body),
         Line::styled(" ╰──╮ ╭──────────────────╮ ╭──╯", body),

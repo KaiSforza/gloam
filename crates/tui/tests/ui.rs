@@ -3972,3 +3972,45 @@ fn the_library_cards_can_be_sorted_and_filtered() {
     ch(&mut app, '2');
     assert!(!render(&mut app).contains("Sort:"));
 }
+
+#[test]
+fn pointing_at_a_room_lights_the_way_to_it_even_when_it_is_out_of_reach() {
+    let mut app = App::new(seed());
+    app.run.offers.clear();
+    render(&mut app);
+    let run = &app.run;
+    // A room two floors up: not clickable, but reachable.
+    let far = run
+        .available_nodes()
+        .iter()
+        .flat_map(|&a| run.map.node(a).next.clone())
+        .flat_map(|b| run.map.node(b).next.clone())
+        .next()
+        .expect("a room two floors up");
+    let path = gloam_tui::view::map::path_to(run, far);
+    assert!(path.len() >= 3, "{path:?}");
+    let (x, y) = center_of(&app, Hit::MapNode(far));
+    assert!(app.hits.iter().all(|h| h.hit != Hit::Node(usize::MAX)));
+    mouse(&mut app, MouseEventKind::Moved, x, y);
+    assert_eq!(app.map_hover, Some(far));
+    render(&mut app);
+    // Clicking it does nothing.
+    mouse(&mut app, MouseEventKind::Down(MouseButton::Left), x, y);
+    assert_eq!(app.screen(), Screen::Map);
+    // Moving off clears it.
+    mouse(&mut app, MouseEventKind::Moved, 0, 0);
+    assert_eq!(app.map_hover, None);
+}
+
+#[test]
+fn a_room_behind_you_lights_only_itself() {
+    let mut app = App::new(seed());
+    app.run.offers.clear();
+    let start = app.run.available_nodes()[0];
+    let path = gloam_tui::view::map::path_to(&app.run, start);
+    assert!(path.contains(&start));
+    app.run.position = Some(start);
+    app.run.visited.push(start);
+    let other = app.run.map.nodes.iter().position(|n| n.floor == 0).unwrap();
+    assert_eq!(gloam_tui::view::map::path_to(&app.run, other), vec![other]);
+}

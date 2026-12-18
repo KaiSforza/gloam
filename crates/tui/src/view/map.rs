@@ -203,6 +203,8 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App, interactive: bool) {
     let available = run.available_nodes();
     let cursor_node = available.get(app.cursor).copied().filter(|_| interactive);
     let origin = inner;
+    let hovered = app.map_hover;
+    let lit = hovered.map(|h| path_to(run, h)).unwrap_or_default();
 
     // Connector rows, keyed by the y of the row they sit on.
     let mut rows: BTreeMap<u16, Row> = BTreeMap::new();
@@ -211,7 +213,9 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App, interactive: bool) {
         for &next in &node.next {
             let (nx, _) = node_pos(map, next, origin);
             let walked = run.visited.contains(&id) && run.visited.contains(&next);
-            let priority = if walked {
+            let priority = if lit.contains(&id) && lit.contains(&next) {
+                3
+            } else if walked {
                 2
             } else if run.position == Some(id) {
                 1
@@ -233,6 +237,7 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App, interactive: bool) {
                 continue;
             }
             let style = match priority {
+                3 => bold(theme::SELECT),
                 2 => bold(theme::ACCENT),
                 1 => fg(theme::TEXT),
                 _ => fg(Color::Rgb(78, 78, 100)),
@@ -258,10 +263,10 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App, interactive: bool) {
         } else {
             fg(kind_color(node.kind)).add_modifier(Modifier::DIM)
         };
-        if here {
+        if here || lit.contains(&id) {
             style = bold(theme::SELECT);
         }
-        if is_cursor {
+        if is_cursor || hovered == Some(id) {
             style = Style::new()
                 .fg(Color::Black)
                 .bg(theme::SELECT)
@@ -269,16 +274,54 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App, interactive: bool) {
         }
         f.buffer_mut()
             .set_string(x, y, token(node.kind, visited), style);
+        let rect = Rect::new(x.saturating_sub(1), y, 5, 1);
+        // Every room can be pointed at; only the ones ahead can be clicked.
+        app.hits.push(HitRegion {
+            rect,
+            hit: Hit::MapNode(id),
+        });
         if interactive
             && is_avail
             && let Some(i) = available.iter().position(|&a| a == id)
         {
             app.hits.push(HitRegion {
-                rect: Rect::new(x.saturating_sub(1), y, 5, 1),
+                rect,
                 hit: Hit::Node(i),
             });
         }
     }
+}
+
+/// The rooms on the way to `target` from where you stand (both ends
+/// included), or just `target` when it can't be reached from here.
+pub fn path_to(run: &Run, target: usize) -> Vec<usize> {
+    let map = &run.map;
+    let mut ahead: Vec<usize> = run.available_nodes();
+    ahead.extend(run.position);
+    let mut i = 0;
+    while i < ahead.len() {
+        for &n in &map.node(ahead[i]).next {
+            if !ahead.contains(&n) {
+                ahead.push(n);
+            }
+        }
+        i += 1;
+    }
+    if !ahead.contains(&target) {
+        return vec![target];
+    }
+    // Back from the target, keeping only rooms that are ahead of you.
+    let mut path = vec![target];
+    let mut i = 0;
+    while i < path.len() {
+        for (id, node) in map.nodes.iter().enumerate() {
+            if node.next.contains(&path[i]) && ahead.contains(&id) && !path.contains(&id) {
+                path.push(id);
+            }
+        }
+        i += 1;
+    }
+    path
 }
 
 fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
@@ -288,7 +331,7 @@ fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
         Line::styled("Choose your path", bold(theme::TEXT)),
         Line::raw(""),
     ];
-    if let Some(&id) = available.get(app.cursor) {
+    if let Some(id) = app.map_hover.or_else(|| available.get(app.cursor).copied()) {
         let node = run.map.node(id);
         lines.push(Line::from(vec![
             Span::styled(token(node.kind, false), bold(kind_color(node.kind))),

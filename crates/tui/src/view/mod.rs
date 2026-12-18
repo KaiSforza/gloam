@@ -4,7 +4,7 @@
 mod combat;
 mod grid;
 mod library;
-mod map;
+pub mod map;
 mod menu;
 mod overlay;
 mod picker;
