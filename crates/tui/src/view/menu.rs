@@ -266,10 +266,26 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     let height =
         (head.len() as u16 + 3 + entries.len() as u16 * ROWS_PER_ENTRY + 2).min(area.height);
     let rect = centered(area, MENU_W, height.max(10));
+    // Rest sites and shops wear their room's icon, as on the map.
+    let mut heading = vec![Span::styled(format!(" {title} "), bold(theme::TEXT))];
+    let room = match app.screen() {
+        Screen::Rest if app.picking.is_none() => Some(gloam_core::map::NodeKind::Rest),
+        Screen::Shop if app.picking.is_none() => Some(gloam_core::map::NodeKind::Shop),
+        _ => None,
+    };
+    if let Some(kind) = room {
+        heading.insert(
+            0,
+            Span::styled(
+                format!(" {}", icons::room(kind)),
+                bold(super::map::kind_color(kind)),
+            ),
+        );
+    }
     let block = Block::bordered()
         .border_type(BorderType::Rounded)
         .border_style(fg(theme::ACCENT))
-        .title(Line::styled(format!(" {title} "), bold(theme::TEXT)));
+        .title(Line::from(heading));
     let inner = block.inner(rect);
     f.render_widget(block, rect);
 

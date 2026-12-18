@@ -13,6 +13,7 @@ use gloam_core::card::CardRef;
 use gloam_core::combat::{Combat, Phase};
 use gloam_core::enemy::{EnemyKind, EnemyMove};
 use gloam_core::event::Combatant;
+use gloam_core::map::NodeKind;
 use gloam_core::rewards::RoomKind;
 use gloam_core::run::Run;
 use gloam_core::status::Status;
@@ -588,7 +589,12 @@ fn draw_bottom(
     anchors.draw_pile = draw_rect;
     anchors.exhaust_pile = exhaust_rect;
     anchors.discard_pile = discard_rect;
-    let turn = format!("Turn {}", c.turn);
+    let room = match ui.kind {
+        RoomKind::Normal => NodeKind::Fight,
+        RoomKind::Elite => NodeKind::Elite,
+        RoomKind::Boss => NodeKind::Boss,
+    };
+    let turn = format!("{} Turn {}", icons::room(room), c.turn);
     f.render_widget(
         Paragraph::new(Line::styled(draw_label, fg(theme::TEXT))),
         draw_rect,

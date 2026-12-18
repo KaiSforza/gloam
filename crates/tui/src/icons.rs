@@ -18,7 +18,12 @@ pub const INTENT_BLOCK: char = ''; // shield
 pub const INTENT_DEBUFF: char = ''; // arrow-down
 pub const INTENT_STUNNED: char = ''; // debian swirl, nf-linux-debian
 pub const INTENT_BUFF: char = ''; // arrow-up
-pub const GEAR: char = '\u{f013}'; // cog
+/// Rest site and shop choices.
+pub const HEAL: char = ''; // heart
+pub const UPGRADE: char = ''; // arrow-up
+pub const REMOVE: char = ''; // trash
+pub const RELIC: char = ''; // star
+pub const GEAR: char = ''; // cog = '\u{f013}'; // cog
 
 /// The glyph for a kind of room.
 pub fn room(kind: NodeKind) -> char {

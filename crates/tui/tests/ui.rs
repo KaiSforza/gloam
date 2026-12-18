@@ -1683,7 +1683,12 @@ fn rest_sites_offer_an_upgrade() {
     let titles: Vec<String> = app.entries().into_iter().map(|e| e.title).collect();
     assert_eq!(
         titles,
-        vec!["Rest", "Upgrade a card", "Remove a card", "Leave"]
+        vec![
+            "\u{f004} Rest",
+            "\u{f062} Upgrade a card",
+            "\u{f1f8} Remove a card",
+            "Leave"
+        ]
     );
 }
 

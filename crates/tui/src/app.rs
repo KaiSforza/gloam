@@ -3,6 +3,7 @@
 
 use crate::anim::{Anchor, Anchors, Anim, AnimSpeed, SchedCtx};
 use crate::combat_ui::CombatUi;
+use crate::icons;
 use crate::store::SavedRun;
 use crate::theme;
 use gloam_core::ancient::{Gain, Tier};
@@ -878,7 +879,7 @@ impl App {
                 .enumerate()
                 .map(|(i, card)| {
                     let def = card.def();
-                    let title = format!("{}  [{}]", def.display_name(), def.cost);
+                    let title = format!("{} {}  [{}]", icons::DECK, def.display_name(), def.cost);
                     let color = if def.upgraded {
                         theme::GOOD
                     } else {
@@ -992,7 +993,7 @@ impl App {
                 vec![
                     Entry::new(
                         Choice::RestHeal,
-                        "Rest",
+                        format!("{} Rest", icons::HEAL),
                         if cursed {
                             "The Chalice of Rot forbids healing.".to_string()
                         } else {
@@ -1003,7 +1004,7 @@ impl App {
                     .enabled(!cursed),
                     Entry::new(
                         Choice::RestUpgrade,
-                        "Upgrade a card",
+                        format!("{} Upgrade a card", icons::UPGRADE),
                         if run.has_upgradable_card() {
                             "Improve a card in your deck for the rest of the run."
                         } else {
@@ -1014,7 +1015,7 @@ impl App {
                     .enabled(run.has_upgradable_card()),
                     Entry::new(
                         Choice::RestRemove,
-                        "Remove a card",
+                        format!("{} Remove a card", icons::REMOVE),
                         "Choose a card to remove from your deck.",
                     ),
                     Entry::new(Choice::Leave, "Leave", "Move on without doing anything."),
@@ -1042,7 +1043,7 @@ impl App {
                         let title = if it.sold {
                             format!("SOLD  {}", it.item.name())
                         } else {
-                            format!("Relic: {}", it.item.name())
+                            format!("{} {}", icons::RELIC, it.item.name())
                         };
                         v.push(
                             Entry::new(Choice::BuyRelic(i), title, it.item.description())
@@ -1055,7 +1056,7 @@ impl App {
                     v.push(
                         Entry::new(
                             Choice::ShopRemoval,
-                            "Remove a card",
+                            format!("{} Remove a card", icons::REMOVE),
                             "Pay to remove a card from your deck.",
                         )
                         .price(shop.removal_price)
