@@ -17,7 +17,7 @@ impl EnemySpec for MotherMire {
         "Raises Leeches, lashes out, and every fourth turn crushes you and drains your Strength."
     }
     fn hp_range(&self) -> (i32, i32) {
-        (125, 135)
+        (100, 108)
     }
     fn art(&self) -> &'static [&'static str] {
         &[

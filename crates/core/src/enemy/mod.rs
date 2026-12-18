@@ -5,11 +5,18 @@ use crate::combat::Combat;
 use crate::seed::Rng;
 use crate::status::{Status, Statuses};
 
+pub mod ash_wretch;
+pub mod ashen_tempest;
 pub mod bog_wisp;
+pub mod cairn_crawler;
 pub mod candle_wraith;
+pub mod cinder_colossus;
+pub mod cinder_hound;
 pub mod cinder_moth;
 pub mod drowned_warden;
+pub mod grave_digger;
 pub mod gutter_rat;
+pub mod hail_wisp;
 pub mod hexed_stag;
 pub mod hollow_pilgrim;
 pub mod lantern_toad;
@@ -17,11 +24,18 @@ pub mod marsh_crawler;
 pub mod mire_leech;
 pub mod mire_midge;
 pub mod mother_mire;
+pub mod ossuary_knight;
+pub mod pallbearer;
 pub mod rot_hound;
+pub mod sexton;
+pub mod shroud_widow;
+pub mod soot_sprite;
 pub mod spore_cluster;
 pub mod sporeling;
 pub mod tallow_brute;
+pub mod thunderhead;
 pub mod twin_bell;
+pub mod wake_mourner;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum EnemyKind {
@@ -57,6 +71,20 @@ pub enum EnemyKind {
     MireMidge,
     /// Elite: bellows to empower itself, then gores and charges.
     HexedStag,
+    GraveDigger,
+    ShroudWidow,
+    CairnCrawler,
+    WakeMourner,
+    OssuaryKnight,
+    Pallbearer,
+    Sexton,
+    SootSprite,
+    HailWisp,
+    CinderHound,
+    AshWretch,
+    Thunderhead,
+    CinderColossus,
+    AshenTempest,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -97,6 +125,43 @@ pub enum EnemyMove {
     StagBellow,
     StagGore,
     StagCharge,
+    DiggerChop,
+    DiggerBury,
+    DiggerHeave,
+    WidowWeb,
+    WidowBite,
+    CairnHarden,
+    CairnHeave,
+    MournerWail,
+    MournerStrike,
+    KnightGuard,
+    KnightCleave,
+    KnightFlurry,
+    PallbearerDirge,
+    PallbearerHeave,
+    SextonTithe,
+    SextonKnell,
+    SextonScythe,
+    SextonInterment,
+    SpriteFlit,
+    SpriteSmudge,
+    HailChill,
+    HailPelt,
+    CinderHowl,
+    CinderBite,
+    WretchCough,
+    WretchLash,
+    WretchSmother,
+    ThunderGather,
+    ThunderDownpour,
+    ThunderBolt,
+    ColossusStoke,
+    ColossusEmbers,
+    ColossusStomp,
+    TempestGust,
+    TempestHail,
+    TempestSurge,
+    TempestEye,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -202,7 +267,7 @@ pub fn phase_for(hp: i32, max_hp: i32) -> u8 {
 }
 
 impl EnemyKind {
-    pub const ALL: [EnemyKind; 17] = [
+    pub const ALL: [EnemyKind; 31] = [
         EnemyKind::MireLeech,
         EnemyKind::BogWisp,
         EnemyKind::RotHound,
@@ -220,6 +285,20 @@ impl EnemyKind {
         EnemyKind::TallowBrute,
         EnemyKind::MireMidge,
         EnemyKind::HexedStag,
+        EnemyKind::GraveDigger,
+        EnemyKind::ShroudWidow,
+        EnemyKind::CairnCrawler,
+        EnemyKind::WakeMourner,
+        EnemyKind::OssuaryKnight,
+        EnemyKind::Pallbearer,
+        EnemyKind::Sexton,
+        EnemyKind::SootSprite,
+        EnemyKind::HailWisp,
+        EnemyKind::CinderHound,
+        EnemyKind::AshWretch,
+        EnemyKind::Thunderhead,
+        EnemyKind::CinderColossus,
+        EnemyKind::AshenTempest,
     ];
 
     /// The enemy itself.
@@ -242,6 +321,20 @@ impl EnemyKind {
             EnemyKind::TallowBrute => &tallow_brute::TallowBrute,
             EnemyKind::MireMidge => &mire_midge::MireMidge,
             EnemyKind::HexedStag => &hexed_stag::HexedStag,
+            EnemyKind::GraveDigger => &grave_digger::GraveDigger,
+            EnemyKind::ShroudWidow => &shroud_widow::ShroudWidow,
+            EnemyKind::CairnCrawler => &cairn_crawler::CairnCrawler,
+            EnemyKind::WakeMourner => &wake_mourner::WakeMourner,
+            EnemyKind::OssuaryKnight => &ossuary_knight::OssuaryKnight,
+            EnemyKind::Pallbearer => &pallbearer::Pallbearer,
+            EnemyKind::Sexton => &sexton::Sexton,
+            EnemyKind::SootSprite => &soot_sprite::SootSprite,
+            EnemyKind::HailWisp => &hail_wisp::HailWisp,
+            EnemyKind::CinderHound => &cinder_hound::CinderHound,
+            EnemyKind::AshWretch => &ash_wretch::AshWretch,
+            EnemyKind::Thunderhead => &thunderhead::Thunderhead,
+            EnemyKind::CinderColossus => &cinder_colossus::CinderColossus,
+            EnemyKind::AshenTempest => &ashen_tempest::AshenTempest,
         }
     }
 
@@ -280,7 +373,7 @@ impl EnemyKind {
 }
 
 impl EnemyMove {
-    pub const ALL: [EnemyMove; 36] = [
+    pub const ALL: [EnemyMove; 73] = [
         EnemyMove::LeechBite,
         EnemyMove::LeechLatch,
         EnemyMove::WispFlicker,
@@ -317,6 +410,43 @@ impl EnemyMove {
         EnemyMove::StagBellow,
         EnemyMove::StagGore,
         EnemyMove::StagCharge,
+        EnemyMove::DiggerChop,
+        EnemyMove::DiggerBury,
+        EnemyMove::DiggerHeave,
+        EnemyMove::WidowWeb,
+        EnemyMove::WidowBite,
+        EnemyMove::CairnHarden,
+        EnemyMove::CairnHeave,
+        EnemyMove::MournerWail,
+        EnemyMove::MournerStrike,
+        EnemyMove::KnightGuard,
+        EnemyMove::KnightCleave,
+        EnemyMove::KnightFlurry,
+        EnemyMove::PallbearerDirge,
+        EnemyMove::PallbearerHeave,
+        EnemyMove::SextonTithe,
+        EnemyMove::SextonKnell,
+        EnemyMove::SextonScythe,
+        EnemyMove::SextonInterment,
+        EnemyMove::SpriteFlit,
+        EnemyMove::SpriteSmudge,
+        EnemyMove::HailChill,
+        EnemyMove::HailPelt,
+        EnemyMove::CinderHowl,
+        EnemyMove::CinderBite,
+        EnemyMove::WretchCough,
+        EnemyMove::WretchLash,
+        EnemyMove::WretchSmother,
+        EnemyMove::ThunderGather,
+        EnemyMove::ThunderDownpour,
+        EnemyMove::ThunderBolt,
+        EnemyMove::ColossusStoke,
+        EnemyMove::ColossusEmbers,
+        EnemyMove::ColossusStomp,
+        EnemyMove::TempestGust,
+        EnemyMove::TempestHail,
+        EnemyMove::TempestSurge,
+        EnemyMove::TempestEye,
     ];
 
     /// The enemy that makes this move.

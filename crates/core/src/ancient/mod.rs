@@ -112,6 +112,11 @@ impl Ancient {
         Ancient::Ashweather,
     ];
 
+    /// Whose act it is: each act has its own ancient, and the order is fixed.
+    pub fn for_act(act: u32) -> Ancient {
+        Self::ALL[(act.max(1) as usize - 1) % Self::ALL.len()]
+    }
+
     /// The ancient themselves.
     pub fn spec(self) -> &'static dyn AncientSpec {
         match self {

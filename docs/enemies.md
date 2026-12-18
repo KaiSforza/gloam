@@ -1,7 +1,8 @@
 # Gloam: Enemies
 
-Act 1 is "The Mire". Later acts repeat the same content for now. All enemies and groups
-are built in `gloam-core`; names and numbers are still placeholders and can change.
+Act 1 is the Mire, act 2 the Barrow and act 3 the Ashfall (see Acts below). The tables up
+to the end of the Mother Mire section are act 1. All enemies and groups are built in
+`gloam-core`; names and numbers are still placeholders and can change.
 
 ## Normal enemies
 
@@ -89,7 +90,7 @@ One encounter is one group, fought together. At most 4 enemies on the field.
 
 ## Boss: Mother Mire
 
-125-135 HP, flanked by two Leeches.
+100-108 HP, flanked by two Leeches.
 
 | Move   | What it does                                            |
 | ------ | ------------------------------------------------------- |
@@ -106,6 +107,90 @@ One encounter is one group, fought together. At most 4 enemies on the field.
   - Phase 2: Lash and Frenzy.
   - Phase 3: mostly Frenzy.
 - A summoned Leech can't act in the phase it appears in.
+
+
+## Acts
+
+Each act belongs to one ancient, and the order is fixed. Each ancient has its own
+enemies, and each act is harder than the one before. Fights are picked from the pool of
+the act you are in, and the boss at the end of the act is that ancient's boss. The
+Library says which fights an enemy turns up in.
+
+| Act | Ancient               | Place       | Boss              |
+| --- | --------------------- | ----------- | ----------------- |
+| 1   | Orrin the Lamplighter | The Mire    | Mother Mire       |
+| 2   | Sethe, Gravewarden    | The Barrow  | The Sexton        |
+| 3   | Mother Ashweather     | The Ashfall | The Ashen Tempest |
+
+Past act 3 (endless mode) the order starts again.
+
+## Act 2: The Barrow
+
+| Enemy          | HP      | Moves                                                       |
+| -------------- | ------- | ----------------------------------------------------------- |
+| Grave Digger   | 40-46   | Chop (9), Bury (8 Block + Gnaw), Heave (16)                 |
+| Shroud Widow   | 32-36   | Spin Web (Weak 2 + Frail 1), Bite (6 x2)                    |
+| Cairn Crawler  | 44-50   | Harden (10 Block, +1 Thorns), Heave (13)                    |
+| Wake Mourner   | 28-32   | Wail (allies +2 Str, you Weak), Strike (8)                  |
+| Ossuary Knight | 100-110 | Raise Shield (16 Block, +2 Str), Cleave (18), Flurry (6 x3) |
+| Pallbearer     | 52-58   | Dirge (8 Block, allies +1 Str), Heave (14)                  |
+| The Sexton     | 190-200 | Tithe, Knell, Scythe (6 x3), Interment (26)                 |
+
+- **Grave Digger:** Chop, Bury, Heave, repeating. Gnaw is unplayable junk that costs HP if
+  it is still in your hand when your turn ends.
+- **Cairn Crawler:** every Harden adds 1 Thorns that stays for the fight.
+- **Wake Mourner:** Wail strengthens its allies. It is the one to kill first.
+- **Pallbearers:** two of them. Each Dirge hardens and strengthens the other.
+- **Ossuary Knight:** a fixed cycle: Raise Shield, Cleave, Flurry.
+- **The Sexton** (boss, flanked by two Wake Mourners): Interment lands every fourth
+  move, and he has three phases like Mother Mire (+2 Strength each time).
+  - Phase 1: Tithe and Knell.
+  - Phase 2: Tithe and Scythe.
+  - Phase 3: mostly Scythe.
+
+| Group              | Kind   | Enemies                                   |
+| ------------------ | ------ | ----------------------------------------- |
+| Graveside          | normal | Grave Digger + Wake Mourner               |
+| Widows' Web        | normal | Shroud Widow, Shroud Widow, Grave Digger  |
+| Cairn Garden       | normal | Cairn Crawler + Shroud Widow              |
+| Funeral Procession | normal | Wake Mourner, Cairn Crawler, Wake Mourner |
+| Barrow Watch       | normal | Grave Digger, Cairn Crawler, Grave Digger |
+| Ossuary Knight     | elite  | Ossuary Knight, alone                     |
+| Pallbearers        | elite  | 2 Pallbearers                             |
+| The Sexton's Wake  | boss   | Wake Mourner, The Sexton, Wake Mourner    |
+
+## Act 3: The Ashfall
+
+| Enemy             | HP      | Moves                                                  |
+| ----------------- | ------- | ------------------------------------------------------ |
+| Soot Sprite       | 20-24   | Flit (5 x2), Smudge (adds Haze)                        |
+| Hail Wisp         | 30-36   | Chill (8 Block + Frail 2), Pelt (4 x3)                 |
+| Cinder Hound      | 46-52   | Howl (+3 Str, adds Burn), Bite (9 x2)                  |
+| Ash Wretch        | 52-58   | Cough (5 Poison), Lash (16), Smother (Block + Haze)    |
+| Thunderhead       | 130-140 | Gather Storm (+2 Str), Downpour (5 x4), Lightning (28) |
+| Cinder Colossus   | 150-160 | Stoke (+3 Thorns), Embers (8 + Burn), Stomp (20)       |
+| The Ashen Tempest | 260-270 | Gust (7 x3), Hail (5 x4), Surge (18 Block), Eye (32)   |
+
+- **Soot Sprite:** small, but they come four at a time. Smudge adds a Haze (Ethereal
+  junk).
+- **Ash Wretch:** a fixed cycle: Cough, Lash, Smother.
+- **Cinder Colossus:** every Stoke adds 3 Thorns that stay for the fight.
+- **The Ashen Tempest** (boss, flanked by two Soot Sprites): the Eye lands every
+  fourth move, and she has three phases (+3 Strength each time).
+  - Phase 1: Gust and Surge.
+  - Phase 2: Gust and Hail.
+  - Phase 3: mostly Hail.
+
+| Group             | Kind   | Enemies                                     |
+| ----------------- | ------ | ------------------------------------------- |
+| Ashfall           | normal | 4 Soot Sprites                              |
+| Hailstorm         | normal | Hail Wisp, Hail Wisp, Cinder Hound          |
+| Cinder Pack       | normal | Cinder Hound, Cinder Hound, Soot Sprite     |
+| Wretched Drift    | normal | Ash Wretch, Soot Sprite, Ash Wretch         |
+| Storm Front       | normal | Hail Wisp, Cinder Hound, Ash Wretch         |
+| Thunderhead       | elite  | Thunderhead, alone                          |
+| Cinder Colossus   | elite  | Cinder Colossus, alone                      |
+| The Ashen Tempest | boss   | Soot Sprite, The Ashen Tempest, Soot Sprite |
 
 ## Engine features these cover
 

@@ -15,7 +15,8 @@ ancients draw from their own pools, so each has a flavor:
 | Sethe, Gravewarden    | Mostly bargains: blood for gold and relics.  |
 | Mother Ashweather     | Mending and thinning the deck.               |
 
-Which ancient greets which act is fixed by the seed; each appears once before any repeat.
+Each act has its own ancient, in a fixed order: the Lamplighter, then the Gravewarden,
+then Mother Ashweather. Each brings their own enemies; see [enemies][enemies].
 
 ## Gains
 
@@ -75,3 +76,5 @@ Everything lives in `crates/core/src/ancient.rs`: add a variant to `Gain` or `Co
 handle it in `Boon::description`, `Cost::affordable` and `Run::apply_boon`, then put
 boons in an ancient's `pool`. Tests check that every ancient can always fill one gift
 and two bargain slots at the start of a run.
+
+[enemies]: enemies.md

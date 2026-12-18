@@ -3833,7 +3833,7 @@ mod tests {
             &haunter_starter_deck(),
             500,
             500,
-            EncounterId::BOSS.enemies(),
+            EncounterId::boss(crate::ancient::Ancient::Lamplighter).enemies(),
         )
     }
 

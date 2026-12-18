@@ -9,6 +9,7 @@ use crate::widgets::{
 use gloam_core::encounter::EncounterId;
 use gloam_core::enemy::{EnemyKind, MoveAction};
 use gloam_core::relic::{Rarity, RelicId};
+use gloam_core::rewards::RoomKind;
 use gloam_core::shop::relic_price;
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
@@ -328,20 +329,18 @@ fn action_text(a: MoveAction) -> String {
 
 /// Where an enemy shows up, as "Leech Pair (fight)" and so on.
 fn found_in(kind: EnemyKind) -> Vec<String> {
-    let mut out = Vec::new();
-    let mut add = |id: EncounterId, what: &str| {
-        if id.enemies().contains(&kind) {
-            out.push(format!("{} ({what})", id.name()));
-        }
-    };
-    for id in EncounterId::NORMAL {
-        add(id, "fight");
-    }
-    for id in EncounterId::ELITE {
-        add(id, "elite");
-    }
-    add(EncounterId::BOSS, "boss");
-    out
+    EncounterId::ALL
+        .iter()
+        .filter(|id| id.enemies().contains(&kind))
+        .map(|id| {
+            let what = match id.tier() {
+                RoomKind::Normal => "fight",
+                RoomKind::Elite => "elite",
+                RoomKind::Boss => "boss",
+            };
+            format!("{} ({what})", id.name())
+        })
+        .collect()
 }
 
 fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {

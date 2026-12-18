@@ -119,7 +119,6 @@ pub struct Run {
     pub won: bool,
     /// The player chose to keep going after winning.
     pub endless: bool,
-    ancient_order: [Ancient; 3],
 }
 
 impl Run {
@@ -129,10 +128,6 @@ impl Run {
     }
 
     pub fn with_character(seed: Seed, character: Character) -> Run {
-        // Which ancient greets which act is fixed by the seed, and every
-        // ancient appears once before any repeats.
-        let mut order = Ancient::ALL;
-        seed.stream_n(Stream::Events, 0).shuffle(&mut order);
         let mut run = Run {
             seed,
             character,
@@ -148,7 +143,7 @@ impl Run {
             act: 1,
             fights: 0,
             dead: false,
-            ancient: order[0],
+            ancient: Ancient::for_act(1),
             offers: Vec::new(),
             rewards: None,
             map: Map::default(),
@@ -163,7 +158,6 @@ impl Run {
             history: Vec::new(),
             won: false,
             endless: false,
-            ancient_order: order,
         };
         run.begin_act();
         run
@@ -183,7 +177,7 @@ impl Run {
     fn begin_act(&mut self) {
         // The ancient finds you rested, before it prices its bargains.
         self.heal_up_to_percent(self.ancient_heal_percent());
-        self.ancient = self.ancient_order[(self.act as usize - 1) % self.ancient_order.len()];
+        self.ancient = Ancient::for_act(self.act);
         let mut rng = self.seed.stream_n(Stream::Events, self.act);
         self.offers = self.ancient.roll_offers(self, &mut rng);
         self.map = Map::generate(&mut self.seed.stream_n(Stream::Map, self.act));
@@ -622,9 +616,15 @@ impl Run {
     pub fn start_room_combat(&mut self) -> Result<(Combat, RoomKind, EncounterId), RunError> {
         let mut rng = self.seed.stream_n(Stream::Encounters, 10_000 + self.fights);
         let (kind, encounter) = match self.room {
-            Some(Room::Fight) => (RoomKind::Normal, EncounterId::roll_normal(&mut rng)),
-            Some(Room::Elite) => (RoomKind::Elite, EncounterId::roll_elite(&mut rng)),
-            Some(Room::Boss) => (RoomKind::Boss, EncounterId::BOSS),
+            Some(Room::Fight) => (
+                RoomKind::Normal,
+                EncounterId::roll_normal(self.ancient, &mut rng),
+            ),
+            Some(Room::Elite) => (
+                RoomKind::Elite,
+                EncounterId::roll_elite(self.ancient, &mut rng),
+            ),
+            Some(Room::Boss) => (RoomKind::Boss, EncounterId::boss(self.ancient)),
             _ => return Err(RunError::WrongRoom),
         };
         let combat = self.start_combat(encounter.enemies())?;
@@ -855,7 +855,7 @@ mod tests {
     }
 
     #[test]
-    fn ancients_appear_once_each_then_repeat() {
+    fn ancients_follow_the_acts_in_a_fixed_order() {
         let mut r = run();
         let mut seen = vec![r.ancient];
         for _ in 0..2 {
@@ -864,22 +864,12 @@ mod tests {
             r.next_act().unwrap();
             seen.push(r.ancient);
         }
-        seen.sort_by_key(|a| a.name());
-        let mut all = Ancient::ALL.to_vec();
-        all.sort_by_key(|a| a.name());
-        assert_eq!(seen, all);
-        let first = r.ancient_order[0];
+        assert_eq!(seen, Ancient::ALL.to_vec());
+        let first = Ancient::ALL[0];
         r.offers.clear();
         r.act_complete = true;
         r.next_act().unwrap();
         assert_eq!(r.ancient, first);
-    }
-
-    #[test]
-    fn seeds_vary_the_ancient_order() {
-        let orders: std::collections::HashSet<_> =
-            (0..40).map(|n| Run::new(seed(n)).ancient_order).collect();
-        assert!(orders.len() > 1);
     }
 
     #[test]
@@ -1842,19 +1832,37 @@ mod tests {
         r.enter_node(start).unwrap();
         let (c, kind, enc) = r.start_room_combat().unwrap();
         assert_eq!(kind, RoomKind::Normal);
-        assert!(EncounterId::NORMAL.contains(&enc));
+        assert!(EncounterId::normals(r.ancient).contains(&enc));
         assert_eq!(c.enemies.len(), enc.enemies().len());
 
         let (mut r, elite) = run_before(NodeKind::Elite);
         r.enter_node(elite).unwrap();
         let (_, kind, enc) = r.start_room_combat().unwrap();
         assert_eq!(kind, RoomKind::Elite);
-        assert!(EncounterId::ELITE.contains(&enc));
+        assert!(EncounterId::elites(r.ancient).contains(&enc));
 
         let (mut r, boss) = run_before(NodeKind::Boss);
         r.enter_node(boss).unwrap();
         let (_, _, enc) = r.start_room_combat().unwrap();
-        assert_eq!(enc, EncounterId::BOSS);
+        assert_eq!(enc, EncounterId::boss(r.ancient));
+    }
+
+    #[test]
+    fn each_act_fights_its_own_enemies() {
+        let mut r = ready();
+        for act in 1..=3 {
+            assert_eq!(r.act, act);
+            assert_eq!(r.ancient, Ancient::for_act(act));
+            r.offers.clear();
+            r.room = Some(Room::Boss);
+            let (_, _, enc) = r.start_room_combat().unwrap();
+            assert_eq!(enc.ancient(), r.ancient);
+            assert_eq!(enc, EncounterId::boss(Ancient::for_act(act)));
+            r.offers.clear();
+            r.act_complete = true;
+            r.rewards = None;
+            r.next_act().unwrap();
+        }
     }
 
     #[test]
@@ -2127,7 +2135,7 @@ mod tests {
         r.room = Some(Room::Boss);
         let (_, kind, enc) = r.start_room_combat().unwrap();
         assert_eq!(kind, RoomKind::Boss);
-        assert_eq!(enc, EncounterId::BOSS);
+        assert_eq!(enc, EncounterId::boss(r.ancient));
     }
 
     #[test]

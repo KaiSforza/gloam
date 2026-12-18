@@ -76,8 +76,8 @@ Starting deck: 5 Cut, 5 Shroud, 1 Fade, 1 Sting.
   and emit `RelicTriggered` so the UI can flash them. Run-level relics (healing,
   max HP) are applied by `Run`.
 - An **ancient** greets the player at the start of each act and offers up to three
-  boons; the player takes one. The seed shuffles the three ancients, so each appears
-  once before any repeats.
+  boons; the player takes one. Act 1 is the Lamplighter's, act 2 the Gravewarden's and
+  act 3 Ashweather's, each with its own enemies and a harder boss.
 - For now ancients offer plain choices (gold, HP, deck changes). Relic boons exist in
   the code but are in no pool yet; relics from ancients come later, to make the
   choices feel more permanent.

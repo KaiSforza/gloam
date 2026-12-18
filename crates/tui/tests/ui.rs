@@ -3317,14 +3317,32 @@ fn elites_are_taller_than_normal_enemies_and_bosses_taller_still() {
         MarshCrawler,
         CandleWraith,
         TallowBrute,
+        GraveDigger,
+        ShroudWidow,
+        CairnCrawler,
+        WakeMourner,
+        SootSprite,
+        HailWisp,
+        CinderHound,
+        AshWretch,
     ];
     for k in normal {
         assert!(enemy_art(k).len() <= 6, "{k:?}");
     }
-    for k in [DrownedWarden, TwinBell, HexedStag] {
+    for k in [
+        DrownedWarden,
+        TwinBell,
+        HexedStag,
+        OssuaryKnight,
+        Pallbearer,
+        Thunderhead,
+        CinderColossus,
+    ] {
         assert_eq!(enemy_art(k).len(), 7, "{k:?}");
     }
-    assert!(enemy_art(MotherMire).len() > 7);
+    for k in [MotherMire, Sexton, AshenTempest] {
+        assert!(enemy_art(k).len() > 7, "{k:?}");
+    }
 }
 
 #[test]
