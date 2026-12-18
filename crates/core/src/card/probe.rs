@@ -40,3 +40,76 @@ pub static ENERGY_NEXT: Probe = Probe {
         )
     },
 };
+
+/// Costs 3: deal 20 damage.
+pub static HEAVY: Probe = Probe {
+    id: CardId::ProbeHeavy,
+    def: || {
+        CardDef::new(
+            "Probe Heavy",
+            3,
+            CardKind::Attack,
+            CardTarget::Enemy,
+            vec![Effect::Damage {
+                amount: 20,
+                hits: 1,
+            }],
+        )
+    },
+};
+
+/// Costs 0: one random card in hand costs 1 less this turn.
+pub static CUT_RANDOM: Probe = Probe {
+    id: CardId::ProbeCutRandom,
+    def: || {
+        CardDef::new(
+            "Probe Cut Random",
+            0,
+            CardKind::Skill,
+            CardTarget::None,
+            vec![Effect::CutCostRandom { amount: 1 }],
+        )
+    },
+};
+
+/// Costs 0: every card in hand costs 1 less this turn.
+pub static CUT_HAND: Probe = Probe {
+    id: CardId::ProbeCutHand,
+    def: || {
+        CardDef::new(
+            "Probe Cut Hand",
+            0,
+            CardKind::Skill,
+            CardTarget::None,
+            vec![Effect::CutCostHand { amount: 1 }],
+        )
+    },
+};
+
+/// Costs 0: the next card costs 2 less.
+pub static CUT_NEXT: Probe = Probe {
+    id: CardId::ProbeCutNext,
+    def: || {
+        CardDef::new(
+            "Probe Cut Next",
+            0,
+            CardKind::Skill,
+            CardTarget::None,
+            vec![Effect::CutNextCard { amount: 2 }],
+        )
+    },
+};
+
+/// Costs 0: gain 1 Block.
+pub static FREE: Probe = Probe {
+    id: CardId::ProbeFree,
+    def: || {
+        CardDef::new(
+            "Probe Free",
+            0,
+            CardKind::Skill,
+            CardTarget::None,
+            vec![Effect::Block(1)],
+        )
+    },
+};

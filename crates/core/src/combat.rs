@@ -17,6 +17,21 @@ pub const ENERGY_PER_TURN: i32 = 3;
 /// The most enemies that can be on the field at once.
 pub const MAX_ENEMIES: usize = 4;
 
+/// How long a cut to a card's cost lasts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CostUntil {
+    EndOfTurn,
+    EndOfCombat,
+}
+
+/// A card that costs less (told apart by its uid, so the cut follows it between piles).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CostCut {
+    pub uid: u32,
+    pub amount: i32,
+    pub until: CostUntil,
+}
+
 #[derive(Clone, Debug)]
 pub struct Player {
     pub hp: i32,
@@ -112,6 +127,12 @@ pub struct Combat {
     draw_penalty: u32,
     /// Energy that arrives at the start of the next turn, on top of the usual.
     pub next_turn_energy: i32,
+    /// Cuts to single cards' costs.
+    pub cost_cuts: Vec<CostCut>,
+    /// The next card played this turn costs this much less.
+    pub next_card_cut: i32,
+    /// What the card being played cost.
+    pub(crate) cost_paid: i32,
     /// uid for the next card created during the fight.
     next_uid: u32,
     pub(crate) events: Vec<Event>,
@@ -275,6 +296,9 @@ impl Combat {
             in_enemy_phase: false,
             draw_penalty: 0,
             next_turn_energy: 0,
+            cost_cuts: Vec::new(),
+            next_card_cut: 0,
+            cost_paid: 0,
             next_uid,
             events: Vec::new(),
         };
@@ -318,8 +342,38 @@ impl Combat {
     pub fn can_play(&self, hand_index: usize) -> bool {
         self.phase == Phase::PlayerTurn
             && self
-                .card_def(hand_index)
-                .is_some_and(|d| !d.unplayable && d.cost <= self.player.energy)
+                .hand
+                .get(hand_index)
+                .is_some_and(|c| !c.def().unplayable && self.cost_of(c) <= self.player.energy)
+    }
+
+    /// What a card costs to play right now: its printed cost, plus what relics and
+    /// statuses say, less the cuts on it and the next-card discount; never below 0.
+    pub fn cost_of(&self, card: &Card) -> i32 {
+        let def = card.def();
+        let relics: i32 = self
+            .relics
+            .iter()
+            .map(|r| r.def().cost_modifier(self, &def))
+            .sum();
+        let statuses: i32 = self
+            .player
+            .statuses
+            .iter()
+            .map(|(s, n)| s.spec().cost_modifier(n, &def))
+            .sum();
+        let cuts: i32 = self
+            .cost_cuts
+            .iter()
+            .filter(|x| x.uid == card.uid)
+            .map(|x| x.amount)
+            .sum();
+        (def.cost + relics + statuses - cuts - self.next_card_cut).max(0)
+    }
+
+    /// Make the card with this uid cost less until the end of the turn or the combat.
+    pub fn cut_cost(&mut self, uid: u32, amount: i32, until: CostUntil) {
+        self.cost_cuts.push(CostCut { uid, amount, until });
     }
 
     pub fn living_enemies(&self) -> Vec<usize> {
@@ -418,7 +472,8 @@ impl Combat {
         if def.unplayable {
             return Err(ActionError::Unplayable);
         }
-        if def.cost > self.player.energy {
+        let cost = self.cost_of(&card);
+        if cost > self.player.energy {
             return Err(ActionError::NotEnoughEnergy);
         }
         let targets: Vec<usize> = match def.target {
@@ -434,7 +489,9 @@ impl Combat {
         };
 
         self.hand.remove(idx);
-        self.player.energy -= def.cost;
+        self.player.energy -= cost;
+        self.cost_paid = cost;
+        self.next_card_cut = 0;
         self.events.push(Event::EnergyChanged {
             energy: self.player.energy,
         });
@@ -556,6 +613,8 @@ impl Combat {
         if self.check_end() {
             return Ok(());
         }
+        self.cost_cuts.retain(|c| c.until == CostUntil::EndOfCombat);
+        self.next_card_cut = 0;
 
         // End of turn: retained cards stay, ethereal ones are exhausted, the
         // rest are discarded. None of this triggers discard effects.
@@ -816,6 +875,24 @@ impl Combat {
             }
             Effect::Draw(n) => self.draw_cards(n),
             Effect::EnergyNext(n) => self.next_turn_energy += n,
+            Effect::CutNextCard { amount } => self.next_card_cut += amount,
+            Effect::CutCostHand { amount } => {
+                for uid in self.hand.iter().map(|c| c.uid).collect::<Vec<_>>() {
+                    self.cut_cost(uid, amount, CostUntil::EndOfTurn);
+                }
+            }
+            Effect::CutCostRandom { amount } => {
+                let worth_cutting: Vec<u32> = self
+                    .hand
+                    .iter()
+                    .filter(|c| !c.def().unplayable && self.cost_of(c) > 0)
+                    .map(|c| c.uid)
+                    .collect();
+                if !worth_cutting.is_empty() {
+                    let at = self.rng_shuffle.below(worth_cutting.len() as u32) as usize;
+                    self.cut_cost(worth_cutting[at], amount, CostUntil::EndOfTurn);
+                }
+            }
             Effect::Energy(n) => {
                 self.player.energy += n;
                 self.events.push(Event::EnergyChanged {
@@ -2310,6 +2387,165 @@ mod tests {
         play(&mut c, 0, None);
         play(&mut c, 0, None);
         assert_eq!(c.next_turn_energy, 4);
+    }
+
+    // ---- cost cuts -------------------------------------------------------------
+
+    fn card_in(c: &Combat, uid: u32) -> Card {
+        c.hand
+            .iter()
+            .chain(&c.discard)
+            .chain(&c.draw)
+            .find(|x| x.uid == uid)
+            .copied()
+            .expect("the card is somewhere")
+    }
+
+    fn keeper_with(hand: &[CardId]) -> Combat {
+        let mut c = keeper_fight(&[], &[LEECH]);
+        set_hand(&mut c, hand);
+        c
+    }
+
+    fn end_harmlessly(c: &mut Combat) {
+        c.enemies[0].intent = EnemyMove::WispFlicker;
+        c.apply(Action::EndTurn).unwrap();
+    }
+
+    #[test]
+    fn a_heavy_card_needs_a_cut_at_2_energy() {
+        let mut c = keeper_with(&[CardId::ProbeHeavy]);
+        assert!(!c.can_play(0));
+        let before = (c.player.energy, c.hand.clone(), c.enemies[0].hp);
+        let attempt = c.apply(Action::PlayCard {
+            hand_index: 0,
+            target: Some(0),
+        });
+        assert!(matches!(attempt, Err(ActionError::NotEnoughEnergy)));
+        assert_eq!((c.player.energy, c.hand.clone(), c.enemies[0].hp), before);
+        let uid = c.hand[0].uid;
+        c.cut_cost(uid, 1, CostUntil::EndOfTurn);
+        assert!(c.can_play(0));
+        assert_eq!(c.cost_of(&c.hand[0]), 2);
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.player.energy, 0);
+    }
+
+    #[test]
+    fn a_turn_cut_ends_with_the_turn() {
+        let mut c = keeper_with(&[CardId::ProbeHeavy]);
+        let uid = c.hand[0].uid;
+        c.cut_cost(uid, 1, CostUntil::EndOfTurn);
+        end_harmlessly(&mut c);
+        assert_eq!(c.cost_of(&card_in(&c, uid)), 3);
+    }
+
+    #[test]
+    fn a_turn_cut_survives_a_discard_and_redraw_the_same_turn() {
+        let mut c = keeper_with(&[CardId::ProbeHeavy]);
+        let uid = c.hand[0].uid;
+        c.cut_cost(uid, 1, CostUntil::EndOfTurn);
+        let card = c.hand.remove(0);
+        c.discard.push(card);
+        let card = c.discard.pop().unwrap();
+        c.hand.push(card);
+        assert_eq!(c.cost_of(&c.hand[0]), 2);
+    }
+
+    #[test]
+    fn a_combat_cut_follows_the_card_between_piles_and_turns() {
+        let mut c = keeper_with(&[CardId::ProbeHeavy]);
+        let uid = c.hand[0].uid;
+        c.cut_cost(uid, 1, CostUntil::EndOfCombat);
+        end_harmlessly(&mut c);
+        assert_eq!(c.cost_of(&card_in(&c, uid)), 2);
+        end_harmlessly(&mut c);
+        assert_eq!(c.cost_of(&card_in(&c, uid)), 2);
+    }
+
+    #[test]
+    fn costs_never_go_below_zero() {
+        let mut c = keeper_with(&[CardId::ProbeHeavy]);
+        let uid = c.hand[0].uid;
+        c.cut_cost(uid, 5, CostUntil::EndOfTurn);
+        assert_eq!(c.cost_of(&c.hand[0]), 0);
+    }
+
+    #[test]
+    fn cut_next_card_is_used_by_any_card_played() {
+        let mut c = keeper_with(&[CardId::ProbeCutNext, CardId::ProbeFree, CardId::ProbeHeavy]);
+        play(&mut c, 0, None);
+        assert_eq!(c.next_card_cut, 2);
+        assert_eq!(c.cost_of(&c.hand[1]), 1);
+        play(&mut c, 0, None);
+        assert_eq!(c.next_card_cut, 0, "even a free card uses it up");
+        assert_eq!(c.cost_of(&c.hand[0]), 3);
+    }
+
+    #[test]
+    fn an_unused_next_card_cut_is_gone_next_turn() {
+        let mut c = keeper_with(&[CardId::ProbeCutNext]);
+        play(&mut c, 0, None);
+        end_harmlessly(&mut c);
+        assert_eq!(c.next_card_cut, 0);
+    }
+
+    #[test]
+    fn cut_hand_cuts_every_card_in_hand_only() {
+        let mut c = keeper_with(&[CardId::ProbeCutHand, CardId::ProbeHeavy, CardId::ProbeHeavy]);
+        play(&mut c, 0, None);
+        assert!(c.hand.iter().all(|x| c.cost_of(x) == 2));
+        c.hand.push(Card {
+            uid: 5000,
+            id: CardId::ProbeHeavy,
+            upgraded: false,
+        });
+        assert_eq!(c.cost_of(&c.hand[2]), 3, "drawn later: not cut");
+    }
+
+    #[test]
+    fn cut_random_picks_a_playable_costly_card_and_is_seeded() {
+        let pick = || {
+            let mut c = keeper_with(&[
+                CardId::ProbeCutRandom,
+                CardId::ProbeHeavy,
+                CardId::ProbeHeavy,
+                CardId::ProbeHeavy,
+            ]);
+            play(&mut c, 0, None);
+            let cut: Vec<usize> = (0..c.hand.len())
+                .filter(|&i| c.cost_of(&c.hand[i]) == 2)
+                .collect();
+            assert_eq!(cut.len(), 1);
+            cut[0]
+        };
+        assert_eq!(pick(), pick());
+        let mut c = keeper_with(&[CardId::ProbeCutRandom, CardId::ProbeFree]);
+        play(&mut c, 0, None);
+        assert!(c.cost_cuts.is_empty(), "a free card is not worth cutting");
+    }
+
+    #[test]
+    fn a_relic_and_a_status_discount_attacks() {
+        let mut c = keeper_fight(&[RelicId::ProbeLantern], &[LEECH]);
+        set_hand(&mut c, &[CardId::ProbeHeavy, CardId::Shroud]);
+        assert_eq!(c.cost_of(&c.hand[0]), 2, "the relic");
+        assert_eq!(c.cost_of(&c.hand[1]), 1, "a Skill is unchanged");
+        c.player.statuses.add(Status::ProbeHush, 1);
+        assert_eq!(c.cost_of(&c.hand[0]), 1, "and the status");
+        c.player.statuses.add(Status::ProbeHush, 5);
+        assert_eq!(c.cost_of(&c.hand[0]), 0);
+    }
+
+    #[test]
+    fn the_glove_counts_a_card_cut_to_free() {
+        let mut c = keeper_fight(&[RelicId::CutpursesGlove], &[LEECH]);
+        set_hand(&mut c, &[CardId::Cut]);
+        let uid = c.hand[0].uid;
+        c.cut_cost(uid, 1, CostUntil::EndOfTurn);
+        let events = play(&mut c, 0, Some(0));
+        assert!(glowed(&events, RelicId::CutpursesGlove));
+        assert_eq!(c.hand.len(), 1, "the Glove drew a card");
     }
 
     #[test]

@@ -25,8 +25,8 @@ impl Relic for CutpursesGlove {
         '\u{f0d6}' // money
     }
 
-    fn on_card_played(&self, c: &mut Combat, card: &CardDef) {
-        if card.cost == 0 && !c.glove_used {
+    fn on_card_played(&self, c: &mut Combat, _card: &CardDef) {
+        if c.cost_paid == 0 && !c.glove_used {
             c.glove_used = true;
             c.relic_triggered(self.id());
             c.draw_cards(1);

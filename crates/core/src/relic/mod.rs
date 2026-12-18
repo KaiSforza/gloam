@@ -24,6 +24,8 @@ pub mod mourning_veil;
 pub mod obsidian_crown;
 pub mod overfull_satchel;
 pub mod pale_wick;
+#[cfg(test)]
+mod probe;
 pub mod quiet_bell;
 pub mod rusted_spur;
 pub mod stillwater_pearl;
@@ -97,6 +99,11 @@ pub trait Relic: Send + Sync {
     fn kept_block(&self) -> i32 {
         0
     }
+    /// How much cheaper (negative) or dearer this makes a card, as it is now. Costs never
+    /// drop below 0.
+    fn cost_modifier(&self, _c: &Combat, _card: &CardDef) -> i32 {
+        0
+    }
     /// After a card leaves the hand to be played, before its effects resolve.
     fn on_card_played(&self, _c: &mut Combat, _card: &CardDef) {}
     /// A card is about to apply `amount` Poison to enemies. Returns the new amount.
@@ -128,6 +135,9 @@ pub enum RelicId {
     BloodiedBanner,
     OverfullSatchel,
     ChaliceOfRot,
+    /// A test relic: not in any list.
+    #[cfg(test)]
+    ProbeLantern,
 }
 
 impl RelicId {
@@ -189,6 +199,8 @@ impl RelicId {
             RelicId::BloodiedBanner => &bloodied_banner::BloodiedBanner,
             RelicId::OverfullSatchel => &overfull_satchel::OverfullSatchel,
             RelicId::ChaliceOfRot => &chalice_of_rot::ChaliceOfRot,
+            #[cfg(test)]
+            RelicId::ProbeLantern => &probe::ProbeLantern,
         }
     }
 

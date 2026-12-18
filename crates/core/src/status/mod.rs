@@ -1,5 +1,6 @@
 //! Status effects (buffs and debuffs) carried by the player and enemies.
 
+use crate::card::CardDef;
 use std::collections::BTreeMap;
 
 mod dexterity;
@@ -8,6 +9,8 @@ mod frail;
 mod miasma;
 mod murk;
 mod poison;
+#[cfg(test)]
+mod probe;
 mod ritual;
 mod spite;
 mod strength;
@@ -63,6 +66,11 @@ pub trait StatusSpec: Send + Sync {
     fn is_power(&self) -> bool {
         false
     }
+    /// How much cheaper (negative) or dearer a card is for each of these. Costs never
+    /// drop below 0.
+    fn cost_modifier(&self, _stacks: i32, _card: &CardDef) -> i32 {
+        0
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -96,6 +104,9 @@ pub enum Status {
     Ritual,
     /// Skips its next turn. Whatever just appeared starts this way.
     Stunned,
+    /// A test status: not in any list.
+    #[cfg(test)]
+    ProbeHush,
 }
 
 impl Status {
@@ -131,6 +142,8 @@ impl Status {
             Status::Thorns => &thorns::Thorns,
             Status::Ritual => &ritual::Ritual,
             Status::Stunned => &stunned::Stunned,
+            #[cfg(test)]
+            Status::ProbeHush => &probe::ProbeHush,
         }
     }
 

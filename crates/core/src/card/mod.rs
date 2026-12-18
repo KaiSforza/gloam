@@ -104,6 +104,18 @@ pub enum Effect {
     Energy(i32),
     /// Gain this much Energy at the start of your next turn.
     EnergyNext(i32),
+    /// A random card in your hand that costs something costs this much less this turn.
+    CutCostRandom {
+        amount: i32,
+    },
+    /// Every card in your hand costs this much less this turn.
+    CutCostHand {
+        amount: i32,
+    },
+    /// The next card you play this turn costs this much less.
+    CutNextCard {
+        amount: i32,
+    },
     /// Create `count` copies of a card in hand (in the discard pile if the
     /// hand is full).
     AddToHand {
@@ -389,6 +401,15 @@ impl CardDef {
             Effect::Draw(n) => vec![text(format!("Draw {n}."))],
             Effect::Energy(n) => vec![text(format!("Gain {n} Energy."))],
             Effect::EnergyNext(n) => vec![text(format!("Gain {n} Energy next turn."))],
+            Effect::CutCostRandom { amount } => vec![text(format!(
+                "A random card in your hand costs {amount} less this turn."
+            ))],
+            Effect::CutCostHand { amount } => vec![text(format!(
+                "Cards in your hand cost {amount} less this turn."
+            ))],
+            Effect::CutNextCard { amount } => {
+                vec![text(format!("Your next card costs {amount} less."))]
+            }
             Effect::AddToHand { card, count } => {
                 let name = card.def().name;
                 let n = if count == 1 {
@@ -696,6 +717,16 @@ pub enum CardId {
     /// Test cards: not in any list.
     #[cfg(test)]
     ProbeEnergyNext,
+    #[cfg(test)]
+    ProbeHeavy,
+    #[cfg(test)]
+    ProbeCutRandom,
+    #[cfg(test)]
+    ProbeCutHand,
+    #[cfg(test)]
+    ProbeCutNext,
+    #[cfg(test)]
+    ProbeFree,
 }
 
 impl CardId {
@@ -817,6 +848,16 @@ impl CardId {
             CardId::Brand => &brand::Brand,
             #[cfg(test)]
             CardId::ProbeEnergyNext => &probe::ENERGY_NEXT,
+            #[cfg(test)]
+            CardId::ProbeHeavy => &probe::HEAVY,
+            #[cfg(test)]
+            CardId::ProbeCutRandom => &probe::CUT_RANDOM,
+            #[cfg(test)]
+            CardId::ProbeCutHand => &probe::CUT_HAND,
+            #[cfg(test)]
+            CardId::ProbeCutNext => &probe::CUT_NEXT,
+            #[cfg(test)]
+            CardId::ProbeFree => &probe::FREE,
         }
     }
 
@@ -971,6 +1012,20 @@ mod tests {
         for id in haunter_starter_deck() {
             assert_eq!(id.character(), Some(Character::Haunter), "{id:?}");
         }
+    }
+
+    #[test]
+    fn cost_cut_texts() {
+        let text = |id: CardId| id.def().description();
+        assert_eq!(
+            text(CardId::ProbeCutRandom),
+            "A random card in your hand costs 1 less this turn."
+        );
+        assert_eq!(
+            text(CardId::ProbeCutHand),
+            "Cards in your hand cost 1 less this turn."
+        );
+        assert_eq!(text(CardId::ProbeCutNext), "Your next card costs 2 less.");
     }
 
     #[test]
