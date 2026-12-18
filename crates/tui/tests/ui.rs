@@ -2057,7 +2057,7 @@ fn the_library_lists_every_relic_including_boss_relics() {
     key(&mut app, KeyCode::Enter);
     ch(&mut app, '2');
     let text = render(&mut app);
-    assert!(text.contains("Relics (15)"), "{text}");
+    assert!(text.contains("Relics (16)"), "{text}");
     for r in RelicId::ALL {
         assert!(text.contains(r.name()), "{} missing\n{text}", r.name());
     }

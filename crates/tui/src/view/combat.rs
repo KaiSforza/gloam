@@ -6,8 +6,8 @@ use crate::combat_ui::CombatUi;
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
-    CARD_H, CARD_W, CardLook, PLAYER_ART, TipSide, art_lines, centered, draw_card_tooltip,
-    draw_card_with_cost, enemy_art, orbs, status_lines,
+    CARD_H, CARD_W, CardLook, TipSide, art_lines, centered, draw_card_tooltip, draw_card_with_cost,
+    enemy_art, orbs, player_art, status_lines,
 };
 use gloam_core::card::CardRef;
 use gloam_core::combat::{Combat, Phase};
@@ -261,7 +261,14 @@ fn draw_player(f: &mut Frame, rect: Rect, c: &Combat, hp: i32, energy: i32, flas
     let body = flash.unwrap_or(theme::TEXT);
     let mut lines = stack(
         Vec::new(),
-        center_block(art_lines(&PLAYER_ART, body, theme::GOOD), rect.width),
+        center_block(
+            art_lines(
+                &player_art(gloam_core::character::Character::Haunter),
+                body,
+                theme::GOOD,
+            ),
+            rect.width,
+        ),
     );
     lines.push(health_bar(hp, p.max_hp, p.block, 0, None));
     lines.push(hp_number(hp, p.max_hp));

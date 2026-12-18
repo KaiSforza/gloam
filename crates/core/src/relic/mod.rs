@@ -19,6 +19,7 @@ pub mod bloodied_banner;
 pub mod chalice_of_rot;
 pub mod cutpurses_glove;
 pub mod heartwood;
+pub mod keepers_lantern;
 pub mod marrow_bead;
 pub mod mourning_veil;
 pub mod obsidian_crown;
@@ -127,6 +128,7 @@ pub trait Relic: Send + Sync {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum RelicId {
     PaleWick,
+    KeepersLantern,
     RustedSpur,
     MourningVeil,
     AdderFang,
@@ -151,8 +153,9 @@ pub enum RelicId {
 }
 
 impl RelicId {
-    pub const ALL: [RelicId; 15] = [
+    pub const ALL: [RelicId; 16] = [
         RelicId::PaleWick,
+        RelicId::KeepersLantern,
         RelicId::RustedSpur,
         RelicId::MourningVeil,
         RelicId::AdderFang,
@@ -195,6 +198,7 @@ impl RelicId {
     pub fn def(self) -> &'static dyn Relic {
         match self {
             RelicId::PaleWick => &pale_wick::PaleWick,
+            RelicId::KeepersLantern => &keepers_lantern::KeepersLantern,
             RelicId::RustedSpur => &rusted_spur::RustedSpur,
             RelicId::MourningVeil => &mourning_veil::MourningVeil,
             RelicId::AdderFang => &adder_fang::AdderFang,
@@ -429,7 +433,7 @@ mod tests {
                 count(Rarity::Rare),
                 count(Rarity::Boss)
             ],
-            [1, 5, 3, 2, 4]
+            [2, 5, 3, 2, 4]
         );
         for r in RelicId::BOSS {
             assert_eq!(r.rarity(), Rarity::Boss);

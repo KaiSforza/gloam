@@ -2682,6 +2682,22 @@ mod tests {
     }
 
     #[test]
+    fn the_lanterns_discount_is_for_the_first_card_each_turn() {
+        let mut c = keeper_fight(&[RelicId::KeepersLantern], &[LEECH]);
+        c.enemies[0].hp = 100;
+        set_hand(&mut c, &[CardId::Singe, CardId::Singe, CardId::Singe]);
+        assert_eq!(c.cost_of(&c.hand[0]), 0);
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.player.energy, 2, "the first card was free");
+        assert_eq!(c.cost_of(&c.hand[0]), 1);
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.player.energy, 1);
+        end_harmlessly(&mut c);
+        set_hand(&mut c, &[CardId::Singe]);
+        assert_eq!(c.cost_of(&c.hand[0]), 0, "back next turn");
+    }
+
+    #[test]
     fn the_haunter_still_gets_3() {
         let c = fight(&[LEECH]);
         assert_eq!(c.base_energy, ENERGY_PER_TURN);

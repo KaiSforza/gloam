@@ -5,8 +5,8 @@ use crate::app::{App, Choice, Hit, HitRegion};
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
-    CARD_H, CARD_W, CardLook, PLAYER_ART, TIP_W, TipSide, art_lines, centered, draw_card,
-    draw_card_tooltip, draw_info_tooltip, plain_segments, relic_tooltip_lines, wrap_text,
+    CARD_H, CARD_W, CardLook, TIP_W, TipSide, art_lines, centered, draw_card, draw_card_tooltip,
+    draw_info_tooltip, plain_segments, player_art, relic_tooltip_lines, wrap_text,
 };
 use gloam_core::map::NodeKind;
 use gloam_core::run::{Room, Run};
@@ -246,7 +246,11 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         st.text(f, 4, 21 + i as u16, l, fg(theme::DIM));
     }
     f.render_widget(
-        Paragraph::new(art_lines(&PLAYER_ART, theme::TEXT, theme::GOOD)),
+        Paragraph::new(art_lines(
+            &player_art(gloam_core::character::Character::Haunter),
+            theme::TEXT,
+            theme::GOOD,
+        )),
         st.rect(3, 26, 18, 6),
     );
     st.centered(

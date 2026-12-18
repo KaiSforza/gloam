@@ -113,15 +113,10 @@ pub fn enemy_art(kind: EnemyKind) -> &'static [&'static str] {
     kind.art()
 }
 
-/// The Haunter: a hooded wraith with a tattered hem.
-pub const PLAYER_ART: [&str; 6] = [
-    "   ╭──────────╮",
-    "  ╱ ▄▄▄▄▄▄▄▄▄▄ ╲",
-    "  │ █◉      ◉█ │",
-    "  │ █  ╲╱╲╱  █ │",
-    "  │ ▀▄▄▄▄▄▄▄▄▀ │",
-    "  ╰╲╱╲╱╲╱╲╱╲╱╲╱╯",
-];
+/// A character's portrait: each character owns its own.
+pub fn player_art(character: gloam_core::character::Character) -> [&'static str; 6] {
+    character.art()
+}
 
 /// Art as colored lines. [`EYE`] glyphs get `eye`; everything else `base`.
 /// Lines are padded to the widest one, so centering moves the art as a block
@@ -733,6 +728,7 @@ pub fn draw_tooltip_box(f: &mut Frame, rect: Rect, card: CardRef, lines: Vec<Lin
 #[cfg(test)]
 mod tests {
     use super::*;
+    use gloam_core::character::Character;
 
     #[test]
     fn bars() {
@@ -783,7 +779,7 @@ mod tests {
                 v.push((format!("{kind:?}"), line));
             }
         }
-        for line in PLAYER_ART {
+        for line in player_art(Character::Haunter) {
             v.push(("Haunter".to_string(), line));
         }
         v
@@ -1086,7 +1082,7 @@ mod tests {
 
     #[test]
     fn eyes_get_their_own_color() {
-        let lines = art_lines(&PLAYER_ART, theme::TEXT, theme::GOOD);
+        let lines = art_lines(&player_art(Character::Haunter), theme::TEXT, theme::GOOD);
         let eyes: Vec<&Span> = lines
             .iter()
             .flat_map(|l| l.spans.iter())
