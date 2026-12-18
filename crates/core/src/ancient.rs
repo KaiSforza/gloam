@@ -246,10 +246,7 @@ impl Boon {
     pub fn description(self, run: &Run) -> String {
         let gain = match self.gain {
             Gain::Gold(n) => format!("Gain {n} gold."),
-            Gain::MaxHpPercent(p) => format!(
-                "Gain {p}% max HP ({}) and heal that much.",
-                percent_of(run.max_hp, p)
-            ),
+            Gain::MaxHpPercent(p) => format!("Gain {p}% max HP ({}).", percent_of(run.max_hp, p)),
             Gain::HealFull => "Heal to full HP.".to_string(),
             Gain::GainCard(c) => format!("Add {} to your deck.", c.def().name),
             Gain::RemoveCards { card, count } => {
@@ -523,7 +520,7 @@ mod tests {
         assert_eq!(b.name(), "Choose a rare card");
         assert_eq!(b.description(&r), "Choose 1 of 3 rare cards. Lose 75 gold.");
         let b = Boon::gift(Gain::MaxHpPercent(10));
-        assert_eq!(b.description(&r), "Gain 10% max HP (7) and heal that much.");
+        assert_eq!(b.description(&r), "Gain 10% max HP (7).");
     }
 
     #[test]
