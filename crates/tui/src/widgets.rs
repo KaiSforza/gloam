@@ -2,9 +2,11 @@
 
 use crate::theme::{self, bold, fg};
 use gloam_core::card::{CardId, CardKind, CardRef, Segment};
-use gloam_core::enemy::EnemyKind;
-use gloam_core::keyword::split_keywords;
-use gloam_core::status::Statuses;
+use gloam_core::combat::Combat;
+use gloam_core::enemy::{EnemyKind, MoveAction};
+use gloam_core::keyword::{split_keywords, Keyword};
+use gloam_core::relic::RelicId;
+use gloam_core::status::{Status, Statuses};
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use ratatui::style::{Color, Style};
 use ratatui::text::{Line, Span};
@@ -531,6 +533,8 @@ pub enum TipSide {
     Above,
     /// Beside the card: on its right if there is room, else its left.
     Beside,
+    /// Under the anchor, left edges lined up (for things along the top bar).
+    Below,
 }
 
 /// The rect for a popup of `w` x `h` next to `anchor`, kept inside `bounds`.
@@ -551,10 +555,154 @@ pub fn tooltip_rect(bounds: Rect, anchor: Rect, side: TipSide, w: u16, h: u16) -
             };
             (x, anchor.y)
         }
+        TipSide::Below => (anchor.x, anchor.bottom()),
     };
     let x = x.clamp(bounds.x, bounds.right().saturating_sub(w).max(bounds.x));
     let y = y.clamp(bounds.y, bounds.bottom().saturating_sub(h).max(bounds.y));
     Rect::new(x, y, w, h)
+}
+
+/// What a status does at `n` stacks.
+pub fn status_text(status: Status, n: i32) -> String {
+    if let Some(k) = Keyword::of_status(status) {
+        return k.explain().to_string();
+    }
+    match status {
+        Status::Thorns => format!("Whenever you attack it, you take {n} damage per hit."),
+        Status::Ritual => format!("At the end of its turn, it gains {n} Strength."),
+        other => other.power_text(n),
+    }
+}
+
+/// A line saying what one part of an enemy's move does.
+fn action_line(a: MoveAction, shown: Option<(i32, u32)>) -> Line<'static> {
+    let (text, color) = match a {
+        MoveAction::Attack { damage, hits } => {
+            let (d, h) = shown.unwrap_or((damage, hits));
+            let text = if h > 1 {
+                format!("Attacks you for {d}, {h} times.")
+            } else {
+                format!("Attacks you for {d}.")
+            };
+            (text, theme::ATTACK)
+        }
+        MoveAction::Block(n) => (format!("Gains {n} Block."), theme::BLOCK),
+        MoveAction::Debuff { status, amount } => (
+            format!("Gives you {amount} {}.", status.name()),
+            theme::POWER,
+        ),
+        MoveAction::Buff { status, amount } => {
+            (format!("Gains {amount} {}.", status.name()), theme::GOOD)
+        }
+        MoveAction::BuffAllies { status, amount } => (
+            format!("Gives its allies {amount} {}.", status.name()),
+            theme::GOOD,
+        ),
+        MoveAction::AddCard { card, count } => (
+            format!(
+                "Shuffles {count} {} into your discard pile.",
+                card.def().display_name()
+            ),
+            theme::POWER,
+        ),
+        MoveAction::Steal => (
+            "Steals a card from your draw pile.".to_string(),
+            theme::POWER,
+        ),
+        MoveAction::Summon(kind) => (format!("Summons a {}.", kind.name()), theme::POWER),
+    };
+    Line::styled(text, fg(color))
+}
+
+/// What the popup over an enemy says: what it is, what it plans to do next
+/// (with damage already adjusted for statuses) and what each status means.
+pub fn enemy_tooltip_lines(c: &Combat, i: usize, width: usize) -> Vec<Line<'static>> {
+    let e = &c.enemies[i];
+    let mut lines: Vec<Line<'static>> = Vec::new();
+    lines.push(Line::from(vec![
+        Span::styled(format!("HP {}/{}", e.hp, e.max_hp), bold(theme::HP)),
+        Span::styled(
+            if e.block > 0 {
+                format!("   Block {}", e.block)
+            } else {
+                String::new()
+            },
+            bold(theme::BLOCK),
+        ),
+    ]));
+    for l in wrap_text(e.kind.blurb(), width) {
+        lines.push(Line::styled(l, fg(theme::DIM)));
+    }
+    lines.push(Line::raw(""));
+    lines.push(Line::from(vec![
+        Span::styled("Next: ", fg(theme::DIM)),
+        Span::styled(e.intent.name().to_string(), bold(theme::TEXT)),
+    ]));
+    let shown = c.intent_for(i, e.intent).attack;
+    for a in e.intent.actions() {
+        for l in wrap_text(&action_line(a, shown).to_string(), width) {
+            let color = match a {
+                MoveAction::Attack { .. } => theme::ATTACK,
+                MoveAction::Block(_) => theme::BLOCK,
+                MoveAction::Buff { .. } | MoveAction::BuffAllies { .. } => theme::GOOD,
+                _ => theme::POWER,
+            };
+            lines.push(Line::styled(l, fg(color)));
+        }
+    }
+    for (s, n) in e.statuses.iter() {
+        lines.push(Line::raw(""));
+        lines.push(Line::styled(
+            format!("{} {n}", s.name()),
+            bold(theme::status_color(s)),
+        ));
+        for l in wrap_text(&status_text(s, n), width) {
+            lines.push(keyworded(&l, fg(theme::TEXT)));
+        }
+    }
+    lines
+}
+
+/// What the popup over a relic says.
+pub fn relic_tooltip_lines(relic: RelicId, width: usize) -> Vec<Line<'static>> {
+    let mut lines = vec![Line::styled(
+        format!("{:?} relic", relic.rarity()),
+        fg(theme::DIM),
+    )];
+    for l in wrap_text(relic.description(), width) {
+        lines.push(keyworded(&l, fg(theme::TEXT)));
+    }
+    lines
+}
+
+/// A plain titled popup next to `anchor`, sized to its lines.
+pub fn draw_info_tooltip(
+    f: &mut Frame,
+    bounds: Rect,
+    anchor: Rect,
+    side: TipSide,
+    title: &str,
+    title_color: Color,
+    lines: Vec<Line<'static>>,
+) {
+    let h = lines.len() as u16 + 2;
+    let rect = tooltip_rect(bounds, anchor, side, TIP_W, h);
+    f.render_widget(Clear, rect);
+    let block = Block::bordered()
+        .border_type(BorderType::Rounded)
+        .border_style(bold(theme::ACCENT))
+        .title(Line::styled(format!(" {title} "), bold(title_color)));
+    let inner = block.inner(rect);
+    f.render_widget(block, rect);
+    f.render_widget(
+        Paragraph::new(lines),
+        Rect::new(
+            inner.x + 1,
+            inner.y,
+            inner.width.saturating_sub(2),
+            inner.height,
+        ),
+    );
 }
 
 /// Draw the popup for `card` next to `anchor`. Drawn on top of whatever is

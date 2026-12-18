@@ -3,6 +3,7 @@
 use crate::anim::{dissolve as dissolve_art, Anchors, Anim, EnemySnap, SlotView};
 use crate::app::{Hit, HitRegion};
 use crate::combat_ui::{enemy_label, CombatUi};
+use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
     art_lines, bar, centered, draw_card, draw_card_tooltip, enemy_art, orbs, status_spans,
@@ -21,7 +22,7 @@ use ratatui::widgets::{Block, BorderType, Clear, Padding, Paragraph};
 use ratatui::Frame;
 
 const PANEL_W: u16 = 30;
-const PANEL_H: u16 = 17;
+const PANEL_H: u16 = 16;
 const BUTTON_W: u16 = 24;
 const BUTTON_H: u16 = 3;
 
@@ -40,7 +41,7 @@ pub fn draw(
         Constraint::Min(PANEL_H),
         Constraint::Length(3),
         Constraint::Length(CARD_H + 1),
-        Constraint::Length(BUTTON_H),
+        Constraint::Length(BUTTON_H + 1),
     ])
     .areas(area);
 
@@ -51,7 +52,7 @@ pub fn draw(
     draw_stage(f, stage, ui, hits, anchors, anim);
     draw_log(f, log, ui);
     draw_hand(f, hand, ui, hits, anchors, anim, tip_ok);
-    draw_bottom(f, bottom, run, ui, hits, anchors);
+    draw_bottom(f, bottom, ui, hits, anchors);
 
     // The result banner waits until the fight has finished playing out.
     if ui.is_over() && !anim.busy() {
@@ -376,7 +377,7 @@ fn prompt(ui: &CombatUi) -> Line<'static> {
         );
     }
     Line::styled(
-        "←/→ or 1-9 select   Enter play   e end turn   d deck   p piles   q quit",
+        "←/→ or 1-9 select   Enter play   e end turn   d deck   p piles   o options   q quit",
         fg(theme::DIM),
     )
 }
@@ -465,54 +466,58 @@ fn draw_hand(
 fn draw_bottom(
     f: &mut Frame,
     area: Rect,
-    run: &Run,
     ui: &CombatUi,
     hits: &mut Vec<HitRegion>,
     anchors: &mut Anchors,
 ) {
     let c = &ui.combat;
 
-    // Pile counts and the deck count, each clickable.
-    let y = area.y + area.height / 2;
-    let draw_label = format!(" Draw {}", c.draw.len());
-    let discard_label = format!("Discard {}", c.discard.len());
-    let exhaust_label = format!("Exhaust {}", c.exhaust.len());
+    // The draw and exhaust piles sit on the left, the discard pile under the
+    // End Turn button on the right, so cards cross the screen differently
+    // going out and coming back. The deck count lives in the top bar.
+    let y = area.y + BUTTON_H / 2;
+    let draw_label = format!("{} Draw {}", icons::DRAW, c.draw.len());
+    let exhaust_label = format!("{} Exhaust {}", icons::EXHAUST, c.exhaust.len());
+    let discard_label = format!("{} Discard {}", icons::DISCARD, c.discard.len());
     let w = |s: &str| s.chars().count() as u16;
-    let discard_x = area.x + w(&draw_label) + 3;
-    let exhaust_x = discard_x + w(&discard_label) + 3;
-    anchors.draw_pile = Rect::new(area.x, y, w(&draw_label), 1);
-    anchors.discard_pile = Rect::new(discard_x, y, w(&discard_label), 1);
-    anchors.exhaust_pile = Rect::new(exhaust_x, y, w(&exhaust_label), 1);
-    let piles = format!("{draw_label}   {discard_label}   {exhaust_label}  (p) ");
-    let deck = format!(" Deck {}  (d) ", run.deck.len());
-    let turn = format!("   Turn {}", c.turn);
-    let piles_w = piles.chars().count() as u16;
-    let deck_w = deck.chars().count() as u16;
-    let line = Line::from(vec![
-        Span::styled(piles, fg(theme::TEXT)),
-        Span::styled(deck, fg(theme::TEXT)),
-        Span::styled(turn, fg(theme::DIM)),
-    ]);
-    f.render_widget(
-        Paragraph::new(line),
-        Rect::new(area.x, y, area.width.saturating_sub(BUTTON_W + 2), 1),
+    let draw_rect = Rect::new(area.x + 1, y, w(&draw_label), 1);
+    let exhaust_rect = Rect::new(draw_rect.right() + 3, y, w(&exhaust_label), 1);
+    let button_x = area.right().saturating_sub(BUTTON_W + 2);
+    let discard_rect = Rect::new(
+        (button_x + BUTTON_W).saturating_sub(w(&discard_label)),
+        area.y + BUTTON_H,
+        w(&discard_label),
+        1,
     );
-    hits.push(HitRegion {
-        rect: Rect::new(area.x, y, piles_w, 1),
-        hit: Hit::Piles,
-    });
-    hits.push(HitRegion {
-        rect: Rect::new(area.x + piles_w, y, deck_w, 1),
-        hit: Hit::Deck,
-    });
+    anchors.draw_pile = draw_rect;
+    anchors.exhaust_pile = exhaust_rect;
+    anchors.discard_pile = discard_rect;
+    let turn = format!("Turn {}", c.turn);
+    f.render_widget(
+        Paragraph::new(Line::styled(draw_label, fg(theme::TEXT))),
+        draw_rect,
+    );
+    f.render_widget(
+        Paragraph::new(Line::styled(exhaust_label, fg(theme::TEXT))),
+        exhaust_rect,
+    );
+    f.render_widget(
+        Paragraph::new(Line::styled(discard_label, fg(theme::TEXT))),
+        discard_rect,
+    );
+    f.render_widget(
+        Paragraph::new(Line::styled(turn.clone(), fg(theme::DIM))),
+        Rect::new(exhaust_rect.right() + 3, y, w(&turn), 1),
+    );
+    for rect in [draw_rect, exhaust_rect, discard_rect] {
+        hits.push(HitRegion {
+            rect,
+            hit: Hit::Piles,
+        });
+    }
 
     // A big End Turn button.
-    let button = Rect::new(
-        area.right().saturating_sub(BUTTON_W + 2),
-        area.y,
-        BUTTON_W,
-        BUTTON_H.min(area.height),
-    );
+    let button = Rect::new(button_x, area.y, BUTTON_W, BUTTON_H.min(area.height));
     let can_end = c.phase == Phase::PlayerTurn;
     let (block_style, text_style) = if can_end {
         (

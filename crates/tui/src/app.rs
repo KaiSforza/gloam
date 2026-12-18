@@ -21,6 +21,54 @@ use ratatui::style::Color;
 /// its explanation appears.
 pub const TIP_DELAY_MS: u64 = 600;
 
+/// How long the options menu makes you wait for explanations.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TipDelay {
+    Short,
+    #[default]
+    Normal,
+    Long,
+}
+
+impl TipDelay {
+    pub const ALL: [TipDelay; 3] = [TipDelay::Short, TipDelay::Normal, TipDelay::Long];
+
+    pub fn ms(self) -> u64 {
+        match self {
+            TipDelay::Short => 300,
+            TipDelay::Normal => TIP_DELAY_MS,
+            TipDelay::Long => 1000,
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            TipDelay::Short => "Short",
+            TipDelay::Normal => "Normal",
+            TipDelay::Long => "Long",
+        }
+    }
+
+    pub fn step(self, delta: i32) -> TipDelay {
+        let i = Self::ALL.iter().position(|d| *d == self).unwrap_or(1) as i32;
+        Self::ALL[(i + delta).rem_euclid(3) as usize]
+    }
+}
+
+/// A thing other than a card that explains itself when the mouse rests on it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HoverTarget {
+    Enemy(usize),
+    Relic(usize),
+}
+
+/// The rows of the options menu.
+pub const OPTION_ROWS: usize = 4;
+pub const OPT_ANIM: usize = 0;
+pub const OPT_TIPS: usize = 1;
+pub const OPT_ABANDON: usize = 2;
+pub const OPT_QUIT: usize = 3;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TipSource {
     Mouse,
@@ -55,6 +103,12 @@ pub enum Hit {
     Deck,
     /// "Unclaimed rewards" on the map.
     Rewards,
+    /// A relic in the top bar.
+    Relic(usize),
+    /// The gear that opens the options menu.
+    Options,
+    /// A row of the options menu.
+    OptRow(usize),
     /// The buttons of the quit confirmation.
     ConfirmYes,
     ConfirmMenu,
@@ -306,6 +360,12 @@ pub struct App {
     pub clock: u64,
     /// The card whose explanation is waiting to appear, or showing.
     pub tip: Option<TipState>,
+    /// An enemy or relic the mouse is resting on, and since when.
+    pub hover: Option<(HoverTarget, u64)>,
+    /// How long explanations take to appear.
+    pub tip_delay: TipDelay,
+    /// The options menu, with its highlighted row, while it is open.
+    pub options: Option<usize>,
 }
 
 impl App {
@@ -349,6 +409,9 @@ impl App {
             last_key: None,
             clock: 0,
             tip: None,
+            hover: None,
+            tip_delay: TipDelay::default(),
+            options: None,
         }
     }
 
@@ -387,13 +450,55 @@ impl App {
     /// been looked at, without interruption, for [`TIP_DELAY_MS`].
     pub fn tip_ready(&self, index: usize) -> bool {
         self.tip
-            .is_some_and(|t| t.index == index && self.clock >= t.since + TIP_DELAY_MS)
+            .is_some_and(|t| t.index == index && self.clock >= t.since + self.tip_delay.ms())
+            && self.hover.is_none()
+            && !self.menus_open()
+    }
+
+    /// Something modal is on top, so nothing underneath explains itself.
+    fn menus_open(&self) -> bool {
+        self.options.is_some() || self.confirm_quit || self.overlay.is_some()
+    }
+
+    /// The enemy or relic that has been looked at long enough to explain.
+    pub fn hover_ready(&self) -> Option<HoverTarget> {
+        let (target, since) = self.hover?;
+        (self.clock >= since + self.tip_delay.ms() && !self.menus_open()).then_some(target)
+    }
+
+    fn hover_target_at(&self, x: u16, y: u16) -> Option<HoverTarget> {
+        match self.hit_at(x, y)? {
+            Hit::Enemy(i)
+                if self
+                    .combat
+                    .as_ref()
+                    .is_some_and(|ui| ui.targeting.is_none()) =>
+            {
+                Some(HoverTarget::Enemy(i))
+            }
+            Hit::Relic(i) => Some(HoverTarget::Relic(i)),
+            _ => None,
+        }
     }
 
     /// Track what is being looked at. Moving the mouse onto a card starts the
     /// wait; moving it off (or onto another card) starts over. Keys restart
     /// it for whichever card they leave selected.
     fn update_tip(&mut self, event: &Event) {
+        // Enemies and relics only explain themselves to the mouse.
+        match event {
+            Event::Mouse(m)
+                if matches!(m.kind, MouseEventKind::Moved | MouseEventKind::Drag(_)) =>
+            {
+                match self.hover_target_at(m.column, m.row) {
+                    Some(t) if self.hover.is_some_and(|(h, _)| h == t) => {}
+                    Some(t) => self.hover = Some((t, self.clock)),
+                    None => self.hover = None,
+                }
+            }
+            Event::Key(_) | Event::Mouse(_) => self.hover = None,
+            _ => {}
+        }
         let state = |source, index| TipState {
             source,
             index,
@@ -488,6 +593,8 @@ impl App {
         self.notice = None;
         self.confirm_quit = false;
         self.confirm_sel = ConfirmSel::No;
+        self.options = None;
+        self.hover = None;
         self.menu.editing = None;
         self.mode = Mode::Run;
         self.run_started = true;
@@ -504,6 +611,8 @@ impl App {
         self.overlay = None;
         self.confirm_quit = false;
         self.confirm_sel = ConfirmSel::No;
+        self.options = None;
+        self.hover = None;
         self.cursor = 0;
         self.mode = Mode::Menu;
     }
@@ -1202,6 +1311,10 @@ impl App {
             self.on_confirm_key(key.code);
             return;
         }
+        if self.options.is_some() {
+            self.on_options_key(key.code);
+            return;
+        }
         if self.overlay.is_some() {
             if key.code == KeyCode::Char('u') {
                 self.show_upgrades = !self.show_upgrades;
@@ -1222,6 +1335,10 @@ impl App {
         match key.code {
             KeyCode::Char('q') => {
                 self.ask_to_quit();
+                return;
+            }
+            KeyCode::Char('o') => {
+                self.open_options();
                 return;
             }
             // d = your deck, p = this fight's piles. They are different things.
@@ -1245,6 +1362,57 @@ impl App {
     fn open_overlay(&mut self, which: Overlay) {
         self.overlay = Some(which);
         self.show_upgrades = false;
+    }
+
+    fn open_options(&mut self) {
+        self.options = Some(0);
+        self.overlay = None;
+        self.hover = None;
+    }
+
+    /// Change the option on `row` by one step (rows that are actions run).
+    fn options_step(&mut self, row: usize, delta: i32) {
+        match row {
+            OPT_ANIM => {
+                let all = AnimSpeed::ALL;
+                let at = all
+                    .iter()
+                    .position(|s| *s == self.anim.speed())
+                    .unwrap_or(0) as i32;
+                self.set_anim_speed(all[(at + delta).rem_euclid(3) as usize]);
+            }
+            OPT_TIPS => self.tip_delay = self.tip_delay.step(delta),
+            OPT_ABANDON | OPT_QUIT => {
+                self.options = None;
+                self.ask_to_quit();
+                self.confirm_sel = if row == OPT_QUIT {
+                    ConfirmSel::Yes
+                } else {
+                    ConfirmSel::Menu
+                };
+            }
+            _ => {}
+        }
+    }
+
+    fn on_options_key(&mut self, code: KeyCode) {
+        let sel = self.options.unwrap_or(0);
+        match code {
+            KeyCode::Esc | KeyCode::Char('o') => self.options = None,
+            KeyCode::Char('q') => {
+                self.options = None;
+                self.ask_to_quit();
+            }
+            KeyCode::Up | KeyCode::Char('k') => self.options = Some(sel.saturating_sub(1)),
+            KeyCode::Down | KeyCode::Char('j') | KeyCode::Tab => {
+                self.options = Some((sel + 1).min(OPTION_ROWS - 1))
+            }
+            KeyCode::Left | KeyCode::Char('h') => self.options_step(sel, -1),
+            KeyCode::Right | KeyCode::Char('l') | KeyCode::Enter | KeyCode::Char(' ') => {
+                self.options_step(sel, 1)
+            }
+            _ => {}
+        }
     }
 
     fn ask_to_quit(&mut self) {
@@ -1410,6 +1578,28 @@ impl App {
                     _ => self.confirm(ConfirmSel::No),
                 },
                 MouseEventKind::Down(MouseButton::Right) => self.confirm_quit = false,
+                _ => {}
+            }
+            return;
+        }
+        if self.options.is_some() {
+            match m.kind {
+                MouseEventKind::Moved | MouseEventKind::Drag(_) => {
+                    if let Some(Hit::OptRow(i)) = self.hit_at(m.column, m.row) {
+                        self.options = Some(i);
+                    }
+                }
+                MouseEventKind::Down(MouseButton::Left) => {
+                    match self.hit_at(m.column, m.row) {
+                        Some(Hit::OptRow(i)) => {
+                            self.options = Some(i);
+                            self.options_step(i, 1);
+                        }
+                        // The gear again, or anywhere outside, closes it.
+                        _ => self.options = None,
+                    }
+                }
+                MouseEventKind::Down(MouseButton::Right) => self.options = None,
                 _ => {}
             }
             return;
@@ -1584,6 +1774,8 @@ impl App {
                 }
             }
             Hit::Deck => self.open_overlay(Overlay::Deck),
+            Hit::Options => self.open_options(),
+            Hit::Relic(_) | Hit::OptRow(_) => {}
             Hit::Rewards => self.rewards_open = self.run.rewards.is_some(),
             Hit::ConfirmYes
             | Hit::ConfirmMenu

@@ -9,9 +9,13 @@ mod overlay;
 mod title;
 
 use crate::anim::{lerp_rect, mix, Anchor, Anchors, Anim};
-use crate::app::{App, ConfirmSel, Hit, HitRegion, Pick, Screen};
+use crate::app::{App, ConfirmSel, Hit, HitRegion, HoverTarget, Pick, Screen, OPTION_ROWS};
+use crate::combat_ui::enemy_label;
+use crate::icons;
 use crate::theme::{self, bold, fg};
-use crate::widgets::centered;
+use crate::widgets::{
+    centered, draw_info_tooltip, enemy_tooltip_lines, relic_tooltip_lines, TipSide, TIP_W,
+};
 use crate::{MIN_HEIGHT, MIN_WIDTH};
 use gloam_core::card::CardRef;
 use gloam_core::run::Run;
@@ -76,6 +80,10 @@ fn draw_screen(app: &mut App, f: &mut Frame) {
     draw_notice(f, body, app);
     if let Some(which) = app.overlay {
         overlay::draw(f, body, app, which);
+    }
+    draw_hover(f, app);
+    if app.options.is_some() {
+        draw_options(f, area, app);
     }
     if app.confirm_quit {
         draw_confirm(f, area, app);
@@ -190,8 +198,6 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
         sep(),
         Span::styled(format!("Gold {}", run.gold), fg(theme::GOLD)),
         sep(),
-        Span::styled(format!("Deck {}", run.deck.len()), fg(theme::TEXT)),
-        sep(),
         Span::styled("Relics ", fg(theme::DIM)),
     ];
     // Where the gold, deck and relics sit, for things that fly to them.
@@ -202,20 +208,156 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
         let here = Rect::new(x, area.y, w, 1);
         if text.starts_with("Gold ") {
             app.anchors.gold = here;
-        } else if text.starts_with("Deck ") {
-            app.anchors.deck = here;
         } else if text.starts_with("Relics") {
             app.anchors.relics = here;
         }
         x += w;
     }
+    // One icon per relic; the mouse resting on one says what it does.
+    let mut relic_x = x;
     for (i, r) in run.relics.iter().enumerate() {
-        if i > 0 {
-            spans.push(Span::raw(", "));
-        }
-        spans.push(Span::styled(r.name(), fg(theme::ACCENT)));
+        spans.push(Span::styled(
+            format!("{} ", icons::relic(*r)),
+            fg(theme::ACCENT),
+        ));
+        app.hits.push(HitRegion {
+            rect: Rect::new(relic_x, area.y, 2, 1),
+            hit: Hit::Relic(i),
+        });
+        relic_x += 2;
     }
     f.render_widget(Paragraph::new(Line::from(spans)), area);
+
+    // The deck count and the options gear, at the right edge.
+    let gear = format!(" {} ", icons::GEAR);
+    let deck = format!(" {} Deck {} ", icons::DECK, run.deck.len());
+    let gear_w = gear.chars().count() as u16;
+    let deck_w = deck.chars().count() as u16;
+    let gear_rect = Rect::new(area.right().saturating_sub(gear_w), area.y, gear_w, 1);
+    let deck_rect = Rect::new(gear_rect.x.saturating_sub(deck_w + 1), area.y, deck_w, 1);
+    let gear_style = if app.options.is_some() {
+        Style::new().fg(Color::Black).bg(theme::SELECT)
+    } else {
+        bold(theme::ACCENT)
+    };
+    f.render_widget(
+        Paragraph::new(Line::styled(deck, fg(theme::TEXT))),
+        deck_rect,
+    );
+    f.render_widget(Paragraph::new(Line::styled(gear, gear_style)), gear_rect);
+    app.anchors.deck = deck_rect;
+    app.hits.push(HitRegion {
+        rect: deck_rect,
+        hit: Hit::Deck,
+    });
+    app.hits.push(HitRegion {
+        rect: gear_rect,
+        hit: Hit::Options,
+    });
+}
+
+/// What the enemy or relic under a resting mouse says about itself.
+fn draw_hover(f: &mut Frame, app: &App) {
+    let Some(target) = app.hover_ready() else {
+        return;
+    };
+    let bounds = Rect::new(0, 1, f.area().width, f.area().height.saturating_sub(1));
+    let width = (TIP_W - 4) as usize;
+    match target {
+        HoverTarget::Enemy(i) => {
+            let (Some(ui), Some(snap)) = (app.combat.as_ref(), app.anchors.enemies.get(i)) else {
+                return;
+            };
+            if i >= ui.combat.enemies.len() {
+                return;
+            }
+            draw_info_tooltip(
+                f,
+                bounds,
+                snap.rect,
+                TipSide::Beside,
+                &enemy_label(&ui.combat, i),
+                theme::ATTACK,
+                enemy_tooltip_lines(&ui.combat, i, width),
+            );
+        }
+        HoverTarget::Relic(i) => {
+            let Some(relic) = app.run.relics.get(i).copied() else {
+                return;
+            };
+            let Some(anchor) = app
+                .hits
+                .iter()
+                .find(|h| h.hit == Hit::Relic(i))
+                .map(|h| h.rect)
+            else {
+                return;
+            };
+            draw_info_tooltip(
+                f,
+                bounds,
+                anchor,
+                TipSide::Below,
+                &format!("{} {}", icons::relic(relic), relic.name()),
+                theme::ACCENT,
+                relic_tooltip_lines(relic, width),
+            );
+        }
+    }
+}
+
+/// The options menu, opened with the gear or `o`.
+fn draw_options(f: &mut Frame, area: Rect, app: &mut App) {
+    let sel = app.options.unwrap_or(0);
+    let r = centered(area, 46, 11);
+    f.render_widget(Clear, r);
+    let block = Block::bordered()
+        .border_type(BorderType::Double)
+        .border_style(bold(theme::SELECT))
+        .title(Line::styled(
+            format!(" {} Options ", icons::GEAR),
+            bold(theme::TEXT),
+        ));
+    let inner = block.inner(r);
+    f.render_widget(block, r);
+    let rows: [(&str, String); OPTION_ROWS] = [
+        ("Animations", format!("◂ {} ▸", app.anim.speed().name())),
+        ("Tooltip delay", format!("◂ {} ▸", app.tip_delay.name())),
+        ("Abandon run", String::new()),
+        ("Quit game", String::new()),
+    ];
+    for (i, (label, value)) in rows.iter().enumerate() {
+        let rect = Rect::new(inner.x + 1, inner.y + 1 + i as u16 * 2, inner.width - 2, 1);
+        let style = if i == sel {
+            Style::new()
+                .fg(Color::Black)
+                .bg(theme::SELECT)
+                .add_modifier(Modifier::BOLD)
+        } else {
+            fg(theme::TEXT)
+        };
+        let pad =
+            (rect.width as usize).saturating_sub(label.chars().count() + value.chars().count() + 2);
+        f.render_widget(
+            Paragraph::new(Line::styled(
+                format!(" {label}{}{value} ", " ".repeat(pad)),
+                style,
+            )),
+            rect,
+        );
+        app.hits.push(HitRegion {
+            rect,
+            hit: Hit::OptRow(i),
+        });
+    }
+    f.render_widget(
+        Paragraph::new(Line::styled(
+            "↑↓ choose   ←→ or Enter change   Esc closes",
+            fg(theme::DIM),
+        ))
+        .centered(),
+        Rect::new(inner.x, inner.bottom().saturating_sub(1), inner.width, 1),
+    );
 }
 
 /// Title for the card-removal picker.

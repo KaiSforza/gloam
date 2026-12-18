@@ -103,7 +103,7 @@ fn the_top_bar_shows_the_seed() {
     let text = render(&mut app);
     assert!(text.contains("K7QM-X2PA"), "{text}");
     assert!(text.contains("GLOAM"));
-    assert!(text.contains("Pale Wick"));
+    assert!(text.contains(gloam_tui::icons::relic(app.run.relics[0])));
 }
 
 #[test]
@@ -2605,7 +2605,7 @@ fn the_pile_counters_are_where_cards_fly_to() {
     ] {
         assert!(r.width > 0 && r.y > 20, "{name}: {r:?}");
     }
-    assert!(a.draw_pile.x < a.discard_pile.x && a.discard_pile.x < a.exhaust_pile.x);
+    assert!(a.draw_pile.x < a.exhaust_pile.x && a.exhaust_pile.x < a.discard_pile.x);
     assert_eq!(a.enemies.len(), 1);
     assert!(a.hand.len() >= 5);
     assert!(a.deck.width > 0 && a.gold.width > 0 && a.relics.width > 0);
@@ -2649,4 +2649,181 @@ fn random_play_with_animations_and_time_never_panics() {
             }
         }
     }
+}
+
+// ---- piles, deck, hovers and the options menu --------------------------------
+
+#[test]
+fn the_piles_are_spread_out_and_the_deck_is_top_right() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    render(&mut app);
+    let a = &app.anchors;
+    // Draw on the left; discard on the right, under the End Turn button.
+    assert!(a.draw_pile.x < 20, "{:?}", a.draw_pile);
+    assert!(a.discard_pile.x > 100, "{:?}", a.discard_pile);
+    let end = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::EndTurn)
+        .unwrap()
+        .rect;
+    assert_eq!(a.discard_pile.y, end.bottom());
+    assert!(a.discard_pile.right() <= end.right());
+    // The deck is in the top bar, near the right edge.
+    assert_eq!(a.deck.y, 0);
+    assert!(a.deck.x > 120, "{:?}", a.deck);
+    let top = render(&mut app).lines().next().unwrap().to_string();
+    assert!(
+        top.contains(&format!("Deck {}", app.run.deck.len())),
+        "{top}"
+    );
+}
+
+fn hover(app: &mut App, hit: Hit) {
+    render(app);
+    let (x, y) = center_of(app, hit);
+    mouse(app, MouseEventKind::Moved, x, y);
+}
+
+#[test]
+fn resting_the_mouse_on_an_enemy_explains_it_after_a_pause() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    hover(&mut app, Hit::Enemy(0));
+    assert!(!render(&mut app).contains("Next:"), "not yet");
+    app.tick(700);
+    let text = render(&mut app);
+    assert!(text.contains("Next:") && text.contains("HP "), "{text}");
+    // Moving off dismisses it.
+    mouse(&mut app, MouseEventKind::Moved, 1, 38);
+    assert!(!render(&mut app).contains("Next:"));
+}
+
+#[test]
+fn enemies_do_not_explain_themselves_while_aiming() {
+    use gloam_core::card::CardId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::Sting]);
+    ch(&mut app, '1');
+    key(&mut app, KeyCode::Enter);
+    assert!(app.combat.as_ref().unwrap().targeting.is_some());
+    hover(&mut app, Hit::Enemy(0));
+    app.tick(2000);
+    assert!(!render(&mut app).contains("Next:"));
+}
+
+#[test]
+fn relics_in_the_top_bar_explain_themselves() {
+    let mut app = App::new(seed());
+    let text = render(&mut app);
+    assert!(
+        text.contains(gloam_tui::icons::relic(app.run.relics[0])),
+        "{text}"
+    );
+    hover(&mut app, Hit::Relic(0));
+    assert!(!render(&mut app).contains("draw 2 extra cards"), "not yet");
+    app.tick(700);
+    let text = render(&mut app);
+    assert!(text.contains("Pale Wick"), "{text}");
+    assert!(text.contains("draw 2 extra cards"), "{text}");
+    mouse(&mut app, MouseEventKind::Moved, 100, 20);
+    assert!(!render(&mut app).contains("draw 2 extra cards"));
+}
+
+#[test]
+fn the_gear_and_o_open_the_options_menu() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    render(&mut app);
+    assert!(app.options.is_none());
+    click_hit(&mut app, Hit::Options);
+    let text = render(&mut app);
+    assert!(app.options.is_some());
+    assert!(
+        text.contains("Options") && text.contains("Tooltip delay"),
+        "{text}"
+    );
+    // The gear (or anywhere else) closes it again.
+    click_hit(&mut app, Hit::Options);
+    assert!(app.options.is_none());
+    ch(&mut app, 'o');
+    assert!(app.options.is_some());
+    key(&mut app, KeyCode::Esc);
+    assert!(app.options.is_none());
+    // Esc with nothing to cancel does not open it.
+    key(&mut app, KeyCode::Esc);
+    assert!(app.options.is_none());
+}
+
+#[test]
+fn the_options_change_animations_and_tooltip_delay() {
+    use gloam_tui::anim::AnimSpeed;
+    use gloam_tui::app::TipDelay;
+    let mut app = App::new(seed());
+    ch(&mut app, 'o');
+    assert_eq!(app.anim.speed(), AnimSpeed::Off);
+    key(&mut app, KeyCode::Right);
+    assert_eq!(app.anim.speed(), AnimSpeed::Fast);
+    key(&mut app, KeyCode::Left);
+    assert_eq!(app.anim.speed(), AnimSpeed::Off);
+    key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Right);
+    assert_eq!(app.tip_delay, TipDelay::Long);
+    let text = render(&mut app);
+    assert!(text.contains("Long"), "{text}");
+    // Mouse: hovering a row selects it, clicking steps it.
+    render(&mut app);
+    let (x, y) = center_of(&app, Hit::OptRow(1));
+    click(&mut app, x, y);
+    assert_eq!(app.tip_delay, TipDelay::Short);
+    assert_eq!(app.options, Some(1));
+}
+
+#[test]
+fn a_longer_tooltip_delay_waits_longer() {
+    use gloam_tui::app::TipDelay;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    app.tip_delay = TipDelay::Long;
+    hover(&mut app, Hit::Enemy(0));
+    app.tick(700);
+    assert!(!render(&mut app).contains("Next:"));
+    app.tick(400);
+    assert!(render(&mut app).contains("Next:"));
+}
+
+#[test]
+fn the_options_menu_leads_to_abandoning_and_quitting_through_the_dialog() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    ch(&mut app, 'o');
+    key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Enter); // Abandon run
+    assert!(app.options.is_none() && app.confirm_quit);
+    assert_eq!(app.confirm_sel, ConfirmSel::Menu);
+    key(&mut app, KeyCode::Esc);
+    assert!(!app.confirm_quit && app.mode == Mode::Run);
+    ch(&mut app, 'o');
+    key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Enter); // Quit game
+    assert!(app.confirm_quit);
+    assert_eq!(app.confirm_sel, ConfirmSel::Yes);
+}
+
+#[test]
+fn nothing_underneath_reacts_while_the_options_are_open() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[gloam_core::card::CardId::Sting]);
+    ch(&mut app, 'o');
+    let hand = app.combat.as_ref().unwrap().combat.hand.len();
+    key(&mut app, KeyCode::Char('e'));
+    key(&mut app, KeyCode::Char('1'));
+    assert_eq!(app.combat.as_ref().unwrap().combat.hand.len(), hand);
+    assert_eq!(app.combat.as_ref().unwrap().combat.turn, 1);
 }

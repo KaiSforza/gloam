@@ -46,7 +46,8 @@ Keyboard and mouse both work everywhere.
 | Where     | Keyboard                               | Mouse                           |
 | --------- | -------------------------------------- | ------------------------------- |
 | Anywhere  | `d` deck, `q` or Ctrl-C quit (asks)    | Click anywhere to close it      |
-| Combat    | `p` draw, discard and exhaust piles    | Click the pile or deck counts   |
+| Options   | `o`, then arrows and Enter             | Click the gear, top right       |
+| Combat    | `p` draw, discard and exhaust piles    | Click a pile, or the deck count |
 |           | `u` (in a viewer) show all upgraded    |                                 |
 | Menus     | Arrows or hjkl move, `1`-`9` jump      | Hover highlights, click chooses |
 |           | Enter or Space choose, Esc go back     | Right-click goes back           |
@@ -62,6 +63,19 @@ Keyboard and mouse both work everywhere.
 
 `d` shows your whole deck. `p` shows what is in this fight's draw, discard and
 exhaust piles. They are different things, so they have different keys.
+
+## Layout and hovers
+
+Icons are Nerd Font glyphs and assume a patched *Mono* font.
+
+- **Piles:** Draw (and Exhaust) sit bottom left, Discard bottom right under End Turn,
+  and the deck count is top right next to the options gear. Cards fly between them.
+- **Relics:** the top bar shows one icon per relic. Rest the mouse on one to read it.
+- **Enemies:** rest the mouse on an enemy for its HP, what it will do next, and what
+  each of its statuses means. Not shown while you are aiming a card.
+- **Options (`o` or the gear):** animation speed, tooltip delay (Short 0.3 s, Normal
+  0.6 s, Long 1 s), and shortcuts to abandon the run or quit (both ask first). Not
+  saved yet.
 
 Quitting always asks first. The dialog starts on No, so a stray Enter is safe. A second
 Ctrl-C while it is open quits straight away.

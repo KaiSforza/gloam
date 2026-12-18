@@ -4,6 +4,7 @@
 pub mod anim;
 pub mod app;
 pub mod combat_ui;
+pub mod icons;
 pub mod theme;
 pub mod view;
 pub mod widgets;
