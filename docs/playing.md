@@ -45,7 +45,7 @@ Keyboard and mouse both work everywhere.
 
 | Where     | Keyboard                               | Mouse                           |
 | --------- | -------------------------------------- | ------------------------------- |
-| Anywhere  | `d` deck, `q` or Ctrl-C quit (asks)    | Click anywhere to close it      |
+| Anywhere  | `d` deck, `q` or Ctrl-C quit (asks)    | Click empty space to close it   |
 | Options   | `o`, then arrows and Enter             | Click the gear, top right       |
 | Combat    | `p` draw, discard and exhaust piles    | Click a pile, or the deck count |
 |           | `u` (in a viewer) show all upgraded    |                                 |
@@ -63,6 +63,15 @@ Keyboard and mouse both work everywhere.
 
 `d` shows your whole deck. `p` shows what is in this fight's draw, discard and
 exhaust piles. They are different things, so they have different keys.
+
+Both are grids of cards, like the library: arrows or the mouse move, the highlighted
+card is explained beside the grid, identical cards are one card marked `×3`, `u` shows
+every card upgraded, and the piles have a tab each (`Tab` or `1`-`3`). Esc, the Close
+button or a click on empty space closes them.
+
+Choosing a card from your deck (to upgrade or remove) is the same grid. For an upgrade,
+Enter on a card shows it centered beside what it becomes, with an arrow between them and
+each card's explanation outside; Enter again upgrades, Esc goes back to the grid.
 
 ## Layout and hovers
 

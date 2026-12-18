@@ -331,6 +331,17 @@ impl CombatUi {
         Self::count_refs(cards.iter().map(|c| c.card_ref()))
     }
 
+    /// The cards in a pile: 0 is the draw pile, 1 the discard pile and 2
+    /// the exhaust pile.
+    pub fn pile_refs(&self, which: usize) -> Vec<CardRef> {
+        let pile = match which {
+            0 => &self.combat.draw,
+            1 => &self.combat.discard,
+            _ => &self.combat.exhaust,
+        };
+        pile.iter().map(|c| c.card_ref()).collect()
+    }
+
     pub fn count_refs(cards: impl IntoIterator<Item = CardRef>) -> Vec<(CardRef, usize)> {
         let mut counts: Vec<(CardRef, usize)> = Vec::new();
         for c in cards {

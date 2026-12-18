@@ -251,6 +251,10 @@ fn draw_rewards(
 
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     app.anim.observe_cursor(app.screen() as u8, app.cursor);
+    if app.picking.is_some() {
+        super::picker::draw(f, area, app);
+        return;
+    }
     let (title, head) = header(app);
     let entries = app.entries();
     let cursor = app.cursor.min(entries.len().saturating_sub(1));

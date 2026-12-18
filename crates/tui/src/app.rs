@@ -373,6 +373,12 @@ pub struct App {
     pub picking: Option<Pick>,
     /// Deck / pile viewer.
     pub overlay: Option<Overlay>,
+    /// The card being looked at in the deck / piles viewer.
+    pub overlay_cursor: usize,
+    /// The pile showing in the piles viewer (draw, discard, exhaust).
+    pub overlay_tab: usize,
+    /// The deck card an upgrade is being previewed for.
+    pub pick_preview: Option<usize>,
     /// The deck / piles viewer shows every card upgraded.
     pub show_upgrades: bool,
     /// Whether the rewards screen is showing. Closing it (to look at the map)
@@ -434,6 +440,9 @@ impl App {
             cursor: 0,
             picking: None,
             overlay: None,
+            overlay_cursor: 0,
+            overlay_tab: 0,
+            pick_preview: None,
             show_upgrades: false,
             rewards_open: false,
             notice: None,
@@ -696,6 +705,7 @@ impl App {
         self.combat = None;
         self.cursor = 0;
         self.picking = None;
+        self.pick_preview = None;
         self.overlay = None;
         self.rewards_open = false;
         self.notice = None;
@@ -720,6 +730,7 @@ impl App {
         self.menu.editing = None;
         self.combat = None;
         self.picking = None;
+        self.pick_preview = None;
         self.overlay = None;
         self.confirm_quit = false;
         self.confirm_sel = ConfirmSel::No;
@@ -818,13 +829,9 @@ impl App {
                             up.description(),
                             up.cost
                         );
-                        return Entry::new(Choice::Pick(i), title, detail)
-                            .preview(Some(Preview::Card(CardRef::upgraded(card.id))))
-                            .color(color);
+                        return Entry::new(Choice::Pick(i), title, detail).color(color);
                     }
-                    Entry::new(Choice::Pick(i), title, def.description())
-                        .preview(Some(Preview::Card(*card)))
-                        .color(color)
+                    Entry::new(Choice::Pick(i), title, def.description()).color(color)
                 })
                 .collect();
             v.push(Entry::new(
@@ -1161,6 +1168,7 @@ impl App {
                 Ok(())
             }
             Choice::Pick(i) => {
+                self.pick_preview = None;
                 let pick = self.picking.take();
                 match pick {
                     Some(Pick::RestUpgrade) => self.run.rest_upgrade(i).map(|_| ()),
@@ -1171,6 +1179,7 @@ impl App {
             }
             Choice::BackFromPick => {
                 self.picking = None;
+                self.pick_preview = None;
                 Ok(())
             }
             Choice::BuyCard(i) => self.run.buy_card(i),
@@ -1388,6 +1397,21 @@ impl App {
             });
             return;
         }
+        if self.picking == Some(Pick::RestUpgrade) {
+            match entry.choice {
+                // The first Enter shows the card and what it becomes; the
+                // second one upgrades it.
+                Choice::Pick(i) if self.pick_preview != Some(i) => {
+                    self.pick_preview = Some(i);
+                    return;
+                }
+                Choice::BackFromPick if let Some(i) = self.pick_preview.take() => {
+                    self.cursor = i;
+                    return;
+                }
+                _ => {}
+            }
+        }
         self.activate(entry.choice);
     }
 
@@ -1478,6 +1502,9 @@ impl App {
                 self.show_upgrades = !self.show_upgrades;
                 return;
             }
+            if self.on_overlay_key(key.code) {
+                return;
+            }
             if matches!(
                 key.code,
                 KeyCode::Esc
@@ -1520,6 +1547,87 @@ impl App {
     fn open_overlay(&mut self, which: Overlay) {
         self.overlay = Some(which);
         self.show_upgrades = false;
+        self.overlay_cursor = 0;
+        self.overlay_tab = 0;
+    }
+
+    /// How many distinct cards the viewer is showing right now.
+    pub fn overlay_len(&self) -> usize {
+        let upgraded = self.show_upgrades;
+        let cards: Vec<CardRef> = match self.overlay {
+            Some(Overlay::Deck) => self.run.deck.clone(),
+            Some(Overlay::Piles) => self
+                .combat
+                .as_ref()
+                .map(|ui| ui.pile_refs(self.overlay_tab))
+                .unwrap_or_default(),
+            None => Vec::new(),
+        };
+        CombatUi::count_refs(cards.into_iter().map(|c| CardRef {
+            upgraded: c.upgraded || upgraded,
+            ..c
+        }))
+        .len()
+    }
+
+    fn overlay_set_tab(&mut self, tab: usize) {
+        if self.overlay == Some(Overlay::Piles) {
+            self.overlay_tab = tab.min(2);
+            self.overlay_cursor = 0;
+        }
+    }
+
+    /// Move around the deck / piles viewer. True if the key was used.
+    fn on_overlay_key(&mut self, code: KeyCode) -> bool {
+        let len = self.overlay_len() as i32;
+        let cols = LIB_COLS as i32;
+        let step = |me: &mut App, d: i32| {
+            me.overlay_cursor = (me.overlay_cursor as i32 + d).clamp(0, (len - 1).max(0)) as usize;
+        };
+        match code {
+            KeyCode::Left | KeyCode::Char('h') => step(self, -1),
+            KeyCode::Right | KeyCode::Char('l') => step(self, 1),
+            KeyCode::Up | KeyCode::Char('k') => step(self, -cols),
+            KeyCode::Down | KeyCode::Char('j') => step(self, cols),
+            KeyCode::Home => step(self, -len),
+            KeyCode::End => step(self, len),
+            KeyCode::Tab if self.overlay == Some(Overlay::Piles) => {
+                self.overlay_set_tab((self.overlay_tab + 1) % 3)
+            }
+            KeyCode::BackTab if self.overlay == Some(Overlay::Piles) => {
+                self.overlay_set_tab((self.overlay_tab + 2) % 3)
+            }
+            KeyCode::Char(c @ '1'..='3') if self.overlay == Some(Overlay::Piles) => {
+                self.overlay_set_tab(c as usize - '1' as usize)
+            }
+            _ => return false,
+        }
+        true
+    }
+
+    fn on_overlay_mouse(&mut self, m: MouseEvent) {
+        match m.kind {
+            MouseEventKind::Moved | MouseEventKind::Drag(_) => {
+                if let Some(Hit::LibItem(i)) = self.hit_at(m.column, m.row) {
+                    self.overlay_cursor = i;
+                }
+            }
+            MouseEventKind::Down(MouseButton::Left) => match self.hit_at(m.column, m.row) {
+                Some(Hit::LibTab(i)) => self.overlay_set_tab(i),
+                Some(Hit::LibItem(i)) => self.overlay_cursor = i,
+                // Anywhere else closes it.
+                _ => self.overlay = None,
+            },
+            MouseEventKind::Down(MouseButton::Right) => self.overlay = None,
+            MouseEventKind::ScrollUp => {
+                self.overlay_cursor = self.overlay_cursor.saturating_sub(LIB_COLS)
+            }
+            MouseEventKind::ScrollDown => {
+                let last = self.overlay_len().saturating_sub(1);
+                self.overlay_cursor = (self.overlay_cursor + LIB_COLS).min(last);
+            }
+            _ => {}
+        }
     }
 
     fn open_options(&mut self) {
@@ -1611,7 +1719,45 @@ impl App {
         }
     }
 
+    /// Keys while choosing a card from the deck: a grid, or (for an upgrade
+    /// that was picked) the card beside what it becomes.
+    fn on_pick_key(&mut self, code: KeyCode) {
+        let len = self.entries().len();
+        let back = len.saturating_sub(1);
+        if let Some(i) = self.pick_preview {
+            match code {
+                KeyCode::Left | KeyCode::Char('h') => self.cursor = i,
+                KeyCode::Right | KeyCode::Char('l') => self.cursor = back,
+                KeyCode::Enter | KeyCode::Char(' ') => self.activate_cursor(),
+                KeyCode::Esc => {
+                    self.pick_preview = None;
+                    self.cursor = i;
+                }
+                _ => {}
+            }
+            return;
+        }
+        let cols = LIB_COLS as i32;
+        match code {
+            KeyCode::Left | KeyCode::Char('h') => self.move_cursor(-1, len),
+            KeyCode::Right | KeyCode::Char('l') => self.move_cursor(1, len),
+            KeyCode::Up | KeyCode::Char('k') => self.move_cursor(-cols, len),
+            KeyCode::Down | KeyCode::Char('j') => self.move_cursor(cols, len),
+            KeyCode::Home => self.cursor = 0,
+            KeyCode::End => self.cursor = back,
+            KeyCode::Enter | KeyCode::Char(' ') => self.activate_cursor(),
+            KeyCode::Esc => {
+                self.picking = None;
+                self.cursor = 0;
+            }
+            _ => {}
+        }
+    }
+
     fn on_menu_key(&mut self, code: KeyCode) {
+        if self.picking.is_some() {
+            return self.on_pick_key(code);
+        }
         let len = self.entries().len();
         match code {
             KeyCode::Up | KeyCode::Left | KeyCode::Char('k') | KeyCode::Char('h') => {
@@ -1629,7 +1775,6 @@ impl App {
                 self.cursor = n.min(len.saturating_sub(1));
             }
             KeyCode::Enter | KeyCode::Char(' ') => self.activate_cursor(),
-            KeyCode::Esc if self.picking.take().is_some() => self.cursor = 0,
             // Esc on the rewards screen is the same as continuing to the map.
             KeyCode::Esc if self.screen() == Screen::Rewards => self.rewards_open = false,
             KeyCode::Char('r')
@@ -1769,6 +1914,9 @@ impl App {
             }
             return;
         }
+        if self.overlay.is_some() {
+            return self.on_overlay_mouse(m);
+        }
         match m.kind {
             MouseEventKind::Moved | MouseEventKind::Drag(_) => self.on_hover(m.column, m.row),
             MouseEventKind::Down(MouseButton::Left) => {
@@ -1784,6 +1932,8 @@ impl App {
                     self.overlay = None;
                 } else if let Some(ui) = self.combat.as_mut() {
                     ui.cancel_targeting();
+                } else if let Some(i) = self.pick_preview.take() {
+                    self.cursor = i;
                 } else if self.picking.take().is_some() {
                     self.cursor = 0;
                 }
@@ -1874,6 +2024,12 @@ impl App {
             Screen::Map => {
                 let len = self.available_nodes().len();
                 self.move_cursor(delta, len);
+            }
+            _ if self.picking.is_some() => {
+                if self.pick_preview.is_none() {
+                    let len = self.entries().len();
+                    self.move_cursor(delta * LIB_COLS as i32, len);
+                }
             }
             _ => {
                 let len = self.entries().len();

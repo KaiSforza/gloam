@@ -447,8 +447,9 @@ fn the_deck_overlay_opens_and_closes() {
     let text = render(&mut app);
     let title = format!("Your deck ({})", app.run.deck.len());
     assert!(text.contains(&title), "{title} missing\n{text}");
+    // Cards, not lines: the five Cuts are one card with a count.
     assert!(
-        text.contains(" x Cut") && text.contains(" x Shroud"),
+        text.contains("╭ Cut ") && text.contains("╭ Shroud ") && text.contains("×5"),
         "{text}"
     );
     // Other keys are ignored while it is open.
@@ -1111,7 +1112,7 @@ fn the_pile_and_deck_counts_are_clickable() {
     render(&mut app);
     click_hit(&mut app, Hit::Piles);
     assert_eq!(app.overlay, Some(Overlay::Piles));
-    click(&mut app, 5, 5); // any click closes it
+    click(&mut app, 2, 0); // away from the cards closes it
     assert_eq!(app.overlay, None);
     render(&mut app);
     click_hit(&mut app, Hit::Deck);
@@ -1690,13 +1691,19 @@ fn upgrading_a_card_at_a_rest_site() {
     key(&mut app, KeyCode::Enter);
     let text = render(&mut app);
     assert!(text.contains("Upgrade which card?"), "{text}");
-    // Shows before and after.
+    // The deck is shown as cards.
+    assert!(text.contains("╭ Cut ") && text.contains("Deal 6"), "{text}");
+    // Picking one shows it beside what it becomes, and nothing happens yet.
+    key(&mut app, KeyCode::Enter);
+    assert!(app.run.deck.iter().all(|c| !c.upgraded));
+    let text = render(&mut app);
+    assert!(text.contains("Deal 6") && text.contains("Deal 8"), "{text}");
     assert!(
-        text.contains("Deal 6 damage.") && text.contains("Deal 8 damage."),
+        text.contains("Upgrade ") && text.contains("Back (Esc)"),
         "{text}"
     );
-    assert!(text.contains("→"), "{text}");
-    // Pick the first card.
+    assert!(text.contains("╭ Cut+ ") && text.contains("▶"), "{text}");
+    // Enter again upgrades it.
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.run.deck.iter().filter(|c| c.upgraded).count(), 1);
     assert!(app.run.deck[0].upgraded);
@@ -1905,19 +1912,13 @@ fn u_shows_the_deck_upgraded_and_back() {
     key(&mut app, KeyCode::Enter);
     ch(&mut app, 'd');
     let text = render(&mut app);
-    assert!(
-        !text.contains("Cut+") && text.contains("Deal 6 damage."),
-        "{text}"
-    );
+    assert!(!text.contains("Cut+") && text.contains("Deal 6"), "{text}");
     ch(&mut app, 'u');
     assert!(app.show_upgrades);
     assert_eq!(app.overlay, Some(Overlay::Deck), "u does not close it");
     let text = render(&mut app);
-    assert!(
-        text.contains("Cut+") && text.contains("Deal 8 damage."),
-        "{text}"
-    );
-    assert!(text.contains("Showing every card upgraded"), "{text}");
+    assert!(text.contains("Cut+") && text.contains("Deal 8"), "{text}");
+    assert!(text.contains("showing every card upgraded"), "{text}");
     ch(&mut app, 'u');
     let text = render(&mut app);
     assert!(!text.contains("Cut+"), "{text}");
@@ -1930,10 +1931,7 @@ fn the_deck_lists_real_upgrades_separately() {
     app.run.deck[0].upgraded = true; // one of the five Cuts
     ch(&mut app, 'd');
     let text = render(&mut app);
-    assert!(
-        text.contains("1 x Cut+") && text.contains("4 x Cut"),
-        "{text}"
-    );
+    assert!(text.contains("Cut+") && text.contains("×4"), "{text}");
 }
 
 #[test]
@@ -3257,4 +3255,56 @@ fn choices_that_give_a_card_or_relic_show_it_beside_the_option() {
     app.tick(700);
     let text = render(&mut app);
     assert!(!text.contains(&card) && text.matches(name).count() == 1);
+}
+
+#[test]
+fn the_upgrade_preview_can_be_backed_out_of_to_the_grid() {
+    let mut app = at_a_rest_site();
+    ch(&mut app, '2');
+    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Right);
+    key(&mut app, KeyCode::Enter); // the second card
+    assert_eq!(app.pick_preview, Some(1));
+    key(&mut app, KeyCode::Esc);
+    assert_eq!(app.pick_preview, None);
+    assert!(app.picking.is_some(), "still choosing");
+    assert_eq!(app.cursor, 1, "on the same card");
+    key(&mut app, KeyCode::Esc);
+    assert_eq!(app.screen(), Screen::Rest);
+}
+
+#[test]
+fn the_card_pickers_move_in_a_grid() {
+    let mut app = at_a_rest_site();
+    ch(&mut app, '3'); // Remove a card
+    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Down);
+    assert_eq!(app.cursor, gloam_tui::app::LIB_COLS, "down is a row");
+    key(&mut app, KeyCode::Right);
+    assert_eq!(app.cursor, gloam_tui::app::LIB_COLS + 1);
+    let text = render(&mut app);
+    assert!(text.contains("Remove which card?"), "{text}");
+    let before = app.run.deck.len();
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.run.deck.len(), before - 1, "removing is immediate");
+}
+
+#[test]
+fn the_piles_viewer_has_a_tab_for_each_pile() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    ch(&mut app, 'p');
+    ch(&mut app, '2');
+    assert_eq!(app.overlay_tab, 1);
+    key(&mut app, KeyCode::Tab);
+    assert_eq!(app.overlay_tab, 2);
+    let text = render(&mut app);
+    assert!(
+        text.contains("Exhausted (0)") && text.contains("empty"),
+        "{text}"
+    );
+    ch(&mut app, '1');
+    let n = app.combat.as_ref().unwrap().combat.draw.len();
+    let text = render(&mut app);
+    assert!(text.contains(&format!("Draw pile ({n})")), "{text}");
 }

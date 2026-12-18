@@ -2,10 +2,12 @@
 //! so mouse input always matches what is on screen.
 
 mod combat;
+mod grid;
 mod library;
 mod map;
 mod menu;
 mod overlay;
+mod picker;
 mod title;
 
 use crate::anim::{Anchor, Anchors, Anim, lerp_rect, mix};
