@@ -91,7 +91,7 @@ pub struct Combat {
     pending_discard: u32,
     /// Whetstone Chip has been used this fight.
     whetstone_used: bool,
-    /// Extra damage waiting for the next hit of the card being played.
+    /// Extra damage for every hit of the card being played.
     bonus_damage: i32,
     /// Cutpurse's Glove has drawn this turn.
     glove_used: bool,
@@ -691,7 +691,7 @@ impl Combat {
                         if !self.enemies[t].is_alive() {
                             break;
                         }
-                        let extra = mem::take(&mut self.bonus_damage);
+                        let extra = self.bonus_damage;
                         let d = calc_attack(
                             amount + extra,
                             &self.player.statuses,
@@ -715,7 +715,7 @@ impl Combat {
                     if base <= 0 {
                         continue;
                     }
-                    let extra = mem::take(&mut self.bonus_damage);
+                    let extra = self.bonus_damage;
                     let d = calc_attack(
                         base + extra,
                         &self.player.statuses,
@@ -2267,19 +2267,19 @@ mod tests {
     }
 
     #[test]
-    fn whetstone_chip_boosts_one_hit_not_every_target_or_hit() {
+    fn whetstone_chip_boosts_every_hit_on_every_target_of_the_first_attack() {
         let mut c = fight_relics(&[RelicId::WhetstoneChip], &[LEECH, LEECH]);
         c.enemies[0].hp = 99;
         c.enemies[1].hp = 99;
         set_hand(&mut c, &[CardId::Gale]);
         play(&mut c, 0, None);
-        assert_eq!((c.enemies[0].hp, c.enemies[1].hp), (99 - 8, 99 - 4));
+        assert_eq!((c.enemies[0].hp, c.enemies[1].hp), (99 - 8, 99 - 8));
 
         let mut c = fight_relics(&[RelicId::WhetstoneChip], &[LEECH]);
         c.enemies[0].hp = 99;
         set_hand(&mut c, &[CardId::Flurry]);
         play(&mut c, 0, Some(0));
-        assert_eq!(c.enemies[0].hp, 99 - (3 + 4 + 3 + 3));
+        assert_eq!(c.enemies[0].hp, 99 - 3 * (3 + 4), "each of the three hits");
     }
 
     #[test]

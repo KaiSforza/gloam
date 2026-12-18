@@ -44,7 +44,7 @@ pub enum RelicId {
     Heartwood,
     /// When your discard pile is reshuffled: gain 4 Block.
     QuietBell,
-    /// The first Attack you play each combat deals 4 extra damage.
+    /// Every hit of the first Attack you play each combat deals 4 extra damage.
     WhetstoneChip,
     /// The first 0-cost card you play each turn draws a card.
     CutpursesGlove,
@@ -151,7 +151,7 @@ impl RelicId {
             RelicId::Heartwood => "Upon pickup, gain 7 max HP.",
             RelicId::QuietBell => "When your discard pile is reshuffled, gain 4 Block.",
             RelicId::WhetstoneChip => {
-                "The first Attack you play each combat deals 4 extra damage."
+                "Each hit of the first Attack you play each combat deals 4 extra damage."
             }
             RelicId::CutpursesGlove => "The first 0-cost card you play each turn draws a card.",
             RelicId::WidowsComb => {

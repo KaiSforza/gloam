@@ -10,7 +10,7 @@
 | Mourning Veil    | common   | Start of your turn: gain 2 Block                         |
 | Heartwood        | common   | On pickup: gain 7 max HP                                 |
 | Quiet Bell       | common   | When your discard is reshuffled: gain 4 Block            |
-| Whetstone Chip   | common   | The first Attack each combat deals 4 extra damage        |
+| Whetstone Chip   | common   | Each hit of the first Attack each combat deals 4 extra   |
 | Rusted Spur      | uncommon | Start of combat: gain 1 Strength                         |
 | Adder Fang       | uncommon | Applying Poison to an enemy applies 1 more               |
 | Cutpurse's Glove | uncommon | The first 0-cost card you play each turn draws a card    |
@@ -27,9 +27,9 @@
 
 ## How they work
 
-- **Whetstone Chip:** the 4 extra damage goes on the first hit of the first Attack. It is
-  added to the printed damage, so Strength, Weak and Vulnerable all apply to it. A
-  multi-hit or all-enemies Attack gets it once, not per hit or per target.
+- **Whetstone Chip:** the first Attack you play gets +4 damage on every hit it makes,
+  against every enemy it hits. It is added to the printed damage, so Strength, Weak and
+  Vulnerable all apply to it. Later Attacks are normal.
 - **Quiet Bell:** triggers whenever the draw pile runs out and the discard is shuffled
   back in, even mid-turn.
 - **Cutpurse's Glove:** "0-cost" means the card's cost is 0 (so an upgraded Curdle
