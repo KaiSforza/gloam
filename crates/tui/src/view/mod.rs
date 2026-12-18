@@ -299,7 +299,7 @@ fn draw_hover(f: &mut Frame, app: &App) {
                 bounds,
                 app.anchors.player,
                 TipSide::Beside,
-                "The Haunter",
+                app.run.character.name(),
                 theme::ACCENT,
                 player_tooltip_lines(&ui.combat, width),
             );

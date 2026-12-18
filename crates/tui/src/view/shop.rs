@@ -247,7 +247,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     }
     f.render_widget(
         Paragraph::new(art_lines(
-            &player_art(gloam_core::character::Character::Haunter),
+            &player_art(app.run.character),
             theme::TEXT,
             theme::GOOD,
         )),

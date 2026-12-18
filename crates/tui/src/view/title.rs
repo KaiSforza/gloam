@@ -40,7 +40,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     f.render_widget(
         Paragraph::new(vec![
             Line::styled("a deck-building roguelike", fg(theme::DIM)),
-            Line::styled("The Haunter walks alone.", fg(theme::TEXT)),
+            Line::styled("They walk the Mire alone.", fg(theme::TEXT)),
         ])
         .alignment(Alignment::Center),
         Rect::new(area.x, logo.bottom() + 1, area.width, 2),

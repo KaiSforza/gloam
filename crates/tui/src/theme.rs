@@ -21,6 +21,8 @@ pub const SELECT: Color = Color::Rgb(255, 232, 130);
 pub const STATUS: Color = Color::Rgb(226, 138, 72);
 /// The Haunter's color: card borders.
 pub const CHARACTER: Color = Color::Rgb(184, 156, 240);
+/// The Keeper's color: card borders.
+pub const KEEPER: Color = Color::Rgb(240, 176, 88);
 /// Borders of status cards and tokens.
 pub const CARD_GRAY: Color = Color::Rgb(150, 150, 160);
 /// Borders of curses.
@@ -32,6 +34,15 @@ pub const KEYWORD: Color = Color::Rgb(120, 214, 232);
 
 pub use crate::anim::mix;
 
+/// A character's color: their card borders.
+pub fn character_color(character: gloam_core::character::Character) -> Color {
+    use gloam_core::character::Character;
+    match character {
+        Character::Haunter => CHARACTER,
+        Character::Keeper => KEEPER,
+    }
+}
+
 pub fn kind_color(kind: CardKind) -> Color {
     match kind {
         CardKind::Attack => ATTACK,
@@ -42,7 +53,8 @@ pub fn kind_color(kind: CardKind) -> Color {
     }
 }
 
-/// The border of a card: the character's color (a light purple for the Haunter),
+/// The border of a card: its character's color (a light purple for the Haunter, amber
+/// for the Keeper),
 /// gray for status cards and created tokens like Slivers, a dark gray for
 /// curses.
 pub fn card_border(id: gloam_core::card::CardId) -> Color {
@@ -52,7 +64,7 @@ pub fn card_border(id: gloam_core::card::CardId) -> Color {
     } else if id.def().kind == CardKind::StatusCard || id.rarity() == CardRarity::Special {
         CARD_GRAY
     } else {
-        CHARACTER
+        id.character().map_or(CARD_GRAY, character_color)
     }
 }
 

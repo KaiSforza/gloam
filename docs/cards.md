@@ -46,8 +46,9 @@ deck by enemies, and Curse cards by events. All of these have no gem.
 
 ## The Keeper's starters
 
-The Keeper's starting deck is 5 Singe, 5 Shutter, 1 Kindling and 1 Flare. He is not
-playable yet, so these only show in the library.
+The Keeper's starting deck is 5 Singe, 5 Shutter, 1 Kindling and 1 Flare. He is
+playable from the main menu, but there are no Keeper cards to be offered yet, so his
+fights give no card rewards and his shops sell no cards.
 
 | Card     | Cost | Effect                           |
 | -------- | ---- | -------------------------------- |

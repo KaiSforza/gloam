@@ -10,6 +10,7 @@ use crate::widgets::{
     enemy_art, orbs, player_art, status_lines,
 };
 use gloam_core::card::CardRef;
+use gloam_core::character::Character;
 use gloam_core::combat::{Combat, Phase};
 use gloam_core::enemy::{EnemyKind, EnemyMove};
 use gloam_core::event::Combatant;
@@ -51,7 +52,7 @@ pub fn draw(
     anchors.hand_area = hand;
     anchors.center = stage;
 
-    draw_stage(f, stage, ui, hits, anchors, anim);
+    draw_stage(f, stage, run.character, ui, hits, anchors, anim);
     // The log leaves the right end of its row to the End Turn button.
     let log = Rect::new(
         mid.x,
@@ -84,6 +85,7 @@ fn nudged(rect: Rect, dx: i16, bounds: Rect) -> Rect {
 fn draw_stage(
     f: &mut Frame,
     area: Rect,
+    character: Character,
     ui: &CombatUi,
     hits: &mut Vec<HitRegion>,
     anchors: &mut Anchors,
@@ -103,6 +105,7 @@ fn draw_stage(
     draw_player(
         f,
         nudged(player_rect, anim.nudge(who), bounds),
+        character,
         c,
         anim.hp(who, c.player.hp),
         anim.energy(c.player.energy),
@@ -255,18 +258,22 @@ fn hp_number(hp: i32, max: i32) -> Line<'static> {
     )])
 }
 
-fn draw_player(f: &mut Frame, rect: Rect, c: &Combat, hp: i32, energy: i32, flash: Option<Color>) {
+fn draw_player(
+    f: &mut Frame,
+    rect: Rect,
+    character: Character,
+    c: &Combat,
+    hp: i32,
+    energy: i32,
+    flash: Option<Color>,
+) {
     let p = &c.player;
     let max = c.energy_per_turn();
     let body = flash.unwrap_or(theme::TEXT);
     let mut lines = stack(
         Vec::new(),
         center_block(
-            art_lines(
-                &player_art(gloam_core::character::Character::Haunter),
-                body,
-                theme::GOOD,
-            ),
+            art_lines(&player_art(character), body, theme::GOOD),
             rect.width,
         ),
     );

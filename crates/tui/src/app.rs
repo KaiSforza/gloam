@@ -178,6 +178,8 @@ pub struct MainMenu {
     pub seed: Seed,
     /// Text being typed into the seed field, if it is being edited.
     pub editing: Option<String>,
+    /// Who the next run is played as.
+    pub character: gloam_core::character::Character,
 }
 
 pub const LIB_COLS: usize = 7;
@@ -335,6 +337,8 @@ pub enum Choice {
     OpenHistory,
     /// Step through Off / Fast / Normal animations.
     CycleAnim,
+    /// Step through the playable characters.
+    CycleCharacter,
     /// Abandon the run (or leave the game-over screen) for the main menu.
     BackToMenu,
 }
@@ -558,6 +562,7 @@ impl App {
             menu: MainMenu {
                 seed,
                 editing: None,
+                character: gloam_core::character::Character::default(),
             },
             library: LibraryState {
                 tab: LibTab::Cards,
@@ -835,7 +840,7 @@ impl App {
 
     /// Begin a fresh run with the menu's seed.
     pub fn start_run(&mut self) {
-        self.begin(Run::new(self.menu.seed), 0);
+        self.begin(Run::with_character(self.menu.seed, self.menu.character), 0);
     }
 
     /// Pick up the saved run, if there is one.
@@ -1309,7 +1314,7 @@ impl App {
                 let (start, start_detail) = if self.resume.is_some() {
                     ("Start new run", "Replaces the saved run.")
                 } else {
-                    ("Start run", "Begin as The Haunter with the seed below.")
+                    ("Start run", "Begin with the character and seed below.")
                 };
                 v.push(Entry::new(Choice::StartRun, start, start_detail).color(theme::GOOD));
                 v.extend([
@@ -1329,6 +1334,15 @@ impl App {
                         format!("Animations   {}", self.anim.speed().name()),
                         "How much things move. Enter steps through Off, Fast and Normal.",
                     ),
+                    Entry::new(
+                        Choice::CycleCharacter,
+                        format!("Character   {}", self.menu.character.name()),
+                        format!(
+                            "{} Enter steps through who you can be.",
+                            self.menu.character.tagline()
+                        ),
+                    )
+                    .color(theme::character_color(self.menu.character)),
                     Entry::new(Choice::Quit, "Quit", "Leave the game."),
                 ]);
                 v
@@ -1504,6 +1518,15 @@ impl App {
                 self.open_history();
                 Ok(())
             }
+            Choice::CycleCharacter => {
+                let all = gloam_core::character::Character::ALL;
+                let at = all
+                    .iter()
+                    .position(|c| *c == self.menu.character)
+                    .unwrap_or(0);
+                self.menu.character = all[(at + 1) % all.len()];
+                Ok(())
+            }
             Choice::CycleAnim => {
                 let next = self.anim.speed().next();
                 self.set_anim_speed(next);
@@ -1525,6 +1548,7 @@ impl App {
                 | Choice::OpenLibrary
                 | Choice::OpenHistory
                 | Choice::CycleAnim
+                | Choice::CycleCharacter
         ) {
             self.cursor = 0;
         }

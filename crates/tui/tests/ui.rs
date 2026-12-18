@@ -1423,7 +1423,7 @@ fn quitting_from_the_menu_needs_no_confirmation() {
 
     let mut app = menu_app();
     render(&mut app);
-    click_hit(&mut app, Hit::Choice(5));
+    click_hit(&mut app, Hit::Choice(6));
     assert!(app.quit);
 }
 
@@ -4498,4 +4498,34 @@ fn the_piles_show_cut_costs() {
     let text = render(&mut app);
     assert!(text.contains("▐ 0 ▌"), "{text}");
     assert!(!text.contains("▐ 1 ▌"), "{text}");
+}
+
+#[test]
+fn the_menu_can_start_a_run_as_the_keeper() {
+    use gloam_core::character::Character;
+    use gloam_core::relic::RelicId;
+    let mut app = menu_app();
+    render(&mut app);
+    click_hit(&mut app, Hit::Choice(5));
+    assert_eq!(app.menu.character, Character::Keeper);
+    let text = render(&mut app);
+    assert!(text.contains("The Keeper"), "{text}");
+    click_hit(&mut app, Hit::Choice(0));
+    assert_eq!(app.run.character, Character::Keeper);
+    assert_eq!(app.run.relics, vec![RelicId::KeepersLantern]);
+    assert_eq!(app.run.deck.len(), 12);
+    // Stepping again comes back round to the Haunter.
+    let mut app = menu_app();
+    render(&mut app);
+    click_hit(&mut app, Hit::Choice(5));
+    click_hit(&mut app, Hit::Choice(5));
+    assert_eq!(app.menu.character, Character::Haunter);
+}
+
+#[test]
+fn the_keepers_cards_have_his_color() {
+    use gloam_core::card::CardId;
+    assert_eq!(theme::card_border(CardId::Singe), theme::KEEPER);
+    assert_eq!(theme::card_border(CardId::Cut), theme::CHARACTER);
+    assert_ne!(theme::KEEPER, theme::CHARACTER);
 }

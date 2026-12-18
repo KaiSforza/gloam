@@ -25,6 +25,8 @@ the dash don't matter.
 | Library      | Browse every card, relic and enemy (below).                           |
 | Run history  | Every finished run kept in the database (below).                      |
 | Animations   | Off, Fast or Normal; Enter steps through them.                        |
+| Character    | The Haunter or The Keeper; Enter steps through them. The run starts   |
+|              | with that character's deck, relic and energy (3 or 2 a turn).         |
 | Quit         | Leaves at once. The menu never asks, since there is nothing to lose.  |
 
 The run is saved after every move, so closing the game (or the terminal) loses nothing.
