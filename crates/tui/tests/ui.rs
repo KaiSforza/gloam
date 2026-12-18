@@ -2938,6 +2938,7 @@ fn won_run() -> App {
         enemies: 60,
         elites: 4,
         bosses: 3,
+        spent: 0,
     };
     app.run.won = true;
     app.run.act_complete = true;
@@ -3476,4 +3477,165 @@ fn a_menu_without_a_saved_run_has_no_continue() {
     let text = render(&mut app);
     assert!(!text.contains("Continue run"), "{text}");
     assert!(text.contains("Start run"), "{text}");
+}
+
+fn at_a_shop() -> App {
+    use gloam_core::run::Room;
+    use gloam_core::seed::Stream;
+    use gloam_core::shop::Shop;
+    let mut app = App::new(seed());
+    app.run.offers.clear();
+    app.run.gold = 400;
+    let mut rng = seed().stream_n(Stream::Shop, 1);
+    app.run.room = Some(Room::Shop(Shop::roll(&app.run.relics, 0, &mut rng)));
+    assert_eq!(app.screen(), Screen::Shop);
+    app
+}
+
+/// Look at entry `index` long enough for its explanation to show.
+fn look_at(app: &mut App, index: usize) {
+    app.cursor = index.saturating_sub(1);
+    key(app, KeyCode::Right);
+    assert_eq!(app.cursor, index);
+    app.tick(1000);
+}
+
+fn entry_index(app: &App, choice: gloam_tui::app::Choice) -> usize {
+    app.entries()
+        .iter()
+        .position(|e| e.choice == choice)
+        .unwrap()
+}
+
+#[test]
+fn the_shop_is_a_stage_with_the_player_the_stock_and_a_register() {
+    let mut app = at_a_shop();
+    let text = render(&mut app);
+    for want in [
+        "The Peddler",
+        "Remove a card",
+        "spent at shops",
+        "Leave",
+        "400 gold",
+    ] {
+        assert!(text.contains(want), "{want} missing\n{text}");
+    }
+    // Everything on offer can be pointed at.
+    let regions = app
+        .hits
+        .iter()
+        .filter(|h| matches!(h.hit, Hit::Choice(_)))
+        .count();
+    assert_eq!(regions, app.entries().len());
+}
+
+#[test]
+fn what_is_bought_counts_on_the_register() {
+    use gloam_tui::app::Choice;
+    let mut app = at_a_shop();
+    assert_eq!(app.run.stats.spent, 0);
+    let price = match &app.run.room {
+        Some(gloam_core::run::Room::Shop(s)) => s.cards[0].price,
+        _ => unreachable!(),
+    };
+    let at = entry_index(&app, Choice::BuyCard(0));
+    app.cursor = at;
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.run.stats.spent as i32, price);
+    let text = render(&mut app);
+    assert!(text.contains(&price.to_string()), "{text}");
+    assert!(text.contains("SOLD"), "{text}");
+}
+
+#[test]
+fn looking_at_the_register_prints_a_receipt() {
+    use gloam_tui::app::Choice;
+    let mut app = at_a_shop();
+    app.run.stats.spent = 120;
+    let register = entry_index(&app, Choice::Register);
+    app.cursor = register - 1;
+    key(&mut app, KeyCode::Right);
+    let text = render(&mut app);
+    assert!(!text.contains("THE  PEDDLER"), "not before a pause\n{text}");
+    app.tick(1000);
+    let text = render(&mut app);
+    for want in [
+        "THE  PEDDLER",
+        "Bought here",
+        "This shop",
+        "All shops",
+        "120",
+        "Gold left",
+        "400",
+    ] {
+        assert!(text.contains(want), "{want} missing\n{text}");
+    }
+    // Using the register does nothing.
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.run.gold, 400);
+}
+
+#[test]
+fn the_receipt_lists_what_was_bought_here() {
+    use gloam_tui::app::Choice;
+    let mut app = at_a_shop();
+    let at = entry_index(&app, Choice::BuyCard(0));
+    app.cursor = at;
+    key(&mut app, KeyCode::Enter);
+    let name = app.run.deck.last().unwrap().def().display_name();
+    let at = entry_index(&app, Choice::Register);
+    look_at(&mut app, at);
+    let text = render(&mut app);
+    assert!(text.contains(&name), "{name} missing\n{text}");
+}
+
+#[test]
+fn looking_at_card_removal_shows_its_price_and_what_comes_next() {
+    use gloam_tui::app::Choice;
+    let mut app = at_a_shop();
+    let at = entry_index(&app, Choice::ShopRemoval);
+    look_at(&mut app, at);
+    let text = render(&mut app);
+    for want in [
+        "Pay to remove a card",
+        "Price",
+        "75",
+        "costs 25 more",
+        "100",
+        "Removed so far this run: 0",
+    ] {
+        assert!(text.contains(want), "{want} missing\n{text}");
+    }
+    assert!(!text.contains("You have"), "{text}");
+}
+
+#[test]
+fn looking_at_a_relic_shows_what_it_does_and_what_you_lack() {
+    use gloam_tui::app::Choice;
+    let mut app = at_a_shop();
+    app.run.gold = 10;
+    let relic = match &app.run.room {
+        Some(gloam_core::run::Room::Shop(s)) => s.relics[0],
+        _ => unreachable!(),
+    };
+    let at = entry_index(&app, Choice::BuyRelic(0));
+    look_at(&mut app, at);
+    let text = render(&mut app);
+    assert!(text.contains(relic.item.name()), "{text}");
+    assert!(text.contains("Price"), "{text}");
+    assert!(
+        text.contains(&format!("Short by {} gold", relic.price - 10)),
+        "{text}"
+    );
+    assert!(!text.contains("You have"), "{text}");
+}
+
+#[test]
+fn the_shop_can_be_pointed_at_and_clicked() {
+    use gloam_tui::app::Choice;
+    let mut app = at_a_shop();
+    render(&mut app);
+    let leave = entry_index(&app, Choice::Leave);
+    click_hit(&mut app, Hit::Choice(leave));
+    assert_eq!(app.screen(), Screen::Map);
 }

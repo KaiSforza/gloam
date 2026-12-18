@@ -31,6 +31,8 @@ pub struct RunStats {
     pub elites: u32,
     /// Boss fights won.
     pub bosses: u32,
+    /// Gold spent at shops: cards, relics and card removal.
+    pub spent: u32,
 }
 
 /// One row of the breakdown.
@@ -190,6 +192,7 @@ mod tests {
             enemies: 60,
             elites: 4,
             bosses: 3,
+            spent: 0,
         }
     }
 

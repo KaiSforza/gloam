@@ -11,7 +11,7 @@ use crate::widgets::{
     draw_info_tooltip, plain_segments, relic_tooltip_lines,
 };
 use gloam_core::card::CardRef;
-use gloam_core::run::{Room, Run};
+use gloam_core::run::Run;
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Modifier, Style};
@@ -255,6 +255,10 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         super::picker::draw(f, area, app);
         return;
     }
+    if app.screen() == Screen::Shop {
+        super::shop::draw(f, area, app);
+        return;
+    }
     let (title, head) = header(app);
     let entries = app.entries();
     let cursor = app.cursor.min(entries.len().saturating_sub(1));
@@ -270,7 +274,6 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     let mut heading = vec![Span::styled(format!(" {title} "), bold(theme::TEXT))];
     let room = match app.screen() {
         Screen::Rest if app.picking.is_none() => Some(gloam_core::map::NodeKind::Rest),
-        Screen::Shop if app.picking.is_none() => Some(gloam_core::map::NodeKind::Shop),
         _ => None,
     };
     if let Some(kind) = room {
@@ -348,9 +351,6 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
                 1,
             ),
         );
-    }
-    if matches!(app.run.room, Some(Room::Shop(_))) && app.picking.is_none() {
-        // nothing extra yet; shop details are in the entries
     }
 }
 

@@ -120,6 +120,33 @@ fn main() {
             }
         }
     }
+    if args.iter().any(|a| a == "shop") {
+        use gloam_core::run::Room;
+        use gloam_core::seed::Stream;
+        use gloam_core::shop::Shop;
+        let mut app = App::new(seed);
+        app.run.offers.clear();
+        app.run.gold = 400;
+        app.run.stats.spent = 120;
+        let mut rng = seed.stream_n(Stream::Shop, 1);
+        app.run.room = Some(Room::Shop(Shop::roll(&app.run.relics, 1, &mut rng)));
+        let _ = app.run.buy_card(2);
+        let looks = [
+            (0, "nothing"),
+            (1, "a card"),
+            (5, "a relic"),
+            (7, "card removal"),
+            (8, "the register"),
+        ];
+        for (at, what) in looks {
+            app.cursor = at;
+            press(&mut app, KeyCode::Down);
+            press(&mut app, KeyCode::Up);
+            app.cursor = at;
+            app.tick(1000);
+            println!("=== shop, looking at {what} ===\n{}", text(&mut app));
+        }
+    }
     if args.iter().any(|a| a == "groups") {
         use gloam_core::card::haunter_starter_deck;
         use gloam_core::combat::Combat;

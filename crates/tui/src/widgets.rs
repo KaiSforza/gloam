@@ -530,6 +530,7 @@ pub fn draw_card(f: &mut Frame, area: Rect, card: CardRef, look: CardLook, desc:
     };
     f.render_widget(
         Paragraph::new(Line::from(segment_spans(desc, text_style, look.playable)))
+            .alignment(Alignment::Center)
             .wrap(Wrap { trim: true }),
         text_area,
     );

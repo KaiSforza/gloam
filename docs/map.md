@@ -53,6 +53,22 @@ Choose one. **(review)**
 | Relics       | 2, distinct, not owned | Common 150, uncommon 250, rare 300          |
 | Card removal | 1 per shop             | 75, plus 25 for each removal earlier in run |
 
+### The shop screen
+
+The shop is a little stage. The player stands on the left; the cards are real cards in
+a row, with their prices under them. On the right are the relics (an icon, its name and
+its price), a crossed-out box for card removal, and a wonky cash register.
+
+- **Looking at things:** a card, relic or the removal box explains itself after a short
+  pause, like cards in a fight. Relics and removal show their price, and how many gold
+  you are short when you can't pay.
+- **The register:** its display counts the gold spent in every shop this run. Looking at
+  it prints a receipt: what was bought in this shop, the totals and the gold left.
+- **Buying:** Enter (or a click) buys. A bought item leaves a dashed SOLD slot. Leave
+  is the button at the bottom right.
+- **Saved runs:** the total is kept in the run's stats (`spent`). Saves from before it
+  existed are not offered by Continue run (the save version is 2).
+
 Each card in a shop or card reward has a 25% chance of being offered already upgraded.
 
 Relics use the same rarity weights as elite drops (common 50, uncommon 33, rare 17).

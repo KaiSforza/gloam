@@ -374,6 +374,7 @@ impl Run {
         item.sold = true;
         let (card, price) = (item.item, item.price);
         self.gold -= price;
+        self.stats.spent += price as u32;
         self.deck.push(card);
         self.log(
             HistoryEntry::new(HistoryKind::CardBought, card.def().display_name())
@@ -398,6 +399,7 @@ impl Run {
         item.sold = true;
         let (relic, price) = (item.item, item.price);
         self.gold -= price;
+        self.stats.spent += price as u32;
         self.gain_relic(relic);
         self.log(HistoryEntry::new(HistoryKind::RelicBought, relic.name()).nums(price as i64, 0));
         Ok(())
@@ -421,6 +423,7 @@ impl Run {
         shop.removal_used = true;
         let price = shop.removal_price;
         self.gold -= price;
+        self.stats.spent += price as u32;
         self.removals += 1;
         let card = self.deck.remove(deck_index);
         self.log(
@@ -1549,6 +1552,26 @@ mod tests {
     }
 
     #[test]
+    fn everything_bought_in_shops_is_counted_as_spent() {
+        let mut r = in_shop();
+        r.gold = 1000;
+        assert_eq!(r.stats.spent, 0);
+        let (card, relic, removal) = (
+            shop(&r).cards[0].price,
+            shop(&r).relics[0].price,
+            shop(&r).removal_price,
+        );
+        r.buy_card(0).unwrap();
+        r.buy_relic(0).unwrap();
+        r.buy_removal(0).unwrap();
+        assert_eq!(r.stats.spent as i32, card + relic + removal);
+        // A purchase that fails costs nothing.
+        r.gold = 0;
+        let _ = r.buy_card(1);
+        assert_eq!(r.stats.spent as i32, card + relic + removal);
+    }
+
+    #[test]
     fn removal_needs_the_gold_and_gets_pricier() {
         let mut r = in_shop();
         r.gold = 74;
@@ -1693,7 +1716,8 @@ mod tests {
                 rooms: 1,
                 enemies: 6,
                 elites: 1,
-                bosses: 1
+                bosses: 1,
+                spent: 0
             }
         );
         assert!(!r.won, "one boss is not enough");

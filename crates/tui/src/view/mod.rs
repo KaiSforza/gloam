@@ -8,6 +8,7 @@ mod map;
 mod menu;
 mod overlay;
 mod picker;
+mod shop;
 mod title;
 
 use crate::anim::{Anchor, Anchors, Anim, lerp_rect, mix};

@@ -1,0 +1,499 @@
+//! The shop: the player on the left, the stock in a grid, and on the right the
+//! relics, a crossed-out box for card removal and a wonky cash register.
+
+use crate::app::{App, Choice, Hit, HitRegion};
+use crate::icons;
+use crate::theme::{self, bold, fg};
+use crate::widgets::{
+    CARD_H, CARD_W, CardLook, PLAYER_ART, TIP_W, TipSide, art_lines, centered, draw_card,
+    draw_card_tooltip, draw_info_tooltip, plain_segments, relic_tooltip_lines, wrap_text,
+};
+use gloam_core::map::NodeKind;
+use gloam_core::run::{Room, Run};
+use gloam_core::shop::{Shop, removal_price};
+use ratatui::Frame;
+use ratatui::layout::{Alignment, Rect};
+use ratatui::style::{Modifier, Style};
+use ratatui::text::{Line, Span};
+use ratatui::widgets::{Block, BorderType, Clear, Paragraph};
+
+const W: u16 = 148;
+const H: u16 = 36;
+/// Where things stand, from the frame's top left.
+const CARDS_X: u16 = 27;
+const CARD_STEP: u16 = CARD_W + 2;
+const TOP: u16 = 2;
+const TILE_W: u16 = 16;
+const TILE_H: u16 = 5;
+/// A tile with its name and price under it.
+const SLOT_H: u16 = TILE_H + 2;
+const RELICS_X: u16 = 110;
+const REMOVAL_X: u16 = 119;
+const REMOVAL_Y: u16 = 11;
+const REGISTER_X: u16 = 110;
+const REGISTER_Y: u16 = 19;
+const REGISTER_W: u16 = 34;
+const REGISTER_H: u16 = 13;
+const FLOOR_Y: u16 = 32;
+const RECEIPT_X: u16 = 74;
+const RECEIPT_W: usize = 30;
+const RECEIPT_BOTTOM: u16 = 31;
+
+/// The frame's rect, with helpers to put things at positions inside it.
+struct Stage {
+    fr: Rect,
+}
+
+impl Stage {
+    fn rect(&self, x: u16, y: u16, w: u16, h: u16) -> Rect {
+        Rect::new(self.fr.x + x, self.fr.y + y, w, h)
+    }
+
+    fn text(&self, f: &mut Frame, x: u16, y: u16, s: &str, style: Style) {
+        let w = s.chars().count() as u16;
+        f.render_widget(
+            Paragraph::new(Line::styled(s.to_string(), style)),
+            self.rect(x, y, w, 1),
+        );
+    }
+
+    fn centered(&self, f: &mut Frame, x: u16, y: u16, w: u16, s: &str, style: Style) {
+        f.render_widget(
+            Paragraph::new(Line::styled(s.to_string(), style)).alignment(Alignment::Center),
+            self.rect(x, y, w, 1),
+        );
+    }
+
+    /// A price, centered in `w` columns; red when it can't be paid.
+    fn price(&self, f: &mut Frame, x: u16, y: u16, w: u16, amount: i32, affordable: bool) {
+        let style = if affordable {
+            bold(theme::GOLD)
+        } else {
+            bold(theme::BAD)
+        };
+        self.centered(f, x, y, w, &format!("{} {amount}", icons::GOLD), style);
+    }
+}
+
+/// The index of the entry for `choice`.
+fn index_of(entries: &[crate::app::Entry], choice: Choice) -> usize {
+    entries.iter().position(|e| e.choice == choice).unwrap_or(0)
+}
+
+/// A bordered tile: an icon, or a big cross for something that is not there.
+fn tile(
+    f: &mut Frame,
+    rect: Rect,
+    icon: Option<char>,
+    color: ratatui::style::Color,
+    selected: bool,
+) {
+    let (kind, border) = if selected {
+        (BorderType::Double, bold(theme::SELECT))
+    } else {
+        (BorderType::Rounded, fg(color))
+    };
+    let block = Block::bordered().border_type(kind).border_style(border);
+    let inner = block.inner(rect);
+    f.render_widget(block, rect);
+    let body = match icon {
+        Some(c) => vec![Line::raw(""), Line::styled(c.to_string(), bold(color))],
+        None => vec![
+            Line::styled("╲     ╱", bold(color)),
+            Line::styled("╳", bold(color)),
+            Line::styled("╱     ╲", bold(color)),
+        ],
+    };
+    f.render_widget(Paragraph::new(body).alignment(Alignment::Center), inner);
+}
+
+/// What stood in a slot, now sold: a dashed outline.
+fn sold_slot(f: &mut Frame, rect: Rect, selected: bool) {
+    let style = if selected {
+        bold(theme::SELECT)
+    } else {
+        fg(theme::DIM)
+    };
+    let w = rect.width as usize;
+    let mut lines = vec![Line::styled(format!("╭{}╮", "┄".repeat(w - 2)), style)];
+    for _ in 2..rect.height {
+        lines.push(Line::styled(format!("┆{}┆", " ".repeat(w - 2)), style));
+    }
+    lines.push(Line::styled(format!("╰{}╯", "┄".repeat(w - 2)), style));
+    f.render_widget(Paragraph::new(lines), rect);
+    f.render_widget(
+        Paragraph::new(Line::styled("SOLD", fg(theme::DIM))).alignment(Alignment::Center),
+        Rect::new(rect.x, rect.y + rect.height / 2, rect.width, 1),
+    );
+}
+
+pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
+    let Some(Room::Shop(shop)) = app.run.room.clone() else {
+        return;
+    };
+    let entries = app.entries();
+    let cursor = app.cursor.min(entries.len().saturating_sub(1));
+    let gold = app.run.gold;
+    let st = Stage {
+        fr: centered(area, W, H.min(area.height)),
+    };
+
+    f.render_widget(Clear, st.fr);
+    let block = Block::bordered()
+        .border_type(BorderType::Rounded)
+        .border_style(fg(theme::ACCENT))
+        .title(Line::from(vec![
+            Span::styled(
+                format!(" {}", icons::room(NodeKind::Shop)),
+                bold(super::map::kind_color(NodeKind::Shop)),
+            ),
+            Span::styled(" The Peddler ", bold(theme::TEXT)),
+        ]));
+    f.render_widget(block, st.fr);
+
+    // The stock: real cards, with the price under each.
+    let mut regions: Vec<(Rect, usize)> = Vec::new();
+    for (i, item) in shop.cards.iter().enumerate() {
+        let x = CARDS_X + i as u16 * CARD_STEP;
+        let idx = index_of(&entries, Choice::BuyCard(i));
+        let rect = st.rect(x, TOP, CARD_W, CARD_H);
+        let selected = idx == cursor;
+        if item.sold {
+            sold_slot(f, rect, selected);
+        } else {
+            let affordable = gold >= item.price;
+            draw_card(
+                f,
+                rect,
+                item.item,
+                CardLook {
+                    selected,
+                    playable: affordable,
+                },
+                &plain_segments(item.item),
+            );
+            st.price(f, x, TOP + CARD_H, CARD_W, item.price, affordable);
+        }
+        regions.push((st.rect(x, TOP, CARD_W, CARD_H + 1), idx));
+    }
+
+    // The relics, to the right: an icon, then its name, then its price.
+    for (j, item) in shop.relics.iter().enumerate() {
+        let x = RELICS_X + j as u16 * (TILE_W + 1);
+        let idx = index_of(&entries, Choice::BuyRelic(j));
+        let rect = st.rect(x, TOP, TILE_W, TILE_H);
+        if item.sold {
+            sold_slot(f, rect, idx == cursor);
+        } else {
+            tile(
+                f,
+                rect,
+                Some(icons::relic(item.item)),
+                theme::ACCENT,
+                idx == cursor,
+            );
+            st.centered(
+                f,
+                x,
+                TOP + TILE_H,
+                TILE_W,
+                item.item.name(),
+                bold(theme::TEXT),
+            );
+            st.price(
+                f,
+                x,
+                TOP + TILE_H + 1,
+                TILE_W,
+                item.price,
+                gold >= item.price,
+            );
+        }
+        regions.push((st.rect(x, TOP, TILE_W, SLOT_H), idx));
+    }
+
+    // Card removal: a box with a cross through it.
+    let idx = index_of(&entries, Choice::ShopRemoval);
+    let can = !shop.removal_used && gold >= shop.removal_price;
+    let rect = st.rect(REMOVAL_X, REMOVAL_Y, TILE_W, TILE_H);
+    if shop.removal_used {
+        sold_slot(f, rect, idx == cursor);
+    } else {
+        let color = if can { theme::TEXT } else { theme::DIM };
+        tile(f, rect, None, color, idx == cursor);
+        st.centered(
+            f,
+            REMOVAL_X,
+            REMOVAL_Y + TILE_H,
+            TILE_W,
+            "Remove a card",
+            bold(theme::TEXT),
+        );
+        st.price(
+            f,
+            REMOVAL_X,
+            REMOVAL_Y + TILE_H + 1,
+            TILE_W,
+            shop.removal_price,
+            gold >= shop.removal_price,
+        );
+    }
+    regions.push((st.rect(REMOVAL_X, REMOVAL_Y, TILE_W, SLOT_H), idx));
+
+    // The register.
+    let reg = index_of(&entries, Choice::Register);
+    draw_register(f, &st, app.run.stats.spent, reg == cursor);
+    regions.push((st.rect(REGISTER_X, REGISTER_Y, REGISTER_W, REGISTER_H), reg));
+
+    // The floor, and the player on it.
+    st.text(f, 1, FLOOR_Y, &"▔".repeat(W as usize - 2), fg(theme::DIM));
+    for (i, l) in [
+        "╭──────────────╮",
+        "│ \"Hm. Shiny.\" │",
+        "╰─╮╭───────────╯",
+        "  ╰╯",
+    ]
+    .iter()
+    .enumerate()
+    {
+        st.text(f, 4, 21 + i as u16, l, fg(theme::DIM));
+    }
+    f.render_widget(
+        Paragraph::new(art_lines(&PLAYER_ART, theme::TEXT, theme::GOOD)),
+        st.rect(3, 26, 18, 6),
+    );
+    st.centered(
+        f,
+        3,
+        FLOOR_Y + 1,
+        18,
+        &format!("{} {gold} gold", icons::GOLD),
+        bold(theme::GOLD),
+    );
+
+    // Leaving, and the keys.
+    let leave = index_of(&entries, Choice::Leave);
+    let leave_style = if leave == cursor {
+        Style::new()
+            .fg(ratatui::style::Color::Black)
+            .bg(theme::SELECT)
+            .add_modifier(Modifier::BOLD)
+    } else {
+        bold(theme::TEXT)
+    };
+    let leave_rect = st.rect(W - 16, FLOOR_Y + 1, 12, 1);
+    f.render_widget(
+        Paragraph::new(Line::styled("  Leave ▸   ", leave_style)),
+        leave_rect,
+    );
+    regions.push((leave_rect, leave));
+    st.text(
+        f,
+        3,
+        FLOOR_Y + 2,
+        "←/→ choose   Enter buy   d deck",
+        fg(theme::DIM),
+    );
+
+    for (rect, i) in regions {
+        app.hits.push(HitRegion {
+            rect,
+            hit: Hit::Choice(i),
+        });
+    }
+
+    // What the thing looked at is.
+    if app.tip_ready(cursor)
+        && let Some(e) = entries.get(cursor)
+    {
+        let bounds = Rect::new(0, 1, f.area().width, f.area().height.saturating_sub(1));
+        match e.choice {
+            Choice::BuyCard(i) => {
+                if let Some(item) = shop.cards.get(i).filter(|it| !it.sold) {
+                    let x = CARDS_X + i as u16 * CARD_STEP;
+                    let anchor = st.rect(x, TOP, CARD_W, CARD_H + 1);
+                    draw_card_tooltip(f, bounds, anchor, TipSide::Below, item.item);
+                }
+            }
+            Choice::BuyRelic(j) => {
+                if let Some(item) = shop.relics.get(j).filter(|it| !it.sold) {
+                    let x = RELICS_X + j as u16 * (TILE_W + 1);
+                    let mut lines = relic_tooltip_lines(item.item, (TIP_W - 4) as usize);
+                    lines.push(Line::raw(""));
+                    lines.extend(price_lines(item.price, gold));
+                    draw_info_tooltip(
+                        f,
+                        bounds,
+                        st.rect(x, TOP, TILE_W, SLOT_H),
+                        TipSide::Beside,
+                        &format!("{} {}", icons::relic(item.item), item.item.name()),
+                        theme::ACCENT,
+                        lines,
+                    );
+                }
+            }
+            Choice::ShopRemoval => {
+                draw_info_tooltip(
+                    f,
+                    bounds,
+                    st.rect(REMOVAL_X, REMOVAL_Y, TILE_W, SLOT_H),
+                    TipSide::Beside,
+                    "Remove a card",
+                    theme::TEXT,
+                    removal_lines(&app.run, &shop),
+                );
+            }
+            Choice::Register => draw_receipt(f, &st, &app.run, &shop),
+            _ => {}
+        }
+    }
+}
+
+/// "Price 250", and how short you are when you can't pay it.
+fn price_lines(price: i32, gold: i32) -> Vec<Line<'static>> {
+    let mut lines = vec![Line::from(vec![
+        Span::styled("Price  ", fg(theme::DIM)),
+        Span::styled(format!("{} {price}", icons::GOLD), bold(theme::GOLD)),
+    ])];
+    if gold < price {
+        lines.push(Line::styled(
+            format!("Short by {} gold.", price - gold),
+            bold(theme::BAD),
+        ));
+    }
+    lines
+}
+
+fn removal_lines(run: &Run, shop: &Shop) -> Vec<Line<'static>> {
+    let width = (TIP_W - 4) as usize;
+    let mut lines: Vec<Line<'static>> = wrap_text("Pay to remove a card from your deck.", width)
+        .into_iter()
+        .map(|l| Line::styled(l, fg(theme::TEXT)))
+        .collect();
+    lines.push(Line::raw(""));
+    if shop.removal_used {
+        lines.push(Line::styled(
+            "Done here: one removal per shop.",
+            fg(theme::DIM),
+        ));
+    } else {
+        lines.extend(price_lines(shop.removal_price, run.gold));
+    }
+    lines.push(Line::raw(""));
+    let step = removal_price(1) - removal_price(0);
+    let next = removal_price(run.removals + 1 - shop.removal_used as u32);
+    for l in wrap_text(
+        &format!("Each removal costs {step} more than the last. The next one is {next}."),
+        width,
+    ) {
+        lines.push(Line::styled(l, fg(theme::TEXT)));
+    }
+    lines.push(Line::styled(
+        format!("Removed so far this run: {}", run.removals),
+        fg(theme::DIM),
+    ));
+    lines
+}
+
+/// The wonky cash register. Its display counts the gold spent at shops.
+fn draw_register(f: &mut Frame, st: &Stage, spent: u32, selected: bool) {
+    let (top, side_l, side_r, bottom) = if selected {
+        ("╔═════════════╗", '║', '║', "╚══╤═══════╤══╝")
+    } else {
+        ("╭─────────────╮", '│', '│', "╰──┬───────┬──╯")
+    };
+    let body = fg(theme::TEXT);
+    let shown = format!(" ▐ {} {:>5} ▌ ", icons::GOLD, spent.min(99_999));
+    let lines: Vec<Line<'static>> = vec![
+        Line::styled("        spent at shops", fg(theme::DIM)),
+        Line::styled(format!("        {top}"), body),
+        Line::from(vec![
+            Span::styled(format!("        {side_l}"), body),
+            Span::styled(shown, bold(theme::GOLD)),
+            Span::styled(side_r.to_string(), body),
+        ]),
+        Line::styled(format!("        {bottom}"), body),
+        Line::styled("  ╭────────┴───────┴─────────╮", body),
+        Line::styled(" ╱ ▄▄ ▄▄ ▄▄ ▄▄ ▄▄    ▄▄▄▄▄   ╲", body),
+        Line::styled("│  ▀▀ ▀▀ ▀▀ ▀▀ ▀▀    ▀▀▀▀▀    │", body),
+        Line::styled("│  ▄▄ ▄▄ ▄▄ ▄▄ ▄▄     ◉  ◉    │", body),
+        Line::styled("╰╮ ▀▀ ▀▀ ▀▀ ▀▀ ▀▀              ╭╯", body),
+        Line::styled(" │▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔│", body),
+        Line::styled(" ╰──╮ ╭──────────────────╮ ╭──╯", body),
+        Line::styled(
+            format!("    ╰─╯  ░ {c} {c} {c} {c} {c} ░   ╰─╯", c = icons::GOLD),
+            fg(theme::GOLD),
+        ),
+        Line::styled("         ╰──────────────╯", body),
+    ];
+    f.render_widget(
+        Paragraph::new(lines),
+        st.rect(REGISTER_X, REGISTER_Y, REGISTER_W, REGISTER_H),
+    );
+}
+
+/// The slip the register prints: what was bought here, and the totals.
+fn draw_receipt(f: &mut Frame, st: &Stage, run: &Run, shop: &Shop) {
+    let inner = RECEIPT_W - 2;
+    let row = |left: &str, right: String| -> String {
+        let left: String = left.chars().take(19).collect();
+        format!("│ {left:<19}{right:>7} │")
+    };
+    let mid = |s: &str| -> String {
+        let pad = inner.saturating_sub(s.chars().count());
+        format!("│{}{s}{}│", " ".repeat(pad / 2), " ".repeat(pad - pad / 2))
+    };
+
+    let mut bought: Vec<(String, i32)> = Vec::new();
+    for it in shop.cards.iter().filter(|it| it.sold) {
+        bought.push((it.item.def().display_name(), it.price));
+    }
+    for it in shop.relics.iter().filter(|it| it.sold) {
+        bought.push((it.item.name().to_string(), it.price));
+    }
+    if shop.removal_used {
+        bought.push(("Card removal".to_string(), shop.removal_price));
+    }
+    let here: i32 = bought.iter().map(|(_, p)| p).sum();
+
+    let dashes = format!("│ {}  │", "- ".repeat(13).trim_end());
+    let mut rows = vec![
+        "╱╲".repeat(RECEIPT_W / 2),
+        mid("THE  PEDDLER"),
+        dashes.clone(),
+        row("Bought here", String::new()),
+    ];
+    if bought.is_empty() {
+        rows.push(row("  nothing yet", String::new()));
+    }
+    let shown = 6;
+    for (name, price) in bought.iter().take(shown) {
+        rows.push(row(&format!("  {name}"), price.to_string()));
+    }
+    if bought.len() > shown {
+        rows.push(row(
+            &format!("  +{} more", bought.len() - shown),
+            String::new(),
+        ));
+    }
+    rows.push(mid(""));
+    rows.push(row("This shop", here.to_string()));
+    rows.push(row("All shops", run.stats.spent.to_string()));
+    rows.push(dashes);
+    rows.push(row("Gold left", run.gold.to_string()));
+    rows.push(mid(""));
+    rows.push(mid("come again, ghost"));
+    rows.push("╲╱".repeat(RECEIPT_W / 2));
+
+    let h = rows.len() as u16;
+    let rect = st.rect(RECEIPT_X, RECEIPT_BOTTOM + 1 - h, RECEIPT_W as u16, h);
+    f.render_widget(Clear, rect);
+    f.render_widget(
+        Paragraph::new(
+            rows.into_iter()
+                .map(|r| Line::styled(r, fg(theme::TEXT)))
+                .collect::<Vec<_>>(),
+        ),
+        rect,
+    );
+}

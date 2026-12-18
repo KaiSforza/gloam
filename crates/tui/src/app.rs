@@ -271,6 +271,8 @@ pub enum Choice {
     BuyCard(usize),
     BuyRelic(usize),
     Leave,
+    /// The shop's cash register: nothing to do, but it prints a receipt.
+    Register,
     NextAct,
     /// Record the won run and go back to the main menu.
     FinishRun,
@@ -323,7 +325,10 @@ pub struct Entry {
 impl Entry {
     /// A reward card, or anything with a card or relic to show beside it.
     pub fn explains_itself(&self) -> bool {
-        matches!(self.choice, Choice::RewardCard(_)) || self.preview.is_some()
+        matches!(
+            self.choice,
+            Choice::RewardCard(_) | Choice::ShopRemoval | Choice::Register
+        ) || self.preview.is_some()
     }
 
     fn new(choice: Choice, title: impl Into<String>, detail: impl Into<String>) -> Entry {
@@ -1063,6 +1068,11 @@ impl App {
                         .enabled(!shop.removal_used && run.gold >= shop.removal_price),
                     );
                 }
+                v.push(Entry::new(
+                    Choice::Register,
+                    "Register",
+                    "Gold spent at shops this run.",
+                ));
                 v.push(Entry::new(Choice::Leave, "Leave", "Leave the shop."));
                 v
             }
@@ -1275,6 +1285,7 @@ impl App {
             Choice::BuyCard(i) => self.run.buy_card(i),
             Choice::BuyRelic(i) => self.run.buy_relic(i),
             Choice::Leave => self.run.leave_room(),
+            Choice::Register => Ok(()),
             Choice::NextAct => {
                 let r = self.run.next_act();
                 self.rewards_open = false;

@@ -19,7 +19,7 @@ const VERSION: i32 = 2;
 
 /// The layout of a saved run. Raise it whenever the run's data changes in a
 /// way an older save can't be read as; such saves are then left behind.
-pub const SAVE_VERSION: u32 = 1;
+pub const SAVE_VERSION: u32 = 2;
 
 /// The run being played, as it is kept between sessions.
 #[derive(Clone, Debug, Serialize, Deserialize)]

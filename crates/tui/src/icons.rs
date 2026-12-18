@@ -18,6 +18,8 @@ pub const INTENT_BLOCK: char = ''; // shield
 pub const INTENT_DEBUFF: char = ''; // arrow-down
 pub const INTENT_STUNNED: char = ''; // debian swirl, nf-linux-debian
 pub const INTENT_BUFF: char = ''; // arrow-up
+/// Gold, as a coin.
+pub const GOLD: char = ''; // nf-fa-coins
 /// Rest site and shop choices.
 pub const HEAL: char = ''; // heart
 pub const UPGRADE: char = ''; // arrow-up
