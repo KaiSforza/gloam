@@ -60,9 +60,13 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
     });
 
     let items: Vec<Item> = app
-        .overlay_cards()
+        .overlay_items()
         .into_iter()
-        .map(|card| Item { card, dim: false })
+        .map(|(card, cost)| Item {
+            card,
+            dim: false,
+            cost,
+        })
         .collect();
     app.overlay_cursor = app.overlay_cursor.min(items.len().saturating_sub(1));
     let content = Rect::new(

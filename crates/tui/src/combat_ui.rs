@@ -329,12 +329,19 @@ impl CombatUi {
     /// The cards in a pile: 0 is the draw pile, 1 the discard pile and 2
     /// the exhaust pile.
     pub fn pile_refs(&self, which: usize) -> Vec<CardRef> {
+        self.pile_costs(which).into_iter().map(|(c, _)| c).collect()
+    }
+
+    /// [`CombatUi::pile_refs`], each with what the card costs now.
+    pub fn pile_costs(&self, which: usize) -> Vec<(CardRef, Option<i32>)> {
         let pile = match which {
             0 => &self.combat.draw,
             1 => &self.combat.discard,
             _ => &self.combat.exhaust,
         };
-        pile.iter().map(|c| c.card_ref()).collect()
+        pile.iter()
+            .map(|c| (c.card_ref(), Some(self.combat.cost_of(c))))
+            .collect()
     }
 }
 

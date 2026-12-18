@@ -4,7 +4,7 @@
 use crate::app::{Hit, HitRegion, LIB_COLS, LIB_ROWS};
 use crate::theme::{self, fg};
 use crate::widgets::{
-    CARD_H, CARD_W, CardLook, draw_card, draw_tooltip_box, plain_segments, tooltip_lines,
+    CARD_H, CARD_W, CardLook, draw_card_with_cost, draw_tooltip_box, plain_segments, tooltip_lines,
 };
 use gloam_core::card::CardRef;
 use ratatui::Frame;
@@ -23,6 +23,8 @@ pub struct Item {
     pub card: CardRef,
     /// Drawn greyed out (a choice that can't be taken).
     pub dim: bool,
+    /// What the card costs now, if that is not its printed cost (a fight's piles).
+    pub cost: Option<i32>,
 }
 
 /// Draw the rows of `items` that show `cursor`, with `area`'s corner as the
@@ -48,7 +50,7 @@ pub fn draw_grid(
             CARD_W,
             CARD_H,
         );
-        draw_card(
+        draw_card_with_cost(
             f,
             rect,
             item.card,
@@ -57,6 +59,7 @@ pub fn draw_grid(
                 playable: !item.dim,
             },
             &plain_segments(item.card),
+            item.cost,
         );
         hits.push(HitRegion { rect, hit: hit(i) });
     }

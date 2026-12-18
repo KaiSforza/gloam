@@ -4469,3 +4469,28 @@ fn the_hand_shows_cut_costs() {
         .collect();
     assert!(top.contains("▐ 0 ▌"), "{top}");
 }
+
+#[test]
+fn the_piles_show_cut_costs() {
+    use gloam_core::combat::CostUntil;
+    let mut app = fight_against(&[gloam_core::enemy::EnemyKind::MireLeech]);
+    render(&mut app);
+    {
+        let c = &mut app.combat.as_mut().unwrap().combat;
+        let at = c
+            .hand
+            .iter()
+            .position(|x| x.def().cost == 1)
+            .expect("a 1-cost card");
+        let card = c.hand.remove(at);
+        c.hand.clear();
+        c.discard.clear();
+        c.discard.push(card);
+        c.cut_cost(card.uid, 1, CostUntil::EndOfCombat);
+    }
+    ch(&mut app, 'p');
+    ch(&mut app, '2');
+    let text = render(&mut app);
+    assert!(text.contains("▐ 0 ▌"), "{text}");
+    assert!(!text.contains("▐ 1 ▌"), "{text}");
+}

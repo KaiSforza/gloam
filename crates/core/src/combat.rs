@@ -2544,6 +2544,17 @@ mod tests {
     }
 
     #[test]
+    fn a_cut_with_nothing_to_cut_draws_no_random_number() {
+        let mut played = keeper_with(&[CardId::ProbeCutRandom, CardId::ProbeFree]);
+        play(&mut played, 0, None);
+        let mut control = keeper_with(&[CardId::ProbeFree]);
+        assert_eq!(
+            played.rng_shuffle.below(1_000_000),
+            control.rng_shuffle.below(1_000_000)
+        );
+    }
+
+    #[test]
     fn a_relic_and_a_status_discount_attacks() {
         let mut c = keeper_fight(&[RelicId::ProbeLantern], &[LEECH]);
         set_hand(&mut c, &[CardId::ProbeHeavy, CardId::Shroud]);

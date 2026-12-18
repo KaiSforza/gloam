@@ -2035,25 +2035,37 @@ impl App {
     /// The cards the viewer lists: the deck as filtered and sorted, or a pile
     /// (always sorted by name, so a pile doesn't give away what comes next).
     pub fn overlay_cards(&self) -> Vec<CardRef> {
-        let mut cards: Vec<CardRef> = match self.overlay {
-            Some(Overlay::Deck) => self.deck_view.apply(self.run.deck.clone()),
+        self.overlay_items().into_iter().map(|(c, _)| c).collect()
+    }
+
+    /// [`App::overlay_cards`], each with what it costs now when that differs from
+    /// the printed cost (cards in a fight's piles can have been cut).
+    pub fn overlay_items(&self) -> Vec<(CardRef, Option<i32>)> {
+        let mut items: Vec<(CardRef, Option<i32>)> = match self.overlay {
+            Some(Overlay::Deck) => self
+                .deck_view
+                .apply(self.run.deck.clone())
+                .into_iter()
+                .map(|c| (c, None))
+                .collect(),
             Some(Overlay::Piles) => {
                 let mut v = self
                     .combat
                     .as_ref()
-                    .map(|ui| ui.pile_refs(self.overlay_tab))
+                    .map(|ui| ui.pile_costs(self.overlay_tab))
                     .unwrap_or_default();
-                v.sort_by_key(|c| (c.id.def().name, c.upgraded));
+                v.sort_by_key(|(c, _)| (c.id.def().name, c.upgraded));
                 v
             }
             Some(Overlay::Map) | None => Vec::new(),
         };
         if self.show_upgrades {
-            for c in &mut cards {
+            for (c, cost) in &mut items {
                 c.upgraded = true;
+                *cost = None;
             }
         }
-        cards
+        items
     }
 
     fn overlay_set_tab(&mut self, tab: usize) {

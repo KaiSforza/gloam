@@ -76,6 +76,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         .iter()
         .map(|&card| Item {
             card,
+            cost: None,
             // Already upgraded cards can't be upgraded again.
             dim: match kind {
                 Some(PickKind::Upgrade) => !card.upgradable(),
