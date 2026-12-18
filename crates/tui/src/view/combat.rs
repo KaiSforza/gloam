@@ -265,11 +265,18 @@ fn draw_player(f: &mut Frame, rect: Rect, c: &Combat, hp: i32, energy: i32, flas
     );
     lines.push(health_bar(hp, p.max_hp, p.block, 0, None));
     lines.push(hp_number(hp, p.max_hp));
-    lines.push(centered_line(vec![
+    let mut energy_line = vec![
         Span::styled("Energy ", fg(theme::DIM)),
         Span::styled(format!("{energy}/{max} "), fg(theme::ENERGY)),
         Span::styled(orbs(energy, max), bold(theme::ENERGY)),
-    ]));
+    ];
+    if c.next_turn_energy > 0 {
+        energy_line.push(Span::styled(
+            format!(" +{} next turn", c.next_turn_energy),
+            fg(theme::DIM),
+        ));
+    }
+    lines.push(centered_line(energy_line));
     for l in status_lines(&p.statuses, rect.width)
         .into_iter()
         .take(STATUS_ROWS)

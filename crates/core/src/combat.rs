@@ -110,6 +110,8 @@ pub struct Combat {
     in_enemy_phase: bool,
     /// Cards to draw fewer at the start of the next turn.
     draw_penalty: u32,
+    /// Energy that arrives at the start of the next turn, on top of the usual.
+    pub next_turn_energy: i32,
     /// uid for the next card created during the fight.
     next_uid: u32,
     pub(crate) events: Vec<Event>,
@@ -272,6 +274,7 @@ impl Combat {
             pending_spawns: Vec::new(),
             in_enemy_phase: false,
             draw_penalty: 0,
+            next_turn_energy: 0,
             next_uid,
             events: Vec::new(),
         };
@@ -630,7 +633,7 @@ impl Combat {
         self.glove_used = false;
         let kept = self.relics.iter().map(|r| r.def().kept_block()).max();
         self.player.block = self.player.block.min(kept.unwrap_or(0));
-        self.player.energy = self.energy_per_turn();
+        self.player.energy = self.energy_per_turn() + mem::take(&mut self.next_turn_energy);
         self.events.push(Event::EnergyChanged {
             energy: self.player.energy,
         });
@@ -812,6 +815,7 @@ impl Combat {
                 self.apply_status(Combatant::Player, status, amount)
             }
             Effect::Draw(n) => self.draw_cards(n),
+            Effect::EnergyNext(n) => self.next_turn_energy += n,
             Effect::Energy(n) => {
                 self.player.energy += n;
                 self.events.push(Event::EnergyChanged {
@@ -2281,6 +2285,31 @@ mod tests {
         let c = keeper_fight(&[RelicId::ObsidianCrown], &[LEECH]);
         assert_eq!(c.energy_per_turn(), 3);
         assert_eq!(c.player.energy, 3);
+    }
+
+    #[test]
+    fn energy_next_turn_arrives_once() {
+        let mut c = keeper_fight(&[], &[LEECH]);
+        set_hand(&mut c, &[CardId::ProbeEnergyNext]);
+        play(&mut c, 0, None);
+        assert_eq!(c.player.energy, 1);
+        assert_eq!(c.next_turn_energy, 2);
+        c.enemies[0].intent = EnemyMove::WispFlicker;
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.player.energy, 4);
+        assert_eq!(c.next_turn_energy, 0);
+        c.enemies[0].intent = EnemyMove::WispFlicker;
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.player.energy, 2, "only once");
+    }
+
+    #[test]
+    fn queued_energy_stacks() {
+        let mut c = keeper_fight(&[], &[LEECH]);
+        set_hand(&mut c, &[CardId::ProbeEnergyNext, CardId::ProbeEnergyNext]);
+        play(&mut c, 0, None);
+        play(&mut c, 0, None);
+        assert_eq!(c.next_turn_energy, 4);
     }
 
     #[test]

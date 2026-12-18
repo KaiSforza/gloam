@@ -32,6 +32,8 @@ pub mod lost_lullaby;
 pub mod miasma;
 pub mod needle_storm;
 pub mod plague_cloud;
+#[cfg(test)]
+mod probe;
 pub mod reckless_dash;
 pub mod shroud;
 pub mod shuffle_step;
@@ -100,6 +102,8 @@ pub enum Effect {
     },
     Draw(u32),
     Energy(i32),
+    /// Gain this much Energy at the start of your next turn.
+    EnergyNext(i32),
     /// Create `count` copies of a card in hand (in the discard pile if the
     /// hand is full).
     AddToHand {
@@ -384,6 +388,7 @@ impl CardDef {
             Effect::DrawLess(n) => vec![text(format!("Draw {n} fewer cards next turn."))],
             Effect::Draw(n) => vec![text(format!("Draw {n}."))],
             Effect::Energy(n) => vec![text(format!("Gain {n} Energy."))],
+            Effect::EnergyNext(n) => vec![text(format!("Gain {n} Energy next turn."))],
             Effect::AddToHand { card, count } => {
                 let name = card.def().name;
                 let n = if count == 1 {
@@ -688,6 +693,9 @@ pub enum CardId {
     Torpor,
     /// Unplayable and Eternal: it can never leave the deck.
     Brand,
+    /// Test cards: not in any list.
+    #[cfg(test)]
+    ProbeEnergyNext,
 }
 
 impl CardId {
@@ -807,6 +815,8 @@ impl CardId {
             CardId::Gnaw => &gnaw::Gnaw,
             CardId::Torpor => &torpor::Torpor,
             CardId::Brand => &brand::Brand,
+            #[cfg(test)]
+            CardId::ProbeEnergyNext => &probe::ENERGY_NEXT,
         }
     }
 
@@ -961,6 +971,12 @@ mod tests {
         for id in haunter_starter_deck() {
             assert_eq!(id.character(), Some(Character::Haunter), "{id:?}");
         }
+    }
+
+    #[test]
+    fn energy_next_turn_text() {
+        let text = CardId::ProbeEnergyNext.def().description();
+        assert_eq!(text, "Gain 2 Energy next turn.");
     }
 
     #[test]
