@@ -15,7 +15,7 @@ pub const DECK: char = '\u{f24d}'; // clone
 pub const INTENT_ATTACK: char = ''; // gavel
 pub const INTENT_BLOCK: char = ''; // shield
 pub const INTENT_DEBUFF: char = ''; // arrow-down
-pub const INTENT_STUNNED: char = ''; // pause
+pub const INTENT_STUNNED: char = ''; // debian swirl, nf-linux-debian
 pub const INTENT_BUFF: char = ''; // arrow-up
 pub const GEAR: char = '\u{f013}'; // cog
 
