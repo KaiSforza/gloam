@@ -1457,7 +1457,7 @@ fn the_library_opens_from_the_menu_and_returns_to_it() {
     assert_eq!(app.screen(), Screen::Library);
     let text = render(&mut app);
     assert!(
-        text.contains("Library") && text.contains("Cards (43)"),
+        text.contains("Library") && text.contains("Cards (61)"),
         "{text}"
     );
     assert!(text.contains("Cut") && text.contains("Shroud"), "{text}");
@@ -1518,7 +1518,7 @@ fn every_card_can_be_reached_and_seen_in_the_library() {
         assert!(text.contains(id.rarity().name()), "{text}");
         key(&mut app, KeyCode::Right);
     }
-    assert_eq!(app.library.cursor, 42, "stops at the last card");
+    assert_eq!(app.library.cursor, 60, "stops at the last card");
 }
 
 #[test]
@@ -1535,8 +1535,8 @@ fn the_card_grid_scrolls_by_rows() {
     key(&mut app, KeyCode::Up);
     assert_eq!((app.library.cursor, app.library.scroll), (0, 0));
     key(&mut app, KeyCode::End);
-    assert_eq!(app.library.cursor, 42);
-    assert_eq!(app.library.scroll, 5);
+    assert_eq!(app.library.cursor, 60);
+    assert_eq!(app.library.scroll, 7);
 }
 
 #[test]

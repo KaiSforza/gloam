@@ -18,6 +18,7 @@ mod stunned;
 mod thorns;
 mod vulnerable;
 mod weak;
+mod wick_trimmer;
 
 /// A colour for an icon, named for what it means; each front end picks its own shade.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -96,6 +97,8 @@ pub enum Status {
     Fangs,
     /// Whenever you discard a card, deal this much damage to ALL enemies.
     Spite,
+    /// Your Attacks cost this much less.
+    WickTrimmer,
     // ---- Enemy-only statuses. ----
     /// Whenever the player attacks this creature, the player takes this much
     /// damage (once per hit, ignoring Block).
@@ -110,7 +113,7 @@ pub enum Status {
 }
 
 impl Status {
-    pub const ALL: [Status; 13] = [
+    pub const ALL: [Status; 14] = [
         Status::Strength,
         Status::Dexterity,
         Status::Weak,
@@ -121,6 +124,7 @@ impl Status {
         Status::Murk,
         Status::Fangs,
         Status::Spite,
+        Status::WickTrimmer,
         Status::Thorns,
         Status::Ritual,
         Status::Stunned,
@@ -139,6 +143,7 @@ impl Status {
             Status::Murk => &murk::Murk,
             Status::Fangs => &fangs::Fangs,
             Status::Spite => &spite::Spite,
+            Status::WickTrimmer => &wick_trimmer::WickTrimmer,
             Status::Thorns => &thorns::Thorns,
             Status::Ritual => &ritual::Ritual,
             Status::Stunned => &stunned::Stunned,

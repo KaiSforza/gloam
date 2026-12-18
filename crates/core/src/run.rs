@@ -797,10 +797,8 @@ mod tests {
         for n in 0..40 {
             let r = Run::with_character(seed(n), Character::Keeper);
             for boon in &r.offers {
-                match boon.gain {
-                    Gain::GainCard(c) => assert_ne!(c.character(), Some(Character::Haunter)),
-                    Gain::CardChoice(_) => panic!("no cards to choose from yet"),
-                    _ => {}
+                if let Gain::GainCard(c) = boon.gain {
+                    assert_ne!(c.character(), Some(Character::Haunter));
                 }
             }
         }
@@ -810,14 +808,24 @@ mod tests {
             &[],
             &mut Seed::from_bits(3).stream(Stream::Rewards),
         );
-        assert_eq!(rewards.cards, None);
+        let cards = rewards.cards.unwrap();
+        assert!(
+            cards
+                .iter()
+                .all(|c| c.id.character() == Some(Character::Keeper))
+        );
         let shop = Shop::roll(
             Character::Keeper,
             &[],
             0,
             &mut Seed::from_bits(3).stream(Stream::Rewards),
         );
-        assert!(shop.cards.is_empty());
+        assert_eq!(shop.cards.len(), 5);
+        assert!(
+            shop.cards
+                .iter()
+                .all(|c| c.item.id.character() == Some(Character::Keeper))
+        );
     }
 
     #[test]

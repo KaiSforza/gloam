@@ -1,6 +1,6 @@
 # Cards
 
-43 cards: 8 starters (4 each for the Haunter and the Keeper), 27 you can be offered, 2
+61 cards: 8 starters (4 each for the Haunter and the Keeper), 45 you can be offered, 2
 that only exist mid-fight (the Sliver token and the Burn status card) and 6 curses from
 events. Numbers are base values,
 before Strength, Weak, Dexterity and so on.
@@ -9,11 +9,11 @@ Rarity decides how often a card shows up (see [rewards]) and what it costs in a 
 (common 50, uncommon 75, rare 150). A colored `◆` at the bottom of a card marks it:
 grey common, blue uncommon, gold rare.
 
-| Rarity   | Normal fight | Elite fight | Cards |
-| -------- | ------------ | ----------- | ----- |
-| Common   | 55%          | 40%         | 11    |
-| Uncommon | 40%          | 50%         | 9     |
-| Rare     | 5%           | 10%         | 7     |
+| Rarity   | Normal fight | Elite fight | Haunter | Keeper |
+| -------- | ------------ | ----------- | ------- | ------ |
+| Common   | 55%          | 40%         | 11      | 6      |
+| Uncommon | 40%          | 50%         | 9       | 8      |
+| Rare     | 5%           | 10%         | 7       | 4      |
 
 The rest are never offered. Starter cards are only in your first deck. Special cards
 (the Sliver) only exist when another card makes them. Status cards (Burn) are put in your
@@ -47,8 +47,7 @@ deck by enemies, and Curse cards by events. All of these have no gem.
 ## The Keeper's starters
 
 The Keeper's starting deck is 5 Singe, 5 Shutter, 1 Kindling and 1 Flare. He is
-playable from the main menu, but there are no Keeper cards to be offered yet, so his
-fights give no card rewards and his shops sell no cards.
+playable from the main menu, and has 18 cards of his own to be offered (below).
 
 | Card     | Cost | Effect                           |
 | -------- | ---- | -------------------------------- |
@@ -56,6 +55,35 @@ fights give no card rewards and his shops sell no cards.
 | Shutter  | 1    | Gain 5 Block.                    |
 | Kindling | 0    | Gain 1 Energy next turn. Draw 1. |
 | Flare    | 0    | Deal 4 damage. Gain 1 Energy.    |
+
+## The Keeper's energy and cost cards
+
+| Card         | Rarity   | Cost | Effect                                             |
+| ------------ | -------- | ---- | -------------------------------------------------- |
+| Trim Wick    | Common   | 0    | Gain 1 Energy. Exhaust.                            |
+| Bank Coals   | Common   | 1    | Gain 2 Energy next turn.                           |
+| Cinder Pass  | Common   | 0    | Your next card costs 2 less.                       |
+| Stoke        | Common   | 0    | A random card in your hand costs 1 less this turn. |
+|              |          |      | Draw 1.                                            |
+| Rekindle     | Uncommon | 1    | Cards in your hand cost 1 less this turn.          |
+| Lamp Oil     | Uncommon | 1    | Gain 3 Energy next turn. Exhaust.                  |
+| Guttering    | Uncommon | 1    | Gain 2 Energy. Lose 3 HP. Exhaust.                 |
+| Wick Trimmer | Rare     | 2    | Power. Your Attacks cost 1 less.                   |
+
+## The Keeper's attacks and Strength
+
+| Card         | Rarity   | Cost | Effect                                 |
+| ------------ | -------- | ---- | -------------------------------------- |
+| Flicker      | Common   | 1    | Deal 2 damage 3 times.                 |
+| Lamp Swing   | Common   | 3    | Deal 18 damage.                        |
+| Ember Rain   | Uncommon | 2    | Deal 3 damage 3 times to ALL enemies.  |
+| Spark Dance  | Uncommon | X    | X times: Deal 2 damage 2 times.        |
+| Wildfire     | Uncommon | X    | X times: Deal 3 damage to ALL enemies. |
+| Pyre         | Uncommon | 3    | Deal 26 damage. Exhaust.               |
+| Cold Furnace | Uncommon | 4    | Deal 30 damage to ALL enemies.         |
+| Long Night   | Rare     | 4    | Deal 42 damage. Exhaust.               |
+| Fan Flame    | Rare     | 2    | Power. Gain 2 Strength.                |
+| Burn Bright  | Rare     | X    | X times: Gain 1 Strength.              |
 
 ## Poison
 

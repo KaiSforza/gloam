@@ -238,11 +238,12 @@ mod tests {
             100,
             &mut rng(1),
         );
-        assert_eq!(all.len(), CardId::REWARD_POOL.len());
+        let pool = CardId::reward_pool_for(crate::character::Character::Haunter);
+        assert_eq!(all.len(), pool.len());
         let mut sorted: Vec<String> = all.iter().map(|c| format!("{c:?}")).collect();
         sorted.sort();
         sorted.dedup();
-        assert_eq!(sorted.len(), CardId::REWARD_POOL.len());
+        assert_eq!(sorted.len(), pool.len());
     }
 
     #[test]

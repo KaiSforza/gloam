@@ -27,47 +27,20 @@ With 2 energy and the Lantern, the first turn plays like the Haunter's. The two 
 cards soften a bad opening hand. There is no heavy card in the deck: the first one should
 arrive as a reward, with a reason to build toward it.
 
-### Energy
+### Built
 
-| Card           | Cost | Effect                             |
-| -------------- | ---- | ---------------------------------- |
-| Trim the Wick  | 0    | Gain 1 Energy. Exhaust.            |
-| Kindling       | 0    | Gain 1 Energy next turn. Draw 1.   |
-| Bank the Coals | 1    | Gain 2 Energy next turn.           |
-| Lamp Oil       | 1    | Gain 3 Energy next turn. Exhaust.  |
-| Flare          | 0    | Deal 4 damage. Gain 1 Energy.      |
-| Guttering      | 1    | Gain 2 Energy. Lose 3 HP. Exhaust. |
+Eighteen rewards are in the game (see [cards]); names that were too long for a card
+title were shortened: Trim Wick, Bank Coals, Lamp Swing (was Lantern Swing), Fan Flame,
+Long Night. Wick Trimmer brought a new status, also called Wick Trimmer.
 
-### Making cards cheaper
+### Still to build
 
-| Card                  | Cost | Effect                                                |
-| --------------------- | ---- | ----------------------------------------------------- |
-| Cinder Pass           | 0    | Your next card costs 2 less.                          |
-| Stoke                 | 0    | A random card in hand costs 1 less this turn. Draw 1. |
-| Rekindle              | 1    | Cards in your hand cost 1 less this turn.             |
-| Wick Trimmer (Power)  | 2    | Your Attacks cost 1 less.                             |
-| Open the Flue (Power) | 1    | Start of turn: a random card in hand costs 1 less.    |
+| Card                  | Cost | Effect                                                  |
+| --------------------- | ---- | ------------------------------------------------------- |
+| Open the Flue (Power) | 1    | Start of turn: a random card in hand costs 1 less.      |
+| Final Wick            | 4    | Deal 36 damage. Costs 1 less per card played this turn. |
 
-### Many small hits and Strength
-
-| Card                  | Cost | Effect                                 |
-| --------------------- | ---- | -------------------------------------- |
-| Flicker               | 1    | Deal 2 damage 3 times.                 |
-| Ember Rain            | 2    | Deal 3 damage 3 times to ALL enemies.  |
-| Fan the Flame (Power) | 2    | Gain 2 Strength.                       |
-| Burn Bright           | X    | X times: Gain 1 Strength.              |
-| Wildfire              | X    | X times: Deal 3 damage to ALL enemies. |
-| Spark Dance           | X    | X times: Deal 2 damage 2 times.        |
-
-### Heavy hits
-
-| Card           | Cost | Effect                                                  |
-| -------------- | ---- | ------------------------------------------------------- |
-| Lantern Swing  | 3    | Deal 18 damage.                                         |
-| Pyre           | 3    | Deal 26 damage. Exhaust.                                |
-| The Long Night | 4    | Deal 42 damage. Exhaust.                                |
-| Cold Furnace   | 4    | Deal 30 damage to ALL enemies.                          |
-| Final Wick     | 4    | Deal 36 damage. Costs 1 less per card played this turn. |
+[cards]: cards.md
 
 ### Chandelier
 

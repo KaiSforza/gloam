@@ -9,8 +9,12 @@ use crate::status::{Status, Statuses};
 
 pub mod ache;
 pub mod ambush;
+pub mod bank_the_coals;
 pub mod brand;
 pub mod burn;
+pub mod burn_bright;
+pub mod cinder_pass;
+pub mod cold_furnace;
 pub mod cold_rush;
 pub mod creeping_rot;
 pub mod curdle;
@@ -18,25 +22,33 @@ pub mod cut;
 pub mod deep_sleep;
 pub mod doubt;
 pub mod dusk_cloak;
+pub mod ember_rain;
 pub mod fade;
+pub mod fan_the_flame;
 pub mod fangs;
 pub mod festering_cut;
 pub mod flare;
 pub mod fleeting_cut;
+pub mod flicker;
 pub mod flurry;
 pub mod gale;
 pub mod gnaw;
 pub mod grudge;
+pub mod guttering;
 pub mod haunting_gaze;
 pub mod haze;
 pub mod kindling;
+pub mod lamp_oil;
+pub mod lantern_swing;
 pub mod lost_lullaby;
 pub mod miasma;
 pub mod needle_storm;
 pub mod plague_cloud;
 #[cfg(test)]
 mod probe;
+pub mod pyre;
 pub mod reckless_dash;
+pub mod rekindle;
 pub mod shroud;
 pub mod shuffle_step;
 pub mod shutter;
@@ -47,10 +59,16 @@ pub mod slink;
 pub mod slipstream;
 pub mod sliver;
 pub mod sliver_storm;
+pub mod spark_dance;
 pub mod sting;
+pub mod stoke;
 pub mod swift_shadow;
+pub mod the_long_night;
 pub mod torpor;
+pub mod trim_the_wick;
 pub mod venom_kiss;
+pub mod wick_trimmer;
+pub mod wildfire;
 pub mod wither;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -229,9 +247,7 @@ impl CardDef {
         }
     }
 
-    /// Costs X. `repeats` says whether the effects happen X times. Only test cards use
-    /// it until the Keeper's cards exist.
-    #[cfg_attr(not(test), allow(dead_code))]
+    /// Costs X. `repeats` says whether the effects happen X times.
     fn x_cost(mut self, repeats: bool) -> Self {
         self.x_cost = true;
         self.x_repeats = repeats;
@@ -765,6 +781,25 @@ pub enum CardId {
     Shutter,
     Kindling,
     Flare,
+    // The Keeper's rewards.
+    Flicker,
+    TrimTheWick,
+    BankTheCoals,
+    CinderPass,
+    Stoke,
+    LanternSwing,
+    Rekindle,
+    LampOil,
+    Guttering,
+    EmberRain,
+    Pyre,
+    ColdFurnace,
+    SparkDance,
+    Wildfire,
+    FanTheFlame,
+    WickTrimmer,
+    BurnBright,
+    TheLongNight,
     /// Test cards: not in any list.
     #[cfg(test)]
     ProbeEnergyNext,
@@ -787,7 +822,7 @@ pub enum CardId {
 }
 
 impl CardId {
-    pub const ALL: [CardId; 43] = [
+    pub const ALL: [CardId; 61] = [
         CardId::Cut,
         CardId::Shroud,
         CardId::Fade,
@@ -831,11 +866,29 @@ impl CardId {
         CardId::Shutter,
         CardId::Kindling,
         CardId::Flare,
+        CardId::Flicker,
+        CardId::TrimTheWick,
+        CardId::BankTheCoals,
+        CardId::CinderPass,
+        CardId::Stoke,
+        CardId::LanternSwing,
+        CardId::Rekindle,
+        CardId::LampOil,
+        CardId::Guttering,
+        CardId::EmberRain,
+        CardId::Pyre,
+        CardId::ColdFurnace,
+        CardId::SparkDance,
+        CardId::Wildfire,
+        CardId::FanTheFlame,
+        CardId::WickTrimmer,
+        CardId::BurnBright,
+        CardId::TheLongNight,
     ];
 
     /// Cards that can appear as combat rewards and in shops: everything but
     /// the starters and cards that only exist by being created.
-    pub const REWARD_POOL: [CardId; 27] = [
+    pub const REWARD_POOL: [CardId; 45] = [
         CardId::VenomKiss,
         CardId::Flurry,
         CardId::Gale,
@@ -863,6 +916,24 @@ impl CardId {
         CardId::ColdRush,
         CardId::Ambush,
         CardId::FleetingCut,
+        CardId::Flicker,
+        CardId::TrimTheWick,
+        CardId::BankTheCoals,
+        CardId::CinderPass,
+        CardId::Stoke,
+        CardId::LanternSwing,
+        CardId::Rekindle,
+        CardId::LampOil,
+        CardId::Guttering,
+        CardId::EmberRain,
+        CardId::Pyre,
+        CardId::ColdFurnace,
+        CardId::SparkDance,
+        CardId::Wildfire,
+        CardId::FanTheFlame,
+        CardId::WickTrimmer,
+        CardId::BurnBright,
+        CardId::TheLongNight,
     ];
 
     /// The card itself.
@@ -911,6 +982,24 @@ impl CardId {
             CardId::Shutter => &shutter::Shutter,
             CardId::Kindling => &kindling::Kindling,
             CardId::Flare => &flare::Flare,
+            CardId::Flicker => &flicker::Flicker,
+            CardId::TrimTheWick => &trim_the_wick::TrimTheWick,
+            CardId::BankTheCoals => &bank_the_coals::BankTheCoals,
+            CardId::CinderPass => &cinder_pass::CinderPass,
+            CardId::Stoke => &stoke::Stoke,
+            CardId::LanternSwing => &lantern_swing::LanternSwing,
+            CardId::Rekindle => &rekindle::Rekindle,
+            CardId::LampOil => &lamp_oil::LampOil,
+            CardId::Guttering => &guttering::Guttering,
+            CardId::EmberRain => &ember_rain::EmberRain,
+            CardId::Pyre => &pyre::Pyre,
+            CardId::ColdFurnace => &cold_furnace::ColdFurnace,
+            CardId::SparkDance => &spark_dance::SparkDance,
+            CardId::Wildfire => &wildfire::Wildfire,
+            CardId::FanTheFlame => &fan_the_flame::FanTheFlame,
+            CardId::WickTrimmer => &wick_trimmer::WickTrimmer,
+            CardId::BurnBright => &burn_bright::BurnBright,
+            CardId::TheLongNight => &the_long_night::TheLongNight,
             #[cfg(test)]
             CardId::ProbeEnergyNext => &probe::ENERGY_NEXT,
             #[cfg(test)]
@@ -1180,7 +1269,7 @@ mod tests {
         for id in CardId::ALL {
             assert!(seen.insert(id), "{id:?} listed twice");
         }
-        assert_eq!(seen.len(), 43);
+        assert_eq!(seen.len(), 61);
     }
 
     #[test]
@@ -1257,7 +1346,13 @@ mod tests {
             .map(|&r| CardId::of_rarity(r, Character::Haunter).len())
             .collect();
         assert_eq!(counts, vec![11, 9, 7]);
-        assert_eq!(counts.iter().sum::<usize>(), CardId::REWARD_POOL.len());
+        let keeper: Vec<usize> = CardRarity::OFFERED
+            .iter()
+            .map(|&r| CardId::of_rarity(r, Character::Keeper).len())
+            .collect();
+        assert_eq!(keeper, vec![6, 8, 4]);
+        let both = counts.iter().sum::<usize>() + keeper.iter().sum::<usize>();
+        assert_eq!(both, CardId::REWARD_POOL.len());
     }
 
     #[test]
@@ -1569,7 +1664,7 @@ mod tests {
     fn costs_are_sane() {
         for id in CardId::ALL {
             let c = id.def().cost;
-            assert!((0..=3).contains(&c), "{id:?} costs {c}");
+            assert!((0..=4).contains(&c), "{id:?} costs {c}");
         }
     }
 

@@ -2248,7 +2248,7 @@ mod tests {
         for id in CardId::ALL {
             let mut c = fight(&[LEECH, LEECH]);
             set_hand(&mut c, &[id, CardId::Cut, CardId::Shroud]);
-            c.player.energy = 3;
+            c.player.energy = 4;
             let def = id.def();
             let target = (def.target == CardTarget::Enemy).then_some(0);
             let r = c.apply(Action::PlayCard {
@@ -2264,8 +2264,138 @@ mod tests {
             while matches!(c.phase, Phase::Discarding { .. }) {
                 c.apply(Action::Discard { hand_index: 0 }).unwrap();
             }
-            c.apply(Action::EndTurn).unwrap();
+            // A card that wins the fight leaves nothing to end.
+            if c.phase != Phase::Won {
+                c.apply(Action::EndTurn).unwrap();
+            }
         }
+    }
+
+    // ---- the Keeper's cards ----------------------------------------------------
+
+    #[test]
+    fn x_attacks_hit_x_times() {
+        let mut c = keeper_with(&[CardId::SparkDance]);
+        let hp = c.enemies[0].hp;
+        play(&mut c, 0, Some(0));
+        assert_eq!(hp - c.enemies[0].hp, 8, "2 damage twice, X is 2");
+        assert_eq!(c.player.energy, 0);
+
+        let mut c = keeper_with(&[CardId::Wildfire]);
+        let hp = c.enemies[0].hp;
+        play(&mut c, 0, None);
+        assert_eq!(hp - c.enemies[0].hp, 6, "3 damage, X is 2");
+    }
+
+    #[test]
+    fn burn_bright_gives_strength_for_each_x() {
+        let mut c = keeper_with(&[CardId::BurnBright]);
+        play(&mut c, 0, None);
+        assert_eq!(c.player.statuses.get(Status::Strength), 2);
+    }
+
+    #[test]
+    fn fan_the_flame_is_permanent_strength() {
+        let mut c = keeper_with(&[CardId::FanTheFlame]);
+        play(&mut c, 0, None);
+        assert_eq!(c.player.statuses.get(Status::Strength), 2);
+        assert_eq!(CardId::FanTheFlame.def().kind, CardKind::Power);
+    }
+
+    #[test]
+    fn wick_trimmer_makes_attacks_cheaper_but_not_skills() {
+        let mut c = keeper_with(&[CardId::WickTrimmer, CardId::LanternSwing, CardId::Shutter]);
+        play(&mut c, 0, None);
+        assert_eq!(c.cost_of(&c.hand[0]), 2, "a 3-cost Attack costs 1 less");
+        assert_eq!(c.cost_of(&c.hand[1]), 1, "a Skill is unchanged");
+    }
+
+    #[test]
+    fn cinder_pass_lets_a_heavy_card_through() {
+        let mut c = keeper_with(&[CardId::CinderPass, CardId::LanternSwing]);
+        assert!(!c.can_play(1));
+        play(&mut c, 0, None);
+        assert!(c.can_play(0), "3 cost less 2 is 1, and 2 energy is left");
+        let hp = c.enemies[0].hp;
+        c.enemies[0].hp = 100;
+        play(&mut c, 0, Some(0));
+        assert_eq!(100 - c.enemies[0].hp, 18);
+        assert!(hp > 0);
+        assert_eq!(c.player.energy, 1);
+    }
+
+    #[test]
+    fn energy_cards_move_energy() {
+        let mut c = keeper_with(&[CardId::TrimTheWick, CardId::BankTheCoals, CardId::LampOil]);
+        play(&mut c, 0, None);
+        assert_eq!(c.player.energy, 3);
+        assert_eq!(c.exhaust.len(), 1, "Trim Wick exhausts");
+        play(&mut c, 0, None);
+        play(&mut c, 0, None);
+        assert_eq!(c.next_turn_energy, 5);
+        assert_eq!(c.player.energy, 1);
+    }
+
+    #[test]
+    fn guttering_trades_hp_for_energy() {
+        let mut c = keeper_with(&[CardId::Guttering]);
+        let hp = c.player.hp;
+        play(&mut c, 0, None);
+        assert_eq!(c.player.hp, hp - 3);
+        assert_eq!(c.player.energy, 3, "2 spent 1, gained 2");
+    }
+
+    #[test]
+    fn rekindle_and_stoke_cut_what_is_in_hand() {
+        let mut c = keeper_with(&[CardId::Rekindle, CardId::LanternSwing, CardId::Pyre]);
+        play(&mut c, 0, None);
+        assert_eq!(c.cost_of(&c.hand[0]), 2);
+        assert_eq!(c.cost_of(&c.hand[1]), 2);
+
+        let mut c = keeper_with(&[CardId::Stoke, CardId::LanternSwing]);
+        play(&mut c, 0, None);
+        assert!(
+            c.hand.iter().any(|x| c.cost_of(x) == 2),
+            "the costly card is cut"
+        );
+    }
+
+    #[test]
+    fn the_big_hits_hit_big() {
+        for (card, damage) in [
+            (CardId::LanternSwing, 18),
+            (CardId::Pyre, 26),
+            (CardId::TheLongNight, 42),
+        ] {
+            let mut c = keeper_with(&[card]);
+            c.player.energy = 4;
+            c.enemies[0].hp = 100;
+            play(&mut c, 0, Some(0));
+            assert_eq!(100 - c.enemies[0].hp, damage, "{card:?}");
+        }
+    }
+
+    #[test]
+    fn the_keepers_cards_read_clearly() {
+        let text = |id: CardId| id.def().description();
+        assert_eq!(text(CardId::Flicker), "Deal 2 damage 3 times.");
+        assert_eq!(
+            text(CardId::EmberRain),
+            "Deal 3 damage 3 times to ALL enemies."
+        );
+        assert_eq!(text(CardId::SparkDance), "X times: Deal 2 damage 2 times.");
+        assert_eq!(
+            text(CardId::Wildfire),
+            "X times: Deal 3 damage to ALL enemies."
+        );
+        assert_eq!(text(CardId::BurnBright), "X times: Gain 1 Strength.");
+        assert_eq!(text(CardId::FanTheFlame), "Gain 2 Strength.");
+        assert_eq!(text(CardId::WickTrimmer), "Your Attacks cost 1 less.");
+        assert_eq!(
+            text(CardId::Guttering),
+            "Gain 2 Energy. Lose 3 HP. Exhaust."
+        );
+        assert_eq!(text(CardId::Pyre), "Deal 26 damage. Exhaust.");
     }
 
     struct Xorshift(u64);
