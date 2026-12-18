@@ -135,6 +135,13 @@ pub enum Effect {
     DrawLess(u32),
 }
 
+impl Effect {
+    /// Whether resolving it asks the player to choose something.
+    pub fn needs_choice(&self) -> bool {
+        matches!(self, Effect::Discard(_))
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CardDef {
     pub name: &'static str,
@@ -161,6 +168,10 @@ pub struct CardDef {
     pub end_of_turn_in_hand: Vec<Effect>,
     /// Can't be removed or transformed once it is in your deck.
     pub eternal: bool,
+    /// Costs X: playing it spends all your Energy.
+    pub x_cost: bool,
+    /// With `x_cost`: the effects happen X times. Without, they happen once.
+    pub x_repeats: bool,
 }
 
 /// A piece of a card's rules text. Numbers that statuses can change (damage,
@@ -209,6 +220,28 @@ impl CardDef {
             unplayable: false,
             end_of_turn_in_hand: Vec::new(),
             eternal: false,
+            x_cost: false,
+            x_repeats: false,
+        }
+    }
+
+    /// Costs X. `repeats` says whether the effects happen X times. Only test cards use
+    /// it until the Keeper's cards exist.
+    #[cfg_attr(not(test), allow(dead_code))]
+    fn x_cost(mut self, repeats: bool) -> Self {
+        self.x_cost = true;
+        self.x_repeats = repeats;
+        self
+    }
+
+    /// What the cost badge says: the number, X, or a dash for what can't be played.
+    pub fn cost_label(&self) -> String {
+        if self.unplayable {
+            "-".to_string()
+        } else if self.x_cost {
+            "X".to_string()
+        } else {
+            self.cost.to_string()
         }
     }
 
@@ -462,6 +495,12 @@ impl CardDef {
                 i += 1;
             }
         }
+        if self.x_cost
+            && self.x_repeats
+            && let Some(first) = sentences.first_mut()
+        {
+            first.insert(0, text("X times: "));
+        }
         if self.unplayable {
             sentences.push(vec![text("Unplayable.")]);
         }
@@ -566,6 +605,9 @@ impl CardDef {
         }
         if self.kind == CardKind::Power && !out.contains(&Keyword::Power) {
             out.insert(0, Keyword::Power);
+        }
+        if self.x_cost && !out.contains(&Keyword::X) {
+            out.insert(0, Keyword::X);
         }
         out
     }
@@ -727,6 +769,12 @@ pub enum CardId {
     ProbeCutNext,
     #[cfg(test)]
     ProbeFree,
+    #[cfg(test)]
+    ProbeX,
+    #[cfg(test)]
+    ProbeXFlat,
+    #[cfg(test)]
+    ProbeXExhaust,
 }
 
 impl CardId {
@@ -858,6 +906,12 @@ impl CardId {
             CardId::ProbeCutNext => &probe::CUT_NEXT,
             #[cfg(test)]
             CardId::ProbeFree => &probe::FREE,
+            #[cfg(test)]
+            CardId::ProbeX => &probe::X,
+            #[cfg(test)]
+            CardId::ProbeXFlat => &probe::X_FLAT,
+            #[cfg(test)]
+            CardId::ProbeXExhaust => &probe::X_EXHAUST,
         }
     }
 
@@ -1012,6 +1066,32 @@ mod tests {
         for id in haunter_starter_deck() {
             assert_eq!(id.character(), Some(Character::Haunter), "{id:?}");
         }
+    }
+
+    #[test]
+    fn repeating_x_cards_never_ask_for_a_choice() {
+        let probes = [CardId::ProbeX, CardId::ProbeXFlat, CardId::ProbeXExhaust];
+        for id in CardId::ALL.into_iter().chain(probes) {
+            let def = id.def();
+            if def.x_cost && def.x_repeats {
+                assert!(!def.effects.iter().any(|e| e.needs_choice()), "{id:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn x_card_text_and_label() {
+        let x = CardId::ProbeX.def();
+        assert_eq!(x.description(), "X times: Deal 3 damage.");
+        assert_eq!(x.cost_label(), "X");
+        assert!(x.keywords().contains(&Keyword::X));
+        let flat = CardId::ProbeXFlat.def();
+        assert_eq!(flat.description(), "Gain 5 Block.");
+        assert_eq!(flat.cost_label(), "X");
+        assert!(flat.keywords().contains(&Keyword::X));
+        assert_eq!(CardId::Cut.def().cost_label(), "1");
+        assert_eq!(CardId::Burn.def().cost_label(), "-");
+        assert!(!CardId::Cut.def().keywords().contains(&Keyword::X));
     }
 
     #[test]

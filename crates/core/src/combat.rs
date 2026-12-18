@@ -351,6 +351,9 @@ impl Combat {
     /// statuses say, less the cuts on it and the next-card discount; never below 0.
     pub fn cost_of(&self, card: &Card) -> i32 {
         let def = card.def();
+        if def.x_cost {
+            return 0;
+        }
         let relics: i32 = self
             .relics
             .iter()
@@ -472,10 +475,16 @@ impl Combat {
         if def.unplayable {
             return Err(ActionError::Unplayable);
         }
-        let cost = self.cost_of(&card);
+        // An X card spends everything; X is that much plus what relics add.
+        let cost = if def.x_cost {
+            self.player.energy
+        } else {
+            self.cost_of(&card)
+        };
         if cost > self.player.energy {
             return Err(ActionError::NotEnoughEnergy);
         }
+        let x = cost + self.relics.iter().map(|r| r.def().x_bonus()).sum::<i32>();
         let targets: Vec<usize> = match def.target {
             CardTarget::Enemy => {
                 let t = target.ok_or(ActionError::NeedsTarget)?;
@@ -491,7 +500,9 @@ impl Combat {
         self.hand.remove(idx);
         self.player.energy -= cost;
         self.cost_paid = cost;
-        self.next_card_cut = 0;
+        if !def.x_cost {
+            self.next_card_cut = 0;
+        }
         self.events.push(Event::EnergyChanged {
             energy: self.player.energy,
         });
@@ -505,8 +516,15 @@ impl Combat {
 
         self.each_relic(|r, c| r.on_card_played(c, &def));
 
-        for effect in &def.effects {
-            self.resolve_effect(*effect, &targets);
+        let repeats = if def.x_cost && def.x_repeats {
+            x.max(0)
+        } else {
+            1
+        };
+        for _ in 0..repeats {
+            for effect in &def.effects {
+                self.resolve_effect(*effect, &targets);
+            }
         }
         self.bonus_damage = 0;
 
@@ -2546,6 +2564,72 @@ mod tests {
         let events = play(&mut c, 0, Some(0));
         assert!(glowed(&events, RelicId::CutpursesGlove));
         assert_eq!(c.hand.len(), 1, "the Glove drew a card");
+    }
+
+    // ---- X cost ----------------------------------------------------------------
+
+    #[test]
+    fn an_x_card_spends_everything_and_repeats() {
+        let mut c = keeper_with(&[CardId::ProbeX]);
+        let hp = c.enemies[0].hp;
+        play(&mut c, 0, Some(0));
+        assert_eq!(hp - c.enemies[0].hp, 6, "3 damage, twice");
+        assert_eq!(c.player.energy, 0);
+    }
+
+    #[test]
+    fn an_x_card_at_zero_energy_does_nothing_but_is_played() {
+        let mut c = keeper_with(&[CardId::ProbeX, CardId::ProbeXExhaust]);
+        c.player.energy = 0;
+        let (hp, uid, exhausting) = (c.enemies[0].hp, c.hand[0].uid, c.hand[1].uid);
+        assert!(c.can_play(0));
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.enemies[0].hp, hp);
+        assert!(c.discard.iter().any(|x| x.uid == uid));
+        play(&mut c, 0, None);
+        assert!(c.exhaust.iter().any(|x| x.uid == exhausting));
+    }
+
+    #[test]
+    fn a_flat_x_card_resolves_once() {
+        let mut c = keeper_with(&[CardId::ProbeXFlat]);
+        play(&mut c, 0, None);
+        assert_eq!(c.player.block, 5);
+        assert_eq!(c.player.energy, 0);
+    }
+
+    #[test]
+    fn x_bonus_adds_to_x() {
+        let mut c = keeper_fight(&[RelicId::ProbeCandle], &[LEECH]);
+        set_hand(&mut c, &[CardId::ProbeX, CardId::ProbeX]);
+        c.player.energy = 1;
+        let hp = c.enemies[0].hp;
+        play(&mut c, 0, Some(0));
+        assert_eq!(hp - c.enemies[0].hp, 6, "energy 1 and a bonus of 1 is X 2");
+        let hp = c.enemies[0].hp;
+        play(&mut c, 0, Some(0));
+        assert_eq!(
+            hp - c.enemies[0].hp,
+            3,
+            "no energy left: X is just the bonus"
+        );
+    }
+
+    #[test]
+    fn an_x_card_leaves_the_next_card_cut_alone() {
+        let mut c = keeper_with(&[CardId::ProbeCutNext, CardId::ProbeX]);
+        play(&mut c, 0, None);
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.next_card_cut, 2);
+    }
+
+    #[test]
+    fn a_repeating_x_card_can_kill_mid_loop() {
+        let mut c = keeper_with(&[CardId::ProbeX]);
+        c.enemies[0].hp = 1;
+        c.player.energy = 3;
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.phase, Phase::Won);
     }
 
     #[test]

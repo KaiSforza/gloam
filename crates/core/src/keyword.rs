@@ -22,12 +22,14 @@ pub enum Keyword {
     Discard,
     Unplayable,
     Eternal,
+    /// A card that costs X.
+    X,
     /// Explained for Power cards; never found in card text.
     Power,
 }
 
 impl Keyword {
-    pub const ALL: [Keyword; 16] = [
+    pub const ALL: [Keyword; 17] = [
         Keyword::Weak,
         Keyword::Vulnerable,
         Keyword::Frail,
@@ -43,6 +45,7 @@ impl Keyword {
         Keyword::Discard,
         Keyword::Unplayable,
         Keyword::Eternal,
+        Keyword::X,
         Keyword::Power,
     ];
 
@@ -63,6 +66,7 @@ impl Keyword {
             Keyword::Discard => "Discard",
             Keyword::Unplayable => "Unplayable",
             Keyword::Eternal => "Eternal",
+            Keyword::X => "X",
             Keyword::Power => "Power",
         }
     }
@@ -103,6 +107,10 @@ impl Keyword {
             Keyword::Eternal => {
                 "Once it is in your deck it stays for the rest of the run: it can't be \
                  removed or transformed."
+            }
+            Keyword::X => {
+                "Playing it spends all your Energy. X is the Energy spent. A card that \
+                 says \"X times\" does its effects that many times."
             }
             Keyword::Power => {
                 "Played once. Its effect lasts for the rest of the fight, \
@@ -149,6 +157,7 @@ impl Keyword {
             "Discard" | "discard" | "discarded" => Keyword::Discard,
             "Unplayable" => Keyword::Unplayable,
             "Eternal" => Keyword::Eternal,
+            "X" => Keyword::X,
             _ => return None,
         })
     }

@@ -104,6 +104,10 @@ pub trait Relic: Send + Sync {
     fn cost_modifier(&self, _c: &Combat, _card: &CardDef) -> i32 {
         0
     }
+    /// How much higher (or lower) X is for X-cost cards.
+    fn x_bonus(&self) -> i32 {
+        0
+    }
     /// After a card leaves the hand to be played, before its effects resolve.
     fn on_card_played(&self, _c: &mut Combat, _card: &CardDef) {}
     /// A card is about to apply `amount` Poison to enemies. Returns the new amount.
@@ -138,6 +142,8 @@ pub enum RelicId {
     /// A test relic: not in any list.
     #[cfg(test)]
     ProbeLantern,
+    #[cfg(test)]
+    ProbeCandle,
 }
 
 impl RelicId {
@@ -201,6 +207,8 @@ impl RelicId {
             RelicId::ChaliceOfRot => &chalice_of_rot::ChaliceOfRot,
             #[cfg(test)]
             RelicId::ProbeLantern => &probe::ProbeLantern,
+            #[cfg(test)]
+            RelicId::ProbeCandle => &probe::ProbeCandle,
         }
     }
 

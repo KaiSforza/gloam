@@ -32,3 +32,31 @@ impl Relic for ProbeLantern {
         if card.kind == CardKind::Attack { -1 } else { 0 }
     }
 }
+
+/// X cards count 1 higher.
+pub struct ProbeCandle;
+
+impl Relic for ProbeCandle {
+    fn id(&self) -> RelicId {
+        RelicId::ProbeCandle
+    }
+    fn name(&self) -> &'static str {
+        "Probe Candle"
+    }
+    fn description(&self) -> &'static str {
+        "X is 1 higher."
+    }
+    fn rarity(&self) -> Rarity {
+        Rarity::Boss
+    }
+    fn character(&self) -> Option<Character> {
+        None
+    }
+    fn icon(&self) -> char {
+        '\u{f0eb}'
+    }
+
+    fn x_bonus(&self) -> i32 {
+        1
+    }
+}

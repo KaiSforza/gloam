@@ -113,3 +113,49 @@ pub static FREE: Probe = Probe {
         )
     },
 };
+
+/// Costs X: deal 3 damage X times.
+pub static X: Probe = Probe {
+    id: CardId::ProbeX,
+    def: || {
+        CardDef::new(
+            "Probe X",
+            0,
+            CardKind::Attack,
+            CardTarget::Enemy,
+            vec![Effect::Damage { amount: 3, hits: 1 }],
+        )
+        .x_cost(true)
+    },
+};
+
+/// Costs X (spends all energy): gain 5 Block once.
+pub static X_FLAT: Probe = Probe {
+    id: CardId::ProbeXFlat,
+    def: || {
+        CardDef::new(
+            "Probe X Flat",
+            0,
+            CardKind::Skill,
+            CardTarget::None,
+            vec![Effect::Block(5)],
+        )
+        .x_cost(false)
+    },
+};
+
+/// Costs X, repeats, exhausts: gain 1 Block X times.
+pub static X_EXHAUST: Probe = Probe {
+    id: CardId::ProbeXExhaust,
+    def: || {
+        CardDef::new(
+            "Probe X Exhaust",
+            0,
+            CardKind::Skill,
+            CardTarget::None,
+            vec![Effect::Block(1)],
+        )
+        .x_cost(true)
+        .exhaust()
+    },
+};
