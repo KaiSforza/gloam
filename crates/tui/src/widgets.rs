@@ -520,11 +520,7 @@ pub fn draw_card(f: &mut Frame, area: Rect, card: CardRef, look: CardLook, desc:
         art_area,
     );
     f.render_widget(
-        Paragraph::new(Line::styled(
-            name,
-            name_style.add_modifier(Modifier::UNDERLINED),
-        ))
-        .alignment(Alignment::Center),
+        Paragraph::new(Line::styled(name, name_style)).alignment(Alignment::Center),
         name_area,
     );
     let text_style: Style = if look.playable {
@@ -1187,11 +1183,11 @@ mod tests {
         // A line between the name and the rules.
         assert!(row(7).contains("──────"), "{}", row(7));
         assert!(row(8).contains("Deal 8"), "{}", row(8));
-        // It is green and underlined.
+        // It is green, and not underlined (the line below it does that job).
         let name_cell = (0..CARD_W).find(|&x| buf[(x, 6)].symbol() == "C").unwrap();
         assert_eq!(buf[(name_cell, 6)].fg, theme::GOOD);
         assert!(
-            buf[(name_cell, 6)]
+            !buf[(name_cell, 6)]
                 .modifier
                 .contains(ratatui::style::Modifier::UNDERLINED)
         );
