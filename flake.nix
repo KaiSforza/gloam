@@ -3,36 +3,92 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    flake-utils.url = "github:numtide/flake-utils";
+    flake-parts.url = "github:hercules-ci/flake-parts";
+    naersk = {
+      url = "github:nix-community/naersk";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, flake-utils }:
-    flake-utils.lib.eachDefaultSystem (system:
-      let pkgs = nixpkgs.legacyPackages.${system};
-      in {
-        devShells.default = pkgs.mkShell {
-          packages = with pkgs; [
-            rustc
-            cargo
-            clippy
-            rustfmt
-            rust-analyzer
-            cargo-nextest
-            git
-          ];
+  outputs = inputs@{ flake-parts, naersk, ... }:
+    flake-parts.lib.mkFlake { inherit inputs; } {
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+        "x86_64-darwin"
+        "aarch64-darwin"
+      ];
 
-          # Everything that affects how cargo builds is set here, so every way
-          # of building (your shell, an editor, an agent) shares one set of
-          # compiled dependencies. Cargo rebuilds every crate when its
-          # environment differs, including where CARGO_HOME is.
-          shellHook = ''
-            root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-            # Downloaded crates live in the project (git-ignored), not in
-            # ~/.cargo, so the build never depends on who runs it.
-            export CARGO_HOME="$root/.cargo-home"
-            # Always the same output directory, whatever the working directory.
-            export CARGO_TARGET_DIR="$root/target"
-          '';
+      perSystem = { inputs', ... }:
+        let
+          pkgs = inputs'.nixpkgs.legacyPackages;
+          naersk' = pkgs.callPackage naersk { };
+
+          # Only what cargo needs, so editing docs or scripts rebuilds nothing.
+          src = pkgs.lib.fileset.toSource {
+            root = ./.;
+            fileset = pkgs.lib.fileset.unions [
+              ./Cargo.toml
+              ./Cargo.lock
+              ./crates
+            ];
+          };
+
+          gloam = naersk'.buildPackage {
+            pname = "gloam";
+            version = "0.2.0";
+            inherit src;
+            cargoBuildOptions = opts: opts ++ [ "--package" "gloam" ];
+            meta.mainProgram = "gloam";
+          };
+        in
+        {
+          packages = {
+            inherit gloam;
+            default = gloam;
+          };
+
+          apps.default = {
+            type = "app";
+            program = "${gloam}/bin/gloam";
+          };
+
+          checks = {
+            inherit gloam;
+            tests = naersk'.buildPackage {
+              inherit src;
+              mode = "test";
+            };
+            clippy = naersk'.buildPackage {
+              inherit src;
+              mode = "clippy";
+            };
+          };
+
+          devShells.default = pkgs.mkShell {
+            packages = with pkgs; [
+              rustc
+              cargo
+              clippy
+              rustfmt
+              rust-analyzer
+              cargo-nextest
+              git
+            ];
+
+            # Everything that affects how cargo builds is set here, so every way
+            # of building (your shell, an editor, an agent) shares one set of
+            # compiled dependencies. Cargo rebuilds every crate when its
+            # environment differs, including where CARGO_HOME is.
+            shellHook = ''
+              root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+              # Downloaded crates live in the project (git-ignored), not in
+              # ~/.cargo, so the build never depends on who runs it.
+              export CARGO_HOME="$root/.cargo-home"
+              # Always the same output directory, whatever the working directory.
+              export CARGO_TARGET_DIR="$root/target"
+            '';
+          };
         };
-      });
+    };
 }
