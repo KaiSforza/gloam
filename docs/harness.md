@@ -1,0 +1,92 @@
+# The text harness
+
+`gloam-play` plays Gloam with no screen: you give commands, it prints what a player
+would see. It drives the real game (the same `App` the terminal uses, fed the same keys),
+so every rule and menu behaves exactly as in the game. It is made for scripts and agents,
+for example to test balance with many games.
+
+```sh
+nix run path:.#gloam-play -- help
+```
+
+Or, inside the dev shell, `cargo build -p gloam` puts `target/debug/gloam-play` in
+place for repeated calls.
+
+## A game is a file
+
+A game is its seed, its character and the commands given so far. A run is fully decided
+by those (nothing else is random, and nothing depends on time), so a game is saved by
+writing the commands down and loaded by playing them again. Every call replays the file,
+adds your commands, and prints the game as it is now. Games never touch the real saves.
+
+| Call                             | Does                                           |
+| -------------------------------- | ---------------------------------------------- |
+| `gloam-play new FILE [--seed S]` | Start a game in FILE (`-c haunter\             |
+| `gloam-play show FILE`           | Print the game as it is now.                   |
+| `gloam-play do FILE CMD...`      | Do commands, one per argument, then print.     |
+| `gloam-play do FILE -`           | The same, with commands from stdin, one a line |
+| `gloam-play result FILE`         | Print the `RESULT` line for the game so far.   |
+| `gloam-play help`                | Print the commands.                            |
+
+Quote each command so it is one argument:
+
+```sh
+gloam-play new g1.json --seed K7QM-X2PA --character keeper
+gloam-play do g1.json 'choose 1' 'choose 1' 'node 1' 'play 1' 'end'
+```
+
+A command that fails stops the rest and says why (the exit code is 1); the ones before
+it still count, and a failed command changes nothing. Without `--seed` a random one is
+chosen and shown in every header. Use one file per game: two calls on the same file at
+once will overwrite each other.
+
+## Commands
+
+Numbers start at 1, as listed on screen.
+
+| Command          | Where        | Does                                                |
+| ---------------- | ------------ | --------------------------------------------------- |
+| `choose N`       | most screens | Take option N: the ancient, rewards, shops, rests,  |
+|                  |              | events, choosing a card to upgrade or remove, the   |
+|                  |              | end of an act or a run.                             |
+| `node N`         | map          | Walk to node N of the ones you can reach.           |
+| `play H [T]`     | fight        | Play hand card H, on enemy T when it needs a target |
+|                  |              | (T may be left out when one enemy is alive).        |
+| `discard H`      | fight        | Discard card H when asked to (same as play).        |
+| `end`            | fight        | End your turn. The enemies then act.                |
+| `continue`       | fight        | Leave a fight that is won (or lost).                |
+| `deck`, `relics` | any          | Look only: the deck, or the relics with their text. |
+| `piles`          | fight        | Look only: draw (sorted, not in order), discard,    |
+|                  |              | exhausted.                                          |
+| `map`            | any          | Look only: every floor of the map and where you     |
+|                  |              | are.                                                |
+| `log [N]`        | fight        | Look only: the last N lines of the fight log.       |
+
+Choosing a card to upgrade shows the card and what it becomes first; choose it again to
+confirm, exactly as in the game. Looking commands are not kept in the file.
+
+## What it prints
+
+The first line is the header: the screen, character, seed, act, floor, HP, gold, deck
+size and relics. Then the screen itself, ending with what you can do.
+
+- **Fights** list the enemies (HP, Block, statuses, and the move they will make next
+  with its real damage), your hand (cost now, kind, rules text with your statuses
+  applied, and whether it needs a target or can't be played), and the pile sizes. After
+  each command the log lines it caused are printed.
+- **The map** lists the rooms you can go to and what each one leads to.
+- **Everything else** lists the options with prices, text, and for cards and relics what
+  they are.
+
+When the run is over a `RESULT` line is printed: one line of JSON with the outcome
+(`won`, `lost` or `ongoing`), seed, character, act, HP, gold, deck and relic counts,
+rooms, enemies, elites and bosses beaten, the score and the number of commands. It is
+the line to collect when running many games. The score leaves out the speed bonus, since
+no clock runs here.
+
+## Limits
+
+- It plays one run from the start. There is no way to load the real save.
+- Combat is replayed from the start of the file each call, so very long games get slower
+  to continue (still fast: a whole run is a few hundred commands).
+- If the rules change, old files may stop replaying. The call says which command failed.

@@ -1,0 +1,625 @@
+//! A way to play the game with no screen: text in, text out. It drives the real
+//! [`App`] with the same keys a player would press, so every rule and every menu
+//! behaves exactly as it does in the terminal.
+//!
+//! A game is its seed, its character and the list of commands given so far. A run
+//! is fully decided by those, so a game is "saved" by writing the commands down and
+//! "loaded" by playing them again. That keeps this free of any new save format.
+//!
+//! Commands (numbers start at 1, as they are listed):
+//! - in a fight: `play H [T]`, `discard H`, `end`, `continue` (once it is over);
+//! - on the map: `node N`;
+//! - everywhere else: `choose N`;
+//! - looking only: `deck`, `relics`, `piles`, `map`, `log [N]`, `help`.
+
+use crate::app::{App, Entry, Mode, Preview, Screen};
+use crate::combat_ui::{CombatUi, enemy_label};
+use gloam_core::card::{CardKind, CardRef, CardTarget, Segment};
+use gloam_core::character::Character;
+use gloam_core::combat::Phase;
+use gloam_core::enemy::Enemy;
+use gloam_core::map::NodeId;
+use gloam_core::seed::Seed;
+use gloam_core::status::Statuses;
+use ratatui::crossterm::event::{Event, KeyCode, KeyEvent, KeyModifiers};
+use serde::{Deserialize, Serialize};
+
+/// What is written to a game's file.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct GameFile {
+    pub seed: String,
+    pub character: String,
+    /// Every command that changed the game, in order.
+    pub commands: Vec<String>,
+}
+
+pub struct Game {
+    pub app: App,
+    pub file: GameFile,
+}
+
+pub const HELP: &str = "\
+Commands (numbers are as listed; the game is the same every time for the same
+seed and commands):
+  play H [T]   play hand card H, on enemy T if it needs a target
+  discard H    discard hand card H when asked to
+  end          end your turn
+  continue     leave a finished fight
+  node N       go to map node N
+  choose N     pick option N on any other screen (rewards, shops, rests, events,
+               the ancient, choosing a card, ...)
+Looking only:
+  deck  relics  piles  map  log [N]  help";
+
+/// The character named by `name` ("haunter", "keeper"; any part of the name works).
+pub fn parse_character(name: &str) -> Option<Character> {
+    let name = name.to_lowercase();
+    Character::ALL
+        .into_iter()
+        .find(|c| c.name().to_lowercase().contains(&name))
+}
+
+fn key(app: &mut App, code: KeyCode) {
+    app.handle_event(&Event::Key(KeyEvent::new(code, KeyModifiers::NONE)));
+}
+
+impl Game {
+    pub fn new(seed: Seed, character: Character) -> Game {
+        let mut app = App::main_menu(seed);
+        app.menu.character = character;
+        app.start_run();
+        Game {
+            app,
+            file: GameFile {
+                seed: seed.to_string(),
+                character: character.name().to_string(),
+                commands: Vec::new(),
+            },
+        }
+    }
+
+    /// Play a game again from its file.
+    pub fn load(file: GameFile) -> Result<Game, String> {
+        let seed: Seed = file.seed.parse().map_err(|e| format!("bad seed: {e}"))?;
+        let character = parse_character(&file.character)
+            .ok_or(format!("unknown character {:?}", file.character))?;
+        let mut game = Game::new(seed, character);
+        for (i, c) in file.commands.iter().enumerate() {
+            game.step(c)
+                .map_err(|e| format!("command {} ({c:?}) no longer works: {e}", i + 1))?;
+        }
+        game.file = file;
+        Ok(game)
+    }
+
+    /// Whether the run is over (won and recorded, or lost and left).
+    pub fn is_over(&self) -> bool {
+        self.app.mode != Mode::Run
+    }
+
+    /// Do one command. On success the command is kept in the game's file, and what
+    /// the game said about it comes back. Looking commands return text and change
+    /// nothing.
+    pub fn apply(&mut self, command: &str) -> Result<String, String> {
+        let command = command.trim();
+        if let Some(text) = self.look(command) {
+            return Ok(text);
+        }
+        let said = self.step(command)?;
+        self.file.commands.push(command.to_string());
+        Ok(said)
+    }
+
+    /// Run a command that changes the game. Returns the messages it caused.
+    fn step(&mut self, command: &str) -> Result<String, String> {
+        if self.is_over() {
+            return Err("the run is over; start another game".into());
+        }
+        let words: Vec<&str> = command.split_whitespace().collect();
+        let nums: Vec<usize> = words
+            .iter()
+            .skip(1)
+            .map(|w| {
+                w.parse::<usize>()
+                    .map_err(|_| format!("{w:?} is not a number"))
+            })
+            .collect::<Result<_, _>>()?;
+        let before_log = self.app.combat.as_ref().map(|ui| ui.log.len());
+        self.app.notice = None;
+        match (words.first().copied(), nums.as_slice()) {
+            (Some("play" | "discard"), [h, rest @ ..]) if rest.len() <= 1 => {
+                self.play(*h, rest.first().copied())?
+            }
+            (Some("play" | "discard"), _) => return Err("use: play H [T]".into()),
+            (Some("end"), []) => {
+                let ui = self.combat()?;
+                if ui.is_over() {
+                    return Err("the fight is over; use continue".into());
+                }
+                key(&mut self.app, KeyCode::Char('e'));
+            }
+            (Some("continue"), []) => {
+                if !self.combat()?.is_over() {
+                    return Err("the fight isn't over".into());
+                }
+                key(&mut self.app, KeyCode::Enter);
+            }
+            (Some("node"), [n]) => {
+                if self.app.screen() != Screen::Map {
+                    return Err("not on the map; use choose N".into());
+                }
+                let count = self.app.available_nodes().len();
+                if *n == 0 || *n > count {
+                    return Err(format!("node 1 to {count}"));
+                }
+                self.app.cursor = n - 1;
+                key(&mut self.app, KeyCode::Enter);
+            }
+            (Some("choose"), [n]) => self.choose(*n)?,
+            _ => return Err(format!("unknown command {command:?}; try help")),
+        }
+        let mut said = Vec::new();
+        if let (Some(from), Some(ui)) = (before_log, self.app.combat.as_ref())
+            && ui.log.len() >= from
+        {
+            said.extend(ui.log[from..].iter().cloned());
+        }
+        if let Some(n) = self.app.notice.take() {
+            said.push(format!("! {n}"));
+        }
+        Ok(said.join("\n"))
+    }
+
+    fn combat(&self) -> Result<&CombatUi, String> {
+        self.app
+            .combat
+            .as_ref()
+            .ok_or_else(|| "not in a fight".to_string())
+    }
+
+    fn play(&mut self, hand: usize, target: Option<usize>) -> Result<(), String> {
+        let ui = self.combat()?;
+        if ui.is_over() {
+            return Err("the fight is over; use continue".into());
+        }
+        let n = ui.combat.hand.len();
+        if hand == 0 || hand > n {
+            return Err(format!("hand card 1 to {n}"));
+        }
+        let discarding = matches!(ui.combat.phase, Phase::Discarding { .. });
+        let needs_target = ui.combat.hand[hand - 1].def().target == CardTarget::Enemy;
+        let affordable = ui.combat.can_play(hand - 1);
+        self.app
+            .combat
+            .as_mut()
+            .expect("checked above")
+            .select(hand - 1);
+        key(&mut self.app, KeyCode::Enter);
+        if discarding || !needs_target || !affordable {
+            return Ok(());
+        }
+        // The card is waiting for its target.
+        let ui = self.app.combat.as_mut().expect("still in the fight");
+        let Some(t) = ui.targeting.as_mut() else {
+            return Ok(());
+        };
+        let living = ui.combat.living_enemies();
+        let pick = match (target, living.as_slice()) {
+            (Some(t), _) if t >= 1 && living.contains(&(t - 1)) => t - 1,
+            (None, [only]) => *only,
+            (Some(t), _) => {
+                ui.cancel_targeting();
+                return Err(format!(
+                    "enemy {t} isn't there (living: {})",
+                    numbers(&living)
+                ));
+            }
+            (None, _) => {
+                ui.cancel_targeting();
+                return Err(format!(
+                    "that card needs a target: play {hand} T, T one of {}",
+                    numbers(&living)
+                ));
+            }
+        };
+        t.cursor = pick;
+        key(&mut self.app, KeyCode::Enter);
+        Ok(())
+    }
+
+    fn choose(&mut self, n: usize) -> Result<(), String> {
+        let screen = self.app.screen();
+        if matches!(screen, Screen::Combat | Screen::Map) {
+            return Err(match screen {
+                Screen::Map => "on the map: use node N".into(),
+                _ => "in a fight: use play, end or continue".into(),
+            });
+        }
+        let entries = self.app.entries();
+        if n == 0 || n > entries.len() {
+            return Err(format!("option 1 to {}", entries.len()));
+        }
+        self.app.cursor = n - 1;
+        key(&mut self.app, KeyCode::Enter);
+        Ok(())
+    }
+
+    // ---- looking ------------------------------------------------------------
+
+    fn look(&self, command: &str) -> Option<String> {
+        let mut words = command.split_whitespace();
+        let first = words.next()?;
+        let app = &self.app;
+        Some(match first {
+            "help" => HELP.to_string(),
+            "deck" => {
+                let mut names: Vec<String> = app.run.deck.iter().map(card_line).collect();
+                names.sort();
+                format!("Deck ({}):\n{}", names.len(), names.join("\n"))
+            }
+            "relics" => {
+                let lines: Vec<String> = app
+                    .run
+                    .relics
+                    .iter()
+                    .map(|r| format!("{}: {}", r.name(), r.description()))
+                    .collect();
+                format!("Relics ({}):\n{}", lines.len(), lines.join("\n"))
+            }
+            "piles" => {
+                let Some(ui) = app.combat.as_ref() else {
+                    return Some("not in a fight".into());
+                };
+                let pile = |name: &str, cards: Vec<CardRef>| {
+                    let mut v: Vec<String> = cards.iter().map(|c| c.def().display_name()).collect();
+                    v.sort();
+                    format!("{name} ({}): {}", v.len(), v.join(", "))
+                };
+                // The draw pile is sorted, so it doesn't give away what comes next.
+                [
+                    pile("Draw", ui.pile_refs(0)),
+                    pile("Discard", ui.pile_refs(1)),
+                    pile("Exhausted", ui.pile_refs(2)),
+                ]
+                .join("\n")
+            }
+            "map" => map_text(app),
+            "log" => {
+                let n = words.next().and_then(|w| w.parse().ok()).unwrap_or(20);
+                match app.combat.as_ref() {
+                    Some(ui) => {
+                        let from = ui.log.len().saturating_sub(n);
+                        ui.log[from..].join("\n")
+                    }
+                    None => "not in a fight".into(),
+                }
+            }
+            _ => return None,
+        })
+    }
+
+    // ---- the picture of the game right now ----------------------------------
+
+    /// Everything a player would see, as text, plus what they can do.
+    pub fn view(&self) -> String {
+        let app = &self.app;
+        let mut out = vec![header(app)];
+        match app.screen() {
+            Screen::Combat => out.extend(combat_text(app.combat.as_ref().expect("in a fight"))),
+            Screen::Map => out.extend(map_choices(app)),
+            _ if self.is_over() => out.push(self.result()),
+            _ => out.extend(entry_text(app)),
+        }
+        out.join("\n")
+    }
+
+    /// How the run is going, or how it ended, on one line of JSON after `RESULT `.
+    pub fn result(&self) -> String {
+        let run = &self.app.run;
+        let outcome = if self.is_over() || run.dead || run.won {
+            if run.won { "won" } else { "lost" }
+        } else {
+            "ongoing"
+        };
+        // No clock runs here, so the speed bonus is left out rather than always full.
+        let score = gloam_core::score::score(&run.stats, run.won, run.hp, u64::MAX / 2);
+        let json = serde_json::json!({
+            "outcome": outcome,
+            "seed": run.seed.to_string(),
+            "character": run.character.name(),
+            "act": run.act,
+            "hp": run.hp,
+            "max_hp": run.max_hp,
+            "gold": run.gold,
+            "deck": run.deck.len(),
+            "relics": run.relics.len(),
+            "rooms": run.stats.rooms,
+            "enemies": run.stats.enemies,
+            "elites": run.stats.elites,
+            "bosses": run.stats.bosses,
+            "score": score.total,
+            "commands": self.file.commands.len(),
+        });
+        format!("RESULT {json}")
+    }
+}
+
+fn numbers(living: &[usize]) -> String {
+    living
+        .iter()
+        .map(|i| (i + 1).to_string())
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn header(app: &App) -> String {
+    let run = &app.run;
+    let floor = run
+        .position
+        .map(|id| format!(" floor {}", run.map.node(id).floor + 1))
+        .unwrap_or_default();
+    let relics: Vec<&str> = run.relics.iter().map(|r| r.name()).collect();
+    format!(
+        "== {:?}  {} · seed {} · act {}{floor} · HP {}/{} · {} gold · {} cards · relics: {}",
+        app.screen(),
+        run.character.name(),
+        run.seed,
+        run.act,
+        run.hp,
+        run.max_hp,
+        run.gold,
+        run.deck.len(),
+        if relics.is_empty() {
+            "none".to_string()
+        } else {
+            relics.join(", ")
+        }
+    )
+}
+
+fn plain(segments: &[Segment]) -> String {
+    segments
+        .iter()
+        .map(|s| match s {
+            Segment::Text(t) | Segment::Keyword(_, t) => t.clone(),
+            Segment::Number { shown, .. } => shown.to_string(),
+        })
+        .collect()
+}
+
+fn kind_word(kind: CardKind) -> &'static str {
+    match kind {
+        CardKind::Attack => "attack",
+        CardKind::Skill => "skill",
+        CardKind::Power => "power",
+        _ => "other",
+    }
+}
+
+/// "Cut [1] attack: Deal 6 damage."
+fn card_line(card: &CardRef) -> String {
+    let def = card.def();
+    format!(
+        "{} [{}] {}: {}",
+        def.display_name(),
+        def.cost_label(),
+        kind_word(def.kind),
+        def.description()
+    )
+}
+
+fn statuses_text(s: &Statuses) -> String {
+    let all: Vec<String> = s
+        .iter()
+        .map(|(st, n)| format!("{} {n}", st.name()))
+        .collect();
+    if all.is_empty() {
+        String::new()
+    } else {
+        format!("  [{}]", all.join(", "))
+    }
+}
+
+fn enemy_text(ui: &CombatUi, i: usize, e: &Enemy) -> String {
+    let c = &ui.combat;
+    let mut intent = vec![e.intent.name().to_string()];
+    let it = c.intent(i);
+    if let Some((dmg, hits)) = it.attack {
+        intent.push(if hits > 1 {
+            format!("attacks {dmg}x{hits}")
+        } else {
+            format!("attacks {dmg}")
+        });
+    }
+    for (on, word) in [
+        (it.block, "blocks"),
+        (it.debuff, "debuffs you"),
+        (it.buff, "buffs itself"),
+        (it.steal, "steals a card"),
+        (it.summon, "summons"),
+    ] {
+        if on {
+            intent.push(word.to_string());
+        }
+    }
+    format!(
+        " {}. {}  HP {}/{}{}{}  next: {}",
+        i + 1,
+        enemy_label(c, i),
+        e.hp,
+        e.max_hp,
+        if e.block > 0 {
+            format!("  Block {}", e.block)
+        } else {
+            String::new()
+        },
+        statuses_text(&e.statuses),
+        intent.join(" · ")
+    )
+}
+
+fn combat_text(ui: &CombatUi) -> Vec<String> {
+    let c = &ui.combat;
+    let p = &c.player;
+    let mut out = vec![format!("{} (turn {})", ui.encounter.name(), c.turn)];
+    out.push(format!(
+        "You: HP {}/{}  Block {}  Energy {}{}",
+        p.hp,
+        p.max_hp,
+        p.block,
+        p.energy,
+        statuses_text(&p.statuses)
+    ));
+    out.push("Enemies:".into());
+    for (i, e) in c.enemies.iter().enumerate().filter(|(_, e)| e.is_alive()) {
+        out.push(enemy_text(ui, i, e));
+    }
+    out.push("Hand:".into());
+    for (i, card) in c.hand.iter().enumerate() {
+        let def = card.def();
+        let cost = if def.x_cost || def.unplayable {
+            def.cost_label()
+        } else {
+            c.cost_of(card).to_string()
+        };
+        let mut flags = Vec::new();
+        if def.target == CardTarget::Enemy {
+            flags.push("target");
+        }
+        if matches!(c.phase, Phase::PlayerTurn) && !c.can_play(i) {
+            flags.push("can't play");
+        }
+        out.push(format!(
+            " {}. {} [{}] {}: {}{}",
+            i + 1,
+            def.display_name(),
+            cost,
+            kind_word(def.kind),
+            plain(&ui.card_segments(i)),
+            if flags.is_empty() {
+                String::new()
+            } else {
+                format!("  ({})", flags.join(", "))
+            }
+        ));
+    }
+    out.push(format!(
+        "Piles: draw {}, discard {}, exhausted {}",
+        c.draw.len(),
+        c.discard.len(),
+        c.exhaust.len()
+    ));
+    out.push(match c.phase {
+        Phase::PlayerTurn => "Do: play H [T], end".into(),
+        Phase::Discarding { count } => {
+            format!("Discard {count} more card(s): discard H")
+        }
+        Phase::Won => "VICTORY. Do: continue".into(),
+        Phase::Lost => "DEFEAT. Do: continue".into(),
+    });
+    out
+}
+
+fn map_choices(app: &App) -> Vec<String> {
+    let run = &app.run;
+    let mut out = vec!["Choose where to go next:".to_string()];
+    for (i, id) in app.available_nodes().into_iter().enumerate() {
+        let node = run.map.node(id);
+        let next: Vec<&str> = node
+            .next
+            .iter()
+            .map(|&n| run.map.node(n).kind.name())
+            .collect();
+        out.push(format!(
+            " {}. {}  (floor {}){}",
+            i + 1,
+            node.kind.name(),
+            node.floor + 1,
+            if next.is_empty() {
+                String::new()
+            } else {
+                format!("  leads to: {}", next.join(", "))
+            }
+        ));
+    }
+    if run.rewards.is_some() {
+        out.push(
+            "(You left rewards behind: choose is not needed; they stay until the next room.)"
+                .into(),
+        );
+    }
+    out.push("Do: node N, map, deck".into());
+    out
+}
+
+/// The whole map, one floor per line from the top, with where you are.
+fn map_text(app: &App) -> String {
+    let run = &app.run;
+    let here = run.position;
+    let avail = app.available_nodes();
+    let mark = |id: NodeId| {
+        let n = run.map.node(id);
+        let tag = if Some(id) == here {
+            '@'
+        } else if avail.contains(&id) {
+            '*'
+        } else if run.visited.contains(&id) {
+            '+'
+        } else {
+            ' '
+        };
+        format!("{tag}{}", n.kind.name())
+    };
+    let mut rows = Vec::new();
+    for floor in (0..gloam_core::map::FLOORS).rev() {
+        let nodes: Vec<String> = run.map.floor_nodes(floor).into_iter().map(mark).collect();
+        rows.push(format!("{:>2}: {}", floor + 1, nodes.join(" | ")));
+    }
+    rows.push(format!("boss: {}", mark(run.map.boss())));
+    rows.push("(@ you, * you can go, + visited)".into());
+    rows.join("\n")
+}
+
+fn preview_text(p: &Preview) -> Option<String> {
+    match p {
+        Preview::Card(c) => Some(card_line(c)),
+        Preview::Relic(r) => Some(format!("{}: {}", r.name(), r.description())),
+        Preview::Note(_) => None,
+    }
+}
+
+fn entry_line(i: usize, e: &Entry) -> Vec<String> {
+    let mut line = format!(" {}. {}", i + 1, e.title);
+    if let Some(p) = e.price {
+        line.push_str(&format!("  [{p} gold]"));
+    }
+    if !e.detail.is_empty() {
+        line.push_str(&format!(" — {}", e.detail));
+    }
+    if !e.enabled {
+        line.push_str("  (can't)");
+    }
+    let mut out = vec![line];
+    out.extend(
+        e.previews
+            .iter()
+            .filter_map(preview_text)
+            .map(|t| format!("      {t}")),
+    );
+    out
+}
+
+fn entry_text(app: &App) -> Vec<String> {
+    let entries = app.entries();
+    let mut out = Vec::new();
+    if let Some(kind) = app.pick_kind() {
+        out.push(format!(
+            "Choose a card ({kind:?}); an upgrade shows first, choose again to confirm."
+        ));
+    }
+    for (i, e) in entries.iter().enumerate() {
+        out.extend(entry_line(i, e));
+    }
+    out.push("Do: choose N, deck, relics".into());
+    out
+}

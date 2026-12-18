@@ -48,9 +48,16 @@
             default = gloam;
           };
 
-          apps.default = {
-            type = "app";
-            program = "${gloam}/bin/gloam";
+          apps = {
+            default = {
+              type = "app";
+              program = "${gloam}/bin/gloam";
+            };
+            # Plays the game as text, for scripts and agents (docs/harness.md).
+            gloam-play = {
+              type = "app";
+              program = "${gloam}/bin/gloam-play";
+            };
           };
 
           checks = {

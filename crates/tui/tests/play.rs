@@ -1,0 +1,167 @@
+//! The text harness: a whole run can be played through commands alone, and a game
+//! file plays back exactly.
+
+use gloam_core::character::Character;
+use gloam_core::seed::Seed;
+use gloam_tui::app::Screen;
+use gloam_tui::play::{Game, GameFile};
+
+fn seed() -> Seed {
+    "K7QM-X2PA".parse().unwrap()
+}
+
+/// What a very simple player would do next, as a command.
+fn next_command(g: &Game) -> String {
+    let app = &g.app;
+    match app.screen() {
+        Screen::Combat => {
+            let ui = app.combat.as_ref().unwrap();
+            if ui.is_over() {
+                return "continue".into();
+            }
+            if matches!(
+                ui.combat.phase,
+                gloam_core::combat::Phase::Discarding { .. }
+            ) {
+                return "discard 1".into();
+            }
+            let n = (0..ui.combat.hand.len()).find(|&i| ui.combat.can_play(i));
+            match n {
+                Some(i) => format!("play {} 1", i + 1),
+                None => "end".into(),
+            }
+        }
+        Screen::Map => "node 1".into(),
+        screen => {
+            let entries = app.entries();
+            let leave = matches!(screen, Screen::Shop | Screen::Rest);
+            let n = if leave {
+                entries.len()
+            } else {
+                entries.iter().position(|e| e.enabled).unwrap_or(0) + 1
+            };
+            format!("choose {n}")
+        }
+    }
+}
+
+fn play_out(character: Character) -> Game {
+    let mut g = Game::new(seed(), character);
+    for _ in 0..6000 {
+        if g.is_over() {
+            return g;
+        }
+        let c = next_command(&g);
+        if let Err(e) = g.apply(&c) {
+            // A choice that can't be taken: try the next one, or give up on a loop.
+            let _ = e;
+            assert!(
+                g.apply("choose 1").is_ok() || g.apply("end").is_ok(),
+                "stuck on {c}"
+            );
+        }
+    }
+    g
+}
+
+#[test]
+fn a_whole_run_can_be_played_with_commands_alone() {
+    for who in Character::ALL {
+        let g = play_out(who);
+        assert!(g.is_over() || g.app.run.dead, "{who:?} never ended");
+        let result = g.result();
+        println!("{result}");
+        assert!(result.starts_with("RESULT {"), "{result}");
+        assert!(
+            result.contains(&format!("\"seed\":\"{}\"", seed())),
+            "{result}"
+        );
+        assert!(g.app.run.stats.rooms >= 1, "{who:?} fought nothing");
+    }
+}
+
+#[test]
+fn a_game_file_plays_back_to_the_same_game() {
+    let g = play_out(Character::Haunter);
+    let text = serde_json::to_string(&g.file).unwrap();
+    let again = Game::load(serde_json::from_str::<GameFile>(&text).unwrap()).unwrap();
+    assert_eq!(g.view(), again.view());
+    assert_eq!(g.result(), again.result());
+    assert_eq!(g.file.commands, again.file.commands);
+}
+
+#[test]
+fn the_start_says_what_to_do() {
+    let g = Game::new(seed(), Character::Keeper);
+    let v = g.view();
+    assert!(
+        v.contains("The Keeper") && v.contains(&seed().to_string()),
+        "{v}"
+    );
+    assert!(v.contains("1. ") && v.contains("choose N"), "{v}");
+}
+
+#[test]
+fn bad_commands_say_why_and_change_nothing() {
+    let mut g = Game::new(seed(), Character::Haunter);
+    let before = g.view();
+    for (cmd, want) in [
+        ("play 1", "not in a fight"),
+        ("end", "not in a fight"),
+        ("node 1", "not on the map"),
+        ("choose 0", "option 1 to"),
+        ("choose 99", "option 1 to"),
+        ("choose x", "not a number"),
+        ("dance", "unknown command"),
+    ] {
+        let e = g.apply(cmd).unwrap_err();
+        assert!(e.contains(want), "{cmd}: {e}");
+    }
+    assert_eq!(g.view(), before);
+    assert!(
+        g.file.commands.is_empty(),
+        "only commands that worked are kept"
+    );
+}
+
+#[test]
+fn looking_changes_nothing_and_is_not_kept() {
+    let mut g = Game::new(seed(), Character::Keeper);
+    for c in ["deck", "relics", "map", "help", "piles", "log"] {
+        assert!(g.apply(c).is_ok(), "{c}");
+    }
+    assert!(g.file.commands.is_empty());
+    assert!(g.apply("deck").unwrap().contains("Deck (12)"));
+    assert!(g.apply("map").unwrap().contains("boss"));
+}
+
+#[test]
+fn fights_list_hands_and_enemies_and_ask_for_targets() {
+    let mut g = Game::new(seed(), Character::Keeper);
+    g.apply("choose 1").unwrap(); // the ancient's gift: a card
+    g.apply("choose 1").unwrap(); // take it
+    g.apply("node 1").unwrap();
+    let v = g.view();
+    assert!(
+        v.contains("Enemies:") && v.contains("Hand:") && v.contains("next:"),
+        "{v}"
+    );
+    assert!(v.contains("Energy") && v.contains("Piles: draw"), "{v}");
+    // A card that needs a target, with several enemies, asks which.
+    let ui = g.app.combat.as_ref().unwrap();
+    let aimed = (0..ui.combat.hand.len())
+        .find(|&i| ui.combat.hand[i].def().target == gloam_core::card::CardTarget::Enemy)
+        .map(|i| i + 1);
+    if let Some(h) = aimed {
+        let many = ui.combat.living_enemies().len() > 1;
+        let r = g.apply(&format!("play {h}"));
+        assert_eq!(r.is_err(), many, "{r:?}");
+        if many {
+            assert!(g.apply(&format!("play {h} 99")).is_err());
+            assert!(
+                g.app.combat.as_ref().unwrap().targeting.is_none(),
+                "left aiming"
+            );
+        }
+    }
+}
