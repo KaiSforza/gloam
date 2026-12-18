@@ -3509,7 +3509,12 @@ fn at_a_shop() -> App {
     app.run.offers.clear();
     app.run.gold = 400;
     let mut rng = seed().stream_n(Stream::Shop, 1);
-    app.run.room = Some(Room::Shop(Shop::roll(&app.run.relics, 0, &mut rng)));
+    app.run.room = Some(Room::Shop(Shop::roll(
+        gloam_core::character::Character::Haunter,
+        &app.run.relics,
+        0,
+        &mut rng,
+    )));
     assert_eq!(app.screen(), Screen::Shop);
     app
 }

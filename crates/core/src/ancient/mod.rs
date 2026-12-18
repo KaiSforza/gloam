@@ -237,7 +237,13 @@ impl Boon {
             Gain::RemoveCards { card, count } => {
                 run.deck.iter().filter(|c| c.id == card).count() >= count as usize
             }
-            Gain::Gold(_) | Gain::MaxHpPercent(_) | Gain::GainCard(_) | Gain::CardChoice(_) => true,
+            // A character's own cards, or ones everyone can have.
+            Gain::GainCard(c) => c.character().is_none_or(|ch| ch == run.character),
+            // Only if there is something to choose from.
+            Gain::CardChoice(rarity) => CardId::reward_pool_for(run.character)
+                .iter()
+                .any(|c| rarity.is_none_or(|r| c.rarity() == r)),
+            Gain::Gold(_) | Gain::MaxHpPercent(_) => true,
         };
         gain_ok && self.cost.is_none_or(|c| c.affordable(run))
     }

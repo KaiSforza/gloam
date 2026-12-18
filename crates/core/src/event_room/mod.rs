@@ -398,7 +398,7 @@ impl Run {
                                 lines.push(format!("{name} is gone from your deck."));
                             }
                             PickKind::Transform => {
-                                let pool: Vec<CardId> = CardId::REWARD_POOL
+                                let pool: Vec<CardId> = CardId::reward_pool_for(self.character)
                                     .into_iter()
                                     .filter(|c| *c != old.id)
                                     .collect();

@@ -129,7 +129,12 @@ fn main() {
         app.run.gold = 400;
         app.run.stats.spent = 120;
         let mut rng = seed.stream_n(Stream::Shop, 1);
-        app.run.room = Some(Room::Shop(Shop::roll(&app.run.relics, 1, &mut rng)));
+        app.run.room = Some(Room::Shop(Shop::roll(
+            gloam_core::character::Character::Haunter,
+            &app.run.relics,
+            1,
+            &mut rng,
+        )));
         let _ = app.run.buy_card(2);
         let looks = [
             (0, "nothing"),

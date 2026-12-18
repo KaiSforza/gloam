@@ -9,7 +9,7 @@
 //! the player enters the next room (or act), which forfeits what is left.
 
 use crate::ancient::{Ancient, Boon, Cost, Gain, percent_of};
-use crate::card::{CardRef, haunter_starter_deck};
+use crate::card::CardRef;
 use crate::character::Character;
 use crate::combat::{Combat, Phase};
 use crate::encounter::EncounterId;
@@ -76,6 +76,8 @@ pub enum Room {
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Run {
     pub seed: Seed,
+    /// Who is playing: decides the starting deck and relic, the energy and the card pool.
+    pub character: Character,
     pub hp: i32,
     pub max_hp: i32,
     pub gold: i32,
@@ -117,21 +119,28 @@ pub struct Run {
 }
 
 impl Run {
+    /// A run as the Haunter.
     pub fn new(seed: Seed) -> Run {
+        Run::with_character(seed, Character::Haunter)
+    }
+
+    pub fn with_character(seed: Seed, character: Character) -> Run {
         // Which ancient greets which act is fixed by the seed, and every
         // ancient appears once before any repeats.
         let mut order = Ancient::ALL;
         seed.stream_n(Stream::Events, 0).shuffle(&mut order);
         let mut run = Run {
             seed,
+            character,
             hp: STARTING_HP,
             max_hp: STARTING_HP,
             gold: STARTING_GOLD,
-            deck: haunter_starter_deck()
+            deck: character
+                .starter_deck()
                 .into_iter()
                 .map(CardRef::from)
                 .collect(),
-            relics: vec![RelicId::PaleWick],
+            relics: vec![character.starter_relic()],
             act: 1,
             fights: 0,
             dead: false,
@@ -285,7 +294,12 @@ impl Run {
                 let mut rng = self
                     .seed
                     .stream_n(Stream::Shop, self.act * 1000 + id as u32);
-                Room::Shop(Shop::roll(&self.relics, self.removals, &mut rng))
+                Room::Shop(Shop::roll(
+                    self.character,
+                    &self.relics,
+                    self.removals,
+                    &mut rng,
+                ))
             }
             NodeKind::Event => {
                 let mut rng = self
@@ -530,8 +544,8 @@ impl Run {
             Gain::CardChoice(rarity) => {
                 let mut rng = self.seed.stream_n(Stream::Events, 100 + self.act);
                 let cards = match rarity {
-                    Some(r) => roll_cards_of(r, CARD_CHOICES, &mut rng),
-                    None => roll_cards(RoomKind::Normal, CARD_CHOICES, &mut rng),
+                    Some(r) => roll_cards_of(r, self.character, CARD_CHOICES, &mut rng),
+                    None => roll_cards(RoomKind::Normal, self.character, CARD_CHOICES, &mut rng),
                 };
                 self.rewards = Some(Rewards {
                     gold: None,
@@ -581,8 +595,7 @@ impl Run {
             self.max_hp,
             enemies,
             &self.relics,
-            // The run has no character yet: it is always the Haunter.
-            Character::Haunter.base_energy(),
+            self.character.base_energy(),
         );
         self.fights += 1;
         Ok(combat)
@@ -628,7 +641,7 @@ impl Run {
                 // Rewards use the stream of the fight just finished.
                 let fight = self.fights.saturating_sub(1);
                 let mut rng = self.seed.stream_n(Stream::Rewards, fight);
-                self.rewards = Some(Rewards::roll(kind, &self.relics, &mut rng));
+                self.rewards = Some(Rewards::roll(kind, self.character, &self.relics, &mut rng));
                 // The fight is over; the room is done even if rewards remain.
                 if self.room == Some(Room::Boss) {
                     self.act_complete = true;
@@ -757,6 +770,54 @@ mod tests {
         let mut c = r.start_combat(&[EnemyKind::MireLeech]).unwrap();
         c.phase = Phase::Won;
         r.finish_combat(&c, kind);
+    }
+
+    // ---- characters ------------------------------------------------------------
+
+    #[test]
+    fn a_keeper_run_starts_with_his_deck_relic_and_energy() {
+        let mut r = Run::with_character(seed(1), Character::Keeper);
+        r.offers.clear();
+        let ids: Vec<CardId> = r.deck.iter().map(|c| c.id).collect();
+        assert_eq!(ids, Character::Keeper.starter_deck());
+        assert_eq!(r.relics, vec![RelicId::KeepersLantern]);
+        let c = r.start_combat(&[EnemyKind::MireLeech]).unwrap();
+        assert_eq!((c.base_energy, c.player.energy), (2, 2));
+    }
+
+    #[test]
+    fn the_haunter_run_is_unchanged() {
+        let r = Run::new(seed(1));
+        assert_eq!(r.character, Character::Haunter);
+        assert_eq!(r.relics, vec![RelicId::PaleWick]);
+    }
+
+    #[test]
+    fn a_keeper_is_never_offered_the_haunters_cards() {
+        for n in 0..40 {
+            let r = Run::with_character(seed(n), Character::Keeper);
+            for boon in &r.offers {
+                match boon.gain {
+                    Gain::GainCard(c) => assert_ne!(c.character(), Some(Character::Haunter)),
+                    Gain::CardChoice(_) => panic!("no cards to choose from yet"),
+                    _ => {}
+                }
+            }
+        }
+        let rewards = Rewards::roll(
+            RoomKind::Normal,
+            Character::Keeper,
+            &[],
+            &mut Seed::from_bits(3).stream(Stream::Rewards),
+        );
+        assert_eq!(rewards.cards, None);
+        let shop = Shop::roll(
+            Character::Keeper,
+            &[],
+            0,
+            &mut Seed::from_bits(3).stream(Stream::Rewards),
+        );
+        assert!(shop.cards.is_empty());
     }
 
     #[test]

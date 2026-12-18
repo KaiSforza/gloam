@@ -1,6 +1,7 @@
 //! The shop: a few cards and relics for gold, plus card removal.
 
 use crate::card::{CardRarity, CardRef};
+use crate::character::Character;
 use crate::relic::{Rarity, RelicId, roll_elite_relic};
 use crate::rewards::{RoomKind, maybe_upgraded, roll_cards};
 use crate::seed::Rng;
@@ -52,8 +53,13 @@ pub fn removal_price(removals_so_far: u32) -> i32 {
 
 impl Shop {
     /// Stock a shop. Draw order is fixed (cards, then relics).
-    pub fn roll(owned_relics: &[RelicId], removals_so_far: u32, rng: &mut Rng) -> Shop {
-        let picked = roll_cards(RoomKind::Normal, CARD_SLOTS, rng);
+    pub fn roll(
+        character: Character,
+        owned_relics: &[RelicId],
+        removals_so_far: u32,
+        rng: &mut Rng,
+    ) -> Shop {
+        let picked = roll_cards(RoomKind::Normal, character, CARD_SLOTS, rng);
         let cards = maybe_upgraded(picked, rng)
             .into_iter()
             .map(|item| ShopItem {
@@ -99,7 +105,7 @@ mod tests {
     fn stock_is_distinct_and_unowned() {
         let owned = [RelicId::PaleWick, RelicId::Heartwood];
         for n in 0..60 {
-            let s = Shop::roll(&owned, 0, &mut rng(n));
+            let s = Shop::roll(crate::character::Character::Haunter, &owned, 0, &mut rng(n));
             assert_eq!(s.cards.len(), CARD_SLOTS);
             for (i, c) in s.cards.iter().enumerate() {
                 assert!(CardId::REWARD_POOL.contains(&c.item.id));
@@ -119,8 +125,8 @@ mod tests {
     #[test]
     fn deterministic() {
         assert_eq!(
-            Shop::roll(&[], 0, &mut rng(3)),
-            Shop::roll(&[], 0, &mut rng(3))
+            Shop::roll(crate::character::Character::Haunter, &[], 0, &mut rng(3)),
+            Shop::roll(crate::character::Character::Haunter, &[], 0, &mut rng(3))
         );
     }
 
@@ -128,21 +134,28 @@ mod tests {
     fn removal_gets_pricier() {
         assert_eq!(removal_price(0), 75);
         assert_eq!(removal_price(1), 100);
-        assert_eq!(Shop::roll(&[], 2, &mut rng(1)).removal_price, 125);
+        assert_eq!(
+            Shop::roll(crate::character::Character::Haunter, &[], 2, &mut rng(1)).removal_price,
+            125
+        );
     }
 
     #[test]
     fn fewer_relics_when_few_are_left() {
         let mut owned: Vec<RelicId> = RelicId::ALL.to_vec();
         owned.retain(|r| *r != RelicId::Heartwood);
-        let s = Shop::roll(&owned, 0, &mut rng(1));
+        let s = Shop::roll(crate::character::Character::Haunter, &owned, 0, &mut rng(1));
         assert_eq!(s.relics.len(), 1);
         assert_eq!(s.relics[0].item, RelicId::Heartwood);
     }
 
     #[test]
     fn rarer_cards_cost_more() {
-        let price = |r| card_price(CardRef::new(CardId::of_rarity(r)[0]));
+        let price = |r| {
+            card_price(CardRef::new(
+                CardId::of_rarity(r, crate::character::Character::Haunter)[0],
+            ))
+        };
         assert!(price(CardRarity::Common) < price(CardRarity::Uncommon));
         assert!(price(CardRarity::Uncommon) < price(CardRarity::Rare));
         assert_eq!(price(CardRarity::Common), 50);
@@ -157,7 +170,7 @@ mod tests {
 
     #[test]
     fn upgraded_cards_cost_half_again() {
-        let id = CardId::of_rarity(CardRarity::Common)[0];
+        let id = CardId::of_rarity(CardRarity::Common, crate::character::Character::Haunter)[0];
         assert_eq!(card_price(CardRef::upgraded(id)), 75);
     }
 
@@ -165,7 +178,7 @@ mod tests {
     fn some_shop_cards_are_upgraded_and_priced_for_it() {
         let mut ups = 0;
         for n in 0..100 {
-            for c in Shop::roll(&[], 0, &mut rng(n)).cards {
+            for c in Shop::roll(crate::character::Character::Haunter, &[], 0, &mut rng(n)).cards {
                 assert_eq!(c.price, card_price(c.item));
                 ups += c.item.upgraded as u32;
             }

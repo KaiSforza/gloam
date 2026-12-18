@@ -943,11 +943,19 @@ impl CardId {
 
     /// The cards that can be offered at `rarity`, in [`CardId::REWARD_POOL`]
     /// order.
-    pub fn of_rarity(rarity: CardRarity) -> Vec<CardId> {
-        Self::REWARD_POOL
-            .iter()
-            .copied()
+    pub fn of_rarity(rarity: CardRarity, character: Character) -> Vec<CardId> {
+        Self::reward_pool_for(character)
+            .into_iter()
             .filter(|c| c.rarity() == rarity)
+            .collect()
+    }
+
+    /// The cards a run as the character can be offered: its own, and any that every
+    /// character can have.
+    pub fn reward_pool_for(character: Character) -> Vec<CardId> {
+        Self::REWARD_POOL
+            .into_iter()
+            .filter(|c| c.character().is_none_or(|owner| owner == character))
             .collect()
     }
 
@@ -1246,7 +1254,7 @@ mod tests {
     fn every_offered_rarity_has_cards() {
         let counts: Vec<usize> = CardRarity::OFFERED
             .iter()
-            .map(|&r| CardId::of_rarity(r).len())
+            .map(|&r| CardId::of_rarity(r, Character::Haunter).len())
             .collect();
         assert_eq!(counts, vec![11, 9, 7]);
         assert_eq!(counts.iter().sum::<usize>(), CardId::REWARD_POOL.len());
