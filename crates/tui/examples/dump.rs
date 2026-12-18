@@ -172,6 +172,40 @@ fn main() {
     if want("map") {
         println!("=== map ===\n{}", text(&mut app));
     }
+    if args.iter().any(|a| a == "history") {
+        let mut h = App::main_menu(seed);
+        text(&mut h);
+        h.cursor = 3;
+        press(&mut h, KeyCode::Enter);
+        let rows = (1..=40)
+            .map(|i| gloam_tui::store::RunSummary {
+                id: i,
+                finished_at: 1_766_052_120 + i * 86_400,
+                seed: format!("K7QM-{i:04}"),
+                won: i % 3 == 0,
+                endless: i % 7 == 0,
+                score: 100 * i,
+                secs: 600 + i as u64 * 17,
+                act: 1 + (i as u32 % 3),
+                rooms: 10 + i as u32,
+                enemies: 12,
+                elites: 2,
+                bosses: 1,
+                hp: 20,
+                max_hp: 70,
+                gold: 120,
+                lines: vec![("Rooms climbed".into(), "20 x 10".into(), 200)],
+                deck: vec![
+                    ("Cut".into(), false),
+                    ("Cut".into(), false),
+                    ("Sting".into(), true),
+                ],
+                relics: vec!["Hollow Lantern".into()],
+            })
+            .collect();
+        h.set_history(rows);
+        println!("=== history ===\n{}", text(&mut h));
+    }
     if args.iter().any(|a| a == "deck") {
         press(&mut app, KeyCode::Char('d'));
         press(&mut app, KeyCode::Char('f'));

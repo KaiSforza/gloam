@@ -3,6 +3,7 @@
 
 mod combat;
 mod grid;
+mod history;
 mod library;
 pub mod map;
 mod menu;
@@ -45,11 +46,11 @@ fn draw_screen(app: &mut App, f: &mut Frame) {
         return;
     }
     let screen = app.screen();
-    if matches!(screen, Screen::Title | Screen::Library) {
-        if screen == Screen::Title {
-            title::draw(f, area, app);
-        } else {
-            library::draw(f, area, app);
+    if matches!(screen, Screen::Title | Screen::Library | Screen::History) {
+        match screen {
+            Screen::Title => title::draw(f, area, app),
+            Screen::Library => library::draw(f, area, app),
+            _ => history::draw(f, area, app),
         }
         draw_notice(f, area, app);
         return;

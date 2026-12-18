@@ -102,6 +102,10 @@ fn run(
             let ev = event::read()?;
             app.handle_event(&ev);
             save_runs(app, store, kept);
+            if app.history_wanted {
+                let rows = store.as_ref().and_then(|s| s.runs().ok());
+                app.set_history(rows.unwrap_or_default());
+            }
         }
         let now = Instant::now();
         app.tick(now.duration_since(last).as_millis() as u64);

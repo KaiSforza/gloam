@@ -104,6 +104,32 @@ CREATE INDEX runs_by_score ON runs(score DESC);
 CREATE INDEX history_by_run ON history(run_id, seq);
 ";
 
+/// A finished run as read back from the database, for the run history.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RunSummary {
+    pub id: i64,
+    /// Seconds since the Unix epoch.
+    pub finished_at: i64,
+    pub seed: String,
+    pub won: bool,
+    pub endless: bool,
+    pub score: i64,
+    pub secs: u64,
+    pub act: u32,
+    pub rooms: u32,
+    pub enemies: u32,
+    pub elites: u32,
+    pub bosses: u32,
+    pub hp: i32,
+    pub max_hp: i32,
+    pub gold: i32,
+    /// The score breakdown: label, detail, points.
+    pub lines: Vec<(String, String, i64)>,
+    /// The final deck: card name, upgraded.
+    pub deck: Vec<(String, bool)>,
+    pub relics: Vec<String>,
+}
+
 pub struct Store {
     db: Connection,
 }
@@ -262,6 +288,72 @@ impl Store {
         rows.collect()
     }
 
+    /// Every finished run with its score breakdown, deck and relics, newest
+    /// first.
+    pub fn runs(&self) -> rusqlite::Result<Vec<RunSummary>> {
+        let mut stmt = self.db.prepare(
+            "SELECT id, finished_at, seed, won, endless, score, secs, act, rooms, enemies,
+                    elites, bosses, hp, max_hp, gold
+             FROM runs ORDER BY id DESC",
+        )?;
+        let mut runs: Vec<RunSummary> = stmt
+            .query_map([], |r| {
+                Ok(RunSummary {
+                    id: r.get(0)?,
+                    finished_at: r.get(1)?,
+                    seed: r.get(2)?,
+                    won: r.get(3)?,
+                    endless: r.get(4)?,
+                    score: r.get(5)?,
+                    secs: r.get::<_, i64>(6)? as u64,
+                    act: r.get(7)?,
+                    rooms: r.get(8)?,
+                    enemies: r.get(9)?,
+                    elites: r.get(10)?,
+                    bosses: r.get(11)?,
+                    hp: r.get(12)?,
+                    max_hp: r.get(13)?,
+                    gold: r.get(14)?,
+                    lines: Vec::new(),
+                    deck: Vec::new(),
+                    relics: Vec::new(),
+                })
+            })?
+            .collect::<rusqlite::Result<_>>()?;
+        let at: std::collections::HashMap<i64, usize> =
+            runs.iter().enumerate().map(|(i, r)| (r.id, i)).collect();
+        let mut stmt = self.db.prepare(
+            "SELECT run_id, label, detail, points FROM score_lines ORDER BY run_id, ord",
+        )?;
+        for row in stmt.query_map([], |r| {
+            Ok((r.get::<_, i64>(0)?, (r.get(1)?, r.get(2)?, r.get(3)?)))
+        })? {
+            let (id, line) = row?;
+            if let Some(&i) = at.get(&id) {
+                runs[i].lines.push(line);
+            }
+        }
+        let mut stmt = self
+            .db
+            .prepare("SELECT run_id, name, upgraded FROM deck ORDER BY run_id, ord")?;
+        for row in stmt.query_map([], |r| Ok((r.get::<_, i64>(0)?, (r.get(1)?, r.get(2)?))))? {
+            let (id, card) = row?;
+            if let Some(&i) = at.get(&id) {
+                runs[i].deck.push(card);
+            }
+        }
+        let mut stmt = self
+            .db
+            .prepare("SELECT run_id, name FROM relics ORDER BY run_id, ord")?;
+        for row in stmt.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))? {
+            let (id, name) = row?;
+            if let Some(&i) = at.get(&id) {
+                runs[i].relics.push(name);
+            }
+        }
+        Ok(runs)
+    }
+
     /// How many runs are kept.
     pub fn count(&self) -> rusqlite::Result<i64> {
         self.db
@@ -335,6 +427,27 @@ mod tests {
         );
         assert_eq!(store.count().unwrap(), 4);
         assert!(!best[0].won);
+    }
+
+    #[test]
+    fn the_history_reads_every_run_back_newest_first() {
+        let mut store = Store::open_in_memory().unwrap();
+        assert!(store.runs().unwrap().is_empty());
+        for rooms in [3, 9] {
+            let mut r = a_run();
+            r.stats.rooms = rooms;
+            store.save(&r.record(60 * rooms as u64)).unwrap();
+        }
+        let runs = store.runs().unwrap();
+        assert_eq!(runs.len(), 2);
+        assert_eq!(runs[0].rooms, 9, "newest first");
+        assert_eq!(runs[1].secs, 180);
+        let rec = a_run().record(1);
+        assert_eq!(runs[0].lines.len(), rec.score.lines.len());
+        assert_eq!(runs[0].deck.len(), rec.deck.len());
+        assert_eq!(runs[0].relics, rec.relics);
+        assert_eq!(runs[0].seed, "K7QM-X2PA");
+        assert!(runs[0].finished_at > 0);
     }
 
     #[test]

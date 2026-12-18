@@ -673,7 +673,9 @@ fn clicks_on_nothing_do_nothing() {
 /// Press whatever keys make progress. Returns false when the run is over.
 fn bot_step(app: &mut App) -> bool {
     match app.screen() {
-        Screen::GameOver | Screen::Victory | Screen::Title | Screen::Library => return false,
+        Screen::GameOver | Screen::Victory | Screen::Title | Screen::Library | Screen::History => {
+            return false;
+        }
         Screen::Ancient | Screen::Map | Screen::Rewards | Screen::Rest | Screen::ActComplete => {
             key(app, KeyCode::Enter)
         }
@@ -1418,7 +1420,7 @@ fn quitting_from_the_menu_needs_no_confirmation() {
 
     let mut app = menu_app();
     render(&mut app);
-    click_hit(&mut app, Hit::Choice(4));
+    click_hit(&mut app, Hit::Choice(5));
     assert!(app.quit);
 }
 
@@ -2294,7 +2296,7 @@ fn the_menu_steps_through_animation_speeds() {
         text.contains("Animations") && text.contains("Off"),
         "{text}"
     );
-    ch(&mut app, '4'); // the Animations row
+    ch(&mut app, '5'); // the Animations row
     for want in [AnimSpeed::Fast, AnimSpeed::Normal, AnimSpeed::Off] {
         key(&mut app, KeyCode::Enter);
         assert_eq!(app.anim.speed(), want);
@@ -2303,7 +2305,7 @@ fn the_menu_steps_through_animation_speeds() {
             text.contains(&format!("Animations   {}", want.name())),
             "{text}"
         );
-        assert_eq!(app.cursor, 3, "the highlight stays on the row");
+        assert_eq!(app.cursor, 4, "the highlight stays on the row");
     }
 }
 
@@ -4013,4 +4015,157 @@ fn a_room_behind_you_lights_only_itself() {
     app.run.visited.push(start);
     let other = app.run.map.nodes.iter().position(|n| n.floor == 0).unwrap();
     assert_eq!(gloam_tui::view::map::path_to(&app.run, other), vec![other]);
+}
+
+// ---- run history -----------------------------------------------------------
+
+fn summary(id: i64, seed: &str, won: bool, score: i64) -> gloam_tui::store::RunSummary {
+    gloam_tui::store::RunSummary {
+        id,
+        finished_at: 1_766_052_120 + id * 86_400,
+        seed: seed.to_string(),
+        won,
+        endless: false,
+        score,
+        secs: 600 + id as u64,
+        act: 2,
+        rooms: 20,
+        enemies: 9,
+        elites: 1,
+        bosses: 1,
+        hp: 12,
+        max_hp: 70,
+        gold: 33,
+        lines: vec![("Rooms climbed".into(), "20 x 10".into(), 200)],
+        deck: vec![
+            ("Cut".into(), false),
+            ("Cut".into(), false),
+            ("Sting".into(), true),
+        ],
+        relics: vec!["Hollow Lantern".into()],
+    }
+}
+
+/// The main menu with the history open, and these runs in it (oldest first).
+fn at_history(runs: Vec<gloam_tui::store::RunSummary>) -> App {
+    use gloam_tui::app::Choice;
+    let mut app = App::main_menu(seed());
+    render(&mut app);
+    app.cursor = entry_index(&app, Choice::OpenHistory);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::History);
+    assert!(app.history_wanted, "asks for the runs to be read");
+    app.set_history(runs);
+    assert!(!app.history_wanted);
+    app
+}
+
+fn some_runs() -> Vec<gloam_tui::store::RunSummary> {
+    vec![
+        summary(1, "AAAA-1111", false, 50),
+        summary(2, "BBBB-2222", true, 900),
+        summary(3, "AAAA-3333", true, 700),
+    ]
+}
+
+#[test]
+fn the_main_menu_opens_the_run_history_and_it_comes_back() {
+    let mut app = at_history(some_runs());
+    let text = render(&mut app);
+    assert!(text.contains("Run history"), "{text}");
+    for seed in ["AAAA-1111", "BBBB-2222", "AAAA-3333"] {
+        assert!(text.contains(seed), "{seed} missing\n{text}");
+    }
+    // Newest first, and the selected run is explained.
+    assert!(text.find("AAAA-3333") < text.find("BBBB-2222"), "{text}");
+    assert!(
+        text.contains("Rooms climbed") && text.contains("Sting+"),
+        "{text}"
+    );
+    key(&mut app, KeyCode::Esc);
+    assert_eq!(app.screen(), Screen::Title);
+}
+
+#[test]
+fn an_empty_history_says_so() {
+    let mut app = at_history(Vec::new());
+    assert!(render(&mut app).contains("No runs yet"));
+}
+
+#[test]
+fn the_history_can_be_sorted_and_filtered() {
+    let mut app = at_history(some_runs());
+    ch(&mut app, 'f'); // won only
+    assert_eq!(app.history_runs().len(), 2);
+    assert!(render(&mut app).contains("Result: Won"));
+    ch(&mut app, 's'); // oldest first
+    assert_eq!(app.history_runs()[0].id, 2);
+    ch(&mut app, 'f'); // died only
+    assert_eq!(app.history_runs().len(), 1);
+    ch(&mut app, 'x');
+    assert_eq!(app.history_runs().len(), 3);
+    ch(&mut app, 'm');
+    ch(&mut app, 'm'); // endless only: none
+    assert!(app.history_runs().is_empty());
+    assert!(render(&mut app).contains("No run matches"));
+}
+
+#[test]
+fn the_history_can_be_searched_by_seed() {
+    let mut app = at_history(some_runs());
+    ch(&mut app, '/');
+    // While typing, letters are text, not commands.
+    for c in "aaaa".chars() {
+        ch(&mut app, c);
+    }
+    assert_eq!(app.history_runs().len(), 2);
+    key(&mut app, KeyCode::Backspace);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.history.view.search, "AAA");
+    assert!(!app.history.searching);
+    ch(&mut app, '/');
+    key(&mut app, KeyCode::Esc);
+    assert_eq!(app.history.view.search, "");
+    assert_eq!(app.screen(), Screen::History);
+}
+
+#[test]
+fn the_history_scrolls_through_many_runs() {
+    let runs: Vec<_> = (1..=100)
+        .map(|i| summary(i, &format!("SEED-{i:04}"), i % 2 == 0, i))
+        .collect();
+    let mut app = at_history(runs);
+    let text = render(&mut app);
+    assert!(
+        text.contains("SEED-0100") && !text.contains("SEED-0010"),
+        "{text}"
+    );
+    key(&mut app, KeyCode::End);
+    assert_eq!(app.history.cursor, 99);
+    let text = render(&mut app);
+    assert!(
+        text.contains("SEED-0001") && !text.contains("SEED-0100"),
+        "{text}"
+    );
+    key(&mut app, KeyCode::PageUp);
+    assert_eq!(app.history.cursor, 99 - gloam_tui::app::HISTORY_ROWS);
+    key(&mut app, KeyCode::Home);
+    assert_eq!((app.history.cursor, app.history.scroll), (0, 0));
+}
+
+#[test]
+fn the_history_works_with_the_mouse() {
+    let mut app = at_history(some_runs());
+    render(&mut app);
+    click_hit(&mut app, Hit::HistChip(1));
+    assert_eq!(app.history_runs().len(), 2);
+    render(&mut app);
+    let (x, y) = center_of(&app, Hit::HistRow(1));
+    mouse(&mut app, MouseEventKind::Moved, x, y);
+    assert_eq!(app.history.cursor, 1);
+    mouse(&mut app, MouseEventKind::ScrollDown, x, y);
+    assert_eq!(app.history.cursor, 1, "clamped to the last run");
+    render(&mut app);
+    click_hit(&mut app, Hit::LibBack);
+    assert_eq!(app.screen(), Screen::Title);
 }

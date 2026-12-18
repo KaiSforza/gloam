@@ -5,6 +5,7 @@ pub mod anim;
 pub mod app;
 pub mod cardview;
 pub mod combat_ui;
+pub mod historyview;
 pub mod icons;
 pub mod store;
 pub mod theme;

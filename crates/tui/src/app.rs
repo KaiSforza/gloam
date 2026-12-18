@@ -4,8 +4,9 @@
 use crate::anim::{Anchor, Anchors, Anim, AnimSpeed, SchedCtx};
 use crate::cardview::CardView;
 use crate::combat_ui::CombatUi;
+use crate::historyview::HistoryView;
 use crate::icons;
-use crate::store::SavedRun;
+use crate::store::{RunSummary, SavedRun};
 use crate::theme;
 use gloam_core::ancient::{Gain, Tier};
 use gloam_core::card::{CardId, CardRef};
@@ -134,6 +135,10 @@ pub enum Hit {
     LibBack,
     /// A filter or sort chip above the cards: 0 sort, 1 type, 2 rarity.
     View(usize),
+    /// A run in the run history (index into the filtered list).
+    HistRow(usize),
+    /// A chip above the history: 0 sort, 1 result, 2 mode, 3 seed search.
+    HistChip(usize),
 }
 
 /// Which button of the quit dialog is highlighted.
@@ -161,6 +166,7 @@ pub enum SaveOp {
 pub enum Mode {
     Menu,
     Library,
+    History,
     Run,
 }
 
@@ -220,6 +226,23 @@ pub struct LibraryState {
     pub view: CardView,
 }
 
+/// How many runs the history lists at once.
+pub const HISTORY_ROWS: usize = 28;
+
+/// The run history's state.
+#[derive(Clone, Debug, Default)]
+pub struct HistoryState {
+    /// Every finished run, newest first, as the database has them.
+    pub rows: Vec<RunSummary>,
+    pub view: HistoryView,
+    /// Index into the filtered list.
+    pub cursor: usize,
+    /// First visible row.
+    pub scroll: usize,
+    /// The seed search is being typed.
+    pub searching: bool,
+}
+
 /// What the viewer opened with `d` or `p` shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Overlay {
@@ -242,6 +265,7 @@ pub enum Screen {
     /// The main menu.
     Title,
     Library,
+    History,
     GameOver,
     /// The third boss has fallen: the run is won.
     Victory,
@@ -302,6 +326,7 @@ pub enum Choice {
     Continue,
     EditSeed,
     OpenLibrary,
+    OpenHistory,
     /// Step through Off / Fast / Normal animations.
     CycleAnim,
     /// Abandon the run (or leave the game-over screen) for the main menu.
@@ -411,6 +436,9 @@ pub struct App {
     /// The card being looked at in the deck / piles viewer.
     /// How the deck viewer is filtered and sorted.
     pub deck_view: CardView,
+    pub history: HistoryState,
+    /// The run history should be read from the database (the caller does it).
+    pub history_wanted: bool,
     /// The map room the pointer is over.
     pub map_hover: Option<usize>,
     pub overlay_cursor: usize,
@@ -513,6 +541,8 @@ impl App {
                 view: CardView::default(),
             },
             deck_view: CardView::default(),
+            history: HistoryState::default(),
+            history_wanted: false,
             map_hover: None,
             run_started: false,
             anim: Anim::default(),
@@ -842,6 +872,7 @@ impl App {
         match self.mode {
             Mode::Menu => return Screen::Title,
             Mode::Library => return Screen::Library,
+            Mode::History => return Screen::History,
             Mode::Run => {}
         }
         if self.run.dead && self.combat.is_none() {
@@ -1230,6 +1261,11 @@ impl App {
                         "Every card, relic and enemy in the game.",
                     ),
                     Entry::new(
+                        Choice::OpenHistory,
+                        "Run history",
+                        "Every finished run: scroll through them, sort and filter.",
+                    ),
+                    Entry::new(
                         Choice::CycleAnim,
                         format!("Animations   {}", self.anim.speed().name()),
                         "How much things move. Enter steps through Off, Fast and Normal.",
@@ -1238,7 +1274,7 @@ impl App {
                 ]);
                 v
             }
-            Screen::Library | Screen::Combat | Screen::Map => Vec::new(),
+            Screen::Library | Screen::History | Screen::Combat | Screen::Map => Vec::new(),
         }
     }
 
@@ -1390,6 +1426,10 @@ impl App {
                 self.open_library();
                 Ok(())
             }
+            Choice::OpenHistory => {
+                self.open_history();
+                Ok(())
+            }
             Choice::CycleAnim => {
                 let next = self.anim.speed().next();
                 self.set_anim_speed(next);
@@ -1409,6 +1449,7 @@ impl App {
                 | Choice::BuyRelic(_)
                 | Choice::EditSeed
                 | Choice::OpenLibrary
+                | Choice::OpenHistory
                 | Choice::CycleAnim
         ) {
             self.cursor = 0;
@@ -1431,6 +1472,126 @@ impl App {
 
     fn close_library(&mut self) {
         self.mode = Mode::Menu;
+    }
+
+    // ---- run history ------------------------------------------------------
+
+    fn open_history(&mut self) {
+        self.history = HistoryState {
+            rows: std::mem::take(&mut self.history.rows),
+            ..HistoryState::default()
+        };
+        self.history_wanted = true;
+        self.mode = Mode::History;
+    }
+
+    fn close_history(&mut self) {
+        self.history.searching = false;
+        self.mode = Mode::Menu;
+    }
+
+    /// Give the history the runs read from the database.
+    pub fn set_history(&mut self, rows: Vec<RunSummary>) {
+        self.history.rows = rows;
+        self.history_wanted = false;
+        self.history_move(0);
+    }
+
+    /// The runs the history shows: filtered and sorted.
+    pub fn history_runs(&self) -> Vec<&RunSummary> {
+        self.history.view.apply(&self.history.rows)
+    }
+
+    /// Move the history cursor by `delta` runs, keeping it on screen.
+    fn history_move(&mut self, delta: i32) {
+        let len = self.history_runs().len();
+        let h = &mut self.history;
+        if len == 0 {
+            h.cursor = 0;
+            h.scroll = 0;
+            return;
+        }
+        h.cursor = (h.cursor as i32 + delta).clamp(0, len as i32 - 1) as usize;
+        if h.cursor < h.scroll {
+            h.scroll = h.cursor;
+        } else if h.cursor >= h.scroll + HISTORY_ROWS {
+            h.scroll = h.cursor + 1 - HISTORY_ROWS;
+        }
+    }
+
+    /// Step the sort (0), result (1) or mode (2) filter, or start typing a
+    /// seed (3).
+    fn history_chip(&mut self, which: usize) {
+        if which >= 3 {
+            self.history.searching = true;
+            return;
+        }
+        self.history.view.cycle(which);
+        self.history.cursor = 0;
+        self.history.scroll = 0;
+    }
+
+    fn on_history_key(&mut self, key: KeyEvent) {
+        if self.history.searching {
+            match key.code {
+                KeyCode::Char(c) if c.is_ascii_alphanumeric() || c == '-' => {
+                    if self.history.view.search.len() < 9 {
+                        self.history.view.search.push(c.to_ascii_uppercase());
+                    }
+                }
+                KeyCode::Backspace => {
+                    self.history.view.search.pop();
+                }
+                KeyCode::Enter => self.history.searching = false,
+                KeyCode::Esc => {
+                    self.history.view.search.clear();
+                    self.history.searching = false;
+                }
+                _ => return,
+            }
+            self.history.cursor = 0;
+            self.history.scroll = 0;
+            return;
+        }
+        match key.code {
+            KeyCode::Esc | KeyCode::Backspace | KeyCode::Char('q') => self.close_history(),
+            KeyCode::Char('s') => self.history_chip(0),
+            KeyCode::Char('f') => self.history_chip(1),
+            KeyCode::Char('m') => self.history_chip(2),
+            KeyCode::Char('/') => self.history_chip(3),
+            KeyCode::Char('x') => {
+                self.history.view.clear();
+                self.history.cursor = 0;
+                self.history.scroll = 0;
+            }
+            KeyCode::Up | KeyCode::Char('k') => self.history_move(-1),
+            KeyCode::Down | KeyCode::Char('j') => self.history_move(1),
+            KeyCode::PageUp => self.history_move(-(HISTORY_ROWS as i32)),
+            KeyCode::PageDown => self.history_move(HISTORY_ROWS as i32),
+            KeyCode::Home => self.history_move(-(self.history.cursor as i32)),
+            KeyCode::End => self.history_move(self.history_runs().len() as i32),
+            _ => {}
+        }
+    }
+
+    fn on_history_mouse(&mut self, m: MouseEvent) {
+        match m.kind {
+            MouseEventKind::Moved | MouseEventKind::Drag(_) => {
+                if let Some(Hit::HistRow(i)) = self.hit_at(m.column, m.row) {
+                    self.history.cursor = i;
+                }
+            }
+            MouseEventKind::Down(MouseButton::Left) => match self.hit_at(m.column, m.row) {
+                Some(Hit::HistRow(i)) => self.history.cursor = i,
+                Some(Hit::HistChip(i)) => self.history_chip(i),
+                Some(Hit::LibBack) => self.close_history(),
+                _ => self.history.searching = false,
+            },
+            MouseEventKind::Down(MouseButton::Right) => self.close_history(),
+            MouseEventKind::ScrollUp => self.history_move(-3),
+            MouseEventKind::ScrollDown => self.history_move(3),
+            _ => {}
+        }
     }
 
     /// Replace the seed field with a fresh random seed.
@@ -1709,6 +1870,7 @@ impl App {
         match self.mode {
             Mode::Menu => return self.on_title_key(key),
             Mode::Library => return self.on_library_key(key),
+            Mode::History => return self.on_history_key(key),
             Mode::Run => {}
         }
         if self.confirm_quit {
@@ -2134,6 +2296,7 @@ impl App {
         match self.mode {
             Mode::Menu => return self.on_title_mouse(m),
             Mode::Library => return self.on_library_mouse(m),
+            Mode::History => return self.on_history_mouse(m),
             Mode::Run => {}
         }
         // The room under the pointer, for the map to light up its way.
@@ -2381,6 +2544,8 @@ impl App {
             | Hit::LibTab(_)
             | Hit::LibItem(_)
             | Hit::View(_)
+            | Hit::HistRow(_)
+            | Hit::HistChip(_)
             | Hit::LibBack => {}
             Hit::Choice(i) => {
                 self.cursor = i;

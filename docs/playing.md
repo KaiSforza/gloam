@@ -23,6 +23,7 @@ the dash don't matter.
 | Seed         | Enter (or `e`) to type one: 8 letters or digits, Enter sets it, Esc   |
 |              | cancels. `r` rolls a random one.                                      |
 | Library      | Browse every card, relic and enemy (below).                           |
+| Run history  | Every finished run kept in the database (below).                      |
 | Animations   | Off, Fast or Normal; Enter steps through them.                        |
 | Quit         | Leaves at once. The menu never asks, since there is nothing to lose.  |
 
@@ -43,6 +44,18 @@ appear in). Everything is visible from the start; nothing has to be discovered f
 
 Tab or `1`-`3` switch tabs, arrows move, the wheel scrolls the card grid, Esc or
 right-click goes back.
+
+### Run history
+
+Every run in `gloam.db`, newest first: date (UTC), result, score, time, act, rooms and
+seed. The run under the cursor is explained beside the list: its stats, the score
+breakdown, the relics and the final deck. Arrows, PgUp/PgDn, Home/End or the wheel
+scroll; hovering or clicking a row selects it.
+
+Four chips above the list do the same as keys: `s` sorts (newest, oldest, score,
+fastest), `f` narrows by result (all, won, died), `m` by mode (all, normal, endless)
+and `/` searches seeds (type part of one, Enter keeps it, Esc clears it). `x` clears
+every filter. Esc, Back or right-click goes back.
 
 In the sandbox, set `XDG_CACHE_HOME` and `CARGO_HOME` to a writable temp dir first.
 
