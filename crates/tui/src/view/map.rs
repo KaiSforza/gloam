@@ -87,13 +87,7 @@ pub fn ports(x: u16, nx: u16) -> (u16, u16) {
 }
 
 pub fn kind_glyph(kind: NodeKind) -> char {
-    match kind {
-        NodeKind::Fight => 'F',
-        NodeKind::Elite => 'E',
-        NodeKind::Rest => 'R',
-        NodeKind::Shop => '$',
-        NodeKind::Boss => 'B',
-    }
+    crate::icons::room(kind)
 }
 
 pub fn kind_color(kind: NodeKind) -> Color {

@@ -132,7 +132,7 @@ fn the_map_shows_nodes_and_registers_the_available_ones() {
     let text = render(&mut app);
     assert!(text.contains("Choose your path"), "{text}");
     assert!(text.contains("Act 1"));
-    assert!(text.contains("┃B┃"), "boss node missing\n{text}");
+    assert!(text.contains("┃\u{edeb}┃"), "boss node missing\n{text}");
     let nodes = app
         .hits
         .iter()
@@ -1176,7 +1176,7 @@ fn the_map_uses_box_drawing_for_its_lines() {
         map.contains('┌') || map.contains('┐') || map.contains('└') || map.contains('┘'),
         "{map}"
     );
-    assert!(map.contains("┃B┃"), "boss token\n{map}");
+    assert!(map.contains("┃\u{edeb}┃"), "boss token\n{map}");
 }
 
 fn win_the_fight(app: &mut App) {

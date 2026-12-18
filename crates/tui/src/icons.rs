@@ -1,8 +1,9 @@
 //! Nerd Font glyphs. The game assumes a patched *Mono* font (one cell per
-//! icon), so each is drawn as a single character. All of them come from the
-//! Font Awesome block (`U+F000..`), which every Nerd Font version carries.
+//! icon), so each is drawn as a single character. Most come from the Font
+//! Awesome block (`U+F000..`); the room icons are newer Nerd Font glyphs.
 
 use crate::theme;
+use gloam_core::map::NodeKind;
 use gloam_core::relic::RelicId;
 use gloam_core::status::Status;
 use ratatui::style::Color;
@@ -18,6 +19,17 @@ pub const INTENT_DEBUFF: char = ''; // arrow-down
 pub const INTENT_STUNNED: char = ''; // debian swirl, nf-linux-debian
 pub const INTENT_BUFF: char = ''; // arrow-up
 pub const GEAR: char = '\u{f013}'; // cog
+
+/// The glyph for a kind of room.
+pub fn room(kind: NodeKind) -> char {
+    match kind {
+        NodeKind::Fight => '󰞇', // nf-md-sword_cross
+        NodeKind::Elite => '', // nf-fa-dragon
+        NodeKind::Rest => '',  // nf-fa-campground
+        NodeKind::Shop => '',  // nf-fa-sack_dollar
+        NodeKind::Boss => '',  // nf-fa-crown
+    }
+}
 
 /// One distinct glyph per relic.
 pub fn relic(id: RelicId) -> char {
@@ -92,6 +104,19 @@ mod tests {
         ];
         let glyphs: HashSet<String> = all.iter().map(|s| status_glyphs(*s)).collect();
         assert_eq!(glyphs.len(), all.len());
+    }
+
+    #[test]
+    fn every_room_has_its_own_icon() {
+        let kinds = [
+            NodeKind::Fight,
+            NodeKind::Elite,
+            NodeKind::Rest,
+            NodeKind::Shop,
+            NodeKind::Boss,
+        ];
+        let icons: HashSet<char> = kinds.iter().map(|k| room(*k)).collect();
+        assert_eq!(icons.len(), kinds.len());
     }
 
     #[test]
