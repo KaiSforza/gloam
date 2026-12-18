@@ -1,5 +1,6 @@
 //! Reusable drawing pieces: bars, cards, placeholder art.
 
+use crate::icons;
 use crate::theme::{self, bold, fg};
 use gloam_core::card::{CardId, CardKind, CardRef, Segment};
 use gloam_core::combat::Combat;
@@ -36,18 +37,45 @@ pub fn orbs(cur: i32, max: i32) -> String {
     format!("{}{}", "●".repeat(cur), "○".repeat(max - cur))
 }
 
-pub fn status_spans(statuses: &Statuses) -> Vec<Span<'static>> {
-    let mut out = Vec::new();
+/// Status icons with their counts, packed into lines of at most `width`
+/// cells so a crowd of them wraps instead of being cut off.
+pub fn status_lines(statuses: &Statuses, width: u16) -> Vec<Line<'static>> {
+    let mut lines: Vec<Line<'static>> = Vec::new();
+    let mut cur: Vec<Span<'static>> = Vec::new();
+    let mut used = 0u16;
     for (s, n) in statuses.iter() {
-        if !out.is_empty() {
-            out.push(Span::raw("  "));
+        // Glyphs say which status it is; a negative Strength or Dexterity
+        // is a debuff, so it turns red.
+        let negative = n < 0 && matches!(s, Status::Strength | Status::Dexterity);
+        let mut entry: Vec<Span<'static>> = Vec::new();
+        for (glyph, color) in icons::status(s) {
+            let color = if negative { theme::BAD } else { color };
+            entry.push(Span::styled(glyph.to_string(), bold(color)));
         }
-        out.push(Span::styled(
-            format!("{} {n}", s.name()),
-            fg(theme::status_color(s)),
+        entry.push(Span::styled(
+            format!(" {n}"),
+            fg(if negative { theme::BAD } else { theme::TEXT }),
         ));
+        let w: u16 = entry
+            .iter()
+            .map(|sp| sp.content.chars().count() as u16)
+            .sum();
+        let gap = if cur.is_empty() { 0 } else { 2 };
+        if !cur.is_empty() && used + gap + w > width {
+            lines.push(Line::from(std::mem::take(&mut cur)));
+            used = 0;
+        }
+        if !cur.is_empty() {
+            cur.push(Span::raw("  "));
+            used += 2;
+        }
+        cur.extend(entry);
+        used += w;
     }
-    out
+    if !cur.is_empty() {
+        lines.push(Line::from(cur));
+    }
+    lines
 }
 
 /// A rect of size `w` x `h` centered in `area` (shrunk to fit).
@@ -653,7 +681,7 @@ pub fn enemy_tooltip_lines(c: &Combat, i: usize, width: usize) -> Vec<Line<'stat
     for (s, n) in e.statuses.iter() {
         lines.push(Line::raw(""));
         lines.push(Line::styled(
-            format!("{} {n}", s.name()),
+            format!("{} {} {n}", icons::status_glyphs(s), s.name()),
             bold(theme::status_color(s)),
         ));
         for l in wrap_text(&status_text(s, n), width) {
@@ -682,7 +710,7 @@ pub fn player_tooltip_lines(c: &Combat, width: usize) -> Vec<Line<'static>> {
         any = true;
         lines.push(Line::raw(""));
         lines.push(Line::styled(
-            format!("{} {n}", s.name()),
+            format!("{} {} {n}", icons::status_glyphs(s), s.name()),
             bold(theme::status_color(s)),
         ));
         for l in wrap_text(&status_text(s, n), width) {

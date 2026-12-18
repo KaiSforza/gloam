@@ -10,6 +10,7 @@
 //! each frame's drawing fills in. That way a moving card follows its target
 //! even if the layout changes under it.
 
+use crate::icons;
 use crate::theme;
 use gloam_core::card::{Card, CardRef, CardTarget};
 use gloam_core::enemy::{EnemyKind, EnemyMove};
@@ -872,7 +873,7 @@ impl Anim {
                     if ticking {
                         if *total <= 0 {
                             self.float(
-                                format!("{} wore off", status.name()),
+                                format!("{} wore off", icons::status_glyphs(*status)),
                                 theme::DIM,
                                 at,
                                 t,
@@ -883,7 +884,7 @@ impl Anim {
                     } else {
                         let sign = if *delta >= 0 { "+" } else { "" };
                         self.float(
-                            format!("{sign}{delta} {}", status.name()),
+                            format!("{sign}{delta} {}", icons::status_glyphs(*status)),
                             theme::status_color(*status),
                             at,
                             t,
@@ -1794,7 +1795,8 @@ mod tests {
             &ctx(&an, &[], &[]),
         );
         let texts: Vec<&str> = a.floaters.iter().map(|f| f.text.as_str()).collect();
-        for want in ["+2 Weak", "+7", "PHASE 2", "Enraged!", "Shuffle"] {
+        let weak = format!("+2 {}", icons::status_glyphs(Status::Weak));
+        for want in [weak.as_str(), "+7", "PHASE 2", "Enraged!", "Shuffle"] {
             assert!(texts.contains(&want), "{want} in {texts:?}");
         }
     }
@@ -1826,7 +1828,14 @@ mod tests {
             &ctx(&an, &[], &[]),
         );
         let texts: Vec<&str> = a.floaters.iter().map(|f| f.text.as_str()).collect();
-        assert_eq!(texts, vec!["Poison wore off", "Weak wore off"]);
+        let g = |s| icons::status_glyphs(s);
+        assert_eq!(
+            texts,
+            vec![
+                format!("{} wore off", g(Status::Poison)),
+                format!("{} wore off", g(Status::Weak))
+            ]
+        );
     }
 
     #[test]
@@ -1850,9 +1859,15 @@ mod tests {
             &ctx(&an, &[], &[]),
         );
         let texts: Vec<&str> = a.floaters.iter().map(|f| f.text.as_str()).collect();
+        let g = |s| icons::status_glyphs(s);
         assert_eq!(
             texts,
-            vec!["+4 Poison", "+2 Weak", "-1 Strength", "-1 Strength"]
+            vec![
+                format!("+4 {}", g(Status::Poison)),
+                format!("+2 {}", g(Status::Weak)),
+                format!("-1 {}", g(Status::Strength)),
+                format!("-1 {}", g(Status::Strength)),
+            ]
         );
     }
 

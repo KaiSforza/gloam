@@ -2,7 +2,10 @@
 //! icon), so each is drawn as a single character. All of them come from the
 //! Font Awesome block (`U+F000..`), which every Nerd Font version carries.
 
+use crate::theme;
 use gloam_core::relic::RelicId;
+use gloam_core::status::Status;
+use ratatui::style::Color;
 
 pub const DRAW: char = '\u{f0c5}'; // files-o
 pub const DISCARD: char = '\u{f1f8}'; // trash
@@ -31,10 +34,57 @@ pub fn relic(id: RelicId) -> char {
     }
 }
 
+const X: char = ''; // times
+
+/// The glyphs for a status, each with its color. Broken things (Weak, Frail)
+/// are the thing in grey with a red cross over it.
+pub fn status(s: Status) -> Vec<(char, Color)> {
+    let broken = |c: char| vec![(c, theme::DIM), (X, theme::BAD)];
+    match s {
+        Status::Strength => vec![('', theme::ATTACK)], // gavel
+        Status::Weak => broken(''),
+        Status::Dexterity => vec![('', theme::GOOD)], // shield
+        Status::Frail => broken(''),
+        Status::Vulnerable => vec![('', theme::BAD)], // crosshairs
+        Status::Poison => vec![('', theme::GOOD)],    // tint
+        Status::Miasma => vec![('', theme::GOOD)],    // cloud
+        Status::Murk => vec![('', theme::BLOCK)],     // moon
+        Status::Fangs => vec![('', theme::GOOD)],     // paw
+        Status::Spite => vec![('', theme::GOLD)],     // bolt
+        Status::Thorns => vec![('', theme::ATTACK)],  // asterisk
+        Status::Ritual => vec![('', theme::POWER)],   // magic
+    }
+}
+
+/// The glyphs alone, for places that color the whole thing one way.
+pub fn status_glyphs(s: Status) -> String {
+    status(s).into_iter().map(|(c, _)| c).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::collections::HashSet;
+
+    #[test]
+    fn every_status_has_its_own_icon() {
+        let all = [
+            Status::Strength,
+            Status::Dexterity,
+            Status::Weak,
+            Status::Vulnerable,
+            Status::Frail,
+            Status::Poison,
+            Status::Miasma,
+            Status::Murk,
+            Status::Fangs,
+            Status::Spite,
+            Status::Thorns,
+            Status::Ritual,
+        ];
+        let glyphs: HashSet<String> = all.iter().map(|s| status_glyphs(*s)).collect();
+        assert_eq!(glyphs.len(), all.len());
+    }
 
     #[test]
     fn every_relic_has_its_own_icon() {

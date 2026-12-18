@@ -6,7 +6,7 @@ use crate::combat_ui::{enemy_label, CombatUi};
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
-    art_lines, bar, centered, draw_card, draw_card_tooltip, enemy_art, orbs, status_spans,
+    art_lines, bar, centered, draw_card, draw_card_tooltip, enemy_art, orbs, status_lines,
     CardLook, TipSide, CARD_H, CARD_W, PLAYER_ART,
 };
 use gloam_core::card::CardRef;
@@ -170,16 +170,20 @@ fn draw_player(f: &mut Frame, rect: Rect, c: &Combat, hp: i32, energy: i32, flas
     let inner = block.inner(rect);
     f.render_widget(block, rect);
 
+    let status = status_lines(&p.statuses, inner.width);
     let mut lines = vec![Line::raw(""), Line::raw("")];
     lines.extend(art_lines(&PLAYER_ART, theme::TEXT, theme::GOOD));
-    lines.push(Line::raw(""));
+    // A crowd of statuses gives up the spacer to fit.
+    if status.len() < 3 {
+        lines.push(Line::raw(""));
+    }
     lines.push(hp_line(hp, p.max_hp, 10));
     lines.push(if p.block > 0 {
         Line::styled(format!("Block {}", p.block), bold(theme::BLOCK))
     } else {
         Line::raw("")
     });
-    lines.push(Line::from(status_spans(&p.statuses)));
+    lines.extend(status.into_iter().take(3));
     lines.push(Line::from(vec![
         Span::styled("Energy ", fg(theme::DIM)),
         Span::styled(orbs(energy, 3), bold(theme::ENERGY)),
@@ -340,15 +344,18 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
             None => Line::raw(""),
         },
     ];
+    let status = status_lines(&e.statuses, inner.width);
     lines.extend(crumbled_art(e.kind, veil));
-    lines.push(Line::raw(""));
+    if status.len() < 3 {
+        lines.push(Line::raw(""));
+    }
     lines.push(hp_line(v.hp, e.max_hp, 10));
     lines.push(if e.block > 0 {
         Line::styled(format!("Block {}", e.block), bold(theme::BLOCK))
     } else {
         Line::raw("")
     });
-    lines.push(Line::from(status_spans(&e.statuses)));
+    lines.extend(status.into_iter().take(3));
     f.render_widget(Paragraph::new(lines), inner);
 }
 

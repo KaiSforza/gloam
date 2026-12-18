@@ -37,7 +37,7 @@ Fast plays everything at half the duration. The setting is not saved between run
 | The rest of your hand | Slides sideways to close the gap when a card leaves.         |
 | Damage                | A floating number, a flash and a shake on whoever was hit.   |
 | HP bars               | Drain smoothly instead of jumping.                           |
-| Block, statuses       | Floating labels (`+5`, `+2 Weak`); Block flashes blue.       |
+| Block, statuses       | Floating labels (`+5`, `+2` icon); Block flashes blue.       |
 | Wearing off           | Poison, Weak, Vulnerable and Frail ticking down say nothing; |
 |                       | "Poison wore off" shows when one reaches 0.                  |
 | Energy orbs           | Change when the card that spent them lands.                  |

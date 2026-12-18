@@ -2863,3 +2863,31 @@ fn resting_the_mouse_on_you_lists_your_statuses() {
     mouse(&mut app, MouseEventKind::Moved, 100, 38);
     assert!(!render(&mut app).contains("Turn end: gain 2 Block"));
 }
+
+#[test]
+fn a_crowd_of_statuses_wraps_instead_of_being_cut_off() {
+    use gloam_core::status::Status::*;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    let all = [
+        Strength, Dexterity, Weak, Vulnerable, Frail, Poison, Miasma, Murk, Fangs, Spite, Thorns,
+        Ritual,
+    ];
+    {
+        let c = &mut app.combat.as_mut().unwrap().combat;
+        for s in all {
+            c.player.statuses.add(s, 2);
+            c.enemies[0].statuses.add(s, 2);
+        }
+    }
+    let text = render(&mut app);
+    for s in all {
+        let glyphs = gloam_tui::icons::status_glyphs(s);
+        assert!(
+            text.matches(&glyphs).count() >= 2,
+            "{s:?} shown on both panels\n{text}"
+        );
+    }
+    assert!(text.contains("Energy"), "{text}");
+    assert!(text.contains("HP 70/70"), "{text}");
+}
