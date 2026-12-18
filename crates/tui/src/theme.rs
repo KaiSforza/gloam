@@ -26,6 +26,8 @@ pub const CARD_GRAY: Color = Color::Rgb(150, 150, 160);
 /// Game words in card text (Weak, Exhaust, ...).
 pub const KEYWORD: Color = Color::Rgb(120, 214, 232);
 
+pub use crate::anim::mix;
+
 pub fn kind_color(kind: CardKind) -> Color {
     match kind {
         CardKind::Attack => ATTACK,

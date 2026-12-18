@@ -134,6 +134,7 @@ fn draw_stage(
                 flash: anim.flash(who),
                 targeted,
                 preview: ui.target_preview(i),
+                pulse_ms: anim.enabled().then(|| anim.now()),
             },
         );
         if c.enemies[i].is_alive() && view == SlotView::Normal {
@@ -251,21 +252,39 @@ fn draw_player(f: &mut Frame, rect: Rect, c: &Combat, hp: i32, energy: i32, flas
     f.render_widget(Paragraph::new(lines), rect);
 }
 
-/// What an enemy means to do, as icons: the damage of an attack, whether it
+/// One intent as a solid badge: the icon (and a number) in dark text on a
+/// colored block, like the cost on a card.
+fn badge(icon: char, text: Option<String>, bg: Color) -> Vec<Span<'static>> {
+    let mut face = format!(" {icon} ");
+    if let Some(t) = text {
+        face = format!(" {icon} {t} ");
+    }
+    vec![
+        Span::styled("▐", fg(bg)),
+        Span::styled(
+            face,
+            Style::new()
+                .fg(Color::Black)
+                .bg(bg)
+                .add_modifier(Modifier::BOLD),
+        ),
+        Span::styled("▌", fg(bg)),
+    ]
+}
+
+/// What an enemy means to do, as badges: the damage of an attack, whether it
 /// will block, and whether it will buff or debuff. Nothing more is shown.
-fn intent_line(c: &Combat, i: usize, mv: EnemyMove) -> Line<'static> {
+///
+/// An attack that will get past your Block glows (and pulses, while
+/// animations are on); one your Block soaks up completely is dimmed.
+fn intent_line(c: &Combat, i: usize, mv: EnemyMove, pulse_ms: Option<u64>) -> Line<'static> {
     let intent = c.intent_for(i, mv);
     let mut parts: Vec<Span<'static>> = Vec::new();
-    let mut push = |icon: char, text: Option<String>, color: Color| {
+    let mut push = |spans: Vec<Span<'static>>| {
         if !parts.is_empty() {
-            parts.push(Span::raw("  "));
+            parts.push(Span::raw(" "));
         }
-        let mut s = icon.to_string();
-        if let Some(t) = text {
-            s.push(' ');
-            s.push_str(&t);
-        }
-        parts.push(Span::styled(s, bold(color)));
+        parts.extend(spans);
     };
     if let Some((d, hits)) = intent.attack {
         let n = if hits > 1 {
@@ -273,17 +292,27 @@ fn intent_line(c: &Combat, i: usize, mv: EnemyMove) -> Line<'static> {
         } else {
             d.to_string()
         };
-        push(icons::INTENT_ATTACK, Some(n), theme::ATTACK);
+        let hurts = d * hits as i32 > c.player.block;
+        let white = Color::Rgb(255, 255, 255);
+        let bg = if !hurts {
+            theme::mix(theme::ATTACK, Color::Rgb(0, 0, 0), 0.5)
+        } else if let Some(ms) = pulse_ms {
+            let wave = 0.5 + 0.5 * (ms as f32 / 1000.0 * std::f32::consts::TAU * 1.2).sin();
+            theme::mix(theme::ATTACK, white, 0.1 + 0.4 * wave)
+        } else {
+            theme::mix(theme::ATTACK, white, 0.2)
+        };
+        push(badge(icons::INTENT_ATTACK, Some(n), bg));
     }
     if intent.block {
-        push(icons::INTENT_BLOCK, None, theme::BLOCK);
+        push(badge(icons::INTENT_BLOCK, None, theme::BLOCK));
     }
     // Stealing and summoning are help for it and harm for you, respectively.
     if intent.debuff || intent.steal {
-        push(icons::INTENT_DEBUFF, None, theme::POWER);
+        push(badge(icons::INTENT_DEBUFF, None, theme::POWER));
     }
     if intent.buff || intent.summon {
-        push(icons::INTENT_BUFF, None, theme::GOOD);
+        push(badge(icons::INTENT_BUFF, None, theme::GOOD));
     }
     centered_line(parts)
 }
@@ -321,6 +350,9 @@ struct EnemyView<'a> {
     flash: Option<Color>,
     targeted: bool,
     preview: Option<(i32, i32, u32)>,
+    /// The animation clock, when animations are on (for the attack badge's
+    /// pulse).
+    pulse_ms: Option<u64>,
 }
 
 /// Art with part of it crumbled away (or none, when `dissolve` is 0), in
@@ -374,7 +406,7 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
     } else {
         Line::raw("")
     };
-    let head = vec![marker, intent_line(c, i, v.intent)];
+    let head = vec![marker, intent_line(c, i, v.intent, v.pulse_ms)];
     let art = center_block(crumbled_art(e.kind, veil, body), w);
     let mut lines = stack(head, art);
     lines.push(health_bar(v.hp, e.max_hp, e.block));

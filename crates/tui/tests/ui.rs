@@ -2309,14 +2309,22 @@ fn the_opening_hand_is_dealt_card_by_card() {
     assert!(app.anim.flights().count() >= 1);
 }
 
+/// A card's cost block is on the screen.
+fn has_card_cost(text: &str) -> bool {
+    (0..=3).any(|n| text.contains(&format!("▐ {n} ▌")))
+}
+
 #[test]
 fn drawn_cards_arrive_and_become_visible() {
     let mut app = animated_fight(&[gloam_core::enemy::EnemyKind::MireLeech]);
     let before = render(&mut app);
-    assert!(!before.contains('▐'), "no card is on screen yet\n{before}");
+    assert!(
+        !has_card_cost(&before),
+        "no card is on screen yet\n{before}"
+    );
     settle(&mut app);
     let after = render(&mut app);
-    assert!(after.contains('▐'), "{after}");
+    assert!(has_card_cost(&after), "{after}");
     let hand = &app.combat.as_ref().unwrap().combat.hand;
     assert!(hand.iter().all(|c| !app.anim.hidden(c.uid)));
 }
@@ -3306,4 +3314,37 @@ fn the_piles_viewer_has_a_tab_for_each_pile() {
     let n = app.combat.as_ref().unwrap().combat.draw.len();
     let text = render(&mut app);
     assert!(text.contains(&format!("Draw pile ({n})")), "{text}");
+}
+
+#[test]
+fn intents_are_solid_badges_that_dim_when_your_block_soaks_them_up() {
+    use gloam_core::enemy::{EnemyKind, EnemyMove};
+    use gloam_tui::icons::INTENT_ATTACK;
+    use ratatui::style::Color;
+    let mut app = fight_against(&[EnemyKind::RotHound]);
+    app.combat.as_mut().unwrap().combat.enemies[0].intent = EnemyMove::HoundLunge; // 3 x2
+    let badge_bg = |app: &mut App| -> Color {
+        let buf = render_buf(app);
+        let icon = INTENT_ATTACK.to_string();
+        let area = buf.area;
+        let (x, y) = (0..area.height)
+            .flat_map(|y| (0..area.width).map(move |x| (x, y)))
+            .find(|&(x, y)| buf[(x, y)].symbol() == icon)
+            .expect("the attack badge");
+        buf[(x, y)].bg
+    };
+    let text = render(&mut app);
+    assert!(text.contains(&format!("▐ {INTENT_ATTACK} 3x2 ▌")), "{text}");
+    let hurting = badge_bg(&mut app);
+    assert_ne!(hurting, Color::Reset, "a solid block");
+    // Block that covers all six damage mutes it.
+    app.combat.as_mut().unwrap().combat.player.block = 20;
+    let soaked = badge_bg(&mut app);
+    let Color::Rgb(r1, ..) = hurting else {
+        panic!("{hurting:?}")
+    };
+    let Color::Rgb(r2, ..) = soaked else {
+        panic!("{soaked:?}")
+    };
+    assert!(r2 < r1, "{soaked:?} should be darker than {hurting:?}");
 }

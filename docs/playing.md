@@ -80,11 +80,13 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
 - **Piles:** Draw (and Exhaust) sit bottom left, Discard bottom right under End Turn,
   and the deck count is top right next to the options gear. Cards fly between them.
 - **Relics:** the top bar shows one icon per relic. Rest the mouse on one to read it.
-- **Characters** have no frame; only cards do. Above each is its intent as icons: the
-  damage of an attack (`3x2` for two hits), a shield if it will block, an up arrow if it
-  will buff itself or its friends, a down arrow if it will debuff you. Nothing more is
-  shown. Below the portrait: a health bar with the HP under it, then status icons. Block
-  turns the whole bar blue and puts the amount inside it.
+- **Characters** have no frame; only cards do. Above each is its intent as solid colored
+  badges: the damage of an attack (`3x2` for two hits), a shield if it will block, an up
+  arrow if it will buff itself or its friends, a down arrow if it will debuff you.
+  Nothing more is shown. An attack that will get past your Block glows and pulses; one
+  your Block soaks up completely is dimmed. Below the portrait: a health bar with the HP
+  under it, then status icons. Block turns the whole bar blue and puts the amount inside
+  it.
 - **Enemies:** rest the mouse on one for its name, HP and Block, what it intends
   to do in words ("deal 8 damage 2 times and apply a weak debuff"; a buff or
   debuff of 3 or more is strong) and what each of its statuses means. Not shown while
