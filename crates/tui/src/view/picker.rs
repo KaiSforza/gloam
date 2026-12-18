@@ -71,7 +71,6 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         .iter()
         .map(|&card| Item {
             card,
-            count: 1,
             // Already upgraded cards can't be upgraded again.
             dim: pick == Pick::RestUpgrade && card.upgraded,
         })

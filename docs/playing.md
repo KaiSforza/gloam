@@ -76,9 +76,15 @@ this fight's draw, discard and exhaust piles. They are different things, so they
 different keys.
 
 Both are grids of cards, like the library: arrows or the mouse move, the highlighted
-card is explained beside the grid, identical cards are one card marked `×3`, `u` shows
-every card upgraded, and the piles have a tab each (`Tab` or `1`-`3`). Esc, the Close
-button or a click on empty space closes them.
+card is explained beside the grid, every card is shown (five Cuts are five cards), `u`
+shows every card upgraded, and the piles have a tab each (`Tab` or `1`-`3`). Esc, the
+Close button or a click on empty space closes them. A pile is listed by name, not in the
+order you will draw.
+
+The library's cards and your deck can be sorted and filtered: `s` steps the sort
+(default, name, cost, type, rarity), `f` the type (all, attack, skill, power, status)
+and `r` the rarity. The three buttons above the cards do the same when clicked, and
+light up when they change what you see. The piles have no filters.
 
 Choosing a card from your deck (to upgrade or remove) is the same grid. For an upgrade,
 Enter on a card shows it centered beside what it becomes, with an arrow between them and

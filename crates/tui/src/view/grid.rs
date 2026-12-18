@@ -2,7 +2,7 @@
 //! piles viewers. The highlighted card is explained in a panel beside it.
 
 use crate::app::{Hit, HitRegion, LIB_COLS, LIB_ROWS};
-use crate::theme::{self, bold, fg};
+use crate::theme::{self, fg};
 use crate::widgets::{
     CARD_H, CARD_W, CardLook, draw_card, draw_tooltip_box, plain_segments, tooltip_lines,
 };
@@ -21,8 +21,6 @@ pub const GRID_H: u16 = LIB_ROWS as u16 * CARD_H;
 #[derive(Clone, Copy, Debug)]
 pub struct Item {
     pub card: CardRef,
-    /// How many copies this stands for (shown when more than one).
-    pub count: usize,
     /// Drawn greyed out (a choice that can't be taken).
     pub dim: bool,
 }
@@ -60,17 +58,6 @@ pub fn draw_grid(
             },
             &plain_segments(item.card),
         );
-        if item.count > 1 {
-            // On the last line of the text area, at the right.
-            f.render_widget(
-                Paragraph::new(Line::styled(
-                    format!("×{}", item.count),
-                    bold(theme::SELECT),
-                ))
-                .right_aligned(),
-                Rect::new(rect.x + 1, rect.bottom() - 2, rect.width - 2, 1),
-            );
-        }
         hits.push(HitRegion { rect, hit: hit(i) });
     }
 }
@@ -105,6 +92,26 @@ pub fn draw_panel(f: &mut Frame, area: Rect, card: CardRef) {
     let lines = tooltip_lines(card, panel.width.saturating_sub(4) as usize);
     let h = (lines.len() as u16 + 2).min(panel.height);
     draw_tooltip_box(f, Rect::new(panel.x, panel.y, panel.width, h), card, lines);
+}
+
+/// The sort and filter chips: click one to step it. Lit when it changes
+/// what is shown.
+pub fn view_chips(
+    f: &mut Frame,
+    x: u16,
+    y: u16,
+    view: &crate::cardview::CardView,
+    hits: &mut Vec<HitRegion>,
+) {
+    for i in 0..3 {
+        let (label, active) = view.label(i);
+        let rect = Rect::new(x + i as u16 * 21, y, 20, 3);
+        button(f, rect, &label, active);
+        hits.push(HitRegion {
+            rect,
+            hit: Hit::View(i),
+        });
+    }
 }
 
 /// A thick-bordered button.

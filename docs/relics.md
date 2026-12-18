@@ -53,4 +53,5 @@
 - **Ancients:** the "random relic" bargains use the same pool as elites.
 - **Bosses:** beating the boss offers a choice of 3 boss relics (fewer if you already own
   some). Taking one forfeits the others. Boss relics are never dropped, sold or offered by
-  ancients. Each has a drawback.
+  ancients. Each has a drawback. The reward screen has a "Choose a relic" option that
+  opens them side by side, like a card choice; rest on one for its details.

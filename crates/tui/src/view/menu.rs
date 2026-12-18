@@ -216,7 +216,11 @@ fn draw_rewards(
     }
 
     // Everything else as rows below the cards.
-    let list_y = card_y + CARD_H + 2;
+    let list_y = if cards.is_empty() {
+        card_y
+    } else {
+        card_y + CARD_H + 2
+    };
     let mut row_y = list_y;
     let mut looked_at: Option<Rect> = None;
     for (i, e) in entries.iter().enumerate() {
@@ -249,6 +253,118 @@ fn draw_rewards(
     }
 }
 
+const RELIC_W: u16 = 24;
+const RELIC_H: u16 = 15;
+
+/// The boss relics, laid out like a card choice: a tall tile each, the
+/// highlighted one raised and explained in a popup beside the row.
+fn draw_relic_choice(
+    f: &mut Frame,
+    area: Rect,
+    app: &mut App,
+    title: &str,
+    entries: &[Entry],
+    cursor: usize,
+) {
+    let rect = centered(area, REWARDS_W, 37);
+    let block = Block::bordered()
+        .border_type(BorderType::Rounded)
+        .border_style(fg(theme::ACCENT))
+        .title(Line::styled(format!(" {title} "), bold(theme::TEXT)));
+    let inner = block.inner(rect);
+    f.render_widget(block, rect);
+    f.render_widget(
+        Paragraph::new(vec![
+            Line::styled("Choose a boss relic", bold(theme::GOLD)),
+            Line::styled("You keep one. The others are lost.", fg(theme::DIM)),
+        ]),
+        Rect::new(inner.x + 2, inner.y + 1, inner.width.saturating_sub(4), 2),
+    );
+
+    let relics: Vec<(usize, gloam_core::relic::RelicId)> = entries
+        .iter()
+        .enumerate()
+        .filter_map(|(i, e)| match e.preview {
+            Some(Preview::Relic(r)) if matches!(e.choice, Choice::BossRelic(_)) => Some((i, r)),
+            _ => None,
+        })
+        .collect();
+    let step = RELIC_W + 3;
+    let total = (relics.len() as u16 * step).saturating_sub(3);
+    let x0 = inner.x + inner.width.saturating_sub(total) / 2;
+    let top = inner.y + 4;
+    let mut tip: Option<(Rect, gloam_core::relic::RelicId)> = None;
+    for (slot, (i, relic)) in relics.iter().enumerate() {
+        let selected = *i == cursor;
+        let x = x0 + slot as u16 * step;
+        let r = Rect::new(x, if selected { top } else { top + 1 }, RELIC_W, RELIC_H);
+        let border = if selected {
+            Style::new().fg(theme::SELECT).add_modifier(Modifier::BOLD)
+        } else {
+            fg(theme::GOLD)
+        };
+        let block = Block::bordered()
+            .border_type(BorderType::Rounded)
+            .border_style(border)
+            .title_bottom(Line::styled(" Boss relic ", fg(theme::GOLD)).right_aligned());
+        let inside = block.inner(r);
+        f.render_widget(ratatui::widgets::Clear, r);
+        f.render_widget(block, r);
+        let mut lines = vec![
+            Line::raw(""),
+            Line::styled(icons::relic(*relic).to_string(), bold(theme::ACCENT)),
+            Line::raw(""),
+            Line::styled(relic.name().to_string(), bold(theme::TEXT)),
+            Line::styled("─".repeat(inside.width as usize), fg(theme::DIM)),
+        ];
+        for l in crate::widgets::wrap_text(relic.description(), inside.width as usize - 2) {
+            lines.push(Line::styled(l, fg(theme::TEXT)));
+        }
+        f.render_widget(
+            Paragraph::new(lines).alignment(ratatui::layout::Alignment::Center),
+            inside,
+        );
+        app.hits.push(HitRegion {
+            rect: Rect::new(x, top, RELIC_W, RELIC_H + 1),
+            hit: Hit::Choice(*i),
+        });
+        if selected && app.tip_ready(*i) {
+            tip = Some((Rect::new(x, top, RELIC_W, RELIC_H), *relic));
+        }
+    }
+    if let Some((anchor, relic)) = tip {
+        draw_info_tooltip(
+            f,
+            inner,
+            anchor,
+            TipSide::Below,
+            &format!("{} {}", icons::relic(relic), relic.name()),
+            theme::ACCENT,
+            relic_tooltip_lines(relic, (TIP_W - 4) as usize),
+        );
+    }
+
+    // Back, as a row under the relics.
+    let mut row_y = inner.bottom().saturating_sub(ROWS_PER_ENTRY + 1);
+    for (i, e) in entries.iter().enumerate() {
+        if matches!(e.choice, Choice::BossRelic(_)) {
+            continue;
+        }
+        let row = Rect::new(
+            inner.x + 1,
+            row_y,
+            inner.width.saturating_sub(2),
+            ROWS_PER_ENTRY - 1,
+        );
+        draw_entry(f, row, e, i == cursor, app.anim.pulse(i));
+        app.hits.push(HitRegion {
+            rect: row,
+            hit: Hit::Choice(i),
+        });
+        row_y += ROWS_PER_ENTRY;
+    }
+}
+
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     app.anim.observe_cursor(app.screen() as u8, app.cursor);
     if app.picking.is_some() {
@@ -263,7 +379,11 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     let entries = app.entries();
     let cursor = app.cursor.min(entries.len().saturating_sub(1));
     if app.screen() == Screen::Rewards && app.picking.is_none() {
-        draw_rewards(f, area, app, &title, head, &entries, cursor);
+        if app.choosing_relic {
+            draw_relic_choice(f, area, app, &title, &entries, cursor);
+        } else {
+            draw_rewards(f, area, app, &title, head, &entries, cursor);
+        }
         return;
     }
 

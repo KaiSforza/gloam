@@ -326,11 +326,6 @@ impl CombatUi {
             .damage_preview(&self.combat.player.statuses, &e.statuses)
     }
 
-    /// How many of each distinct card (upgraded ones counted apart), by name.
-    pub fn pile_counts(cards: &[gloam_core::card::Card]) -> Vec<(CardRef, usize)> {
-        Self::count_refs(cards.iter().map(|c| c.card_ref()))
-    }
-
     /// The cards in a pile: 0 is the draw pile, 1 the discard pile and 2
     /// the exhaust pile.
     pub fn pile_refs(&self, which: usize) -> Vec<CardRef> {
@@ -340,18 +335,6 @@ impl CombatUi {
             _ => &self.combat.exhaust,
         };
         pile.iter().map(|c| c.card_ref()).collect()
-    }
-
-    pub fn count_refs(cards: impl IntoIterator<Item = CardRef>) -> Vec<(CardRef, usize)> {
-        let mut counts: Vec<(CardRef, usize)> = Vec::new();
-        for c in cards {
-            match counts.iter_mut().find(|(r, _)| *r == c) {
-                Some((_, n)) => *n += 1,
-                None => counts.push((c, 1)),
-            }
-        }
-        counts.sort_by_key(|(r, _)| (r.id.def().name, r.upgraded));
-        counts
     }
 }
 
@@ -597,26 +580,6 @@ mod tests {
         let text = u.log.join("\n");
         assert!(text.contains("Mire Leech uses"), "{text}");
         assert!(text.contains("-- Turn 2 --"), "{text}");
-    }
-
-    #[test]
-    fn pile_counts_are_grouped_and_sorted() {
-        let cards: Vec<Card> = [CardId::Shroud, CardId::Cut, CardId::Shroud]
-            .iter()
-            .enumerate()
-            .map(|(i, &id)| Card {
-                uid: i as u32,
-                id,
-                upgraded: false,
-            })
-            .collect();
-        assert_eq!(
-            CombatUi::pile_counts(&cards),
-            vec![
-                (CardRef::new(CardId::Cut), 1),
-                (CardRef::new(CardId::Shroud), 2)
-            ]
-        );
     }
 
     #[test]

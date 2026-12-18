@@ -185,29 +185,16 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         if item.sold {
             sold_slot(f, rect, idx == cursor);
         } else {
-            tile(
-                f,
-                rect,
-                Some(icons::relic(item.item)),
-                theme::ACCENT,
-                idx == cursor,
-            );
-            st.centered(
-                f,
-                x,
-                TOP + TILE_H,
-                TILE_W,
-                item.item.name(),
-                bold(theme::TEXT),
-            );
-            st.price(
-                f,
-                x,
-                TOP + TILE_H + 1,
-                TILE_W,
-                item.price,
-                gold >= item.price,
-            );
+            // Like the cards, what can't be paid for is grayed out.
+            let affordable = gold >= item.price;
+            let (color, name) = if affordable {
+                (theme::ACCENT, bold(theme::TEXT))
+            } else {
+                (theme::DIM, fg(theme::DIM))
+            };
+            tile(f, rect, Some(icons::relic(item.item)), color, idx == cursor);
+            st.centered(f, x, TOP + TILE_H, TILE_W, item.item.name(), name);
+            st.price(f, x, TOP + TILE_H + 1, TILE_W, item.price, affordable);
         }
         regions.push((st.rect(x, TOP, TILE_W, SLOT_H), idx));
     }

@@ -452,11 +452,10 @@ fn the_deck_overlay_opens_and_closes() {
     let text = render(&mut app);
     let title = format!("Your deck ({})", app.run.deck.len());
     assert!(text.contains(&title), "{title} missing\n{text}");
-    // Cards, not lines: the five Cuts are one card with a count.
-    assert!(
-        text.contains("Cut") && text.contains("Shroud") && text.contains("×5"),
-        "{text}"
-    );
+    // Cards, not lines, and every one of them: five Cuts are five cards.
+    assert!(text.contains("Shroud"), "{text}");
+    assert!(text.matches("Cut").count() >= 5, "{text}");
+    assert!(!text.contains('×'), "no counts, just the cards\n{text}");
     // Other keys are ignored while it is open.
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.overlay, None);
@@ -1941,7 +1940,8 @@ fn the_deck_lists_real_upgrades_separately() {
     app.run.deck[0].upgraded = true; // one of the five Cuts
     ch(&mut app, 'd');
     let text = render(&mut app);
-    assert!(text.contains("Cut+") && text.contains("×4"), "{text}");
+    assert!(text.contains("Cut+"), "{text}");
+    assert!(!text.contains('×'), "{text}");
 }
 
 #[test]
@@ -2018,6 +2018,13 @@ fn the_boss_reward_offers_a_choice_of_boss_relics() {
     app.run.act_complete = true;
     key(&mut app, KeyCode::Char('r'));
     assert_eq!(app.screen(), Screen::Rewards);
+    // The relics are behind one choice, like a card reward.
+    let text = render(&mut app);
+    assert!(text.contains("Choose a relic"), "{text}");
+    assert!(!text.contains(RelicId::BloodiedBanner.name()), "{text}");
+    key(&mut app, KeyCode::Down); // past the gold
+    key(&mut app, KeyCode::Enter);
+    assert!(app.choosing_relic);
     let text = render(&mut app);
     for r in [
         RelicId::ObsidianCrown,
@@ -2027,14 +2034,11 @@ fn the_boss_reward_offers_a_choice_of_boss_relics() {
         assert!(text.contains(r.name()), "{} missing\n{text}", r.name());
     }
     assert!(text.contains("Boss relic"), "{text}");
-    assert!(
-        text.contains("Max HP") || text.contains("max HP"),
-        "drawbacks are shown\n{text}"
-    );
+    assert!(text.contains("pickup"), "drawbacks are shown\n{text}");
     // Take the second (Bloodied Banner): the others go.
-    key(&mut app, KeyCode::Down); // past the gold
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Enter);
+    assert!(!app.choosing_relic);
     assert!(app.run.relics.contains(&RelicId::BloodiedBanner));
     assert!(!app.run.relics.contains(&RelicId::ObsidianCrown));
     assert!(app.run.rewards.as_ref().unwrap().boss_relics.is_none());
@@ -3789,4 +3793,182 @@ fn using_a_rest_site_leaves_nothing_to_go_back_to() {
     assert!(!text.contains("You left"), "{text}");
     key(&mut app, KeyCode::Char('r'));
     assert_eq!(app.screen(), Screen::Map);
+}
+
+fn boss_rewards(app: &mut App) {
+    use gloam_core::relic::RelicId;
+    app.run.offers.clear();
+    app.run.rewards = Some(gloam_core::rewards::Rewards {
+        gold: None,
+        cards: None,
+        relic: None,
+        boss_relics: Some(vec![
+            RelicId::ObsidianCrown,
+            RelicId::BloodiedBanner,
+            RelicId::ChaliceOfRot,
+        ]),
+    });
+    app.run.act_complete = true;
+    key(app, KeyCode::Char('r'));
+    assert_eq!(app.screen(), Screen::Rewards);
+}
+
+#[test]
+fn the_boss_relics_open_like_a_card_choice_with_a_hover() {
+    let mut app = App::new(seed());
+    boss_rewards(&mut app);
+    key(&mut app, KeyCode::Enter); // Choose a relic
+    assert!(app.choosing_relic);
+    let text = render(&mut app);
+    assert!(text.contains("Choose a boss relic"), "{text}");
+    assert!(text.contains("Back"), "{text}");
+    // Each relic is a region to point at.
+    let regions = app
+        .hits
+        .iter()
+        .filter(|h| matches!(h.hit, Hit::Choice(_)))
+        .count();
+    assert_eq!(regions, 4, "three relics and Back");
+    // Resting on one explains it.
+    key(&mut app, KeyCode::Right);
+    app.tick(1000);
+    let text = render(&mut app);
+    let name = gloam_core::relic::RelicId::BloodiedBanner.name();
+    assert!(
+        text.matches(name).count() >= 2,
+        "in its tile and in the hover\n{text}"
+    );
+}
+
+#[test]
+fn escape_leaves_the_relics_for_the_rewards_not_the_map() {
+    let mut app = App::new(seed());
+    boss_rewards(&mut app);
+    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Esc);
+    assert!(!app.choosing_relic);
+    assert_eq!(app.screen(), Screen::Rewards);
+    // Back does the same.
+    key(&mut app, KeyCode::Enter);
+    assert!(app.choosing_relic);
+    for _ in 0..3 {
+        key(&mut app, KeyCode::Down);
+    }
+    key(&mut app, KeyCode::Enter);
+    assert!(!app.choosing_relic);
+    assert_eq!(app.screen(), Screen::Rewards);
+}
+
+#[test]
+fn relics_you_cannot_afford_are_grayed_out_like_the_cards() {
+    use gloam_tui::app::Choice;
+    let mut app = at_a_shop();
+    let at = entry_index(&app, Choice::BuyRelic(0));
+    // Somewhere else, so the relic isn't highlighted.
+    app.cursor = 0;
+    render(&mut app);
+    let rect = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::Choice(at))
+        .unwrap()
+        .rect;
+    // The top left corner of its tile.
+    let corner = (rect.x, rect.y);
+    let can = fg_at(&mut app, corner.0, corner.1);
+    assert_ne!(can, theme::DIM);
+    app.run.gold = 1;
+    let cannot = fg_at(&mut app, corner.0, corner.1);
+    assert_eq!(cannot, theme::DIM);
+}
+
+#[test]
+fn the_deck_can_be_sorted_and_filtered() {
+    let mut app = App::new(seed());
+    app.run.offers.clear();
+    ch(&mut app, 'd');
+    let all = app.overlay_len();
+    assert_eq!(all, app.run.deck.len());
+    let text = render(&mut app);
+    for want in ["Sort: Default", "Type: All", "Rarity: All"] {
+        assert!(text.contains(want), "{want} missing\n{text}");
+    }
+    // Type: attacks only.
+    ch(&mut app, 'f');
+    let attacks = app.overlay_cards();
+    assert!(!attacks.is_empty() && attacks.len() < all);
+    assert!(
+        attacks
+            .iter()
+            .all(|c| c.def().kind == gloam_core::card::CardKind::Attack)
+    );
+    assert!(render(&mut app).contains("Type: Attack"));
+    // Sorted by name.
+    ch(&mut app, 's');
+    let names: Vec<_> = app
+        .overlay_cards()
+        .iter()
+        .map(|c| c.id.def().name)
+        .collect();
+    let mut sorted = names.clone();
+    sorted.sort();
+    assert_eq!(names, sorted);
+    // The filters are the deck's own: closing and reopening keeps them.
+    key(&mut app, KeyCode::Esc);
+    ch(&mut app, 'd');
+    assert_eq!(app.overlay_len(), attacks.len());
+}
+
+#[test]
+fn the_deck_filters_work_with_the_mouse() {
+    let mut app = App::new(seed());
+    app.run.offers.clear();
+    ch(&mut app, 'd');
+    render(&mut app);
+    click_hit(&mut app, Hit::View(1));
+    assert!(app.deck_view.kind.is_some());
+    render(&mut app);
+    click_hit(&mut app, Hit::View(2));
+    assert!(app.deck_view.rarity.is_some());
+}
+
+#[test]
+fn the_piles_are_not_filtered_and_do_not_show_their_order() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    ch(&mut app, 'p');
+    let text = render(&mut app);
+    assert!(!text.contains("Sort:"), "{text}");
+    ch(&mut app, 'f');
+    assert_eq!(app.deck_view.kind, None);
+    let names: Vec<_> = app
+        .overlay_cards()
+        .iter()
+        .map(|c| c.id.def().name)
+        .collect();
+    let mut sorted = names.clone();
+    sorted.sort();
+    assert_eq!(names, sorted, "listed by name, not in draw order");
+}
+
+#[test]
+fn the_library_cards_can_be_sorted_and_filtered() {
+    let mut app = App::main_menu(seed());
+    ch(&mut app, '3');
+    key(&mut app, KeyCode::Enter);
+    let all = app.library_len();
+    let text = render(&mut app);
+    assert!(text.contains("Sort: Default"), "{text}");
+    ch(&mut app, 'r');
+    assert!(app.library_len() < all);
+    assert!(render(&mut app).contains("Rarity: Starter"));
+    // Nothing is selected past the end of the shorter list.
+    key(&mut app, KeyCode::End);
+    assert!(app.library.cursor < app.library_len());
+    ch(&mut app, 's');
+    ch(&mut app, 'f');
+    assert_eq!(app.library.view.sort.name(), "Name");
+    // The other tabs have no chips.
+    ch(&mut app, '2');
+    assert!(!render(&mut app).contains("Sort:"));
 }

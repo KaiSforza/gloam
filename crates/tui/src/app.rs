@@ -2,6 +2,7 @@
 //! the same few operations, so everything is reachable either way.
 
 use crate::anim::{Anchor, Anchors, Anim, AnimSpeed, SchedCtx};
+use crate::cardview::CardView;
 use crate::combat_ui::CombatUi;
 use crate::icons;
 use crate::store::SavedRun;
@@ -129,6 +130,8 @@ pub enum Hit {
     LibItem(usize),
     /// The library's back button.
     LibBack,
+    /// A filter or sort chip above the cards: 0 sort, 1 type, 2 rarity.
+    View(usize),
 }
 
 /// Which button of the quit dialog is highlighted.
@@ -211,6 +214,8 @@ pub struct LibraryState {
     pub scroll: usize,
     /// Show cards in their upgraded form.
     pub upgraded: bool,
+    /// How the cards are filtered and sorted.
+    pub view: CardView,
 }
 
 /// What the viewer opened with `d` or `p` shows.
@@ -268,6 +273,10 @@ pub enum Choice {
     Proceed,
     /// Reopen unclaimed rewards.
     ReviewRewards,
+    /// Open the boss relics to choose one.
+    ChooseRelic,
+    /// Close the boss relics, to the rewards.
+    BackFromRelics,
     RestHeal,
     RestUpgrade,
     RestRemove,
@@ -398,6 +407,8 @@ pub struct App {
     /// Deck / pile viewer.
     pub overlay: Option<Overlay>,
     /// The card being looked at in the deck / piles viewer.
+    /// How the deck viewer is filtered and sorted.
+    pub deck_view: CardView,
     pub overlay_cursor: usize,
     /// The pile showing in the piles viewer (draw, discard, exhaust).
     pub overlay_tab: usize,
@@ -408,6 +419,8 @@ pub struct App {
     /// Whether the rewards screen is showing. Closing it (to look at the map)
     /// doesn't forfeit anything; that only happens on entering the next room.
     pub rewards_open: bool,
+    /// The boss relics are open to choose from.
+    pub choosing_relic: bool,
     pub notice: Option<String>,
     /// Asking whether to quit. Nothing else reacts while this is open.
     pub confirm_quit: bool,
@@ -477,6 +490,7 @@ impl App {
             pick_preview: None,
             show_upgrades: false,
             rewards_open: false,
+            choosing_relic: false,
             notice: None,
             confirm_quit: false,
             confirm_sel: ConfirmSel::No,
@@ -492,7 +506,9 @@ impl App {
                 cursor: 0,
                 scroll: 0,
                 upgraded: false,
+                view: CardView::default(),
             },
+            deck_view: CardView::default(),
             run_started: false,
             anim: Anim::default(),
             anchors: Anchors::default(),
@@ -850,6 +866,14 @@ impl App {
         if self.run.rewards.is_none() {
             self.rewards_open = false;
         }
+        if self
+            .run
+            .rewards
+            .as_ref()
+            .is_none_or(|r| r.boss_relics.is_none())
+        {
+            self.choosing_relic = false;
+        }
         if self.combat.is_some() || self.run.dead || !self.run.offers.is_empty() {
             return;
         }
@@ -940,6 +964,30 @@ impl App {
                     .color(color)
                 })
                 .collect(),
+            Screen::Rewards if self.choosing_relic => {
+                let mut v: Vec<Entry> = run
+                    .rewards
+                    .as_ref()
+                    .and_then(|rw| rw.boss_relics.as_ref())
+                    .map(|relics| {
+                        relics
+                            .iter()
+                            .enumerate()
+                            .map(|(i, r)| {
+                                Entry::new(Choice::BossRelic(i), r.name(), r.description())
+                                    .preview(Some(Preview::Relic(*r)))
+                                    .color(theme::GOLD)
+                            })
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                v.push(Entry::new(
+                    Choice::BackFromRelics,
+                    "Back",
+                    "Look at the other spoils.",
+                ));
+                v
+            }
             Screen::Rewards => {
                 let mut v = Vec::new();
                 if let Some(rw) = &run.rewards {
@@ -963,17 +1011,14 @@ impl App {
                         }
                     }
                     if let Some(relics) = &rw.boss_relics {
-                        for (i, r) in relics.iter().enumerate() {
-                            v.push(
-                                Entry::new(
-                                    Choice::BossRelic(i),
-                                    format!("Boss relic: {}", r.name()),
-                                    r.description(),
-                                )
-                                .preview(Some(Preview::Relic(*r)))
-                                .color(theme::GOLD),
-                            );
-                        }
+                        v.push(
+                            Entry::new(
+                                Choice::ChooseRelic,
+                                format!("{} Choose a relic", icons::RELIC),
+                                format!("Take one of {} boss relics.", relics.len()),
+                            )
+                            .color(theme::GOLD),
+                        );
                     }
                     if let Some(r) = rw.relic {
                         v.push(
@@ -1256,6 +1301,16 @@ impl App {
                 self.rewards_open = false;
                 Ok(())
             }
+            Choice::ChooseRelic => {
+                self.choosing_relic = true;
+                self.cursor = 0;
+                Ok(())
+            }
+            Choice::BackFromRelics => {
+                self.choosing_relic = false;
+                self.cursor = 0;
+                Ok(())
+            }
             Choice::ReviewRewards => {
                 self.rewards_open = self.run.rewards.is_some();
                 Ok(())
@@ -1364,6 +1419,7 @@ impl App {
             cursor: 0,
             scroll: 0,
             upgraded: false,
+            view: CardView::default(),
         };
         self.mode = Mode::Library;
     }
@@ -1439,10 +1495,50 @@ impl App {
 
     /// Move the library cursor by `delta` items, keeping it on screen.
     fn lib_move(&mut self, delta: i32) {
-        let len = self.library.tab.len();
+        let len = self.library_len();
+        if len == 0 {
+            self.library.cursor = 0;
+            return;
+        }
         let cursor = (self.library.cursor as i32 + delta).clamp(0, len as i32 - 1);
         self.library.cursor = cursor as usize;
         self.lib_scroll_to_cursor();
+    }
+
+    /// The library's cards, filtered and sorted.
+    pub fn library_cards(&self) -> Vec<CardRef> {
+        self.library.view.apply(
+            CardId::ALL
+                .iter()
+                .map(|&id| CardRef {
+                    id,
+                    upgraded: self.library.upgraded,
+                })
+                .collect(),
+        )
+    }
+
+    /// How many things the open library tab lists.
+    pub fn library_len(&self) -> usize {
+        match self.library.tab {
+            LibTab::Cards => self.library_cards().len(),
+            other => other.len(),
+        }
+    }
+
+    /// Step the sort (0), type filter (1) or rarity filter (2) of whatever
+    /// list of cards is showing: the library's, or the deck's.
+    fn cycle_view(&mut self, which: usize) {
+        if self.mode == Mode::Library {
+            if self.library.tab == LibTab::Cards {
+                self.library.view.cycle(which);
+                self.library.cursor = 0;
+                self.library.scroll = 0;
+            }
+        } else if self.overlay == Some(Overlay::Deck) {
+            self.deck_view.cycle(which);
+            self.overlay_cursor = 0;
+        }
     }
 
     fn lib_scroll_to_cursor(&mut self) {
@@ -1479,7 +1575,16 @@ impl App {
             KeyCode::Esc | KeyCode::Backspace | KeyCode::Char('q') => self.close_library(),
             KeyCode::Tab => self.lib_cycle_tab(1),
             KeyCode::BackTab => self.lib_cycle_tab(-1),
-            KeyCode::Char('u') => self.library.upgraded = !self.library.upgraded,
+            KeyCode::Char('u') => {
+                self.library.upgraded = !self.library.upgraded;
+                self.library.cursor = self
+                    .library
+                    .cursor
+                    .min(self.library_len().saturating_sub(1));
+            }
+            KeyCode::Char('s') if cards => self.cycle_view(0),
+            KeyCode::Char('f') if cards => self.cycle_view(1),
+            KeyCode::Char('r') if cards => self.cycle_view(2),
             KeyCode::Char('1') => self.lib_set_tab(LibTab::Cards),
             KeyCode::Char('2') => self.lib_set_tab(LibTab::Relics),
             KeyCode::Char('3') => self.lib_set_tab(LibTab::Enemies),
@@ -1490,7 +1595,7 @@ impl App {
             KeyCode::Up | KeyCode::Char('k') => self.lib_move(-cols),
             KeyCode::Down | KeyCode::Char('j') => self.lib_move(cols),
             KeyCode::Home => self.lib_move(-(self.library.cursor as i32)),
-            KeyCode::End => self.lib_move(self.library.tab.len() as i32),
+            KeyCode::End => self.lib_move(self.library_len() as i32),
             _ => {}
         }
     }
@@ -1670,21 +1775,31 @@ impl App {
 
     /// How many distinct cards the viewer is showing right now.
     pub fn overlay_len(&self) -> usize {
-        let upgraded = self.show_upgrades;
-        let cards: Vec<CardRef> = match self.overlay {
-            Some(Overlay::Deck) => self.run.deck.clone(),
-            Some(Overlay::Piles) => self
-                .combat
-                .as_ref()
-                .map(|ui| ui.pile_refs(self.overlay_tab))
-                .unwrap_or_default(),
+        self.overlay_cards().len()
+    }
+
+    /// The cards the viewer lists: the deck as filtered and sorted, or a pile
+    /// (always sorted by name, so a pile doesn't give away what comes next).
+    pub fn overlay_cards(&self) -> Vec<CardRef> {
+        let mut cards: Vec<CardRef> = match self.overlay {
+            Some(Overlay::Deck) => self.deck_view.apply(self.run.deck.clone()),
+            Some(Overlay::Piles) => {
+                let mut v = self
+                    .combat
+                    .as_ref()
+                    .map(|ui| ui.pile_refs(self.overlay_tab))
+                    .unwrap_or_default();
+                v.sort_by_key(|c| (c.id.def().name, c.upgraded));
+                v
+            }
             Some(Overlay::Map) | None => Vec::new(),
         };
-        CombatUi::count_refs(cards.into_iter().map(|c| CardRef {
-            upgraded: c.upgraded || upgraded,
-            ..c
-        }))
-        .len()
+        if self.show_upgrades {
+            for c in &mut cards {
+                c.upgraded = true;
+            }
+        }
+        cards
     }
 
     fn overlay_set_tab(&mut self, tab: usize) {
@@ -1708,6 +1823,9 @@ impl App {
             KeyCode::Down | KeyCode::Char('j') => step(self, cols),
             KeyCode::Home => step(self, -len),
             KeyCode::End => step(self, len),
+            KeyCode::Char('s') if self.overlay == Some(Overlay::Deck) => self.cycle_view(0),
+            KeyCode::Char('f') if self.overlay == Some(Overlay::Deck) => self.cycle_view(1),
+            KeyCode::Char('r') if self.overlay == Some(Overlay::Deck) => self.cycle_view(2),
             KeyCode::Tab if self.overlay == Some(Overlay::Piles) => {
                 self.overlay_set_tab((self.overlay_tab + 1) % 3)
             }
@@ -1731,6 +1849,7 @@ impl App {
             }
             MouseEventKind::Down(MouseButton::Left) => match self.hit_at(m.column, m.row) {
                 Some(Hit::LibTab(i)) => self.overlay_set_tab(i),
+                Some(Hit::View(i)) => self.cycle_view(i),
                 Some(Hit::LibItem(i)) => self.overlay_cursor = i,
                 // Anywhere else closes it.
                 _ => self.overlay = None,
@@ -1893,7 +2012,14 @@ impl App {
             }
             KeyCode::Enter | KeyCode::Char(' ') => self.activate_cursor(),
             // Esc on the rewards screen is the same as continuing to the map.
-            KeyCode::Esc if self.screen() == Screen::Rewards => self.rewards_open = false,
+            KeyCode::Esc if self.screen() == Screen::Rewards => {
+                if self.choosing_relic {
+                    self.choosing_relic = false;
+                    self.cursor = 0;
+                } else {
+                    self.rewards_open = false;
+                }
+            }
             KeyCode::Char('r')
                 if matches!(self.screen(), Screen::ActComplete | Screen::Victory) =>
             {
@@ -2130,6 +2256,7 @@ impl App {
             MouseEventKind::Down(MouseButton::Left) => match self.hit_at(m.column, m.row) {
                 Some(Hit::LibTab(i)) => self.lib_set_tab(LibTab::ALL[i.min(2)]),
                 Some(Hit::LibItem(i)) => self.library.cursor = i,
+                Some(Hit::View(i)) => self.cycle_view(i),
                 Some(Hit::LibBack) => self.close_library(),
                 _ => {}
             },
@@ -2239,6 +2366,7 @@ impl App {
             | Hit::ConfirmNo
             | Hit::LibTab(_)
             | Hit::LibItem(_)
+            | Hit::View(_)
             | Hit::LibBack => {}
             Hit::Choice(i) => {
                 self.cursor = i;

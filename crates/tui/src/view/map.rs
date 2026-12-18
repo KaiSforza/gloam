@@ -341,10 +341,7 @@ fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
         lines.push(Line::raw(""));
         lines.push(Line::styled(format!("You left {what}"), bold(theme::GOLD)));
         return_row = Some(lines.len());
-        lines.push(Line::styled(
-            "  [r] go back in (until you enter the next room)  ",
-            bold(theme::SELECT),
-        ));
+        lines.push(Line::styled("  [r] go back in  ", bold(theme::SELECT)));
     }
 
     lines.push(Line::raw(""));

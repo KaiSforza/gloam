@@ -62,6 +62,7 @@ its price), a crossed-out box for card removal, and a wonky cash register.
 - **Looking at things:** a card, relic or the removal box explains itself after a short
   pause, like cards in a fight. Relics and removal show their price, and how many gold
   you are short when you can't pay.
+- **Can't afford it:** cards and relics you can't pay for are grayed out.
 - **The register:** its display counts the gold spent in every shop this run. Looking at
   it prints a receipt: what was bought in this shop, the totals and the gold left.
 - **Buying:** Enter (or a click) buys. A bought item leaves a dashed SOLD slot. Leave

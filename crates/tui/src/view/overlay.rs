@@ -2,7 +2,6 @@
 //! like the library, with the highlighted one explained beside it.
 
 use crate::app::{App, Hit, HitRegion, Overlay};
-use crate::combat_ui::CombatUi;
 use crate::theme::{self, bold, fg};
 use crate::view::grid::{self, Item, button};
 use gloam_core::card::CardRef;
@@ -13,22 +12,6 @@ use ratatui::widgets::{Block, BorderType, Clear};
 
 const TAB_W: u16 = 22;
 const PILES: [&str; 3] = ["Draw pile", "Discard pile", "Exhausted"];
-
-/// The cards as they should be listed: as they are, or all shown upgraded,
-/// with identical ones counted together.
-fn shown(cards: Vec<CardRef>, all_upgraded: bool) -> Vec<Item> {
-    CombatUi::count_refs(cards.into_iter().map(|c| CardRef {
-        upgraded: c.upgraded || all_upgraded,
-        ..c
-    }))
-    .into_iter()
-    .map(|(card, count)| Item {
-        card,
-        count,
-        dim: false,
-    })
-    .collect()
-}
 
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
     f.render_widget(Clear, area);
@@ -48,10 +31,6 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
         (Overlay::Piles, Some(ui)) => [ui.pile_refs(0), ui.pile_refs(1), ui.pile_refs(2)],
         _ => [Vec::new(), Vec::new(), Vec::new()],
     };
-    let cards = match which {
-        Overlay::Deck | Overlay::Map => app.run.deck.clone(),
-        Overlay::Piles => piles[app.overlay_tab.min(2)].clone(),
-    };
 
     // Tabs for the three piles, and a way out.
     if which == Overlay::Piles {
@@ -69,6 +48,10 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
             });
         }
     }
+    if which == Overlay::Deck {
+        let view = app.deck_view;
+        grid::view_chips(f, inner.x + 1, inner.y, &view, &mut app.hits);
+    }
     let back = Rect::new(inner.right().saturating_sub(16), inner.y, 15, 3);
     button(f, back, "Close (Esc)", false);
     app.hits.push(HitRegion {
@@ -76,7 +59,11 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
         hit: Hit::LibBack,
     });
 
-    let items = shown(cards, preview);
+    let items: Vec<Item> = app
+        .overlay_cards()
+        .into_iter()
+        .map(|card| Item { card, dim: false })
+        .collect();
     app.overlay_cursor = app.overlay_cursor.min(items.len().saturating_sub(1));
     let content = Rect::new(
         inner.x + 1,
@@ -85,9 +72,14 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
         inner.height.saturating_sub(5),
     );
     if items.is_empty() {
+        let what = if which == Overlay::Deck {
+            "no card matches these filters"
+        } else {
+            "empty"
+        };
         f.render_widget(
-            ratatui::widgets::Paragraph::new(Line::styled("empty", fg(theme::DIM))),
-            Rect::new(content.x + 1, content.y, 20, 1),
+            ratatui::widgets::Paragraph::new(Line::styled(what, fg(theme::DIM))),
+            Rect::new(content.x + 1, content.y, 40, 1),
         );
     }
     grid::draw_grid(
@@ -105,7 +97,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
             if which == Overlay::Piles {
                 "Tab or 1-3 switch piles   u shows upgrades"
             } else {
-                "u shows every card upgraded"
+                "s sort   f type   r rarity   u shows every card upgraded"
             },
             fg(theme::DIM),
         )

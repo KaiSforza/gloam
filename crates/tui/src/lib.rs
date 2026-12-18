@@ -3,6 +3,7 @@
 
 pub mod anim;
 pub mod app;
+pub mod cardview;
 pub mod combat_ui;
 pub mod icons;
 pub mod store;

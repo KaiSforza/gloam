@@ -6,7 +6,6 @@ use crate::widgets::{
     CARD_H, CARD_W, CardLook, art_lines, centered, draw_card, draw_tooltip_box, enemy_art,
     plain_segments, tooltip_lines,
 };
-use gloam_core::card::{CardId, CardRef};
 use gloam_core::encounter::EncounterId;
 use gloam_core::enemy::{EnemyKind, MoveAction};
 use gloam_core::relic::{Rarity, RelicId};
@@ -42,7 +41,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     }
     f.render_widget(
         Paragraph::new(Line::styled(
-            "Tab or 1-3 switch   arrows move   wheel scrolls   u upgraded cards   Esc back",
+            "Tab or 1-3 switch   arrows move   wheel scrolls   s sort   f type   r rarity   u upgraded cards   Esc back",
             fg(theme::DIM),
         ))
         .alignment(Alignment::Center),
@@ -84,6 +83,11 @@ fn draw_tabs(f: &mut Frame, inner: Rect, app: &mut App) {
             hit: Hit::LibTab(i),
         });
     }
+    if app.library.tab == LibTab::Cards {
+        let view = app.library.view;
+        let x = inner.x + 2 + LibTab::ALL.len() as u16 * (TAB_W + 1);
+        super::grid::view_chips(f, x, inner.y, &view, &mut app.hits);
+    }
     let w = 14;
     let back = Rect::new(inner.right().saturating_sub(w + 1), inner.y, w, 3);
     button(f, back, "Back (Esc)".to_string(), false);
@@ -100,13 +104,13 @@ fn draw_cards(f: &mut Frame, area: Rect, app: &mut App) {
     let grid_w = LIB_COLS as u16 * step - 1;
     let x0 = area.x;
     let upgraded = app.library.upgraded;
+    let cards = app.library_cards();
     let first = app.library.scroll * LIB_COLS;
     for slot in 0..LIB_COLS * LIB_ROWS {
         let i = first + slot;
-        let Some(&id) = CardId::ALL.get(i) else {
+        let Some(&card) = cards.get(i) else {
             break;
         };
-        let card = CardRef { id, upgraded };
         let (col, row) = (slot % LIB_COLS, slot / LIB_COLS);
         let rect = Rect::new(
             x0 + col as u16 * step,
@@ -129,15 +133,24 @@ fn draw_cards(f: &mut Frame, area: Rect, app: &mut App) {
             hit: Hit::LibItem(i),
         });
     }
+    if cards.is_empty() {
+        f.render_widget(
+            Paragraph::new(Line::styled(
+                "No card matches these filters.",
+                fg(theme::DIM),
+            )),
+            Rect::new(x0 + 1, area.y, grid_w, 1),
+        );
+    }
 
     // Under the grid: where you are, and whether upgrades are showing.
-    let rows = CardId::ALL.len().div_ceil(LIB_COLS);
+    let rows = cards.len().div_ceil(LIB_COLS);
     let mut status = vec![Span::styled(
         format!(
             "{} of {}   rows {}-{} of {rows}   ",
-            app.library.cursor + 1,
-            CardId::ALL.len(),
-            app.library.scroll + 1,
+            (app.library.cursor + 1).min(cards.len()),
+            cards.len(),
+            (app.library.scroll + 1).min(rows),
             (app.library.scroll + LIB_ROWS).min(rows)
         ),
         fg(theme::DIM),
@@ -153,8 +166,7 @@ fn draw_cards(f: &mut Frame, area: Rect, app: &mut App) {
     );
 
     // The selected card, explained, in a panel beside the grid.
-    if let Some(&id) = CardId::ALL.get(app.library.cursor) {
-        let card = CardRef { id, upgraded };
+    if let Some(&card) = cards.get(app.library.cursor) {
         let px = x0 + grid_w + 2;
         let panel = Rect::new(
             px,
