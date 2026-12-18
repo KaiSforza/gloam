@@ -8,3 +8,4 @@ target/
 export-emails-test/
 .superpowers/
 gloam.db
+.cargo-home/
