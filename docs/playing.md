@@ -76,8 +76,10 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
   will buff itself or its friends, a down arrow if it will debuff you. Nothing more is
   shown. Below the portrait: a health bar with the HP under it, then status icons. Block
   turns the whole bar blue and puts the amount inside it.
-- **Enemies:** rest the mouse on one for its name, HP and Block, and what each of its
-  statuses means. Not shown while you are aiming a card.
+- **Enemies:** rest the mouse on one for its name, HP and Block, what it intends
+  to do in words ("deal 8 damage 2 times and apply a weak debuff"; a buff or
+  debuff of 3 or more is strong) and what each of its statuses means. Not shown while
+  you are aiming a card.
 - **Status icons:** statuses show as icons with a count, wrapping onto more lines
   when there are many. Gavel: Strength (grey with a red cross: Weak). Shield:
   Dexterity (Frail). Crosshairs: Vulnerable. Green drop: Poison. Cloud: Miasma.

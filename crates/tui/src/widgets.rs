@@ -4,7 +4,7 @@ use crate::icons;
 use crate::theme::{self, bold, fg};
 use gloam_core::card::{CardId, CardKind, CardRef, Segment};
 use gloam_core::combat::Combat;
-use gloam_core::enemy::EnemyKind;
+use gloam_core::enemy::{EnemyKind, EnemyMove, MoveAction};
 use gloam_core::keyword::{split_keywords, Keyword};
 use gloam_core::relic::RelicId;
 use gloam_core::status::{Status, Statuses};
@@ -638,9 +638,9 @@ pub fn status_text(status: Status, n: i32) -> String {
     }
 }
 
-/// What the popup over an enemy says: HP and Block, what kind of thing it is
-/// and what each of its statuses means. What it plans to do is not here; the
-/// icons above it say that much.
+/// What the popup over an enemy says: HP and Block, what kind of thing it is,
+/// what it intends to do (in words, no move names) and what each of its
+/// statuses means.
 pub fn enemy_tooltip_lines(c: &Combat, i: usize, width: usize) -> Vec<Line<'static>> {
     let e = &c.enemies[i];
     let mut lines: Vec<Line<'static>> = Vec::new();
@@ -658,6 +658,12 @@ pub fn enemy_tooltip_lines(c: &Combat, i: usize, width: usize) -> Vec<Line<'stat
     for l in wrap_text(e.kind.blurb(), width) {
         lines.push(Line::styled(l, fg(theme::DIM)));
     }
+    if e.is_alive() {
+        lines.push(Line::raw(""));
+        for l in wrap_text(&intent_sentence(c, i, e.intent), width) {
+            lines.push(Line::styled(l, fg(theme::TEXT)));
+        }
+    }
     for (s, n) in e.statuses.iter() {
         lines.push(Line::raw(""));
         lines.push(Line::styled(
@@ -669,6 +675,55 @@ pub fn enemy_tooltip_lines(c: &Combat, i: usize, width: usize) -> Vec<Line<'stat
         }
     }
     lines
+}
+
+/// Amount at which a buff or debuff counts as strong.
+const STRONG: i32 = 3;
+
+fn strength_word(amount: i32) -> &'static str {
+    if amount >= STRONG {
+        "strong"
+    } else {
+        "weak"
+    }
+}
+
+/// "Intends to deal 8 damage 2 times and apply a weak debuff." Damage is
+/// already adjusted for the statuses in play.
+fn intent_sentence(c: &Combat, i: usize, mv: EnemyMove) -> String {
+    let mut parts: Vec<String> = Vec::new();
+    for a in mv.actions() {
+        let part = match a {
+            MoveAction::Attack { .. } => match c.intent_for(i, mv).attack {
+                Some((d, 1)) => format!("deal {d} damage"),
+                Some((d, n)) => format!("deal {d} damage {n} times"),
+                None => continue,
+            },
+            MoveAction::Block(_) => "gain block".to_string(),
+            MoveAction::Debuff { amount, .. } => {
+                format!("apply a {} debuff", strength_word(amount))
+            }
+            MoveAction::Buff { amount, .. } => {
+                format!("gain a {} buff", strength_word(amount))
+            }
+            MoveAction::BuffAllies { amount, .. } => {
+                format!("give its allies a {} buff", strength_word(amount))
+            }
+            MoveAction::AddCard { .. } => "add junk cards to your deck".to_string(),
+            MoveAction::Steal => "steal a card".to_string(),
+            MoveAction::Summon(_) => "summon an ally".to_string(),
+        };
+        parts.push(part);
+    }
+    match parts.len() {
+        0 => "Intends to do nothing.".to_string(),
+        1 => format!("Intends to {}.", parts[0]),
+        n => format!(
+            "Intends to {} and {}.",
+            parts[..n - 1].join(", "),
+            parts[n - 1]
+        ),
+    }
 }
 
 /// What the popup over you says: your numbers and what each status does.

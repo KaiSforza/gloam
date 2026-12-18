@@ -3139,3 +3139,15 @@ fn a_card_that_creates_cards_shows_a_ghost_of_them_in_its_hover() {
     app.tick(700);
     assert!(!render(&mut app).contains("Creates"));
 }
+
+#[test]
+fn hovering_an_enemy_says_what_it_intends_in_words() {
+    use gloam_core::enemy::{EnemyKind, EnemyMove};
+    let mut app = fight_against(&[EnemyKind::RotHound]);
+    app.combat.as_mut().unwrap().combat.enemies[0].intent = EnemyMove::HoundLunge; // 3 x2
+    hover(&mut app, Hit::Enemy(0));
+    app.tick(700);
+    let text = render(&mut app);
+    assert!(text.contains("Intends to deal 3 damage 2 times"), "{text}");
+    assert!(!text.contains("Lunge"), "{text}");
+}
