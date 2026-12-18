@@ -3694,3 +3694,99 @@ fn aiming_a_card_dims_the_rest_of_the_hand() {
     assert!(text.contains("AIMING"), "{text}");
     assert_eq!(fg_at(&mut app, x, y), theme::DIM);
 }
+
+#[test]
+fn the_map_can_be_looked_at_from_anywhere_in_a_run() {
+    // A shop, a rest site and a fight.
+    for mut app in [at_a_shop(), at_a_rest_site(), {
+        let mut a = App::new(seed());
+        into_fight(&mut a);
+        a
+    }] {
+        let text = render(&mut app);
+        assert!(text.contains("Map"), "{text}");
+        click_hit(&mut app, Hit::MapButton);
+        assert_eq!(app.overlay, Some(gloam_tui::app::Overlay::Map));
+        let text = render(&mut app);
+        assert!(text.contains("The map, act 1"), "{text}");
+        assert!(text.contains("Legend"), "{text}");
+        // Looking doesn't walk: there is nothing to click on it.
+        assert!(!app.hits.iter().any(|h| matches!(h.hit, Hit::Node(_))));
+        key(&mut app, KeyCode::Esc);
+        assert_eq!(app.overlay, None);
+        // `m` does the same as the button, and again closes it.
+        ch(&mut app, 'm');
+        assert_eq!(app.overlay, Some(gloam_tui::app::Overlay::Map));
+        ch(&mut app, 'm');
+        assert_eq!(app.overlay, None);
+    }
+}
+
+#[test]
+fn a_shop_that_was_left_can_be_gone_back_into() {
+    use gloam_tui::app::Choice;
+    let mut app = at_a_shop();
+    let at = entry_index(&app, Choice::BuyCard(0));
+    app.cursor = at;
+    key(&mut app, KeyCode::Enter);
+    let spent = app.run.stats.spent;
+    let leave = entry_index(&app, Choice::Leave);
+    app.cursor = leave;
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Map);
+    let text = render(&mut app);
+    assert!(text.contains("You left the shop"), "{text}");
+    assert!(text.contains("go back in"), "{text}");
+
+    key(&mut app, KeyCode::Char('r'));
+    assert_eq!(app.screen(), Screen::Shop);
+    assert_eq!(app.run.stats.spent, spent);
+    let text = render(&mut app);
+    assert!(
+        text.contains("SOLD"),
+        "what was bought stays bought\n{text}"
+    );
+}
+
+#[test]
+fn going_back_in_works_with_the_mouse_too() {
+    use gloam_tui::app::Choice;
+    let mut app = at_a_rest_site();
+    let leave = app
+        .entries()
+        .iter()
+        .position(|e| e.choice == Choice::Leave)
+        .unwrap();
+    app.cursor = leave;
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Map);
+    render(&mut app);
+    click_hit(&mut app, Hit::Return);
+    assert_eq!(app.screen(), Screen::Rest);
+}
+
+#[test]
+fn the_way_back_closes_when_the_next_room_is_entered() {
+    use gloam_tui::app::Choice;
+    let mut app = at_a_shop();
+    let leave = entry_index(&app, Choice::Leave);
+    app.cursor = leave;
+    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Enter); // the first node on offer
+    assert!(app.run.left_room.is_none());
+    assert_ne!(app.screen(), Screen::Map);
+    key(&mut app, KeyCode::Char('r'));
+    assert_ne!(app.screen(), Screen::Shop);
+}
+
+#[test]
+fn using_a_rest_site_leaves_nothing_to_go_back_to() {
+    let mut app = at_a_rest_site();
+    app.run.hp = 10;
+    key(&mut app, KeyCode::Enter); // Rest
+    assert_eq!(app.screen(), Screen::Map);
+    let text = render(&mut app);
+    assert!(!text.contains("You left"), "{text}");
+    key(&mut app, KeyCode::Char('r'));
+    assert_eq!(app.screen(), Screen::Map);
+}

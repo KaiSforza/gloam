@@ -90,6 +90,9 @@ pub struct Run {
     /// Every node entered this act, in order.
     pub visited: Vec<NodeId>,
     pub room: Option<Room>,
+    /// A rest site or shop that was walked out of. It can be walked back into
+    /// until another room is entered (or the act ends).
+    pub left_room: Option<Room>,
     /// The boss is beaten; the next act may begin.
     pub act_complete: bool,
     /// Cards removed at shops so far (raises the price).
@@ -131,6 +134,7 @@ impl Run {
             position: None,
             visited: Vec::new(),
             room: None,
+            left_room: None,
             act_complete: false,
             removals: 0,
             stats: RunStats::default(),
@@ -151,6 +155,7 @@ impl Run {
         self.position = None;
         self.visited.clear();
         self.room = None;
+        self.left_room = None;
         self.act_complete = false;
     }
 
@@ -256,8 +261,9 @@ impl Run {
         if !self.available_nodes().contains(&id) {
             return Err(RunError::NotAvailable);
         }
-        // Heading on forfeits anything left unclaimed.
+        // Heading on forfeits anything left unclaimed, and the way back.
         self.rewards = None;
+        self.left_room = None;
         let kind = self.map.node(id).kind;
         self.position = Some(id);
         self.visited.push(id);
@@ -279,14 +285,31 @@ impl Run {
     }
 
     /// Walk out of a rest site or shop. Fight rooms end when the fight is won.
+    /// The room is kept: [`Run::return_to_room`] goes back in until another
+    /// room is entered.
     pub fn leave_room(&mut self) -> Result<(), RunError> {
         match self.room {
             Some(Room::Rest) | Some(Room::Shop(_)) => {
-                self.room = None;
+                self.left_room = self.room.take();
                 Ok(())
             }
             _ => Err(RunError::WrongRoom),
         }
+    }
+
+    /// Walk back into the rest site or shop that was just left, as it was.
+    pub fn return_to_room(&mut self) -> Result<(), RunError> {
+        if self.dead {
+            return Err(RunError::RunOver);
+        }
+        if !self.offers.is_empty() {
+            return Err(RunError::BoonPending);
+        }
+        if self.room.is_some() {
+            return Err(RunError::RoomPending);
+        }
+        self.room = Some(self.left_room.take().ok_or(RunError::WrongRoom)?);
+        Ok(())
     }
 
     // ---- rest site ------------------------------------------------------
@@ -1549,6 +1572,50 @@ mod tests {
         assert_eq!(r.deck.len(), 11);
         assert_eq!(r.removals, 1);
         assert_eq!(r.buy_removal(0), Err(RunError::AlreadySold));
+    }
+
+    #[test]
+    fn a_shop_left_can_be_walked_back_into_as_it_was() {
+        let mut r = in_shop();
+        r.gold = 1000;
+        r.buy_card(0).unwrap();
+        let stock = shop(&r).clone();
+        r.leave_room().unwrap();
+        assert_eq!(r.room, None);
+        assert!(r.left_room.is_some());
+        r.return_to_room().unwrap();
+        assert_eq!(*shop(&r), stock, "bought cards stay bought");
+        assert_eq!(r.left_room, None);
+        assert_eq!(r.return_to_room(), Err(RunError::RoomPending));
+    }
+
+    #[test]
+    fn a_rest_site_left_unused_can_be_walked_back_into() {
+        let (mut r, rest) = run_before(NodeKind::Rest);
+        r.enter_node(rest).unwrap();
+        r.leave_room().unwrap();
+        r.return_to_room().unwrap();
+        assert_eq!(r.room, Some(Room::Rest));
+        // Using it ends it for good.
+        r.hp = 10;
+        r.rest_heal().unwrap();
+        assert_eq!(r.return_to_room(), Err(RunError::WrongRoom));
+    }
+
+    #[test]
+    fn entering_another_room_closes_the_way_back() {
+        let (mut r, shop_node) = run_before(NodeKind::Shop);
+        r.enter_node(shop_node).unwrap();
+        r.leave_room().unwrap();
+        let next = r.available_nodes()[0];
+        r.enter_node(next).unwrap();
+        assert_eq!(r.left_room, None);
+        assert_eq!(r.return_to_room(), Err(RunError::RoomPending));
+    }
+
+    #[test]
+    fn there_is_nothing_to_return_to_without_leaving_something() {
+        assert_eq!(ready().return_to_room(), Err(RunError::WrongRoom));
     }
 
     #[test]

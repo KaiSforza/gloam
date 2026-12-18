@@ -462,7 +462,7 @@ fn prompt(ui: &CombatUi) -> Line<'static> {
         );
     }
     Line::styled(
-        "←/→ or 1-9 select   Enter play   e end turn   d deck   p piles   o options   q quit",
+        "←/→ or 1-9 select   Enter play   e end turn   d deck   m map   p piles   o options   q quit",
         fg(theme::DIM),
     )
 }

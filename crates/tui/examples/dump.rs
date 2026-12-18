@@ -172,6 +172,11 @@ fn main() {
     if want("map") {
         println!("=== map ===\n{}", text(&mut app));
     }
+    if args.iter().any(|a| a == "mapoverlay") {
+        press(&mut app, KeyCode::Char('m'));
+        println!("=== map overlay ===\n{}", text(&mut app));
+        press(&mut app, KeyCode::Esc);
+    }
     if want("quit") {
         press(&mut app, KeyCode::Char('q'));
         println!("=== quit dialog ===\n{}", text(&mut app));

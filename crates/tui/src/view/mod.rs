@@ -82,8 +82,10 @@ fn draw_screen(app: &mut App, f: &mut Frame) {
     }
 
     draw_notice(f, body, app);
-    if let Some(which) = app.overlay {
-        overlay::draw(f, body, app, which);
+    match app.overlay {
+        Some(crate::app::Overlay::Map) => map::draw_overlay(f, body, app),
+        Some(which) => overlay::draw(f, body, app, which),
+        None => {}
     }
     draw_hover(f, app);
     if app.options.is_some() {
@@ -245,6 +247,19 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
     let deck_w = deck.chars().count() as u16;
     let gear_rect = Rect::new(area.right().saturating_sub(gear_w), area.y, gear_w, 1);
     let deck_rect = Rect::new(gear_rect.x.saturating_sub(deck_w + 1), area.y, deck_w, 1);
+    let map = format!(" {} Map ", icons::MAP);
+    let map_w = map.chars().count() as u16;
+    let map_rect = Rect::new(deck_rect.x.saturating_sub(map_w + 1), area.y, map_w, 1);
+    let map_style = if app.overlay == Some(crate::app::Overlay::Map) {
+        Style::new().fg(Color::Black).bg(theme::SELECT)
+    } else {
+        fg(theme::TEXT)
+    };
+    f.render_widget(Paragraph::new(Line::styled(map, map_style)), map_rect);
+    app.hits.push(HitRegion {
+        rect: map_rect,
+        hit: Hit::MapButton,
+    });
     let gear_style = if app.options.is_some() {
         Style::new().fg(Color::Black).bg(theme::SELECT)
     } else {

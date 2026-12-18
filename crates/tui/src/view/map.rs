@@ -7,12 +7,12 @@
 use crate::app::{App, Hit, HitRegion};
 use crate::theme::{self, bold, fg};
 use gloam_core::map::{FLOORS, Map, NodeId, NodeKind, WIDTH};
-use gloam_core::run::Run;
+use gloam_core::run::{Room, Run};
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, BorderType, Paragraph, Wrap};
+use ratatui::widgets::{Block, BorderType, Clear, Paragraph, Wrap};
 use std::collections::BTreeMap;
 
 const COL_STEP: u16 = 8;
@@ -129,11 +129,65 @@ fn node_pos(map: &Map, id: NodeId, origin: Rect) -> (u16, u16) {
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     let [map_area, side] =
         Layout::horizontal([Constraint::Length(MAP_W + 2), Constraint::Min(0)]).areas(area);
-    draw_map(f, map_area, app);
+    draw_map(f, map_area, app, true);
     draw_side(f, side, app);
 }
 
-fn draw_map(f: &mut Frame, area: Rect, app: &mut App) {
+/// The map drawn over another screen, to look at: the same map, without the
+/// cursor or anything to click.
+pub fn draw_overlay(f: &mut Frame, area: Rect, app: &mut App) {
+    use crate::view::grid::button;
+    f.render_widget(Clear, area);
+    let rect = crate::widgets::centered(area, MAP_W + 2, area.height.min(FLOORS as u16 * 2 + 4));
+    draw_map(f, rect, app, false);
+
+    let x = rect.right() + 3;
+    let run = &app.run;
+    let mut lines: Vec<Line<'static>> = vec![
+        Line::styled(format!("The map, act {}", run.act), bold(theme::TEXT)),
+        Line::raw(""),
+    ];
+    match run.position.map(|p| run.map.node(p)) {
+        Some(node) => lines.push(Line::from(vec![
+            Span::styled("You are at ", fg(theme::DIM)),
+            Span::styled(token(node.kind, true), bold(kind_color(node.kind))),
+            Span::styled(
+                format!(" {} (floor {})", node.kind.name(), node.floor + 1),
+                bold(theme::TEXT),
+            ),
+        ])),
+        None => lines.push(Line::styled("You have not set out yet.", fg(theme::DIM))),
+    }
+    lines.push(Line::raw(""));
+    lines.push(Line::styled("Legend", bold(theme::TEXT)));
+    for kind in [
+        NodeKind::Fight,
+        NodeKind::Elite,
+        NodeKind::Rest,
+        NodeKind::Shop,
+        NodeKind::Boss,
+    ] {
+        lines.push(Line::from(vec![
+            Span::styled(token(kind, false), bold(kind_color(kind))),
+            Span::styled(format!(" {}", kind.name()), fg(theme::TEXT)),
+        ]));
+    }
+    lines.push(Line::raw(""));
+    lines.push(Line::styled("Dimmed rooms are behind you.", fg(theme::DIM)));
+    let h = lines.len() as u16;
+    f.render_widget(
+        Paragraph::new(lines),
+        Rect::new(x, rect.y + 1, area.right().saturating_sub(x), h),
+    );
+    let close = Rect::new(x, rect.y + h + 2, 15, 3);
+    button(f, close, "Close (Esc)", false);
+    app.hits.push(HitRegion {
+        rect: close,
+        hit: Hit::LibBack,
+    });
+}
+
+fn draw_map(f: &mut Frame, area: Rect, app: &mut App, interactive: bool) {
     let run: &Run = &app.run;
     let block = Block::bordered()
         .border_type(BorderType::Rounded)
@@ -147,7 +201,7 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App) {
 
     let map = &run.map;
     let available = run.available_nodes();
-    let cursor_node = available.get(app.cursor).copied();
+    let cursor_node = available.get(app.cursor).copied().filter(|_| interactive);
     let origin = inner;
 
     // Connector rows, keyed by the y of the row they sit on.
@@ -215,7 +269,10 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App) {
         }
         f.buffer_mut()
             .set_string(x, y, token(node.kind, visited), style);
-        if is_avail && let Some(i) = available.iter().position(|&a| a == id) {
+        if interactive
+            && is_avail
+            && let Some(i) = available.iter().position(|&a| a == id)
+        {
             app.hits.push(HitRegion {
                 rect: Rect::new(x.saturating_sub(1), y, 5, 1),
                 hit: Hit::Node(i),
@@ -273,6 +330,23 @@ fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
         ));
     }
 
+    // A shop or rest site just left can be walked back into until the next
+    // room is entered.
+    let mut return_row = None;
+    if let Some(room) = &run.left_room {
+        let what = match room {
+            Room::Shop(_) => "the shop",
+            _ => "the rest site",
+        };
+        lines.push(Line::raw(""));
+        lines.push(Line::styled(format!("You left {what}"), bold(theme::GOLD)));
+        return_row = Some(lines.len());
+        lines.push(Line::styled(
+            "  [r] go back in (until you enter the next room)  ",
+            bold(theme::SELECT),
+        ));
+    }
+
     lines.push(Line::raw(""));
     lines.push(Line::styled("Legend", bold(theme::TEXT)));
     for kind in [
@@ -312,6 +386,12 @@ fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
         app.hits.push(HitRegion {
             rect: Rect::new(r.x, r.y + row as u16, r.width, 1),
             hit: Hit::Rewards,
+        });
+    }
+    if let Some(row) = return_row {
+        app.hits.push(HitRegion {
+            rect: Rect::new(r.x, r.y + row as u16, r.width, 1),
+            hit: Hit::Return,
         });
     }
 }

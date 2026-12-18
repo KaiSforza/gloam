@@ -52,14 +52,16 @@ Keyboard and mouse both work everywhere.
 
 | Where     | Keyboard                               | Mouse                           |
 | --------- | -------------------------------------- | ------------------------------- |
-| Anywhere  | `d` deck, `q` or Ctrl-C quit (asks)    | Click empty space to close it   |
+| Anywhere  | `d` deck, `m` map, `q` or Ctrl-C quit  | Click empty space to close it   |
 | Options   | `o`, then arrows and Enter             | Click the gear, top right       |
+| Map view  | `m` shows the map (to look at)         | Click Map, top right            |
 | Combat    | `p` draw, discard and exhaust piles    | Click a pile, or the deck count |
 |           | `u` (in a viewer) show all upgraded    |                                 |
 | Menus     | Arrows or hjkl move, `1`-`9` jump      | Hover highlights, click chooses |
 |           | Enter or Space choose, Esc go back     | Right-click goes back           |
 | Map       | Left/Right pick a path, Enter go       | Click an open node              |
 |           | `r` go back for skipped rewards        | Click "[r] go back for them"    |
+|           | `r` go back into a room you left       | Click "[r] go back in"          |
 | Combat    | Left/Right or `1`-`9` select a card    | Hover selects, click plays      |
 |           | Enter, Space or Up play it             | Wheel changes the selection     |
 |           | `e` end turn                           | Click the End Turn button       |
@@ -68,8 +70,10 @@ Keyboard and mouse both work everywhere.
 | Card tips | Appear after resting on a card ~0.6 s  | Only while the pointer is on it |
 | Quit?     | `y` yes, `n` or Esc no, arrows + Enter | Click Yes or No                 |
 
-`d` shows your whole deck. `p` shows what is in this fight's draw, discard and
-exhaust piles. They are different things, so they have different keys.
+`d` shows your whole deck, and `m` (or the Map button, top right) lays the act map over
+whatever you are doing, even in a fight: it is only for looking. `p` shows what is in
+this fight's draw, discard and exhaust piles. They are different things, so they have
+different keys.
 
 Both are grids of cards, like the library: arrows or the mouse move, the highlighted
 card is explained beside the grid, identical cards are one card marked `×3`, `u` shows
@@ -141,6 +145,10 @@ Ctrl-C while it is open quits straight away.
 4. Rest sites heal 30% of max HP, **upgrade a card** (once per card, see [cards]), or
    remove a card. Shops sell cards, relics and
    card removal.
+
+**Leaving a shop or rest site isn't final either.** Once you leave one without using
+it up, the map offers "[r] go back in" and you find it as you left it (a shop keeps what
+you bought). It closes when you enter the next room. A rest site you have used is spent.
 
 **Leaving rewards isn't final.** Choose "Continue to the map" (or press Esc) and the
 rewards stay on offer: the map shows "Unclaimed rewards" and `r` (or a click) takes you

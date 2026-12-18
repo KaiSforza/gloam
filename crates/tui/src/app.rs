@@ -111,6 +111,10 @@ pub enum Hit {
     Rewards,
     /// A relic in the top bar.
     Relic(usize),
+    /// The Map button in the top bar.
+    MapButton,
+    /// "Go back in" on the map, after leaving a shop or rest site.
+    Return,
     /// The gear that opens the options menu.
     Options,
     /// A row of the options menu.
@@ -216,6 +220,8 @@ pub enum Overlay {
     Deck,
     /// Draw, discard and exhaust piles (combat only).
     Piles,
+    /// The act map, to look at (not to walk).
+    Map,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -1617,6 +1623,7 @@ impl App {
                     | KeyCode::Enter
                     | KeyCode::Char('d')
                     | KeyCode::Char('p')
+                    | KeyCode::Char('m')
                     | KeyCode::Char(' ')
             ) {
                 self.overlay = None;
@@ -1639,6 +1646,10 @@ impl App {
             }
             KeyCode::Char('p') if self.combat.is_some() => {
                 self.open_overlay(Overlay::Piles);
+                return;
+            }
+            KeyCode::Char('m') => {
+                self.open_overlay(Overlay::Map);
                 return;
             }
             _ => {}
@@ -1667,7 +1678,7 @@ impl App {
                 .as_ref()
                 .map(|ui| ui.pile_refs(self.overlay_tab))
                 .unwrap_or_default(),
-            None => Vec::new(),
+            Some(Overlay::Map) | None => Vec::new(),
         };
         CombatUi::count_refs(cards.into_iter().map(|c| CardRef {
             upgraded: c.upgraded || upgraded,
@@ -1912,9 +1923,26 @@ impl App {
                 self.cursor = n.min(len.saturating_sub(1));
             }
             KeyCode::Enter | KeyCode::Char(' ') => self.enter_cursor_node(),
-            // Go back for rewards you skipped.
-            KeyCode::Char('r') => self.rewards_open = self.run.rewards.is_some(),
+            // Go back for rewards you skipped, or into the room you left.
+            KeyCode::Char('r') => {
+                if self.run.rewards.is_some() {
+                    self.rewards_open = true;
+                } else {
+                    self.return_to_room();
+                }
+            }
             _ => {}
+        }
+    }
+
+    /// Walk back into the shop or rest site that was just left.
+    fn return_to_room(&mut self) {
+        if self.run.left_room.is_none() {
+            return;
+        }
+        match self.run.return_to_room() {
+            Ok(()) => self.cursor = 0,
+            Err(e) => self.notice = Some(run_error_text(e).to_string()),
         }
     }
 
@@ -2201,6 +2229,8 @@ impl App {
                 }
             }
             Hit::Deck => self.open_overlay(Overlay::Deck),
+            Hit::MapButton => self.open_overlay(Overlay::Map),
+            Hit::Return => self.return_to_room(),
             Hit::Options => self.open_options(),
             Hit::Relic(_) | Hit::OptRow(_) | Hit::Player => {}
             Hit::Rewards => self.rewards_open = self.run.rewards.is_some(),

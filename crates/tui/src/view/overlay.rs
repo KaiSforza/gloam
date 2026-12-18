@@ -34,7 +34,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
     f.render_widget(Clear, area);
     let preview = app.show_upgrades;
     let title = match which {
-        Overlay::Deck => format!(" Your deck ({}) ", app.run.deck.len()),
+        Overlay::Deck | Overlay::Map => format!(" Your deck ({}) ", app.run.deck.len()),
         Overlay::Piles => " Draw, discard and exhaust piles ".to_string(),
     };
     let block = Block::bordered()
@@ -49,7 +49,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
         _ => [Vec::new(), Vec::new(), Vec::new()],
     };
     let cards = match which {
-        Overlay::Deck => app.run.deck.clone(),
+        Overlay::Deck | Overlay::Map => app.run.deck.clone(),
         Overlay::Piles => piles[app.overlay_tab.min(2)].clone(),
     };
 
