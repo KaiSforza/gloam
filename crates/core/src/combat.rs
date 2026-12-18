@@ -677,8 +677,17 @@ impl Combat {
 
         self.in_enemy_phase = true;
         for i in 0..self.enemies.len() {
-            // Stunned (just appeared): it skips this turn entirely.
-            if !self.enemies[i].is_alive() || self.is_stunned(i) {
+            if !self.enemies[i].is_alive() {
+                continue;
+            }
+            // Stunned (just appeared): it does nothing this turn, but poison
+            // still works on it.
+            if self.is_stunned(i) {
+                self.tick_poison(Combatant::Enemy(i));
+                if self.check_end() {
+                    self.in_enemy_phase = false;
+                    return Ok(());
+                }
                 continue;
             }
             self.enemies[i].block = 0;
@@ -3681,6 +3690,31 @@ mod tests {
         }
         let events = c.apply(Action::EndTurn).unwrap();
         assert!(acted(&events, 0) && acted(&events, 2));
+    }
+
+    #[test]
+    fn poison_still_hurts_a_stunned_enemy() {
+        let mut c = fight(&[LEECH, LEECH]);
+        c.enemies[0].intent = EnemyMove::WispFlicker;
+        c.enemies[1].intent = EnemyMove::WispFlicker;
+        c.enemies[0].statuses.add(Status::Stunned, 1);
+        c.enemies[0].statuses.add(Status::Poison, 3);
+        let hp = c.enemies[0].hp;
+        let events = c.apply(Action::EndTurn).unwrap();
+        assert!(!acted(&events, 0), "still stunned");
+        assert_eq!(c.enemies[0].hp, hp - 3, "poison ticked");
+        assert_eq!(poison_of(&c, 0), 2, "and wore down");
+        assert_eq!(c.enemies[0].statuses.get(Status::Stunned), 0, "stun served");
+    }
+
+    #[test]
+    fn poison_can_kill_a_stunned_enemy() {
+        let mut c = fight(&[LEECH]);
+        c.enemies[0].intent = EnemyMove::WispFlicker;
+        c.enemies[0].statuses.add(Status::Stunned, 1);
+        c.enemies[0].statuses.add(Status::Poison, 99);
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.phase, Phase::Won);
     }
 
     #[test]
