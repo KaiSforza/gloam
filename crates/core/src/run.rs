@@ -10,6 +10,7 @@
 
 use crate::ancient::{Ancient, Boon, Cost, Gain, percent_of};
 use crate::card::{CardRef, haunter_starter_deck};
+use crate::character::Character;
 use crate::combat::{Combat, Phase};
 use crate::encounter::EncounterId;
 use crate::enemy::EnemyKind;
@@ -572,7 +573,7 @@ impl Run {
         if self.rewards.is_some() {
             return Err(RunError::RewardsPending);
         }
-        let combat = Combat::with_relics(
+        let combat = Combat::with_base_energy(
             self.seed,
             self.fights,
             &self.deck,
@@ -580,6 +581,8 @@ impl Run {
             self.max_hp,
             enemies,
             &self.relics,
+            // The run has no character yet: it is always the Haunter.
+            Character::Haunter.base_energy(),
         );
         self.fights += 1;
         Ok(combat)

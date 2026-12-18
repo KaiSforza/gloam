@@ -80,7 +80,10 @@ impl Keyword {
                 "Absorbs damage before HP does. It is lost at the \
                  start of its owner's next turn."
             }
-            Keyword::Energy => "Spent to play cards. You get 3 at the start of each turn.",
+            Keyword::Energy => {
+                "Spent to play cards. You get it back at the start of each turn: \
+                 3 for the Haunter, 2 for the Keeper."
+            }
             Keyword::Exhaust => {
                 "When played, the card is removed from the rest of \
                  the fight instead of being discarded."

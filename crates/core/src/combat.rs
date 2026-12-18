@@ -88,6 +88,8 @@ pub struct Combat {
     pub phase: Phase,
     pub turn: u32,
     pub relics: Vec<RelicId>,
+    /// Energy at the start of each turn, before relics: set by the character.
+    pub base_energy: i32,
     rng_shuffle: Rng,
     rng_ai: Rng,
     pending_discard: u32,
@@ -170,6 +172,31 @@ impl Combat {
         enemies: &[EnemyKind],
         relics: &[RelicId],
     ) -> Combat {
+        Self::with_base_energy(
+            seed,
+            fight_index,
+            deck,
+            player_hp,
+            player_max_hp,
+            enemies,
+            relics,
+            ENERGY_PER_TURN,
+        )
+    }
+
+    /// Like [`Combat::with_relics`], for a character whose energy per turn is
+    /// `base_energy` (before relics).
+    #[allow(clippy::too_many_arguments)]
+    pub fn with_base_energy<D: Into<CardRef> + Copy>(
+        seed: Seed,
+        fight_index: u32,
+        deck: &[D],
+        player_hp: i32,
+        player_max_hp: i32,
+        enemies: &[EnemyKind],
+        relics: &[RelicId],
+        base_energy: i32,
+    ) -> Combat {
         let mut rng_shuffle = seed.stream_n(Stream::Combat, fight_index);
         let mut rng_ai = seed.stream_n(Stream::EnemyAi, fight_index);
         let mut rng_setup = seed.stream_n(Stream::Encounters, fight_index);
@@ -233,6 +260,7 @@ impl Combat {
             phase: Phase::PlayerTurn,
             turn: 0,
             relics: relics.to_vec(),
+            base_energy,
             rng_shuffle,
             rng_ai,
             pending_discard: 0,
@@ -306,7 +334,7 @@ impl Combat {
 
     /// The energy you start each turn with.
     pub fn energy_per_turn(&self) -> i32 {
-        ENERGY_PER_TURN
+        self.base_energy
             + self
                 .relics
                 .iter()
@@ -2223,6 +2251,43 @@ mod tests {
 
     fn fight_relics(relics: &[RelicId], enemies: &[EnemyKind]) -> Combat {
         Combat::with_relics(seed(), 0, &haunter_starter_deck(), 80, 80, enemies, relics)
+    }
+
+    fn keeper_fight(relics: &[RelicId], enemies: &[EnemyKind]) -> Combat {
+        Combat::with_base_energy(
+            seed(),
+            0,
+            &haunter_starter_deck(),
+            80,
+            80,
+            enemies,
+            relics,
+            crate::character::Character::Keeper.base_energy(),
+        )
+    }
+
+    #[test]
+    fn the_keeper_gets_2_energy_every_turn() {
+        let mut c = keeper_fight(&[], &[LEECH]);
+        assert_eq!(c.player.energy, 2);
+        assert_eq!(c.energy_per_turn(), 2);
+        c.enemies[0].intent = EnemyMove::WispFlicker;
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.player.energy, 2);
+    }
+
+    #[test]
+    fn relic_bonuses_add_to_the_characters_base() {
+        let c = keeper_fight(&[RelicId::ObsidianCrown], &[LEECH]);
+        assert_eq!(c.energy_per_turn(), 3);
+        assert_eq!(c.player.energy, 3);
+    }
+
+    #[test]
+    fn the_haunter_still_gets_3() {
+        let c = fight(&[LEECH]);
+        assert_eq!(c.base_energy, ENERGY_PER_TURN);
+        assert_eq!(c.player.energy, 3);
     }
 
     fn glowed(events: &[Event], relic: RelicId) -> bool {
