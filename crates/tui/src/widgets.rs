@@ -690,7 +690,12 @@ pub fn enemy_tooltip_lines(c: &Combat, i: usize, width: usize) -> Vec<Line<'stat
     }
     if e.is_alive() {
         lines.push(Line::raw(""));
-        for l in wrap_text(&intent_sentence(c, i, e.intent), width) {
+        let sentence = if e.statuses.get(Status::Stunned) > 0 {
+            "Is stunned: it will skip its turn.".to_string()
+        } else {
+            intent_sentence(c, i, e.intent)
+        };
+        for l in wrap_text(&sentence, width) {
             lines.push(intent_colored(&l));
         }
     }
@@ -721,6 +726,7 @@ fn intent_colored(line: &str) -> Line<'static> {
                 "debuff" | "steal" | "junk" => bold(theme::POWER),
                 "buff" | "summon" => bold(theme::GOOD),
                 "strong" | "weak" => bold(theme::GOLD),
+                "stunned" => bold(theme::status_color(Status::Stunned)),
                 _ => fg(theme::TEXT),
             };
             Span::styled(chunk.to_string(), style)

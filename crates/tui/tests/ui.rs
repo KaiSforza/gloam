@@ -3380,3 +3380,28 @@ fn block_dims_only_the_attacks_it_actually_soaks_up() {
         "{bgs:?}: the first is soaked, the second hurts"
     );
 }
+
+#[test]
+fn a_stunned_enemy_shows_that_as_its_intent_not_its_next_move() {
+    use gloam_core::enemy::{EnemyKind, EnemyMove};
+    use gloam_core::status::Status;
+    use gloam_tui::icons::INTENT_ATTACK;
+    let mut app = fight_against(&[EnemyKind::RotHound]);
+    {
+        let e = &mut app.combat.as_mut().unwrap().combat.enemies[0];
+        e.intent = EnemyMove::HoundLunge;
+        e.statuses.add(Status::Stunned, 1);
+    }
+    let text = render(&mut app);
+    assert!(text.contains("Stunned"), "{text}");
+    assert!(
+        !text.contains(INTENT_ATTACK),
+        "its next attack is not shown\n{text}"
+    );
+    // The hover says so too, instead of describing the move.
+    hover(&mut app, Hit::Enemy(0));
+    app.tick(700);
+    let text = render(&mut app);
+    assert!(text.contains("skip its turn"), "{text}");
+    assert!(!text.contains("deal 3 damage"), "{text}");
+}

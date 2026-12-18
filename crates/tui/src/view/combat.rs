@@ -15,6 +15,7 @@ use gloam_core::enemy::{EnemyKind, EnemyMove};
 use gloam_core::event::Combatant;
 use gloam_core::rewards::RoomKind;
 use gloam_core::run::Run;
+use gloam_core::status::Status;
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
@@ -254,6 +255,9 @@ fn draw_player(f: &mut Frame, rect: Rect, c: &Combat, hp: i32, energy: i32, flas
     f.render_widget(Paragraph::new(lines), rect);
 }
 
+/// The badge of an enemy that is stunned.
+const STUNNED_BG: Color = Color::Rgb(150, 150, 165);
+
 /// One intent as a solid badge: the icon (and a number) in dark text on a
 /// colored block, like the cost on a card.
 fn badge(icon: char, text: Option<String>, bg: Color) -> Vec<Span<'static>> {
@@ -286,6 +290,15 @@ fn intent_line(
     pulse_ms: Option<u64>,
     hurts: bool,
 ) -> Line<'static> {
+    // A stunned enemy does nothing this turn, so that is its intent; what it
+    // will do after is not shown.
+    if c.enemies[i].statuses.get(Status::Stunned) > 0 {
+        return centered_line(badge(
+            icons::INTENT_STUNNED,
+            Some("Stunned".to_string()),
+            STUNNED_BG,
+        ));
+    }
     let intent = c.intent_for(i, mv);
     let mut parts: Vec<Span<'static>> = Vec::new();
     let mut push = |spans: Vec<Span<'static>>| {
