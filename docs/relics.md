@@ -1,6 +1,6 @@
 # Gloam: Relics
 
-15 relics: 1 starter, 5 common, 3 uncommon, 2 rare, 4 boss. All are built in
+22 relics: 2 starters, 7 common, 4 uncommon, 3 rare, 6 boss. All are built in
 `gloam-core`.
 
 | Relic            | Rarity   | Effect                                                   |
@@ -47,9 +47,31 @@
   remove a card there). It does not stop Marrow Bead, an ancient's full heal or an
   event's heal.
 
+## The Keeper's relics
+
+These are only offered to the Keeper (the Haunter's relics are offered to both).
+
+| Relic            | Rarity   | Effect                                                |
+| ---------------- | -------- | ----------------------------------------------------- |
+| Keeper's Lantern | starter  | The first card you play each turn costs 1 less        |
+| Soot Lens        | common   | Cards that cost 3 or more cost 1 less                 |
+| Wick Clippings   | common   | When you exhaust a card, gain 1 Energy next turn      |
+| Bottomless Flask | uncommon | X is 1 higher                                         |
+| Banked Flame     | rare     | Unspent Energy (up to 2) carries into the next turn   |
+| Ash Crown        | boss     | Gain 1 Energy each turn. Cards that cost 0 cost 1     |
+| Furnace Door     | boss     | Start of combat: every card in your deck costs 1 less |
+
+- **Soot Lens:** goes by the printed cost, so a card cut to 3 doesn't count, and X cards
+  and unplayable cards never do.
+- **Wick Clippings:** triggers on every exhaust, including Ethereal cards at turn end.
+- **Banked Flame:** at the end of your turn, before the hand is discarded.
+- **Ash Crown:** the printed 0 becomes 1; X cards are unchanged.
+- **Furnace Door:** covers the deck as the fight starts; cards made mid-fight aren't cut.
+  Unlike the other boss relics it has no drawback yet.
+
 ## Where they come from
 
-- **Starter:** Pale Wick, always.
+- **Starter:** Pale Wick for the Haunter, Keeper's Lantern for the Keeper.
 - **Elite drops and shops:** any common, uncommon or rare relic you don't own. Elites
   roll rarity 50 / 33 / 17 (common / uncommon / rare). Shop prices are 150 / 250 / 300.
 - **Ancients:** the "random relic" bargains use the same pool as elites.

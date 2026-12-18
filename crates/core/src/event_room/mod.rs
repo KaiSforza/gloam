@@ -237,7 +237,7 @@ impl Gain {
             Gain::Gold(n) => format!("Gain {n} gold."),
             Gain::Relic => "Gain a random relic.".to_string(),
             Gain::Card(c) => format!("Add {} to your deck.", c.def().name),
-            Gain::Heal(p) => format!("Heal {p}% of max HP ({}).", percent_of(run.max_hp, p)),
+            Gain::Heal(p) => format!("Heal for {}.", percent_of(run.max_hp, p)),
             Gain::Pick(PickKind::Upgrade) => "Upgrade a card.".to_string(),
             Gain::Pick(PickKind::Remove) => "Remove a card from your deck.".to_string(),
             Gain::Pick(PickKind::Transform) => "Transform a card into a random one.".to_string(),
@@ -248,7 +248,9 @@ impl Gain {
 
     fn available(self, run: &Run) -> bool {
         match self {
-            Gain::Relic => RelicId::OFFERABLE.iter().any(|r| !run.relics.contains(r)),
+            Gain::Relic => RelicId::offerable_for(run.character)
+                .iter()
+                .any(|r| !run.relics.contains(r)),
             Gain::Heal(_) => run.hp < run.max_hp,
             Gain::Pick(PickKind::Upgrade) => run.has_upgradable_card(),
             Gain::Pick(PickKind::Remove | PickKind::Transform) => {
@@ -368,7 +370,7 @@ impl Run {
                         self.gold += n;
                         lines.push(format!("You gain {n} gold."));
                     }
-                    Gain::Relic => match roll_elite_relic(&self.relics, &mut rng) {
+                    Gain::Relic => match roll_elite_relic(self.character, &self.relics, &mut rng) {
                         Some(r) => {
                             self.gain_relic(r);
                             lines.push(format!("You gain {}.", r.name()));

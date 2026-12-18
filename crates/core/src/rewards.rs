@@ -140,9 +140,10 @@ impl Rewards {
 
         let relic = match kind {
             RoomKind::Normal | RoomKind::Boss => None,
-            RoomKind::Elite => roll_elite_relic(owned_relics, rng),
+            RoomKind::Elite => roll_elite_relic(character, owned_relics, rng),
         };
-        let boss_relics = (kind == RoomKind::Boss).then(|| roll_boss_relics(owned_relics, rng));
+        let boss_relics =
+            (kind == RoomKind::Boss).then(|| roll_boss_relics(character, owned_relics, rng));
         let boss_relics = boss_relics.filter(|v| !v.is_empty());
 
         Rewards {

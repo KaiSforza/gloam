@@ -72,7 +72,7 @@ impl Shop {
         let mut taken: Vec<RelicId> = owned_relics.to_vec();
         let mut relics = Vec::new();
         for _ in 0..RELIC_SLOTS {
-            if let Some(r) = roll_elite_relic(&taken, rng) {
+            if let Some(r) = roll_elite_relic(character, &taken, rng) {
                 taken.push(r);
                 relics.push(ShopItem {
                     item: r,

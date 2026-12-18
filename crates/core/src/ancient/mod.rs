@@ -139,7 +139,7 @@ impl Ancient {
         for mut boon in self.pool(tier) {
             if boon.gain == Gain::RandomRelic {
                 // Each placeholder gets a different relic.
-                let Some(relic) = roll_elite_relic(&taken, rng) else {
+                let Some(relic) = roll_elite_relic(run.character, &taken, rng) else {
                     continue;
                 };
                 taken.push(relic);
@@ -232,7 +232,9 @@ impl Boon {
     pub fn available(self, run: &Run) -> bool {
         let gain_ok = match self.gain {
             Gain::Relic(r) => !run.relics.contains(&r),
-            Gain::RandomRelic => RelicId::OFFERABLE.iter().any(|r| !run.relics.contains(r)),
+            Gain::RandomRelic => RelicId::offerable_for(run.character)
+                .iter()
+                .any(|r| !run.relics.contains(r)),
             Gain::HealFull => run.hp < run.max_hp,
             Gain::RemoveCards { card, count } => {
                 run.deck.iter().filter(|c| c.id == card).count() >= count as usize

@@ -1,0 +1,34 @@
+use super::{Rarity, Relic, RelicId};
+use crate::character::Character;
+use crate::combat::{Combat, CostUntil};
+
+pub struct FurnaceDoor;
+
+impl Relic for FurnaceDoor {
+    fn id(&self) -> RelicId {
+        RelicId::FurnaceDoor
+    }
+    fn name(&self) -> &'static str {
+        "Furnace Door"
+    }
+    fn description(&self) -> &'static str {
+        "Start of combat: every card in your deck costs 1 less."
+    }
+    fn rarity(&self) -> Rarity {
+        Rarity::Boss
+    }
+    fn character(&self) -> Option<Character> {
+        Some(Character::Keeper)
+    }
+    fn icon(&self) -> char {
+        '\u{f090}' // sign-in
+    }
+
+    fn on_combat_start(&self, c: &mut Combat) {
+        let uids: Vec<u32> = c.draw.iter().map(|x| x.uid).collect();
+        for uid in uids {
+            c.cut_cost(uid, 1, CostUntil::EndOfCombat);
+        }
+        c.relic_triggered(self.id());
+    }
+}

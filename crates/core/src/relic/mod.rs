@@ -15,9 +15,13 @@ use crate::run::Run;
 use crate::seed::Rng;
 
 pub mod adder_fang;
+pub mod ash_crown;
+pub mod banked_flame;
 pub mod bloodied_banner;
+pub mod bottomless_flask;
 pub mod chalice_of_rot;
 pub mod cutpurses_glove;
+pub mod furnace_door;
 pub mod heartwood;
 pub mod keepers_lantern;
 pub mod marrow_bead;
@@ -29,8 +33,10 @@ pub mod pale_wick;
 mod probe;
 pub mod quiet_bell;
 pub mod rusted_spur;
+pub mod soot_lens;
 pub mod stillwater_pearl;
 pub mod whetstone_chip;
+pub mod wick_clippings;
 pub mod widows_comb;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -88,6 +94,8 @@ pub trait Relic: Send + Sync {
     fn on_combat_start(&self, _c: &mut Combat) {}
     /// Each of your turns, after Block and Energy are reset and Poison has ticked.
     fn on_turn_start(&self, _c: &mut Combat) {}
+    /// When you end your turn, before the hand is discarded and the enemies act.
+    fn on_turn_end(&self, _c: &mut Combat) {}
     /// Extra Energy at the start of each turn.
     fn energy_bonus(&self) -> i32 {
         0
@@ -143,6 +151,13 @@ pub enum RelicId {
     BloodiedBanner,
     OverfullSatchel,
     ChaliceOfRot,
+    // The Keeper's.
+    SootLens,
+    BottomlessFlask,
+    WickClippings,
+    BankedFlame,
+    AshCrown,
+    FurnaceDoor,
     /// A test relic: not in any list.
     #[cfg(test)]
     ProbeLantern,
@@ -153,7 +168,7 @@ pub enum RelicId {
 }
 
 impl RelicId {
-    pub const ALL: [RelicId; 16] = [
+    pub const ALL: [RelicId; 22] = [
         RelicId::PaleWick,
         RelicId::KeepersLantern,
         RelicId::RustedSpur,
@@ -170,10 +185,16 @@ impl RelicId {
         RelicId::BloodiedBanner,
         RelicId::OverfullSatchel,
         RelicId::ChaliceOfRot,
+        RelicId::SootLens,
+        RelicId::BottomlessFlask,
+        RelicId::WickClippings,
+        RelicId::BankedFlame,
+        RelicId::AshCrown,
+        RelicId::FurnaceDoor,
     ];
 
     /// Relics that can drop from elites or be sold (neither starter nor boss).
-    pub const OFFERABLE: [RelicId; 10] = [
+    pub const OFFERABLE: [RelicId; 14] = [
         RelicId::RustedSpur,
         RelicId::MourningVeil,
         RelicId::AdderFang,
@@ -184,15 +205,37 @@ impl RelicId {
         RelicId::CutpursesGlove,
         RelicId::WidowsComb,
         RelicId::StillwaterPearl,
+        RelicId::SootLens,
+        RelicId::BottomlessFlask,
+        RelicId::WickClippings,
+        RelicId::BankedFlame,
     ];
 
     /// Relics a boss offers.
-    pub const BOSS: [RelicId; 4] = [
+    pub const BOSS: [RelicId; 6] = [
         RelicId::ObsidianCrown,
         RelicId::BloodiedBanner,
         RelicId::OverfullSatchel,
         RelicId::ChaliceOfRot,
+        RelicId::AshCrown,
+        RelicId::FurnaceDoor,
     ];
+
+    /// The relics that can drop or be sold to `character`: everyone's, and their own.
+    pub fn offerable_for(character: Character) -> Vec<RelicId> {
+        Self::OFFERABLE
+            .into_iter()
+            .filter(|r| r.character().is_none_or(|c| c == character))
+            .collect()
+    }
+
+    /// The boss relics `character` can be offered.
+    pub fn boss_for(character: Character) -> Vec<RelicId> {
+        Self::BOSS
+            .into_iter()
+            .filter(|r| r.character().is_none_or(|c| c == character))
+            .collect()
+    }
 
     /// The relic itself.
     pub fn def(self) -> &'static dyn Relic {
@@ -213,6 +256,12 @@ impl RelicId {
             RelicId::BloodiedBanner => &bloodied_banner::BloodiedBanner,
             RelicId::OverfullSatchel => &overfull_satchel::OverfullSatchel,
             RelicId::ChaliceOfRot => &chalice_of_rot::ChaliceOfRot,
+            RelicId::SootLens => &soot_lens::SootLens,
+            RelicId::BottomlessFlask => &bottomless_flask::BottomlessFlask,
+            RelicId::WickClippings => &wick_clippings::WickClippings,
+            RelicId::BankedFlame => &banked_flame::BankedFlame,
+            RelicId::AshCrown => &ash_crown::AshCrown,
+            RelicId::FurnaceDoor => &furnace_door::FurnaceDoor,
             #[cfg(test)]
             RelicId::ProbeLantern => &probe::ProbeLantern,
             #[cfg(test)]
@@ -265,10 +314,9 @@ pub fn pick_rarity(available: &[Rarity], rng: &mut Rng) -> Option<Rarity> {
 /// A random relic for an elite to drop: never a starter or boss relic, never
 /// one already owned. Rarity is weighted; rarities with nothing left to give
 /// are skipped. `None` if the player owns everything eligible.
-pub fn roll_elite_relic(owned: &[RelicId], rng: &mut Rng) -> Option<RelicId> {
-    let candidates: Vec<RelicId> = RelicId::OFFERABLE
-        .iter()
-        .copied()
+pub fn roll_elite_relic(character: Character, owned: &[RelicId], rng: &mut Rng) -> Option<RelicId> {
+    let candidates: Vec<RelicId> = RelicId::offerable_for(character)
+        .into_iter()
         .filter(|r| !owned.contains(r))
         .collect();
     let mut rarities: Vec<Rarity> = Vec::new();
@@ -286,10 +334,9 @@ pub fn roll_elite_relic(owned: &[RelicId], rng: &mut Rng) -> Option<RelicId> {
 }
 
 /// Up to [`BOSS_RELIC_CHOICES`] distinct boss relics you don't own.
-pub fn roll_boss_relics(owned: &[RelicId], rng: &mut Rng) -> Vec<RelicId> {
-    let mut pool: Vec<RelicId> = RelicId::BOSS
-        .iter()
-        .copied()
+pub fn roll_boss_relics(character: Character, owned: &[RelicId], rng: &mut Rng) -> Vec<RelicId> {
+    let mut pool: Vec<RelicId> = RelicId::boss_for(character)
+        .into_iter()
         .filter(|r| !owned.contains(r))
         .collect();
     rng.shuffle(&mut pool);
@@ -342,12 +389,48 @@ mod tests {
     }
 
     #[test]
-    fn only_the_starter_relic_is_bound_to_a_character() {
+    fn starters_and_the_keepers_relics_are_bound_to_a_character() {
+        let keepers = [
+            RelicId::KeepersLantern,
+            RelicId::SootLens,
+            RelicId::BottomlessFlask,
+            RelicId::WickClippings,
+            RelicId::BankedFlame,
+            RelicId::AshCrown,
+            RelicId::FurnaceDoor,
+        ];
         for id in RelicId::ALL {
-            let starter = id.rarity() == Rarity::Starter;
-            assert_eq!(id.character().is_some(), starter, "{id:?}");
+            let bound = id.rarity() == Rarity::Starter || keepers.contains(&id);
+            assert_eq!(id.character().is_some(), bound, "{id:?}");
         }
         assert_eq!(RelicId::PaleWick.character(), Some(Character::Haunter));
+        for id in keepers {
+            assert_eq!(id.character(), Some(Character::Keeper), "{id:?}");
+        }
+    }
+
+    #[test]
+    fn each_character_is_only_offered_their_own_relics() {
+        let mut rng = rng();
+        for _ in 0..300 {
+            let r = roll_elite_relic(Character::Haunter, &[], &mut rng).unwrap();
+            assert_ne!(r.character(), Some(Character::Keeper), "{r:?}");
+            let r = roll_elite_relic(Character::Keeper, &[], &mut rng).unwrap();
+            assert_eq!(
+                r.character().unwrap_or(Character::Keeper),
+                Character::Keeper
+            );
+        }
+        assert_eq!(RelicId::offerable_for(Character::Haunter).len(), 10);
+        assert_eq!(RelicId::offerable_for(Character::Keeper).len(), 14);
+        assert_eq!(RelicId::boss_for(Character::Haunter).len(), 4);
+        assert_eq!(RelicId::boss_for(Character::Keeper).len(), 6);
+        // Everything the Keeper's boss list holds can really come up.
+        let mut seen = std::collections::HashSet::new();
+        for _ in 0..200 {
+            seen.extend(roll_boss_relics(Character::Keeper, &[], &mut rng));
+        }
+        assert_eq!(seen.len(), 6);
     }
 
     #[test]
@@ -388,7 +471,7 @@ mod tests {
         let mut rng = rng();
         let owned = [RelicId::PaleWick, RelicId::Heartwood];
         for _ in 0..300 {
-            let r = roll_elite_relic(&owned, &mut rng).unwrap();
+            let r = roll_elite_relic(Character::Haunter, &owned, &mut rng).unwrap();
             assert!(!owned.contains(&r));
             assert!(RelicId::OFFERABLE.contains(&r));
         }
@@ -403,7 +486,7 @@ mod tests {
             .collect();
         let mut rng = rng();
         for _ in 0..100 {
-            let r = roll_elite_relic(&owned, &mut rng).unwrap();
+            let r = roll_elite_relic(Character::Haunter, &owned, &mut rng).unwrap();
             assert_ne!(r.rarity(), Rarity::Common);
         }
         // Own the uncommons too: only rares are left.
@@ -412,14 +495,17 @@ mod tests {
             .filter(|r| matches!(r.rarity(), Rarity::Common | Rarity::Uncommon))
             .collect();
         for _ in 0..100 {
-            let r = roll_elite_relic(&owned, &mut rng).unwrap();
+            let r = roll_elite_relic(Character::Haunter, &owned, &mut rng).unwrap();
             assert_eq!(r.rarity(), Rarity::Rare);
         }
     }
 
     #[test]
     fn elite_relic_none_when_everything_owned() {
-        assert_eq!(roll_elite_relic(&RelicId::ALL, &mut rng()), None);
+        assert_eq!(
+            roll_elite_relic(Character::Haunter, &RelicId::ALL, &mut rng()),
+            None
+        );
     }
 
     #[test]
@@ -433,7 +519,7 @@ mod tests {
                 count(Rarity::Rare),
                 count(Rarity::Boss)
             ],
-            [2, 5, 3, 2, 4]
+            [2, 7, 4, 3, 6]
         );
         for r in RelicId::BOSS {
             assert_eq!(r.rarity(), Rarity::Boss);
@@ -445,7 +531,7 @@ mod tests {
     fn boss_relics_are_distinct_unowned_and_never_run_out_of_order() {
         let mut rng = rng();
         for _ in 0..100 {
-            let v = roll_boss_relics(&[], &mut rng);
+            let v = roll_boss_relics(Character::Haunter, &[], &mut rng);
             assert_eq!(v.len(), BOSS_RELIC_CHOICES);
             for (i, r) in v.iter().enumerate() {
                 assert!(RelicId::BOSS.contains(r));
@@ -453,10 +539,10 @@ mod tests {
             }
         }
         let owned = [RelicId::ObsidianCrown, RelicId::ChaliceOfRot];
-        let v = roll_boss_relics(&owned, &mut rng);
+        let v = roll_boss_relics(Character::Haunter, &owned, &mut rng);
         assert_eq!(v.len(), 2, "only two left");
         assert!(v.iter().all(|r| !owned.contains(r)));
-        assert!(roll_boss_relics(&RelicId::BOSS, &mut rng).is_empty());
+        assert!(roll_boss_relics(Character::Haunter, &RelicId::BOSS, &mut rng).is_empty());
     }
 
     #[test]

@@ -641,6 +641,7 @@ impl Combat {
         if self.check_end() {
             return Ok(());
         }
+        self.each_relic(|r, c| r.on_turn_end(c));
         self.cost_cuts.retain(|c| c.until == CostUntil::EndOfCombat);
         self.next_card_cut = 0;
 
@@ -2268,6 +2269,87 @@ mod tests {
             if c.phase != Phase::Won {
                 c.apply(Action::EndTurn).unwrap();
             }
+        }
+    }
+
+    // ---- the Keeper's relics ---------------------------------------------------
+
+    fn keeper_with_relic(relic: RelicId, hand: &[CardId]) -> Combat {
+        let mut c = keeper_fight(&[relic], &[LEECH]);
+        set_hand(&mut c, hand);
+        c
+    }
+
+    #[test]
+    fn soot_lens_cheapens_only_big_cards() {
+        let c = keeper_with_relic(
+            RelicId::SootLens,
+            &[CardId::LanternSwing, CardId::Rekindle, CardId::TheLongNight],
+        );
+        let cost = |i: usize| c.cost_of(&c.hand[i]);
+        assert_eq!((cost(0), cost(1), cost(2)), (2, 1, 3));
+    }
+
+    #[test]
+    fn bottomless_flask_raises_x() {
+        let mut c = keeper_with_relic(RelicId::BottomlessFlask, &[CardId::SparkDance]);
+        c.enemies[0].hp = 100;
+        play(&mut c, 0, Some(0));
+        assert_eq!(
+            100 - c.enemies[0].hp,
+            12,
+            "energy 2 is X 3: 2 damage twice, 3 times"
+        );
+    }
+
+    #[test]
+    fn wick_clippings_pay_back_for_exhausting() {
+        let mut c = keeper_with_relic(RelicId::WickClippings, &[CardId::TrimTheWick]);
+        play(&mut c, 0, None);
+        assert_eq!(c.next_turn_energy, 1);
+        end_harmlessly(&mut c);
+        assert_eq!(c.player.energy, 2 + 1);
+    }
+
+    #[test]
+    fn banked_flame_carries_up_to_two_energy() {
+        for (left, carried) in [(0, 0), (1, 1), (2, 2), (5, 2)] {
+            let mut c = keeper_with_relic(RelicId::BankedFlame, &[CardId::Shutter]);
+            c.player.energy = left;
+            end_harmlessly(&mut c);
+            assert_eq!(c.player.energy, 2 + carried, "{left} left");
+            assert_eq!(c.next_turn_energy, 0, "only once");
+        }
+    }
+
+    #[test]
+    fn ash_crown_adds_energy_and_makes_free_cards_cost_1() {
+        let c = keeper_with_relic(
+            RelicId::AshCrown,
+            &[CardId::Flare, CardId::Shutter, CardId::SparkDance],
+        );
+        assert_eq!(c.player.energy, 3);
+        assert_eq!(c.cost_of(&c.hand[0]), 1, "Flare is free no more");
+        assert_eq!(c.cost_of(&c.hand[1]), 1);
+        assert_eq!(c.cost_of(&c.hand[2]), 0, "X is X");
+    }
+
+    #[test]
+    fn furnace_door_cuts_the_whole_deck_for_the_fight() {
+        let mut c = keeper_fight(&[RelicId::FurnaceDoor], &[LEECH]);
+        let before = |c: &Combat| -> Vec<(i32, i32)> {
+            c.hand
+                .iter()
+                .map(|x| (x.def().cost, c.cost_of(x)))
+                .collect()
+        };
+        for (printed, now) in before(&c) {
+            assert_eq!(now, (printed - 1).max(0));
+        }
+        end_harmlessly(&mut c);
+        assert!(!c.hand.is_empty());
+        for (printed, now) in before(&c) {
+            assert_eq!(now, (printed - 1).max(0), "still cut on turn 2");
         }
     }
 

@@ -265,6 +265,18 @@ fn draw_relics(f: &mut Frame, area: Rect, app: &mut App) {
     lines.push(Line::styled(
         match rarity {
             Rarity::Starter => "You begin every run with this.".to_string(),
+            _ if relic.character().is_some() => format!(
+                "{} only. {}",
+                relic.character().map_or("", |c| c.name()),
+                if rarity == Rarity::Boss {
+                    "Dropped by bosses.".to_string()
+                } else {
+                    format!(
+                        "Dropped by elites. Costs {} gold in a shop.",
+                        relic_price(relic)
+                    )
+                }
+            ),
             Rarity::Boss => "Dropped by bosses.".to_string(),
             _ if RelicId::OFFERABLE.contains(&relic) => format!(
                 "Dropped by elites. Costs {} gold in a shop.",
