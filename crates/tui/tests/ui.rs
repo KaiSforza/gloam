@@ -673,7 +673,12 @@ fn clicks_on_nothing_do_nothing() {
 /// Press whatever keys make progress. Returns false when the run is over.
 fn bot_step(app: &mut App) -> bool {
     match app.screen() {
-        Screen::GameOver | Screen::Victory | Screen::Title | Screen::Library | Screen::History => {
+        Screen::GameOver
+        | Screen::Victory
+        | Screen::Title
+        | Screen::NewRun
+        | Screen::Library
+        | Screen::History => {
             return false;
         }
         Screen::Ancient
@@ -1308,6 +1313,7 @@ fn starting_a_run_uses_the_seed_in_the_field() {
     let mut app = menu_app();
     assert!(!app.run_started);
     key(&mut app, KeyCode::Enter); // Start run
+    key(&mut app, KeyCode::Enter); // Begin
     assert_eq!(app.mode, Mode::Run);
     assert_eq!(app.screen(), Screen::Ancient);
     assert_eq!(app.run.seed, seed());
@@ -1321,6 +1327,7 @@ fn r_picks_a_new_random_seed() {
     assert_ne!(app.menu.seed, seed());
     let text = render(&mut app);
     assert!(text.contains(&app.menu.seed.to_string()), "{text}");
+    key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.run.seed, app.menu.seed);
 }
@@ -1342,6 +1349,7 @@ fn a_seed_can_be_typed_in() {
     assert_eq!(app.menu.seed, seed());
     // Back on Start run: go.
     key(&mut app, KeyCode::Up);
+    key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.run.seed, seed());
 }
@@ -1407,6 +1415,9 @@ fn the_seed_field_works_with_the_mouse() {
     // Clicking another entry commits the seed first, then acts.
     click_hit(&mut app, Hit::Choice(0));
     assert_eq!(app.menu.seed.to_string(), "7QMX-2PAK");
+    assert_eq!(app.mode, Mode::NewRun);
+    render(&mut app);
+    click_hit(&mut app, Hit::CharBegin);
     assert_eq!(app.mode, Mode::Run);
     assert_eq!(app.run.seed.to_string(), "7QMX-2PAK");
 }
@@ -1423,7 +1434,7 @@ fn quitting_from_the_menu_needs_no_confirmation() {
 
     let mut app = menu_app();
     render(&mut app);
-    click_hit(&mut app, Hit::Choice(6));
+    click_hit(&mut app, Hit::Choice(5));
     assert!(app.quit);
 }
 
@@ -1586,6 +1597,7 @@ fn the_quit_dialog_can_abandon_the_run_for_the_menu() {
     );
 
     // And a new run starts from scratch.
+    key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.screen(), Screen::Ancient);
     assert_eq!(app.run.fights, 0);
@@ -3490,6 +3502,7 @@ fn the_saved_run_follows_the_run_and_goes_when_it_ends() {
     assert!(matches!(app.pending_save, Some(SaveOp::Clear)));
     // Starting another puts a new one in its place.
     key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Enter);
     assert!(matches!(app.pending_save, Some(SaveOp::Write(_))));
 }
 
@@ -4501,25 +4514,62 @@ fn the_piles_show_cut_costs() {
 }
 
 #[test]
-fn the_menu_can_start_a_run_as_the_keeper() {
+fn start_run_opens_a_dialog_to_choose_a_character() {
     use gloam_core::character::Character;
     use gloam_core::relic::RelicId;
     let mut app = menu_app();
     render(&mut app);
-    click_hit(&mut app, Hit::Choice(5));
+    click_hit(&mut app, Hit::Choice(0));
+    assert_eq!(app.screen(), Screen::NewRun);
+    let text = render(&mut app);
+    for needle in [
+        "The Haunter",
+        "The Keeper",
+        "Starting deck (12 cards)",
+        "Pale Wick",
+        "3 a turn",
+    ] {
+        assert!(text.contains(needle), "{needle}\n{text}");
+    }
+    // Pick the Keeper by clicking his portrait, then begin.
+    click_hit(&mut app, Hit::CharPick(1));
     assert_eq!(app.menu.character, Character::Keeper);
     let text = render(&mut app);
-    assert!(text.contains("The Keeper"), "{text}");
-    click_hit(&mut app, Hit::Choice(0));
+    for needle in ["Keeper's Lantern", "2 a turn", "5× Singe", "Kindling"] {
+        assert!(text.contains(needle), "{needle}\n{text}");
+    }
+    click_hit(&mut app, Hit::CharBegin);
     assert_eq!(app.run.character, Character::Keeper);
     assert_eq!(app.run.relics, vec![RelicId::KeepersLantern]);
     assert_eq!(app.run.deck.len(), 12);
-    // Stepping again comes back round to the Haunter.
+}
+
+#[test]
+fn the_start_run_dialog_works_from_the_keyboard() {
+    use gloam_core::character::Character;
     let mut app = menu_app();
-    render(&mut app);
-    click_hit(&mut app, Hit::Choice(5));
-    click_hit(&mut app, Hit::Choice(5));
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.mode, Mode::NewRun);
+    key(&mut app, KeyCode::Right);
+    assert_eq!(app.menu.character, Character::Keeper);
+    key(&mut app, KeyCode::Right);
     assert_eq!(app.menu.character, Character::Haunter);
+    key(&mut app, KeyCode::Left);
+    assert_eq!(app.menu.character, Character::Keeper);
+    // The seed can be edited here; Esc then backs out, and the choice stays.
+    ch(&mut app, 'e');
+    type_text(&mut app, "7qmx2pak");
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.menu.seed.to_string(), "7QMX-2PAK");
+    assert_eq!(app.mode, Mode::NewRun);
+    key(&mut app, KeyCode::Esc);
+    assert_eq!(app.mode, Mode::Menu);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.menu.character, Character::Keeper);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.mode, Mode::Run);
+    assert_eq!(app.run.character, Character::Keeper);
+    assert_eq!(app.run.seed.to_string(), "7QMX-2PAK");
 }
 
 #[test]

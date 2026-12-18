@@ -127,9 +127,12 @@ fn header(app: &App) -> (String, Vec<Line<'static>>) {
             head.extend(score_lines(app));
             ("Your run ends".to_string(), head)
         }
-        Screen::Combat | Screen::Map | Screen::Title | Screen::Library | Screen::History => {
-            (String::new(), Vec::new())
-        }
+        Screen::Combat
+        | Screen::Map
+        | Screen::Title
+        | Screen::NewRun
+        | Screen::Library
+        | Screen::History => (String::new(), Vec::new()),
     }
 }
 

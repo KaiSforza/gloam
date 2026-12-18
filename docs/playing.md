@@ -15,19 +15,21 @@ the dash don't matter.
 
 ## Main menu
 
-| Entry        | What it does                                                          |
-| ------------ | --------------------------------------------------------------------- |
-| Continue run | Picks up the saved run. Only shown when there is one.                 |
-| Start run    | Begins a run with the seed in the field below it. With a saved run it |
-|              | reads Start new run, and replaces that run.                           |
-| Seed         | Enter (or `e`) to type one: 8 letters or digits, Enter sets it, Esc   |
-|              | cancels. `r` rolls a random one.                                      |
-| Library      | Browse every card, relic and enemy (below).                           |
-| Run history  | Every finished run kept in the database (below).                      |
-| Animations   | Off, Fast or Normal; Enter steps through them.                        |
-| Character    | The Haunter or The Keeper; Enter steps through them. The run starts   |
-|              | with that character's deck, relic and energy (3 or 2 a turn).         |
-| Quit         | Leaves at once. The menu never asks, since there is nothing to lose.  |
+| Entry        | What it does                                                         |
+| ------------ | -------------------------------------------------------------------- |
+| Continue run | Picks up the saved run. Only shown when there is one.                |
+| Start run    | Opens the start-run dialog (below). With a saved run it reads        |
+|              | Start new run, and replaces that run.                                |
+| Seed         | Enter (or `e`) to type one: 8 letters or digits, Enter sets it, Esc  |
+|              | cancels. `r` rolls a random one.                                     |
+| Library      | Browse every card, relic and enemy (below).                          |
+| Run history  | Every finished run kept in the database (below).                     |
+| Animations   | Off, Fast or Normal; Enter steps through them.                       |
+| Quit         | Leaves at once. The menu never asks, since there is nothing to lose. |
+
+The start-run dialog shows each character as a portrait. Left and right (or a click)
+choose one; below are their health, energy, starting relic and starting deck. The seed
+can be typed or rolled there too (e, r), Enter or Begin starts the run, Esc goes back.
 
 The run is saved after every move, so closing the game (or the terminal) loses nothing.
 Only one run is kept. A fight in progress is saved as it was when it began: Continue

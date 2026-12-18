@@ -136,6 +136,14 @@ pub enum Hit {
     LibBack,
     /// A filter or sort chip above the cards: 0 sort, 1 type, 2 rarity.
     View(usize),
+    /// A character's panel in the start-run dialog (index into `Character::ALL`).
+    CharPick(usize),
+    /// The start-run dialog's seed field.
+    CharSeed,
+    /// The start-run dialog's Begin button.
+    CharBegin,
+    /// The start-run dialog's Back button.
+    CharBack,
     /// A run in the run history (index into the filtered list).
     HistRow(usize),
     /// A chip above the history: 0 sort, 1 result, 2 mode, 3 seed search.
@@ -166,6 +174,8 @@ pub enum SaveOp {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
     Menu,
+    /// Choosing who to play and the seed, before a run begins.
+    NewRun,
     Library,
     History,
     Run,
@@ -267,6 +277,8 @@ pub struct HitRegion {
 pub enum Screen {
     /// The main menu.
     Title,
+    /// The start-run dialog: character, seed, begin.
+    NewRun,
     Library,
     History,
     GameOver,
@@ -337,8 +349,6 @@ pub enum Choice {
     OpenHistory,
     /// Step through Off / Fast / Normal animations.
     CycleAnim,
-    /// Step through the playable characters.
-    CycleCharacter,
     /// Abandon the run (or leave the game-over screen) for the main menu.
     BackToMenu,
 }
@@ -902,6 +912,7 @@ impl App {
     pub fn screen(&self) -> Screen {
         match self.mode {
             Mode::Menu => return Screen::Title,
+            Mode::NewRun => return Screen::NewRun,
             Mode::Library => return Screen::Library,
             Mode::History => return Screen::History,
             Mode::Run => {}
@@ -1314,7 +1325,7 @@ impl App {
                 let (start, start_detail) = if self.resume.is_some() {
                     ("Start new run", "Replaces the saved run.")
                 } else {
-                    ("Start run", "Begin with the character and seed below.")
+                    ("Start run", "Choose who to play, then begin.")
                 };
                 v.push(Entry::new(Choice::StartRun, start, start_detail).color(theme::GOOD));
                 v.extend([
@@ -1334,20 +1345,13 @@ impl App {
                         format!("Animations   {}", self.anim.speed().name()),
                         "How much things move. Enter steps through Off, Fast and Normal.",
                     ),
-                    Entry::new(
-                        Choice::CycleCharacter,
-                        format!("Character   {}", self.menu.character.name()),
-                        format!(
-                            "{} Enter steps through who you can be.",
-                            self.menu.character.tagline()
-                        ),
-                    )
-                    .color(theme::character_color(self.menu.character)),
                     Entry::new(Choice::Quit, "Quit", "Leave the game."),
                 ]);
                 v
             }
-            Screen::Library | Screen::History | Screen::Combat | Screen::Map => Vec::new(),
+            Screen::NewRun | Screen::Library | Screen::History | Screen::Combat | Screen::Map => {
+                Vec::new()
+            }
         }
     }
 
@@ -1486,7 +1490,8 @@ impl App {
                 Ok(())
             }
             Choice::StartRun => {
-                self.start_run();
+                self.menu.editing = None;
+                self.mode = Mode::NewRun;
                 Ok(())
             }
             Choice::Continue => {
@@ -1518,15 +1523,6 @@ impl App {
                 self.open_history();
                 Ok(())
             }
-            Choice::CycleCharacter => {
-                let all = gloam_core::character::Character::ALL;
-                let at = all
-                    .iter()
-                    .position(|c| *c == self.menu.character)
-                    .unwrap_or(0);
-                self.menu.character = all[(at + 1) % all.len()];
-                Ok(())
-            }
             Choice::CycleAnim => {
                 let next = self.anim.speed().next();
                 self.set_anim_speed(next);
@@ -1548,7 +1544,7 @@ impl App {
                 | Choice::OpenLibrary
                 | Choice::OpenHistory
                 | Choice::CycleAnim
-                | Choice::CycleCharacter
+                | Choice::StartRun
         ) {
             self.cursor = 0;
         }
@@ -1711,22 +1707,86 @@ impl App {
         }
     }
 
-    fn on_title_key(&mut self, key: KeyEvent) {
-        if let Some(text) = self.menu.editing.as_mut() {
-            match key.code {
-                KeyCode::Char(c) if c.is_ascii_alphanumeric() || c == '-' => {
-                    let letters = text.chars().filter(|c| *c != '-').count();
-                    if c == '-' || letters < 8 {
-                        text.push(c.to_ascii_uppercase());
+    /// Type into the seed field. `true` if it was being edited (and took the key).
+    fn edit_seed_key(&mut self, key: KeyEvent) -> bool {
+        let Some(text) = self.menu.editing.as_mut() else {
+            return false;
+        };
+        match key.code {
+            KeyCode::Char(c) if c.is_ascii_alphanumeric() || c == '-' => {
+                let letters = text.chars().filter(|c| *c != '-').count();
+                if c == '-' || letters < 8 {
+                    text.push(c.to_ascii_uppercase());
+                }
+            }
+            KeyCode::Backspace => {
+                text.pop();
+            }
+            KeyCode::Enter => self.commit_seed(),
+            KeyCode::Esc => self.menu.editing = None,
+            _ => {}
+        }
+        true
+    }
+
+    /// Step the chosen character by `delta`, wrapping.
+    fn step_character(&mut self, delta: i32) {
+        let all = gloam_core::character::Character::ALL;
+        let at = all
+            .iter()
+            .position(|c| *c == self.menu.character)
+            .unwrap_or(0) as i32;
+        self.menu.character = all[(at + delta).rem_euclid(all.len() as i32) as usize];
+    }
+
+    fn on_new_run_key(&mut self, key: KeyEvent) {
+        if self.edit_seed_key(key) {
+            return;
+        }
+        match key.code {
+            KeyCode::Left | KeyCode::Char('h') => self.step_character(-1),
+            KeyCode::Right | KeyCode::Char('l') | KeyCode::Tab => self.step_character(1),
+            KeyCode::Enter | KeyCode::Char(' ') => self.start_run(),
+            KeyCode::Char('r') => self.randomize_seed(),
+            KeyCode::Char('e') => self.menu.editing = Some(String::new()),
+            KeyCode::Esc | KeyCode::Char('q') | KeyCode::Backspace => self.mode = Mode::Menu,
+            _ => {}
+        }
+    }
+
+    fn on_new_run_mouse(&mut self, m: MouseEvent) {
+        let hit = self.hit_at(m.column, m.row);
+        match m.kind {
+            MouseEventKind::Moved | MouseEventKind::Drag(_) => {}
+            MouseEventKind::Down(MouseButton::Left) => {
+                self.notice = None;
+                if self.menu.editing.is_some() {
+                    self.commit_seed();
+                    if self.menu.editing.is_some() {
+                        return;
                     }
                 }
-                KeyCode::Backspace => {
-                    text.pop();
+                match hit {
+                    Some(Hit::CharPick(i)) => {
+                        if let Some(c) = gloam_core::character::Character::ALL.get(i) {
+                            self.menu.character = *c;
+                        }
+                    }
+                    Some(Hit::CharSeed) => self.menu.editing = Some(String::new()),
+                    Some(Hit::CharBegin) => self.start_run(),
+                    Some(Hit::CharBack) => self.mode = Mode::Menu,
+                    _ => {}
                 }
-                KeyCode::Enter => self.commit_seed(),
-                KeyCode::Esc => self.menu.editing = None,
-                _ => {}
             }
+            MouseEventKind::Down(MouseButton::Right) => self.mode = Mode::Menu,
+            MouseEventKind::ScrollUp => self.step_character(-1),
+            MouseEventKind::ScrollDown => self.step_character(1),
+            _ => {}
+        }
+    }
+
+    fn on_title_key(&mut self, key: KeyEvent) {
+        if self.edit_seed_key(key) {
             return;
         }
         let len = self.entries().len();
@@ -1980,6 +2040,7 @@ impl App {
         }
         match self.mode {
             Mode::Menu => return self.on_title_key(key),
+            Mode::NewRun => return self.on_new_run_key(key),
             Mode::Library => return self.on_library_key(key),
             Mode::History => return self.on_history_key(key),
             Mode::Run => {}
@@ -2418,6 +2479,7 @@ impl App {
     fn on_mouse(&mut self, m: MouseEvent) {
         match self.mode {
             Mode::Menu => return self.on_title_mouse(m),
+            Mode::NewRun => return self.on_new_run_mouse(m),
             Mode::Library => return self.on_library_mouse(m),
             Mode::History => return self.on_history_mouse(m),
             Mode::Run => {}
@@ -2669,6 +2731,10 @@ impl App {
             | Hit::View(_)
             | Hit::HistRow(_)
             | Hit::HistChip(_)
+            | Hit::CharPick(_)
+            | Hit::CharSeed
+            | Hit::CharBegin
+            | Hit::CharBack
             | Hit::LibBack => {}
             Hit::Choice(i) => {
                 self.cursor = i;

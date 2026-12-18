@@ -54,6 +54,13 @@ fn main() {
             println!("=== library enemies ===\n{}", text(&mut menu));
         }
     }
+    if args.iter().any(|a| a == "newrun") {
+        let mut menu = App::main_menu(seed);
+        press(&mut menu, KeyCode::Enter);
+        println!("=== start run: haunter ===\n{}", text(&mut menu));
+        press(&mut menu, KeyCode::Right);
+        println!("=== start run: keeper ===\n{}", text(&mut menu));
+    }
     if args.iter().any(|a| a == "anim") {
         use gloam_core::card::{CardId, haunter_starter_deck};
         use gloam_core::combat::Combat;
