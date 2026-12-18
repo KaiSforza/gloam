@@ -539,7 +539,13 @@ mod tests {
                     "{a:?}: plain ASCII in {line:?}"
                 );
             }
-            assert!(art.iter().any(|l| l.contains('◉')), "{a:?} has no glow");
+            // Big eyes, made of many glyphs, each a different shape.
+            let eyes = art
+                .iter()
+                .take(14)
+                .map(|l| l.chars().filter(|c| *c == '◉').count())
+                .sum::<usize>();
+            assert!(eyes >= 12, "{a:?}: eyes are only {eyes} glyphs");
         }
     }
 
