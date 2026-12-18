@@ -19,6 +19,10 @@ pub const ACCENT: Color = Color::Rgb(154, 124, 232);
 pub const SELECT: Color = Color::Rgb(255, 232, 130);
 /// Status cards (Burn).
 pub const STATUS: Color = Color::Rgb(226, 138, 72);
+/// The Haunter's color: card borders.
+pub const CHARACTER: Color = Color::Rgb(184, 156, 240);
+/// Borders of status cards and tokens.
+pub const CARD_GRAY: Color = Color::Rgb(150, 150, 160);
 /// Game words in card text (Weak, Exhaust, ...).
 pub const KEYWORD: Color = Color::Rgb(120, 214, 232);
 
@@ -28,6 +32,18 @@ pub fn kind_color(kind: CardKind) -> Color {
         CardKind::Skill => SKILL,
         CardKind::Power => POWER,
         CardKind::StatusCard => STATUS,
+    }
+}
+
+/// The border of a card: the character's color (a light purple for the Haunter),
+/// gray for status cards and created tokens like Slivers. Curses will get a
+/// dark gray.
+pub fn card_border(id: gloam_core::card::CardId) -> Color {
+    use gloam_core::card::CardRarity;
+    if id.def().kind == CardKind::StatusCard || id.rarity() == CardRarity::Special {
+        CARD_GRAY
+    } else {
+        CHARACTER
     }
 }
 

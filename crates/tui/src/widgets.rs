@@ -431,7 +431,7 @@ pub fn draw_card(f: &mut Frame, area: Rect, card: CardRef, look: CardLook, desc:
     let border = if look.selected {
         bold(theme::SELECT)
     } else if look.playable {
-        fg(color)
+        fg(theme::card_border(id))
     } else {
         fg(theme::DIM)
     };

@@ -482,7 +482,7 @@ fn draw_flying_card(f: &mut Frame, r: Rect, card: CardRef, tint: Option<Color>) 
     f.render_widget(Clear, r);
     let block = Block::bordered()
         .border_type(BorderType::Rounded)
-        .border_style(bold(color));
+        .border_style(bold(tint.unwrap_or_else(|| theme::card_border(card.id))));
     let inner = block.inner(r);
     f.render_widget(block, r);
     let name: String = def

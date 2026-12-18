@@ -3151,3 +3151,16 @@ fn hovering_an_enemy_says_what_it_intends_in_words() {
     assert!(text.contains("Intends to deal 3 damage 2 times"), "{text}");
     assert!(!text.contains("Lunge"), "{text}");
 }
+
+#[test]
+fn card_borders_are_the_character_color_or_gray_for_status_cards() {
+    use gloam_core::card::CardId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::Cut, CardId::Cut, CardId::Sliver]);
+    let buf = render_buf(&mut app);
+    assert!(count_fg(&buf, "╭", theme::CHARACTER) >= 1);
+    assert!(count_fg(&buf, "╭", theme::CARD_GRAY) >= 1);
+    // The kind shows in the art, not the border.
+    assert_eq!(count_fg(&buf, "╭", theme::ATTACK), 0);
+}
