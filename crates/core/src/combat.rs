@@ -133,6 +133,8 @@ pub struct Combat {
     pub next_card_cut: i32,
     /// Cards played this turn, counting the one being played once it is paid for.
     pub cards_played: u32,
+    /// How many cards the last card that exhausted the hand took.
+    pub(crate) exhausted_by_card: u32,
     /// What the card being played cost.
     pub(crate) cost_paid: i32,
     /// uid for the next card created during the fight.
@@ -301,6 +303,7 @@ impl Combat {
             cost_cuts: Vec::new(),
             next_card_cut: 0,
             cards_played: 0,
+            exhausted_by_card: 0,
             cost_paid: 0,
             next_uid,
             events: Vec::new(),
@@ -374,7 +377,12 @@ impl Combat {
             .filter(|x| x.uid == card.uid)
             .map(|x| x.amount)
             .sum();
-        (def.cost + relics + statuses - cuts - self.next_card_cut).max(0)
+        let played = if def.cheaper_per_play {
+            self.cards_played as i32
+        } else {
+            0
+        };
+        (def.cost + relics + statuses - cuts - self.next_card_cut - played).max(0)
     }
 
     /// Make the card with this uid cost less until the end of the turn or the combat.
@@ -746,6 +754,11 @@ impl Combat {
         // Torpor and its kin, from the turn before.
         let draw = (draw.max(0) as u32).saturating_sub(mem::take(&mut self.draw_penalty));
         self.draw_cards(draw);
+        // Powers that act on the fresh hand.
+        let powers: Vec<(Status, i32)> = self.player.statuses.iter().collect();
+        for (status, stacks) in powers {
+            status.spec().on_hand_drawn(self, stacks);
+        }
         self.phase = Phase::PlayerTurn;
     }
 
@@ -910,18 +923,7 @@ impl Combat {
                     self.cut_cost(uid, amount, CostUntil::EndOfTurn);
                 }
             }
-            Effect::CutCostRandom { amount } => {
-                let worth_cutting: Vec<u32> = self
-                    .hand
-                    .iter()
-                    .filter(|c| !c.def().unplayable && self.cost_of(c) > 0)
-                    .map(|c| c.uid)
-                    .collect();
-                if !worth_cutting.is_empty() {
-                    let at = self.rng_shuffle.below(worth_cutting.len() as u32) as usize;
-                    self.cut_cost(worth_cutting[at], amount, CostUntil::EndOfTurn);
-                }
-            }
+            Effect::CutCostRandom { amount } => self.cut_random_in_hand(amount),
             Effect::Energy(n) => {
                 self.player.energy += n;
                 self.events.push(Event::EnergyChanged {
@@ -936,6 +938,34 @@ impl Combat {
                 self.hit(Combatant::Player, n, true);
             }
             Effect::DrawLess(n) => self.draw_penalty += n,
+            Effect::ExhaustHand => {
+                let hand = mem::take(&mut self.hand);
+                self.exhausted_by_card = hand.len() as u32;
+                for card in hand {
+                    self.exhaust_card(card);
+                }
+            }
+            Effect::DrawExhausted => self.draw_cards(self.exhausted_by_card),
+            Effect::EnergyExhausted => {
+                self.player.energy += self.exhausted_by_card as i32;
+                self.events.push(Event::EnergyChanged {
+                    energy: self.player.energy,
+                });
+            }
+        }
+    }
+
+    /// Make a random card in hand that costs something cost less until the end of the turn.
+    pub(crate) fn cut_random_in_hand(&mut self, amount: i32) {
+        let worth_cutting: Vec<u32> = self
+            .hand
+            .iter()
+            .filter(|c| !c.def().unplayable && self.cost_of(c) > 0)
+            .map(|c| c.uid)
+            .collect();
+        if !worth_cutting.is_empty() {
+            let at = self.rng_shuffle.below(worth_cutting.len() as u32) as usize;
+            self.cut_cost(worth_cutting[at], amount, CostUntil::EndOfTurn);
         }
     }
 
@@ -2351,6 +2381,106 @@ mod tests {
         for (printed, now) in before(&c) {
             assert_eq!(now, (printed - 1).max(0), "still cut on turn 2");
         }
+    }
+
+    // ---- Final Wick, Open Flue, Chandelier ---------------------------------------
+
+    #[test]
+    fn final_wick_gets_cheaper_with_every_card_played() {
+        let mut c = keeper_with(&[
+            CardId::FinalWick,
+            CardId::Flare,
+            CardId::Flare,
+            CardId::Kindling,
+        ]);
+        assert_eq!(c.cost_of(&c.hand[0]), 4);
+        play(&mut c, 1, Some(0));
+        assert_eq!(c.cost_of(&c.hand[0]), 3);
+        assert!(c.can_play(0), "the Flare gave a spare Energy: 3 for 3");
+        play(&mut c, 1, Some(0));
+        assert_eq!(c.cost_of(&c.hand[0]), 2);
+        assert_eq!(c.player.energy, 4);
+        c.enemies[0].hp = 100;
+        play(&mut c, 0, Some(0));
+        assert_eq!(100 - c.enemies[0].hp, 36);
+        end_harmlessly(&mut c);
+        let wick = CardId::FinalWick.def();
+        assert!(wick.cheaper_per_play);
+        assert_eq!(
+            wick.description(),
+            "Deal 36 damage. Costs 1 less for each card played this turn."
+        );
+    }
+
+    #[test]
+    fn open_flue_cuts_a_random_card_at_the_start_of_each_turn() {
+        let mut c = keeper_fight(&[], &[LEECH]);
+        c.player.statuses.add(Status::OpenTheFlue, 1);
+        for _ in 0..3 {
+            end_harmlessly(&mut c);
+            let cut = c
+                .hand
+                .iter()
+                .filter(|x| c.cost_of(x) + 1 == x.def().cost)
+                .count();
+            assert_eq!(cut, 1, "one card is cut");
+        }
+        // Two stacks cut two cards.
+        c.player.statuses.add(Status::OpenTheFlue, 1);
+        end_harmlessly(&mut c);
+        let cut = c
+            .hand
+            .iter()
+            .filter(|x| c.cost_of(x) < x.def().cost)
+            .count();
+        assert_eq!(cut, 2);
+    }
+
+    #[test]
+    fn chandelier_burns_the_hand_for_cards_and_energy() {
+        let mut c = keeper_with(&[
+            CardId::Chandelier,
+            CardId::Singe,
+            CardId::Singe,
+            CardId::Shutter,
+        ]);
+        play(&mut c, 0, None);
+        assert_eq!(c.exhaust.len(), 3);
+        assert_eq!(c.player.energy, 3, "spent 2, gained 3");
+        assert_eq!(c.hand.len(), 3, "drew as many as it burned");
+        assert!(c.discard.iter().any(|x| x.id == CardId::Chandelier));
+    }
+
+    #[test]
+    fn chandelier_with_an_empty_hand_does_nothing() {
+        let mut c = keeper_with(&[CardId::Chandelier]);
+        play(&mut c, 0, None);
+        assert!(c.exhaust.is_empty() && c.hand.is_empty());
+        assert_eq!(c.player.energy, 0, "X spent it all");
+    }
+
+    #[test]
+    fn chandelier_sets_off_exhaust_relics_for_every_card() {
+        let mut c = keeper_with_relic(
+            RelicId::WickClippings,
+            &[CardId::Chandelier, CardId::Singe, CardId::Singe],
+        );
+        play(&mut c, 0, None);
+        assert_eq!(c.next_turn_energy, 2);
+    }
+
+    #[test]
+    fn the_new_cards_read_clearly() {
+        let text = |id: CardId| id.def().description();
+        assert_eq!(
+            text(CardId::Chandelier),
+            "Exhaust your hand. Draw that many. Gain that much Energy."
+        );
+        assert_eq!(
+            text(CardId::OpenTheFlue),
+            "Turn start: a random card in your hand costs 1 less."
+        );
+        assert_eq!(CardId::Chandelier.def().cost_label(), "X");
     }
 
     // ---- the Keeper's cards ----------------------------------------------------

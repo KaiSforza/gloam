@@ -1,6 +1,6 @@
 # Cards
 
-61 cards: 8 starters (4 each for the Haunter and the Keeper), 45 you can be offered, 2
+64 cards: 8 starters (4 each for the Haunter and the Keeper), 48 you can be offered, 2
 that only exist mid-fight (the Sliver token and the Burn status card) and 6 curses from
 events. Numbers are base values,
 before Strength, Weak, Dexterity and so on.
@@ -47,7 +47,7 @@ deck by enemies, and Curse cards by events. All of these have no gem.
 ## The Keeper's starters
 
 The Keeper's starting deck is 5 Singe, 5 Shutter, 1 Kindling and 1 Flare. He is
-playable from the main menu, and has 18 cards of his own to be offered (below).
+playable from the main menu, and has 21 cards of his own to be offered (below).
 
 | Card     | Cost | Effect                           |
 | -------- | ---- | -------------------------------- |
@@ -69,21 +69,27 @@ playable from the main menu, and has 18 cards of his own to be offered (below).
 | Lamp Oil     | Uncommon | 1    | Gain 3 Energy next turn. Exhaust.                  |
 | Guttering    | Uncommon | 1    | Gain 2 Energy. Lose 3 HP. Exhaust.                 |
 | Wick Trimmer | Rare     | 2    | Power. Your Attacks cost 1 less.                   |
+| Open Flue    | Rare     | 1    | Power. Turn start: a random card in your hand      |
+|              |          |      | costs 1 less.                                      |
+| Chandelier   | Rare     | X    | Exhaust your hand. Draw that many. Gain that much  |
+|              |          |      | Energy.                                            |
 
 ## The Keeper's attacks and Strength
 
-| Card         | Rarity   | Cost | Effect                                 |
-| ------------ | -------- | ---- | -------------------------------------- |
-| Flicker      | Common   | 1    | Deal 2 damage 3 times.                 |
-| Lamp Swing   | Common   | 3    | Deal 18 damage.                        |
-| Ember Rain   | Uncommon | 2    | Deal 3 damage 3 times to ALL enemies.  |
-| Spark Dance  | Uncommon | X    | X times: Deal 2 damage 2 times.        |
-| Wildfire     | Uncommon | X    | X times: Deal 3 damage to ALL enemies. |
-| Pyre         | Uncommon | 3    | Deal 26 damage. Exhaust.               |
-| Cold Furnace | Uncommon | 4    | Deal 30 damage to ALL enemies.         |
-| Long Night   | Rare     | 4    | Deal 42 damage. Exhaust.               |
-| Fan Flame    | Rare     | 2    | Power. Gain 2 Strength.                |
-| Burn Bright  | Rare     | X    | X times: Gain 1 Strength.              |
+| Card         | Rarity   | Cost | Effect                                            |
+| ------------ | -------- | ---- | ------------------------------------------------- |
+| Flicker      | Common   | 1    | Deal 2 damage 3 times.                            |
+| Lamp Swing   | Common   | 3    | Deal 18 damage.                                   |
+| Ember Rain   | Uncommon | 2    | Deal 3 damage 3 times to ALL enemies.             |
+| Spark Dance  | Uncommon | X    | X times: Deal 2 damage 2 times.                   |
+| Wildfire     | Uncommon | X    | X times: Deal 3 damage to ALL enemies.            |
+| Pyre         | Uncommon | 3    | Deal 26 damage. Exhaust.                          |
+| Cold Furnace | Uncommon | 4    | Deal 30 damage to ALL enemies.                    |
+| Long Night   | Rare     | 4    | Deal 42 damage. Exhaust.                          |
+| Final Wick   | Rare     | 4    | Deal 36 damage. Costs 1 less for each card played |
+|              |          |      | this turn.                                        |
+| Fan Flame    | Rare     | 2    | Power. Gain 2 Strength.                           |
+| Burn Bright  | Rare     | X    | X times: Gain 1 Strength.                         |
 
 ## Poison
 

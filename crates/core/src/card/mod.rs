@@ -13,6 +13,7 @@ pub mod bank_the_coals;
 pub mod brand;
 pub mod burn;
 pub mod burn_bright;
+pub mod chandelier;
 pub mod cinder_pass;
 pub mod cold_furnace;
 pub mod cold_rush;
@@ -27,6 +28,7 @@ pub mod fade;
 pub mod fan_the_flame;
 pub mod fangs;
 pub mod festering_cut;
+pub mod final_wick;
 pub mod flare;
 pub mod fleeting_cut;
 pub mod flicker;
@@ -43,6 +45,7 @@ pub mod lantern_swing;
 pub mod lost_lullaby;
 pub mod miasma;
 pub mod needle_storm;
+pub mod open_the_flue;
 pub mod plague_cloud;
 #[cfg(test)]
 mod probe;
@@ -155,6 +158,12 @@ pub enum Effect {
     LoseHp(i32),
     /// Draw this many fewer cards at the start of your next turn.
     DrawLess(u32),
+    /// Exhaust every card in your hand. The count is what the next two effects use.
+    ExhaustHand,
+    /// Draw as many cards as the last ExhaustHand exhausted.
+    DrawExhausted,
+    /// Gain as much Energy as the last ExhaustHand exhausted.
+    EnergyExhausted,
 }
 
 impl Effect {
@@ -194,6 +203,8 @@ pub struct CardDef {
     pub x_cost: bool,
     /// With `x_cost`: the effects happen X times. Without, they happen once.
     pub x_repeats: bool,
+    /// Costs 1 less for each card played earlier this turn.
+    pub cheaper_per_play: bool,
 }
 
 /// A piece of a card's rules text. Numbers that statuses can change (damage,
@@ -244,6 +255,7 @@ impl CardDef {
             eternal: false,
             x_cost: false,
             x_repeats: false,
+            cheaper_per_play: false,
         }
     }
 
@@ -251,6 +263,11 @@ impl CardDef {
     fn x_cost(mut self, repeats: bool) -> Self {
         self.x_cost = true;
         self.x_repeats = repeats;
+        self
+    }
+
+    fn cheaper_per_play(mut self) -> Self {
+        self.cheaper_per_play = true;
         self
     }
 
@@ -451,6 +468,9 @@ impl CardDef {
             Effect::TakeDamage(n) => vec![text(format!("Take {n} damage."))],
             Effect::LoseHp(n) => vec![text(format!("Lose {n} HP."))],
             Effect::DrawLess(n) => vec![text(format!("Draw {n} fewer cards next turn."))],
+            Effect::ExhaustHand => vec![text("Exhaust your hand.")],
+            Effect::DrawExhausted => vec![text("Draw that many.")],
+            Effect::EnergyExhausted => vec![text("Gain that much Energy.")],
             Effect::Draw(n) => vec![text(format!("Draw {n}."))],
             Effect::Energy(n) => vec![text(format!("Gain {n} Energy."))],
             Effect::EnergyNext(n) => vec![text(format!("Gain {n} Energy next turn."))],
@@ -520,6 +540,9 @@ impl CardDef {
             && let Some(first) = sentences.first_mut()
         {
             first.insert(0, text("X times: "));
+        }
+        if self.cheaper_per_play {
+            sentences.push(vec![text("Costs 1 less for each card played this turn.")]);
         }
         if self.unplayable {
             sentences.push(vec![text("Unplayable.")]);
@@ -800,6 +823,9 @@ pub enum CardId {
     WickTrimmer,
     BurnBright,
     TheLongNight,
+    FinalWick,
+    OpenTheFlue,
+    Chandelier,
     /// Test cards: not in any list.
     #[cfg(test)]
     ProbeEnergyNext,
@@ -822,7 +848,7 @@ pub enum CardId {
 }
 
 impl CardId {
-    pub const ALL: [CardId; 61] = [
+    pub const ALL: [CardId; 64] = [
         CardId::Cut,
         CardId::Shroud,
         CardId::Fade,
@@ -884,11 +910,14 @@ impl CardId {
         CardId::WickTrimmer,
         CardId::BurnBright,
         CardId::TheLongNight,
+        CardId::FinalWick,
+        CardId::OpenTheFlue,
+        CardId::Chandelier,
     ];
 
     /// Cards that can appear as combat rewards and in shops: everything but
     /// the starters and cards that only exist by being created.
-    pub const REWARD_POOL: [CardId; 45] = [
+    pub const REWARD_POOL: [CardId; 48] = [
         CardId::VenomKiss,
         CardId::Flurry,
         CardId::Gale,
@@ -934,6 +963,9 @@ impl CardId {
         CardId::WickTrimmer,
         CardId::BurnBright,
         CardId::TheLongNight,
+        CardId::FinalWick,
+        CardId::OpenTheFlue,
+        CardId::Chandelier,
     ];
 
     /// The card itself.
@@ -1000,6 +1032,9 @@ impl CardId {
             CardId::WickTrimmer => &wick_trimmer::WickTrimmer,
             CardId::BurnBright => &burn_bright::BurnBright,
             CardId::TheLongNight => &the_long_night::TheLongNight,
+            CardId::FinalWick => &final_wick::FinalWick,
+            CardId::OpenTheFlue => &open_the_flue::OpenTheFlue,
+            CardId::Chandelier => &chandelier::Chandelier,
             #[cfg(test)]
             CardId::ProbeEnergyNext => &probe::ENERGY_NEXT,
             #[cfg(test)]
@@ -1269,7 +1304,7 @@ mod tests {
         for id in CardId::ALL {
             assert!(seen.insert(id), "{id:?} listed twice");
         }
-        assert_eq!(seen.len(), 61);
+        assert_eq!(seen.len(), 64);
     }
 
     #[test]
@@ -1350,7 +1385,7 @@ mod tests {
             .iter()
             .map(|&r| CardId::of_rarity(r, Character::Keeper).len())
             .collect();
-        assert_eq!(keeper, vec![6, 8, 4]);
+        assert_eq!(keeper, vec![6, 8, 7]);
         let both = counts.iter().sum::<usize>() + keeper.iter().sum::<usize>();
         assert_eq!(both, CardId::REWARD_POOL.len());
     }

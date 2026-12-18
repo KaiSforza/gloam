@@ -479,10 +479,7 @@ mod tests {
     fn descriptions_spell_out_gain_and_cost() {
         let r = run();
         let b = Boon::bargain(Gain::RandomRelic, Cost::HpPercent(15));
-        assert_eq!(
-            b.description(&r),
-            "Gain a random relic. Lose 10 HP (15% of max)."
-        );
+        assert_eq!(b.description(&r), "Gain a random relic. Lose 10 HP.");
         let b = Boon::bargain(Gain::CardChoice(Some(CardRarity::Rare)), Cost::Gold(75));
         assert_eq!(b.name(), "Choose a rare card");
         assert_eq!(b.description(&r), "Choose 1 of 3 rare cards. Lose 75 gold.");

@@ -1,6 +1,7 @@
 //! Status effects (buffs and debuffs) carried by the player and enemies.
 
 use crate::card::CardDef;
+use crate::combat::Combat;
 use std::collections::BTreeMap;
 
 mod dexterity;
@@ -8,6 +9,7 @@ mod fangs;
 mod frail;
 mod miasma;
 mod murk;
+mod open_the_flue;
 mod poison;
 #[cfg(test)]
 mod probe;
@@ -72,6 +74,8 @@ pub trait StatusSpec: Send + Sync {
     fn cost_modifier(&self, _stacks: i32, _card: &CardDef) -> i32 {
         0
     }
+    /// Each turn, once the new hand has been drawn.
+    fn on_hand_drawn(&self, _c: &mut Combat, _stacks: i32) {}
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -99,6 +103,8 @@ pub enum Status {
     Spite,
     /// Your Attacks cost this much less.
     WickTrimmer,
+    /// At the start of your turn, this many random cards in hand cost 1 less.
+    OpenTheFlue,
     // ---- Enemy-only statuses. ----
     /// Whenever the player attacks this creature, the player takes this much
     /// damage (once per hit, ignoring Block).
@@ -113,7 +119,7 @@ pub enum Status {
 }
 
 impl Status {
-    pub const ALL: [Status; 14] = [
+    pub const ALL: [Status; 15] = [
         Status::Strength,
         Status::Dexterity,
         Status::Weak,
@@ -125,6 +131,7 @@ impl Status {
         Status::Fangs,
         Status::Spite,
         Status::WickTrimmer,
+        Status::OpenTheFlue,
         Status::Thorns,
         Status::Ritual,
         Status::Stunned,
@@ -144,6 +151,7 @@ impl Status {
             Status::Fangs => &fangs::Fangs,
             Status::Spite => &spite::Spite,
             Status::WickTrimmer => &wick_trimmer::WickTrimmer,
+            Status::OpenTheFlue => &open_the_flue::OpenTheFlue,
             Status::Thorns => &thorns::Thorns,
             Status::Ritual => &ritual::Ritual,
             Status::Stunned => &stunned::Stunned,
