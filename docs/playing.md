@@ -71,8 +71,13 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
 - **Piles:** Draw (and Exhaust) sit bottom left, Discard bottom right under End Turn,
   and the deck count is top right next to the options gear. Cards fly between them.
 - **Relics:** the top bar shows one icon per relic. Rest the mouse on one to read it.
-- **Enemies:** rest the mouse on an enemy for its HP, what it will do next, and what
-  each of its statuses means. Not shown while you are aiming a card.
+- **Characters** have no frame; only cards do. Above each is its intent as icons: the
+  damage of an attack (`3x2` for two hits), a shield if it will block, an up arrow if it
+  will buff itself or its friends, a down arrow if it will debuff you. Nothing more is
+  shown. Below the portrait: a health bar with the HP under it, then status icons. Block
+  turns the whole bar blue and puts the amount inside it.
+- **Enemies:** rest the mouse on one for its name, HP and Block, and what each of its
+  statuses means. Not shown while you are aiming a card.
 - **Status icons:** statuses show as icons with a count, wrapping onto more lines
   when there are many. Gavel: Strength (grey with a red cross: Weak). Shield:
   Dexterity (Frail). Crosshairs: Vulnerable. Green drop: Poison. Cloud: Miasma.

@@ -4,7 +4,7 @@ use crate::icons;
 use crate::theme::{self, bold, fg};
 use gloam_core::card::{CardId, CardKind, CardRef, Segment};
 use gloam_core::combat::Combat;
-use gloam_core::enemy::{EnemyKind, MoveAction};
+use gloam_core::enemy::EnemyKind;
 use gloam_core::keyword::{split_keywords, Keyword};
 use gloam_core::relic::RelicId;
 use gloam_core::status::{Status, Statuses};
@@ -638,48 +638,9 @@ pub fn status_text(status: Status, n: i32) -> String {
     }
 }
 
-/// A line saying what one part of an enemy's move does.
-fn action_line(a: MoveAction, shown: Option<(i32, u32)>) -> Line<'static> {
-    let (text, color) = match a {
-        MoveAction::Attack { damage, hits } => {
-            let (d, h) = shown.unwrap_or((damage, hits));
-            let text = if h > 1 {
-                format!("Attacks you for {d}, {h} times.")
-            } else {
-                format!("Attacks you for {d}.")
-            };
-            (text, theme::ATTACK)
-        }
-        MoveAction::Block(n) => (format!("Gains {n} Block."), theme::BLOCK),
-        MoveAction::Debuff { status, amount } => (
-            format!("Gives you {amount} {}.", status.name()),
-            theme::POWER,
-        ),
-        MoveAction::Buff { status, amount } => {
-            (format!("Gains {amount} {}.", status.name()), theme::GOOD)
-        }
-        MoveAction::BuffAllies { status, amount } => (
-            format!("Gives its allies {amount} {}.", status.name()),
-            theme::GOOD,
-        ),
-        MoveAction::AddCard { card, count } => (
-            format!(
-                "Shuffles {count} {} into your discard pile.",
-                card.def().display_name()
-            ),
-            theme::POWER,
-        ),
-        MoveAction::Steal => (
-            "Steals a card from your draw pile.".to_string(),
-            theme::POWER,
-        ),
-        MoveAction::Summon(kind) => (format!("Summons a {}.", kind.name()), theme::POWER),
-    };
-    Line::styled(text, fg(color))
-}
-
-/// What the popup over an enemy says: what it is, what it plans to do next
-/// (with damage already adjusted for statuses) and what each status means.
+/// What the popup over an enemy says: HP and Block, what kind of thing it is
+/// and what each of its statuses means. What it plans to do is not here; the
+/// icons above it say that much.
 pub fn enemy_tooltip_lines(c: &Combat, i: usize, width: usize) -> Vec<Line<'static>> {
     let e = &c.enemies[i];
     let mut lines: Vec<Line<'static>> = Vec::new();
@@ -696,23 +657,6 @@ pub fn enemy_tooltip_lines(c: &Combat, i: usize, width: usize) -> Vec<Line<'stat
     ]));
     for l in wrap_text(e.kind.blurb(), width) {
         lines.push(Line::styled(l, fg(theme::DIM)));
-    }
-    lines.push(Line::raw(""));
-    lines.push(Line::from(vec![
-        Span::styled("Next: ", fg(theme::DIM)),
-        Span::styled(e.intent.name().to_string(), bold(theme::TEXT)),
-    ]));
-    let shown = c.intent_for(i, e.intent).attack;
-    for a in e.intent.actions() {
-        for l in wrap_text(&action_line(a, shown).to_string(), width) {
-            let color = match a {
-                MoveAction::Attack { .. } => theme::ATTACK,
-                MoveAction::Block(_) => theme::BLOCK,
-                MoveAction::Buff { .. } | MoveAction::BuffAllies { .. } => theme::GOOD,
-                _ => theme::POWER,
-            };
-            lines.push(Line::styled(l, fg(color)));
-        }
     }
     for (s, n) in e.statuses.iter() {
         lines.push(Line::raw(""));

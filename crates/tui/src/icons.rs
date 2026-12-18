@@ -11,6 +11,11 @@ pub const DRAW: char = '\u{f0c5}'; // files-o
 pub const DISCARD: char = '\u{f1f8}'; // trash
 pub const EXHAUST: char = '\u{f06d}'; // fire
 pub const DECK: char = '\u{f24d}'; // clone
+/// What an enemy means to do.
+pub const INTENT_ATTACK: char = ''; // gavel
+pub const INTENT_BLOCK: char = ''; // shield
+pub const INTENT_DEBUFF: char = ''; // arrow-down
+pub const INTENT_BUFF: char = ''; // arrow-up
 pub const GEAR: char = '\u{f013}'; // cog
 
 /// One distinct glyph per relic.

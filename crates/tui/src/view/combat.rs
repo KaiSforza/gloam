@@ -2,12 +2,12 @@
 
 use crate::anim::{dissolve as dissolve_art, Anchors, Anim, EnemySnap, SlotView};
 use crate::app::{Hit, HitRegion};
-use crate::combat_ui::{enemy_label, CombatUi};
+use crate::combat_ui::CombatUi;
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
-    art_lines, bar, centered, draw_card, draw_card_tooltip, enemy_art, orbs, status_lines,
-    CardLook, TipSide, CARD_H, CARD_W, PLAYER_ART,
+    art_lines, centered, draw_card, draw_card_tooltip, enemy_art, orbs, status_lines, CardLook,
+    TipSide, CARD_H, CARD_W, PLAYER_ART,
 };
 use gloam_core::card::CardRef;
 use gloam_core::combat::{Combat, Phase};
@@ -18,7 +18,7 @@ use gloam_core::run::Run;
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, BorderType, Clear, Padding, Paragraph};
+use ratatui::widgets::{Block, BorderType, Clear, Paragraph};
 use ratatui::Frame;
 
 const PANEL_W: u16 = 30;
@@ -133,7 +133,6 @@ fn draw_stage(
                 intent,
                 flash: anim.flash(who),
                 targeted,
-                targeting: ui.targeting.is_some(),
                 preview: ui.target_preview(i),
             },
         );
@@ -146,87 +145,129 @@ fn draw_stage(
     }
 }
 
-fn panel_block(title: String, border: Style) -> Block<'static> {
-    Block::bordered()
-        .border_type(BorderType::Rounded)
-        .border_style(border)
-        .padding(Padding::horizontal(1))
-        .title(Line::styled(format!(" {title} "), bold(theme::TEXT)))
+// ---- characters ------------------------------------------------------------
+//
+// Characters have no frame, only cards do. From the top: a marker row (the
+// aiming cursor), the intent, the portrait, the health bar with its number
+// beneath, then the status icons. The name and the details are in the popup
+// you get by resting the mouse on a character.
+
+/// Rows above the portrait: marker, intent, a gap.
+const ABOVE_ART: usize = 3;
+/// Width of the health bar in cells.
+const BAR_W: usize = 16;
+
+/// Put `lines` in the middle of a panel `width` wide, keeping the portrait's
+/// own shape (every line shifts by the same amount).
+fn center_block(lines: Vec<Line<'static>>, width: u16) -> Vec<Line<'static>> {
+    let widest = lines.iter().map(|l| l.width()).max().unwrap_or(0) as u16;
+    let pad = width.saturating_sub(widest) / 2;
+    lines
+        .into_iter()
+        .map(|mut l| {
+            l.spans.insert(0, Span::raw(" ".repeat(pad as usize)));
+            l
+        })
+        .collect()
 }
 
-fn hp_line(hp: i32, max: i32, width: usize) -> Line<'static> {
-    Line::from(vec![
-        Span::styled(format!("HP {hp}/{max} "), bold(theme::HP)),
-        Span::styled(bar(hp, max, width), fg(theme::HP)),
-    ])
+fn centered_line(spans: Vec<Span<'static>>) -> Line<'static> {
+    Line::from(spans).alignment(Alignment::Center)
+}
+
+/// The health bar. With Block the whole bar turns blue (even the missing
+/// part) and the amount sits inside its left end.
+fn health_bar(hp: i32, max: i32, block: i32) -> Line<'static> {
+    let filled = if max <= 0 || hp <= 0 {
+        0
+    } else {
+        ((hp as usize * BAR_W).div_ceil(max as usize)).clamp(1, BAR_W)
+    };
+    let colour = if block > 0 { theme::BLOCK } else { theme::HP };
+    let label: Vec<char> = if block > 0 {
+        format!(" {block} ").chars().take(BAR_W).collect()
+    } else {
+        Vec::new()
+    };
+    let spans: Vec<Span<'static>> = (0..BAR_W)
+        .map(|i| match label.get(i) {
+            Some(ch) => Span::styled(
+                ch.to_string(),
+                Style::new()
+                    .fg(Color::Black)
+                    .bg(theme::BLOCK)
+                    .add_modifier(Modifier::BOLD),
+            ),
+            None => Span::styled(if i < filled { "█" } else { "░" }, fg(colour)),
+        })
+        .collect();
+    centered_line(spans)
+}
+
+fn hp_number(hp: i32, max: i32) -> Line<'static> {
+    centered_line(vec![Span::styled(
+        format!("HP {hp}/{max}"),
+        bold(theme::HP),
+    )])
 }
 
 fn draw_player(f: &mut Frame, rect: Rect, c: &Combat, hp: i32, energy: i32, flash: Option<Color>) {
     let p = &c.player;
     let max = c.energy_per_turn();
-    let border = match flash {
-        Some(color) => bold(color),
-        None => fg(theme::ACCENT),
-    };
-    let block = panel_block("The Haunter".to_string(), border);
-    let inner = block.inner(rect);
-    f.render_widget(block, rect);
-
-    let status = status_lines(&p.statuses, inner.width);
-    let mut lines = vec![Line::raw(""), Line::raw("")];
-    lines.extend(art_lines(&PLAYER_ART, theme::TEXT, theme::GOOD));
-    // A crowd of statuses gives up the spacer to fit.
-    if status.len() < 3 {
-        lines.push(Line::raw(""));
-    }
-    lines.push(hp_line(hp, p.max_hp, 10));
-    lines.push(if p.block > 0 {
-        Line::styled(format!("Block {}", p.block), bold(theme::BLOCK))
-    } else {
-        Line::raw("")
-    });
-    lines.extend(status.into_iter().take(3));
-    lines.push(Line::from(vec![
+    let body = flash.unwrap_or(theme::TEXT);
+    let mut lines: Vec<Line<'static>> = vec![Line::raw(""); ABOVE_ART];
+    lines.extend(center_block(
+        art_lines(&PLAYER_ART, body, theme::GOOD),
+        rect.width,
+    ));
+    lines.push(health_bar(hp, p.max_hp, p.block));
+    lines.push(hp_number(hp, p.max_hp));
+    lines.push(centered_line(vec![
         Span::styled("Energy ", fg(theme::DIM)),
         Span::styled(format!("{energy}/{max} "), fg(theme::ENERGY)),
         Span::styled(orbs(energy, max), bold(theme::ENERGY)),
     ]));
-    f.render_widget(Paragraph::new(lines), inner);
+    for l in status_lines(&p.statuses, rect.width).into_iter().take(3) {
+        lines.push(l.alignment(Alignment::Center));
+    }
+    f.render_widget(Paragraph::new(lines), rect);
 }
 
+/// What an enemy means to do, as icons: the damage of an attack, whether it
+/// will block, and whether it will buff or debuff. Nothing more is shown.
 fn intent_line(c: &Combat, i: usize, mv: EnemyMove) -> Line<'static> {
     let intent = c.intent_for(i, mv);
     let mut parts: Vec<Span<'static>> = Vec::new();
-    let mut push = |text: String, color| {
+    let mut push = |icon: char, text: Option<String>, color: Color| {
         if !parts.is_empty() {
-            parts.push(Span::styled(" + ", fg(theme::DIM)));
+            parts.push(Span::raw("  "));
         }
-        parts.push(Span::styled(text, bold(color)));
+        let mut s = icon.to_string();
+        if let Some(t) = text {
+            s.push(' ');
+            s.push_str(&t);
+        }
+        parts.push(Span::styled(s, bold(color)));
     };
     if let Some((d, hits)) = intent.attack {
-        let text = if hits > 1 {
-            format!("Attack {d}x{hits}")
+        let n = if hits > 1 {
+            format!("{d}x{hits}")
         } else {
-            format!("Attack {d}")
+            d.to_string()
         };
-        push(text, theme::ATTACK);
+        push(icons::INTENT_ATTACK, Some(n), theme::ATTACK);
     }
     if intent.block {
-        push("Defend".to_string(), theme::BLOCK);
+        push(icons::INTENT_BLOCK, None, theme::BLOCK);
     }
-    if intent.debuff {
-        push("Debuff".to_string(), theme::POWER);
+    // Stealing and summoning are help for it and harm for you, respectively.
+    if intent.debuff || intent.steal {
+        push(icons::INTENT_DEBUFF, None, theme::POWER);
     }
-    if intent.buff {
-        push("Buff".to_string(), theme::GOOD);
+    if intent.buff || intent.summon {
+        push(icons::INTENT_BUFF, None, theme::GOOD);
     }
-    if intent.steal {
-        push("Steal".to_string(), theme::POWER);
-    }
-    if intent.summon {
-        push("Summon".to_string(), theme::POWER);
-    }
-    Line::from(parts)
+    centered_line(parts)
 }
 
 /// "Takes 9" (or "Takes 4x3"), green if the hit is stronger than printed and
@@ -244,13 +285,13 @@ fn preview_line(shown: i32, printed: i32, hits: u32) -> Line<'static> {
     } else {
         shown.to_string()
     };
-    Line::from(vec![
+    centered_line(vec![
         Span::styled("Takes ", fg(theme::DIM)),
         Span::styled(amount, bold(color)),
     ])
 }
 
-/// Everything drawing an enemy panel needs.
+/// Everything drawing an enemy needs.
 struct EnemyView<'a> {
     combat: &'a Combat,
     index: usize,
@@ -261,104 +302,75 @@ struct EnemyView<'a> {
     intent: EnemyMove,
     flash: Option<Color>,
     targeted: bool,
-    targeting: bool,
     preview: Option<(i32, i32, u32)>,
 }
 
-/// Art with part of it crumbled away (or none, when `dissolve` is 0).
-fn crumbled_art(kind: EnemyKind, dissolve: f32) -> Vec<Line<'static>> {
+/// Art with part of it crumbled away (or none, when `dissolve` is 0), in
+/// colour `body`.
+fn crumbled_art(kind: EnemyKind, dissolve: f32, body: Color) -> Vec<Line<'static>> {
     let art = enemy_art(kind);
     if dissolve <= 0.0 {
-        return art_lines(&art, theme::TEXT, theme::ATTACK);
+        return art_lines(&art, body, theme::ATTACK);
     }
     let lines = dissolve_art(&art, dissolve);
     let refs: Vec<&str> = lines.iter().map(String::as_str).collect();
-    art_lines(&refs, theme::TEXT, theme::ATTACK)
+    art_lines(&refs, body, theme::ATTACK)
 }
 
 fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
     let c = v.combat;
     let i = v.index;
     let e = &c.enemies[i];
-    let label = enemy_label(c, i);
+    let w = rect.width;
+    let mut lines: Vec<Line<'static>> = vec![Line::raw(""); ABOVE_ART];
 
     match v.slot {
         SlotView::Ghost { kind, dissolve } => {
             // The enemy that is leaving, crumbling away.
-            let border = match v.flash {
-                Some(color) => bold(color),
-                None => fg(theme::ATTACK),
-            };
-            let block = panel_block(kind.name().to_string(), border);
-            let inner = block.inner(rect);
-            f.render_widget(block, rect);
-            let mut lines = vec![Line::raw(""), Line::raw(""), Line::raw("")];
-            lines.extend(crumbled_art(kind, dissolve));
-            f.render_widget(Paragraph::new(lines), inner);
+            let body = v.flash.unwrap_or(theme::TEXT);
+            lines.extend(center_block(crumbled_art(kind, dissolve, body), w));
+            f.render_widget(Paragraph::new(lines), rect);
             return;
         }
-        SlotView::Vacant => {
-            let block = panel_block(String::new(), fg(theme::DIM));
-            f.render_widget(block, rect);
-            return;
-        }
+        SlotView::Vacant => return,
         SlotView::Normal | SlotView::Appearing { .. } => {}
     }
 
     if !e.is_alive() {
-        let block = panel_block(label, fg(theme::DIM));
-        let inner = block.inner(rect);
-        f.render_widget(block, rect);
-        f.render_widget(
-            Paragraph::new(vec![
-                Line::raw(""),
-                Line::raw(""),
-                Line::raw(""),
-                Line::styled("defeated", fg(theme::DIM)),
-            ])
-            .alignment(Alignment::Center),
-            inner,
-        );
+        lines.push(centered_line(vec![Span::styled(
+            "defeated",
+            fg(theme::DIM),
+        )]));
+        f.render_widget(Paragraph::new(lines), rect);
         return;
     }
-    let border = if let Some(color) = v.flash {
-        bold(color)
-    } else if v.targeted {
-        bold(theme::SELECT)
-    } else if v.targeting {
-        fg(theme::TEXT)
-    } else {
-        fg(theme::ATTACK)
-    };
-    let block = panel_block(label, border);
-    let inner = block.inner(rect);
-    f.render_widget(block, rect);
 
     let veil = match v.slot {
         SlotView::Appearing { dissolve } => dissolve,
         _ => 0.0,
     };
-    let mut lines = vec![
-        intent_line(c, i, v.intent),
-        Line::styled(v.intent.name().to_string(), fg(theme::DIM)),
-        match v.preview {
-            Some((shown, printed, hits)) => preview_line(shown, printed, hits),
-            None => Line::raw(""),
-        },
-    ];
-    let status = status_lines(&e.statuses, inner.width);
-    lines.extend(crumbled_art(e.kind, veil));
-    if status.len() < 3 {
-        lines.push(Line::raw(""));
-    }
-    lines.push(hp_line(v.hp, e.max_hp, 10));
-    lines.push(if e.block > 0 {
-        Line::styled(format!("Block {}", e.block), bold(theme::BLOCK))
+    let body = if let Some(color) = v.flash {
+        color
+    } else if v.targeted {
+        theme::SELECT
     } else {
-        Line::raw("")
+        theme::TEXT
+    };
+    if v.targeted {
+        lines[0] = centered_line(vec![Span::styled("▼", bold(theme::SELECT))]);
+    }
+    lines[1] = intent_line(c, i, v.intent);
+    lines.extend(center_block(crumbled_art(e.kind, veil, body), w));
+    lines.push(health_bar(v.hp, e.max_hp, e.block));
+    lines.push(hp_number(v.hp, e.max_hp));
+    lines.push(match v.preview {
+        Some((shown, printed, hits)) => preview_line(shown, printed, hits),
+        None => Line::raw(""),
     });
-    lines.extend(status.into_iter().take(3));
-    f.render_widget(Paragraph::new(lines), inner);
+    for l in status_lines(&e.statuses, w).into_iter().take(3) {
+        lines.push(l.alignment(Alignment::Center));
+    }
+    f.render_widget(Paragraph::new(lines), rect);
 }
 
 // ---- log, hand, bottom bar ----------------------------------------------

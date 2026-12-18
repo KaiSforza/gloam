@@ -147,38 +147,21 @@ fn the_combat_screen_shows_everything_you_need() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     let text = render(&mut app);
-    assert!(text.contains("The Haunter"), "{text}");
     assert!(text.contains("End Turn"));
     assert!(text.contains("Energy"));
     assert!(text.contains("Draw "));
+    // No frames or names on the characters: just health, under each portrait.
     let ui = app.combat.as_ref().unwrap();
+    let hp = format!("HP {}/{}", ui.combat.player.hp, ui.combat.player.max_hp);
+    assert!(text.contains(&hp), "{text}");
     for e in &ui.combat.enemies {
-        assert!(
-            text.contains(e.kind.name()),
-            "{} missing\n{text}",
-            e.kind.name()
-        );
+        let hp = format!("HP {}/{}", e.hp, e.max_hp);
+        assert!(text.contains(&hp), "{hp} missing\n{text}");
     }
-    for card in &ui.combat.hand {
-        assert!(
-            text.contains(card.id.def().name),
-            "{} missing\n{text}",
-            card.id.def().name
-        );
-    }
-    assert!(text.contains("Attack") || text.contains("Defend") || text.contains("Debuff"));
-    let hits = &app.hits;
-    let cards = hits
-        .iter()
-        .filter(|h| matches!(h.hit, Hit::Card(_)))
-        .count();
-    assert_eq!(cards, ui.combat.hand.len());
-    assert!(hits.iter().any(|h| h.hit == Hit::EndTurn));
-    let enemies = hits
-        .iter()
-        .filter(|h| matches!(h.hit, Hit::Enemy(_)))
-        .count();
-    assert_eq!(enemies, ui.combat.enemies.len());
+    assert!(
+        !text.contains("The Haunter"),
+        "names are in the hover box\n{text}"
+    );
 }
 
 #[test]
@@ -1160,7 +1143,6 @@ fn the_haunter_looks_spooky() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     let text = render(&mut app);
-    assert!(text.contains("The Haunter"));
     assert!(text.contains("▄▄▄▄"), "hood missing\n{text}");
     assert!(text.contains("╲╱╲╱"), "tattered hem missing\n{text}");
     // The eyes glow in their own color.
@@ -2149,10 +2131,14 @@ fn new_intents_have_labels() {
         c.enemies[2].intent = EnemyMove::ToadCroak;
     }
     let text = render(&mut app);
-    assert!(text.contains("Steal"), "{text}");
-    assert!(text.contains("Summon"), "{text}");
-    assert!(text.contains("Buff"), "{text}");
-    assert!(text.contains("Mother Mire"), "{text}");
+    use gloam_tui::icons::{INTENT_ATTACK, INTENT_BLOCK, INTENT_BUFF, INTENT_DEBUFF};
+    // The intents are icons only: no move names, no words.
+    for icon in [INTENT_ATTACK, INTENT_BLOCK, INTENT_BUFF, INTENT_DEBUFF] {
+        assert!(text.contains(icon), "{icon} missing\n{text}");
+    }
+    for word in ["Steal", "Summon", "Buff", "Croak", "Debuff"] {
+        assert!(!text.contains(word), "{word} should not be shown\n{text}");
+    }
 }
 
 #[test]
@@ -2237,11 +2223,8 @@ fn every_group_renders_without_overflowing_the_stage() {
         let mut app = fight_against(enc.enemies());
         let text = render(&mut app);
         for e in app.combat.as_ref().unwrap().combat.enemies.iter() {
-            assert!(
-                text.contains(e.kind.name()),
-                "{enc:?}: {} missing\n{text}",
-                e.kind.name()
-            );
+            let hp = format!("HP {}/{}", e.hp, e.max_hp);
+            assert!(text.contains(&hp), "{enc:?}: {hp} missing\n{text}");
         }
         // One click region per enemy.
         let regions = app
@@ -2514,12 +2497,13 @@ fn a_dying_enemy_crumbles_before_it_is_gone() {
         EnemyKind::Sporeling
     );
     app.tick(120);
-    let text = render(&mut app);
-    assert!(text.contains("Spore Cluster"), "{text}");
+    render(&mut app);
+    assert!(app.animating(), "still crumbling");
     settle(&mut app);
     let text = render(&mut app);
+    // The cluster's art has a seam the Sporeling's doesn't.
     assert!(
-        text.contains("Sporeling") && !text.contains("Spore Cluster"),
+        text.contains("╱◉  ◉╲") && !text.contains("╭──╮╭──╮"),
         "{text}"
     );
 }
@@ -2699,14 +2683,17 @@ fn hover(app: &mut App, hit: Hit) {
 fn resting_the_mouse_on_an_enemy_explains_it_after_a_pause() {
     let mut app = App::new(seed());
     into_fight(&mut app);
+    let name = app.combat.as_ref().unwrap().combat.enemies[0].kind.name();
     hover(&mut app, Hit::Enemy(0));
-    assert!(!render(&mut app).contains("Next:"), "not yet");
+    assert!(!render(&mut app).contains(name), "not yet");
     app.tick(700);
     let text = render(&mut app);
-    assert!(text.contains("Next:") && text.contains("HP "), "{text}");
+    // The name only shows up here, with its details; not what it will do.
+    assert!(text.contains(name) && text.contains("HP "), "{text}");
+    assert!(!text.contains("Next:"), "no intent details\n{text}");
     // Moving off dismisses it.
     mouse(&mut app, MouseEventKind::Moved, 1, 38);
-    assert!(!render(&mut app).contains("Next:"));
+    assert!(!render(&mut app).contains(name));
 }
 
 #[test]
@@ -2796,11 +2783,12 @@ fn a_longer_tooltip_delay_waits_longer() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     app.tip_delay = TipDelay::Long;
+    let name = app.combat.as_ref().unwrap().combat.enemies[0].kind.name();
     hover(&mut app, Hit::Enemy(0));
     app.tick(700);
-    assert!(!render(&mut app).contains("Next:"));
+    assert!(!render(&mut app).contains(name));
     app.tick(400);
-    assert!(render(&mut app).contains("Next:"));
+    assert!(render(&mut app).contains(name));
 }
 
 #[test]
@@ -3076,4 +3064,45 @@ fn the_best_list_keeps_the_top_five() {
         "{text}"
     );
     assert!(!text.contains("SEED-0002"), "{text}");
+}
+
+#[test]
+fn block_turns_the_whole_health_bar_blue_with_the_amount_inside() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    {
+        let p = &mut app.combat.as_mut().unwrap().combat.player;
+        p.hp = p.max_hp / 2;
+        p.block = 7;
+    }
+    let buf = render_buf(&mut app);
+    let text = render(&mut app);
+    // Even the missing part of the bar is blue.
+    assert!(count_fg(&buf, "░", theme::BLOCK) > 0);
+    assert_eq!(count_fg(&buf, "░", theme::HP), 0, "no red left in the bar");
+    assert!(count_fg(&buf, "█", theme::BLOCK) > 0);
+    assert!(text.contains(" 7 "), "the amount is inside the bar\n{text}");
+    // And without block it is the normal color again.
+    app.combat.as_mut().unwrap().combat.player.block = 0;
+    let buf = render_buf(&mut app);
+    assert!(count_fg(&buf, "░", theme::HP) > 0);
+    assert_eq!(count_fg(&buf, "░", theme::BLOCK), 0);
+}
+
+#[test]
+fn intents_show_the_damage_number_and_nothing_more() {
+    use gloam_core::enemy::{EnemyKind, EnemyMove};
+    use gloam_tui::icons::INTENT_ATTACK;
+    let mut app = fight_against(&[EnemyKind::HollowPilgrim, EnemyKind::RotHound]);
+    {
+        let c = &mut app.combat.as_mut().unwrap().combat;
+        c.enemies[0].intent = EnemyMove::PilgrimStrike; // 6
+        c.enemies[1].intent = EnemyMove::HoundLunge; // 3 x2
+    }
+    let text = render(&mut app);
+    assert!(text.contains(&format!("{INTENT_ATTACK} 6")), "{text}");
+    assert!(text.contains(&format!("{INTENT_ATTACK} 3x2")), "{text}");
+    for name in ["Strike", "Lunge"] {
+        assert!(!text.contains(name), "{name}\n{text}");
+    }
 }
