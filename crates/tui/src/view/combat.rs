@@ -100,14 +100,15 @@ fn draw_stage(
     );
 
     let n = c.enemies.len() as u16;
-    let gap = 2;
-    let total = n * PANEL_W + n.saturating_sub(1) * gap;
+    // Four enemies need slimmer panels to fit beside you.
+    let (ew, gap) = if n > 3 { (28, 1) } else { (PANEL_W, 2) };
+    let total = n * ew + n.saturating_sub(1) * gap;
     let left = area.x + 2 + PANEL_W + 2;
     let space = area.right().saturating_sub(left);
     let start = left + space.saturating_sub(total) / 2;
     anchors.enemies.clear();
     for i in 0..c.enemies.len() {
-        let rect = Rect::new(start + i as u16 * (PANEL_W + gap), y, PANEL_W, PANEL_H);
+        let rect = Rect::new(start + i as u16 * (ew + gap), y, ew, PANEL_H);
         let targeted = ui.targeting.is_some_and(|t| t.cursor == i);
         let who = Combatant::Enemy(i);
         let view = anim.slot(i);

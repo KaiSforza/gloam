@@ -975,6 +975,7 @@ fn hovering_a_vulnerable_enemy_shows_the_real_damage_in_green() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     only_first_enemy(&mut app);
+    app.combat.as_mut().unwrap().combat.enemies[0].hp = 40;
     app.combat.as_mut().unwrap().combat.enemies[0]
         .statuses
         .add(gloam_core::status::Status::Vulnerable, 1);
@@ -1884,6 +1885,7 @@ fn upgraded_cards_in_hand_show_their_upgrade() {
     into_fight(&mut app);
     set_hand(&mut app, &[gloam_core::card::CardId::Cut]);
     app.combat.as_mut().unwrap().combat.hand[0].upgraded = true;
+    app.combat.as_mut().unwrap().combat.enemies[0].hp = 40;
     let text = render(&mut app);
     assert!(text.contains("Cut+") && text.contains("Deal 8"), "{text}");
     ch(&mut app, '1');
@@ -2215,7 +2217,14 @@ fn the_library_describes_every_enemy_and_its_moves() {
     assert!(text.contains("Steal a card from your draw pile"), "{text}");
     assert!(text.contains("Kill it to get the card back"), "{text}");
     // And the boss.
-    key(&mut app, KeyCode::End);
+    let boss = EnemyKind::ALL
+        .iter()
+        .position(|k| *k == EnemyKind::MotherMire)
+        .unwrap();
+    key(&mut app, KeyCode::Home);
+    for _ in 0..boss {
+        key(&mut app, KeyCode::Down);
+    }
     let text = render(&mut app);
     assert!(text.contains("Summon a Mire Leech"), "{text}");
     assert!(text.contains("Mother Mire (boss)"), "{text}");

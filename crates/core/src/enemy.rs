@@ -28,6 +28,16 @@ pub enum EnemyKind {
     /// Boss: three phases, summons, drains Strength, and a big blow every
     /// fourth turn.
     MotherMire,
+    /// Spits Poison at you.
+    MarshCrawler,
+    /// Hexes you frail behind a shield, then rakes.
+    CandleWraith,
+    /// Hits hard, and roars every third turn to get stronger.
+    TallowBrute,
+    /// Tiny and weak, but they come in clouds.
+    MireMidge,
+    /// Elite: bellows to empower itself, then gores and charges.
+    HexedStag,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -57,6 +67,17 @@ pub enum EnemyMove {
     MireSummon,
     MireFrenzy,
     MireCrush,
+    CrawlerGnaw,
+    CrawlerSpit,
+    WraithHex,
+    WraithRake,
+    BruteCleave,
+    BruteRoar,
+    MidgeSting,
+    MidgeDrone,
+    StagBellow,
+    StagGore,
+    StagCharge,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -125,7 +146,7 @@ pub fn phase_for(hp: i32, max_hp: i32) -> u8 {
 }
 
 impl EnemyKind {
-    pub const ALL: [EnemyKind; 12] = [
+    pub const ALL: [EnemyKind; 17] = [
         EnemyKind::MireLeech,
         EnemyKind::BogWisp,
         EnemyKind::RotHound,
@@ -138,6 +159,11 @@ impl EnemyKind {
         EnemyKind::DrownedWarden,
         EnemyKind::TwinBell,
         EnemyKind::MotherMire,
+        EnemyKind::MarshCrawler,
+        EnemyKind::CandleWraith,
+        EnemyKind::TallowBrute,
+        EnemyKind::MireMidge,
+        EnemyKind::HexedStag,
     ];
 
     /// Every move this enemy can use.
@@ -156,6 +182,11 @@ impl EnemyKind {
             EnemyKind::DrownedWarden => &[WardenGuard, WardenSmash],
             EnemyKind::TwinBell => &[BellToll, BellClang],
             EnemyKind::MotherMire => &[MireLash, MireSummon, MireFrenzy, MireCrush],
+            EnemyKind::MarshCrawler => &[CrawlerGnaw, CrawlerSpit],
+            EnemyKind::CandleWraith => &[WraithHex, WraithRake],
+            EnemyKind::TallowBrute => &[BruteCleave, BruteRoar],
+            EnemyKind::MireMidge => &[MidgeSting, MidgeDrone],
+            EnemyKind::HexedStag => &[StagBellow, StagGore, StagCharge],
         }
     }
 
@@ -173,6 +204,11 @@ impl EnemyKind {
             EnemyKind::DrownedWarden => "Drowned Warden",
             EnemyKind::TwinBell => "Twin Bell",
             EnemyKind::MotherMire => "Mother Mire",
+            EnemyKind::MarshCrawler => "Marsh Crawler",
+            EnemyKind::CandleWraith => "Candle Wraith",
+            EnemyKind::TallowBrute => "Tallow Brute",
+            EnemyKind::MireMidge => "Mire Midge",
+            EnemyKind::HexedStag => "Hexed Stag",
         }
     }
 
@@ -185,7 +221,7 @@ impl EnemyKind {
             EnemyKind::LanternToad => "Croaks to give its allies Strength.",
             EnemyKind::CinderMoth => "Dusts you with Burn cards that hurt while in your hand.",
             EnemyKind::HollowPilgrim => "Chants once, then gains Strength every turn.",
-            EnemyKind::SporeCluster => "Leaves a Sporeling behind when it dies.",
+            EnemyKind::SporeCluster => "Leaves two Sporelings behind when it dies.",
             EnemyKind::Sporeling => "A scrap of spore. Nibbles.",
             EnemyKind::GutterRat => {
                 "Steals a card from your draw pile. Kill it to get the card back."
@@ -195,6 +231,11 @@ impl EnemyKind {
             EnemyKind::MotherMire => {
                 "Raises Leeches, lashes out, and every fourth turn crushes you and drains your Strength."
             }
+            EnemyKind::MarshCrawler => "Spits Poison at you, then gnaws.",
+            EnemyKind::CandleWraith => "Hexes you frail behind a shield, then rakes twice.",
+            EnemyKind::TallowBrute => "Cleaves hard, and roars every third turn to grow stronger.",
+            EnemyKind::MireMidge => "Stings and drones. Always in a cloud.",
+            EnemyKind::HexedStag => "Bellows to grow stronger and leave you exposed, then gores and charges.",
         }
     }
 
@@ -213,6 +254,11 @@ impl EnemyKind {
             EnemyKind::DrownedWarden => (92, 100),
             EnemyKind::TwinBell => (34, 38),
             EnemyKind::MotherMire => (125, 135),
+            EnemyKind::MarshCrawler => (24, 28),
+            EnemyKind::CandleWraith => (18, 22),
+            EnemyKind::TallowBrute => (38, 44),
+            EnemyKind::MireMidge => (6, 9),
+            EnemyKind::HexedStag => (78, 86),
         }
     }
 
@@ -279,6 +325,35 @@ impl EnemyKind {
                 }
             }
             EnemyKind::MotherMire => MireLash,
+            EnemyKind::MarshCrawler => {
+                if rng.chance(50) {
+                    CrawlerSpit
+                } else {
+                    CrawlerGnaw
+                }
+            }
+            EnemyKind::CandleWraith => {
+                if rng.chance(50) {
+                    WraithHex
+                } else {
+                    WraithRake
+                }
+            }
+            EnemyKind::TallowBrute => {
+                if rng.chance(40) {
+                    BruteRoar
+                } else {
+                    BruteCleave
+                }
+            }
+            EnemyKind::MireMidge => {
+                if rng.chance(65) {
+                    MidgeSting
+                } else {
+                    MidgeDrone
+                }
+            }
+            EnemyKind::HexedStag => StagBellow,
         }
     }
 
@@ -351,6 +426,41 @@ impl EnemyKind {
                     BellClang
                 }
             }
+            EnemyKind::MarshCrawler => {
+                if prev == CrawlerSpit || rng.chance(40) {
+                    CrawlerGnaw
+                } else {
+                    CrawlerSpit
+                }
+            }
+            EnemyKind::CandleWraith => {
+                if prev == WraithHex || rng.chance(45) {
+                    WraithRake
+                } else {
+                    WraithHex
+                }
+            }
+            // Cleave, cleave, roar.
+            EnemyKind::TallowBrute => {
+                if ctx.turns % 3 == 2 {
+                    BruteRoar
+                } else {
+                    BruteCleave
+                }
+            }
+            EnemyKind::MireMidge => {
+                if prev == MidgeDrone || rng.chance(70) {
+                    MidgeSting
+                } else {
+                    MidgeDrone
+                }
+            }
+            // A fixed, telegraphed cycle: bellow, gore, charge.
+            EnemyKind::HexedStag => match prev {
+                StagBellow => StagGore,
+                StagGore => StagCharge,
+                _ => StagBellow,
+            },
             EnemyKind::MotherMire => {
                 // The big blow lands on every fourth turn.
                 if ctx.turns % 4 == 3 {
@@ -385,7 +495,7 @@ impl EnemyKind {
 }
 
 impl EnemyMove {
-    pub const ALL: [EnemyMove; 25] = [
+    pub const ALL: [EnemyMove; 36] = [
         EnemyMove::LeechBite,
         EnemyMove::LeechLatch,
         EnemyMove::WispFlicker,
@@ -411,6 +521,17 @@ impl EnemyMove {
         EnemyMove::MireSummon,
         EnemyMove::MireFrenzy,
         EnemyMove::MireCrush,
+        EnemyMove::CrawlerGnaw,
+        EnemyMove::CrawlerSpit,
+        EnemyMove::WraithHex,
+        EnemyMove::WraithRake,
+        EnemyMove::BruteCleave,
+        EnemyMove::BruteRoar,
+        EnemyMove::MidgeSting,
+        EnemyMove::MidgeDrone,
+        EnemyMove::StagBellow,
+        EnemyMove::StagGore,
+        EnemyMove::StagCharge,
     ];
 
     pub fn name(self) -> &'static str {
@@ -439,6 +560,17 @@ impl EnemyMove {
             EnemyMove::MireSummon => "Summon",
             EnemyMove::MireFrenzy => "Frenzy",
             EnemyMove::MireCrush => "Crush",
+            EnemyMove::CrawlerGnaw => "Gnaw",
+            EnemyMove::CrawlerSpit => "Spit",
+            EnemyMove::WraithHex => "Hex",
+            EnemyMove::WraithRake => "Rake",
+            EnemyMove::BruteCleave => "Cleave",
+            EnemyMove::BruteRoar => "Roar",
+            EnemyMove::MidgeSting => "Sting",
+            EnemyMove::MidgeDrone => "Drone",
+            EnemyMove::StagBellow => "Bellow",
+            EnemyMove::StagGore => "Gore",
+            EnemyMove::StagCharge => "Charge",
         }
     }
 
@@ -514,6 +646,53 @@ impl EnemyMove {
             EnemyMove::MireLash => vec![Attack { damage: 7, hits: 1 }],
             EnemyMove::MireSummon => vec![Block(12), Summon(EnemyKind::MireLeech)],
             EnemyMove::MireFrenzy => vec![Attack { damage: 5, hits: 3 }],
+            EnemyMove::CrawlerGnaw => vec![Attack { damage: 7, hits: 1 }],
+            EnemyMove::CrawlerSpit => vec![
+                Attack { damage: 2, hits: 1 },
+                Debuff {
+                    status: Status::Poison,
+                    amount: 3,
+                },
+            ],
+            EnemyMove::WraithHex => vec![
+                Block(6),
+                Debuff {
+                    status: Status::Frail,
+                    amount: 1,
+                },
+            ],
+            EnemyMove::WraithRake => vec![Attack { damage: 4, hits: 2 }],
+            EnemyMove::BruteCleave => vec![Attack {
+                damage: 11,
+                hits: 1,
+            }],
+            EnemyMove::BruteRoar => vec![
+                Block(8),
+                Buff {
+                    status: Status::Strength,
+                    amount: 2,
+                },
+            ],
+            EnemyMove::MidgeSting => vec![Attack { damage: 3, hits: 1 }],
+            EnemyMove::MidgeDrone => vec![Debuff {
+                status: Status::Weak,
+                amount: 1,
+            }],
+            EnemyMove::StagBellow => vec![
+                Buff {
+                    status: Status::Strength,
+                    amount: 3,
+                },
+                Debuff {
+                    status: Status::Vulnerable,
+                    amount: 1,
+                },
+            ],
+            EnemyMove::StagGore => vec![Attack {
+                damage: 15,
+                hits: 1,
+            }],
+            EnemyMove::StagCharge => vec![Attack { damage: 8, hits: 2 }, Block(8)],
             EnemyMove::MireCrush => vec![
                 Attack {
                     damage: 24,

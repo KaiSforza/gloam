@@ -31,6 +31,8 @@ pub enum Status {
     Thorns,
     /// At the end of its turn, gains this much Strength.
     Ritual,
+    /// Skips its next turn. Whatever just appeared starts this way.
+    Stunned,
 }
 
 impl Status {
@@ -48,6 +50,7 @@ impl Status {
             Status::Spite => "Spite",
             Status::Thorns => "Thorns",
             Status::Ritual => "Ritual",
+            Status::Stunned => "Stunned",
         }
     }
 
@@ -74,7 +77,7 @@ impl Status {
     pub fn is_debuff(self) -> bool {
         matches!(
             self,
-            Status::Weak | Status::Vulnerable | Status::Frail | Status::Poison
+            Status::Weak | Status::Vulnerable | Status::Frail | Status::Poison | Status::Stunned
         )
     }
 

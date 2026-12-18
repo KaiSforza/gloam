@@ -281,6 +281,39 @@ pub fn enemy_art(kind: EnemyKind) -> [&'static str; 6] {
             "    ╱╱╲╲",
             "   ╰╯  ╰╯",
         ],
+        EnemyKind::MarshCrawler => [
+            "       ╭────╮",
+            "   ╲╲╲╱ ◉  ◉ ╲╱╱╱",
+            "    ╲╲│  ╰╯  │╱╱",
+            "   ╭──╯▒▒▒▒▒▒╰──╮",
+            "   ╰╮╭╯╰╮╭╯╰╮╭╯",
+            "    ╵╵  ╵╵  ╵╵",
+        ],
+        EnemyKind::CandleWraith => [
+            "        ╱╲",
+            "       ╱╱╲╲",
+            "      ╭────╮",
+            "     ╱ ◉  ◉ ╲",
+            "     │ ╲╱╲╱ │",
+            "    ╱╲╱╲╱╲╱╲╱╲",
+        ],
+        EnemyKind::TallowBrute => [
+            "    ╭──────────╮",
+            "   ╱▒▒▒▒▒▒▒▒▒▒▒▒╲",
+            "  │▒▒ ◉▒▒▒▒◉ ▒▒▒│",
+            "  │▒▒▒▒╲▄▄╱▒▒▒▒▒│",
+            " ╭┤▒▒▒▒▒▒▒▒▒▒▒▒├╮",
+            " ╰╯ ╰╯      ╰╯ ╰╯",
+        ],
+        EnemyKind::MireMidge => ["", "", "    ╲╲╱╱", "   ╲╲◉◉╱╱", "     ╰╮╭╯", "      ╵╵"],
+        EnemyKind::HexedStag => [
+            "   ╲│╱      ╲│╱",
+            "    ╲╲╲╭──╮╱╱╱",
+            "     ╲╱ ◉◉ ╲╱",
+            "      │ ╲╱ │",
+            "     ╭╯▓▓▓▓╰╮",
+            "     ╰╲╱╲╱╲╱╯",
+        ],
         EnemyKind::RotHound => [
             "    ╱╲    ╱╲",
             "   ╱  ╲──╱  ╲",
@@ -599,6 +632,7 @@ pub fn status_text(status: Status, n: i32) -> String {
     }
     match status {
         Status::Thorns => format!("Whenever you attack it, you take {n} damage per hit."),
+        Status::Stunned => "Skips its next turn.".to_string(),
         Status::Ritual => format!("At the end of its turn, it gains {n} Strength."),
         other => other.power_text(n),
     }

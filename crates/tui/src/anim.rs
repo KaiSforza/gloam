@@ -867,7 +867,11 @@ impl Anim {
                     let ticking = *delta < 0
                         && matches!(
                             status,
-                            Status::Poison | Status::Weak | Status::Vulnerable | Status::Frail
+                            Status::Poison
+                                | Status::Weak
+                                | Status::Vulnerable
+                                | Status::Frail
+                                | Status::Stunned
                         );
                     let at = anchors.anchor_of(*who);
                     if ticking {

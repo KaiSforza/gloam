@@ -53,6 +53,7 @@ pub fn status(s: Status) -> Vec<(char, Color)> {
         Status::Spite => vec![('', theme::GOLD)],     // bolt
         Status::Thorns => vec![('', theme::ATTACK)],  // asterisk
         Status::Ritual => vec![('', theme::POWER)],   // magic
+        Status::Stunned => vec![('', theme::GOLD)],   // pause
     }
 }
 
@@ -81,6 +82,7 @@ mod tests {
             Status::Spite,
             Status::Thorns,
             Status::Ritual,
+            Status::Stunned,
         ];
         let glyphs: HashSet<String> = all.iter().map(|s| status_glyphs(*s)).collect();
         assert_eq!(glyphs.len(), all.len());

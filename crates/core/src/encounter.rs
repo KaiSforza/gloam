@@ -14,10 +14,15 @@ pub enum EncounterId {
     DrownedWarden,
     TwinBells,
     MotherMire,
+    CrawlerAndWraith,
+    MidgeCloud,
+    BruteAndMidges,
+    WraithVigil,
+    HexedStag,
 }
 
 impl EncounterId {
-    pub const ALL: [EncounterId; 9] = [
+    pub const ALL: [EncounterId; 14] = [
         EncounterId::LeechPair,
         EncounterId::WispSwarm,
         EncounterId::HoundAndWisp,
@@ -27,16 +32,29 @@ impl EncounterId {
         EncounterId::DrownedWarden,
         EncounterId::TwinBells,
         EncounterId::MotherMire,
+        EncounterId::CrawlerAndWraith,
+        EncounterId::MidgeCloud,
+        EncounterId::BruteAndMidges,
+        EncounterId::WraithVigil,
+        EncounterId::HexedStag,
     ];
-    pub const NORMAL: [EncounterId; 6] = [
+    pub const NORMAL: [EncounterId; 10] = [
         EncounterId::LeechPair,
         EncounterId::WispSwarm,
         EncounterId::HoundAndWisp,
         EncounterId::ToadAndHound,
         EncounterId::SporeGarden,
         EncounterId::PilgrimsProcession,
+        EncounterId::CrawlerAndWraith,
+        EncounterId::MidgeCloud,
+        EncounterId::BruteAndMidges,
+        EncounterId::WraithVigil,
     ];
-    pub const ELITE: [EncounterId; 2] = [EncounterId::DrownedWarden, EncounterId::TwinBells];
+    pub const ELITE: [EncounterId; 3] = [
+        EncounterId::DrownedWarden,
+        EncounterId::TwinBells,
+        EncounterId::HexedStag,
+    ];
     pub const BOSS: EncounterId = EncounterId::MotherMire;
 
     pub fn name(self) -> &'static str {
@@ -50,6 +68,11 @@ impl EncounterId {
             EncounterId::DrownedWarden => "The Drowned Warden",
             EncounterId::TwinBells => "Twin Bells",
             EncounterId::MotherMire => "Mother Mire",
+            EncounterId::CrawlerAndWraith => "Crawler and Wraith",
+            EncounterId::MidgeCloud => "Midge Cloud",
+            EncounterId::BruteAndMidges => "Brute and Midges",
+            EncounterId::WraithVigil => "Wraith Vigil",
+            EncounterId::HexedStag => "The Hexed Stag",
         }
     }
 
@@ -71,6 +94,24 @@ impl EncounterId {
             ],
             EncounterId::DrownedWarden => &[EnemyKind::DrownedWarden],
             EncounterId::TwinBells => &[EnemyKind::TwinBell, EnemyKind::TwinBell],
+            EncounterId::CrawlerAndWraith => &[EnemyKind::MarshCrawler, EnemyKind::CandleWraith],
+            EncounterId::MidgeCloud => &[
+                EnemyKind::MireMidge,
+                EnemyKind::MireMidge,
+                EnemyKind::MireMidge,
+                EnemyKind::MireMidge,
+            ],
+            EncounterId::BruteAndMidges => &[
+                EnemyKind::MireMidge,
+                EnemyKind::TallowBrute,
+                EnemyKind::MireMidge,
+            ],
+            EncounterId::WraithVigil => &[
+                EnemyKind::CandleWraith,
+                EnemyKind::MarshCrawler,
+                EnemyKind::CandleWraith,
+            ],
+            EncounterId::HexedStag => &[EnemyKind::HexedStag],
             // The two Leeches are what she raises again when they fall.
             EncounterId::MotherMire => &[
                 EnemyKind::MireLeech,
@@ -131,7 +172,7 @@ mod tests {
         let boss = EncounterId::BOSS.enemies();
         assert_eq!(boss[1], EnemyKind::MotherMire);
         for e in EncounterId::ALL {
-            assert!(e.enemies().len() <= 3, "{e:?}");
+            assert!(e.enemies().len() <= crate::combat::MAX_ENEMIES, "{e:?}");
         }
     }
 

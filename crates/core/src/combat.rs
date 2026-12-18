@@ -14,6 +14,8 @@ use std::mem;
 pub const HAND_SIZE: u32 = 5;
 pub const MAX_HAND: usize = 10;
 pub const ENERGY_PER_TURN: i32 = 3;
+/// The most enemies that can be on the field at once.
+pub const MAX_ENEMIES: usize = 4;
 
 #[derive(Clone, Debug)]
 pub struct Player {
@@ -103,8 +105,6 @@ pub struct Combat {
     pending_spawns: Vec<(usize, EnemyKind)>,
     /// The enemies are taking their turns.
     in_enemy_phase: bool,
-    /// Enemies that appeared during the enemy phase: they wait a turn.
-    fresh: Vec<usize>,
     /// uid for the next card created during the fight.
     next_uid: u32,
     events: Vec<Event>,
@@ -239,7 +239,6 @@ impl Combat {
             glove_used: false,
             pending_spawns: Vec::new(),
             in_enemy_phase: false,
-            fresh: Vec::new(),
             next_uid,
             events: Vec::new(),
         };
@@ -534,8 +533,8 @@ impl Combat {
 
         self.in_enemy_phase = true;
         for i in 0..self.enemies.len() {
-            // Something that appeared this phase waits for the next one.
-            if !self.enemies[i].is_alive() || self.fresh.contains(&i) {
+            // Stunned (just appeared): it skips this turn entirely.
+            if !self.enemies[i].is_alive() || self.is_stunned(i) {
                 continue;
             }
             self.enemies[i].block = 0;
@@ -544,7 +543,7 @@ impl Combat {
                 self.in_enemy_phase = false;
                 return Ok(());
             }
-            if !self.enemies[i].is_alive() || self.fresh.contains(&i) {
+            if !self.enemies[i].is_alive() || self.is_stunned(i) {
                 continue;
             }
             self.enemy_act(i);
@@ -565,6 +564,13 @@ impl Combat {
             self.events.push(Event::EnemyIntent { enemy: i, mv: next });
         }
         self.in_enemy_phase = false;
+        // The stun has been served.
+        for i in 0..self.enemies.len() {
+            let stun = self.enemies[i].statuses.get(Status::Stunned);
+            if stun > 0 {
+                self.apply_status(Combatant::Enemy(i), Status::Stunned, -stun);
+            }
+        }
 
         self.start_player_turn();
         Ok(())
@@ -576,7 +582,6 @@ impl Combat {
         self.turn += 1;
         self.events.push(Event::TurnStarted { turn: self.turn });
         self.glove_used = false;
-        self.fresh.clear();
         if !self.has_relic(RelicId::StillwaterPearl) {
             self.player.block = 0;
         }
@@ -888,7 +893,14 @@ impl Combat {
         }
         self.spread_poison_from(dead);
         match self.enemies[dead].kind {
-            EnemyKind::SporeCluster => self.pending_spawns.push((dead, EnemyKind::Sporeling)),
+            EnemyKind::SporeCluster => {
+                // Two Sporelings: one where it stood, one in another free
+                // place (or a new one, while the field has room).
+                self.pending_spawns.push((dead, EnemyKind::Sporeling));
+                if let Some(slot) = self.extra_slot() {
+                    self.pending_spawns.push((slot, EnemyKind::Sporeling));
+                }
+            }
             EnemyKind::TwinBell => {
                 // Its twin flies into a rage.
                 for j in self.living_enemies() {
@@ -944,6 +956,25 @@ impl Combat {
             .count()
     }
 
+    /// A free place for an extra spawn: an empty slot, else a new one if the
+    /// field is not yet full.
+    fn extra_slot(&self) -> Option<usize> {
+        if let Some(i) = self.free_slot() {
+            return Some(i);
+        }
+        let len = self.enemies.len();
+        let appended = self
+            .pending_spawns
+            .iter()
+            .filter(|(s, _)| *s >= len)
+            .count();
+        (len + appended < MAX_ENEMIES).then_some(len + appended)
+    }
+
+    fn is_stunned(&self, i: usize) -> bool {
+        self.enemies[i].statuses.get(Status::Stunned) > 0
+    }
+
     fn free_slot(&self) -> Option<usize> {
         (0..self.enemies.len()).find(|i| {
             !self.enemies[*i].is_alive() && !self.pending_spawns.iter().any(|(s, _)| s == i)
@@ -953,12 +984,12 @@ impl Combat {
     /// Bring the waiting spawns into their slots.
     fn flush_spawns(&mut self) {
         for (slot, kind) in mem::take(&mut self.pending_spawns) {
-            if self.enemies[slot].is_alive() {
+            if slot < self.enemies.len() && self.enemies[slot].is_alive() {
                 continue;
             }
             let (lo, hi) = kind.hp_range();
             let hp = self.rng_ai.range(lo, hi);
-            self.enemies[slot] = Enemy {
+            let enemy = Enemy {
                 kind,
                 hp,
                 max_hp: hp,
@@ -969,15 +1000,20 @@ impl Combat {
                 stolen: None,
                 phase: 1,
             };
+            if slot < self.enemies.len() {
+                self.enemies[slot] = enemy;
+            } else {
+                // A new place on the field, past the last one.
+                self.enemies.push(enemy);
+            }
             self.events.push(Event::EnemySpawned { enemy: slot, kind });
             let intent = self.enemies[slot].intent;
             self.events.push(Event::EnemyIntent {
                 enemy: slot,
                 mv: intent,
             });
-            if self.in_enemy_phase {
-                self.fresh.push(slot);
-            }
+            // Whatever just appeared sits out its first turn.
+            self.apply_status(Combatant::Enemy(slot), Status::Stunned, 1);
         }
     }
 
@@ -2722,38 +2758,99 @@ mod tests {
     }
 
     #[test]
-    fn a_dying_spore_cluster_leaves_a_sporeling_in_its_place() {
+    fn a_dying_spore_cluster_leaves_two_sporelings() {
         let mut c = fight(&[EnemyKind::SporeCluster, LEECH]);
         c.enemies[0].hp = 3;
         set_hand(&mut c, &[CardId::Cut]);
         let events = play(&mut c, 0, Some(0));
         assert!(events.contains(&Event::EnemyDied { enemy: 0 }));
-        assert!(events.contains(&Event::EnemySpawned {
-            enemy: 0,
-            kind: EnemyKind::Sporeling
-        }));
-        assert_eq!(c.enemies[0].kind, EnemyKind::Sporeling);
-        assert!(c.enemies[0].is_alive());
+        // One where it stood, one in a new place at the end of the field.
+        for slot in [0, 2] {
+            assert!(events.contains(&Event::EnemySpawned {
+                enemy: slot,
+                kind: EnemyKind::Sporeling
+            }));
+        }
+        assert_eq!(c.enemies.len(), 3);
         let (lo, hi) = EnemyKind::Sporeling.hp_range();
-        assert!((lo..=hi).contains(&c.enemies[0].hp));
+        for slot in [0, 2] {
+            assert_eq!(c.enemies[slot].kind, EnemyKind::Sporeling);
+            assert!((lo..=hi).contains(&c.enemies[slot].hp));
+        }
+        assert_eq!(c.enemies[1].kind, LEECH);
         assert_eq!(c.phase, Phase::PlayerTurn);
     }
 
     #[test]
-    fn killing_the_only_cluster_does_not_win_until_the_sporeling_dies() {
+    fn the_second_sporeling_uses_an_empty_slot_before_making_a_new_one() {
+        let mut c = fight(&[EnemyKind::SporeCluster, LEECH]);
+        c.enemies[1].hp = 0;
+        c.enemies[0].hp = 3;
+        set_hand(&mut c, &[CardId::Cut]);
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.enemies.len(), 2, "no new slot needed");
+        assert!(c.enemies.iter().all(|e| e.kind == EnemyKind::Sporeling));
+    }
+
+    #[test]
+    fn the_field_never_grows_past_the_limit() {
+        let mut c = fight(&[EnemyKind::SporeCluster, EnemyKind::SporeCluster, LEECH]);
+        set_hand(&mut c, &[CardId::Cut, CardId::Cut]);
+        c.player.energy = 9;
+        c.enemies[0].hp = 1;
+        c.enemies[1].hp = 1;
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.enemies.len(), 4);
+        play(&mut c, 0, Some(1));
+        assert_eq!(c.enemies.len(), MAX_ENEMIES);
+        let sporelings = c
+            .enemies
+            .iter()
+            .filter(|e| e.kind == EnemyKind::Sporeling)
+            .count();
+        assert_eq!(sporelings, 3, "the fourth had nowhere to go");
+    }
+
+    #[test]
+    fn spawned_enemies_are_stunned_and_skip_their_first_turn() {
+        let mut c = fight(&[EnemyKind::SporeCluster, LEECH]);
+        c.enemies[0].hp = 3;
+        c.enemies[1].intent = EnemyMove::WispFlicker;
+        set_hand(&mut c, &[CardId::Cut]);
+        play(&mut c, 0, Some(0));
+        for slot in [0, 2] {
+            assert_eq!(c.enemies[slot].statuses.get(Status::Stunned), 1);
+        }
+        let events = c.apply(Action::EndTurn).unwrap();
+        assert!(!acted(&events, 0) && !acted(&events, 2), "stunned");
+        assert_eq!(c.player.hp, 80, "they did nothing");
+        for slot in [0, 2] {
+            assert_eq!(c.enemies[slot].statuses.get(Status::Stunned), 0, "served");
+        }
+        let events = c.apply(Action::EndTurn).unwrap();
+        assert!(acted(&events, 0) && acted(&events, 2));
+    }
+
+    #[test]
+    fn killing_the_only_cluster_does_not_win_until_both_sporelings_die() {
         let mut c = fight(&[EnemyKind::SporeCluster]);
         c.enemies[0].hp = 1;
-        set_hand(&mut c, &[CardId::Cut, CardId::Cut]);
+        c.player.energy = 9;
+        set_hand(&mut c, &[CardId::Cut, CardId::Cut, CardId::Cut]);
         play(&mut c, 0, Some(0));
-        assert_eq!(c.phase, Phase::PlayerTurn, "the Sporeling is still there");
+        assert_eq!(c.enemies.len(), 2);
+        assert_eq!(c.phase, Phase::PlayerTurn, "the Sporelings are still there");
         c.enemies[0].hp = 1;
-        let events = play(&mut c, 0, Some(0));
+        c.enemies[1].hp = 1;
+        play(&mut c, 0, Some(0));
+        assert_eq!(c.phase, Phase::PlayerTurn, "one is left");
+        let events = play(&mut c, 0, Some(1));
         assert_eq!(c.phase, Phase::Won);
         assert!(events.contains(&Event::Victory));
     }
 
     #[test]
-    fn a_multi_hit_attack_does_not_spill_onto_the_new_sporeling() {
+    fn a_multi_hit_attack_does_not_spill_onto_the_new_sporelings() {
         let mut c = fight(&[EnemyKind::SporeCluster, LEECH]);
         c.enemies[0].hp = 3;
         set_hand(&mut c, &[CardId::Flurry]);
@@ -2945,6 +3042,73 @@ mod tests {
     }
 
     #[test]
+    fn the_marsh_crawlers_spit_poisons_you() {
+        let mut c = fight(&[EnemyKind::MarshCrawler, LEECH]);
+        c.enemies[0].intent = EnemyMove::CrawlerSpit;
+        c.enemies[1].intent = EnemyMove::WispFlicker;
+        c.apply(Action::EndTurn).unwrap();
+        // 3 Poison, then it ticks at the start of your turn: 3 damage, down to 2.
+        assert_eq!(c.player.statuses.get(Status::Poison), 2);
+        assert_eq!(c.player.hp, 80 - 2 - 3);
+    }
+
+    #[test]
+    fn the_candle_wraith_shields_and_frails_you() {
+        let mut c = fight(&[EnemyKind::CandleWraith, LEECH]);
+        c.enemies[0].intent = EnemyMove::WraithHex;
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.player.statuses.get(Status::Frail), 1);
+        assert_eq!(c.enemies[0].block, 6);
+        let i = c.intent_for(0, EnemyMove::WraithRake);
+        assert_eq!(i.attack, Some((4, 2)));
+    }
+
+    #[test]
+    fn the_tallow_brute_cleaves_twice_then_roars() {
+        let mut rng = Seed::from_bits(1).stream(Stream::Encounters);
+        let ctx = |turns| AiCtx {
+            turns,
+            ..AiCtx::default()
+        };
+        let moves: Vec<EnemyMove> = (1..=6)
+            .map(|t| EnemyKind::TallowBrute.next_move(EnemyMove::BruteCleave, &ctx(t), &mut rng))
+            .collect();
+        use EnemyMove::*;
+        assert_eq!(
+            moves,
+            vec![
+                BruteCleave,
+                BruteRoar,
+                BruteCleave,
+                BruteCleave,
+                BruteRoar,
+                BruteCleave
+            ]
+        );
+    }
+
+    #[test]
+    fn the_hexed_stag_follows_its_telegraphed_cycle() {
+        let mut rng = Seed::from_bits(1).stream(Stream::Encounters);
+        use EnemyMove::*;
+        assert_eq!(EnemyKind::HexedStag.first_move(&mut rng), StagBellow);
+        let mut prev = StagBellow;
+        let mut seen = vec![prev];
+        for turns in 1..=6u32 {
+            let ctx = AiCtx {
+                turns,
+                ..AiCtx::default()
+            };
+            prev = EnemyKind::HexedStag.next_move(prev, &ctx, &mut rng);
+            seen.push(prev);
+        }
+        assert_eq!(
+            seen,
+            vec![StagBellow, StagGore, StagCharge, StagBellow, StagGore, StagCharge, StagBellow]
+        );
+    }
+
+    #[test]
     fn intents_describe_the_new_moves() {
         let mut c = fight(&[EnemyKind::GutterRat]);
         c.enemies[0].intent = EnemyMove::RatSteal;
@@ -3011,7 +3175,10 @@ mod tests {
                         + c.in_play.len()
                         + held;
                     assert_eq!(total, deck.len() + created, "{enc:?} seed {n}: cards lost");
-                    assert_eq!(c.enemies.len(), slots, "{enc:?}: slots never change");
+                    assert!(
+                        (slots..=MAX_ENEMIES).contains(&c.enemies.len()),
+                        "{enc:?}: the field only grows by splitting, never past the limit"
+                    );
                     if c.phase == Phase::Won {
                         assert!(c.enemies.iter().all(|e| !e.is_alive()));
                     }

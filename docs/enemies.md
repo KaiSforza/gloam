@@ -5,17 +5,21 @@ are built in `gloam-core`; names and numbers are still placeholders and can chan
 
 ## Normal enemies
 
-| Enemy          | HP    | Moves                              | What it tests           |
-| -------------- | ----- | ---------------------------------- | ----------------------- |
-| Mire Leech     | 11-15 | Bite, Latch (hit + Weak)           | Intent, debuffs         |
-| Bog Wisp       | 8-11  | Flicker (block), Zap (hit)         | Block + intent          |
-| Rot Hound      | 28-32 | Lunge x2, Howl (Vuln + Str)        | Multi-hit, buffs        |
-| Lantern Toad   | 22-26 | Croak (Block, allies +2 Str), Slam | Buffs on allies         |
-| Cinder Moth    | 14-18 | Dust (adds a Burn card), Swoop     | Status cards            |
-| Hollow Pilgrim | 40-46 | Chant (Ritual 2), Strike           | Scaling                 |
-| Spore Cluster  | 9-12  | Puff (Weak), Burst (hit)           | Spawn on death          |
-| Sporeling      | 4-6   | Nibble                             | What the cluster leaves |
-| Gutter Rat     | 6-9   | Nibble, Steal (hit + takes a card) | Card theft              |
+| Enemy          | HP    | Moves                               | What it tests           |
+| -------------- | ----- | ----------------------------------- | ----------------------- |
+| Mire Leech     | 11-15 | Bite, Latch (hit + Weak)            | Intent, debuffs         |
+| Bog Wisp       | 8-11  | Flicker (block), Zap (hit)          | Block + intent          |
+| Rot Hound      | 28-32 | Lunge x2, Howl (Vuln + Str)         | Multi-hit, buffs        |
+| Lantern Toad   | 22-26 | Croak (Block, allies +2 Str), Slam  | Buffs on allies         |
+| Cinder Moth    | 14-18 | Dust (adds a Burn card), Swoop      | Status cards            |
+| Hollow Pilgrim | 40-46 | Chant (Ritual 2), Strike            | Scaling                 |
+| Spore Cluster  | 9-12  | Puff (Weak), Burst (hit)            | Spawn on death          |
+| Sporeling      | 4-6   | Nibble                              | What the cluster leaves |
+| Gutter Rat     | 6-9   | Nibble, Steal (hit + takes a card)  | Card theft              |
+| Marsh Crawler  | 24-28 | Gnaw (7), Spit (2 + 3 Poison)       | Poison on you           |
+| Candle Wraith  | 18-22 | Hex (6 Block + Frail), Rake (4 x2)  | Frail, multi-hit        |
+| Tallow Brute   | 38-44 | Cleave (11), Roar (8 Block, +2 Str) | A big hitter            |
+| Mire Midge     | 6-9   | Sting (3), Drone (Weak)             | Crowds of four          |
 
 - **Lantern Toad:** Croak gives every *other* living enemy 2 Strength and the toad 6
   Block. It never croaks twice in a row.
@@ -24,39 +28,56 @@ are built in `gloam-core`; names and numbers are still placeholders and can chan
   (Fade, Shuffle Step, ...) is the answer.
 - **Hollow Pilgrim:** Chant gives it **Ritual 2**: at the end of each of its turns it
   gains 2 Strength. Its Strikes go 8, 10, 12, ... so kill it early.
-- **Spore Cluster:** when it dies, a Sporeling takes its place (a new enemy in the same
-  slot). The fight isn't won until the Sporeling is gone too. It appears after the
-  attack that killed the cluster is finished, so a multi-hit card doesn't spill onto it.
+- **Spore Cluster:** when it dies, **two** Sporelings appear: one where it stood and one
+  in another empty place, or in a new place at the end of the line if the field has room
+  (at most 4 enemies at once). The fight isn't won until they are gone too. They appear
+  after the attack that killed the cluster is finished, so a multi-hit card doesn't
+  spill onto them.
+- **Stunned:** anything that spawns (Sporelings, Mother Mire's Leeches) is **Stunned** and
+  skips its first turn; the icon shows it, and it is gone by your next turn.
+- **Marsh Crawler:** Spit puts 3 Poison on *you*. Poison hurts at the start of your turn
+  and counts down by 1, so it is worth more the sooner you can cleanse or outlast it.
+- **Candle Wraith:** Hex gives it Block and makes you Frail (25% less Block from you).
+- **Tallow Brute:** Cleave, Cleave, Roar, repeating. Each Roar adds 2 Strength.
+- **Mire Midges:** frail and everywhere. Area attacks shine; Weak from Drone blunts you.
 - **Gutter Rat:** Steal takes a random card out of your draw pile (your hand is already
   gone when enemies act). It holds the card and steals only once. **Kill the rat and the
   card goes to your discard pile.**
 
 ## Groups
 
-One encounter is one group, fought together. At most 3 enemies, so they fit the stage.
+One encounter is one group, fought together. At most 4 enemies on the field.
 
-| Group                | Kind   | Enemies                                   |
-| -------------------- | ------ | ----------------------------------------- |
-| Leech Pair           | normal | 2 Mire Leeches                            |
-| Wisp Swarm           | normal | 3 Bog Wisps                               |
-| Hound and Wisp       | normal | Rot Hound + Bog Wisp                      |
-| Toad and Hound       | normal | Lantern Toad + Rot Hound                  |
-| Spore Garden         | normal | Spore Cluster, Cinder Moth, Spore Cluster |
-| Pilgrims' Procession | normal | Gutter Rat, Hollow Pilgrim, Gutter Rat    |
-| The Drowned Warden   | elite  | The Drowned Warden, alone                 |
-| Twin Bells           | elite  | 2 Twin Bells                              |
-| Mother Mire          | boss   | Mire Leech, Mother Mire, Mire Leech       |
+| Group                | Kind   | Enemies                                     |
+| -------------------- | ------ | ------------------------------------------- |
+| Leech Pair           | normal | 2 Mire Leeches                              |
+| Wisp Swarm           | normal | 3 Bog Wisps                                 |
+| Hound and Wisp       | normal | Rot Hound + Bog Wisp                        |
+| Toad and Hound       | normal | Lantern Toad + Rot Hound                    |
+| Spore Garden         | normal | Spore Cluster, Cinder Moth, Spore Cluster   |
+| Pilgrims' Procession | normal | Gutter Rat, Hollow Pilgrim, Gutter Rat      |
+| Crawler and Wraith   | normal | Marsh Crawler + Candle Wraith               |
+| Midge Cloud          | normal | 4 Mire Midges                               |
+| Brute and Midges     | normal | Mire Midge, Tallow Brute, Mire Midge        |
+| Wraith Vigil         | normal | Candle Wraith, Marsh Crawler, Candle Wraith |
+| The Drowned Warden   | elite  | The Drowned Warden, alone                   |
+| Twin Bells           | elite  | 2 Twin Bells                                |
+| The Hexed Stag       | elite  | The Hexed Stag, alone                       |
+| Mother Mire          | boss   | Mire Leech, Mother Mire, Mire Leech         |
 
 ## Elites
 
-| Elite          | HP     | Moves                                   |
-| -------------- | ------ | --------------------------------------- |
-| Drowned Warden | 92-100 | Guard (14 Block, +2 Thorns), Smash (17) |
-| Twin Bell      | 34-38  | Toll (hit), Clang (Block + Frail)       |
+| Elite          | HP     | Moves                                                   |
+| -------------- | ------ | ------------------------------------------------------- |
+| Drowned Warden | 92-100 | Guard (14 Block, +2 Thorns), Smash (17)                 |
+| Twin Bell      | 34-38  | Toll (hit), Clang (Block + Frail)                       |
+| Hexed Stag     | 78-86  | Bellow (+3 Str, Vuln), Gore (15), Charge (8 x2 + Block) |
 
 - **Drowned Warden:** alternates Guard and Smash, starting with Guard. Every Guard adds
   2 **Thorns**: whenever you attack it, you take that much damage per hit, and Block
   doesn't help. Poison doesn't set Thorns off. Many small hits are a bad idea here.
+- **Hexed Stag:** a fixed cycle: Bellow (+3 Strength, you become Vulnerable), Gore,
+  Charge, and again. The intent shows each step a turn early.
 - **Twin Bells:** two of the same enemy. When one dies the other **enrages** and gains
   4 Strength, so killing one first isn't free. Killing both at once is ideal.
 
