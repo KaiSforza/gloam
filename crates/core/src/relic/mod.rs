@@ -8,7 +8,7 @@
 //! [`RelicId::ALL`] and [`RelicId::def`] (and in [`RelicId::OFFERABLE`] or
 //! [`RelicId::BOSS`] if it can be found). A test checks the lists against the rarities.
 
-use crate::card::CardDef;
+use crate::card::{Card, CardDef};
 use crate::character::Character;
 use crate::combat::Combat;
 use crate::run::Run;
@@ -114,6 +114,8 @@ pub trait Relic: Send + Sync {
     fn on_apply_poison(&self, _c: &mut Combat, amount: i32) -> i32 {
         amount
     }
+    /// A card was just exhausted (played, or ethereal at the end of the turn).
+    fn on_exhaust(&self, _c: &mut Combat, _card: &Card) {}
     /// The discard pile was just shuffled back into the draw pile.
     fn on_shuffle(&self, _c: &mut Combat) {}
     /// Enemy `dead` just died (its statuses are still there to read).
@@ -144,6 +146,8 @@ pub enum RelicId {
     ProbeLantern,
     #[cfg(test)]
     ProbeCandle,
+    #[cfg(test)]
+    ProbeAsh,
 }
 
 impl RelicId {
@@ -209,6 +213,8 @@ impl RelicId {
             RelicId::ProbeLantern => &probe::ProbeLantern,
             #[cfg(test)]
             RelicId::ProbeCandle => &probe::ProbeCandle,
+            #[cfg(test)]
+            RelicId::ProbeAsh => &probe::ProbeAsh,
         }
     }
 

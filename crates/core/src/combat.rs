@@ -131,6 +131,8 @@ pub struct Combat {
     pub cost_cuts: Vec<CostCut>,
     /// The next card played this turn costs this much less.
     pub next_card_cut: i32,
+    /// Cards played this turn, counting the one being played once it is paid for.
+    pub cards_played: u32,
     /// What the card being played cost.
     pub(crate) cost_paid: i32,
     /// uid for the next card created during the fight.
@@ -298,6 +300,7 @@ impl Combat {
             next_turn_energy: 0,
             cost_cuts: Vec::new(),
             next_card_cut: 0,
+            cards_played: 0,
             cost_paid: 0,
             next_uid,
             events: Vec::new(),
@@ -500,6 +503,7 @@ impl Combat {
         self.hand.remove(idx);
         self.player.energy -= cost;
         self.cost_paid = cost;
+        self.cards_played += 1;
         if !def.x_cost {
             self.next_card_cut = 0;
         }
@@ -534,8 +538,7 @@ impl Combat {
         if def.kind == CardKind::Power {
             self.in_play.push(card);
         } else if def.exhaust {
-            self.exhaust.push(card);
-            self.events.push(Event::CardExhausted { card });
+            self.exhaust_card(card);
         } else {
             self.discard.push(card);
         }
@@ -547,6 +550,13 @@ impl Combat {
             self.check_end();
         }
         Ok(())
+    }
+
+    /// Move a card to the exhaust pile and tell the relics.
+    pub(crate) fn exhaust_card(&mut self, card: Card) {
+        self.exhaust.push(card);
+        self.events.push(Event::CardExhausted { card });
+        self.each_relic(|r, c| r.on_exhaust(c, &card));
     }
 
     fn discard_choice(&mut self, idx: usize) -> Result<(), ActionError> {
@@ -641,8 +651,7 @@ impl Combat {
             if def.retain {
                 self.hand.push(card);
             } else if def.ethereal {
-                self.exhaust.push(card);
-                self.events.push(Event::CardExhausted { card });
+                self.exhaust_card(card);
             } else {
                 self.discard.push(card);
                 self.events.push(Event::CardDiscarded { card });
@@ -708,6 +717,7 @@ impl Combat {
         self.turn += 1;
         self.events.push(Event::TurnStarted { turn: self.turn });
         self.glove_used = false;
+        self.cards_played = 0;
         let kept = self.relics.iter().map(|r| r.def().kept_block()).max();
         self.player.block = self.player.block.min(kept.unwrap_or(0));
         self.player.energy = self.energy_per_turn() + mem::take(&mut self.next_turn_energy);
@@ -2641,6 +2651,34 @@ mod tests {
         c.player.energy = 3;
         play(&mut c, 0, Some(0));
         assert_eq!(c.phase, Phase::Won);
+    }
+
+    #[test]
+    fn cards_played_counts_this_turn_and_resets() {
+        let mut c = keeper_with(&[CardId::ProbeFree, CardId::ProbeFree, CardId::ProbeFree]);
+        assert_eq!(c.cards_played, 0);
+        play(&mut c, 0, None);
+        play(&mut c, 0, None);
+        assert_eq!(c.cards_played, 2);
+        end_harmlessly(&mut c);
+        assert_eq!(c.cards_played, 0);
+    }
+
+    #[test]
+    fn a_relic_hears_every_exhausted_card() {
+        // Played and exhausted:
+        let mut c = keeper_fight(&[RelicId::ProbeAsh], &[LEECH]);
+        set_hand(&mut c, &[CardId::Siphon]);
+        play(&mut c, 0, None);
+        assert_eq!(c.next_turn_energy, 1);
+        // Ethereal at the end of the turn:
+        let mut c = keeper_fight(&[RelicId::ProbeAsh], &[LEECH]);
+        set_hand(&mut c, &[CardId::Haze]);
+        end_harmlessly(&mut c);
+        assert_eq!(
+            c.player.energy, 3,
+            "2 base and 1 queued by the exhausted Haze"
+        );
     }
 
     #[test]

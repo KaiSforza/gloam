@@ -1,7 +1,7 @@
 //! A throwaway relic for engine tests; cfg(test) only, in no list.
 
 use super::{Rarity, Relic, RelicId};
-use crate::card::{CardDef, CardKind};
+use crate::card::{Card, CardDef, CardKind};
 use crate::character::Character;
 use crate::combat::Combat;
 
@@ -58,5 +58,33 @@ impl Relic for ProbeCandle {
 
     fn x_bonus(&self) -> i32 {
         1
+    }
+}
+
+/// Whenever a card is exhausted, gain 1 Energy next turn.
+pub struct ProbeAsh;
+
+impl Relic for ProbeAsh {
+    fn id(&self) -> RelicId {
+        RelicId::ProbeAsh
+    }
+    fn name(&self) -> &'static str {
+        "Probe Ash"
+    }
+    fn description(&self) -> &'static str {
+        "Exhausting gives energy."
+    }
+    fn rarity(&self) -> Rarity {
+        Rarity::Boss
+    }
+    fn character(&self) -> Option<Character> {
+        None
+    }
+    fn icon(&self) -> char {
+        '\u{f0eb}'
+    }
+
+    fn on_exhaust(&self, c: &mut Combat, _card: &Card) {
+        c.next_turn_energy += 1;
     }
 }
