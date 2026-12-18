@@ -752,8 +752,14 @@ impl Combat {
             self.events.push(Event::PowerTriggered {
                 status: Status::Miasma,
             });
-            for i in self.living_enemies() {
-                self.apply_status(Combatant::Enemy(i), Status::Poison, miasma);
+            let living = self.living_enemies();
+            let poison = if living.is_empty() {
+                miasma
+            } else {
+                self.poison_with_relics(miasma)
+            };
+            for i in living {
+                self.apply_status(Combatant::Enemy(i), Status::Poison, poison);
             }
         }
         let mut draw = HAND_SIZE as i32;
@@ -911,9 +917,7 @@ impl Combat {
             Effect::Apply { status, amount } => {
                 let mut amount = amount;
                 if status == Status::Poison && !targets.is_empty() {
-                    for id in self.relics.clone() {
-                        amount = id.def().on_apply_poison(self, amount);
-                    }
+                    amount = self.poison_with_relics(amount);
                 }
                 for &t in targets {
                     if self.enemies[t].is_alive() {
@@ -1055,8 +1059,19 @@ impl Combat {
             self.events.push(Event::PowerTriggered {
                 status: Status::Fangs,
             });
-            self.apply_status(Combatant::Enemy(enemy), Status::Poison, fangs);
+            let poison = self.poison_with_relics(fangs);
+            self.apply_status(Combatant::Enemy(enemy), Status::Poison, poison);
         }
+    }
+
+    /// How much Poison you really apply, once relics like Adder Fang have had their say.
+    /// For anything you do: cards, and powers like Miasma and Fangs alike.
+    fn poison_with_relics(&mut self, amount: i32) -> i32 {
+        let mut amount = amount;
+        for id in self.relics.clone() {
+            amount = id.def().on_apply_poison(self, amount);
+        }
+        amount
     }
 
     /// Everything that happens when an enemy dies.
@@ -2061,6 +2076,31 @@ mod tests {
         c.apply(Action::EndTurn).unwrap();
         c.apply(Action::EndTurn).unwrap();
         assert_eq!(c.enemies[0].hp, 47, "powers last the whole fight");
+    }
+
+    #[test]
+    fn adder_fang_adds_one_to_poison_from_powers_too() {
+        // Miasma: 1 a turn becomes 2 on each enemy, however many there are.
+        let mut c = fight(&[LEECH, LEECH]);
+        c.relics.push(RelicId::AdderFang);
+        c.player.statuses.add(Status::Miasma, 1);
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!((poison_of(&c, 0), poison_of(&c, 1)), (2, 2));
+
+        // Fangs: each hit that gets through.
+        let mut c = fight(&[LEECH]);
+        c.relics.push(RelicId::AdderFang);
+        c.player.statuses.add(Status::Fangs, 1);
+        c.enemies[0].hp = 99;
+        set_hand(&mut c, &[CardId::Cut]);
+        play(&mut c, 0, Some(0));
+        assert_eq!(poison_of(&c, 0), 2);
+
+        // Without the relic, as before.
+        let mut c = fight(&[LEECH]);
+        c.player.statuses.add(Status::Miasma, 1);
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(poison_of(&c, 0), 1);
     }
 
     #[test]
