@@ -426,6 +426,11 @@ pub struct Anim {
     floaters: Vec<Floater>,
     effects: Vec<Effect>,
     hp: HashMap<Combatant, Vec<Tween>>,
+    /// Block as it is shown: it grows, soaks up hits and wears off over time, instead
+    /// of jumping to what it is once the whole turn has been worked out.
+    block: HashMap<Combatant, Vec<Tween>>,
+    /// Where each shown block was heading when last scheduled.
+    last_block: HashMap<Combatant, f32>,
     energy: Vec<Tween>,
     last_energy: Option<f32>,
     intents: HashMap<usize, Vec<IntentStep>>,
@@ -445,6 +450,10 @@ pub struct SchedCtx<'a> {
     pub hand: &'a [Card],
     /// The enemy kinds as they are now.
     pub kinds: &'a [EnemyKind],
+    /// The player's Block as it is now (after the events).
+    pub player_block: i32,
+    /// Each enemy's Block as it is now.
+    pub enemy_blocks: &'a [i32],
 }
 
 impl Anim {
@@ -519,6 +528,7 @@ impl Anim {
         self.floaters.clear();
         self.effects.clear();
         self.hp.clear();
+        self.block.clear();
         self.energy.clear();
         self.intents.clear();
         self.slots.clear();
@@ -626,6 +636,17 @@ impl Anim {
         for (i, ev) in events.iter().enumerate() {
             match ev {
                 Event::TurnStarted { turn } => {
+                    if *turn == 1 {
+                        // A new fight starts with nothing.
+                        self.last_block.clear();
+                        self.block.clear();
+                    } else {
+                        // Block wears off as your turn begins (some of it may be kept).
+                        let kept = self
+                            .shown_block(Combatant::Player)
+                            .min(ctx.player_block as f32);
+                        self.block_to(Combatant::Player, kept, t, 320);
+                    }
                     let dur = self.s(800);
                     self.push_floater(Floater {
                         text: format!("Turn {turn}"),
@@ -837,9 +858,16 @@ impl Anim {
                     };
                     self.end = self.end.max(tween.end());
                     self.hp.entry(*target).or_default().push(tween);
+                    // The block that soaked it up is used up as it lands.
+                    if *blocked > 0 {
+                        let left = (self.shown_block(*target) - *blocked as f32).max(0.0);
+                        self.block_to(*target, left, t, 320);
+                    }
                     t += self.s(130);
                 }
                 Event::BlockGained { who, amount } => {
+                    let up = self.shown_block(*who) + *amount as f32;
+                    self.block_to(*who, up, t, 200);
                     self.float(
                         format!("+{amount}"),
                         theme::BLOCK,
@@ -898,6 +926,8 @@ impl Anim {
                     }
                 }
                 Event::EnemyActed { enemy, mv } => {
+                    // An enemy's Block is gone when its own turn comes round.
+                    self.block_to(Combatant::Enemy(*enemy), 0.0, t, 250);
                     let dur = self.s(320);
                     self.push_effect(Effect {
                         who: Combatant::Enemy(*enemy),
@@ -1013,8 +1043,40 @@ impl Anim {
                 Event::Victory | Event::Defeat => {}
             }
         }
+        // Whatever else changed quietly ends up where it really is.
+        self.block_to(Combatant::Player, ctx.player_block as f32, t, 250);
+        for (i, b) in ctx.enemy_blocks.iter().enumerate() {
+            self.block_to(Combatant::Enemy(i), *b as f32, t, 250);
+        }
         self.cursor = t;
         self.end = self.end.max(t);
+    }
+
+    /// Where the shown Block of who is heading: the end of its tween chain.
+    fn shown_block(&self, who: Combatant) -> f32 {
+        self.block
+            .get(&who)
+            .and_then(|v| v.last())
+            .map(|tw| tw.to)
+            .or_else(|| self.last_block.get(&who).copied())
+            .unwrap_or(0.0)
+    }
+
+    /// Move the shown Block of who to the value given, starting at start, over ms.
+    fn block_to(&mut self, who: Combatant, to: f32, start: Ms, ms: u64) {
+        let from = self.shown_block(who);
+        self.last_block.insert(who, to);
+        if (from - to).abs() < f32::EPSILON {
+            return;
+        }
+        let tween = Tween {
+            start,
+            dur: self.s(ms),
+            from,
+            to,
+        };
+        self.end = self.end.max(tween.end());
+        self.block.entry(who).or_default().push(tween);
     }
 
     // ---- what the drawing asks ---------------------------------------------
@@ -1043,6 +1105,16 @@ impl Anim {
     /// HP as it should be shown right now.
     pub fn hp(&self, who: Combatant, real: i32) -> i32 {
         match self.hp.get(&who) {
+            Some(track) if self.enabled() => {
+                track_value(track, self.now, real as f32).round() as i32
+            }
+            _ => real,
+        }
+    }
+
+    /// Block as it should be shown right now.
+    pub fn block(&self, who: Combatant, real: i32) -> i32 {
+        match self.block.get(&who) {
             Some(track) if self.enabled() => {
                 track_value(track, self.now, real as f32).round() as i32
             }
@@ -1307,6 +1379,8 @@ mod tests {
             anchors: a,
             hand,
             kinds,
+            player_block: 0,
+            enemy_blocks: &[],
         }
     }
 
@@ -1752,6 +1826,133 @@ mod tests {
             a.flights[2].start,
             first_end
         );
+    }
+
+    fn ctx_with_block<'a>(
+        a: &'a Anchors,
+        player_block: i32,
+        enemy_blocks: &'a [i32],
+    ) -> SchedCtx<'a> {
+        SchedCtx {
+            player_block,
+            enemy_blocks,
+            ..ctx(a, &[], &[])
+        }
+    }
+
+    #[test]
+    fn block_builds_up_instead_of_appearing() {
+        let mut a = live(AnimSpeed::Normal);
+        let an = anchors();
+        a.schedule_combat(
+            &[
+                Event::TurnStarted { turn: 1 },
+                Event::BlockGained {
+                    who: Combatant::Player,
+                    amount: 8,
+                },
+            ],
+            &ctx_with_block(&an, 8, &[0, 0]),
+        );
+        assert_eq!(a.block(Combatant::Player, 8), 0, "not there yet");
+        a.tick(150, &an);
+        let mid = a.block(Combatant::Player, 8);
+        assert!((0..8).contains(&mid), "{mid}");
+        a.tick(2000, &an);
+        assert_eq!(a.block(Combatant::Player, 8), 8);
+    }
+
+    #[test]
+    fn block_stays_until_the_hit_lands_then_wears_off_with_the_turn() {
+        let mut a = live(AnimSpeed::Normal);
+        let an = anchors();
+        // You ended the turn holding 5 Block; the enemy hits for 8: 5 soaked, 3 through.
+        a.last_block.insert(Combatant::Player, 5.0);
+        a.schedule_combat(
+            &[
+                Event::EnemyActed {
+                    enemy: 0,
+                    mv: EnemyMove::WispFlicker,
+                },
+                Event::Damage {
+                    target: Combatant::Player,
+                    amount: 8,
+                    blocked: 5,
+                    hp_loss: 3,
+                    hp_left: 37,
+                },
+                Event::TurnStarted { turn: 2 },
+            ],
+            // After it all, the block is gone.
+            &ctx_with_block(&an, 0, &[0, 0]),
+        );
+        assert_eq!(
+            a.block(Combatant::Player, 0),
+            5,
+            "the block is still up when the enemy starts to act"
+        );
+        // The attack lands around 200 ms in; just before it, the block is still whole.
+        a.tick(150, &an);
+        assert_eq!(a.block(Combatant::Player, 0), 5);
+        // It is used up over a moment, not at once.
+        let mut seen = std::collections::BTreeSet::new();
+        for _ in 0..100 {
+            a.tick(10, &an);
+            seen.insert(a.block(Combatant::Player, 0));
+        }
+        assert!(seen.len() > 2, "block should drain in steps: {seen:?}");
+        assert!(seen.iter().all(|b| (0..=5).contains(b)), "{seen:?}");
+        a.tick(5000, &an);
+        assert_eq!(a.block(Combatant::Player, 0), 0);
+    }
+
+    #[test]
+    fn block_you_keep_stays_and_an_enemys_wears_off_before_it_acts() {
+        let mut a = live(AnimSpeed::Normal);
+        let an = anchors();
+        a.last_block.insert(Combatant::Player, 4.0);
+        a.last_block.insert(Combatant::Enemy(0), 6.0);
+        a.schedule_combat(
+            &[
+                Event::EnemyActed {
+                    enemy: 0,
+                    mv: EnemyMove::WispFlicker,
+                },
+                Event::TurnStarted { turn: 2 },
+            ],
+            // Barricade-like: 4 is kept. The enemy has none left.
+            &ctx_with_block(&an, 4, &[0, 0]),
+        );
+        assert_eq!(a.block(Combatant::Enemy(0), 0), 6, "still there at first");
+        a.tick(5000, &an);
+        assert_eq!(a.block(Combatant::Enemy(0), 0), 0);
+        assert_eq!(a.block(Combatant::Player, 4), 4);
+    }
+
+    #[test]
+    fn a_new_fight_forgets_the_last_ones_block() {
+        let mut a = live(AnimSpeed::Normal);
+        let an = anchors();
+        a.last_block.insert(Combatant::Player, 9.0);
+        a.schedule_combat(
+            &[Event::TurnStarted { turn: 1 }],
+            &ctx_with_block(&an, 0, &[0, 0]),
+        );
+        assert_eq!(a.block(Combatant::Player, 0), 0);
+    }
+
+    #[test]
+    fn block_is_just_the_real_number_with_animations_off() {
+        let mut a = live(AnimSpeed::Off);
+        let an = anchors();
+        a.schedule_combat(
+            &[Event::BlockGained {
+                who: Combatant::Player,
+                amount: 3,
+            }],
+            &ctx_with_block(&an, 3, &[0, 0]),
+        );
+        assert_eq!(a.block(Combatant::Player, 3), 3);
     }
 
     #[test]

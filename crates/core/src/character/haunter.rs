@@ -2,7 +2,8 @@ use super::{Character, CharacterSpec};
 use crate::card::{CardId, haunter_starter_deck};
 use crate::relic::RelicId;
 
-/// A hooded wraith: poison, many small hits, and discards.
+/// A hooded wraith with a long deer's skull and two horns: poison, many small hits, and
+/// discards.
 pub struct Haunter;
 
 impl CharacterSpec for Haunter {
@@ -24,27 +25,35 @@ impl CharacterSpec for Haunter {
     fn starter_relic(&self) -> RelicId {
         RelicId::PaleWick
     }
-    /// Seen from the side, facing right (towards the enemies): the hood's mouth opens
-    /// to the right, both eyes are near its front, and a hand reaches out.
-    fn art(&self) -> [&'static str; 6] {
-        [
-            "     ▄▄▄▄▄▄▄▄     ",
-            "   ▄██▀▀▀▀▀▀██▄   ",
-            "  ██▀ ░░░░ ◉ ◉██▄ ",
-            "  ██▄ ░░░░░▄▄▄█▀▀ ",
-            "  ▀██▄▄▄▄▄██▀══╼  ",
-            "   ╲╱╲╱╲╱╲╱╲╱╲╱   ",
+    /// Seen from the side, facing right (towards the enemies): two horns, a long
+    /// deer's skull with its muzzle out in front, and a tattered cloak with a hand
+    /// reaching out.
+    fn art(&self) -> &'static [&'static str] {
+        &[
+            "  ╲╲   ╲╲           ",
+            "   ╲╲   ╲╲          ",
+            "    ╲╲   ╲╲         ",
+            "   ▐█▄▄▄▄█▌▄▄▄▄▄▄   ",
+            "  ▐██ ◉░░███████▄▄▄ ",
+            "   ▀█▄▄▄▄▄▄▄▄▄▄▀▀▀▀▀",
+            "   ▐██▌             ",
+            " ▄██▀▀▀▀██▄═══╼     ",
+            " ╲╱╲╱╲╱╲╱╲╱╲╱       ",
         ]
     }
-    /// H hood, V the dark inside it, E eyes, C body, A the reaching hand, T tatters.
-    fn art_parts(&self) -> [&'static str; 6] {
-        [
-            "     HHHHHHHH     ",
-            "   HHHHHHHHHHHH   ",
-            "  HHH VVVV E EHHH ",
-            "  HHH VVVVVHHHHHH ",
-            "  CCCCCCCCCCCAAA  ",
-            "   TTTTTTTTTTTT   ",
+    /// N horns, S skull, V the dark of the eye socket, E the eye, C cloak, A the
+    /// reaching hand, T tatters.
+    fn art_parts(&self) -> &'static [&'static str] {
+        &[
+            "  NN   NN           ",
+            "   NN   NN          ",
+            "    NN   NN         ",
+            "   SSSSSSSSSSSSSS   ",
+            "  SSS EVVSSSSSSSSSS ",
+            "   SSSSSSSSSSSSSSSSS",
+            "   CCCC             ",
+            " CCCCCCCCCCAAAA     ",
+            " TTTTTTTTTTTT       ",
         ]
     }
 }

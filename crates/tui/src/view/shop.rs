@@ -243,11 +243,11 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     .iter()
     .enumerate()
     {
-        st.text(f, 4, 21 + i as u16, l, fg(theme::DIM));
+        st.text(f, 4, 17 + i as u16, l, fg(theme::DIM));
     }
     f.render_widget(
         Paragraph::new(player_lines(app.run.character, Tone::Normal)),
-        st.rect(3, 26, 18, 6),
+        st.rect(2, FLOOR_Y - 9, 20, 9),
     );
     st.centered(
         f,

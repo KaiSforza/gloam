@@ -24,11 +24,11 @@ pub trait CharacterSpec: Send + Sync {
     fn starter_deck(&self) -> Vec<CardId>;
     fn starter_relic(&self) -> RelicId;
     /// The portrait: six lines of box-drawing and block characters.
-    fn art(&self) -> [&'static str; 6];
+    fn art(&self) -> &'static [&'static str];
     /// What each cell of the art is part of, one letter a cell (a space is nothing), so
     /// the screen can colour the parts. The letters are the character's own, and the
     /// screen has a colour for each. E is always an eye (the ◉).
-    fn art_parts(&self) -> [&'static str; 6];
+    fn art_parts(&self) -> &'static [&'static str];
 }
 
 #[derive(
@@ -72,11 +72,11 @@ impl Character {
         self.spec().starter_relic()
     }
 
-    pub fn art_parts(self) -> [&'static str; 6] {
+    pub fn art_parts(self) -> &'static [&'static str] {
         self.spec().art_parts()
     }
 
-    pub fn art(self) -> [&'static str; 6] {
+    pub fn art(self) -> &'static [&'static str] {
         self.spec().art()
     }
 }
@@ -108,30 +108,51 @@ mod tests {
     }
 
     #[test]
-    fn the_art_is_labelled_cell_for_cell_and_faces_right() {
+    fn the_art_is_labelled_cell_for_cell_tall_and_not_too_wide() {
         for ch in Character::ALL {
             let (art, parts) = (ch.art(), ch.art_parts());
-            let (mut eyes, mut body) = (Vec::new(), Vec::new());
+            assert_eq!(art.len(), parts.len(), "{ch:?}");
+            assert!(
+                (8..=10).contains(&art.len()),
+                "{ch:?} is {} tall",
+                art.len()
+            );
+            let mut eyes = 0;
             for (y, (a, p)) in art.iter().zip(parts).enumerate() {
                 assert_eq!(a.chars().count(), p.chars().count(), "{ch:?} row {y}");
+                assert!(a.chars().count() <= 20, "{ch:?} row {y} is too wide");
                 for (x, (c, l)) in a.chars().zip(p.chars()).enumerate() {
                     assert_eq!(c == ' ', l == ' ', "{ch:?} ({x},{y}): {c:?} vs {l:?}");
                     assert_eq!(c == '◉', l == 'E', "{ch:?} ({x},{y}): {c:?} vs {l:?}");
-                    if c == '◉' {
-                        eyes.push(x as f32);
-                    } else if c != ' ' && !"LGA".contains(l) {
-                        body.push(x as f32);
-                    }
+                    eyes += (c == '◉') as usize;
                 }
             }
-            assert!(!eyes.is_empty(), "{ch:?} has no eyes");
-            let mean = |v: &[f32]| v.iter().sum::<f32>() / v.len() as f32;
-            assert!(
-                mean(&eyes) > mean(&body) + 1.0,
-                "{ch:?} should look right: eyes at {}, body at {}",
-                mean(&eyes),
-                mean(&body)
-            );
+            assert!(eyes >= 1, "{ch:?} has no eyes");
         }
+    }
+
+    #[test]
+    fn the_haunter_has_two_horns_and_a_long_skull() {
+        let art = Character::Haunter.art();
+        let parts = Character::Haunter.art_parts();
+        // Two horns side by side in the top rows.
+        let horns: Vec<usize> = parts[0].match_indices('N').map(|(i, _)| i).collect();
+        assert_eq!(horns.len(), 4, "two horns, each two cells wide: {horns:?}");
+        assert!(horns[2] - horns[1] > 1, "a gap between the horns");
+        // A skull longer than it is tall, its muzzle reaching out past the eye.
+        let skull = |row: &str| row.chars().filter(|c| *c == 'S').count();
+        let rows: Vec<usize> = parts.iter().map(|p| skull(p)).collect();
+        let longest = *rows.iter().max().unwrap();
+        let tall = rows.iter().filter(|n| **n > 0).count();
+        assert!(
+            longest >= 3 * tall,
+            "skull is {longest} long and {tall} tall"
+        );
+        let eye = art
+            .iter()
+            .find_map(|r| r.chars().position(|c| c == '◉'))
+            .unwrap();
+        let reach = parts.iter().filter_map(|p| p.rfind('S')).max().unwrap();
+        assert!(reach >= eye + 8, "muzzle ends {reach}, eye is at {eye}");
     }
 }

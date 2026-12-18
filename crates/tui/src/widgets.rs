@@ -114,7 +114,7 @@ pub fn enemy_art(kind: EnemyKind) -> &'static [&'static str] {
 }
 
 /// A character's portrait: each character owns its own.
-pub fn player_art(character: gloam_core::character::Character) -> [&'static str; 6] {
+pub fn player_art(character: gloam_core::character::Character) -> &'static [&'static str] {
     character.art()
 }
 
@@ -134,19 +134,20 @@ pub fn player_part_color(character: gloam_core::character::Character, part: char
     use gloam_core::character::Character;
     let rgb = Color::Rgb;
     match (character, part) {
-        (Character::Haunter, 'H') => rgb(156, 118, 214),
-        (Character::Haunter, 'V') => rgb(70, 52, 104),
+        (Character::Haunter, 'N') => rgb(214, 196, 160),
+        (Character::Haunter, 'S') => rgb(236, 230, 214),
+        (Character::Haunter, 'V') => rgb(58, 44, 92),
         (Character::Haunter, 'E') => rgb(124, 255, 156),
         (Character::Haunter, 'A') => rgb(214, 208, 234),
         (Character::Haunter, 'T') => rgb(112, 92, 158),
-        (Character::Haunter, _) => rgb(122, 134, 178),
+        (Character::Haunter, _) => rgb(132, 116, 190),
         (Character::Keeper, 'H') => rgb(196, 132, 84),
         (Character::Keeper, 'F') => rgb(236, 204, 164),
         (Character::Keeper, 'E') => rgb(255, 244, 190),
         (Character::Keeper, 'A') => rgb(214, 150, 96),
         (Character::Keeper, 'L') => rgb(150, 154, 172),
         (Character::Keeper, 'G') => rgb(255, 204, 92),
-        (Character::Keeper, 'T') => rgb(150, 100, 72),
+        (Character::Keeper, 'B') => rgb(120, 82, 60),
         (Character::Keeper, _) => rgb(220, 152, 92),
     }
 }
@@ -1153,15 +1154,18 @@ mod tests {
 
     #[test]
     fn eyes_get_their_own_color() {
-        let lines = art_lines(&player_art(Character::Haunter), theme::TEXT, theme::GOOD);
-        let eyes: Vec<&Span> = lines
-            .iter()
-            .flat_map(|l| l.spans.iter())
-            .filter(|s| s.content.contains(EYE))
-            .collect();
-        assert_eq!(eyes.len(), 2);
-        for e in eyes {
-            assert_eq!(e.style.fg, Some(theme::GOOD));
+        for who in Character::ALL {
+            let lines = player_lines(who, Tone::Normal);
+            let eyes: Vec<&Span> = lines
+                .iter()
+                .flat_map(|l| l.spans.iter())
+                .filter(|s| s.content.contains(EYE))
+                .collect();
+            assert!(!eyes.is_empty(), "{who:?}");
+            for e in eyes {
+                assert_eq!(e.style.fg, Some(player_part_color(who, 'E')), "{who:?}");
+                assert!(e.style.add_modifier.contains(Modifier::BOLD));
+            }
         }
     }
 

@@ -13,7 +13,7 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Paragraph, Wrap};
 
 const PANEL_W: u16 = 34;
-const PANEL_H: u16 = 14;
+const PANEL_H: u16 = 17;
 const GAP: u16 = 4;
 const DETAIL_W: u16 = 104;
 const DETAIL_H: u16 = 11;
@@ -117,7 +117,7 @@ fn draw_portrait(f: &mut Frame, rect: Rect, ch: Character, selected: bool) {
     let art = player_lines(ch, if selected { Tone::Normal } else { Tone::Dim });
     f.render_widget(
         Paragraph::new(art).alignment(Alignment::Center),
-        Rect::new(inner.x, inner.y + 1, inner.width, 6),
+        Rect::new(inner.x, inner.y + 1, inner.width, 9),
     );
     f.render_widget(
         Paragraph::new(vec![
@@ -133,7 +133,7 @@ fn draw_portrait(f: &mut Frame, rect: Rect, ch: Character, selected: bool) {
         ])
         .alignment(Alignment::Center)
         .wrap(Wrap { trim: true }),
-        Rect::new(inner.x + 1, inner.y + 8, inner.width.saturating_sub(2), 4),
+        Rect::new(inner.x + 1, inner.y + 11, inner.width.saturating_sub(2), 4),
     );
 }
 

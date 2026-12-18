@@ -1168,7 +1168,7 @@ fn the_haunter_looks_spooky() {
     // The eyes glow in their own color.
     let buf = render_buf(&mut app);
     let eye = gloam_tui::widgets::player_part_color(Character::Haunter, 'E');
-    assert_eq!(count_fg(&buf, "◉", eye), 2);
+    assert_eq!(count_fg(&buf, "◉", eye), 1, "one eye, seen from the side");
 }
 
 #[test]

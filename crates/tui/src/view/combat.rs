@@ -107,8 +107,11 @@ fn draw_stage(
         nudged(player_rect, anim.nudge(who), bounds),
         character,
         c,
-        anim.hp(who, c.player.hp),
-        anim.energy(c.player.energy),
+        PlayerShown {
+            hp: anim.hp(who, c.player.hp),
+            block: anim.block(who, c.player.block),
+            energy: anim.energy(c.player.energy),
+        },
         anim.flash(who),
     );
 
@@ -144,6 +147,7 @@ fn draw_stage(
                 index: i,
                 slot: view,
                 hp: anim.hp(who, c.enemies[i].hp),
+                block: anim.block(who, c.enemies[i].block),
                 intent,
                 flash: anim.flash(who),
                 targeted,
@@ -258,15 +262,22 @@ fn hp_number(hp: i32, max: i32) -> Line<'static> {
     )])
 }
 
+/// The player's numbers as they should be shown right now (they move over time).
+struct PlayerShown {
+    hp: i32,
+    block: i32,
+    energy: i32,
+}
+
 fn draw_player(
     f: &mut Frame,
     rect: Rect,
     character: Character,
     c: &Combat,
-    hp: i32,
-    energy: i32,
+    shown: PlayerShown,
     flash: Option<Color>,
 ) {
+    let PlayerShown { hp, block, energy } = shown;
     let p = &c.player;
     let max = c.energy_per_turn();
     let tone = flash.map_or(Tone::Normal, Tone::Flash);
@@ -274,7 +285,7 @@ fn draw_player(
         Vec::new(),
         center_block(player_lines(character, tone), rect.width),
     );
-    lines.push(health_bar(hp, p.max_hp, p.block, 0, None));
+    lines.push(health_bar(hp, p.max_hp, block, 0, None));
     lines.push(hp_number(hp, p.max_hp));
     let mut energy_line = vec![
         Span::styled("Energy ", fg(theme::DIM)),
@@ -408,6 +419,8 @@ struct EnemyView<'a> {
     slot: SlotView,
     /// HP as it should be shown (it drains smoothly).
     hp: i32,
+    /// Block as it should be shown (it builds up and wears off over time).
+    block: i32,
     intent: EnemyMove,
     flash: Option<Color>,
     targeted: bool,
@@ -477,8 +490,8 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
     // What the aimed attack would take off after Block soaks some of it.
     let doomed = v
         .preview
-        .map_or(0, |(shown, _, hits)| (shown * hits as i32 - e.block).max(0));
-    lines.push(health_bar(v.hp, e.max_hp, e.block, doomed, v.pulse_ms));
+        .map_or(0, |(shown, _, hits)| (shown * hits as i32 - v.block).max(0));
+    lines.push(health_bar(v.hp, e.max_hp, v.block, doomed, v.pulse_ms));
     lines.push(hp_number(v.hp, e.max_hp));
     lines.push(match v.preview {
         Some((shown, printed, hits)) => preview_line(shown, printed, hits),

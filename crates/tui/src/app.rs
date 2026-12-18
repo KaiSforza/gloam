@@ -797,10 +797,13 @@ impl App {
             return;
         }
         let kinds: Vec<_> = ui.combat.enemies.iter().map(|e| e.kind).collect();
+        let blocks: Vec<i32> = ui.combat.enemies.iter().map(|e| e.block).collect();
         let ctx = SchedCtx {
             anchors: &self.anchors,
             hand: &ui.combat.hand,
             kinds: &kinds,
+            player_block: ui.combat.player.block,
+            enemy_blocks: &blocks,
         };
         self.anim.schedule_combat(&events, &ctx);
     }
