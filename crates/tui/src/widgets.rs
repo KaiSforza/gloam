@@ -16,6 +16,8 @@ use ratatui::widgets::{Block, BorderType, Clear, Paragraph, Wrap};
 
 pub const CARD_W: u16 = 14;
 pub const CARD_H: u16 = 15;
+/// Background of the cost block on a card you can't play.
+const CARD_DIM_BG: Color = Color::Rgb(58, 58, 70);
 
 /// The glyph art uses for glowing eyes; drawn in its own color.
 pub const EYE: char = '◉';
@@ -421,16 +423,6 @@ pub fn kind_name(kind: CardKind) -> &'static str {
     }
 }
 
-/// The name as a border title: padded with spaces when it fits, tight when
-/// it only just does.
-fn card_title(name: &str) -> String {
-    if name.chars().count() + 2 <= (CARD_W - 2) as usize {
-        format!(" {name} ")
-    } else {
-        name.to_string()
-    }
-}
-
 pub fn draw_card(f: &mut Frame, area: Rect, card: CardRef, look: CardLook, desc: &[Segment]) {
     let id = card.id;
     let def = card.def();
@@ -449,64 +441,82 @@ pub fn draw_card(f: &mut Frame, area: Rect, card: CardRef, look: CardLook, desc:
     } else {
         bold(theme::TEXT)
     };
-    let cost_style = if look.playable {
-        bold(theme::ENERGY)
-    } else {
-        fg(theme::DIM)
-    };
-    // The name fills the border title, so the cost lives inside the card. An
-    // upgraded name gets its "+" when it fits; the "+" is always on the cost
-    // row too, so long names don't lose it.
+    // The name sits under the art, so it may use the whole inside. An upgraded
+    // name gets its "+" when it fits; the "+" is always on the top border too.
     let shown = def.display_name();
     let name = if shown.chars().count() <= (CARD_W - 2) as usize {
         shown
     } else {
         def.name.to_string()
     };
-    let title = Line::styled(card_title(&name), name_style);
     let kind = kind_name(def.kind);
     let mut bottom_left = Vec::new();
     if let Some(gem) = theme::rarity_color(id.rarity()) {
         bottom_left.push(Span::styled(" ◆ ", fg(gem)));
     }
-    let block = Block::bordered()
+    let mut block = Block::bordered()
         .border_type(BorderType::Rounded)
         .border_style(border)
-        .title(title)
         .title_bottom(Line::from(bottom_left))
         .title_bottom(Line::styled(format!(" {kind} "), fg(color)).right_aligned());
-    let inner = block.inner(area);
-    f.render_widget(Clear, area);
-    f.render_widget(block, area);
-
-    let [cost_area, art_area, text_area] = Layout::vertical([
-        Constraint::Length(1),
-        Constraint::Length(5),
-        Constraint::Min(0),
-    ])
-    .areas(inner);
-    let cost_text = if def.unplayable {
-        "Unplayable".to_string()
-    } else {
-        format!("Cost {}", def.cost)
-    };
-    let mut cost_line = vec![Span::styled(cost_text.clone(), cost_style)];
     if def.upgraded {
-        let used = cost_text.chars().count();
-        let pad = (cost_area.width as usize).saturating_sub(used + 1);
         let plus = if look.playable {
             bold(theme::GOOD)
         } else {
             fg(theme::DIM)
         };
-        cost_line.push(Span::raw(" ".repeat(pad)));
-        cost_line.push(Span::styled("+", plus));
+        block = block.title(Line::styled(" + ", plus));
     }
-    f.render_widget(Paragraph::new(Line::from(cost_line)), cost_area);
+    let inner = block.inner(area);
+    f.render_widget(Clear, area);
+    f.render_widget(block, area);
+
+    // The energy cost: a block on the top right, over the border.
+    let cost = if def.unplayable {
+        "-".to_string()
+    } else {
+        def.cost.to_string()
+    };
+    let (edge, face) = if look.playable {
+        (
+            fg(theme::ENERGY),
+            Style::new()
+                .fg(Color::Black)
+                .bg(theme::ENERGY)
+                .add_modifier(Modifier::BOLD),
+        )
+    } else {
+        (fg(CARD_DIM_BG), Style::new().fg(theme::DIM).bg(CARD_DIM_BG))
+    };
+    let face_text = format!(" {cost} ");
+    let block_w = face_text.chars().count() as u16 + 2;
+    f.render_widget(
+        Paragraph::new(Line::from(vec![
+            Span::styled("▐", edge),
+            Span::styled(face_text, face),
+            Span::styled("▌", edge),
+        ])),
+        Rect::new(area.right().saturating_sub(block_w + 1), area.y, block_w, 1),
+    );
+
+    let [art_area, name_area, text_area] = Layout::vertical([
+        Constraint::Length(5),
+        Constraint::Length(1),
+        Constraint::Min(0),
+    ])
+    .areas(inner);
     let art_color = if look.playable { color } else { theme::DIM };
     f.render_widget(
         Paragraph::new(art_lines(&card_art(id), art_color, art_color)).alignment(Alignment::Center),
         art_area,
+    );
+    f.render_widget(
+        Paragraph::new(Line::styled(
+            name,
+            name_style.add_modifier(Modifier::UNDERLINED),
+        ))
+        .alignment(Alignment::Center),
+        name_area,
     );
     let text_style: Style = if look.playable {
         fg(theme::TEXT)
@@ -1157,16 +1167,33 @@ mod tests {
         .unwrap();
         let buf = t.backend().buffer().clone();
         let row = |y: u16| -> String { (0..CARD_W).map(|x| buf[(x, y)].symbol()).collect() };
-        assert!(row(0).contains("Cut+"), "{}", row(0));
+        // The cost is a block on the top border, with a + beside the corner.
         assert!(
-            row(1).contains("Cost 1") && row(1).contains('+'),
+            row(0).contains("▐ 1 ▌") && row(0).contains('+'),
             "{}",
-            row(1)
+            row(0)
         );
+        // The name is under the art.
+        assert!(row(6).contains("Cut+"), "{}", row(6));
         assert!(row(7).contains("Deal 8"), "{}", row(7));
-        // The name is green.
-        let name_cell = (0..CARD_W).find(|&x| buf[(x, 0)].symbol() == "C").unwrap();
-        assert_eq!(buf[(name_cell, 0)].fg, theme::GOOD);
+        // It is green and underlined.
+        let name_cell = (0..CARD_W).find(|&x| buf[(x, 6)].symbol() == "C").unwrap();
+        assert_eq!(buf[(name_cell, 6)].fg, theme::GOOD);
+        assert!(
+            buf[(name_cell, 6)]
+                .modifier
+                .contains(ratatui::style::Modifier::UNDERLINED)
+        );
+        // Centered: as much room on each side, give or take one.
+        let first = (0..CARD_W)
+            .find(|&x| buf[(x, 6)].symbol() != " " && x > 0)
+            .unwrap();
+        let last = (0..CARD_W - 1)
+            .rev()
+            .find(|&x| buf[(x, 6)].symbol() != " ")
+            .unwrap();
+        let (left, right) = (first as i32 - 1, CARD_W as i32 - 2 - last as i32);
+        assert!((left - right).abs() <= 1, "{left} {right}: {}", row(6));
     }
 
     #[test]

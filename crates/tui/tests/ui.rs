@@ -219,7 +219,9 @@ fn the_selected_card_is_raised() {
         "only the selected card is raised"
     );
     let others = app.combat.as_ref().unwrap().combat.hand.len() - 1;
-    assert_eq!(rows[hand_top + 1].matches('╭').count(), others);
+    // Every card has its cost block on its top row.
+    assert_eq!(rows[hand_top].matches('▐').count(), 1);
+    assert_eq!(rows[hand_top + 1].matches('▐').count(), others);
 }
 
 // ---- keyboard -----------------------------------------------------------
@@ -449,7 +451,7 @@ fn the_deck_overlay_opens_and_closes() {
     assert!(text.contains(&title), "{title} missing\n{text}");
     // Cards, not lines: the five Cuts are one card with a count.
     assert!(
-        text.contains("╭ Cut ") && text.contains("╭ Shroud ") && text.contains("×5"),
+        text.contains("Cut") && text.contains("Shroud") && text.contains("×5"),
         "{text}"
     );
     // Other keys are ignored while it is open.
@@ -2311,13 +2313,10 @@ fn the_opening_hand_is_dealt_card_by_card() {
 fn drawn_cards_arrive_and_become_visible() {
     let mut app = animated_fight(&[gloam_core::enemy::EnemyKind::MireLeech]);
     let before = render(&mut app);
-    assert!(
-        !before.contains("Cost "),
-        "no card is on screen yet\n{before}"
-    );
+    assert!(!before.contains('▐'), "no card is on screen yet\n{before}");
     settle(&mut app);
     let after = render(&mut app);
-    assert!(after.contains("Cost "), "{after}");
+    assert!(after.contains('▐'), "{after}");
     let hand = &app.combat.as_ref().unwrap().combat.hand;
     assert!(hand.iter().all(|c| !app.anim.hidden(c.uid)));
 }
@@ -3120,18 +3119,18 @@ fn a_card_that_creates_cards_shows_a_ghost_of_them_in_its_hover() {
     let text = render(&mut app);
     assert!(text.contains("Creates"), "{text}");
     // The ghost is a faded Sliver card.
-    assert!(text.contains("╭ Sliver ─"), "{text}");
+    // Its name is under the art, and the whole card is faded.
     let buf = render_buf(&mut app);
-    let ghost = text.lines().position(|l| l.contains("╭ Sliver ─")).unwrap() as u16;
-    let line = text.lines().nth(ghost as usize).unwrap();
-    let byte = line.find("╭ Sliver ─").unwrap();
-    let x = line[..byte].chars().count() as u16 + 2;
-    assert!(
-        buf[(x, ghost)]
-            .modifier
-            .contains(ratatui::style::Modifier::DIM),
-        "the ghost is faded"
-    );
+    let area = buf.area;
+    let faded = (0..area.height).any(|y| {
+        (0..area.width.saturating_sub(7)).any(|x| {
+            let word: String = (x..x + 6).map(|i| buf[(i, y)].symbol()).collect();
+            word == "Sliver"
+                && buf[(x + 6, y)].symbol() == " "
+                && buf[(x, y)].modifier.contains(ratatui::style::Modifier::DIM)
+        })
+    });
+    assert!(faded, "a faded Sliver card\n{text}");
     // A card that creates nothing has no ghost.
     ch(&mut app, '2');
     app.tick(700);
