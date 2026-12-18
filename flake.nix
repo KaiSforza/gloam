@@ -73,6 +73,7 @@
               rustfmt
               rust-analyzer
               cargo-nextest
+              nixpkgs-fmt
               git
             ];
 
