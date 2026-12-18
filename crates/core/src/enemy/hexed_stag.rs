@@ -19,7 +19,7 @@ impl EnemySpec for HexedStag {
     }
     fn art(&self) -> &'static [&'static str] {
         &[
-            "  ╲│╱            ╲│╱",
+            "  ╲  ╱          ╲  ╱",
             "   ╲╲╲╭────────╮╱╱╱",
             "    ╲╲╲╱ ◉  ◉ ╲╱╱╱",
             "       │  ╲╱  │",

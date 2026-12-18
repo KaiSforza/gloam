@@ -26,6 +26,6 @@ impl CardSpec for Flare {
         d.plus_damage(2);
     }
     fn art(&self) -> [&'static str; 5] {
-        ["  ╲ │ ╱", "   ╲│╱", " ──◉◉──", "   ╱│╲", "  ╱ │ ╲"]
+        [" ╲ │ ╱", "  ╲│╱", "── ◉ ──", "  ╱│╲", " ╱ │ ╲"]
     }
 }

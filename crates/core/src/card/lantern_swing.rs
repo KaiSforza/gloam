@@ -29,6 +29,6 @@ impl CardSpec for LanternSwing {
         d.plus_damage(5);
     }
     fn art(&self) -> [&'static str; 5] {
-        ["  ╭───╮", "  │◉◉◉│", "  ╰─┬─╯", "  ╱ │", "╱   ╰──"]
+        ["  ╭───╮", "  │◉◉◉│", "  ╰─┬─╯", "  ╱ │", " ╱  ╰──"]
     }
 }

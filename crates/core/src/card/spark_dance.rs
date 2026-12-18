@@ -27,6 +27,6 @@ impl CardSpec for SparkDance {
         d.plus_damage(1);
     }
     fn art(&self) -> [&'static str; 5] {
-        [" ✦   ✦", " ╲ ╲╱ ╱", "──✦◉✦──", " ╱ ╱╲ ╲", " ✦   ✦"]
+        [" ✦   ✦", " ╲ ╲╱ ╱", "──✦  ✦──", " ╱ ╱╲ ╲", " ✦   ✦"]
     }
 }
