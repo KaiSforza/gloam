@@ -5,7 +5,7 @@ use crate::theme::{self, bold, fg};
 use crate::view::menu::draw_entry;
 use crate::widgets::centered;
 use ratatui::layout::{Alignment, Rect};
-use ratatui::text::Line;
+use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Paragraph};
 use ratatui::Frame;
 
@@ -68,6 +68,8 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         });
     }
 
+    draw_best_runs(f, area, rect, app);
+
     let hint = if app.menu.editing.is_some() {
         "Type the seed   Backspace delete   Enter set   Esc cancel"
     } else {
@@ -76,5 +78,47 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     f.render_widget(
         Paragraph::new(Line::styled(hint, fg(theme::DIM))).alignment(Alignment::Center),
         Rect::new(area.x, rect.bottom() + 1, area.width, 1),
+    );
+}
+
+/// The best finished runs, to the right of the menu when there is room.
+fn draw_best_runs(f: &mut Frame, area: Rect, menu: Rect, app: &App) {
+    if app.scores.is_empty() {
+        return;
+    }
+    let w = 32u16;
+    let x = menu.right() + 1;
+    if x + w > area.right() {
+        return;
+    }
+    let panel = Rect::new(x, menu.y, w, app.scores.len() as u16 + 4);
+    let block = Block::bordered()
+        .border_type(BorderType::Rounded)
+        .border_style(fg(theme::DIM))
+        .title(Line::styled(" Best runs ", bold(theme::TEXT)));
+    let inner = block.inner(panel);
+    f.render_widget(block, panel);
+    let mut lines = vec![Line::styled("score    seed       time", fg(theme::DIM))];
+    for e in &app.scores {
+        let (mark, color) = if e.won {
+            ("W", theme::GOOD)
+        } else {
+            ("L", theme::BAD)
+        };
+        lines.push(Line::from(vec![
+            Span::styled(format!("{:>5} ", e.score), bold(theme::GOLD)),
+            Span::styled(format!("{mark} "), bold(color)),
+            Span::styled(format!("{}  ", e.seed), fg(theme::TEXT)),
+            Span::styled(gloam_core::score::format_time(e.secs), fg(theme::DIM)),
+        ]));
+    }
+    f.render_widget(
+        Paragraph::new(lines),
+        Rect::new(
+            inner.x + 1,
+            inner.y + 1,
+            inner.width.saturating_sub(2),
+            inner.height,
+        ),
     );
 }

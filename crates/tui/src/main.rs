@@ -1,10 +1,11 @@
+use gloam_core::score::ScoreEntry;
 use gloam_core::seed::Seed;
 use gloam_tui::anim::AnimSpeed;
 use gloam_tui::app::App;
 use gloam_tui::view;
 use ratatui::crossterm::event::{self, DisableMouseCapture, EnableMouseCapture};
 use ratatui::crossterm::execute;
-use std::io;
+use std::io::{self, Write};
 use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
@@ -57,6 +58,34 @@ fn parse_args() -> Result<(Seed, AnimSpeed), String> {
     Ok((seed.unwrap_or_else(Seed::random), speed))
 }
 
+/// Finished runs are kept in this file, in the directory the game is run from.
+const SCORE_FILE: &str = "gloam-scores.tsv";
+
+fn load_scores(app: &mut App) {
+    let Ok(text) = std::fs::read_to_string(SCORE_FILE) else {
+        return;
+    };
+    for entry in text.lines().filter_map(ScoreEntry::parse) {
+        app.add_score(entry);
+    }
+}
+
+/// Append what the app has recorded since last time. A failure to write
+/// must never interrupt the game, so it is ignored.
+fn save_scores(app: &mut App) {
+    if app.unsaved.is_empty() {
+        return;
+    }
+    let lines: String = app.unsaved.drain(..).map(|e| e.to_line() + "\n").collect();
+    if let Ok(mut f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(SCORE_FILE)
+    {
+        let _ = f.write_all(lines.as_bytes());
+    }
+}
+
 fn run(terminal: &mut ratatui::DefaultTerminal, app: &mut App) -> io::Result<()> {
     let mut last = Instant::now();
     while !app.quit {
@@ -66,6 +95,7 @@ fn run(terminal: &mut ratatui::DefaultTerminal, app: &mut App) -> io::Result<()>
         if event::poll(Duration::from_millis(wait))? {
             let ev = event::read()?;
             app.handle_event(&ev);
+            save_scores(app);
         }
         let now = Instant::now();
         app.tick(now.duration_since(last).as_millis() as u64);
@@ -94,10 +124,14 @@ fn main() -> ExitCode {
 
     let mut app = App::main_menu(seed);
     app.set_anim_speed(speed);
+    load_scores(&mut app);
     let result = run(&mut terminal, &mut app);
 
     let _ = execute!(io::stdout(), DisableMouseCapture);
     ratatui::restore();
+    // A win left unrecorded by quitting is kept too.
+    app.on_exit();
+    save_scores(&mut app);
     if app.run_started {
         println!("Seed: {}", app.run.seed);
     }

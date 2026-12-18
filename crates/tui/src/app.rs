@@ -10,6 +10,7 @@ use gloam_core::enemy::EnemyKind;
 use gloam_core::map::NodeId;
 use gloam_core::relic::RelicId;
 use gloam_core::run::{Room, Run, RunError, REST_HEAL_PERCENT};
+use gloam_core::score::{best, score, Score, ScoreEntry};
 use gloam_core::seed::Seed;
 use ratatui::crossterm::event::{
     Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
@@ -218,6 +219,8 @@ pub enum Screen {
     Title,
     Library,
     GameOver,
+    /// The third boss has fallen: the run is won.
+    Victory,
     Combat,
     Ancient,
     Rewards,
@@ -258,6 +261,10 @@ pub enum Choice {
     BuyRelic(usize),
     Leave,
     NextAct,
+    /// Record the won run and go back to the main menu.
+    FinishRun,
+    /// Carry on past the last boss.
+    KeepGoing,
     Quit,
     // Main menu.
     StartRun,
@@ -367,6 +374,14 @@ pub struct App {
     pub hover: Option<(HoverTarget, u64)>,
     /// How long explanations take to appear.
     pub tip_delay: TipDelay,
+    /// Wall-clock milliseconds spent in this run (stops when it ends).
+    pub run_ms: u64,
+    /// The run's result has been added to the score list.
+    pub recorded: bool,
+    /// The best finished runs, highest first (loaded by the caller).
+    pub scores: Vec<ScoreEntry>,
+    /// Results not yet written anywhere; the caller drains these.
+    pub unsaved: Vec<ScoreEntry>,
     /// The options menu, with its highlighted row, while it is open.
     pub options: Option<usize>,
 }
@@ -414,6 +429,10 @@ impl App {
             tip: None,
             hover: None,
             tip_delay: TipDelay::default(),
+            run_ms: 0,
+            recorded: false,
+            scores: Vec::new(),
+            unsaved: Vec::new(),
             options: None,
         }
     }
@@ -560,6 +579,10 @@ impl App {
     /// Advance animations by `dt_ms`.
     pub fn tick(&mut self, dt_ms: u64) {
         self.clock += dt_ms;
+        // The run's clock stops once it is over.
+        if self.mode == Mode::Run && !matches!(self.screen(), Screen::GameOver | Screen::Victory) {
+            self.run_ms += dt_ms;
+        }
         self.anim.tick(dt_ms, &self.anchors);
     }
 
@@ -586,8 +609,65 @@ impl App {
         self.anim.schedule_combat(&events, &ctx);
     }
 
+    // ---- scoring ----------------------------------------------------------
+
+    /// The run's score as it stands, with the time it took.
+    pub fn score(&self) -> Score {
+        score(
+            &self.run.stats,
+            self.run.won,
+            self.run.hp,
+            self.run_ms / 1000,
+        )
+    }
+
+    /// Add the run's result to the score list, once.
+    fn record_run(&mut self) {
+        if self.recorded || !self.run_started {
+            return;
+        }
+        self.recorded = true;
+        let entry = ScoreEntry {
+            seed: self.run.seed.to_string(),
+            won: self.run.won,
+            score: self.score().total,
+            secs: self.run_ms / 1000,
+            bosses: self.run.stats.bosses,
+            rooms: self.run.stats.rooms,
+        };
+        self.add_score(entry.clone());
+        self.unsaved.push(entry);
+    }
+
+    /// Put an entry in the best-scores list (also used to load saved ones).
+    pub fn add_score(&mut self, entry: ScoreEntry) {
+        let mut all = std::mem::take(&mut self.scores);
+        all.push(entry);
+        self.scores = best(all, 5);
+    }
+
+    /// Call when the game is closing: a win on the victory screen is kept
+    /// however you leave.
+    pub fn on_exit(&mut self) {
+        if self.mode == Mode::Run && self.screen() == Screen::Victory {
+            self.record_run();
+        }
+    }
+
+    /// A death or a finished victory has not been recorded yet: record it.
+    fn record_if_ended(&mut self) {
+        if matches!(self.screen(), Screen::GameOver | Screen::Victory) && self.mode == Mode::Run {
+            // A victory is recorded when you finish; dying records at once.
+            if self.screen() == Screen::GameOver {
+                self.record_run();
+            }
+        }
+    }
+
     /// Begin a fresh run with the menu's seed.
     pub fn start_run(&mut self) {
+        self.run_ms = 0;
+        self.recorded = false;
         self.run = Run::new(self.menu.seed);
         self.combat = None;
         self.cursor = 0;
@@ -608,6 +688,10 @@ impl App {
     /// Abandon the current run. Its seed stays in the seed field, so Start
     /// replays it; press `r` there for a new one.
     pub fn back_to_menu(&mut self) {
+        // Leaving the victory screen any way at all keeps the win.
+        if self.screen() == Screen::Victory {
+            self.record_run();
+        }
         self.menu.seed = self.run.seed;
         self.menu.editing = None;
         self.combat = None;
@@ -639,6 +723,7 @@ impl App {
             match self.run.room {
                 Some(Room::Rest) => Screen::Rest,
                 Some(Room::Shop(_)) => Screen::Shop,
+                _ if self.run.is_finished_victory() => Screen::Victory,
                 _ if self.run.act_complete => Screen::ActComplete,
                 _ => Screen::Map,
             }
@@ -892,6 +977,33 @@ impl App {
                 ));
                 v
             }
+            Screen::Victory => {
+                let mut v = Vec::new();
+                if run.rewards.is_some() {
+                    v.push(
+                        Entry::new(
+                            Choice::ReviewRewards,
+                            "Collect your rewards",
+                            "Take what the last boss left behind before you finish.",
+                        )
+                        .color(theme::GOLD),
+                    );
+                }
+                v.push(
+                    Entry::new(
+                        Choice::FinishRun,
+                        "Finish the run",
+                        "Keep this score and return to the main menu.",
+                    )
+                    .color(theme::GOOD),
+                );
+                v.push(Entry::new(
+                    Choice::KeepGoing,
+                    "Keep going",
+                    "Descend into endless acts for a higher score. It all counts.",
+                ));
+                v
+            }
             Screen::GameOver => vec![
                 Entry::new(
                     Choice::BackToMenu,
@@ -1047,6 +1159,15 @@ impl App {
             }
             Choice::BackToMenu => {
                 self.back_to_menu();
+                Ok(())
+            }
+            Choice::FinishRun => {
+                self.record_run();
+                self.back_to_menu();
+                Ok(())
+            }
+            Choice::KeepGoing => {
+                self.run.keep_going();
                 Ok(())
             }
             Choice::EditSeed => {
@@ -1290,6 +1411,7 @@ impl App {
             _ => {}
         }
         self.sync();
+        self.record_if_ended();
         self.update_tip(event);
         self.flush_anim();
     }
@@ -1427,7 +1549,12 @@ impl App {
 
     fn confirm(&mut self, sel: ConfirmSel) {
         match sel {
-            ConfirmSel::Yes => self.quit = true,
+            ConfirmSel::Yes => {
+                if self.screen() == Screen::Victory {
+                    self.record_run();
+                }
+                self.quit = true;
+            }
             ConfirmSel::Menu => self.back_to_menu(),
             ConfirmSel::No => self.confirm_quit = false,
         }
@@ -1473,7 +1600,9 @@ impl App {
             KeyCode::Esc if self.picking.take().is_some() => self.cursor = 0,
             // Esc on the rewards screen is the same as continuing to the map.
             KeyCode::Esc if self.screen() == Screen::Rewards => self.rewards_open = false,
-            KeyCode::Char('r') if self.screen() == Screen::ActComplete => {
+            KeyCode::Char('r')
+                if matches!(self.screen(), Screen::ActComplete | Screen::Victory) =>
+            {
                 self.rewards_open = self.run.rewards.is_some()
             }
             _ => {}

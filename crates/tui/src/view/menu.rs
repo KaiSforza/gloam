@@ -71,29 +71,68 @@ fn header(app: &App) -> (String, Vec<Line<'static>>) {
                 fg(theme::GOOD),
             )],
         ),
-        Screen::GameOver => (
-            "Your run ends".to_string(),
-            vec![
-                Line::styled(format!("Seed {}", run.seed), bold(theme::SELECT)),
+        Screen::Victory => {
+            let mut head = vec![
                 Line::styled(
                     format!(
-                        "Act {}, {} fights fought, {} cards in deck.",
-                        run.act,
-                        run.fights,
-                        run.deck.len()
+                        "{} bosses have fallen. The Mire loosens its grip for good.",
+                        gloam_core::score::BOSSES_TO_WIN
                     ),
-                    fg(theme::TEXT),
+                    bold(theme::GOOD),
                 ),
+                Line::styled(format!("Seed {}", run.seed), bold(theme::SELECT)),
+                Line::raw(""),
+            ];
+            head.extend(score_lines(app));
+            ("VICTORY".to_string(), head)
+        }
+        Screen::GameOver => {
+            let mut head = vec![
                 Line::styled(
-                    "Start the game with this seed to play it again.",
-                    fg(theme::DIM),
+                    format!("Seed {}   Act {}", run.seed, run.act),
+                    bold(theme::SELECT),
                 ),
-            ],
-        ),
+                Line::raw(""),
+            ];
+            head.extend(score_lines(app));
+            ("Your run ends".to_string(), head)
+        }
         Screen::Combat | Screen::Map | Screen::Title | Screen::Library => {
             (String::new(), Vec::new())
         }
     }
+}
+
+/// The score breakdown: a row per thing earned, the time, and the total.
+fn score_lines(app: &App) -> Vec<Line<'static>> {
+    let s = app.score();
+    let mut lines: Vec<Line<'static>> = s
+        .lines
+        .iter()
+        .map(|l| {
+            Line::from(vec![
+                Span::styled(format!("{:<18}", l.label), fg(theme::TEXT)),
+                Span::styled(format!("{:>16}", l.detail), fg(theme::DIM)),
+                Span::styled(format!("{:>10}", l.points), bold(theme::GOLD)),
+            ])
+        })
+        .collect();
+    lines.push(Line::styled("─".repeat(44), fg(theme::DIM)));
+    lines.push(Line::from(vec![
+        Span::styled(format!("{:<18}", "Score"), bold(theme::SELECT)),
+        Span::styled(format!("{:>16}", ""), fg(theme::DIM)),
+        Span::styled(format!("{:>10}", s.total), bold(theme::SELECT)),
+    ]));
+    lines.push(Line::styled(
+        format!(
+            "Time {}   {} floors   {} cards in deck",
+            gloam_core::score::format_time(app.run_ms / 1000),
+            app.run.stats.rooms,
+            app.run.deck.len()
+        ),
+        fg(theme::DIM),
+    ));
+    lines
 }
 
 /// Rewards: the card choices are shown as real cards, everything else as a list.

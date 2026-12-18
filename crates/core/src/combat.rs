@@ -93,6 +93,8 @@ pub struct Combat {
     whetstone_used: bool,
     /// Extra damage for every hit of the card being played.
     bonus_damage: i32,
+    /// Enemies killed so far this fight.
+    pub kills: u32,
     /// Cutpurse's Glove has drawn this turn.
     glove_used: bool,
     /// Enemies to bring into dead slots once the current action settles.
@@ -229,6 +231,7 @@ impl Combat {
             pending_discard: 0,
             whetstone_used: false,
             bonus_damage: 0,
+            kills: 0,
             glove_used: false,
             pending_spawns: Vec::new(),
             in_enemy_phase: false,
@@ -852,6 +855,7 @@ impl Combat {
         if let Combatant::Enemy(enemy) = target {
             if hp_left == 0 {
                 self.events.push(Event::EnemyDied { enemy });
+                self.kills += 1;
                 self.on_enemy_died(enemy);
             } else {
                 self.update_phase(enemy);

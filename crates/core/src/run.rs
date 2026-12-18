@@ -16,6 +16,7 @@ use crate::enemy::EnemyKind;
 use crate::map::{Map, NodeId, NodeKind};
 use crate::relic::RelicId;
 use crate::rewards::{maybe_upgraded, roll_cards, roll_cards_of, Rewards, RoomKind, CARD_CHOICES};
+use crate::score::{RunStats, BOSSES_TO_WIN};
 use crate::seed::{Seed, Stream};
 use crate::shop::Shop;
 
@@ -92,6 +93,12 @@ pub struct Run {
     pub act_complete: bool,
     /// Cards removed at shops so far (raises the price).
     pub removals: u32,
+    /// What the run has done, for scoring.
+    pub stats: RunStats,
+    /// Enough bosses have fallen: the run is won.
+    pub won: bool,
+    /// The player chose to keep going after winning.
+    pub endless: bool,
     ancient_order: [Ancient; 3],
 }
 
@@ -123,6 +130,9 @@ impl Run {
             room: None,
             act_complete: false,
             removals: 0,
+            stats: RunStats::default(),
+            won: false,
+            endless: false,
             ancient_order: order,
         };
         run.begin_act();
@@ -138,6 +148,19 @@ impl Run {
         self.visited.clear();
         self.room = None;
         self.act_complete = false;
+    }
+
+    /// After winning, carry on past the last boss for a higher score.
+    pub fn keep_going(&mut self) {
+        if self.won {
+            self.endless = true;
+        }
+    }
+
+    /// The run has been won and the player hasn't chosen to go on: it is
+    /// time to show the result.
+    pub fn is_finished_victory(&self) -> bool {
+        self.won && !self.endless && self.act_complete
     }
 
     /// Move on to the next act and its ancient.
@@ -196,6 +219,7 @@ impl Run {
         let kind = self.map.node(id).kind;
         self.position = Some(id);
         self.visited.push(id);
+        self.stats.rooms += 1;
         self.room = Some(match kind {
             NodeKind::Fight => Room::Fight,
             NodeKind::Elite => Room::Elite,
@@ -468,8 +492,20 @@ impl Run {
     /// Carry the result of a finished fight back into the run. A win rolls
     /// rewards for a room of `kind`; a loss ends the run.
     pub fn finish_combat(&mut self, combat: &Combat, kind: RoomKind) {
+        // Kills count even if you then fall.
+        self.stats.enemies += combat.kills;
         match combat.phase {
             Phase::Won => {
+                match kind {
+                    RoomKind::Normal => {}
+                    RoomKind::Elite => self.stats.elites += 1,
+                    RoomKind::Boss => {
+                        self.stats.bosses += 1;
+                        if self.stats.bosses >= BOSSES_TO_WIN {
+                            self.won = true;
+                        }
+                    }
+                }
                 self.hp = combat.player.hp;
                 let cursed = self.relics.contains(&RelicId::ChaliceOfRot);
                 if self.relics.contains(&RelicId::MarrowBead) && !cursed {
@@ -1540,6 +1576,76 @@ mod tests {
             r.next_act().unwrap();
         }
         assert_eq!(a.map, b.map);
+    }
+
+    // ---- ending the run -------------------------------------------------
+
+    fn finish_won(r: &mut Run, kind: RoomKind, kills: u32) {
+        let mut c = Combat::new(r.seed, 0, &r.deck, r.hp, r.max_hp, &[EnemyKind::MireLeech]);
+        c.phase = Phase::Won;
+        c.kills = kills;
+        r.room = Some(match kind {
+            RoomKind::Normal => Room::Fight,
+            RoomKind::Elite => Room::Elite,
+            RoomKind::Boss => Room::Boss,
+        });
+        r.finish_combat(&c, kind);
+    }
+
+    #[test]
+    fn the_run_counts_rooms_kills_elites_and_bosses() {
+        let mut r = ready();
+        let start = r.map.start_nodes()[0];
+        r.enter_node(start).unwrap();
+        assert_eq!(r.stats.rooms, 1);
+        finish_won(&mut r, RoomKind::Normal, 2);
+        finish_won(&mut r, RoomKind::Elite, 1);
+        finish_won(&mut r, RoomKind::Boss, 3);
+        assert_eq!(
+            r.stats,
+            RunStats {
+                rooms: 1,
+                enemies: 6,
+                elites: 1,
+                bosses: 1
+            }
+        );
+        assert!(!r.won, "one boss is not enough");
+    }
+
+    #[test]
+    fn kills_count_even_when_the_fight_is_lost() {
+        let mut r = ready();
+        let mut c = Combat::new(r.seed, 0, &r.deck, r.hp, r.max_hp, &[EnemyKind::MireLeech]);
+        c.phase = Phase::Lost;
+        c.kills = 2;
+        r.finish_combat(&c, RoomKind::Normal);
+        assert!(r.dead);
+        assert_eq!(r.stats.enemies, 2);
+    }
+
+    #[test]
+    fn the_third_boss_wins_the_run_and_you_can_keep_going() {
+        let mut r = ready();
+        for _ in 0..2 {
+            finish_won(&mut r, RoomKind::Boss, 0);
+            assert!(!r.won && !r.is_finished_victory());
+        }
+        finish_won(&mut r, RoomKind::Boss, 0);
+        assert!(r.won && r.act_complete);
+        assert!(r.is_finished_victory());
+        r.keep_going();
+        assert!(r.endless && !r.is_finished_victory());
+        // Still a normal act-complete screen: onward works.
+        r.rewards = None;
+        r.next_act().unwrap();
+    }
+
+    #[test]
+    fn keeping_going_does_nothing_before_winning() {
+        let mut r = ready();
+        r.keep_going();
+        assert!(!r.endless);
     }
 
     // ---- boss relics ----------------------------------------------------

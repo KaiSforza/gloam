@@ -11,6 +11,7 @@ pub mod map;
 pub mod relic;
 pub mod rewards;
 pub mod run;
+pub mod score;
 pub mod seed;
 pub mod shop;
 pub mod status;

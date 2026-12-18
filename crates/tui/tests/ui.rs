@@ -685,7 +685,7 @@ fn clicks_on_nothing_do_nothing() {
 /// Press whatever keys make progress. Returns false when the run is over.
 fn bot_step(app: &mut App) -> bool {
     match app.screen() {
-        Screen::GameOver | Screen::Title | Screen::Library => return false,
+        Screen::GameOver | Screen::Victory | Screen::Title | Screen::Library => return false,
         Screen::Ancient | Screen::Map | Screen::Rewards | Screen::Rest | Screen::ActComplete => {
             key(app, KeyCode::Enter)
         }
@@ -2916,4 +2916,154 @@ fn a_relic_that_adds_energy_adds_an_empty_dot() {
     c.relics.push(RelicId::ObsidianCrown);
     c.player.energy = 3;
     assert!(render(&mut app).contains("Energy 3/4 ●●●○"));
+}
+
+// ---- the end of the run --------------------------------------------------
+
+fn won_run() -> App {
+    let mut app = App::new(seed());
+    app.run.offers.clear();
+    app.run.stats = gloam_core::score::RunStats {
+        rooms: 31,
+        enemies: 60,
+        elites: 4,
+        bosses: 3,
+    };
+    app.run.won = true;
+    app.run.act_complete = true;
+    app
+}
+
+#[test]
+fn the_third_boss_leads_to_a_victory_screen_with_the_score() {
+    let mut app = won_run();
+    assert_eq!(app.screen(), Screen::Victory);
+    let text = render(&mut app);
+    for want in [
+        "VICTORY",
+        "Rooms climbed",
+        "Enemies killed",
+        "Elites killed",
+        "Bosses killed",
+        "HP left",
+        "Speed",
+        "Score",
+        "Finish the run",
+        "Keep going",
+    ] {
+        assert!(text.contains(want), "{want}\n{text}");
+    }
+    assert!(text.contains(&app.score().total.to_string()), "{text}");
+}
+
+#[test]
+fn the_run_clock_runs_in_a_run_and_stops_when_it_ends() {
+    let mut app = won_run();
+    app.run_ms = 0;
+    // On the victory screen the clock is stopped.
+    app.tick(5000);
+    assert_eq!(app.run_ms, 0);
+    app.run.won = false;
+    app.run.act_complete = false;
+    assert_eq!(app.screen(), Screen::Map);
+    app.tick(5000);
+    assert_eq!(app.run_ms, 5000);
+    // A faster run scores higher.
+    app.run.won = true;
+    app.run_ms = 300_000;
+    let fast = app.score().total;
+    app.run_ms = 1_800_000;
+    assert!(fast > app.score().total);
+}
+
+#[test]
+fn finishing_a_won_run_records_it_and_returns_to_the_menu() {
+    let mut app = won_run();
+    app.run_ms = 600_000;
+    let expected = app.score().total;
+    render(&mut app);
+    // Finish is the first entry (nothing to collect).
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Title);
+    assert_eq!(app.unsaved.len(), 1);
+    let e = &app.unsaved[0];
+    assert!(e.won && e.score == expected && e.secs == 600 && e.bosses == 3);
+    assert_eq!(app.scores, app.unsaved);
+    let text = render(&mut app);
+    assert!(
+        text.contains("Best runs") && text.contains(&expected.to_string()),
+        "{text}"
+    );
+}
+
+#[test]
+fn keeping_going_after_the_last_boss_carries_on() {
+    let mut app = won_run();
+    render(&mut app);
+    key(&mut app, KeyCode::Down); // Keep going
+    key(&mut app, KeyCode::Enter);
+    assert!(app.run.endless);
+    assert_eq!(app.screen(), Screen::ActComplete);
+    assert!(app.unsaved.is_empty(), "not recorded until it really ends");
+    key(&mut app, KeyCode::Enter); // Onward
+    assert_eq!(app.run.act, 2);
+    assert_eq!(app.screen(), Screen::Ancient);
+}
+
+#[test]
+fn leaving_the_victory_screen_any_way_keeps_the_win() {
+    let mut app = won_run();
+    render(&mut app);
+    ch(&mut app, 'q');
+    ch(&mut app, 'm'); // Menu
+    assert_eq!(app.screen(), Screen::Title);
+    assert_eq!(app.unsaved.len(), 1);
+}
+
+#[test]
+fn dying_is_scored_too_and_recorded_once() {
+    let mut app = App::new(seed());
+    app.run.offers.clear();
+    app.run.stats.rooms = 7;
+    app.run.stats.enemies = 9;
+    app.run.dead = true;
+    let text = render(&mut app);
+    assert_eq!(app.screen(), Screen::GameOver);
+    assert!(
+        text.contains("Rooms climbed") && text.contains("Score"),
+        "{text}"
+    );
+    assert!(
+        !text.contains("Speed"),
+        "no speed bonus for a lost run\n{text}"
+    );
+    key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Up);
+    assert_eq!(app.unsaved.len(), 1);
+    assert!(!app.unsaved[0].won);
+    assert_eq!(app.unsaved[0].score, 7 * 100 + 9 * 25);
+}
+
+#[test]
+fn the_best_list_keeps_the_top_five() {
+    use gloam_core::score::ScoreEntry;
+    let mut app = App::main_menu(seed());
+    for i in 0..8 {
+        app.add_score(ScoreEntry {
+            seed: format!("SEED-000{i}"),
+            won: false,
+            score: i * 100,
+            secs: 1,
+            bosses: 0,
+            rooms: 1,
+        });
+    }
+    assert_eq!(app.scores.len(), 5);
+    assert_eq!(app.scores[0].score, 700);
+    let text = render(&mut app);
+    assert!(
+        text.contains("Best runs") && text.contains("SEED-0007"),
+        "{text}"
+    );
+    assert!(!text.contains("SEED-0002"), "{text}");
 }

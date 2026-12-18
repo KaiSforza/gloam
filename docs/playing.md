@@ -122,10 +122,11 @@ back. They are only lost when you enter the next room.
 - **33 cards exist** (see [cards]); more are planned, plus curses.
 - **All 15 relics exist** (see [relics]). Beating the boss offers a choice of boss relics.
 - Gold has no use outside shops. There are no random events or potions.
-- A run does not end after the boss; the next act repeats the same content.
+- The run is won after the third boss; see [scoring]. You may keep going past it.
 - Fonts differ: if the map icons or art look uneven, it is likely your font's
   box-drawing glyphs rather than the layout.
 
 [cards]: cards.md
 [relics]: relics.md
+[scoring]: scoring.md
 [animations]: animations.md
