@@ -1551,10 +1551,13 @@ fn the_library_has_cards_relics_and_enemies() {
 
     ch(&mut app, '3');
     assert_eq!(app.library.tab, LibTab::Enemies);
-    let text = render(&mut app);
-    for k in gloam_core::enemy::EnemyKind::ALL {
+    for (i, k) in gloam_core::enemy::EnemyKind::ALL.iter().enumerate() {
+        app.library.cursor = i;
+        let text = render(&mut app);
         assert!(text.contains(k.name()), "{} missing\n{text}", k.name());
     }
+    app.library.cursor = 0;
+    let text = render(&mut app);
     assert!(text.contains("Moves") && text.contains("Bite"), "{text}");
     assert!(text.contains("Deal 5 damage"), "{text}");
     assert!(text.contains("Leech Pair (fight)"), "{text}");
@@ -2292,10 +2295,12 @@ fn the_library_describes_every_enemy_and_its_moves() {
     ch(&mut app, '2');
     key(&mut app, KeyCode::Enter);
     ch(&mut app, '3');
-    let text = render(&mut app);
-    for k in EnemyKind::ALL {
+    for (i, k) in EnemyKind::ALL.iter().enumerate() {
+        app.library.cursor = i;
+        let text = render(&mut app);
         assert!(text.contains(k.name()), "{} missing\n{text}", k.name());
     }
+    app.library.cursor = 0;
     // Look at the rat.
     let rat = EnemyKind::ALL
         .iter()
@@ -3336,6 +3341,20 @@ fn elites_are_taller_than_normal_enemies_and_bosses_taller_still() {
         HailWisp,
         CinderHound,
         AshWretch,
+        BarrowCrow,
+        GravelGhoul,
+        TombWight,
+        CoffinMimic,
+        BonePiper,
+        WindingSheet,
+        HollowPenitent,
+        EmberImp,
+        SlagBeetle,
+        GaleHarrier,
+        SootHag,
+        CharredZealot,
+        StaticWisp,
+        SmokeDrake,
     ];
     for k in normal {
         assert!(enemy_art(k).len() <= 6, "{k:?}");
@@ -3348,10 +3367,19 @@ fn elites_are_taller_than_normal_enemies_and_bosses_taller_still() {
         Pallbearer,
         Thunderhead,
         CinderColossus,
+        Reliquary,
+        ObsidianSentinel,
     ] {
         assert_eq!(enemy_art(k).len(), 7, "{k:?}");
     }
-    for k in [MotherMire, Sexton, AshenTempest] {
+    for k in [
+        MotherMire,
+        Lampwright,
+        Sexton,
+        CairnKing,
+        AshenTempest,
+        SlagTitan,
+    ] {
         assert!(enemy_art(k).len() > 7, "{k:?}");
     }
 }
@@ -5033,18 +5061,21 @@ fn the_enemy_list_filters_by_place_and_tier_and_says_where_they_live() {
     );
     ch(&mut app, 't');
     ch(&mut app, 't');
-    assert_eq!(app.library_len(), 2, "two elites in the barrow");
+    assert_eq!(app.library_len(), 3, "three elites in the barrow");
     ch(&mut app, 't');
     assert_eq!(
         app.library_enemies(),
-        vec![gloam_core::enemy::EnemyKind::Sexton]
+        vec![
+            gloam_core::enemy::EnemyKind::Sexton,
+            gloam_core::enemy::EnemyKind::CairnKing
+        ]
     );
     let text = render(&mut app);
     assert!(
         text.contains("The Sexton") && text.contains("Boss"),
         "{text}"
     );
-    // Every place has a boss.
+    // Every place has two.
     for _ in 0..2 {
         ch(&mut app, 'p');
     }
@@ -5052,5 +5083,5 @@ fn the_enemy_list_filters_by_place_and_tier_and_says_where_they_live() {
     ch(&mut app, 's');
     let text = render(&mut app);
     assert!(text.contains("Sort: HP"), "{text}");
-    assert_eq!(app.library_len(), 3, "a boss for each act");
+    assert_eq!(app.library_len(), 6, "two bosses for each act");
 }

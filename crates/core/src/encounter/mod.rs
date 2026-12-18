@@ -11,30 +11,45 @@ use crate::seed::Rng;
 pub mod ashen_tempest;
 pub mod ashfall;
 pub mod barrow_watch;
+pub mod beetle_wall;
 pub mod brute_and_midges;
+pub mod burial_rites;
 pub mod cairn_garden;
+pub mod cairn_king;
 pub mod cinder_colossus;
 pub mod cinder_pack;
 pub mod crawler_and_wraith;
+pub mod crow_flock;
 pub mod drowned_warden;
 pub mod funeral_procession;
+pub mod gale_flight;
+pub mod ghoul_feast;
 pub mod graveside;
+pub mod hags_circle;
 pub mod hailstorm;
 pub mod hexed_stag;
 pub mod hound_and_wisp;
+pub mod imp_pack;
+pub mod lampwright;
 pub mod leech_pair;
 pub mod midge_cloud;
+pub mod mimic_den;
 pub mod mother_mire;
+pub mod obsidian_sentinel;
 pub mod ossuary_knight;
 pub mod pallbearers;
 pub mod pilgrims_procession;
+pub mod reliquary;
 pub mod sextons_wake;
+pub mod slag_titan;
+pub mod smokestack;
 pub mod spore_garden;
 pub mod storm_front;
 pub mod thunderhead;
 pub mod toad_and_hound;
 pub mod twin_bells;
 pub mod widows_web;
+pub mod wight_hollow;
 pub mod wisp_swarm;
 pub mod wraith_vigil;
 pub mod wretched_drift;
@@ -89,12 +104,28 @@ pub enum EncounterId {
     ThunderheadEnc,
     CinderColossusEnc,
     AshenTempestEnc,
+    // More of each.
+    LampwrightEnc,
+    CrowFlock,
+    MimicDen,
+    GhoulFeast,
+    WightHollow,
+    BurialRites,
+    ReliquaryEnc,
+    CairnKingEnc,
+    ImpPack,
+    BeetleWall,
+    GaleFlight,
+    HagsCircle,
+    Smokestack,
+    SentinelEnc,
+    SlagTitanEnc,
 }
 
 use EncounterId as E;
 
 impl EncounterId {
-    pub const ALL: [EncounterId; 30] = [
+    pub const ALL: [EncounterId; 45] = [
         E::LeechPair,
         E::WispSwarm,
         E::HoundAndWisp,
@@ -125,6 +156,21 @@ impl EncounterId {
         E::ThunderheadEnc,
         E::CinderColossusEnc,
         E::AshenTempestEnc,
+        E::LampwrightEnc,
+        E::CrowFlock,
+        E::MimicDen,
+        E::GhoulFeast,
+        E::WightHollow,
+        E::BurialRites,
+        E::ReliquaryEnc,
+        E::CairnKingEnc,
+        E::ImpPack,
+        E::BeetleWall,
+        E::GaleFlight,
+        E::HagsCircle,
+        E::Smokestack,
+        E::SentinelEnc,
+        E::SlagTitanEnc,
     ];
 
     /// The normal fights of an ancient's act.
@@ -148,6 +194,11 @@ impl EncounterId {
                 E::CairnGarden,
                 E::FuneralProcession,
                 E::BarrowWatch,
+                E::CrowFlock,
+                E::MimicDen,
+                E::GhoulFeast,
+                E::WightHollow,
+                E::BurialRites,
             ],
             Ancient::Ashweather => &[
                 E::Ashfall,
@@ -155,6 +206,11 @@ impl EncounterId {
                 E::CinderPack,
                 E::WretchedDrift,
                 E::StormFront,
+                E::ImpPack,
+                E::BeetleWall,
+                E::GaleFlight,
+                E::HagsCircle,
+                E::Smokestack,
             ],
         }
     }
@@ -163,17 +219,17 @@ impl EncounterId {
     pub fn elites(ancient: Ancient) -> &'static [EncounterId] {
         match ancient {
             Ancient::Lamplighter => &[E::DrownedWarden, E::TwinBells, E::HexedStag],
-            Ancient::Gravewarden => &[E::OssuaryKnightEnc, E::Pallbearers],
-            Ancient::Ashweather => &[E::ThunderheadEnc, E::CinderColossusEnc],
+            Ancient::Gravewarden => &[E::OssuaryKnightEnc, E::Pallbearers, E::ReliquaryEnc],
+            Ancient::Ashweather => &[E::ThunderheadEnc, E::CinderColossusEnc, E::SentinelEnc],
         }
     }
 
-    /// The boss at the end of an ancient's act.
-    pub fn boss(ancient: Ancient) -> EncounterId {
+    /// The bosses that can end an ancient's act: one of them does.
+    pub fn bosses(ancient: Ancient) -> &'static [EncounterId] {
         match ancient {
-            Ancient::Lamplighter => E::MotherMire,
-            Ancient::Gravewarden => E::SextonsWake,
-            Ancient::Ashweather => E::AshenTempestEnc,
+            Ancient::Lamplighter => &[E::MotherMire, E::LampwrightEnc],
+            Ancient::Gravewarden => &[E::SextonsWake, E::CairnKingEnc],
+            Ancient::Ashweather => &[E::AshenTempestEnc, E::SlagTitanEnc],
         }
     }
 
@@ -210,6 +266,21 @@ impl EncounterId {
             E::ThunderheadEnc => &thunderhead::ThunderheadEnc,
             E::CinderColossusEnc => &cinder_colossus::CinderColossusEnc,
             E::AshenTempestEnc => &ashen_tempest::AshenTempestEnc,
+            E::LampwrightEnc => &lampwright::LampwrightEnc,
+            E::CrowFlock => &crow_flock::CrowFlock,
+            E::MimicDen => &mimic_den::MimicDen,
+            E::GhoulFeast => &ghoul_feast::GhoulFeast,
+            E::WightHollow => &wight_hollow::WightHollow,
+            E::BurialRites => &burial_rites::BurialRites,
+            E::ReliquaryEnc => &reliquary::ReliquaryEnc,
+            E::CairnKingEnc => &cairn_king::CairnKingEnc,
+            E::ImpPack => &imp_pack::ImpPack,
+            E::BeetleWall => &beetle_wall::BeetleWall,
+            E::GaleFlight => &gale_flight::GaleFlight,
+            E::HagsCircle => &hags_circle::HagsCircle,
+            E::Smokestack => &smokestack::Smokestack,
+            E::SentinelEnc => &obsidian_sentinel::SentinelEnc,
+            E::SlagTitanEnc => &slag_titan::SlagTitanEnc,
         }
     }
 
@@ -232,13 +303,17 @@ impl EncounterId {
             .find(|&a| {
                 Self::normals(a).contains(&self)
                     || Self::elites(a).contains(&self)
-                    || Self::boss(a) == self
+                    || Self::bosses(a).contains(&self)
             })
             .expect("every encounter belongs to an ancient")
     }
 
     pub fn roll_normal(ancient: Ancient, rng: &mut Rng) -> EncounterId {
         *rng.pick(Self::normals(ancient)).expect("pool is non-empty")
+    }
+
+    pub fn roll_boss(ancient: Ancient, rng: &mut Rng) -> EncounterId {
+        *rng.pick(Self::bosses(ancient)).expect("pool is non-empty")
     }
 
     pub fn roll_elite(ancient: Ancient, rng: &mut Rng) -> EncounterId {
@@ -260,7 +335,9 @@ mod tests {
             for e in EncounterId::elites(a) {
                 assert_eq!(e.tier(), RoomKind::Elite, "{e:?}");
             }
-            assert_eq!(EncounterId::boss(a).tier(), RoomKind::Boss);
+            for b in EncounterId::bosses(a) {
+                assert_eq!(b.tier(), RoomKind::Boss);
+            }
         }
         for e in EncounterId::ALL {
             assert_eq!(e.spec().id(), e);
@@ -271,7 +348,8 @@ mod tests {
     fn each_act_has_enough_to_choose_from() {
         for a in Ancient::ALL {
             assert!(EncounterId::normals(a).len() >= 5, "{a:?}");
-            assert!(EncounterId::elites(a).len() >= 2, "{a:?}");
+            assert_eq!(EncounterId::elites(a).len(), 3, "{a:?}");
+            assert_eq!(EncounterId::bosses(a).len(), 2, "{a:?}");
         }
     }
 
@@ -284,7 +362,9 @@ mod tests {
             for e in EncounterId::elites(a) {
                 assert!(!e.enemies().is_empty(), "{e:?}");
             }
-            assert!(EncounterId::boss(a).enemies().len() >= 3);
+            for b in EncounterId::bosses(a) {
+                assert!(b.enemies().len() >= 3);
+            }
         }
         assert_eq!(EncounterId::TwinBells.enemies().len(), 2);
         assert_eq!(EncounterId::Pallbearers.enemies().len(), 2);
@@ -304,7 +384,7 @@ mod tests {
         for a in Ancient::ALL {
             all.extend(EncounterId::normals(a));
             all.extend(EncounterId::elites(a));
-            all.push(EncounterId::boss(a));
+            all.extend(EncounterId::bosses(a));
         }
         all.sort_by_key(|e| e.name());
         let mut every = EncounterId::ALL.to_vec();
@@ -355,7 +435,7 @@ mod tests {
                 "elites {a:?} -> {b:?}"
             );
             assert!(
-                weight(&[EncounterId::boss(a)]) < weight(&[EncounterId::boss(b)]),
+                weight(EncounterId::bosses(a)) < weight(EncounterId::bosses(b)),
                 "bosses {a:?} -> {b:?}"
             );
         }
@@ -364,10 +444,12 @@ mod tests {
     #[test]
     fn bosses_stand_in_the_middle_and_nothing_is_wider_than_the_stage() {
         for a in Ancient::ALL {
-            let boss = EncounterId::boss(a).enemies();
-            assert_eq!(boss.len() % 2, 1);
-            let mid = boss[boss.len() / 2];
-            assert!(mid.art().len() > 7, "{mid:?}");
+            for b in EncounterId::bosses(a) {
+                let boss = b.enemies();
+                assert_eq!(boss.len() % 2, 1);
+                let mid = boss[boss.len() / 2];
+                assert!(mid.art().len() > 7, "{mid:?}");
+            }
         }
         for e in EncounterId::ALL {
             assert!(e.enemies().len() <= crate::combat::MAX_ENEMIES, "{e:?}");

@@ -624,7 +624,10 @@ impl Run {
                 RoomKind::Elite,
                 EncounterId::roll_elite(self.ancient, &mut rng),
             ),
-            Some(Room::Boss) => (RoomKind::Boss, EncounterId::boss(self.ancient)),
+            Some(Room::Boss) => (
+                RoomKind::Boss,
+                EncounterId::roll_boss(self.ancient, &mut rng),
+            ),
             _ => return Err(RunError::WrongRoom),
         };
         let combat = self.start_combat(encounter.enemies())?;
@@ -1892,7 +1895,7 @@ mod tests {
         let (mut r, boss) = run_before(NodeKind::Boss);
         r.enter_node(boss).unwrap();
         let (_, _, enc) = r.start_room_combat().unwrap();
-        assert_eq!(enc, EncounterId::boss(r.ancient));
+        assert!(EncounterId::bosses(r.ancient).contains(&enc));
     }
 
     #[test]
@@ -1905,7 +1908,7 @@ mod tests {
             r.room = Some(Room::Boss);
             let (_, _, enc) = r.start_room_combat().unwrap();
             assert_eq!(enc.ancient(), r.ancient);
-            assert_eq!(enc, EncounterId::boss(Ancient::for_act(act)));
+            assert!(EncounterId::bosses(Ancient::for_act(act)).contains(&enc));
             r.offers.clear();
             r.act_complete = true;
             r.rewards = None;
@@ -2183,7 +2186,7 @@ mod tests {
         r.room = Some(Room::Boss);
         let (_, kind, enc) = r.start_room_combat().unwrap();
         assert_eq!(kind, RoomKind::Boss);
-        assert_eq!(enc, EncounterId::boss(r.ancient));
+        assert!(EncounterId::bosses(r.ancient).contains(&enc));
     }
 
     #[test]

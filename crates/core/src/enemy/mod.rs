@@ -7,35 +7,54 @@ use crate::status::{Status, Statuses};
 
 pub mod ash_wretch;
 pub mod ashen_tempest;
+pub mod barrow_crow;
 pub mod bog_wisp;
+pub mod bone_piper;
 pub mod cairn_crawler;
+pub mod cairn_king;
 pub mod candle_wraith;
+pub mod charred_zealot;
 pub mod cinder_colossus;
 pub mod cinder_hound;
 pub mod cinder_moth;
+pub mod coffin_mimic;
 pub mod drowned_warden;
+pub mod ember_imp;
+pub mod gale_harrier;
 pub mod grave_digger;
+pub mod gravel_ghoul;
 pub mod gutter_rat;
 pub mod hail_wisp;
 pub mod hexed_stag;
+pub mod hollow_penitent;
 pub mod hollow_pilgrim;
+pub mod lampwright;
 pub mod lantern_toad;
 pub mod marsh_crawler;
 pub mod mire_leech;
 pub mod mire_midge;
 pub mod mother_mire;
+pub mod obsidian_sentinel;
 pub mod ossuary_knight;
 pub mod pallbearer;
+pub mod reliquary;
 pub mod rot_hound;
 pub mod sexton;
 pub mod shroud_widow;
+pub mod slag_beetle;
+pub mod slag_titan;
+pub mod smoke_drake;
+pub mod soot_hag;
 pub mod soot_sprite;
 pub mod spore_cluster;
 pub mod sporeling;
+pub mod static_wisp;
 pub mod tallow_brute;
 pub mod thunderhead;
+pub mod tomb_wight;
 pub mod twin_bell;
 pub mod wake_mourner;
+pub mod winding_sheet;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum EnemyKind {
@@ -85,6 +104,25 @@ pub enum EnemyKind {
     Thunderhead,
     CinderColossus,
     AshenTempest,
+    Lampwright,
+    BarrowCrow,
+    GravelGhoul,
+    TombWight,
+    CoffinMimic,
+    BonePiper,
+    WindingSheet,
+    HollowPenitent,
+    Reliquary,
+    CairnKing,
+    EmberImp,
+    SlagBeetle,
+    GaleHarrier,
+    SootHag,
+    CharredZealot,
+    StaticWisp,
+    SmokeDrake,
+    ObsidianSentinel,
+    SlagTitan,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -162,6 +200,53 @@ pub enum EnemyMove {
     TempestHail,
     TempestSurge,
     TempestEye,
+    LampSnuff,
+    LampSlick,
+    LampFlare,
+    LampBlaze,
+    CrowPeck,
+    CrowCaw,
+    GhoulClaw,
+    GhoulGorge,
+    WightDrain,
+    WightChill,
+    MimicSnap,
+    MimicLid,
+    PiperTune,
+    PiperShriek,
+    SheetWrap,
+    SheetSmother,
+    PenitentVow,
+    PenitentStrike,
+    ReliquaryOpen,
+    ReliquaryBlast,
+    ReliquaryCurse,
+    KingGuard,
+    KingDecree,
+    KingLandslide,
+    KingEntomb,
+    ImpSpark,
+    ImpCackle,
+    BeetleArmor,
+    BeetleRam,
+    HarrierScreech,
+    HarrierDive,
+    HagHex,
+    HagClaw,
+    ZealotFervor,
+    ZealotSmite,
+    StaticCharge,
+    StaticZap,
+    DrakeSmog,
+    DrakeTail,
+    DrakeBreath,
+    SentinelGuard,
+    SentinelSlash,
+    SentinelShatter,
+    TitanFist,
+    TitanForge,
+    TitanQuake,
+    TitanMeltdown,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -267,7 +352,7 @@ pub fn phase_for(hp: i32, max_hp: i32) -> u8 {
 }
 
 impl EnemyKind {
-    pub const ALL: [EnemyKind; 31] = [
+    pub const ALL: [EnemyKind; 50] = [
         EnemyKind::MireLeech,
         EnemyKind::BogWisp,
         EnemyKind::RotHound,
@@ -299,6 +384,25 @@ impl EnemyKind {
         EnemyKind::Thunderhead,
         EnemyKind::CinderColossus,
         EnemyKind::AshenTempest,
+        EnemyKind::Lampwright,
+        EnemyKind::BarrowCrow,
+        EnemyKind::GravelGhoul,
+        EnemyKind::TombWight,
+        EnemyKind::CoffinMimic,
+        EnemyKind::BonePiper,
+        EnemyKind::WindingSheet,
+        EnemyKind::HollowPenitent,
+        EnemyKind::Reliquary,
+        EnemyKind::CairnKing,
+        EnemyKind::EmberImp,
+        EnemyKind::SlagBeetle,
+        EnemyKind::GaleHarrier,
+        EnemyKind::SootHag,
+        EnemyKind::CharredZealot,
+        EnemyKind::StaticWisp,
+        EnemyKind::SmokeDrake,
+        EnemyKind::ObsidianSentinel,
+        EnemyKind::SlagTitan,
     ];
 
     /// The enemy itself.
@@ -335,6 +439,25 @@ impl EnemyKind {
             EnemyKind::Thunderhead => &thunderhead::Thunderhead,
             EnemyKind::CinderColossus => &cinder_colossus::CinderColossus,
             EnemyKind::AshenTempest => &ashen_tempest::AshenTempest,
+            EnemyKind::Lampwright => &lampwright::Lampwright,
+            EnemyKind::BarrowCrow => &barrow_crow::BarrowCrow,
+            EnemyKind::GravelGhoul => &gravel_ghoul::GravelGhoul,
+            EnemyKind::TombWight => &tomb_wight::TombWight,
+            EnemyKind::CoffinMimic => &coffin_mimic::CoffinMimic,
+            EnemyKind::BonePiper => &bone_piper::BonePiper,
+            EnemyKind::WindingSheet => &winding_sheet::WindingSheet,
+            EnemyKind::HollowPenitent => &hollow_penitent::HollowPenitent,
+            EnemyKind::Reliquary => &reliquary::Reliquary,
+            EnemyKind::CairnKing => &cairn_king::CairnKing,
+            EnemyKind::EmberImp => &ember_imp::EmberImp,
+            EnemyKind::SlagBeetle => &slag_beetle::SlagBeetle,
+            EnemyKind::GaleHarrier => &gale_harrier::GaleHarrier,
+            EnemyKind::SootHag => &soot_hag::SootHag,
+            EnemyKind::CharredZealot => &charred_zealot::CharredZealot,
+            EnemyKind::StaticWisp => &static_wisp::StaticWisp,
+            EnemyKind::SmokeDrake => &smoke_drake::SmokeDrake,
+            EnemyKind::ObsidianSentinel => &obsidian_sentinel::ObsidianSentinel,
+            EnemyKind::SlagTitan => &slag_titan::SlagTitan,
         }
     }
 
@@ -373,7 +496,7 @@ impl EnemyKind {
 }
 
 impl EnemyMove {
-    pub const ALL: [EnemyMove; 73] = [
+    pub const ALL: [EnemyMove; 120] = [
         EnemyMove::LeechBite,
         EnemyMove::LeechLatch,
         EnemyMove::WispFlicker,
@@ -447,6 +570,53 @@ impl EnemyMove {
         EnemyMove::TempestHail,
         EnemyMove::TempestSurge,
         EnemyMove::TempestEye,
+        EnemyMove::LampSnuff,
+        EnemyMove::LampSlick,
+        EnemyMove::LampFlare,
+        EnemyMove::LampBlaze,
+        EnemyMove::CrowPeck,
+        EnemyMove::CrowCaw,
+        EnemyMove::GhoulClaw,
+        EnemyMove::GhoulGorge,
+        EnemyMove::WightDrain,
+        EnemyMove::WightChill,
+        EnemyMove::MimicSnap,
+        EnemyMove::MimicLid,
+        EnemyMove::PiperTune,
+        EnemyMove::PiperShriek,
+        EnemyMove::SheetWrap,
+        EnemyMove::SheetSmother,
+        EnemyMove::PenitentVow,
+        EnemyMove::PenitentStrike,
+        EnemyMove::ReliquaryOpen,
+        EnemyMove::ReliquaryBlast,
+        EnemyMove::ReliquaryCurse,
+        EnemyMove::KingGuard,
+        EnemyMove::KingDecree,
+        EnemyMove::KingLandslide,
+        EnemyMove::KingEntomb,
+        EnemyMove::ImpSpark,
+        EnemyMove::ImpCackle,
+        EnemyMove::BeetleArmor,
+        EnemyMove::BeetleRam,
+        EnemyMove::HarrierScreech,
+        EnemyMove::HarrierDive,
+        EnemyMove::HagHex,
+        EnemyMove::HagClaw,
+        EnemyMove::ZealotFervor,
+        EnemyMove::ZealotSmite,
+        EnemyMove::StaticCharge,
+        EnemyMove::StaticZap,
+        EnemyMove::DrakeSmog,
+        EnemyMove::DrakeTail,
+        EnemyMove::DrakeBreath,
+        EnemyMove::SentinelGuard,
+        EnemyMove::SentinelSlash,
+        EnemyMove::SentinelShatter,
+        EnemyMove::TitanFist,
+        EnemyMove::TitanForge,
+        EnemyMove::TitanQuake,
+        EnemyMove::TitanMeltdown,
     ];
 
     /// The enemy that makes this move.

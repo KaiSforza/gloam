@@ -282,6 +282,25 @@ mod tests {
     }
 
     #[test]
+    fn each_place_has_a_full_cast() {
+        for a in Ancient::ALL {
+            let count = |t: RoomKind| {
+                EnemyView {
+                    ancient: Some(a),
+                    tier: Some(t),
+                    ..EnemyView::default()
+                }
+                .apply()
+                .len()
+            };
+            // The Spore Cluster's Sporeling is one of the Mire's.
+            assert!((10..=13).contains(&count(RoomKind::Normal)), "{a:?}");
+            assert_eq!(count(RoomKind::Elite), 3, "{a:?}");
+            assert_eq!(count(RoomKind::Boss), 2, "{a:?}");
+        }
+    }
+
+    #[test]
     fn enemies_sort_by_name_and_hp() {
         let by_name = EnemyView {
             sort: EnemySort::Name,

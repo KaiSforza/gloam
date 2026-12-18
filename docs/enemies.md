@@ -113,14 +113,14 @@ One encounter is one group, fought together. At most 4 enemies on the field.
 
 Each act belongs to one ancient, and the order is fixed. Each ancient has its own
 enemies, and each act is harder than the one before. Fights are picked from the pool of
-the act you are in, and the boss at the end of the act is that ancient's boss. The
+the act you are in, and the boss at the end of the act is one of that ancient's two. The
 Library says which fights an enemy turns up in.
 
-| Act | Ancient               | Place       | Boss              |
-| --- | --------------------- | ----------- | ----------------- |
-| 1   | Orrin the Lamplighter | The Mire    | Mother Mire       |
-| 2   | Sethe, Gravewarden    | The Barrow  | The Sexton        |
-| 3   | Mother Ashweather     | The Ashfall | The Ashen Tempest |
+| Act | Ancient               | Place       | Bosses                            |
+| --- | --------------------- | ----------- | --------------------------------- |
+| 1   | Orrin the Lamplighter | The Mire    | Mother Mire, The Lampwright       |
+| 2   | Sethe, Gravewarden    | The Barrow  | The Sexton, The Cairn King        |
+| 3   | Mother Ashweather     | The Ashfall | The Ashen Tempest, The Slag Titan |
 
 Past act 3 (endless mode) the order starts again.
 
@@ -191,6 +191,66 @@ Past act 3 (endless mode) the order starts again.
 | Thunderhead       | elite  | Thunderhead, alone                          |
 | Cinder Colossus   | elite  | Cinder Colossus, alone                      |
 | The Ashen Tempest | boss   | Soot Sprite, The Ashen Tempest, Soot Sprite |
+
+## More of each place
+
+Every place has 10 or more normal enemies, 3 elites and 2 bosses. Which of the two bosses
+ends the act is decided by the seed. The first cast is above; these are the rest.
+
+- **The Lampwright** (act 1 boss, 112-120 HP, flanked by two Bog Wisps): Snuff (8 + Weak),
+  Oil Slick (14 Block + Frail), Flare (6 x3) and, every fourth move, Blaze (22 and 2
+  Burn). Three phases, +2 Strength each.
+
+The Barrow's new enemies:
+
+| Enemy           | HP      | Moves                                                   |
+| --------------- | ------- | ------------------------------------------------------- |
+| Barrow Crow     | 24-28   | Peck (4 x2), Caw (allies +1 Str, you Weak)              |
+| Gravel Ghoul    | 42-48   | Claw (10), Gorge (+2 Str, 6 Block)                      |
+| Tomb Wight      | 36-42   | Drain (7, you lose 1 Str), Grave Chill (Vuln 2)         |
+| Coffin Mimic    | 48-54   | Snap (14), Lid Shut (12 Block, +2 Thorns)               |
+| Bone Piper      | 30-34   | Tune (allies +1 Str, 6 Block), Shriek (5 + Frail)       |
+| Winding Sheet   | 26-30   | Wrap (Frail 2 + Weak), Smother (9)                      |
+| Hollow Penitent | 34-40   | Vow (Ritual 1), Strike (8)                              |
+| The Reliquary   | 105-115 | Open (18 Block), Spectral Blast (8 x2), Curse (2 Doubt) |
+| The Cairn King  | 205-215 | Crown Guard, Decree (14), Landslide (8 x3), Entomb (30) |
+
+The Ashfall's new enemies:
+
+| Enemy             | HP      | Moves                                                 |
+| ----------------- | ------- | ----------------------------------------------------- |
+| Ember Imp         | 24-28   | Spark (6), Cackle (+1 Str, adds Burn)                 |
+| Slag Beetle       | 54-60   | Armor (14 Block, +2 Thorns), Ram (16)                 |
+| Gale Harrier      | 38-44   | Screech (Frail 2 + Vuln), Dive (6 x3)                 |
+| Soot Hag          | 44-50   | Hex (4 Poison + Weak), Claw (12)                      |
+| Charred Zealot    | 48-54   | Fervor (Ritual 2), Smite (9)                          |
+| Static Wisp       | 22-26   | Charge (6 Block, allies +2 Str), Zap (5 x2)           |
+| Smoke Drake       | 58-64   | Smog (Weak + 2 Haze), Tail (14), Breath (9 x2)        |
+| Obsidian Sentinel | 140-150 | Guard (+4 Thorns), Slash (22), Shatter (10 x2)        |
+| The Slag Titan    | 275-285 | Molten Fist, Forge Armor, Quake (9 x3), Meltdown (36) |
+
+The new groups:
+
+| Group             | Kind   | Enemies                                      |
+| ----------------- | ------ | -------------------------------------------- |
+| Crow Flock        | normal | Barrow Crow, Barrow Crow, Winding Sheet      |
+| Mimic Den         | normal | Coffin Mimic + Bone Piper                    |
+| Ghoul Feast       | normal | Gravel Ghoul, Hollow Penitent, Gravel Ghoul  |
+| Wight Hollow      | normal | Tomb Wight, Tomb Wight, Barrow Crow          |
+| Burial Rites      | normal | Bone Piper, Gravel Ghoul, Winding Sheet      |
+| The Reliquary     | elite  | The Reliquary, alone                         |
+| The Cairn King    | boss   | Cairn Crawler, The Cairn King, Cairn Crawler |
+| Imp Pack          | normal | Ember Imp, Ember Imp, Static Wisp            |
+| Beetle Wall       | normal | Slag Beetle, Static Wisp, Slag Beetle        |
+| Gale Flight       | normal | Gale Harrier, Gale Harrier, Ember Imp        |
+| Hag's Circle      | normal | Soot Hag, Charred Zealot, Soot Hag           |
+| Smokestack        | normal | Smoke Drake + Charred Zealot                 |
+| Obsidian Sentinel | elite  | Obsidian Sentinel, alone                     |
+| The Slag Titan    | boss   | Cinder Hound, The Slag Titan, Cinder Hound   |
+| The Lampwright    | boss   | Bog Wisp, The Lampwright, Bog Wisp           |
+
+The Cairn King and The Slag Titan have three phases like the other bosses (+2 Strength
+each). Their big blow lands every fourth move.
 
 ## Engine features these cover
 
