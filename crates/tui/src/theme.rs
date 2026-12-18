@@ -63,7 +63,7 @@ pub fn rarity_color(rarity: gloam_core::card::CardRarity) -> Option<Color> {
         Common => Some(Color::Rgb(170, 170, 185)),
         Uncommon => Some(Color::Rgb(110, 190, 240)),
         Rare => Some(GOLD),
-        Starter | Special => None,
+        Starter | Special | Status | Curse => None,
     }
 }
 

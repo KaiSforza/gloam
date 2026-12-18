@@ -40,25 +40,9 @@ pub fn room(kind: NodeKind) -> char {
     }
 }
 
-/// One distinct glyph per relic.
+/// One distinct glyph per relic; each relic owns its own.
 pub fn relic(id: RelicId) -> char {
-    match id {
-        RelicId::PaleWick => '\u{f0eb}',        // lightbulb-o
-        RelicId::RustedSpur => '\u{f0ad}',      // wrench
-        RelicId::MourningVeil => '\u{f186}',    // moon-o
-        RelicId::AdderFang => '\u{f0c3}',       // flask
-        RelicId::MarrowBead => '\u{f004}',      // heart
-        RelicId::Heartwood => '\u{f1bb}',       // tree
-        RelicId::QuietBell => '\u{f0f3}',       // bell
-        RelicId::WhetstoneChip => '\u{f0e7}',   // bolt
-        RelicId::CutpursesGlove => '\u{f0d6}',  // money
-        RelicId::WidowsComb => '\u{f0e8}',      // sitemap
-        RelicId::StillwaterPearl => '\u{f192}', // dot-circle-o
-        RelicId::ObsidianCrown => '\u{f091}',   // trophy
-        RelicId::BloodiedBanner => '\u{f024}',  // flag
-        RelicId::OverfullSatchel => '\u{f0b1}', // briefcase
-        RelicId::ChaliceOfRot => '\u{f000}',    // glass
-    }
+    id.icon()
 }
 
 const X: char = ''; // times

@@ -27,9 +27,6 @@ pub const REST_HEAL_PERCENT: i32 = 30;
 
 pub const STARTING_HP: i32 = 70;
 pub const STARTING_GOLD: i32 = 99;
-const MARROW_BEAD_HEAL: i32 = 4;
-const HEARTWOOD_MAX_HP: i32 = 7;
-const BANNER_MAX_HP_LOSS: i32 = 12;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RunError {
@@ -334,12 +331,17 @@ impl Run {
 
     // ---- rest site ------------------------------------------------------
 
+    /// Whether any relic forbids resting to heal.
+    pub fn can_rest_heal(&self) -> bool {
+        !self.relics.iter().any(|r| r.def().blocks_rest_heal())
+    }
+
     /// Heal [`REST_HEAL_PERCENT`]% of max HP. Returns the HP actually healed.
     pub fn rest_heal(&mut self) -> Result<i32, RunError> {
         if self.room != Some(Room::Rest) {
             return Err(RunError::WrongRoom);
         }
-        if self.relics.contains(&RelicId::ChaliceOfRot) {
+        if !self.can_rest_heal() {
             return Err(RunError::CannotHeal);
         }
         let heal = (self.max_hp * REST_HEAL_PERCENT / 100).max(1);
@@ -540,7 +542,7 @@ impl Run {
         }
     }
 
-    fn gain_max_hp(&mut self, n: i32) {
+    pub(crate) fn gain_max_hp(&mut self, n: i32) {
         self.max_hp += n;
         self.hp += n;
     }
@@ -555,12 +557,7 @@ impl Run {
             return;
         }
         self.relics.push(relic);
-        if relic == RelicId::Heartwood {
-            self.gain_max_hp(HEARTWOOD_MAX_HP);
-        }
-        if relic == RelicId::BloodiedBanner {
-            self.lose_max_hp(BANNER_MAX_HP_LOSS.min(self.max_hp - 1));
-        }
+        relic.def().on_pickup(self);
     }
 
     // ---- combat ---------------------------------------------------------
@@ -622,8 +619,8 @@ impl Run {
                     }
                 }
                 self.hp = combat.player.hp;
-                if self.relics.contains(&RelicId::MarrowBead) {
-                    self.hp = (self.hp + MARROW_BEAD_HEAL).min(self.max_hp);
+                for relic in self.relics.clone() {
+                    relic.def().on_combat_won(self);
                 }
                 // Rewards use the stream of the fight just finished.
                 let fight = self.fights.saturating_sub(1);

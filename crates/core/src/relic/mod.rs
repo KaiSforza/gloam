@@ -1,10 +1,34 @@
 //! Relics: permanent passive items carried for the rest of a run.
 //!
-//! Combat relics are applied inside [`crate::combat::Combat`]; run-level
-//! relics (healing after a fight, max HP on pickup) are applied by
-//! [`crate::run::Run`].
+//! Every relic is a unit struct in its own file that implements [`Relic`]: its name,
+//! text, rarity, icon and what it does all live together. [`RelicId`] is the small,
+//! serializable key a run carries; [`RelicId::def`] resolves it to the struct.
+//!
+//! To add a relic: write its file, add a [`RelicId`] variant, and list it in
+//! [`RelicId::ALL`] and [`RelicId::def`] (and in [`RelicId::OFFERABLE`] or
+//! [`RelicId::BOSS`] if it can be found). A test checks the lists against the rarities.
 
+use crate::card::CardDef;
+use crate::character::Character;
+use crate::combat::Combat;
+use crate::run::Run;
 use crate::seed::Rng;
+
+pub mod adder_fang;
+pub mod bloodied_banner;
+pub mod chalice_of_rot;
+pub mod cutpurses_glove;
+pub mod heartwood;
+pub mod marrow_bead;
+pub mod mourning_veil;
+pub mod obsidian_crown;
+pub mod overfull_satchel;
+pub mod pale_wick;
+pub mod quiet_bell;
+pub mod rusted_spur;
+pub mod stillwater_pearl;
+pub mod whetstone_chip;
+pub mod widows_comb;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Rarity {
@@ -28,38 +52,81 @@ impl Rarity {
     }
 }
 
+/// Everything a relic is. Describe it with the required methods; make it do
+/// something by overriding the hooks it needs (they all default to nothing).
+///
+/// Hooks that take a [`Combat`] run for every relic the player holds, in the
+/// order they were picked up. A hook that fires visibly should call
+/// `c.relic_triggered(self.id())` so the UI can make the relic glow.
+pub trait Relic: Send + Sync {
+    fn id(&self) -> RelicId;
+    fn name(&self) -> &'static str;
+    fn description(&self) -> &'static str;
+    fn rarity(&self) -> Rarity;
+    /// Whose relic it is. `None` means every character can have it.
+    fn character(&self) -> Option<Character>;
+    /// A Nerd Font glyph, distinct from every other relic's.
+    fn icon(&self) -> char;
+
+    // ---- run hooks --------------------------------------------------------
+
+    /// The moment the relic is picked up.
+    fn on_pickup(&self, _run: &mut Run) {}
+    /// After a fight is won (the run's HP has already been set from the fight).
+    fn on_combat_won(&self, _run: &mut Run) {}
+    /// Whether resting to heal at a rest site is forbidden.
+    fn blocks_rest_heal(&self) -> bool {
+        false
+    }
+
+    // ---- combat hooks -----------------------------------------------------
+
+    /// Once, as the combat is set up, before the first turn.
+    fn on_combat_start(&self, _c: &mut Combat) {}
+    /// Each of your turns, after Block and Energy are reset and Poison has ticked.
+    fn on_turn_start(&self, _c: &mut Combat) {}
+    /// Extra Energy at the start of each turn.
+    fn energy_bonus(&self) -> i32 {
+        0
+    }
+    /// How many more cards (or fewer, if negative) to draw at the start of a turn.
+    fn bonus_draw(&self, _c: &mut Combat) -> i32 {
+        0
+    }
+    /// The most Block that survives into the next turn (the highest of all relics wins).
+    fn kept_block(&self) -> i32 {
+        0
+    }
+    /// After a card leaves the hand to be played, before its effects resolve.
+    fn on_card_played(&self, _c: &mut Combat, _card: &CardDef) {}
+    /// A card is about to apply `amount` Poison to enemies. Returns the new amount.
+    fn on_apply_poison(&self, _c: &mut Combat, amount: i32) -> i32 {
+        amount
+    }
+    /// The discard pile was just shuffled back into the draw pile.
+    fn on_shuffle(&self, _c: &mut Combat) {}
+    /// Enemy `dead` just died (its statuses are still there to read).
+    fn on_enemy_death(&self, _c: &mut Combat, _dead: usize) {}
+}
+
+/// The key for a relic: small, copyable and saved with the run. Everything else
+/// about a relic is on its [`Relic`] struct, reached with [`RelicId::def`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum RelicId {
-    /// Starter. First turn of each combat: draw 2 extra cards.
     PaleWick,
-    /// Start of combat: gain 1 Strength.
     RustedSpur,
-    /// Start of each of your turns: gain 2 Block.
     MourningVeil,
-    /// Whenever you apply Poison to an enemy, apply 1 extra.
     AdderFang,
-    /// After winning a fight: heal 4 HP.
     MarrowBead,
-    /// On pickup: gain 7 max HP.
     Heartwood,
-    /// When your discard pile is reshuffled: gain 4 Block.
     QuietBell,
-    /// Every hit of the first Attack you play each combat deals 4 extra damage.
     WhetstoneChip,
-    /// The first 0-cost card you play each turn draws a card.
     CutpursesGlove,
-    /// When a poisoned enemy dies, its Poison spreads to every other enemy.
     WidowsComb,
-    /// Keep up to 12 Block at the start of your turn.
     StillwaterPearl,
-    /// Boss. Gain 1 Energy each turn. Draw 1 fewer card each turn.
     ObsidianCrown,
-    /// Boss. Start of combat: gain 3 Strength. On pickup: lose 12 max HP.
     BloodiedBanner,
-    /// Boss. Draw 2 extra cards each turn. Lose 3 HP at the start of each turn.
     OverfullSatchel,
-    /// Boss. Enemies start combat with 4 Poison. You can't heal after fights
-    /// or at rest sites.
     ChaliceOfRot,
 }
 
@@ -104,73 +171,46 @@ impl RelicId {
         RelicId::ChaliceOfRot,
     ];
 
-    pub fn rarity(self) -> Rarity {
+    /// The relic itself.
+    pub fn def(self) -> &'static dyn Relic {
         match self {
-            RelicId::PaleWick => Rarity::Starter,
-            RelicId::MarrowBead
-            | RelicId::MourningVeil
-            | RelicId::Heartwood
-            | RelicId::QuietBell
-            | RelicId::WhetstoneChip => Rarity::Common,
-            RelicId::RustedSpur | RelicId::AdderFang | RelicId::CutpursesGlove => Rarity::Uncommon,
-            RelicId::WidowsComb | RelicId::StillwaterPearl => Rarity::Rare,
-            RelicId::ObsidianCrown
-            | RelicId::BloodiedBanner
-            | RelicId::OverfullSatchel
-            | RelicId::ChaliceOfRot => Rarity::Boss,
+            RelicId::PaleWick => &pale_wick::PaleWick,
+            RelicId::RustedSpur => &rusted_spur::RustedSpur,
+            RelicId::MourningVeil => &mourning_veil::MourningVeil,
+            RelicId::AdderFang => &adder_fang::AdderFang,
+            RelicId::MarrowBead => &marrow_bead::MarrowBead,
+            RelicId::Heartwood => &heartwood::Heartwood,
+            RelicId::QuietBell => &quiet_bell::QuietBell,
+            RelicId::WhetstoneChip => &whetstone_chip::WhetstoneChip,
+            RelicId::CutpursesGlove => &cutpurses_glove::CutpursesGlove,
+            RelicId::WidowsComb => &widows_comb::WidowsComb,
+            RelicId::StillwaterPearl => &stillwater_pearl::StillwaterPearl,
+            RelicId::ObsidianCrown => &obsidian_crown::ObsidianCrown,
+            RelicId::BloodiedBanner => &bloodied_banner::BloodiedBanner,
+            RelicId::OverfullSatchel => &overfull_satchel::OverfullSatchel,
+            RelicId::ChaliceOfRot => &chalice_of_rot::ChaliceOfRot,
         }
+    }
+
+    pub fn rarity(self) -> Rarity {
+        self.def().rarity()
+    }
+
+    /// Whose relic it is; `None` if every character can have it.
+    pub fn character(self) -> Option<Character> {
+        self.def().character()
     }
 
     pub fn name(self) -> &'static str {
-        match self {
-            RelicId::PaleWick => "Pale Wick",
-            RelicId::RustedSpur => "Rusted Spur",
-            RelicId::MourningVeil => "Mourning Veil",
-            RelicId::AdderFang => "Adder Fang",
-            RelicId::MarrowBead => "Marrow Bead",
-            RelicId::Heartwood => "Heartwood",
-            RelicId::QuietBell => "Quiet Bell",
-            RelicId::WhetstoneChip => "Whetstone Chip",
-            RelicId::CutpursesGlove => "Cutpurse's Glove",
-            RelicId::WidowsComb => "Widow's Comb",
-            RelicId::StillwaterPearl => "Stillwater Pearl",
-            RelicId::ObsidianCrown => "Obsidian Crown",
-            RelicId::BloodiedBanner => "Bloodied Banner",
-            RelicId::OverfullSatchel => "Overfull Satchel",
-            RelicId::ChaliceOfRot => "Chalice of Rot",
-        }
+        self.def().name()
     }
 
     pub fn description(self) -> &'static str {
-        match self {
-            RelicId::PaleWick => "On the first turn of each combat, draw 2 extra cards.",
-            RelicId::RustedSpur => "At the start of each combat, gain 1 Strength.",
-            RelicId::MourningVeil => "At the start of each of your turns, gain 2 Block.",
-            RelicId::AdderFang => "Whenever you apply Poison to an enemy, apply 1 more.",
-            RelicId::MarrowBead => "After winning a fight, heal 4 HP.",
-            RelicId::Heartwood => "Upon pickup, gain 7 max HP.",
-            RelicId::QuietBell => "When your discard pile is reshuffled, gain 4 Block.",
-            RelicId::WhetstoneChip => {
-                "Each hit of the first Attack you play each combat deals 4 extra damage."
-            }
-            RelicId::CutpursesGlove => "The first 0-cost card you play each turn draws a card.",
-            RelicId::WidowsComb => {
-                "When a poisoned enemy dies, its Poison spreads to all other enemies."
-            }
-            RelicId::StillwaterPearl => {
-                "At the start of your turn, keep up to 12 Block instead of losing it all."
-            }
-            RelicId::ObsidianCrown => "Gain 1 Energy each turn. Draw 1 fewer card each turn.",
-            RelicId::BloodiedBanner => {
-                "At the start of each combat, gain 3 Strength. Upon pickup, lose 12 max HP."
-            }
-            RelicId::OverfullSatchel => {
-                "Draw 2 extra cards each turn. Lose 3 HP at the start of each combat."
-            }
-            RelicId::ChaliceOfRot => {
-                "Enemies start combat with 4 Poison. You can't heal at rest sites."
-            }
-        }
+        self.def().description()
+    }
+
+    pub fn icon(self) -> char {
+        self.def().icon()
     }
 }
 
@@ -244,6 +284,40 @@ mod tests {
             let expected = !matches!(r.rarity(), Rarity::Starter | Rarity::Boss);
             assert_eq!(RelicId::OFFERABLE.contains(&r), expected, "{r:?}");
         }
+    }
+
+    #[test]
+    fn every_id_resolves_to_its_own_distinct_relic() {
+        let mut names = std::collections::HashSet::new();
+        let mut icons = std::collections::HashSet::new();
+        for id in RelicId::ALL {
+            assert_eq!(id.def().id(), id);
+            assert!(names.insert(id.name()), "{id:?}");
+            assert!(icons.insert(id.icon()), "{id:?}");
+        }
+    }
+
+    #[test]
+    fn the_lists_agree_with_the_rarities() {
+        let boss: Vec<RelicId> = RelicId::ALL
+            .into_iter()
+            .filter(|r| r.rarity() == Rarity::Boss)
+            .collect();
+        assert_eq!(boss, RelicId::BOSS);
+        let offerable: Vec<RelicId> = RelicId::ALL
+            .into_iter()
+            .filter(|r| !matches!(r.rarity(), Rarity::Starter | Rarity::Boss))
+            .collect();
+        assert_eq!(offerable, RelicId::OFFERABLE);
+    }
+
+    #[test]
+    fn only_the_starter_relic_is_bound_to_a_character() {
+        for id in RelicId::ALL {
+            let starter = id.rarity() == Rarity::Starter;
+            assert_eq!(id.character().is_some(), starter, "{id:?}");
+        }
+        assert_eq!(RelicId::PaleWick.character(), Some(Character::Haunter));
     }
 
     #[test]

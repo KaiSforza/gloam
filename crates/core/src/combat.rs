@@ -6,14 +6,12 @@
 use crate::card::{Card, CardDef, CardId, CardKind, CardRef, CardTarget, Effect};
 use crate::enemy::{AiCtx, Enemy, EnemyKind, EnemyMove, MoveAction, phase_for};
 use crate::event::{Combatant, Event};
-use crate::relic::RelicId;
+use crate::relic::{Relic, RelicId};
 use crate::seed::{Rng, Seed, Stream};
 use crate::status::{Status, Statuses};
 use std::mem;
 
 pub const HAND_SIZE: u32 = 5;
-/// The most Block the Stillwater Pearl lets you keep into the next turn.
-pub const PEARL_BLOCK_CAP: i32 = 12;
 pub const MAX_HAND: usize = 10;
 pub const ENERGY_PER_TURN: i32 = 3;
 /// The most enemies that can be on the field at once.
@@ -94,15 +92,15 @@ pub struct Combat {
     rng_ai: Rng,
     pending_discard: u32,
     /// Whetstone Chip has been used this fight.
-    whetstone_used: bool,
+    pub(crate) whetstone_used: bool,
     /// Extra damage for every hit of the card being played.
-    bonus_damage: i32,
+    pub(crate) bonus_damage: i32,
     /// Enemies killed so far this fight.
     pub kills: u32,
     /// The enemies the fight began with (slots later refill with summons).
     pub opened_with: Vec<EnemyKind>,
     /// Cutpurse's Glove has drawn this turn.
-    glove_used: bool,
+    pub(crate) glove_used: bool,
     /// Enemies to bring into dead slots once the current action settles.
     /// The flag says whether the newcomer is a minion.
     pending_spawns: Vec<(usize, EnemyKind, bool)>,
@@ -249,26 +247,9 @@ impl Combat {
             next_uid,
             events: Vec::new(),
         };
-        if c.has_relic(RelicId::RustedSpur) {
-            c.relic_triggered(RelicId::RustedSpur);
-            c.apply_status(Combatant::Player, Status::Strength, 1);
-        }
-        if c.has_relic(RelicId::BloodiedBanner) {
-            c.relic_triggered(RelicId::BloodiedBanner);
-            c.apply_status(Combatant::Player, Status::Strength, 3);
-        }
-        if c.has_relic(RelicId::ChaliceOfRot) {
-            c.relic_triggered(RelicId::ChaliceOfRot);
-            for i in 0..c.enemies.len() {
-                c.apply_status(Combatant::Enemy(i), Status::Poison, 4);
-            }
-        }
-        if c.has_relic(RelicId::OverfullSatchel) {
-            c.relic_triggered(RelicId::OverfullSatchel);
-            c.hit(Combatant::Player, 3, true);
-            if c.check_end() {
-                return c;
-            }
+        c.each_relic(|r, c| r.on_combat_start(c));
+        if c.player.hp <= 0 && c.check_end() {
+            return c;
         }
         c.start_player_turn();
         c
@@ -278,7 +259,14 @@ impl Combat {
         self.relics.contains(&relic)
     }
 
-    fn relic_triggered(&mut self, relic: RelicId) {
+    /// Run a hook of every relic held, in the order they were picked up.
+    fn each_relic(&mut self, hook: impl Fn(&dyn Relic, &mut Combat)) {
+        for id in self.relics.clone() {
+            hook(id.def(), self);
+        }
+    }
+
+    pub(crate) fn relic_triggered(&mut self, relic: RelicId) {
         self.events.push(Event::RelicTriggered { relic });
     }
 
@@ -318,7 +306,12 @@ impl Combat {
 
     /// The energy you start each turn with.
     pub fn energy_per_turn(&self) -> i32 {
-        ENERGY_PER_TURN + i32::from(self.has_relic(RelicId::ObsidianCrown))
+        ENERGY_PER_TURN
+            + self
+                .relics
+                .iter()
+                .map(|r| r.def().energy_bonus())
+                .sum::<i32>()
     }
 
     /// What `mv` would look like as `enemy`'s intent (damage adjusted for
@@ -422,19 +415,7 @@ impl Combat {
                 .filter(|_| def.target == CardTarget::Enemy),
         });
 
-        if def.cost == 0 && !self.glove_used && self.has_relic(RelicId::CutpursesGlove) {
-            self.glove_used = true;
-            self.relic_triggered(RelicId::CutpursesGlove);
-            self.draw_cards(1);
-        }
-        if def.kind == CardKind::Attack
-            && !self.whetstone_used
-            && self.has_relic(RelicId::WhetstoneChip)
-        {
-            self.whetstone_used = true;
-            self.relic_triggered(RelicId::WhetstoneChip);
-            self.bonus_damage = 4;
-        }
+        self.each_relic(|r, c| r.on_card_played(c, &def));
 
         for effect in &def.effects {
             self.resolve_effect(*effect, &targets);
@@ -619,15 +600,9 @@ impl Combat {
         self.turn += 1;
         self.events.push(Event::TurnStarted { turn: self.turn });
         self.glove_used = false;
-        if self.has_relic(RelicId::StillwaterPearl) {
-            self.player.block = self.player.block.min(PEARL_BLOCK_CAP);
-        } else {
-            self.player.block = 0;
-        }
+        let kept = self.relics.iter().map(|r| r.def().kept_block()).max();
+        self.player.block = self.player.block.min(kept.unwrap_or(0));
         self.player.energy = self.energy_per_turn();
-        if self.has_relic(RelicId::ObsidianCrown) {
-            self.relic_triggered(RelicId::ObsidianCrown);
-        }
         self.events.push(Event::EnergyChanged {
             energy: self.player.energy,
         });
@@ -635,10 +610,7 @@ impl Combat {
         if self.check_end() {
             return;
         }
-        if self.has_relic(RelicId::MourningVeil) {
-            self.relic_triggered(RelicId::MourningVeil);
-            self.gain_block(Combatant::Player, 2);
-        }
+        self.each_relic(|r, c| r.on_turn_start(c));
         let miasma = self.player.statuses.get(Status::Miasma);
         if miasma > 0 {
             self.events.push(Event::PowerTriggered {
@@ -648,19 +620,12 @@ impl Combat {
                 self.apply_status(Combatant::Enemy(i), Status::Poison, miasma);
             }
         }
-        let mut draw = HAND_SIZE;
-        if self.has_relic(RelicId::ObsidianCrown) {
-            draw -= 1;
-        }
-        if self.has_relic(RelicId::OverfullSatchel) {
-            draw += 2;
-        }
-        if self.turn == 1 && self.has_relic(RelicId::PaleWick) {
-            self.relic_triggered(RelicId::PaleWick);
-            draw += 2;
+        let mut draw = HAND_SIZE as i32;
+        for id in self.relics.clone() {
+            draw += id.def().bonus_draw(self);
         }
         // Torpor and its kin, from the turn before.
-        draw = draw.saturating_sub(mem::take(&mut self.draw_penalty));
+        let draw = (draw.max(0) as u32).saturating_sub(mem::take(&mut self.draw_penalty));
         self.draw_cards(draw);
         self.phase = Phase::PlayerTurn;
     }
@@ -804,12 +769,10 @@ impl Combat {
             Effect::Block(n) => self.gain_block(Combatant::Player, n),
             Effect::Apply { status, amount } => {
                 let mut amount = amount;
-                if status == Status::Poison
-                    && !targets.is_empty()
-                    && self.has_relic(RelicId::AdderFang)
-                {
-                    self.relic_triggered(RelicId::AdderFang);
-                    amount += 1;
+                if status == Status::Poison && !targets.is_empty() {
+                    for id in self.relics.clone() {
+                        amount = id.def().on_apply_poison(self, amount);
+                    }
                 }
                 for &t in targets {
                     if self.enemies[t].is_alive() {
@@ -838,7 +801,7 @@ impl Combat {
         }
     }
 
-    fn draw_cards(&mut self, n: u32) {
+    pub(crate) fn draw_cards(&mut self, n: u32) {
         for _ in 0..n {
             if self.hand.len() >= MAX_HAND {
                 break;
@@ -850,10 +813,7 @@ impl Combat {
                 self.draw = mem::take(&mut self.discard);
                 self.rng_shuffle.shuffle(&mut self.draw);
                 self.events.push(Event::Shuffled);
-                if self.has_relic(RelicId::QuietBell) {
-                    self.relic_triggered(RelicId::QuietBell);
-                    self.gain_block(Combatant::Player, 4);
-                }
+                self.each_relic(|r, c| r.on_shuffle(c));
             }
             let card = self.draw.pop().expect("draw pile refilled above");
             self.hand.push(card);
@@ -885,7 +845,7 @@ impl Combat {
 
     /// Deal `amount` damage. Unblockable damage (poison) skips block.
     /// Returns the HP actually lost.
-    fn hit(&mut self, target: Combatant, amount: i32, unblockable: bool) -> i32 {
+    pub(crate) fn hit(&mut self, target: Combatant, amount: i32, unblockable: bool) -> i32 {
         let (hp, block, _) = self.parts(target);
         let blocked = if unblockable { 0 } else { amount.min(*block) };
         *block -= blocked;
@@ -929,7 +889,7 @@ impl Combat {
             self.discard.push(card);
             self.events.push(Event::CardReturned { card });
         }
-        self.spread_poison_from(dead);
+        self.each_relic(|r, c| r.on_enemy_death(c, dead));
         match self.enemies[dead].kind {
             EnemyKind::SporeCluster => {
                 // Two Sporelings: one where it stood, one in another free
@@ -1058,34 +1018,14 @@ impl Combat {
         }
     }
 
-    /// Widow's Comb: a poisoned enemy that dies passes its Poison to the rest.
-    fn spread_poison_from(&mut self, dead: usize) {
-        let poison = self.enemies[dead].statuses.get(Status::Poison);
-        if poison <= 0 || !self.has_relic(RelicId::WidowsComb) {
-            return;
-        }
-        let others: Vec<usize> = self
-            .living_enemies()
-            .into_iter()
-            .filter(|&i| i != dead)
-            .collect();
-        if others.is_empty() {
-            return;
-        }
-        self.relic_triggered(RelicId::WidowsComb);
-        for i in others {
-            self.apply_status(Combatant::Enemy(i), Status::Poison, poison);
-        }
-    }
-
-    fn gain_block(&mut self, who: Combatant, base: i32) {
+    pub(crate) fn gain_block(&mut self, who: Combatant, base: i32) {
         let amount = calc_block(base, self.statuses(who));
         let (_, block, _) = self.parts(who);
         *block += amount;
         self.events.push(Event::BlockGained { who, amount });
     }
 
-    fn apply_status(&mut self, who: Combatant, status: Status, delta: i32) {
+    pub(crate) fn apply_status(&mut self, who: Combatant, status: Status, delta: i32) {
         let (_, _, statuses) = self.parts(who);
         let total = statuses.add(status, delta);
         self.events.push(Event::StatusChanged {
@@ -1156,6 +1096,7 @@ mod tests {
     use super::*;
     use crate::card::haunter_starter_deck;
     use crate::encounter::EncounterId;
+    use crate::relic::stillwater_pearl::KEPT_BLOCK;
 
     fn seed() -> Seed {
         "K7QM-X2PA".parse().unwrap()
@@ -2496,8 +2437,8 @@ mod tests {
         c.enemies[0].intent = EnemyMove::WispFlicker;
         c.player.block = 30;
         c.apply(Action::EndTurn).unwrap();
-        assert_eq!(c.player.block, PEARL_BLOCK_CAP);
-        assert_eq!(PEARL_BLOCK_CAP, 12);
+        assert_eq!(c.player.block, KEPT_BLOCK);
+        assert_eq!(KEPT_BLOCK, 12);
         c.player.block = 7;
         c.enemies[0].intent = EnemyMove::WispFlicker;
         c.apply(Action::EndTurn).unwrap();

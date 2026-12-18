@@ -14,8 +14,9 @@ grey common, blue uncommon, gold rare.
 | Uncommon | 40%          | 50%         | 9     |
 | Rare     | 5%           | 10%         | 7     |
 
-Starter cards are only in your first deck. Special cards only exist when another card
-makes them.
+The rest are never offered. Starter cards are only in your first deck. Special cards
+(the Sliver) only exist when another card makes them. Status cards (Burn) are put in your
+deck by enemies, and Curse cards by events. All of these have no gem.
 
 ## Keywords
 

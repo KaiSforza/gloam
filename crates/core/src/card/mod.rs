@@ -2,9 +2,50 @@
 //! few keywords. Rules text is generated from that data so text and behaviour
 //! can't drift apart.
 
+use crate::character::Character;
 use crate::combat::{calc_attack, calc_block};
 use crate::keyword::{Keyword, split_keywords};
 use crate::status::{Status, Statuses};
+
+pub mod ache;
+pub mod ambush;
+pub mod brand;
+pub mod burn;
+pub mod cold_rush;
+pub mod creeping_rot;
+pub mod curdle;
+pub mod cut;
+pub mod deep_sleep;
+pub mod doubt;
+pub mod dusk_cloak;
+pub mod fade;
+pub mod fangs;
+pub mod festering_cut;
+pub mod fleeting_cut;
+pub mod flurry;
+pub mod gale;
+pub mod gnaw;
+pub mod grudge;
+pub mod haunting_gaze;
+pub mod haze;
+pub mod lost_lullaby;
+pub mod miasma;
+pub mod needle_storm;
+pub mod plague_cloud;
+pub mod reckless_dash;
+pub mod shroud;
+pub mod shuffle_step;
+pub mod siphon;
+pub mod skitter;
+pub mod slink;
+pub mod slipstream;
+pub mod sliver;
+pub mod sliver_storm;
+pub mod sting;
+pub mod swift_shadow;
+pub mod torpor;
+pub mod venom_kiss;
+pub mod wither;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CardKind {
@@ -532,8 +573,8 @@ impl CardDef {
     }
 }
 
-/// How common a card is in rewards and shops. Curses, status cards and the
-/// like will get their own variants when they exist.
+/// How common a card is in rewards and shops. Cards that are never offered have a
+/// rarity for what they are instead.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum CardRarity {
     /// In the starting deck; never offered.
@@ -543,6 +584,10 @@ pub enum CardRarity {
     Rare,
     /// Only exists by being created mid-fight (tokens); never offered.
     Special,
+    /// Junk that enemies put in your deck, like Burn; never offered.
+    Status,
+    /// Junk you take on by choice in an event; never offered.
+    Curse,
 }
 
 impl CardRarity {
@@ -557,8 +602,33 @@ impl CardRarity {
             CardRarity::Uncommon => "Uncommon",
             CardRarity::Rare => "Rare",
             CardRarity::Special => "Special",
+            CardRarity::Status => "Status",
+            CardRarity::Curse => "Curse",
         }
     }
+}
+
+/// Everything a card is. Describe it with the required methods; every card is a unit
+/// struct in its own file under `card/`, with its numbers, upgrade and art together.
+/// [`CardId`] is the small key a deck is saved with, and [`CardId::spec`] finds the struct.
+///
+/// To add a card: write its file, add a [`CardId`] variant, and list it in
+/// [`CardId::ALL`] and [`CardId::spec`] (and in [`CardId::REWARD_POOL`] if it can be
+/// offered). A test checks the lists against the rarities.
+pub trait CardSpec: Send + Sync {
+    fn id(&self) -> CardId;
+    fn rarity(&self) -> CardRarity;
+    /// Whose card it is. `None` means every character can have it (curses and status cards).
+    fn character(&self) -> Option<Character>;
+    /// The card as printed: name, cost, kind, target, effects and keywords.
+    fn def(&self) -> CardDef;
+    /// Turn the printed card into its upgraded version. Each upgrade is a modest bump
+    /// (a few points, one more stack, or a cheaper cost), never a rewrite. Status cards
+    /// and curses are never upgraded, so they leave this alone.
+    fn upgrade(&self, _def: &mut CardDef) {}
+    /// Five lines of box-drawing and block characters for the card's face. Another
+    /// front end can draw something else.
+    fn art(&self) -> [&'static str; 5];
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
@@ -695,46 +765,58 @@ impl CardId {
         CardId::FleetingCut,
     ];
 
-    pub fn rarity(self) -> CardRarity {
-        use CardRarity::*;
+    /// The card itself.
+    pub fn spec(self) -> &'static dyn CardSpec {
         match self {
-            CardId::Cut | CardId::Shroud | CardId::Fade | CardId::Sting => Starter,
-            CardId::Sliver
-            | CardId::Burn
-            | CardId::Doubt
-            | CardId::Ache
-            | CardId::Haze
-            | CardId::Gnaw
-            | CardId::Torpor
-            | CardId::Brand => Special,
-            CardId::VenomKiss
-            | CardId::FesteringCut
-            | CardId::CreepingRot
-            | CardId::Skitter
-            | CardId::Flurry
-            | CardId::Gale
-            | CardId::Slink
-            | CardId::Slipstream
-            | CardId::ShuffleStep
-            | CardId::Siphon
-            | CardId::Ambush => Common,
-            CardId::PlagueCloud
-            | CardId::Curdle
-            | CardId::NeedleStorm
-            | CardId::SliverStorm
-            | CardId::LostLullaby
-            | CardId::DeepSleep
-            | CardId::RecklessDash
-            | CardId::HauntingGaze
-            | CardId::FleetingCut => Uncommon,
-            CardId::Wither
-            | CardId::Miasma
-            | CardId::Fangs
-            | CardId::Grudge
-            | CardId::DuskCloak
-            | CardId::SwiftShadow
-            | CardId::ColdRush => Rare,
+            CardId::Cut => &cut::Cut,
+            CardId::Shroud => &shroud::Shroud,
+            CardId::Fade => &fade::Fade,
+            CardId::Sting => &sting::Sting,
+            CardId::VenomKiss => &venom_kiss::VenomKiss,
+            CardId::Flurry => &flurry::Flurry,
+            CardId::Gale => &gale::Gale,
+            CardId::Siphon => &siphon::Siphon,
+            CardId::CreepingRot => &creeping_rot::CreepingRot,
+            CardId::FesteringCut => &festering_cut::FesteringCut,
+            CardId::Curdle => &curdle::Curdle,
+            CardId::Wither => &wither::Wither,
+            CardId::PlagueCloud => &plague_cloud::PlagueCloud,
+            CardId::Miasma => &miasma::Miasma,
+            CardId::Fangs => &fangs::Fangs,
+            CardId::Skitter => &skitter::Skitter,
+            CardId::NeedleStorm => &needle_storm::NeedleStorm,
+            CardId::SliverStorm => &sliver_storm::SliverStorm,
+            CardId::Sliver => &sliver::Sliver,
+            CardId::ShuffleStep => &shuffle_step::ShuffleStep,
+            CardId::LostLullaby => &lost_lullaby::LostLullaby,
+            CardId::DeepSleep => &deep_sleep::DeepSleep,
+            CardId::RecklessDash => &reckless_dash::RecklessDash,
+            CardId::Grudge => &grudge::Grudge,
+            CardId::DuskCloak => &dusk_cloak::DuskCloak,
+            CardId::Slink => &slink::Slink,
+            CardId::Slipstream => &slipstream::Slipstream,
+            CardId::SwiftShadow => &swift_shadow::SwiftShadow,
+            CardId::HauntingGaze => &haunting_gaze::HauntingGaze,
+            CardId::ColdRush => &cold_rush::ColdRush,
+            CardId::Ambush => &ambush::Ambush,
+            CardId::FleetingCut => &fleeting_cut::FleetingCut,
+            CardId::Burn => &burn::Burn,
+            CardId::Doubt => &doubt::Doubt,
+            CardId::Ache => &ache::Ache,
+            CardId::Haze => &haze::Haze,
+            CardId::Gnaw => &gnaw::Gnaw,
+            CardId::Torpor => &torpor::Torpor,
+            CardId::Brand => &brand::Brand,
         }
+    }
+
+    pub fn rarity(self) -> CardRarity {
+        self.spec().rarity()
+    }
+
+    /// Whose card it is; `None` if every character can have it.
+    pub fn character(self) -> Option<Character> {
+        self.spec().character()
     }
 
     /// The cards that can be offered at `rarity`, in [`CardId::REWARD_POOL`]
@@ -747,284 +829,19 @@ impl CardId {
             .collect()
     }
 
+    /// The card as printed.
     pub fn def(self) -> CardDef {
-        use CardKind::*;
-        use CardTarget as T;
-        use Effect::*;
-        let poison = |amount| Apply {
-            status: Status::Poison,
-            amount,
-        };
-        let me = |status, amount| ApplySelf { status, amount };
-        match self {
-            // ---- starter and early cards ----
-            CardId::Cut => CardDef::new(
-                "Cut",
-                1,
-                Attack,
-                T::Enemy,
-                vec![Damage { amount: 6, hits: 1 }],
-            ),
-            CardId::Shroud => CardDef::new("Shroud", 1, Skill, T::None, vec![Block(5)]),
-            CardId::Fade => CardDef::new("Fade", 1, Skill, T::None, vec![Block(7), Discard(1)]),
-            CardId::Sting => CardDef::new(
-                "Sting",
-                0,
-                Attack,
-                T::Enemy,
-                vec![
-                    Damage { amount: 3, hits: 1 },
-                    Apply {
-                        status: Status::Weak,
-                        amount: 1,
-                    },
-                ],
-            ),
-            CardId::VenomKiss => CardDef::new("Venom Kiss", 1, Skill, T::Enemy, vec![poison(5)]),
-            CardId::Flurry => CardDef::new(
-                "Flurry",
-                1,
-                Attack,
-                T::Enemy,
-                vec![Damage { amount: 3, hits: 3 }],
-            ),
-            CardId::Gale => CardDef::new(
-                "Gale",
-                1,
-                Attack,
-                T::AllEnemies,
-                vec![Damage { amount: 4, hits: 1 }],
-            ),
-            CardId::Siphon => CardDef::new("Siphon", 1, Skill, T::None, vec![Draw(2)]).exhaust(),
-
-            // ---- poison ----
-            CardId::CreepingRot => CardDef::new(
-                "Creeping Rot",
-                1,
-                Skill,
-                T::Enemy,
-                vec![
-                    poison(4),
-                    Apply {
-                        status: Status::Weak,
-                        amount: 1,
-                    },
-                ],
-            ),
-            CardId::FesteringCut => CardDef::new(
-                "Septic Cut",
-                1,
-                Attack,
-                T::Enemy,
-                vec![Damage { amount: 4, hits: 1 }, poison(3)],
-            ),
-            CardId::Curdle => CardDef::new(
-                "Curdle",
-                1,
-                Skill,
-                T::Enemy,
-                vec![DoubleStatus {
-                    status: Status::Poison,
-                }],
-            )
-            .exhaust(),
-            CardId::Wither => CardDef::new(
-                "Wither",
-                2,
-                Attack,
-                T::Enemy,
-                vec![DamageFromStatus {
-                    status: Status::Poison,
-                    multiplier: 2,
-                }],
-            )
-            .exhaust(),
-            CardId::PlagueCloud => {
-                CardDef::new("Plague Cloud", 1, Skill, T::AllEnemies, vec![poison(3)])
-            }
-            CardId::Miasma => {
-                CardDef::new("Miasma", 1, Power, T::None, vec![me(Status::Miasma, 1)])
-            }
-            CardId::Fangs => CardDef::new("Fangs", 1, Power, T::None, vec![me(Status::Fangs, 1)]),
-
-            // ---- many small hits ----
-            CardId::Skitter => CardDef::new(
-                "Skitter",
-                0,
-                Attack,
-                T::Enemy,
-                vec![Damage { amount: 2, hits: 2 }],
-            ),
-            CardId::NeedleStorm => CardDef::new(
-                "Needle Storm",
-                2,
-                Attack,
-                T::AllEnemies,
-                vec![Damage { amount: 3, hits: 2 }],
-            ),
-            CardId::SliverStorm => CardDef::new(
-                "Sliver Storm",
-                1,
-                Skill,
-                T::None,
-                vec![AddToHand {
-                    card: CardId::Sliver,
-                    count: 3,
-                }],
-            )
-            .exhaust(),
-            CardId::Sliver => CardDef::new(
-                "Sliver",
-                0,
-                Attack,
-                T::Enemy,
-                vec![Damage { amount: 4, hits: 1 }],
-            )
-            .exhaust(),
-
-            // ---- discard ----
-            CardId::ShuffleStep => {
-                CardDef::new("Shuffle Step", 0, Skill, T::None, vec![Draw(2), Discard(1)])
-            }
-            CardId::LostLullaby => CardDef::new("Lost Lullaby", 1, Skill, T::None, vec![Block(6)])
-                .on_discard(vec![Energy(1)]),
-            CardId::DeepSleep => CardDef::new("Deep Sleep", 2, Skill, T::None, vec![Block(12)])
-                .on_discard(vec![Draw(2)]),
-            CardId::RecklessDash => CardDef::new(
-                "Wild Dash",
-                0,
-                Skill,
-                T::None,
-                vec![Draw(3), DiscardRandom(2)],
-            ),
-            CardId::Grudge => CardDef::new("Grudge", 1, Power, T::None, vec![me(Status::Spite, 3)]),
-
-            // ---- block ----
-            CardId::DuskCloak => {
-                CardDef::new("Dusk Cloak", 1, Power, T::None, vec![me(Status::Murk, 3)])
-            }
-            CardId::Slink => CardDef::new("Slink", 1, Skill, T::None, vec![Block(8)]).retain(),
-            CardId::Slipstream => {
-                CardDef::new("Slipstream", 1, Skill, T::None, vec![Block(4), Draw(1)])
-            }
-            CardId::SwiftShadow => CardDef::new(
-                "Swift Shadow",
-                1,
-                Power,
-                T::None,
-                vec![me(Status::Dexterity, 2)],
-            ),
-
-            // ---- debuffs, energy and card flow ----
-            CardId::HauntingGaze => CardDef::new(
-                "Dread Gaze",
-                1,
-                Skill,
-                T::AllEnemies,
-                vec![
-                    Apply {
-                        status: Status::Weak,
-                        amount: 1,
-                    },
-                    Apply {
-                        status: Status::Vulnerable,
-                        amount: 1,
-                    },
-                ],
-            ),
-            CardId::ColdRush => {
-                CardDef::new("Cold Rush", 0, Skill, T::None, vec![Energy(1), Draw(2)]).exhaust()
-            }
-            CardId::Ambush => CardDef::new(
-                "Ambush",
-                1,
-                Attack,
-                T::Enemy,
-                vec![Damage { amount: 8, hits: 1 }],
-            )
-            .innate(),
-            CardId::Burn => CardDef::new("Burn", 0, StatusCard, T::None, vec![])
-                .unplayable()
-                .end_of_turn_in_hand(vec![TakeDamage(2)]),
-            CardId::Doubt => CardDef::new("Doubt", 0, Curse, T::None, vec![]).unplayable(),
-            CardId::Ache => CardDef::new("Ache", 0, Curse, T::None, vec![])
-                .unplayable()
-                .end_of_turn_in_hand(vec![TakeDamage(1)]),
-            CardId::Haze => CardDef::new("Haze", 0, Curse, T::None, vec![])
-                .unplayable()
-                .ethereal(),
-            CardId::Gnaw => CardDef::new("Gnaw", 0, Curse, T::None, vec![])
-                .unplayable()
-                .end_of_turn_in_hand(vec![LoseHp(2)]),
-            CardId::Torpor => CardDef::new("Torpor", 0, Curse, T::None, vec![])
-                .unplayable()
-                .end_of_turn_in_hand(vec![DrawLess(2)]),
-            CardId::Brand => CardDef::new("Brand", 0, Curse, T::None, vec![])
-                .unplayable()
-                .eternal(),
-            CardId::FleetingCut => CardDef::new(
-                "Fleeting Cut",
-                0,
-                Attack,
-                T::Enemy,
-                vec![Damage { amount: 7, hits: 1 }],
-            )
-            .ethereal(),
-        }
+        self.spec().def()
     }
 
-    /// The card after a rest-site upgrade. Each upgrade is a modest bump
-    /// (a few points, one more stack, or a cheaper cost), never a rewrite.
+    /// The card after a rest-site upgrade. Junk can't be improved.
     pub fn upgraded_def(self) -> CardDef {
         let mut d = self.def();
-        d.upgraded = true;
-        match self {
-            CardId::Cut => d.plus_damage(2),
-            CardId::Shroud => d.plus_block(2),
-            CardId::Fade => d.plus_block(3),
-            // Weak lasts 2 turns instead of 1, and a little more damage.
-            CardId::Sting => {
-                d.plus_damage(1);
-                d.plus_apply(Status::Weak, 1);
-            }
-            CardId::VenomKiss => d.plus_apply(Status::Poison, 2),
-            CardId::Flurry => d.plus_damage(1),
-            CardId::Gale => d.plus_damage(2),
-            CardId::Siphon => d.plus_draw(1),
-            CardId::CreepingRot => d.plus_apply(Status::Poison, 2),
-            CardId::FesteringCut => {
-                d.plus_damage(1);
-                d.plus_apply(Status::Poison, 1);
-            }
-            CardId::Curdle => d.cost = 0,
-            CardId::Wither => d.plus_multiplier(1),
-            CardId::PlagueCloud => d.plus_apply(Status::Poison, 1),
-            CardId::Miasma | CardId::Fangs => d.cost = 0,
-            CardId::Skitter | CardId::NeedleStorm => d.plus_damage(1),
-            CardId::SliverStorm => d.plus_added_cards(1),
-            CardId::Sliver => d.plus_damage(2),
-            CardId::ShuffleStep => d.plus_draw(1),
-            CardId::LostLullaby | CardId::DeepSleep | CardId::Slink => d.plus_block(3),
-            CardId::RecklessDash => d.fewer_random_discards(1),
-            CardId::Grudge => d.plus_self(Status::Spite, 1),
-            CardId::DuskCloak => d.plus_self(Status::Murk, 1),
-            CardId::SwiftShadow => d.plus_self(Status::Dexterity, 1),
-            CardId::Slipstream => d.plus_block(2),
-            CardId::HauntingGaze => {
-                d.plus_apply(Status::Weak, 1);
-                d.plus_apply(Status::Vulnerable, 1);
-            }
-            CardId::ColdRush => d.plus_draw(1),
-            CardId::Ambush | CardId::FleetingCut => d.plus_damage(3),
-            // Junk can't be improved.
-            CardId::Burn
-            | CardId::Doubt
-            | CardId::Ache
-            | CardId::Haze
-            | CardId::Gnaw
-            | CardId::Torpor
-            | CardId::Brand => d.upgraded = false,
+        if matches!(d.kind, CardKind::StatusCard | CardKind::Curse) {
+            return d;
         }
+        d.upgraded = true;
+        self.spec().upgrade(&mut d);
         d
     }
 
@@ -1034,6 +851,11 @@ impl CardId {
         } else {
             self.def()
         }
+    }
+
+    /// The card's face.
+    pub fn art(self) -> [&'static str; 5] {
+        self.spec().art()
     }
 }
 
@@ -1117,6 +939,31 @@ mod tests {
     const STARTERS: [CardId; 4] = [CardId::Cut, CardId::Shroud, CardId::Fade, CardId::Sting];
 
     #[test]
+    fn every_id_resolves_to_its_own_spec() {
+        let mut names = std::collections::HashSet::new();
+        for id in CardId::ALL {
+            assert_eq!(id.spec().id(), id);
+            assert!(!id.def().upgraded, "{id:?}");
+            assert!(names.insert(id.def().name), "{id:?} shares a name");
+            assert!(
+                id.art().iter().any(|l| !l.trim().is_empty()),
+                "{id:?} has no art"
+            );
+        }
+    }
+
+    #[test]
+    fn cards_belong_to_a_character_unless_they_are_junk() {
+        for id in CardId::ALL {
+            let junk = matches!(id.def().kind, CardKind::StatusCard | CardKind::Curse);
+            assert_eq!(id.character().is_none(), junk, "{id:?}");
+        }
+        for id in haunter_starter_deck() {
+            assert_eq!(id.character(), Some(Character::Haunter), "{id:?}");
+        }
+    }
+
+    #[test]
     fn starter_deck_has_twelve_cards() {
         assert_eq!(haunter_starter_deck().len(), 12);
     }
@@ -1168,15 +1015,17 @@ mod tests {
         for id in haunter_starter_deck() {
             assert_eq!(id.rarity(), CardRarity::Starter, "{id:?}");
         }
-        let special: Vec<CardId> = CardId::ALL
-            .into_iter()
-            .filter(|c| c.rarity() == CardRarity::Special)
-            .collect();
+        let of = |r: CardRarity| -> Vec<CardId> {
+            CardId::ALL
+                .into_iter()
+                .filter(|c| c.rarity() == r)
+                .collect()
+        };
+        assert_eq!(of(CardRarity::Special), vec![CardId::Sliver]);
+        assert_eq!(of(CardRarity::Status), vec![CardId::Burn]);
         assert_eq!(
-            special,
+            of(CardRarity::Curse),
             vec![
-                CardId::Sliver,
-                CardId::Burn,
                 CardId::Doubt,
                 CardId::Ache,
                 CardId::Haze,
@@ -1185,6 +1034,14 @@ mod tests {
                 CardId::Brand,
             ]
         );
+        // The rarity says what the card is, so it agrees with the kind.
+        for id in CardId::ALL {
+            match id.def().kind {
+                CardKind::StatusCard => assert_eq!(id.rarity(), CardRarity::Status),
+                CardKind::Curse => assert_eq!(id.rarity(), CardRarity::Curse),
+                _ => {}
+            }
+        }
     }
 
     #[test]
@@ -1208,6 +1065,8 @@ mod tests {
     fn rarity_names() {
         assert_eq!(CardRarity::Uncommon.name(), "Uncommon");
         assert_eq!(CardRarity::Special.name(), "Special");
+        assert_eq!(CardRarity::Status.name(), "Status");
+        assert_eq!(CardRarity::Curse.name(), "Curse");
     }
 
     #[test]
@@ -1272,7 +1131,7 @@ mod tests {
             let d = id.def();
             assert!(d.unplayable && d.kind == CardKind::Curse, "{id:?}");
             assert!(!CardRef::new(id).upgradable());
-            assert_eq!(id.rarity(), CardRarity::Special);
+            assert_eq!(id.rarity(), CardRarity::Curse);
             assert!(!CardId::REWARD_POOL.contains(&id));
         }
         assert_eq!(CardId::Haze.def().description(), "Unplayable. Ethereal.");

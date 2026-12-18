@@ -1104,9 +1104,7 @@ impl App {
                 let heal = (run.max_hp * REST_HEAL_PERCENT / 100)
                     .max(1)
                     .min(run.max_hp - run.hp);
-                let cursed = run
-                    .relics
-                    .contains(&gloam_core::relic::RelicId::ChaliceOfRot);
+                let cursed = !run.can_rest_heal();
                 vec![
                     Entry::new(
                         Choice::RestHeal,

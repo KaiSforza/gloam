@@ -43,12 +43,14 @@ const KINDS: [CardKind; 5] = [
     CardKind::Curse,
 ];
 
-const RARITIES: [CardRarity; 5] = [
+const RARITIES: [CardRarity; 7] = [
     CardRarity::Starter,
     CardRarity::Common,
     CardRarity::Uncommon,
     CardRarity::Rare,
     CardRarity::Special,
+    CardRarity::Status,
+    CardRarity::Curse,
 ];
 
 pub fn kind_label(kind: CardKind) -> &'static str {
@@ -62,6 +64,8 @@ pub fn rarity_label(rarity: CardRarity) -> &'static str {
         CardRarity::Uncommon => "Uncommon",
         CardRarity::Rare => "Rare",
         CardRarity::Special => "Special",
+        CardRarity::Status => "Status",
+        CardRarity::Curse => "Curse",
     }
 }
 

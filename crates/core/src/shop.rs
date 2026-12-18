@@ -39,7 +39,7 @@ pub fn card_price(card: CardRef) -> i32 {
         CardRarity::Common => 50,
         CardRarity::Uncommon => 75,
         CardRarity::Rare => 150,
-        CardRarity::Starter | CardRarity::Special => 999,
+        CardRarity::Starter | CardRarity::Special | CardRarity::Status | CardRarity::Curse => 999,
     };
     // An upgraded card costs half again as much.
     if card.upgraded { base * 3 / 2 } else { base }
