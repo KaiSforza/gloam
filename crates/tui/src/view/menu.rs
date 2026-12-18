@@ -428,6 +428,10 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         super::shop::draw(f, area, app);
         return;
     }
+    if app.screen() == Screen::Ancient {
+        super::ancient::draw(f, area, app);
+        return;
+    }
     let (title, head) = header(app);
     let entries = app.entries();
     let cursor = app.cursor.min(entries.len().saturating_sub(1));
@@ -534,7 +538,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
 /// What the highlighted entry gives or takes, shown beside its row. One card or relic is
 /// drawn on its own; an option with several things (an event's prizes) lays them out in
 /// a row under it, each explained.
-fn draw_previews(f: &mut Frame, row: Rect, previews: &[Preview]) {
+pub(super) fn draw_previews(f: &mut Frame, row: Rect, previews: &[Preview]) {
     if let [one] = previews
         && !matches!(one, Preview::Note(_))
     {

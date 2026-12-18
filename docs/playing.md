@@ -166,7 +166,10 @@ Ctrl-C while it is open quits straight away.
 
 ## A run
 
-1. Meet the act's ancient and take one boon.
+1. Meet the act's ancient and take one boon. The ancient fills the screen as a big
+   picture (Orrin the Lamplighter, Sethe the Gravewarden or Mother Ashweather), with the
+   three offers laid over its bottom: a gift, then two bargains. Left and right (or a
+   click) choose; rest on one to see what it gives.
 2. Pick a path on the map: fights, elites, rest sites, shops, then the boss.
 3. After a win: take gold, one of 3 cards, and from elites a relic. Not
    taking a card is just continuing to the map.

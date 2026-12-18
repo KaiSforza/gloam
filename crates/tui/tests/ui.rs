@@ -508,8 +508,8 @@ fn the_ancient_offers_a_gift_and_two_bargains_that_say_what_they_cost() {
     let entries = app.entries();
     assert_eq!(entries.len(), 3);
     let text = render(&mut app);
-    assert_eq!(text.matches("[Gift]").count(), 1, "{text}");
-    assert_eq!(text.matches("[Bargain]").count(), 2, "{text}");
+    assert_eq!(text.matches(" Gift ").count(), 1, "{text}");
+    assert_eq!(text.matches(" Bargain ").count(), 2, "{text}");
     assert!(text.contains("Lose "), "bargains show their cost\n{text}");
     assert!(entries[0].title.starts_with("[Gift]"));
     assert!(entries[1].title.starts_with("[Bargain]"));
@@ -4578,4 +4578,51 @@ fn the_keepers_cards_have_his_color() {
     assert_eq!(theme::card_border(CardId::Singe), theme::KEEPER);
     assert_eq!(theme::card_border(CardId::Cut), theme::CHARACTER);
     assert_ne!(theme::KEEPER, theme::CHARACTER);
+}
+
+#[test]
+fn every_ancient_fills_the_screen_with_a_picture_and_lays_the_offers_over_it() {
+    use gloam_core::ancient::Ancient;
+    for who in Ancient::ALL {
+        let mut app = App::new(seed());
+        app.run.ancient = who;
+        let text = render(&mut app);
+        let lines: Vec<&str> = text.lines().collect();
+        // The picture is most of the height and a good part of the width.
+        let art_rows = lines.iter().filter(|l| l.contains('█')).count();
+        assert!(
+            art_rows >= 20,
+            "{who:?}: {art_rows} rows of picture\n{text}"
+        );
+        assert!(
+            text.contains(who.name()) && text.contains(who.greeting()),
+            "{text}"
+        );
+        // The offers sit over its bottom: every offer's name is under some picture.
+        let first_tile = lines.iter().position(|l| l.contains(" Gift ")).unwrap();
+        assert!(
+            first_tile >= 30,
+            "{who:?}: offers start at row {first_tile}"
+        );
+        assert!(
+            lines[..first_tile]
+                .iter()
+                .rev()
+                .take(3)
+                .any(|l| l.chars().any(|c| matches!(c, '█' | '▓' | '▒' | '░'))),
+            "{who:?}: the picture runs down to the offers"
+        );
+    }
+}
+
+#[test]
+fn clicking_an_offer_on_the_ancients_screen_takes_it() {
+    let mut app = App::new(seed());
+    render(&mut app);
+    let gold = app.run.gold;
+    let first = app.entries()[0].detail.clone();
+    click_hit(&mut app, Hit::Choice(0));
+    assert!(app.run.offers.is_empty(), "{first}");
+    assert_ne!(app.screen(), Screen::Ancient);
+    let _ = gold;
 }

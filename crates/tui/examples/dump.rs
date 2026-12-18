@@ -54,6 +54,14 @@ fn main() {
             println!("=== library enemies ===\n{}", text(&mut menu));
         }
     }
+    if args.iter().any(|a| a == "ancient") {
+        use gloam_core::ancient::Ancient;
+        for who in Ancient::ALL {
+            let mut app = App::new(seed);
+            app.run.ancient = who;
+            println!("=== ancient: {} ===\n{}", who.name(), text(&mut app));
+        }
+    }
     if args.iter().any(|a| a == "newrun") {
         let mut menu = App::main_menu(seed);
         press(&mut menu, KeyCode::Enter);

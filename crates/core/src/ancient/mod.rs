@@ -25,6 +25,9 @@ pub trait AncientSpec: Send + Sync {
     fn id(&self) -> Ancient;
     fn name(&self) -> &'static str;
     fn greeting(&self) -> &'static str;
+    /// A big picture of them in block and box-drawing characters: up to 30 lines and 116
+    /// columns. The front end centres it and lays the choices over its bottom.
+    fn art(&self) -> &'static [&'static str];
     /// Every [`Tier::Gift`] this ancient can offer, before filtering by what the run can take.
     fn gifts(&self) -> Vec<Boon>;
     /// Every [`Tier::Bargain`] this ancient can offer, before filtering.
@@ -120,6 +123,10 @@ impl Ancient {
 
     pub fn greeting(self) -> &'static str {
         self.spec().greeting()
+    }
+
+    pub fn art(self) -> &'static [&'static str] {
+        self.spec().art()
     }
 
     /// Every boon this ancient can offer in `tier`, before filtering by what
@@ -485,6 +492,27 @@ mod tests {
         assert_eq!(b.description(&r), "Choose 1 of 3 rare cards. Lose 75 gold.");
         let b = Boon::gift(Gain::MaxHpPercent(10));
         assert_eq!(b.description(&r), "Gain 10% max HP (7).");
+    }
+
+    #[test]
+    fn every_ancient_has_a_big_picture() {
+        for a in Ancient::ALL {
+            let art = a.art();
+            assert!(
+                (25..=30).contains(&art.len()),
+                "{a:?} is {} lines",
+                art.len()
+            );
+            let widest = art.iter().map(|l| l.chars().count()).max().unwrap();
+            assert!((90..=116).contains(&widest), "{a:?} is {widest} wide");
+            for line in art {
+                assert!(
+                    line.chars().all(|c| c == ' ' || !c.is_ascii()),
+                    "{a:?}: plain ASCII in {line:?}"
+                );
+            }
+            assert!(art.iter().any(|l| l.contains('◉')), "{a:?} has no glow");
+        }
     }
 
     #[test]

@@ -1,6 +1,7 @@
 //! Drawing. Each frame rebuilds the list of clickable regions as it draws,
 //! so mouse input always matches what is on screen.
 
+mod ancient;
 mod combat;
 mod grid;
 mod history;
