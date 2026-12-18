@@ -66,16 +66,17 @@ One encounter is one group, fought together. At most 3 enemies, so they fit the 
 
 | Move   | What it does                                            |
 | ------ | ------------------------------------------------------- |
-| Drain  | Hit for 6 and drain 1 of your Strength (can go below 0) |
+| Lash   | 7 damage                                                |
 | Summon | 12 Block, and a Mire Leech takes an empty slot          |
 | Frenzy | 5 damage 3 times                                        |
-| Crush  | 26 damage                                               |
+| Crush  | 24 damage and drain 1 of your Strength (can go below 0) |
 
-- **Crush every fourth move**, always, so the intent shows it a turn early.
+- **Crush every fourth move**, always, so the intent shows it a turn early. It is the
+  only way she drains Strength, so negative Strength stays rare.
 - **Three phases**, by HP: above two thirds, above one third, then below. Each time she
   enters a new phase she gains 2 Strength and the log announces it.
-  - Phase 1: Drain, and Summon whenever a slot is empty.
-  - Phase 2: Drain and Frenzy.
+  - Phase 1: Lash, and Summon whenever a slot is empty.
+  - Phase 2: Lash and Frenzy.
   - Phase 3: mostly Frenzy.
 - A summoned Leech can't act in the phase it appears in.
 

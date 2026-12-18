@@ -2894,28 +2894,42 @@ mod tests {
         let intent = c.intent(1);
         let (dmg, hits) = intent.attack.unwrap();
         assert_eq!(hits, 1);
-        assert!(dmg >= 26, "{dmg}");
+        assert!(dmg >= 24, "{dmg}");
         let hp = c.player.hp;
         let events = c.apply(Action::EndTurn).unwrap();
         assert!(events.contains(&Event::EnemyActed {
             enemy: 1,
             mv: EnemyMove::MireCrush
         }));
-        assert!(hp - c.player.hp >= 26);
+        assert!(hp - c.player.hp >= 24);
         // And it is not the next turn's move.
         assert_ne!(c.enemies[1].intent, EnemyMove::MireCrush);
     }
 
     #[test]
-    fn draining_strength_can_leave_you_weaker_than_nothing() {
+    fn the_crush_drains_strength_and_you_can_end_up_below_zero() {
         let mut c = boss_fight();
-        c.enemies[1].intent = EnemyMove::MireDrain;
+        c.enemies[1].intent = EnemyMove::MireCrush;
         c.apply(Action::EndTurn).unwrap();
         assert_eq!(c.player.statuses.get(Status::Strength), -1);
         set_hand(&mut c, &[CardId::Cut]);
         c.enemies[0].hp = 99;
         play(&mut c, 0, Some(0));
         assert_eq!(c.enemies[0].hp, 99 - 5);
+    }
+
+    #[test]
+    fn her_ordinary_moves_do_not_drain_strength() {
+        for mv in [
+            EnemyMove::MireLash,
+            EnemyMove::MireFrenzy,
+            EnemyMove::MireSummon,
+        ] {
+            let mut c = boss_fight();
+            c.enemies[1].intent = mv;
+            c.apply(Action::EndTurn).unwrap();
+            assert_eq!(c.player.statuses.get(Status::Strength), 0, "{mv:?}");
+        }
     }
 
     #[test]

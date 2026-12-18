@@ -53,7 +53,7 @@ pub enum EnemyMove {
     WardenSmash,
     BellToll,
     BellClang,
-    MireDrain,
+    MireLash,
     MireSummon,
     MireFrenzy,
     MireCrush,
@@ -155,7 +155,7 @@ impl EnemyKind {
             EnemyKind::GutterRat => &[RatNibble, RatSteal],
             EnemyKind::DrownedWarden => &[WardenGuard, WardenSmash],
             EnemyKind::TwinBell => &[BellToll, BellClang],
-            EnemyKind::MotherMire => &[MireDrain, MireSummon, MireFrenzy, MireCrush],
+            EnemyKind::MotherMire => &[MireLash, MireSummon, MireFrenzy, MireCrush],
         }
     }
 
@@ -193,7 +193,7 @@ impl EnemyKind {
             EnemyKind::DrownedWarden => "Guards and gains Thorns, then smashes.",
             EnemyKind::TwinBell => "Always found in pairs. When one falls, the other enrages.",
             EnemyKind::MotherMire => {
-                "Raises Leeches, drains Strength, and crushes every fourth turn."
+                "Raises Leeches, lashes out, and every fourth turn crushes you and drains your Strength."
             }
         }
     }
@@ -278,7 +278,7 @@ impl EnemyKind {
                     BellClang
                 }
             }
-            EnemyKind::MotherMire => MireDrain,
+            EnemyKind::MotherMire => MireLash,
         }
     }
 
@@ -361,19 +361,19 @@ impl EnemyKind {
                         if prev != MireSummon && ctx.free_slots > 0 {
                             MireSummon
                         } else {
-                            MireDrain
+                            MireLash
                         }
                     }
                     2 => {
-                        if prev == MireDrain {
+                        if prev == MireLash {
                             MireFrenzy
                         } else {
-                            MireDrain
+                            MireLash
                         }
                     }
                     _ => {
                         if prev == MireFrenzy && rng.chance(40) {
-                            MireDrain
+                            MireLash
                         } else {
                             MireFrenzy
                         }
@@ -407,7 +407,7 @@ impl EnemyMove {
         EnemyMove::WardenSmash,
         EnemyMove::BellToll,
         EnemyMove::BellClang,
-        EnemyMove::MireDrain,
+        EnemyMove::MireLash,
         EnemyMove::MireSummon,
         EnemyMove::MireFrenzy,
         EnemyMove::MireCrush,
@@ -435,7 +435,7 @@ impl EnemyMove {
             EnemyMove::WardenSmash => "Smash",
             EnemyMove::BellToll => "Toll",
             EnemyMove::BellClang => "Clang",
-            EnemyMove::MireDrain => "Drain",
+            EnemyMove::MireLash => "Lash",
             EnemyMove::MireSummon => "Summon",
             EnemyMove::MireFrenzy => "Frenzy",
             EnemyMove::MireCrush => "Crush",
@@ -511,19 +511,19 @@ impl EnemyMove {
                     amount: 1,
                 },
             ],
-            EnemyMove::MireDrain => vec![
-                Attack { damage: 6, hits: 1 },
+            EnemyMove::MireLash => vec![Attack { damage: 7, hits: 1 }],
+            EnemyMove::MireSummon => vec![Block(12), Summon(EnemyKind::MireLeech)],
+            EnemyMove::MireFrenzy => vec![Attack { damage: 5, hits: 3 }],
+            EnemyMove::MireCrush => vec![
+                Attack {
+                    damage: 24,
+                    hits: 1,
+                },
                 Debuff {
                     status: Status::Strength,
                     amount: -1,
                 },
             ],
-            EnemyMove::MireSummon => vec![Block(12), Summon(EnemyKind::MireLeech)],
-            EnemyMove::MireFrenzy => vec![Attack { damage: 5, hits: 3 }],
-            EnemyMove::MireCrush => vec![Attack {
-                damage: 26,
-                hits: 1,
-            }],
         }
     }
 }
@@ -721,7 +721,7 @@ mod tests {
                 ..ctx()
             };
             for _ in 0..50 {
-                let mv = EnemyKind::MotherMire.next_move(EnemyMove::MireDrain, &full, &mut rng);
+                let mv = EnemyKind::MotherMire.next_move(EnemyMove::MireLash, &full, &mut rng);
                 assert_ne!(mv, EnemyMove::MireSummon);
             }
         }
@@ -732,7 +732,7 @@ mod tests {
             ..ctx()
         };
         assert_eq!(
-            EnemyKind::MotherMire.next_move(EnemyMove::MireDrain, &room, &mut rng),
+            EnemyKind::MotherMire.next_move(EnemyMove::MireLash, &room, &mut rng),
             EnemyMove::MireSummon
         );
     }
@@ -748,7 +748,7 @@ mod tests {
                 free_slots: 0,
                 ..ctx()
             };
-            let mut mv = EnemyMove::MireDrain;
+            let mut mv = EnemyMove::MireLash;
             let mut seen = Vec::new();
             for _ in 0..12 {
                 mv = EnemyKind::MotherMire.next_move(mv, &c, &mut rng);
