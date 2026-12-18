@@ -27,6 +27,14 @@ pub enum EventId {
     PaleTithe,
     /// A light in the reeds, and something holding it: an elite fight.
     LampInTheReeds,
+    /// A peddler of grey vapor: Haze in the deck, for gold or an upgrade.
+    FogPeddler,
+    /// Something small and hungry: Gnaw in the deck, for gold or an upgrade.
+    HungryReeds,
+    /// A warm bed: a big heal, and Torpor in the deck.
+    SleepersBed,
+    /// A smith with no face: two relics and a Brand that never leaves. Very rare.
+    FacelessSmith,
 }
 
 /// A card from your deck an option works on.
@@ -86,12 +94,16 @@ fn opt(
 }
 
 impl EventId {
-    pub const ALL: [EventId; 5] = [
+    pub const ALL: [EventId; 9] = [
         EventId::KnuckleboneHag,
         EventId::WickShrine,
         EventId::MirrorPool,
         EventId::PaleTithe,
         EventId::LampInTheReeds,
+        EventId::FogPeddler,
+        EventId::HungryReeds,
+        EventId::SleepersBed,
+        EventId::FacelessSmith,
     ];
 
     pub fn name(self) -> &'static str {
@@ -101,6 +113,10 @@ impl EventId {
             EventId::MirrorPool => "The Mirror Pool",
             EventId::PaleTithe => "The Pale Tithe",
             EventId::LampInTheReeds => "A Lamp in the Reeds",
+            EventId::FogPeddler => "The Fog Peddler",
+            EventId::HungryReeds => "The Hungry Reeds",
+            EventId::SleepersBed => "The Sleeper's Bed",
+            EventId::FacelessSmith => "The Faceless Smith",
         }
     }
 
@@ -126,6 +142,24 @@ impl EventId {
             EventId::LampInTheReeds => {
                 "A lantern bobs above the black water, steady, patient. Whatever holds \
                  it up has not moved in a long time. It has noticed you."
+            }
+            EventId::FogPeddler => {
+                "A stooped figure sells jars of grey vapor from a cart with no wheels. \
+                 \"Breathe it in,\" he whispers, \"and the mind goes quiet. Only for a \
+                 while.\""
+            }
+            EventId::HungryReeds => {
+                "Pale reeds lean toward you without any wind. Something small and wet \
+                 moves between the stalks. It is hungry, and it has picked you."
+            }
+            EventId::SleepersBed => {
+                "A bed of dry moss in a hollow, warm and freshly made. The pillow still \
+                 holds the shape of a head. Yours, perhaps. You are very tired."
+            }
+            EventId::FacelessSmith => {
+                "A smith with a smooth, blank face works a forge that gives no heat. \
+                 \"A mark is a thing you cannot put down,\" it says, in your own voice. \
+                 \"I pay well for that.\""
             }
         }
     }
@@ -198,6 +232,69 @@ impl EventId {
                 ),
                 walk_on,
             ],
+            EventId::FogPeddler => vec![
+                opt(
+                    "Carry his jars",
+                    None,
+                    None,
+                    vec![G::Gold(100), G::Card(CardId::Haze), G::Card(CardId::Haze)],
+                ),
+                opt(
+                    "Breathe a jar",
+                    None,
+                    None,
+                    vec![G::Pick(PickKind::Upgrade), G::Card(CardId::Haze)],
+                ),
+                walk_on,
+            ],
+            EventId::HungryReeds => vec![
+                opt(
+                    "Let it taste you",
+                    None,
+                    None,
+                    vec![G::Pick(PickKind::Upgrade), G::Card(CardId::Gnaw)],
+                ),
+                opt(
+                    "Let it feed",
+                    None,
+                    None,
+                    vec![G::Gold(200), G::Card(CardId::Gnaw)],
+                ),
+                walk_on,
+            ],
+            EventId::SleepersBed => vec![
+                opt(
+                    "Sleep deep",
+                    None,
+                    None,
+                    vec![G::Heal(40), G::Card(CardId::Torpor)],
+                ),
+                opt("Close your eyes a moment", None, None, vec![G::Heal(15)]),
+                walk_on,
+            ],
+            EventId::FacelessSmith => vec![
+                opt(
+                    "Take the brand",
+                    None,
+                    None,
+                    vec![G::Relic, G::Relic, G::Card(CardId::Brand)],
+                ),
+                opt(
+                    "Pay in blood instead",
+                    Some(Cost::MaxHpPercent(10)),
+                    None,
+                    vec![G::Relic],
+                ),
+                walk_on,
+            ],
+        }
+    }
+
+    /// How often it comes up, against the others. The Smith is very rare.
+    pub fn weight(self) -> u32 {
+        match self {
+            EventId::FacelessSmith => 2,
+            _ => 10,
         }
     }
 
@@ -212,7 +309,15 @@ impl EventId {
         } else {
             fresh
         };
-        *rng.pick(&pool).expect("there are events")
+        let total: u32 = pool.iter().map(|e| e.weight()).sum();
+        let mut at = rng.below(total);
+        for e in &pool {
+            if at < e.weight() {
+                return *e;
+            }
+            at -= e.weight();
+        }
+        unreachable!("the roll is below the total")
     }
 }
 
@@ -274,7 +379,9 @@ impl Gain {
             Gain::Relic => RelicId::OFFERABLE.iter().any(|r| !run.relics.contains(r)),
             Gain::Heal(_) => run.hp < run.max_hp,
             Gain::Pick(PickKind::Upgrade) => run.has_upgradable_card(),
-            Gain::Pick(PickKind::Remove | PickKind::Transform) => !run.deck.is_empty(),
+            Gain::Pick(PickKind::Remove | PickKind::Transform) => {
+                run.deck.iter().any(|c| c.removable())
+            }
             Gain::Gold(_) | Gain::Card(_) | Gain::Fight(_) => true,
         }
     }
@@ -348,8 +455,9 @@ impl Run {
                 Some(i)
             }
             (Some(PickKind::Transform | PickKind::Remove), Some(i)) => {
-                if i >= self.deck.len() {
-                    return Err(RunError::BadChoice);
+                let card = self.deck.get(i).ok_or(RunError::BadChoice)?;
+                if !card.removable() {
+                    return Err(RunError::Eternal);
                 }
                 Some(i)
             }
@@ -485,9 +593,12 @@ mod tests {
     #[test]
     fn rolling_avoids_events_already_seen() {
         let mut rng = crate::seed::Seed::from_bits(3).stream(Stream::Events);
-        let seen = &EventId::ALL[..4];
+        let seen: Vec<EventId> = EventId::ALL
+            .into_iter()
+            .filter(|e| *e != EventId::LampInTheReeds)
+            .collect();
         for _ in 0..20 {
-            assert_eq!(EventId::roll(seen, &mut rng), EventId::LampInTheReeds);
+            assert_eq!(EventId::roll(&seen, &mut rng), EventId::LampInTheReeds);
         }
         // Having seen everything, any may come again.
         let _ = EventId::roll(&EventId::ALL, &mut rng);
@@ -616,6 +727,82 @@ mod tests {
         r.deck = vec![CardRef::new(CardId::Ache)];
         r.event_pick(0, 0).unwrap();
         assert_ne!(r.deck[0].id, CardId::Ache);
+    }
+
+    #[test]
+    fn the_new_events_pay_and_leave_their_curse() {
+        let mut r = at(EventId::FogPeddler);
+        r.event_choose(0).unwrap();
+        assert_eq!(r.gold, 99 + 100);
+        let hazes = r.deck.iter().filter(|c| c.id == CardId::Haze).count();
+        assert_eq!(hazes, 2);
+
+        let mut r = at(EventId::FogPeddler);
+        r.event_pick(1, 0).unwrap();
+        assert!(r.deck[0].upgraded);
+        assert_eq!(r.deck.last().unwrap().id, CardId::Haze);
+
+        let mut r = at(EventId::HungryReeds);
+        r.event_choose(1).unwrap();
+        assert_eq!(r.gold, 99 + 200);
+        assert_eq!(r.deck.last().unwrap().id, CardId::Gnaw);
+
+        let mut r = at(EventId::SleepersBed);
+        r.hp = 20;
+        r.event_choose(0).unwrap();
+        assert_eq!(r.hp, 20 + 28, "40% of 70");
+        assert_eq!(r.deck.last().unwrap().id, CardId::Torpor);
+        let mut r = at(EventId::SleepersBed);
+        r.hp = 20;
+        r.event_choose(1).unwrap();
+        assert_eq!(r.hp, 20 + 10);
+        assert!(r.deck.iter().all(|c| c.id != CardId::Torpor));
+    }
+
+    #[test]
+    fn the_smith_gives_two_relics_and_a_brand_that_never_leaves() {
+        let mut r = at(EventId::FacelessSmith);
+        r.event_choose(0).unwrap();
+        assert_eq!(r.relics.len(), 3, "the starter and two more");
+        assert_eq!(r.deck.last().unwrap().id, CardId::Brand);
+
+        // Nothing can take it out: not a shrine, a pool, a rest site or a shop.
+        r.deck = vec![CardRef::new(CardId::Brand), CardRef::new(CardId::Cut)];
+        r.room = Some(Room::Event(EventRoom {
+            id: EventId::WickShrine,
+            result: None,
+        }));
+        assert!(r.event_options()[1].1, "the Cut can go");
+        assert_eq!(r.event_pick(1, 0), Err(RunError::Eternal));
+        r.room = Some(Room::Event(EventRoom {
+            id: EventId::MirrorPool,
+            result: None,
+        }));
+        assert_eq!(r.event_pick(0, 0), Err(RunError::Eternal));
+        r.room = Some(Room::Rest);
+        assert_eq!(r.rest_remove(0), Err(RunError::Eternal));
+        assert_eq!(r.deck.len(), 2);
+        // With only the Brand left, the options that need a card are grayed out.
+        r.deck.truncate(1);
+        r.room = Some(Room::Event(EventRoom {
+            id: EventId::WickShrine,
+            result: None,
+        }));
+        assert!(!r.event_options()[1].1, "nothing removable");
+
+        let mut r = at(EventId::FacelessSmith);
+        r.event_choose(1).unwrap();
+        assert_eq!((r.max_hp, r.relics.len()), (63, 2));
+        assert!(r.deck.iter().all(|c| c.id != CardId::Brand));
+    }
+
+    #[test]
+    fn the_smith_is_rarer_than_the_rest() {
+        let mut rng = crate::seed::Seed::from_bits(9).stream(Stream::Events);
+        let smiths = (0..2000)
+            .filter(|_| EventId::roll(&[], &mut rng) == EventId::FacelessSmith)
+            .count();
+        assert!((10..=100).contains(&smiths), "about 2.4%: {smiths}");
     }
 
     #[test]

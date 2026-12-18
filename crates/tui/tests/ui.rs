@@ -1446,7 +1446,7 @@ fn the_library_opens_from_the_menu_and_returns_to_it() {
     assert_eq!(app.screen(), Screen::Library);
     let text = render(&mut app);
     assert!(
-        text.contains("Library") && text.contains("Cards (35)"),
+        text.contains("Library") && text.contains("Cards (39)"),
         "{text}"
     );
     assert!(text.contains("Cut") && text.contains("Shroud"), "{text}");
@@ -1507,7 +1507,7 @@ fn every_card_can_be_reached_and_seen_in_the_library() {
         assert!(text.contains(id.rarity().name()), "{text}");
         key(&mut app, KeyCode::Right);
     }
-    assert_eq!(app.library.cursor, 34, "stops at the last card");
+    assert_eq!(app.library.cursor, 38, "stops at the last card");
 }
 
 #[test]
@@ -1524,8 +1524,8 @@ fn the_card_grid_scrolls_by_rows() {
     key(&mut app, KeyCode::Up);
     assert_eq!((app.library.cursor, app.library.scroll), (0, 0));
     key(&mut app, KeyCode::End);
-    assert_eq!(app.library.cursor, 34);
-    assert_eq!(app.library.scroll, 3);
+    assert_eq!(app.library.cursor, 38);
+    assert_eq!(app.library.scroll, 4);
 }
 
 #[test]
@@ -4329,4 +4329,39 @@ fn curses_are_dark_cards_that_cannot_be_played() {
         gloam_tui::theme::card_border(CardId::Doubt),
         gloam_tui::theme::CURSE_GRAY
     );
+}
+
+#[test]
+fn an_eternal_card_is_grayed_out_in_a_removal_picker() {
+    use gloam_core::card::{CardId, CardRef};
+    let mut app = App::new(seed());
+    app.run.offers.clear();
+    app.run.deck = vec![CardRef::new(CardId::Brand), CardRef::new(CardId::Cut)];
+    app.run.room = Some(gloam_core::run::Room::Rest);
+    let at = entry_index(&app, gloam_tui::app::Choice::RestRemove);
+    app.cursor = at;
+    key(&mut app, KeyCode::Enter);
+    assert!(app.picking.is_some());
+    let text = render(&mut app);
+    assert!(text.contains("Brand") && text.contains("Eternal"), "{text}");
+    key(&mut app, KeyCode::Enter); // the Brand
+    assert!(
+        app.pick_preview.is_none() && app.run.deck.len() == 2,
+        "refused"
+    );
+    assert!(app.picking.is_some());
+}
+
+#[test]
+fn the_smith_event_shows_its_two_relics_and_its_brand() {
+    use gloam_core::event_room::EventId;
+    let mut app = at_event(EventId::FacelessSmith);
+    let text = render(&mut app);
+    for want in [
+        "The Faceless Smith",
+        "Take the brand",
+        "Add Brand to your deck.",
+    ] {
+        assert!(text.contains(want), "{want} missing\n{text}");
+    }
 }

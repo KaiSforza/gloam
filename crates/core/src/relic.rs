@@ -50,7 +50,7 @@ pub enum RelicId {
     CutpursesGlove,
     /// When a poisoned enemy dies, its Poison spreads to every other enemy.
     WidowsComb,
-    /// Your Block no longer expires at the start of your turn.
+    /// Keep up to 12 Block at the start of your turn.
     StillwaterPearl,
     /// Boss. Gain 1 Energy each turn. Draw 1 fewer card each turn.
     ObsidianCrown,
@@ -157,16 +157,18 @@ impl RelicId {
             RelicId::WidowsComb => {
                 "When a poisoned enemy dies, its Poison spreads to all other enemies."
             }
-            RelicId::StillwaterPearl => "Your Block no longer expires at the start of your turn.",
+            RelicId::StillwaterPearl => {
+                "At the start of your turn, keep up to 12 Block instead of losing it all."
+            }
             RelicId::ObsidianCrown => "Gain 1 Energy each turn. Draw 1 fewer card each turn.",
             RelicId::BloodiedBanner => {
                 "At the start of each combat, gain 3 Strength. Upon pickup, lose 12 max HP."
             }
             RelicId::OverfullSatchel => {
-                "Draw 2 extra cards each turn. Lose 3 HP at the start of each turn."
+                "Draw 2 extra cards each turn. Lose 3 HP at the start of each combat."
             }
             RelicId::ChaliceOfRot => {
-                "Enemies start combat with 4 Poison. You no longer heal after fights or at rest sites."
+                "Enemies start combat with 4 Poison. You can't heal at rest sites."
             }
         }
     }

@@ -72,6 +72,10 @@ pub enum Effect {
     DiscardRandom(u32),
     /// Damage to you that Block soaks up like any other (Burn).
     TakeDamage(i32),
+    /// Lose HP outright: Block doesn't help.
+    LoseHp(i32),
+    /// Draw this many fewer cards at the start of your next turn.
+    DrawLess(u32),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -98,6 +102,8 @@ pub struct CardDef {
     pub unplayable: bool,
     /// Happens at the end of your turn if the card is still in your hand.
     pub end_of_turn_in_hand: Vec<Effect>,
+    /// Can't be removed or transformed once it is in your deck.
+    pub eternal: bool,
 }
 
 /// A piece of a card's rules text. Numbers that statuses can change (damage,
@@ -145,7 +151,13 @@ impl CardDef {
             upgraded: false,
             unplayable: false,
             end_of_turn_in_hand: Vec::new(),
+            eternal: false,
         }
+    }
+
+    fn eternal(mut self) -> Self {
+        self.eternal = true;
+        self
     }
 
     fn unplayable(mut self) -> Self {
@@ -327,6 +339,8 @@ impl CardDef {
                 vec![text(format!("Gain {amount} {}.", status.name()))]
             }
             Effect::TakeDamage(n) => vec![text(format!("Take {n} damage."))],
+            Effect::LoseHp(n) => vec![text(format!("Lose {n} HP."))],
+            Effect::DrawLess(n) => vec![text(format!("Draw {n} fewer cards next turn."))],
             Effect::Draw(n) => vec![text(format!("Draw {n}."))],
             Effect::Energy(n) => vec![text(format!("Gain {n} Energy."))],
             Effect::AddToHand { card, count } => {
@@ -409,6 +423,7 @@ impl CardDef {
             (self.retain, "Retain."),
             (self.ethereal, "Ethereal."),
             (self.innate, "Innate."),
+            (self.eternal, "Eternal."),
         ] {
             if on {
                 sentences.push(vec![text(word)]);
@@ -595,10 +610,18 @@ pub enum CardId {
     Doubt,
     /// Unplayable; hurts if it is still in your hand at the end of your turn.
     Ache,
+    /// Unplayable and Ethereal: clogs a hand for a turn, then is gone for the fight.
+    Haze,
+    /// Unplayable; costs HP (past Block) if it is still in your hand at turn's end.
+    Gnaw,
+    /// Unplayable; slows your next draw if it is still in your hand at turn's end.
+    Torpor,
+    /// Unplayable and Eternal: it can never leave the deck.
+    Brand,
 }
 
 impl CardId {
-    pub const ALL: [CardId; 35] = [
+    pub const ALL: [CardId; 39] = [
         CardId::Cut,
         CardId::Shroud,
         CardId::Fade,
@@ -634,6 +657,10 @@ impl CardId {
         CardId::Burn,
         CardId::Doubt,
         CardId::Ache,
+        CardId::Haze,
+        CardId::Gnaw,
+        CardId::Torpor,
+        CardId::Brand,
     ];
 
     /// Cards that can appear as combat rewards and in shops: everything but
@@ -672,7 +699,14 @@ impl CardId {
         use CardRarity::*;
         match self {
             CardId::Cut | CardId::Shroud | CardId::Fade | CardId::Sting => Starter,
-            CardId::Sliver | CardId::Burn | CardId::Doubt | CardId::Ache => Special,
+            CardId::Sliver
+            | CardId::Burn
+            | CardId::Doubt
+            | CardId::Ache
+            | CardId::Haze
+            | CardId::Gnaw
+            | CardId::Torpor
+            | CardId::Brand => Special,
             CardId::VenomKiss
             | CardId::FesteringCut
             | CardId::CreepingRot
@@ -916,6 +950,18 @@ impl CardId {
             CardId::Ache => CardDef::new("Ache", 0, Curse, T::None, vec![])
                 .unplayable()
                 .end_of_turn_in_hand(vec![TakeDamage(1)]),
+            CardId::Haze => CardDef::new("Haze", 0, Curse, T::None, vec![])
+                .unplayable()
+                .ethereal(),
+            CardId::Gnaw => CardDef::new("Gnaw", 0, Curse, T::None, vec![])
+                .unplayable()
+                .end_of_turn_in_hand(vec![LoseHp(2)]),
+            CardId::Torpor => CardDef::new("Torpor", 0, Curse, T::None, vec![])
+                .unplayable()
+                .end_of_turn_in_hand(vec![DrawLess(2)]),
+            CardId::Brand => CardDef::new("Brand", 0, Curse, T::None, vec![])
+                .unplayable()
+                .eternal(),
             CardId::FleetingCut => CardDef::new(
                 "Fleeting Cut",
                 0,
@@ -971,7 +1017,13 @@ impl CardId {
             CardId::ColdRush => d.plus_draw(1),
             CardId::Ambush | CardId::FleetingCut => d.plus_damage(3),
             // Junk can't be improved.
-            CardId::Burn | CardId::Doubt | CardId::Ache => d.upgraded = false,
+            CardId::Burn
+            | CardId::Doubt
+            | CardId::Ache
+            | CardId::Haze
+            | CardId::Gnaw
+            | CardId::Torpor
+            | CardId::Brand => d.upgraded = false,
         }
         d
     }
@@ -1012,6 +1064,12 @@ impl CardRef {
     /// junk.
     pub fn upgradable(self) -> bool {
         !self.upgraded && !matches!(self.def().kind, CardKind::StatusCard | CardKind::Curse)
+    }
+
+    /// Whether it can leave the deck (by removal or transforming). Eternal
+    /// cards can't.
+    pub fn removable(self) -> bool {
+        !self.def().eternal
     }
 }
 
@@ -1069,7 +1127,7 @@ mod tests {
         for id in CardId::ALL {
             assert!(seen.insert(id), "{id:?} listed twice");
         }
-        assert_eq!(seen.len(), 35);
+        assert_eq!(seen.len(), 39);
     }
 
     #[test]
@@ -1080,7 +1138,14 @@ mod tests {
                 !STARTERS.contains(c)
                     && !matches!(
                         c,
-                        CardId::Sliver | CardId::Burn | CardId::Doubt | CardId::Ache
+                        CardId::Sliver
+                            | CardId::Burn
+                            | CardId::Doubt
+                            | CardId::Ache
+                            | CardId::Haze
+                            | CardId::Gnaw
+                            | CardId::Torpor
+                            | CardId::Brand
                     )
             })
             .collect();
@@ -1109,7 +1174,16 @@ mod tests {
             .collect();
         assert_eq!(
             special,
-            vec![CardId::Sliver, CardId::Burn, CardId::Doubt, CardId::Ache]
+            vec![
+                CardId::Sliver,
+                CardId::Burn,
+                CardId::Doubt,
+                CardId::Ache,
+                CardId::Haze,
+                CardId::Gnaw,
+                CardId::Torpor,
+                CardId::Brand,
+            ]
         );
     }
 
@@ -1190,6 +1264,35 @@ mod tests {
         );
         assert!(CardRef::new(CardId::Cut).upgradable());
         assert!(!CardRef::upgraded(CardId::Cut).upgradable());
+    }
+
+    #[test]
+    fn the_other_curses_say_what_they_do() {
+        for id in [CardId::Haze, CardId::Gnaw, CardId::Torpor, CardId::Brand] {
+            let d = id.def();
+            assert!(d.unplayable && d.kind == CardKind::Curse, "{id:?}");
+            assert!(!CardRef::new(id).upgradable());
+            assert_eq!(id.rarity(), CardRarity::Special);
+            assert!(!CardId::REWARD_POOL.contains(&id));
+        }
+        assert_eq!(CardId::Haze.def().description(), "Unplayable. Ethereal.");
+        assert_eq!(
+            CardId::Gnaw.def().description(),
+            "Unplayable. End of turn, if in hand: Lose 2 HP."
+        );
+        assert_eq!(
+            CardId::Torpor.def().description(),
+            "Unplayable. End of turn, if in hand: Draw 2 fewer cards next turn."
+        );
+        assert_eq!(CardId::Brand.def().description(), "Unplayable. Eternal.");
+        assert!(CardId::Brand.def().keywords().contains(&Keyword::Eternal));
+    }
+
+    #[test]
+    fn only_eternal_cards_cannot_leave_the_deck() {
+        for id in CardId::ALL {
+            assert_eq!(CardRef::new(id).removable(), id != CardId::Brand, "{id:?}");
+        }
     }
 
     #[test]
@@ -1320,6 +1423,7 @@ mod tests {
             Keyword::Discard,
             Keyword::Energy,
             Keyword::Dexterity,
+            Keyword::Eternal,
             Keyword::Power,
         ] {
             assert!(seen.contains(&k), "{k:?} appears on no card");

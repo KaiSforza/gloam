@@ -56,6 +56,8 @@ pub enum RunError {
     AlreadyUpgraded,
     /// The Chalice of Rot stops all healing from rests.
     CannotHeal,
+    /// An Eternal card can't be removed or transformed.
+    Eternal,
     /// You can't take that option now (too dear, or nothing to use it on).
     Unavailable,
     /// That option works on a card from your deck: choose one.
@@ -234,9 +236,7 @@ impl Run {
         self.rewards = None;
         self.act += 1;
         // The ancient finds you rested (before it prices its bargains).
-        if !self.relics.contains(&RelicId::ChaliceOfRot) {
-            self.hp = self.max_hp;
-        }
+        self.hp = self.max_hp;
         self.begin_act();
         Ok(())
     }
@@ -356,8 +356,9 @@ impl Run {
         if self.room != Some(Room::Rest) {
             return Err(RunError::WrongRoom);
         }
-        if deck_index >= self.deck.len() {
-            return Err(RunError::BadChoice);
+        let card = self.deck.get(deck_index).ok_or(RunError::BadChoice)?;
+        if !card.removable() {
+            return Err(RunError::Eternal);
         }
         self.room = None;
         let card = self.deck.remove(deck_index);
@@ -452,13 +453,14 @@ impl Run {
     /// each time it is bought during the run.
     pub fn buy_removal(&mut self, deck_index: usize) -> Result<CardRef, RunError> {
         let gold = self.gold;
-        let deck_len = self.deck.len();
+        let target = self.deck.get(deck_index).copied();
         let shop = self.shop_mut()?;
         if shop.removal_used {
             return Err(RunError::AlreadySold);
         }
-        if deck_index >= deck_len {
-            return Err(RunError::BadChoice);
+        let target = target.ok_or(RunError::BadChoice)?;
+        if !target.removable() {
+            return Err(RunError::Eternal);
         }
         if shop.removal_price > gold {
             return Err(RunError::NotEnoughGold);
@@ -620,8 +622,7 @@ impl Run {
                     }
                 }
                 self.hp = combat.player.hp;
-                let cursed = self.relics.contains(&RelicId::ChaliceOfRot);
-                if self.relics.contains(&RelicId::MarrowBead) && !cursed {
+                if self.relics.contains(&RelicId::MarrowBead) {
                     self.hp = (self.hp + MARROW_BEAD_HEAL).min(self.max_hp);
                 }
                 // Rewards use the stream of the fight just finished.
@@ -980,14 +981,14 @@ mod tests {
     }
 
     #[test]
-    fn the_chalice_of_rot_still_forbids_the_act_heal() {
+    fn the_chalice_of_rot_does_not_stop_the_act_heal() {
         let mut r = run();
         r.offers.clear();
         r.act_complete = true;
         r.relics.push(RelicId::ChaliceOfRot);
         r.hp = 10;
         r.next_act().unwrap();
-        assert_eq!(r.hp, 10);
+        assert_eq!(r.hp, r.max_hp);
     }
 
     #[test]
@@ -2051,13 +2052,13 @@ mod tests {
     }
 
     #[test]
-    fn the_chalice_stops_fight_and_rest_healing_but_not_ancient_heals() {
+    fn the_chalice_stops_rest_site_healing_only() {
         let mut r = ready();
         r.gain_relic(RelicId::ChaliceOfRot);
         r.gain_relic(RelicId::MarrowBead);
         r.hp = 30;
         won_fight(&mut r, RoomKind::Normal);
-        assert_eq!(r.hp, 30, "Marrow Bead does nothing under the Chalice");
+        assert_eq!(r.hp, 34, "Marrow Bead still works under the Chalice");
 
         let (mut r2, rest) = run_before(NodeKind::Rest);
         r2.gain_relic(RelicId::ChaliceOfRot);

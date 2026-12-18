@@ -428,6 +428,7 @@ pub fn run_error_text(e: RunError) -> &'static str {
         RunError::AlreadySold => "Already sold.",
         RunError::AlreadyUpgraded => "That card is already upgraded.",
         RunError::CannotHeal => "The Chalice of Rot forbids healing.",
+        RunError::Eternal => "An Eternal card can't leave your deck.",
         RunError::Unavailable => "You can't do that right now.",
         RunError::NeedsCard => "Choose a card first.",
     }
@@ -984,6 +985,16 @@ impl App {
                             up.cost
                         );
                         return Entry::new(Choice::Pick(i), title, detail).color(color);
+                    }
+                    if matches!(kind, Some(PickKind::Remove | PickKind::Transform))
+                        && !card.removable()
+                    {
+                        return Entry::new(
+                            Choice::Pick(i),
+                            title,
+                            "Eternal: it can't leave your deck.",
+                        )
+                        .enabled(false);
                     }
                     Entry::new(Choice::Pick(i), title, def.description()).color(color)
                 })

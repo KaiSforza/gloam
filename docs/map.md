@@ -11,7 +11,7 @@ not discussed and are easy to change. Event rooms have a page of their own: [eve
    choose, see what happened, then continue.
    Unclaimed rewards stay available until the next room is entered.
 4. Beat the boss to finish the act. The next act has a new map and the next ancient, and
-   you arrive at the ancient fully healed (unless you carry the Chalice of Rot).
+   you arrive at the ancient fully healed.
 
 `Run::available_nodes` lists where the player may go. It is empty while a boon or
 room is still pending, and once the boss is beaten. Unclaimed rewards don't block

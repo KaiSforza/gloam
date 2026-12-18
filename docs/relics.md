@@ -16,14 +16,14 @@
 | Cutpurse's Glove | uncommon | The first 0-cost card you play each turn draws a card    |
 | Widow's Comb     | rare     | When a poisoned enemy dies, its Poison spreads to all    |
 |                  |          | other living enemies                                     |
-| Stillwater Pearl | rare     | Your Block no longer expires at the start of your turn   |
+| Stillwater Pearl | rare     | Keep up to 12 Block at the start of your turn            |
 | Obsidian Crown   | boss     | Gain 1 Energy each turn. Draw 1 fewer card each turn     |
 | Bloodied Banner  | boss     | Start of combat: gain 3 Strength. On pickup: lose 12 max |
 |                  |          | HP                                                       |
 | Overfull Satchel | boss     | Draw 2 extra cards each turn. Lose 3 HP at the start of  |
-|                  |          | each turn (Block doesn't help)                           |
-| Chalice of Rot   | boss     | Enemies start combat with 4 Poison. No healing after     |
-|                  |          | fights or at rest sites                                  |
+|                  |          | each combat (Block doesn't help)                         |
+| Chalice of Rot   | boss     | Enemies start combat with 4 Poison. No healing at rest   |
+|                  |          | sites                                                    |
 
 ## How they work
 
@@ -36,14 +36,16 @@
   counts). Once per turn.
 - **Widow's Comb:** spreads the dead enemy's full Poison to every other living enemy. It
   also works when Poison itself kills. Nothing happens if it was the last enemy.
-- **Stillwater Pearl:** Block carries into every later turn and stacks.
+- **Stillwater Pearl:** at the start of your turn your Block drops to 12 if it is higher,
+  and is otherwise all kept (so it stacks, up to 12).
 - **Obsidian Crown:** the extra Energy and the smaller draw both apply from turn 1.
-- **Overfull Satchel:** the 3 HP is lost before you draw, ignores Block, and can kill
-  you.
+- **Overfull Satchel:** the 3 HP is lost once, as the combat starts, before you draw.
+  It ignores Block and can kill you.
 - **Bloodied Banner:** the Strength arrives with each combat. The max HP loss happens
   once, on pickup, and never takes you below 1.
-- **Chalice of Rot:** stops Marrow Bead and the "Rest" option at rest sites (you can
-  still upgrade or remove a card there). It does not stop an ancient's full heal.
+- **Chalice of Rot:** stops the "Rest" option at rest sites (you can still upgrade or
+  remove a card there). It does not stop Marrow Bead, an ancient's full heal or an
+  event's heal.
 
 ## Where they come from
 

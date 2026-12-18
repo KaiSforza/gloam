@@ -77,7 +77,11 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         .map(|&card| Item {
             card,
             // Already upgraded cards can't be upgraded again.
-            dim: kind == Some(PickKind::Upgrade) && !card.upgradable(),
+            dim: match kind {
+                Some(PickKind::Upgrade) => !card.upgradable(),
+                Some(PickKind::Remove | PickKind::Transform) => !card.removable(),
+                None => false,
+            },
         })
         .collect();
     let cursor = app.cursor.min(back);

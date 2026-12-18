@@ -36,6 +36,10 @@ Rolls use the `Events` stream, keyed by act and room, so a seed always plays the
 | The Mirror Pool     | Shrine | Transform a card (free), or drink to heal 25%.         |
 | The Pale Tithe      | Curse  | A relic and a Doubt, or 150 gold and an Ache.          |
 | A Lamp in the Reeds | Ambush | Follow the light: an elite fight and its rewards.      |
+| The Fog Peddler     | Curse  | 100 gold and 2 Haze, or upgrade a card and 1 Haze.     |
+| The Hungry Reeds    | Curse  | A Gnaw and an upgrade, or a Gnaw and 200 gold.         |
+| The Sleeper's Bed   | Curse  | Heal 40% and a Torpor, or just heal 15%.               |
+| The Faceless Smith  | Rare   | Two relics and a Brand, or one relic for 10% max HP.   |
 
 Every event can also be walked past. The ambush fight is saved like any other, as it
 was before it began.
@@ -45,14 +49,28 @@ was before it began.
 A curse is a card you take on by choice. It is a new kind of card (shown as "Curse" with
 a dark gray border), it never appears as a reward or in a shop, and it can't be upgraded.
 Once it is in your deck it is yours until you pay to remove it (at a rest site or a
-shop), or transform it at the Mirror Pool.
+shop), or transform it at the Mirror Pool. The exception is **Eternal**.
 
-| Card  | Cost | Effect                                              |
-| ----- | ---- | --------------------------------------------------- |
-| Doubt | -    | Unplayable.                                         |
-| Ache  | -    | Unplayable. End of turn, if in hand: Take 1 damage. |
+| Card   | Cost | Effect                                                             |
+| ------ | ---- | ------------------------------------------------------------------ |
+| Doubt  | -    | Unplayable.                                                        |
+| Ache   | -    | Unplayable. End of turn, if in hand: Take 1 damage.                |
+| Haze   | -    | Unplayable. Ethereal.                                              |
+| Gnaw   | -    | Unplayable. End of turn, if in hand: Lose 2 HP.                    |
+| Torpor | -    | Unplayable. End of turn, if in hand: Draw 2 fewer cards next turn. |
+| Brand  | -    | Unplayable. Eternal.                                               |
 
-Both are unplayable, so they are dead draws that thin your hand.
+All of them are unplayable, so they are dead draws that thin your hand. The rest:
+
+- **Ache** hurts like any damage: Block soaks it up.
+- **Gnaw** makes you *lose* HP, so Block doesn't help. It can't kill you by itself
+  any faster than Poison can.
+- **Haze** is Ethereal: it clogs one hand, then is exhausted for the rest of the fight.
+- **Torpor** takes 2 off your draw at the start of your next turn (more with more
+  Torpors in hand). It only affects that one turn, and never draws below nothing.
+- **Brand** is **Eternal**: it can't be removed at a rest site, a shop or a shrine, and
+  can't be transformed. Rest sites and shops gray it out in the picker. It is only given
+  by the Faceless Smith, who is rare (weighted 2 against 10 for every other event).
 
 ## Adding an event
 

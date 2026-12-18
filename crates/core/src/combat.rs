@@ -12,6 +12,8 @@ use crate::status::{Status, Statuses};
 use std::mem;
 
 pub const HAND_SIZE: u32 = 5;
+/// The most Block the Stillwater Pearl lets you keep into the next turn.
+pub const PEARL_BLOCK_CAP: i32 = 12;
 pub const MAX_HAND: usize = 10;
 pub const ENERGY_PER_TURN: i32 = 3;
 /// The most enemies that can be on the field at once.
@@ -106,6 +108,8 @@ pub struct Combat {
     pending_spawns: Vec<(usize, EnemyKind, bool)>,
     /// The enemies are taking their turns.
     in_enemy_phase: bool,
+    /// Cards to draw fewer at the start of the next turn.
+    draw_penalty: u32,
     /// uid for the next card created during the fight.
     next_uid: u32,
     events: Vec<Event>,
@@ -241,6 +245,7 @@ impl Combat {
             glove_used: false,
             pending_spawns: Vec::new(),
             in_enemy_phase: false,
+            draw_penalty: 0,
             next_uid,
             events: Vec::new(),
         };
@@ -256,6 +261,13 @@ impl Combat {
             c.relic_triggered(RelicId::ChaliceOfRot);
             for i in 0..c.enemies.len() {
                 c.apply_status(Combatant::Enemy(i), Status::Poison, 4);
+            }
+        }
+        if c.has_relic(RelicId::OverfullSatchel) {
+            c.relic_triggered(RelicId::OverfullSatchel);
+            c.hit(Combatant::Player, 3, true);
+            if c.check_end() {
+                return c;
             }
         }
         c.start_player_turn();
@@ -607,7 +619,9 @@ impl Combat {
         self.turn += 1;
         self.events.push(Event::TurnStarted { turn: self.turn });
         self.glove_used = false;
-        if !self.has_relic(RelicId::StillwaterPearl) {
+        if self.has_relic(RelicId::StillwaterPearl) {
+            self.player.block = self.player.block.min(PEARL_BLOCK_CAP);
+        } else {
             self.player.block = 0;
         }
         self.player.energy = self.energy_per_turn();
@@ -634,13 +648,6 @@ impl Combat {
                 self.apply_status(Combatant::Enemy(i), Status::Poison, miasma);
             }
         }
-        if self.has_relic(RelicId::OverfullSatchel) {
-            self.relic_triggered(RelicId::OverfullSatchel);
-            self.hit(Combatant::Player, 3, true);
-            if self.check_end() {
-                return;
-            }
-        }
         let mut draw = HAND_SIZE;
         if self.has_relic(RelicId::ObsidianCrown) {
             draw -= 1;
@@ -652,6 +659,8 @@ impl Combat {
             self.relic_triggered(RelicId::PaleWick);
             draw += 2;
         }
+        // Torpor and its kin, from the turn before.
+        draw = draw.saturating_sub(mem::take(&mut self.draw_penalty));
         self.draw_cards(draw);
         self.phase = Phase::PlayerTurn;
     }
@@ -822,6 +831,10 @@ impl Combat {
             Effect::TakeDamage(n) => {
                 self.hit(Combatant::Player, n, false);
             }
+            Effect::LoseHp(n) => {
+                self.hit(Combatant::Player, n, true);
+            }
+            Effect::DrawLess(n) => self.draw_penalty += n,
         }
     }
 
@@ -2478,6 +2491,20 @@ mod tests {
     }
 
     #[test]
+    fn the_pearl_keeps_at_most_12_block() {
+        let mut c = fight_relics(&[RelicId::StillwaterPearl], &[LEECH]);
+        c.enemies[0].intent = EnemyMove::WispFlicker;
+        c.player.block = 30;
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.player.block, PEARL_BLOCK_CAP);
+        assert_eq!(PEARL_BLOCK_CAP, 12);
+        c.player.block = 7;
+        c.enemies[0].intent = EnemyMove::WispFlicker;
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.player.block, 7, "less than the cap is all kept");
+    }
+
+    #[test]
     fn block_expires_normally_without_the_pearl() {
         let mut c = fight(&[LEECH]);
         c.enemies[0].intent = EnemyMove::WispFlicker;
@@ -2504,13 +2531,13 @@ mod tests {
     }
 
     #[test]
-    fn overfull_satchel_draws_more_and_hurts_every_turn() {
+    fn overfull_satchel_draws_more_every_turn_but_hurts_once_per_combat() {
         let mut c = fight_relics(&[RelicId::OverfullSatchel], &[LEECH]);
         assert_eq!(c.hand.len(), 7);
         assert_eq!(c.player.hp, 77);
         c.enemies[0].intent = EnemyMove::WispFlicker; // harmless
         c.apply(Action::EndTurn).unwrap();
-        assert_eq!(c.player.hp, 74);
+        assert_eq!(c.player.hp, 77, "not again at the next turn");
         assert_eq!(c.hand.len(), 7);
     }
 
@@ -2531,15 +2558,38 @@ mod tests {
     }
 
     #[test]
-    fn the_satchel_ignores_block() {
-        let mut c = fight_relics(
-            &[RelicId::OverfullSatchel, RelicId::StillwaterPearl],
-            &[LEECH],
-        );
-        c.player.block = 50;
+    fn gnaw_costs_hp_that_block_does_not_stop() {
+        let mut c = fight(&[LEECH]);
+        c.enemies[0].intent = EnemyMove::WispFlicker;
+        set_hand(&mut c, &[CardId::Gnaw, CardId::Gnaw]);
+        c.player.block = 20;
+        let hp = c.player.hp;
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.player.hp, hp - 4);
+    }
+
+    #[test]
+    fn haze_is_exhausted_at_end_of_turn_and_costs_nothing() {
+        let mut c = fight(&[LEECH]);
+        c.enemies[0].intent = EnemyMove::WispFlicker;
+        set_hand(&mut c, &[CardId::Haze]);
+        let hp = c.player.hp;
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.player.hp, hp);
+        assert!(c.exhaust.iter().any(|x| x.id == CardId::Haze));
+        assert!(!c.discard.iter().any(|x| x.id == CardId::Haze));
+    }
+
+    #[test]
+    fn torpor_slows_only_the_next_draw() {
+        let mut c = fight(&[LEECH]);
+        c.enemies[0].intent = EnemyMove::WispFlicker;
+        set_hand(&mut c, &[CardId::Torpor, CardId::Torpor]);
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.hand.len(), 1, "5 drawn, less 2 for each Torpor");
         c.enemies[0].intent = EnemyMove::WispFlicker;
         c.apply(Action::EndTurn).unwrap();
-        assert_eq!(c.player.hp, 74, "the loss skips Block");
+        assert_eq!(c.hand.len(), 5, "back to normal");
     }
 
     #[test]
