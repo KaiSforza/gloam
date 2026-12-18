@@ -11,16 +11,32 @@ cheaper. Two builds: many small hits that stack Strength, and a few heavy hits t
 The tension to design for: with 2 energy, a 3-cost card can't be played without help, and
 every way of getting help costs cards or energy of its own.
 
+### Starter deck
+
+Twelve cards, like the Haunter's. No card in it exhausts.
+
+| Count | Card     | Cost | Effect                           |
+| ----- | -------- | ---- | -------------------------------- |
+| 5     | Singe    | 1    | Deal 6 damage.                   |
+| 5     | Shutter  | 1    | Gain 5 Block.                    |
+| 1     | Kindling | 0    | Gain 1 Energy next turn. Draw 1. |
+| 1     | Flare    | 0    | Deal 4 damage. Gain 1 Energy.    |
+
+The starter relic is Keeper's Lantern: the first card you play each turn costs 1 less.
+With 2 energy and the Lantern, the first turn plays like the Haunter's. The two 0-cost
+cards soften a bad opening hand. There is no heavy card in the deck: the first one should
+arrive as a reward, with a reason to build toward it.
+
 ### Energy
 
-| Card           | Cost | Effect                                  |
-| -------------- | ---- | --------------------------------------- |
-| Trim the Wick  | 0    | Gain 1 Energy. Exhaust.                 |
-| Kindling       | 0    | Gain 1 Energy next turn. Draw 1.        |
-| Bank the Coals | 1    | Gain 2 Energy next turn.                |
-| Lamp Oil       | 1    | Gain 3 Energy next turn. Exhaust.       |
-| Flare          | 0    | Deal 4 damage. Gain 1 Energy next turn. |
-| Guttering      | 1    | Gain 2 Energy. Lose 3 HP. Exhaust.      |
+| Card           | Cost | Effect                             |
+| -------------- | ---- | ---------------------------------- |
+| Trim the Wick  | 0    | Gain 1 Energy. Exhaust.            |
+| Kindling       | 0    | Gain 1 Energy next turn. Draw 1.   |
+| Bank the Coals | 1    | Gain 2 Energy next turn.           |
+| Lamp Oil       | 1    | Gain 3 Energy next turn. Exhaust.  |
+| Flare          | 0    | Deal 4 damage. Gain 1 Energy.      |
+| Guttering      | 1    | Gain 2 Energy. Lose 3 HP. Exhaust. |
 
 ### Making cards cheaper
 
