@@ -3639,3 +3639,58 @@ fn the_shop_can_be_pointed_at_and_clicked() {
     click_hit(&mut app, Hit::Choice(leave));
     assert_eq!(app.screen(), Screen::Map);
 }
+
+/// The color of the cell at (x, y) after drawing.
+fn fg_at(app: &mut App, x: u16, y: u16) -> Color {
+    let mut terminal = Terminal::new(TestBackend::new(W, H)).unwrap();
+    terminal.draw(|f| view::draw(app, f)).unwrap();
+    terminal.backend().buffer()[(x, y)].fg
+}
+
+/// The bottom left corner of the (unraised) hand card `i`.
+fn hand_corner(app: &mut App, i: usize) -> (u16, u16) {
+    render(app);
+    let r = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::Card(i))
+        .expect("a hand card")
+        .rect;
+    (r.x, r.y + gloam_tui::widgets::CARD_H)
+}
+
+#[test]
+fn discarding_is_loudly_not_playing() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    let (x, y) = hand_corner(&mut app, 1);
+    assert_ne!(fg_at(&mut app, x, y), theme::BAD);
+    app.combat.as_mut().unwrap().combat.phase = Phase::Discarding { count: 1 };
+    let text = render(&mut app);
+    assert!(
+        text.contains("DISCARD") && text.contains("not a play"),
+        "{text}"
+    );
+    assert_eq!(
+        fg_at(&mut app, x, y),
+        theme::BAD,
+        "the hand has red frames while discarding"
+    );
+}
+
+#[test]
+fn aiming_a_card_dims_the_rest_of_the_hand() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    {
+        let ui = app.combat.as_mut().unwrap();
+        ui.combat.hand[0].id = gloam_core::card::CardId::Cut;
+        ui.select(0);
+    }
+    let (x, y) = hand_corner(&mut app, 1);
+    key(&mut app, KeyCode::Enter);
+    assert!(app.combat.as_ref().unwrap().targeting.is_some());
+    let text = render(&mut app);
+    assert!(text.contains("AIMING"), "{text}");
+    assert_eq!(fg_at(&mut app, x, y), theme::DIM);
+}

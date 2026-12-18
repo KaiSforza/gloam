@@ -461,22 +461,56 @@ fn prompt(ui: &CombatUi) -> Line<'static> {
             bold(theme::BAD),
         );
     }
-    if ui.targeting.is_some() {
-        return Line::styled(
-            "Choose a target:  ←/→ select   Enter confirm   Esc cancel   (or click an enemy)",
-            bold(theme::SELECT),
-        );
-    }
-    if let Phase::Discarding { count } = c.phase {
-        return Line::styled(
-            format!("Choose {count} card(s) to discard:  ←/→ select   Enter discard"),
-            bold(theme::SELECT),
-        );
-    }
     Line::styled(
         "←/→ or 1-9 select   Enter play   e end turn   d deck   p piles   o options   q quit",
         fg(theme::DIM),
     )
+}
+
+/// A bar across the screen for the states where a click does something other
+/// than play a card, so a stray one can't be mistaken for a play.
+fn mode_bar(ui: &CombatUi) -> Option<(String, Color)> {
+    if ui.targeting.is_some() {
+        return Some((
+            "  AIMING   Choose a target: click an enemy, or ←/→ and Enter.   Esc cancels  "
+                .to_string(),
+            theme::SELECT,
+        ));
+    }
+    if let Phase::Discarding { count } = ui.combat.phase {
+        let what = if count == 1 {
+            "a card".to_string()
+        } else {
+            format!("{count} cards")
+        };
+        return Some((
+            format!(
+                "  DISCARD   Choose {what} to throw away: this is not a play.   ←/→ select, Enter discards  "
+            ),
+            theme::BAD,
+        ));
+    }
+    None
+}
+
+/// Give a card's frame a color, leaving its text and cost alone.
+fn tint_border(f: &mut Frame, rect: Rect, color: Color) {
+    let buf = f.buffer_mut();
+    let edge = |s: &str| matches!(s, "─" | "│" | "╭" | "╮" | "╰" | "╯");
+    for x in rect.x..rect.right() {
+        for y in [rect.y, rect.bottom() - 1] {
+            if edge(buf[(x, y)].symbol()) {
+                buf[(x, y)].set_style(Style::new().fg(color).add_modifier(Modifier::BOLD));
+            }
+        }
+    }
+    for y in rect.y..rect.bottom() {
+        for x in [rect.x, rect.right() - 1] {
+            if edge(buf[(x, y)].symbol()) {
+                buf[(x, y)].set_style(Style::new().fg(color).add_modifier(Modifier::BOLD));
+            }
+        }
+    }
 }
 
 fn draw_log(f: &mut Frame, area: Rect, ui: &CombatUi) {
@@ -497,8 +531,26 @@ fn draw_log(f: &mut Frame, area: Rect, ui: &CombatUi) {
     while lines.len() < 2 {
         lines.insert(0, Line::raw(""));
     }
-    lines.push(prompt(ui).alignment(Alignment::Left));
-    f.render_widget(Paragraph::new(lines), area);
+    match mode_bar(ui) {
+        Some((text, color)) => {
+            f.render_widget(Paragraph::new(lines), area);
+            let bar = Rect::new(area.x, area.y + 2, area.width, 1);
+            let style = Style::new()
+                .fg(Color::Rgb(0, 0, 0))
+                .bg(color)
+                .add_modifier(Modifier::BOLD);
+            f.render_widget(
+                Paragraph::new(Line::styled(text, style))
+                    .style(style)
+                    .alignment(Alignment::Center),
+                bar,
+            );
+        }
+        None => {
+            lines.push(prompt(ui).alignment(Alignment::Left));
+            f.render_widget(Paragraph::new(lines), area);
+        }
+    }
 }
 
 fn draw_hand(
@@ -532,7 +584,9 @@ fn draw_hand(
         // The selected card is raised one row.
         let y = if selected { area.y } else { area.y + 1 };
         let rect = Rect::new(x, y, CARD_W, CARD_H);
-        let playable = discarding || c.can_play(i);
+        // While aiming, only the card being aimed stays lit.
+        let aiming_elsewhere = ui.targeting.is_some_and(|t| t.hand_index != i);
+        let playable = (discarding || c.can_play(i)) && !aiming_elsewhere;
         // A card still flying in from the draw pile isn't there yet.
         let arrived = !anim.hidden(card.uid);
         if arrived {
@@ -543,6 +597,10 @@ fn draw_hand(
                 CardLook { selected, playable },
                 &ui.card_segments(i),
             );
+            // A discard is a different thing to do with a card: red frames.
+            if discarding {
+                tint_border(f, rect, theme::BAD);
+            }
         }
         hits.push(HitRegion {
             rect: Rect::new(home, area.y, CARD_W, CARD_H + 1),

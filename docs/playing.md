@@ -127,7 +127,10 @@ Ctrl-C while it is open quits straight away.
 - **Game words are highlighted** in card text, and the selected card pops up an
   explanation of each one (Weak, Poison, Exhaust, ...) and of its upgrade. The popup
   hides while you are aiming, so the enemies stay in view.
-- Cards that make you discard (like Fade) ask you to choose the card to discard.
+- Cards that make you discard (like Fade) ask you to choose the card to discard. A red
+  DISCARD bar appears under the fight and your hand gets red frames, so a click there
+  can't be mistaken for playing a card. While aiming, a yellow AIMING bar shows and the
+  cards you are not aiming are dimmed.
 
 ## A run
 
