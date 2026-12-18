@@ -81,6 +81,7 @@ fn click_hit(app: &mut App, hit: Hit) {
 /// Get through the ancient and into the first fight.
 fn into_fight(app: &mut App) {
     key(app, KeyCode::Enter); // ancient: first boon
+    app.tick(view::PLANT_MS); // (with animations on, they plant their staff first)
     assert_eq!(app.screen(), Screen::Map);
     key(app, KeyCode::Enter); // first available node
     assert_eq!(app.screen(), Screen::Combat);
@@ -4650,4 +4651,56 @@ fn the_ancients_speak_differently_to_each_character() {
         }
         assert_ne!(said[0], said[1], "{who:?} says the same to everyone");
     }
+}
+
+#[test]
+fn the_ancient_plants_their_staff_before_the_offer_is_taken() {
+    let mut app = App::new(seed());
+    app.set_anim_speed(AnimSpeed::Normal);
+    assert_eq!(app.screen(), Screen::Ancient);
+    assert!(app.animating(), "the ancient is always moving a little");
+    render(&mut app);
+    key(&mut app, KeyCode::Enter);
+    // Not yet: the staff comes down first.
+    assert_eq!(app.screen(), Screen::Ancient);
+    assert!(!app.run.offers.is_empty());
+    app.tick(200);
+    let during = render(&mut app);
+    assert_eq!(app.screen(), Screen::Ancient, "{during}");
+    app.tick(view::PLANT_MS);
+    assert_ne!(app.screen(), Screen::Ancient);
+    assert!(app.run.offers.is_empty());
+}
+
+#[test]
+fn any_key_cuts_the_staff_short_and_only_does_that() {
+    let mut app = App::new(seed());
+    app.set_anim_speed(AnimSpeed::Normal);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Ancient);
+    key(&mut app, KeyCode::Char(' '));
+    assert!(app.run.offers.is_empty(), "the offer was taken at once");
+    assert!(app.flourish.is_none());
+}
+
+#[test]
+fn with_animations_off_the_offer_is_taken_at_once_and_the_picture_is_still() {
+    let mut app = App::new(seed());
+    let a = render(&mut app);
+    app.tick(1700);
+    let b = render(&mut app);
+    assert_eq!(a, b, "nothing moves when animations are off");
+    assert!(!app.animating());
+    key(&mut app, KeyCode::Enter);
+    assert_ne!(app.screen(), Screen::Ancient);
+}
+
+#[test]
+fn the_ancient_screen_changes_as_time_passes_when_animations_are_on() {
+    let mut app = App::new(seed());
+    app.set_anim_speed(AnimSpeed::Normal);
+    let a = render(&mut app);
+    app.tick(500);
+    let b = render(&mut app);
+    assert_ne!(a, b, "the weather should drift");
 }

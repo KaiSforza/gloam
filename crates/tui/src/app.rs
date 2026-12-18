@@ -513,6 +513,11 @@ pub struct App {
     /// The last finished frame, for wiping from it to the next screen.
     pub prev_frame: Option<ratatui::buffer::Buffer>,
     pub last_key: Option<(u8, Screen)>,
+    /// An offer the ancient is taking (with the clock when it began): they plant
+    /// their staff first, then it happens.
+    pub flourish: Option<(Choice, u64)>,
+    /// The offer last looked at on the ancient's screen, and since when.
+    pub glance: (usize, u64),
     /// Milliseconds since the app started, from `tick`.
     pub clock: u64,
     /// The card whose explanation is waiting to appear, or showing.
@@ -590,6 +595,8 @@ impl App {
             anchors: Anchors::default(),
             prev_frame: None,
             last_key: None,
+            flourish: None,
+            glance: (0, 0),
             clock: 0,
             tip: None,
             hover: None,
@@ -751,11 +758,31 @@ impl App {
             self.run_ms += dt_ms;
         }
         self.anim.tick(dt_ms, &self.anchors);
+        if self
+            .flourish
+            .is_some_and(|(_, t0)| self.clock.saturating_sub(t0) >= crate::view::PLANT_MS)
+        {
+            self.finish_flourish();
+        }
     }
 
-    /// Something is moving, so the screen should redraw quickly.
+    /// Something is moving, so the screen should redraw quickly. The ancient is
+    /// always moving a little: blinking, breathing, smoking.
     pub fn animating(&self) -> bool {
         self.anim.busy()
+            || (self.anim.enabled() && self.mode == Mode::Run && self.screen() == Screen::Ancient)
+    }
+
+    /// The ancient has planted their staff: now the offer is taken.
+    fn finish_flourish(&mut self) {
+        let Some((choice, _)) = self.flourish.take() else {
+            return;
+        };
+        self.activate_now(choice);
+        self.sync();
+        self.record_if_ended();
+        self.queue_save();
+        self.flush_anim();
     }
 
     /// Hand the fight's new events to the animator.
@@ -1387,6 +1414,19 @@ impl App {
     }
 
     fn activate(&mut self, choice: Choice) {
+        // The ancient plants their staff before an offer is taken. Any key skips it.
+        if matches!(choice, Choice::Boon(_))
+            && self.anim.enabled()
+            && self.flourish.is_none()
+            && self.screen() == Screen::Ancient
+        {
+            self.flourish = Some((choice, self.clock));
+            return;
+        }
+        self.activate_now(choice);
+    }
+
+    fn activate_now(&mut self, choice: Choice) {
         // Where the card being claimed is on screen, before it disappears.
         let claimed_spot = if self.anim.enabled() && matches!(choice, Choice::RewardCard(_)) {
             self.entries()
@@ -2013,6 +2053,11 @@ impl App {
             })
         ) {
             self.anim.finish_all();
+            // The press that cuts the ancient short only does that.
+            if self.flourish.is_some() {
+                self.finish_flourish();
+                return;
+            }
         }
         match event {
             Event::Key(k) if k.kind == KeyEventKind::Press => self.on_key(*k),

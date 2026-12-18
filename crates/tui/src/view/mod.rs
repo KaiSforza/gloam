@@ -2,6 +2,8 @@
 //! so mouse input always matches what is on screen.
 
 mod ancient;
+mod ancient_look;
+pub use ancient_look::PLANT_MS;
 mod combat;
 mod grid;
 mod history;

@@ -4,9 +4,10 @@
 use crate::anim::mix;
 use crate::app::{App, Hit, HitRegion};
 use crate::theme::{self, bold, fg};
+use crate::view::ancient_look::{BG, Pose, drift, look, picture, scramble};
 use crate::view::menu::draw_previews;
-use crate::widgets::{art_lines, wrap_text};
-use gloam_core::ancient::{Ancient, Tier};
+use crate::widgets::wrap_text;
+use gloam_core::ancient::Tier;
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::{Color, Modifier, Style};
@@ -18,52 +19,6 @@ const TILE_H: u16 = 7;
 const GAP: u16 = 2;
 /// Rows above the picture for the name and the greeting.
 const BANNER_H: u16 = 3;
-
-/// Colours and the weather of each ancient's corner of the Mire.
-struct Look {
-    body: Color,
-    glow: Color,
-    /// What drifts about the screen, and how often (out of 100 cells).
-    motes: &'static [char],
-    density: u64,
-    mote_color: Color,
-}
-
-fn look(who: Ancient) -> Look {
-    match who {
-        Ancient::Lamplighter => Look {
-            body: Color::Rgb(214, 170, 104),
-            glow: Color::Rgb(255, 232, 130),
-            motes: &['·', '∙', '·', '░'],
-            density: 5,
-            mote_color: Color::Rgb(150, 112, 60),
-        },
-        Ancient::Gravewarden => Look {
-            body: Color::Rgb(150, 172, 200),
-            glow: Color::Rgb(120, 255, 190),
-            motes: &['░', '░', '·', '▒'],
-            density: 6,
-            mote_color: Color::Rgb(70, 86, 108),
-        },
-        Ancient::Ashweather => Look {
-            body: Color::Rgb(186, 164, 158),
-            glow: Color::Rgb(255, 150, 70),
-            motes: &['.', '·', ',', '˙'],
-            density: 7,
-            mote_color: Color::Rgb(112, 98, 96),
-        },
-    }
-}
-
-/// A cheap, fixed scramble of a cell: the same cell is always the same.
-fn scramble(x: u16, y: u16, salt: u64) -> u64 {
-    let mut h = (x as u64).wrapping_mul(0x9E37_79B1) ^ (y as u64).wrapping_mul(0x85EB_CA6B) ^ salt;
-    h ^= h >> 15;
-    h = h.wrapping_mul(0x2C1B_3C6D);
-    h ^= h >> 12;
-    h = h.wrapping_mul(0x297A_2D39);
-    h ^ (h >> 15)
-}
 
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     let who = app.run.ancient;
@@ -92,7 +47,19 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         (art.len() as u16).min(inner.height.saturating_sub(BANNER_H)),
     );
 
-    let cells: Vec<Vec<char>> = art.iter().map(|l| l.chars().collect()).collect();
+    // Where they are in their idle motions. Nothing moves with animations off.
+    if cursor != app.glance.0 {
+        app.glance = (cursor, app.clock);
+    }
+    let pose = Pose {
+        clock: app.clock,
+        live: app.anim.enabled(),
+        glance_ms: app.clock.saturating_sub(app.glance.1),
+        plant_ms: app.flourish.map(|(_, t0)| app.clock.saturating_sub(t0)),
+    };
+    let cells = picture(who, &pose);
+    let (dx, dy) = drift(&look, &pose);
+
     // Weather first, so the picture and the offers sit in it.
     let salt = who as u64 * 7919 + 13;
     let buf = f.buffer_mut();
@@ -106,29 +73,36 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
                 && y < art_rect.bottom()
                 && cells[(y - art_rect.y) as usize]
                     .get((x - art_rect.x) as usize)
-                    .is_some_and(|c| *c != ' ');
+                    .is_some_and(|c| c.is_some());
             // The banner's rows stay clear so the words can be read.
             if in_art || y < inner.y + BANNER_H {
                 continue;
             }
-            let h = scramble(x, y, salt);
+            let h = scramble(x as i64 + dx, y as i64 + dy, salt);
             if h % 100 < look.density {
                 let ch = look.motes[(h >> 8) as usize % look.motes.len()];
                 // Thinner and dimmer towards the top.
                 let fade = 0.45 + 0.55 * (y - inner.y) as f32 / inner.height.max(1) as f32;
                 let cell = &mut buf[(x, y)];
                 cell.set_char(ch);
-                cell.set_fg(mix(Color::Rgb(18, 18, 26), look.mote_color, fade));
+                cell.set_fg(mix(BG, look.mote_color, fade));
             }
         }
     }
 
-    // The picture, fading into the dark towards its hem.
-    for (i, line) in art.iter().enumerate().take(art_rect.height as usize) {
-        let t = i as f32 / art.len().max(1) as f32;
-        let body = mix(look.body, Color::Rgb(40, 40, 54), t * t * 0.55);
-        let row = Rect::new(art_rect.x, art_rect.y + i as u16, art_rect.width, 1);
-        f.render_widget(Paragraph::new(art_lines(&[line], body, look.glow)), row);
+    // The picture, each part in its own colours.
+    for (j, row) in cells.iter().enumerate().take(art_rect.height as usize) {
+        for (i, cell) in row.iter().enumerate().take(art_rect.width as usize) {
+            let Some((ch, color, bold)) = cell else {
+                continue;
+            };
+            let at = &mut buf[(art_rect.x + i as u16, art_rect.y + j as u16)];
+            at.set_char(*ch);
+            at.set_fg(*color);
+            if *bold {
+                at.modifier.insert(Modifier::BOLD);
+            }
+        }
     }
 
     // The name and what they say.

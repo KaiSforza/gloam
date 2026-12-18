@@ -170,7 +170,9 @@ Ctrl-C while it is open quits straight away.
    that later ascensions can lower). The ancient fills the screen as a big
    picture (Orrin the Lamplighter, Sethe the Gravewarden or Mother Ashweather), with the
    three offers laid over its bottom: a gift, then two bargains. Left and right (or a
-   click) choose; rest on one to see what it gives.
+   click) choose; rest on one to see what it gives. With animations on, the ancient
+   blinks, their lamps and cauldron glow and smoke, and when you choose they plant their
+   staff before the offer is taken (any key skips that).
 2. Pick a path on the map: fights, elites, rest sites, shops, then the boss.
 3. After a win: take gold, one of 3 cards, and from elites a relic. Not
    taking a card is just continuing to the map.
