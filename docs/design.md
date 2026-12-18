@@ -41,7 +41,7 @@ other deckbuilders but not their names, text or art. For local testing only.
 
 | Rule            | Value                                                   |
 | --------------- | ------------------------------------------------------- |
-| Energy per turn | 3                                                       |
+| Energy per turn | 3 (Haunter), 2 (Keeper), plus relics                    |
 | Cards drawn     | 5, hand cap 10                                          |
 | Block           | Clears at the start of its owner's turn                 |
 | Attack damage   | (base + Str), x0.75 if Weak, x1.5 if target Vulnerable  |

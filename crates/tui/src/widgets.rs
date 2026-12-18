@@ -203,6 +203,15 @@ pub fn kind_name(kind: CardKind) -> &'static str {
     }
 }
 
+/// What the cost badge says: the label for an X or unplayable card, else the cost now.
+pub fn badge_text(def: &gloam_core::card::CardDef, cost_now: Option<i32>) -> String {
+    if def.unplayable || def.x_cost {
+        def.cost_label()
+    } else {
+        cost_now.unwrap_or(def.cost).to_string()
+    }
+}
+
 pub fn draw_card(f: &mut Frame, area: Rect, card: CardRef, look: CardLook, desc: &[Segment]) {
     draw_card_with_cost(f, area, card, look, desc, None);
 }
@@ -265,12 +274,8 @@ pub fn draw_card_with_cost(
     f.render_widget(block, area);
 
     // The energy cost: a block on the top right, over the border.
-    let cost = if def.unplayable {
-        "-".to_string()
-    } else {
-        cost_now.unwrap_or(def.cost).to_string()
-    };
-    let cheaper = cost_now.is_some_and(|c| c < def.cost);
+    let cost = badge_text(&def, cost_now);
+    let cheaper = !def.x_cost && cost_now.is_some_and(|c| c < def.cost);
     let badge_color = if cheaper { theme::GOOD } else { theme::ENERGY };
     let (edge, face) = if look.playable {
         (
@@ -380,7 +385,10 @@ pub fn tooltip_lines(card: CardRef, width: usize) -> Vec<Line<'static>> {
             rarity.name(),
             bold(theme::rarity_color(rarity).unwrap_or(theme::DIM)),
         ),
-        Span::styled(format!("  {kind}  Cost {}", def.cost), fg(theme::DIM)),
+        Span::styled(
+            format!("  {kind}  Cost {}", def.cost_label()),
+            fg(theme::DIM),
+        ),
     ]));
     if def.upgraded {
         lines.push(Line::styled("Upgraded", bold(theme::GOOD)));
@@ -968,6 +976,17 @@ mod tests {
         let row: String = (0..CARD_W).map(|x| buf[(x, 0)].symbol()).collect();
         let at = (0..CARD_W).find(|&x| buf[(x, 0)].symbol() == "▐").unwrap();
         (row, buf[(at + 1, 0)].bg)
+    }
+
+    #[test]
+    fn the_badge_uses_the_cost_label() {
+        let mut x = CardId::Cut.def();
+        x.x_cost = true;
+        assert_eq!(badge_text(&x, None), "X");
+        assert_eq!(badge_text(&x, Some(0)), "X", "cuts don't touch X");
+        assert_eq!(badge_text(&CardId::Burn.def(), None), "-");
+        assert_eq!(badge_text(&CardId::Cut.def(), None), "1");
+        assert_eq!(badge_text(&CardId::Cut.def(), Some(0)), "0");
     }
 
     #[test]

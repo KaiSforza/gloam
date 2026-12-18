@@ -1,6 +1,6 @@
 # The Keeper: engine design
 
-Status: awaiting approval. This is the first of three parts (engine, character
+Status: implemented. This is the first of three parts (engine, character
 plumbing, content) for a second playable character, **The Keeper**.
 
 ## Intent

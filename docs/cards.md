@@ -20,17 +20,97 @@ deck by enemies, and Curse cards by events. All of these have no gem.
 
 ## Keywords
 
-| Keyword   | Meaning                                                          |
-| --------- | ---------------------------------------------------------------- |
-| Exhaust   | Removed for the rest of the fight when played.                   |
-| Retain    | Stays in your hand at end of turn instead of being discarded.    |
-| Ethereal  | Exhausted if still in your hand at end of turn.                  |
-| Innate    | Always in your opening hand.                                     |
-| Discarded | "If discarded" works when a card effect discards it, not at turn |
-|           | end.                                                             |
-| Power     | Stays in play for the whole fight and is never in a pile.        |
+| Keyword    | Meaning                                                                  |
+| ---------- | ------------------------------------------------------------------------ |
+| Energy     | Spent to play cards. You get it back each turn: 3 (Haunter), 2 (Keeper). |
+| X          | The card spends all your Energy. X is the Energy spent.                  |
+| Exhaust    | Removed for the rest of the fight when played.                           |
+| Retain     | Stays in your hand at end of turn instead of being discarded.            |
+| Ethereal   | Exhausted if still in your hand at end of turn.                          |
+| Innate     | Always in your opening hand.                                             |
+| Discarded  | "If discarded" works when a card effect discards it, not at turn         |
+|            | end.                                                                     |
+| Unplayable | Can't be played. It sits in your hand until discarded.                   |
+| Eternal    | Once it is in your deck it can't be removed or transformed.              |
+| Power      | Stays in play for the whole fight and is never in a pile.                |
 
 ## Starter
+
+| Card   | Cost | Effect                       |
+| ------ | ---- | ---------------------------- |
+| Cut    | 1    | Deal 6 damage.               |
+| Shroud | 1    | Gain 5 Block.                |
+| Fade   | 1    | Gain 7 Block. Discard 1.     |
+| Sting  | 0    | Deal 3 damage. Apply 1 Weak. |
+
+## Poison
+
+| Card         | Rarity   | Cost | Effect                                       |
+| ------------ | -------- | ---- | -------------------------------------------- |
+| Venom Kiss   | Common   | 1    | Apply 5 Poison.                              |
+| Creeping Rot | Common   | 1    | Apply 4 Poison. Apply 1 Weak.                |
+| Septic Cut   | Common   | 1    | Deal 4 damage. Apply 3 Poison.               |
+| Plague Cloud | Uncommon | 1    | Apply 3 Poison to ALL enemies.               |
+| Curdle       | Uncommon | 1    | Double the target's Poison. Exhaust.         |
+| Wither       | Rare     | 2    | Deal damage equal to 2x the target's Poison. |
+|              |          |      | Exhaust.                                     |
+| Miasma       | Rare     | 1    | Power. Turn start: 1 Poison to ALL enemies.  |
+| Fangs        | Rare     | 1    | Power. Unblocked hits apply 1 Poison.        |
+
+## Many small hits
+
+| Card         | Rarity   | Cost | Effect                                |
+| ------------ | -------- | ---- | ------------------------------------- |
+| Skitter      | Common   | 0    | Deal 2 damage 2 times.                |
+| Flurry       | Common   | 1    | Deal 3 damage 3 times.                |
+| Gale         | Common   | 1    | Deal 4 damage to ALL enemies.         |
+| Needle Storm | Uncommon | 2    | Deal 3 damage 2 times to ALL enemies. |
+| Sliver Storm | Uncommon | 1    | Add 3 Slivers to your hand. Exhaust.  |
+| Sliver       | Special  | 0    | Deal 4 damage. Exhaust.               |
+
+## Discard
+
+| Card         | Rarity   | Cost | Effect                                       |
+| ------------ | -------- | ---- | -------------------------------------------- |
+| Shuffle Step | Common   | 0    | Draw 2. Discard 1.                           |
+| Lost Lullaby | Uncommon | 1    | Gain 6 Block. If discarded: gain 1 Energy.   |
+| Deep Sleep   | Uncommon | 2    | Gain 12 Block. If discarded: draw 2.         |
+| Wild Dash    | Uncommon | 0    | Draw 3. Discard 2 cards at random.           |
+| Grudge       | Rare     | 1    | Power. Whenever you discard: 3 damage to ALL |
+|              |          |      | enemies.                                     |
+
+## Block
+
+| Card         | Rarity | Cost | Effect                         |
+| ------------ | ------ | ---- | ------------------------------ |
+| Slipstream   | Common | 1    | Gain 4 Block. Draw 1.          |
+| Slink        | Common | 1    | Gain 8 Block. Retain.          |
+| Dusk Cloak   | Rare   | 1    | Power. Turn end: gain 3 Block. |
+| Swift Shadow | Rare   | 1    | Power. Gain 2 Dexterity.       |
+
+## Debuffs, energy and card flow
+
+| Card         | Rarity   | Cost | Effect                                        |
+| ------------ | -------- | ---- | --------------------------------------------- |
+| Siphon       | Common   | 1    | Draw 2. Exhaust.                              |
+| Ambush       | Common   | 1    | Deal 8 damage. Innate.                        |
+| Dread Gaze   | Uncommon | 1    | Apply 1 Weak and 1 Vulnerable to ALL enemies. |
+| Cold Rush    | Rare     | 0    | Gain 1 Energy. Draw 2. Exhaust.               |
+| Fleeting Cut | Uncommon | 0    | Deal 7 damage. Ethereal.                      |
+
+## Status cards
+
+Junk that enemies put in your deck. They never appear as rewards, can't be upgraded and
+go away when the fight ends.
+
+| Card | Cost | Effect                                              | From        |
+| ---- | ---- | --------------------------------------------------- | ----------- |
+| Burn | -    | Unplayable. End of turn, if in hand: Take 2 damage. | Cinder Moth |
+
+## Curses
+
+Cards you take on by choice, from an [event]. They never appear as rewards, can't be
+upgraded, and stay in your deck until removed (or transformed).
 
 | Card   | Cost | Effect                                                             |
 | ------ | ---- | ------------------------------------------------------------------ |
@@ -44,6 +124,21 @@ deck by enemies, and Curse cards by events. All of these have no gem.
 Doubt and Ache come from The Pale Tithe, Haze from the Fog Peddler, Gnaw from the
 Hungry Reeds, Torpor from the Sleeper's Bed and Brand from the Faceless Smith. See
 [event] for what each costs and gives.
+
+## Energy and cost
+
+A card's cost never drops below 0. Cuts "this turn" end with the turn. Relics and powers
+can make cards cheaper too. An X card ignores all of it: it spends every Energy you have,
+plus anything a relic adds, and its text says "X times:" if its effects repeat.
+
+- **Gain N Energy.** Now, this turn.
+- **Gain N Energy next turn.** Added to the next turn's Energy, once.
+- **A random card in your hand costs N less this turn.** One that costs something.
+- **Cards in your hand cost N less this turn.** Not cards drawn later.
+- **Your next card costs N less.** The next card played this turn, even a free one.
+
+A card shows what it costs right now, on a green badge when that is less than printed.
+The Energy line shows "+N next turn" while some is on its way.
 
 ## Upgrades
 
