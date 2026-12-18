@@ -6,8 +6,8 @@ use crate::combat_ui::CombatUi;
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
-    CARD_H, CARD_W, CardLook, TipSide, Tone, art_lines, centered, draw_card_tooltip,
-    draw_card_with_cost, enemy_art, orbs, player_lines, status_lines,
+    CARD_H, CARD_W, CardLook, TipSide, Tone, centered, draw_card_tooltip, draw_card_with_cost,
+    enemy_art, enemy_lines, orbs, player_lines, status_lines,
 };
 use gloam_core::card::CardRef;
 use gloam_core::character::Character;
@@ -433,16 +433,15 @@ struct EnemyView<'a> {
     hurts: bool,
 }
 
-/// Art with part of it crumbled away (or none, when `dissolve` is 0), in
-/// colour `body`.
-fn crumbled_art(kind: EnemyKind, dissolve: f32, body: Color) -> Vec<Line<'static>> {
+/// Art with part of it crumbled away (or none, when the dissolve is 0), in its colours.
+fn crumbled_art(kind: EnemyKind, dissolve: f32, tone: Tone) -> Vec<Line<'static>> {
     let art = enemy_art(kind);
     if dissolve <= 0.0 {
-        return art_lines(art, body, theme::ATTACK);
+        return enemy_lines(art, kind, tone);
     }
     let lines = dissolve_art(art, dissolve);
     let refs: Vec<&str> = lines.iter().map(String::as_str).collect();
-    art_lines(&refs, body, theme::ATTACK)
+    enemy_lines(&refs, kind, tone)
 }
 
 fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
@@ -454,8 +453,8 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
     match v.slot {
         SlotView::Ghost { kind, dissolve } => {
             // The enemy that is leaving, crumbling away.
-            let body = v.flash.unwrap_or(theme::TEXT);
-            let art = center_block(crumbled_art(kind, dissolve, body), w);
+            let tone = v.flash.map_or(Tone::Normal, Tone::Flash);
+            let art = center_block(crumbled_art(kind, dissolve, tone), w);
             f.render_widget(Paragraph::new(stack(Vec::new(), art)), rect);
             return;
         }
@@ -472,12 +471,12 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
         SlotView::Appearing { dissolve } => dissolve,
         _ => 0.0,
     };
-    let body = if let Some(color) = v.flash {
-        color
+    let tone = if let Some(color) = v.flash {
+        Tone::Flash(color)
     } else if v.targeted {
-        theme::SELECT
+        Tone::Bright
     } else {
-        theme::TEXT
+        Tone::Normal
     };
     let marker = if v.targeted {
         centered_line(vec![Span::styled("▼", bold(theme::SELECT))])
@@ -485,7 +484,7 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
         Line::raw("")
     };
     let head = vec![marker, intent_line(c, i, v.intent, v.pulse_ms, v.hurts)];
-    let art = center_block(crumbled_art(e.kind, veil, body), w);
+    let art = center_block(crumbled_art(e.kind, veil, tone), w);
     let mut lines = stack(head, art);
     // What the aimed attack would take off after Block soaks some of it.
     let doomed = v

@@ -3,7 +3,7 @@
 use crate::app::{App, Hit, HitRegion, LIB_COLS, LIB_ROWS, LibTab};
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
-    CARD_H, CARD_W, CardLook, art_lines, centered, draw_card, draw_tooltip_box, enemy_art,
+    CARD_H, CARD_W, CardLook, Tone, centered, draw_card, draw_tooltip_box, enemy_art, enemy_lines,
     plain_segments, tooltip_lines,
 };
 use gloam_core::encounter::EncounterId;
@@ -366,7 +366,7 @@ fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
     let art_h = art.len() as u16;
     let art_rect = Rect::new(inner.x, inner.y + 1, inner.width, art_h);
     f.render_widget(
-        Paragraph::new(art_lines(art, theme::TEXT, theme::BAD)).alignment(Alignment::Center),
+        Paragraph::new(enemy_lines(art, kind, Tone::Normal)).alignment(Alignment::Center),
         centered(art_rect, 30.min(inner.width), art_h),
     );
 

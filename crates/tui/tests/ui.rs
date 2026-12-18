@@ -4872,3 +4872,56 @@ fn settings_open_from_the_menu_with_the_mouse() {
     click(&mut app, 2, 2);
     assert!(app.options.is_none());
 }
+
+#[test]
+fn every_enemy_is_drawn_in_several_colours_with_glowing_eyes() {
+    use gloam_core::enemy::EnemyKind;
+    use gloam_tui::widgets::{Tone, enemy_art, enemy_lines, enemy_palette};
+    use ratatui::style::Modifier;
+    for kind in EnemyKind::ALL {
+        let lines = enemy_lines(enemy_art(kind), kind, Tone::Normal);
+        let colours: std::collections::HashSet<String> = lines
+            .iter()
+            .flat_map(|l| l.spans.iter().map(|s| format!("{:?}", s.style.fg)))
+            .collect();
+        assert!(colours.len() >= 3, "{kind:?}: {colours:?}");
+        let eye = enemy_palette(kind).eye;
+        let eyes: Vec<_> = lines
+            .iter()
+            .flat_map(|l| l.spans.iter())
+            .filter(|s| s.content.contains('◉'))
+            .collect();
+        assert!(!eyes.is_empty(), "{kind:?} has no eyes");
+        for e in eyes {
+            assert_eq!(e.style.fg, Some(eye), "{kind:?}");
+            assert!(e.style.add_modifier.contains(Modifier::BOLD));
+        }
+        // A hit flashes the whole thing one colour; being aimed at lightens it.
+        let flat: std::collections::HashSet<String> =
+            enemy_lines(enemy_art(kind), kind, Tone::Flash(Color::Rgb(255, 0, 0)))
+                .iter()
+                .flat_map(|l| l.spans.iter().map(|s| format!("{:?}", s.style.fg)))
+                .collect();
+        assert_eq!(flat.len(), 1, "{kind:?}");
+        let lit: std::collections::HashSet<String> =
+            enemy_lines(enemy_art(kind), kind, Tone::Bright)
+                .iter()
+                .flat_map(|l| l.spans.iter().map(|s| format!("{:?}", s.style.fg)))
+                .collect();
+        assert!(
+            lit.is_disjoint(&colours),
+            "{kind:?}: aimed-at looks the same"
+        );
+    }
+}
+
+#[test]
+fn enemies_differ_from_each_other_in_colour() {
+    use gloam_core::enemy::EnemyKind;
+    use gloam_tui::widgets::enemy_palette;
+    let looks: std::collections::HashSet<String> = EnemyKind::ALL
+        .iter()
+        .map(|k| format!("{:?}", enemy_palette(*k).outline))
+        .collect();
+    assert!(looks.len() >= EnemyKind::ALL.len() - 1, "{looks:?}");
+}

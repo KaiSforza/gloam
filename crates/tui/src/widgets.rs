@@ -126,6 +126,8 @@ pub enum Tone {
     Dim,
     /// A flash over everything, for a hit.
     Flash(Color),
+    /// Picked out, as the target of a card.
+    Bright,
 }
 
 /// The colour of one labelled part of a character's picture (see
@@ -175,6 +177,7 @@ pub fn player_lines(character: gloam_core::character::Character, tone: Tone) -> 
                     Tone::Normal => {}
                     Tone::Dim => color = theme::mix(color, theme::DIM, 0.65),
                     Tone::Flash(f) => color = f,
+                    Tone::Bright => color = theme::mix(color, Color::Rgb(255, 255, 255), 0.35),
                 }
                 let glow = matches!(label, 'E' | 'G');
                 let style = if glow { bold(color) } else { fg(color) };
@@ -185,6 +188,179 @@ pub fn player_lines(character: gloam_core::character::Character, tone: Tone) -> 
                 run.push(c);
             }
             flush(&mut spans, &mut run, run_style);
+            Line::from(spans)
+        })
+        .collect()
+}
+
+/// The colours of an enemy: its outline, its body, a touch of accent, and its eyes.
+#[derive(Clone, Copy)]
+pub struct EnemyPalette {
+    pub outline: Color,
+    pub fill: Color,
+    pub accent: Color,
+    pub eye: Color,
+}
+
+pub fn enemy_palette(kind: EnemyKind) -> EnemyPalette {
+    let p = |o: (u8, u8, u8), f: (u8, u8, u8), a: (u8, u8, u8), e: (u8, u8, u8)| EnemyPalette {
+        outline: Color::Rgb(o.0, o.1, o.2),
+        fill: Color::Rgb(f.0, f.1, f.2),
+        accent: Color::Rgb(a.0, a.1, a.2),
+        eye: Color::Rgb(e.0, e.1, e.2),
+    };
+    match kind {
+        EnemyKind::MireLeech => p(
+            (178, 112, 116),
+            (118, 66, 78),
+            (214, 130, 130),
+            (255, 84, 84),
+        ),
+        EnemyKind::BogWisp => p(
+            (110, 214, 204),
+            (64, 152, 156),
+            (196, 255, 244),
+            (224, 255, 255),
+        ),
+        EnemyKind::RotHound => p(
+            (190, 132, 98),
+            (126, 86, 64),
+            (228, 178, 128),
+            (255, 88, 44),
+        ),
+        EnemyKind::LanternToad => p(
+            (132, 186, 98),
+            (84, 126, 62),
+            (255, 224, 110),
+            (255, 232, 130),
+        ),
+        EnemyKind::CinderMoth => p(
+            (222, 160, 116),
+            (156, 106, 84),
+            (255, 146, 64),
+            (255, 124, 44),
+        ),
+        EnemyKind::HollowPilgrim => p(
+            (184, 184, 196),
+            (112, 112, 128),
+            (226, 206, 156),
+            (255, 214, 124),
+        ),
+        EnemyKind::SporeCluster => p(
+            (164, 186, 120),
+            (112, 134, 84),
+            (236, 236, 156),
+            (255, 232, 124),
+        ),
+        EnemyKind::Sporeling => p(
+            (178, 198, 134),
+            (122, 144, 92),
+            (240, 240, 170),
+            (255, 236, 140),
+        ),
+        EnemyKind::GutterRat => p(
+            (172, 150, 126),
+            (116, 98, 82),
+            (228, 168, 168),
+            (244, 74, 74),
+        ),
+        EnemyKind::DrownedWarden => p(
+            (122, 164, 188),
+            (74, 108, 132),
+            (160, 214, 180),
+            (124, 255, 206),
+        ),
+        EnemyKind::TwinBell => p(
+            (224, 186, 104),
+            (168, 136, 74),
+            (255, 234, 158),
+            (255, 214, 108),
+        ),
+        EnemyKind::MotherMire => p(
+            (164, 122, 186),
+            (106, 74, 128),
+            (222, 170, 232),
+            (255, 86, 150),
+        ),
+        EnemyKind::MarshCrawler => p(
+            (132, 162, 88),
+            (86, 108, 58),
+            (198, 218, 116),
+            (255, 96, 64),
+        ),
+        EnemyKind::CandleWraith => p(
+            (238, 220, 176),
+            (196, 176, 136),
+            (255, 196, 96),
+            (255, 176, 64),
+        ),
+        EnemyKind::TallowBrute => p(
+            (222, 198, 148),
+            (172, 146, 106),
+            (255, 206, 116),
+            (255, 114, 64),
+        ),
+        EnemyKind::MireMidge => p(
+            (160, 160, 118),
+            (112, 112, 86),
+            (216, 216, 156),
+            (255, 96, 96),
+        ),
+        EnemyKind::HexedStag => p(
+            (186, 158, 220),
+            (118, 96, 158),
+            (236, 206, 148),
+            (255, 106, 206),
+        ),
+    }
+}
+
+/// An enemy's picture in its own colours: outlines, solid body (darker lower down),
+/// accents, and glowing eyes. The art is passed in so that crumbling art can be drawn too.
+pub fn enemy_lines(art: &[&str], kind: EnemyKind, tone: Tone) -> Vec<Line<'static>> {
+    let pal = enemy_palette(kind);
+    let width = art.iter().map(|l| l.chars().count()).max().unwrap_or(0);
+    let rows = art.len().max(1) as f32;
+    art.iter()
+        .enumerate()
+        .map(|(y, row)| {
+            let depth = y as f32 / rows;
+            let mut spans: Vec<Span<'static>> = Vec::new();
+            let mut run = String::new();
+            let mut run_style: Option<Style> = None;
+            let padded = format!("{row:<width$}");
+            for c in padded.chars() {
+                let (mut color, glow) = match c {
+                    EYE => (pal.eye, true),
+                    '▼' | '▲' | '◦' | '╌' | '━' => (pal.accent, false),
+                    '░' | '▒' | '▓' | '█' | '▄' | '▀' | '▌' | '▐' => (
+                        theme::mix(pal.fill, Color::Rgb(24, 24, 34), depth * 0.45),
+                        false,
+                    ),
+                    _ => (pal.outline, false),
+                };
+                match tone {
+                    Tone::Normal => {}
+                    Tone::Dim => color = theme::mix(color, theme::DIM, 0.65),
+                    Tone::Flash(f) => color = f,
+                    Tone::Bright => color = theme::mix(color, Color::Rgb(255, 255, 255), 0.35),
+                }
+                let style = if glow { bold(color) } else { fg(color) };
+                if run_style != Some(style) {
+                    if let Some(s) = run_style
+                        && !run.is_empty()
+                    {
+                        spans.push(Span::styled(std::mem::take(&mut run), s));
+                    }
+                    run_style = Some(style);
+                }
+                run.push(c);
+            }
+            if let Some(s) = run_style
+                && !run.is_empty()
+            {
+                spans.push(Span::styled(run, s));
+            }
             Line::from(spans)
         })
         .collect()
