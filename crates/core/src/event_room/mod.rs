@@ -15,6 +15,33 @@ use crate::rewards::RoomKind;
 use crate::run::{Room, Run, RunError};
 use crate::seed::{Rng, Stream};
 
+mod faceless_smith;
+mod fog_peddler;
+mod hungry_reeds;
+mod knucklebone_hag;
+mod lamp_in_the_reeds;
+mod mirror_pool;
+mod pale_tithe;
+mod sleepers_bed;
+mod wick_shrine;
+
+/// Everything an event is: a short story with two or three choices. Each event is a unit
+/// struct in its own file under `event_room/`; [`EventId::spec`] finds it.
+///
+/// To add one: write its file, add an [`EventId`] variant, and list it in
+/// [`EventId::ALL`] and [`EventId::spec`].
+pub trait EventSpec: Send + Sync {
+    fn id(&self) -> EventId;
+    fn name(&self) -> &'static str;
+    /// The scene, before a choice is made.
+    fn story(&self) -> &'static str;
+    fn options(&self) -> Vec<EventOption>;
+    /// How often it comes up, against the others.
+    fn weight(&self) -> u32 {
+        10
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum EventId {
     /// A gambler in the reeds: gold or blood on the throw of some bones.
@@ -93,6 +120,11 @@ fn opt(
     }
 }
 
+/// The way out of an event: nothing happens.
+fn walk_on() -> EventOption {
+    opt("Walk on", None, None, Vec::new())
+}
+
 impl EventId {
     pub const ALL: [EventId; 9] = [
         EventId::KnuckleboneHag,
@@ -106,196 +138,36 @@ impl EventId {
         EventId::FacelessSmith,
     ];
 
-    pub fn name(self) -> &'static str {
+    /// The event itself.
+    pub fn spec(self) -> &'static dyn EventSpec {
         match self {
-            EventId::KnuckleboneHag => "The Knucklebone Hag",
-            EventId::WickShrine => "The Wick Shrine",
-            EventId::MirrorPool => "The Mirror Pool",
-            EventId::PaleTithe => "The Pale Tithe",
-            EventId::LampInTheReeds => "A Lamp in the Reeds",
-            EventId::FogPeddler => "The Fog Peddler",
-            EventId::HungryReeds => "The Hungry Reeds",
-            EventId::SleepersBed => "The Sleeper's Bed",
-            EventId::FacelessSmith => "The Faceless Smith",
+            EventId::KnuckleboneHag => &knucklebone_hag::KnuckleboneHag,
+            EventId::WickShrine => &wick_shrine::WickShrine,
+            EventId::MirrorPool => &mirror_pool::MirrorPool,
+            EventId::PaleTithe => &pale_tithe::PaleTithe,
+            EventId::LampInTheReeds => &lamp_in_the_reeds::LampInTheReeds,
+            EventId::FogPeddler => &fog_peddler::FogPeddler,
+            EventId::HungryReeds => &hungry_reeds::HungryReeds,
+            EventId::SleepersBed => &sleepers_bed::SleepersBed,
+            EventId::FacelessSmith => &faceless_smith::FacelessSmith,
         }
+    }
+
+    pub fn name(self) -> &'static str {
+        self.spec().name()
     }
 
     pub fn story(self) -> &'static str {
-        match self {
-            EventId::KnuckleboneHag => {
-                "A hunched woman sits on a stump in the reeds, rattling bones in a wooden \
-                 bowl. \"One throw,\" she wheezes. \"Win, and the bog is generous. Lose, \
-                 and it keeps what you put down.\""
-            }
-            EventId::WickShrine => {
-                "A shrine of drowned candles, each wick a name. The wax is warm. It \
-                 remembers every hand that has lit it, and asks something of the next."
-            }
-            EventId::MirrorPool => {
-                "Still black water, and in it a version of you that never took the \
-                 Mire's road. It does not look unhappy. It looks like it is waiting."
-            }
-            EventId::PaleTithe => {
-                "A gaunt collector sits behind a table of small bones. \"The Mire gives,\" \
-                 he says, not looking up. \"The Mire keeps a share. Pick which you carry.\""
-            }
-            EventId::LampInTheReeds => {
-                "A lantern bobs above the black water, steady, patient. Whatever holds \
-                 it up has not moved in a long time. It has noticed you."
-            }
-            EventId::FogPeddler => {
-                "A stooped figure sells jars of grey vapor from a cart with no wheels. \
-                 \"Breathe it in,\" he whispers, \"and the mind goes quiet. Only for a \
-                 while.\""
-            }
-            EventId::HungryReeds => {
-                "Pale reeds lean toward you without any wind. Something small and wet \
-                 moves between the stalks. It is hungry, and it has picked you."
-            }
-            EventId::SleepersBed => {
-                "A bed of dry moss in a hollow, warm and freshly made. The pillow still \
-                 holds the shape of a head. Yours, perhaps. You are very tired."
-            }
-            EventId::FacelessSmith => {
-                "A smith with a smooth, blank face works a forge that gives no heat. \
-                 \"A mark is a thing you cannot put down,\" it says, in your own voice. \
-                 \"I pay well for that.\""
-            }
-        }
+        self.spec().story()
     }
 
     pub fn options(self) -> Vec<EventOption> {
-        use Gain as G;
-        let walk_on = opt("Walk on", None, None, Vec::new());
-        match self {
-            EventId::KnuckleboneHag => vec![
-                opt(
-                    "Wager gold",
-                    Some(Cost::Gold(40)),
-                    Some(50),
-                    vec![G::Gold(120)],
-                ),
-                opt(
-                    "Wager blood",
-                    Some(Cost::HpPercent(15)),
-                    Some(40),
-                    vec![G::Relic],
-                ),
-                walk_on,
-            ],
-            EventId::WickShrine => vec![
-                opt(
-                    "Light a wick",
-                    Some(Cost::HpPercent(8)),
-                    None,
-                    vec![G::Pick(PickKind::Upgrade)],
-                ),
-                opt(
-                    "Snuff a wick",
-                    Some(Cost::Gold(50)),
-                    None,
-                    vec![G::Pick(PickKind::Remove)],
-                ),
-                walk_on,
-            ],
-            EventId::MirrorPool => vec![
-                opt(
-                    "Step through",
-                    None,
-                    None,
-                    vec![G::Pick(PickKind::Transform)],
-                ),
-                opt("Drink", None, None, vec![G::Heal(25)]),
-                walk_on,
-            ],
-            EventId::PaleTithe => vec![
-                opt(
-                    "Take the relic",
-                    None,
-                    None,
-                    vec![G::Relic, G::Card(CardId::Doubt)],
-                ),
-                opt(
-                    "Take the coin",
-                    None,
-                    None,
-                    vec![G::Gold(150), G::Card(CardId::Ache)],
-                ),
-                walk_on,
-            ],
-            EventId::LampInTheReeds => vec![
-                opt(
-                    "Follow the light",
-                    None,
-                    None,
-                    vec![G::Fight(RoomKind::Elite)],
-                ),
-                walk_on,
-            ],
-            EventId::FogPeddler => vec![
-                opt(
-                    "Carry his jars",
-                    None,
-                    None,
-                    vec![G::Gold(100), G::Card(CardId::Haze), G::Card(CardId::Haze)],
-                ),
-                opt(
-                    "Breathe a jar",
-                    None,
-                    None,
-                    vec![G::Pick(PickKind::Upgrade), G::Card(CardId::Haze)],
-                ),
-                walk_on,
-            ],
-            EventId::HungryReeds => vec![
-                opt(
-                    "Let it taste you",
-                    None,
-                    None,
-                    vec![G::Pick(PickKind::Upgrade), G::Card(CardId::Gnaw)],
-                ),
-                opt(
-                    "Let it feed",
-                    None,
-                    None,
-                    vec![G::Gold(200), G::Card(CardId::Gnaw)],
-                ),
-                walk_on,
-            ],
-            EventId::SleepersBed => vec![
-                opt(
-                    "Sleep deep",
-                    None,
-                    None,
-                    vec![G::Heal(40), G::Card(CardId::Torpor)],
-                ),
-                opt("Close your eyes a moment", None, None, vec![G::Heal(15)]),
-                walk_on,
-            ],
-            EventId::FacelessSmith => vec![
-                opt(
-                    "Take the brand",
-                    None,
-                    None,
-                    vec![G::Relic, G::Relic, G::Card(CardId::Brand)],
-                ),
-                opt(
-                    "Pay in blood instead",
-                    Some(Cost::MaxHpPercent(10)),
-                    None,
-                    vec![G::Relic],
-                ),
-                walk_on,
-            ],
-        }
+        self.spec().options()
     }
 
     /// How often it comes up, against the others. The Smith is very rare.
     pub fn weight(self) -> u32 {
-        match self {
-            EventId::FacelessSmith => 2,
-            _ => 10,
-        }
+        self.spec().weight()
     }
 
     /// An event the run hasn't met yet, or any of them once it has met all.

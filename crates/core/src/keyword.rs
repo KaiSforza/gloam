@@ -70,24 +70,12 @@ impl Keyword {
     /// What the word means in play. Numbers here match the engine's rules.
     pub fn explain(self) -> &'static str {
         match self {
-            Keyword::Weak => {
-                "Deals 25% less attack damage. Lasts that many turns, \
-                 counting down by 1 at the end of its owner's turn."
-            }
-            Keyword::Vulnerable => {
-                "Takes 50% more attack damage. Lasts that many turns, \
-                 counting down by 1 at the end of its owner's turn."
-            }
-            Keyword::Frail => {
-                "Gains 25% less Block. Lasts that many turns, \
-                 counting down by 1 at the end of its owner's turn."
-            }
-            Keyword::Strength => "Adds to each attack's damage. Lasts the whole fight.",
-            Keyword::Dexterity => "Adds to each Block you gain. Lasts the whole fight.",
-            Keyword::Poison => {
-                "At the start of its turn, loses that much HP (Block \
-                 does not help), then Poison drops by 1."
-            }
+            Keyword::Weak => Status::Weak.explain(),
+            Keyword::Vulnerable => Status::Vulnerable.explain(),
+            Keyword::Frail => Status::Frail.explain(),
+            Keyword::Strength => Status::Strength.explain(),
+            Keyword::Dexterity => Status::Dexterity.explain(),
+            Keyword::Poison => Status::Poison.explain(),
             Keyword::Block => {
                 "Absorbs damage before HP does. It is lost at the \
                  start of its owner's next turn."

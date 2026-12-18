@@ -12,6 +12,25 @@ use crate::relic::{RelicId, roll_elite_relic};
 use crate::run::Run;
 use crate::seed::Rng;
 
+mod ashweather;
+mod gravewarden;
+mod lamplighter;
+
+/// Everything an ancient is: who they are and what they offer. Each is a unit struct in
+/// its own file under `ancient/`; [`Ancient::spec`] finds it.
+///
+/// To add one: write its file, add an [`Ancient`] variant, and list it in
+/// [`Ancient::ALL`] and [`Ancient::spec`].
+pub trait AncientSpec: Send + Sync {
+    fn id(&self) -> Ancient;
+    fn name(&self) -> &'static str;
+    fn greeting(&self) -> &'static str;
+    /// Every [`Tier::Gift`] this ancient can offer, before filtering by what the run can take.
+    fn gifts(&self) -> Vec<Boon>;
+    /// Every [`Tier::Bargain`] this ancient can offer, before filtering.
+    fn bargains(&self) -> Vec<Boon>;
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum Ancient {
     /// Gifts of light: gold, cards, a thinner deck.
@@ -86,89 +105,29 @@ impl Ancient {
         Ancient::Ashweather,
     ];
 
-    pub fn name(self) -> &'static str {
+    /// The ancient themselves.
+    pub fn spec(self) -> &'static dyn AncientSpec {
         match self {
-            Ancient::Lamplighter => "Orrin the Lamplighter",
-            Ancient::Gravewarden => "Sethe, Gravewarden",
-            Ancient::Ashweather => "Mother Ashweather",
+            Ancient::Lamplighter => &lamplighter::Lamplighter,
+            Ancient::Gravewarden => &gravewarden::Gravewarden,
+            Ancient::Ashweather => &ashweather::Ashweather,
         }
     }
 
+    pub fn name(self) -> &'static str {
+        self.spec().name()
+    }
+
     pub fn greeting(self) -> &'static str {
-        match self {
-            Ancient::Lamplighter => "Take a light, wanderer. The Mire is dark.",
-            Ancient::Gravewarden => "Everything has a price. Name yours.",
-            Ancient::Ashweather => "Sit, child. Let me see what can be mended.",
-        }
+        self.spec().greeting()
     }
 
     /// Every boon this ancient can offer in `tier`, before filtering by what
     /// the run can take.
     pub fn pool(self, tier: Tier) -> Vec<Boon> {
-        use Cost as C;
-        use Gain as G;
-        let gift = Boon::gift;
-        let deal = Boon::bargain;
-        let rare = G::CardChoice(Some(CardRarity::Rare));
-        match (self, tier) {
-            (Ancient::Lamplighter, Tier::Gift) => vec![
-                gift(G::Gold(50)),
-                gift(G::MaxHpPercent(10)),
-                gift(G::CardChoice(None)),
-                gift(G::GainCard(CardId::VenomKiss)),
-                gift(G::GainCard(CardId::Flurry)),
-                gift(G::GainCard(CardId::Gale)),
-                gift(G::RemoveCards {
-                    card: CardId::Cut,
-                    count: 1,
-                }),
-            ],
-            (Ancient::Lamplighter, Tier::Bargain) => vec![
-                deal(rare, C::Gold(75)),
-                deal(G::RandomRelic, C::HpPercent(15)),
-                deal(G::Gold(150), C::MaxHpPercent(10)),
-            ],
-            (Ancient::Gravewarden, Tier::Gift) => vec![
-                gift(G::Gold(50)),
-                gift(G::MaxHpPercent(10)),
-                gift(G::CardChoice(None)),
-            ],
-            (Ancient::Gravewarden, Tier::Bargain) => vec![
-                deal(G::Gold(160), C::MaxHpPercent(10)),
-                deal(G::Gold(90), C::MaxHpPercent(6)),
-                deal(G::GainCard(CardId::Gale), C::MaxHpPercent(9)),
-                deal(G::GainCard(CardId::Flurry), C::MaxHpPercent(9)),
-                deal(G::RandomRelic, C::MaxHpPercent(10)),
-                deal(G::RandomRelic, C::HpPercent(15)),
-                deal(rare, C::Gold(75)),
-            ],
-            (Ancient::Ashweather, Tier::Gift) => vec![
-                gift(G::HealFull),
-                gift(G::MaxHpPercent(10)),
-                gift(G::Gold(50)),
-                gift(G::RemoveCards {
-                    card: CardId::Cut,
-                    count: 1,
-                }),
-            ],
-            (Ancient::Ashweather, Tier::Bargain) => vec![
-                deal(
-                    G::RemoveCards {
-                        card: CardId::Cut,
-                        count: 2,
-                    },
-                    C::HpPercent(10),
-                ),
-                deal(
-                    G::RemoveCards {
-                        card: CardId::Shroud,
-                        count: 2,
-                    },
-                    C::HpPercent(10),
-                ),
-                deal(G::MaxHpPercent(20), C::Gold(75)),
-                deal(G::RandomRelic, C::HpPercent(15)),
-            ],
+        match tier {
+            Tier::Gift => self.spec().gifts(),
+            Tier::Bargain => self.spec().bargains(),
         }
     }
 

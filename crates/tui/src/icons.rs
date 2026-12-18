@@ -5,7 +5,7 @@
 use crate::theme;
 use gloam_core::map::NodeKind;
 use gloam_core::relic::RelicId;
-use gloam_core::status::Status;
+use gloam_core::status::{Status, Tone};
 use ratatui::style::Color;
 
 pub const DRAW: char = '\u{f0c5}'; // files-o
@@ -50,21 +50,22 @@ const X: char = ''; // times
 /// The glyphs for a status, each with its color. Broken things (Weak, Frail)
 /// are the thing in grey with a red cross over it.
 pub fn status(s: Status) -> Vec<(char, Color)> {
-    let broken = |c: char| vec![(c, theme::DIM), (X, theme::BAD)];
-    match s {
-        Status::Strength => vec![('', theme::ATTACK)], // gavel
-        Status::Weak => broken(''),
-        Status::Dexterity => vec![('', theme::GOOD)], // shield
-        Status::Frail => broken(''),
-        Status::Vulnerable => vec![('', theme::BAD)], // crosshairs
-        Status::Poison => vec![('', theme::GOOD)],    // tint
-        Status::Miasma => vec![('', theme::GOOD)],    // cloud
-        Status::Murk => vec![('', theme::BLOCK)],     // moon
-        Status::Fangs => vec![('', theme::GOOD)],     // paw
-        Status::Spite => vec![('', theme::GOLD)],     // bolt
-        Status::Thorns => vec![('', theme::ATTACK)],  // asterisk
-        Status::Ritual => vec![('', theme::POWER)],   // magic
-        Status::Stunned => vec![('', theme::GOLD)],   // pause
+    if s.broken() {
+        return vec![(s.glyph(), theme::DIM), (X, theme::BAD)];
+    }
+    vec![(s.glyph(), tone_color(s.tone()))]
+}
+
+/// The shade this front end draws a tone in.
+fn tone_color(t: Tone) -> Color {
+    match t {
+        Tone::Attack => theme::ATTACK,
+        Tone::Good => theme::GOOD,
+        Tone::Bad => theme::BAD,
+        Tone::Block => theme::BLOCK,
+        Tone::Gold => theme::GOLD,
+        Tone::Power => theme::POWER,
+        Tone::Dim => theme::DIM,
     }
 }
 

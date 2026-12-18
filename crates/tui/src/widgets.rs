@@ -5,7 +5,7 @@ use crate::theme::{self, bold, fg};
 use gloam_core::card::{CardId, CardKind, CardRef, Segment};
 use gloam_core::combat::Combat;
 use gloam_core::enemy::{EnemyKind, EnemyMove, MoveAction};
-use gloam_core::keyword::{Keyword, split_keywords};
+use gloam_core::keyword::split_keywords;
 use gloam_core::relic::RelicId;
 use gloam_core::status::{Status, Statuses};
 use ratatui::Frame;
@@ -430,15 +430,7 @@ pub fn tooltip_rect(bounds: Rect, anchor: Rect, side: TipSide, w: u16, h: u16) -
 
 /// What a status does at `n` stacks.
 pub fn status_text(status: Status, n: i32) -> String {
-    if let Some(k) = Keyword::of_status(status) {
-        return k.explain().to_string();
-    }
-    match status {
-        Status::Thorns => format!("Whenever you attack it, you take {n} damage per hit."),
-        Status::Stunned => "Skips its next turn.".to_string(),
-        Status::Ritual => format!("At the end of its turn, it gains {n} Strength."),
-        other => other.power_text(n),
-    }
+    status.describe(n)
 }
 
 /// What the popup over an enemy says: HP and Block, what kind of thing it is,
