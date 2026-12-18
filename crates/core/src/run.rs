@@ -15,7 +15,7 @@ use crate::encounter::EncounterId;
 use crate::enemy::EnemyKind;
 use crate::map::{Map, NodeId, NodeKind};
 use crate::relic::RelicId;
-use crate::rewards::{roll_cards, roll_cards_of, Rewards, RoomKind, CARD_CHOICES};
+use crate::rewards::{maybe_upgraded, roll_cards, roll_cards_of, Rewards, RoomKind, CARD_CHOICES};
 use crate::seed::{Seed, Stream};
 use crate::shop::Shop;
 
@@ -154,6 +154,10 @@ impl Run {
         // Moving on forfeits anything left unclaimed.
         self.rewards = None;
         self.act += 1;
+        // The ancient finds you rested (before it prices its bargains).
+        if !self.relics.contains(&RelicId::ChaliceOfRot) {
+            self.hp = self.max_hp;
+        }
         self.begin_act();
         Ok(())
     }
@@ -293,7 +297,7 @@ impl Run {
         item.sold = true;
         let (card, price) = (item.item, item.price);
         self.gold -= price;
-        self.deck.push(CardRef::new(card));
+        self.deck.push(card);
         Ok(())
     }
 
@@ -390,7 +394,7 @@ impl Run {
                 };
                 self.rewards = Some(Rewards {
                     gold: None,
-                    cards: Some(cards),
+                    cards: Some(maybe_upgraded(cards, &mut rng)),
                     relic: None,
                     boss_relics: None,
                 });
@@ -510,7 +514,7 @@ impl Run {
         let choices = r.cards.as_ref().ok_or(RunError::NothingToClaim)?;
         let card = *choices.get(index).ok_or(RunError::BadChoice)?;
         r.cards = None;
-        self.deck.push(CardRef::new(card));
+        self.deck.push(card);
         self.tidy_rewards();
         Ok(())
     }
@@ -736,11 +740,11 @@ mod tests {
         assert_eq!((rw.gold, rw.relic), (None, None));
         let cards = rw.cards.expect("cards");
         assert_eq!(cards.len(), CARD_CHOICES);
-        assert!(cards.iter().all(|c| CardId::REWARD_POOL.contains(c)));
+        assert!(cards.iter().all(|c| CardId::REWARD_POOL.contains(&c.id)));
         // It is claimed like any card reward.
         r.claim_card(1).unwrap();
         assert_eq!(r.deck.len(), deck + 1);
-        assert_eq!(*r.deck.last().unwrap(), CardRef::new(cards[1]));
+        assert_eq!(*r.deck.last().unwrap(), cards[1]);
         assert!(r.rewards.is_none());
     }
 
@@ -757,7 +761,7 @@ mod tests {
         let cards = r.rewards.unwrap().cards.unwrap();
         assert_eq!(cards.len(), 3);
         assert!(
-            cards.iter().all(|c| c.rarity() == CardRarity::Rare),
+            cards.iter().all(|c| c.id.rarity() == CardRarity::Rare),
             "{cards:?}"
         );
     }
@@ -794,6 +798,28 @@ mod tests {
         offer_of(&mut r, Boon::gift(Gain::MaxHpPercent(10)));
         r.choose_boon(0).unwrap();
         assert_eq!((r.hp, r.max_hp), (STARTING_HP + 7, STARTING_HP + 7));
+    }
+
+    #[test]
+    fn finishing_an_act_heals_you_fully_before_the_ancient() {
+        let mut r = run();
+        r.offers.clear();
+        r.act_complete = true;
+        r.hp = 10;
+        r.next_act().unwrap();
+        assert_eq!(r.hp, r.max_hp);
+        assert!(!r.offers.is_empty());
+    }
+
+    #[test]
+    fn the_chalice_of_rot_still_forbids_the_act_heal() {
+        let mut r = run();
+        r.offers.clear();
+        r.act_complete = true;
+        r.relics.push(RelicId::ChaliceOfRot);
+        r.hp = 10;
+        r.next_act().unwrap();
+        assert_eq!(r.hp, 10);
     }
 
     #[test]
@@ -992,7 +1018,7 @@ mod tests {
 
         r.claim_card(1).unwrap();
         assert_eq!(r.deck.len(), 13);
-        assert_eq!(*r.deck.last().unwrap(), CardRef::new(card));
+        assert_eq!(*r.deck.last().unwrap(), card);
         // Everything claimed: the reward screen is done.
         assert!(r.rewards.is_none());
     }
@@ -1355,7 +1381,7 @@ mod tests {
         let second_price = shop(&r).cards[1].price;
         r.buy_card(0).unwrap();
         assert_eq!(r.gold, STARTING_GOLD - first.price);
-        assert_eq!(*r.deck.last().unwrap(), CardRef::new(first.item));
+        assert_eq!(*r.deck.last().unwrap(), first.item);
         assert!(shop(&r).cards[0].sold);
         assert_eq!(r.buy_card(0), Err(RunError::AlreadySold));
         // Too poor for the next one.
@@ -1541,7 +1567,7 @@ mod tests {
         assert!(relics.iter().all(|x| RelicId::BOSS.contains(x)));
         let cards = rw.cards.unwrap();
         assert!(
-            cards.iter().all(|c| c.rarity() == CardRarity::Rare),
+            cards.iter().all(|c| c.id.rarity() == CardRarity::Rare),
             "{cards:?}"
         );
         assert!(r.act_complete);

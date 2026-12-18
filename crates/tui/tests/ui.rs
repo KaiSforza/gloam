@@ -1907,12 +1907,12 @@ fn the_card_rewards_explain_the_card_you_look_at_after_a_pause() {
     assert_eq!(app.screen(), Screen::Rewards);
     app.tick(2000);
     let text = render(&mut app);
-    assert!(!text.contains("Upgrade:"), "{text}");
+    assert!(!text.contains("Upgrade"), "{text}");
     key(&mut app, KeyCode::Down);
-    assert!(!render(&mut app).contains("Upgrade:"), "not yet");
+    assert!(!render(&mut app).contains("Upgrade"), "not yet");
     app.tick(700);
     let text = render(&mut app);
-    assert!(text.contains("Upgrade:"), "{text}");
+    assert!(text.contains("Upgrade"), "{text}");
 }
 
 #[test]

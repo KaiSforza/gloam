@@ -832,9 +832,9 @@ impl App {
                     for (i, it) in shop.cards.iter().enumerate() {
                         let def = it.item.def();
                         let title = if it.sold {
-                            format!("SOLD  {}", def.name)
+                            format!("SOLD  {}", def.display_name())
                         } else {
-                            format!("{}  [{}]", def.name, def.cost)
+                            format!("{}  [{}]", def.display_name(), def.cost)
                         };
                         v.push(
                             Entry::new(Choice::BuyCard(i), title, def.description())
@@ -935,7 +935,7 @@ impl App {
     fn animate_claim(
         &mut self,
         choice: Choice,
-        card: Option<gloam_core::card::CardId>,
+        card: Option<CardRef>,
         gold: Option<i32>,
         spot: Option<Rect>,
     ) {
@@ -944,8 +944,8 @@ impl App {
         }
         match choice {
             Choice::RewardCard(_) => {
-                if let (Some(id), Some(rect)) = (card, spot) {
-                    self.anim.fly_to_deck(CardRef::new(id), rect);
+                if let (Some(card), Some(rect)) = (card, spot) {
+                    self.anim.fly_to_deck(card, rect);
                 }
             }
             Choice::Gold => {

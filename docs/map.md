@@ -9,7 +9,8 @@ not discussed and are easy to change. Random events are out of scope for now.
 2. Pick a node on the map, then play that room.
 3. Fights: win, then optionally claim rewards. Rest and shop: act, then leave.
    Unclaimed rewards stay available until the next room is entered.
-4. Beat the boss to finish the act. The next act has a new map and the next ancient.
+4. Beat the boss to finish the act. The next act has a new map and the next ancient, and
+   you arrive at the ancient fully healed (unless you carry the Chalice of Rot).
 
 `Run::available_nodes` lists where the player may go. It is empty while a boon or
 room is still pending, and once the boss is beaten. Unclaimed rewards don't block
@@ -33,6 +34,7 @@ it; heading on forfeits them.
 | Shops                  | Floor 3 and up                                    |
 | Back to back           | Elite, rest and shop never follow themselves      |
 | Weights                | Fight 55, rest 14, elite 10, shop 6               |
+| At least 3 elites      | Promoted from fights if fewer rolled              |
 
 ## Rest site
 
@@ -47,9 +49,11 @@ Choose one. **(review)**
 
 | Stock        | Count                  | Price                                       |
 | ------------ | ---------------------- | ------------------------------------------- |
-| Cards        | Up to 5, distinct      | 50 each                                     |
+| Cards        | Up to 5, distinct      | 50 / 75 / 150 by rarity, upgraded x1.5      |
 | Relics       | 2, distinct, not owned | Common 150, uncommon 250, rare 300          |
 | Card removal | 1 per shop             | 75, plus 25 for each removal earlier in run |
+
+Each card in a shop or card reward has a 25% chance of being offered already upgraded.
 
 Relics use the same rarity weights as elite drops (common 50, uncommon 33, rare 17).
 Only 4 non-starter cards exist, so shops currently stock at most 4 cards. **(review)**

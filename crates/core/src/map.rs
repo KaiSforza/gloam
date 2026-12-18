@@ -13,6 +13,8 @@ pub const WIDTH: usize = 7;
 pub const PATHS: usize = 6;
 /// Elites don't appear below this floor (0-based).
 pub const ELITE_MIN_FLOOR: usize = 5;
+/// Every map gets at least this many elites, where there is room for them.
+pub const MIN_ELITES: usize = 3;
 const SHOP_MIN_FLOOR: usize = 2;
 const REST_MIN_FLOOR: usize = 3;
 
@@ -146,6 +148,7 @@ impl Map {
             let parent_kinds: Vec<NodeKind> = parents[i].iter().map(|&p| nodes[p].kind).collect();
             nodes[i].kind = pick_kind(nodes[i].floor, &parent_kinds, rng);
         }
+        ensure_elites(&mut nodes, &parents, rng);
         Map { nodes }
     }
 
@@ -203,6 +206,31 @@ fn crosses(edges: &BTreeSet<Edge>, floor: usize, col: usize, next: usize) -> boo
     edges
         .iter()
         .any(|&(f, c, n)| f == floor && ((c < col && n > next) || (c > col && n < next)))
+}
+
+/// Turn ordinary fights into elites until the map has [`MIN_ELITES`] of them,
+/// keeping to the rules: not too early, not before the rest site below the
+/// boss, and never next to another elite.
+fn ensure_elites(nodes: &mut [Node], parents: &[Vec<NodeId>], rng: &mut Rng) {
+    loop {
+        let elites = nodes.iter().filter(|n| n.kind == NodeKind::Elite).count();
+        if elites >= MIN_ELITES {
+            return;
+        }
+        let candidates: Vec<NodeId> = (0..nodes.len())
+            .filter(|&i| {
+                let n = &nodes[i];
+                n.kind == NodeKind::Fight
+                    && (ELITE_MIN_FLOOR..FLOORS - 1).contains(&n.floor)
+                    && !parents[i].iter().any(|&p| nodes[p].kind == NodeKind::Elite)
+                    && !n.next.iter().any(|&c| nodes[c].kind == NodeKind::Elite)
+            })
+            .collect();
+        let Some(&pick) = rng.pick(&candidates) else {
+            return;
+        };
+        nodes[pick].kind = NodeKind::Elite;
+    }
 }
 
 fn pick_kind(floor: usize, parents: &[NodeKind], rng: &mut Rng) -> NodeKind {
@@ -296,6 +324,24 @@ mod tests {
                 .nodes
                 .windows(2)
                 .all(|w| (w[0].floor, w[0].col) < (w[1].floor, w[1].col)));
+        }
+    }
+
+    #[test]
+    fn every_map_has_at_least_three_elites() {
+        for n in 0..2000 {
+            let m = map(n);
+            let elites = m.nodes.iter().filter(|x| x.kind == NodeKind::Elite).count();
+            assert!(elites >= MIN_ELITES, "seed {n}: only {elites} elites");
+            for (i, node) in m.nodes.iter().enumerate() {
+                if node.kind == NodeKind::Elite {
+                    assert!(node.floor >= ELITE_MIN_FLOOR, "seed {n}");
+                    assert!(
+                        node.next.iter().all(|&c| m.node(c).kind != NodeKind::Elite),
+                        "seed {n}: back-to-back elites at {i}"
+                    );
+                }
+            }
         }
     }
 

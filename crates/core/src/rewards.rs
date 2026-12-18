@@ -4,11 +4,28 @@
 //! skip). Elites also drop a relic. Each reward is claimed independently and
 //! the player may leave the rest behind.
 
-use crate::card::{CardId, CardRarity};
+use crate::card::{CardId, CardRarity, CardRef};
 use crate::relic::{roll_boss_relics, roll_elite_relic, RelicId};
 use crate::seed::Rng;
 
 pub const CARD_CHOICES: usize = 3;
+/// Chance, in percent, that each offered card (reward or shop) is already
+/// upgraded. Rolled per card.
+pub const UPGRADED_PERCENT: u32 = 25;
+
+/// Give each card its own chance of being offered upgraded.
+pub fn maybe_upgraded(cards: Vec<CardId>, rng: &mut Rng) -> Vec<CardRef> {
+    cards
+        .into_iter()
+        .map(|id| {
+            if rng.below(100) < UPGRADED_PERCENT {
+                CardRef::upgraded(id)
+            } else {
+                CardRef::new(id)
+            }
+        })
+        .collect()
+}
 
 /// Relative chance of a card rarity. Elites are kinder about rares.
 pub fn card_weight(rarity: CardRarity, kind: RoomKind) -> u32 {
@@ -89,7 +106,7 @@ impl RoomKind {
 pub struct Rewards {
     pub gold: Option<i32>,
     /// Pick one, or skip.
-    pub cards: Option<Vec<CardId>>,
+    pub cards: Option<Vec<CardRef>>,
     pub relic: Option<RelicId>,
     /// Pick one boss relic; the rest are lost.
     pub boss_relics: Option<Vec<RelicId>>,
@@ -103,6 +120,7 @@ impl Rewards {
         let gold = rng.range(lo, hi);
 
         let pool = roll_cards(kind, CARD_CHOICES, rng);
+        let pool = maybe_upgraded(pool, rng);
 
         let relic = match kind {
             RoomKind::Normal | RoomKind::Boss => None,
@@ -212,11 +230,32 @@ mod tests {
             let cards = r.cards.unwrap();
             assert_eq!(cards.len(), 3);
             for (i, c) in cards.iter().enumerate() {
-                assert!(CardId::REWARD_POOL.contains(c));
-                assert!(!cards[i + 1..].contains(c), "duplicate card");
+                assert!(CardId::REWARD_POOL.contains(&c.id));
+                assert!(
+                    cards[i + 1..].iter().all(|o| o.id != c.id),
+                    "duplicate card"
+                );
             }
             assert_eq!(r.relic, None);
         }
+    }
+
+    #[test]
+    fn each_offered_card_has_its_own_chance_of_being_upgraded() {
+        let (mut up, mut total, mut mixed) = (0, 0, 0);
+        for n in 0..400 {
+            let r = Rewards::roll(RoomKind::Normal, &[], &mut rng(n));
+            let cards = r.cards.unwrap();
+            let ups = cards.iter().filter(|c| c.upgraded).count();
+            up += ups;
+            total += cards.len();
+            if ups > 0 && ups < cards.len() {
+                mixed += 1;
+            }
+        }
+        let pct = up * 100 / total;
+        assert!((15..=35).contains(&pct), "{pct}% upgraded");
+        assert!(mixed > 50, "upgrades are rolled per card, not per offer");
     }
 
     #[test]

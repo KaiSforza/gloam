@@ -120,7 +120,7 @@ fn draw_rewards(
     );
 
     // Cards, side by side.
-    let cards: Vec<(usize, gloam_core::card::CardId)> = entries
+    let cards: Vec<(usize, CardRef)> = entries
         .iter()
         .enumerate()
         .filter_map(|(i, e)| match e.choice {
@@ -130,7 +130,7 @@ fn draw_rewards(
                 .as_ref()
                 .and_then(|r| r.cards.as_ref())
                 .and_then(|c| c.get(n))
-                .map(|&id| (i, id)),
+                .map(|&card| (i, card)),
             _ => None,
         })
         .collect();
@@ -139,7 +139,7 @@ fn draw_rewards(
     let x0 = inner.x + inner.width.saturating_sub(total) / 2;
     let card_y = inner.y + 3;
     let mut tip: Option<CardRef> = None;
-    for (slot, (i, id)) in cards.iter().enumerate() {
+    for (slot, (i, card)) in cards.iter().enumerate() {
         let selected = *i == cursor;
         let r = Rect::new(
             x0 + slot as u16 * step,
@@ -147,7 +147,7 @@ fn draw_rewards(
             CARD_W,
             CARD_H,
         );
-        let card = CardRef::new(*id);
+        let card = *card;
         draw_card(
             f,
             r,
