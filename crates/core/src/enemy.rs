@@ -247,7 +247,7 @@ impl EnemyKind {
             EnemyKind::RotHound => (28, 32),
             EnemyKind::LanternToad => (22, 26),
             EnemyKind::CinderMoth => (14, 18),
-            EnemyKind::HollowPilgrim => (40, 46),
+            EnemyKind::HollowPilgrim => (36, 42),
             EnemyKind::SporeCluster => (9, 12),
             EnemyKind::Sporeling => (4, 6),
             EnemyKind::GutterRat => (6, 9),
@@ -615,7 +615,7 @@ impl EnemyMove {
                 status: Status::Ritual,
                 amount: 2,
             }],
-            EnemyMove::PilgrimStrike => vec![Attack { damage: 6, hits: 1 }],
+            EnemyMove::PilgrimStrike => vec![Attack { damage: 4, hits: 1 }],
             EnemyMove::SporePuff => vec![Debuff {
                 status: Status::Weak,
                 amount: 1,

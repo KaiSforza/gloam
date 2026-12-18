@@ -2728,7 +2728,7 @@ mod tests {
         assert_eq!(c.enemies[0].statuses.get(Status::Ritual), 2);
         assert_eq!(c.enemies[0].statuses.get(Status::Strength), 2);
         let mut hp = c.player.hp;
-        for expected in [8, 10, 12, 14] {
+        for expected in [6, 8, 10, 12] {
             c.apply(Action::EndTurn).unwrap();
             assert_eq!(hp - c.player.hp, expected);
             hp = c.player.hp;

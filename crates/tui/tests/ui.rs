@@ -3096,11 +3096,11 @@ fn intents_show_the_damage_number_and_nothing_more() {
     let mut app = fight_against(&[EnemyKind::HollowPilgrim, EnemyKind::RotHound]);
     {
         let c = &mut app.combat.as_mut().unwrap().combat;
-        c.enemies[0].intent = EnemyMove::PilgrimStrike; // 6
+        c.enemies[0].intent = EnemyMove::PilgrimStrike; // 4
         c.enemies[1].intent = EnemyMove::HoundLunge; // 3 x2
     }
     let text = render(&mut app);
-    assert!(text.contains(&format!("{INTENT_ATTACK} 6")), "{text}");
+    assert!(text.contains(&format!("{INTENT_ATTACK} 4")), "{text}");
     assert!(text.contains(&format!("{INTENT_ATTACK} 3x2")), "{text}");
     for name in ["Strike", "Lunge"] {
         assert!(!text.contains(name), "{name}\n{text}");

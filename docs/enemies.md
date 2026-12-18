@@ -12,7 +12,7 @@ are built in `gloam-core`; names and numbers are still placeholders and can chan
 | Rot Hound      | 28-32 | Lunge x2, Howl (Vuln + Str)         | Multi-hit, buffs        |
 | Lantern Toad   | 22-26 | Croak (Block, allies +2 Str), Slam  | Buffs on allies         |
 | Cinder Moth    | 14-18 | Dust (adds a Burn card), Swoop      | Status cards            |
-| Hollow Pilgrim | 40-46 | Chant (Ritual 2), Strike            | Scaling                 |
+| Hollow Pilgrim | 36-42 | Chant (Ritual 2), Strike            | Scaling                 |
 | Spore Cluster  | 9-12  | Puff (Weak), Burst (hit)            | Spawn on death          |
 | Sporeling      | 4-6   | Nibble                              | What the cluster leaves |
 | Gutter Rat     | 6-9   | Nibble, Steal (hit + takes a card)  | Card theft              |
@@ -27,7 +27,7 @@ are built in `gloam-core`; names and numbers are still placeholders and can chan
   costs 2 HP if it is still in your hand when your turn ends. Discarding it in time
   (Fade, Shuffle Step, ...) is the answer.
 - **Hollow Pilgrim:** Chant gives it **Ritual 2**: at the end of each of its turns it
-  gains 2 Strength. Its Strikes go 8, 10, 12, ... so kill it early.
+  gains 2 Strength. Its Strikes go 6, 8, 10, ... so kill it early.
 - **Spore Cluster:** when it dies, **two** Sporelings appear: one where it stood and one
   in another empty place, or in a new place at the end of the line if the field has room
   (at most 4 enemies at once). The fight isn't won until they are gone too. They appear
