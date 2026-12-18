@@ -4439,3 +4439,33 @@ fn a_marker_shows_energy_on_its_way() {
     let text = render(&mut app);
     assert!(text.contains("+2 next turn"), "{text}");
 }
+
+#[test]
+fn the_hand_shows_cut_costs() {
+    use gloam_core::combat::CostUntil;
+    let mut app = fight_against(&[gloam_core::enemy::EnemyKind::MireLeech]);
+    render(&mut app);
+    // Not the selected card: that one is drawn a row higher.
+    let uid = {
+        let ui = app.combat.as_mut().unwrap();
+        let selected = ui.selected;
+        let c = &mut ui.combat;
+        let at = (0..c.hand.len())
+            .find(|&i| i != selected && c.hand[i].def().cost == 1)
+            .expect("a 1-cost card");
+        let uid = c.hand[at].uid;
+        c.cut_cost(uid, 1, CostUntil::EndOfTurn);
+        uid
+    };
+    let text = render(&mut app);
+    let rect = app.anchors.hand.iter().find(|(u, _)| *u == uid).unwrap().1;
+    let top: String = text
+        .lines()
+        .nth(rect.y as usize)
+        .unwrap()
+        .chars()
+        .skip(rect.x as usize)
+        .take(rect.width as usize)
+        .collect();
+    assert!(top.contains("▐ 0 ▌"), "{top}");
+}

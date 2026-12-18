@@ -204,6 +204,19 @@ pub fn kind_name(kind: CardKind) -> &'static str {
 }
 
 pub fn draw_card(f: &mut Frame, area: Rect, card: CardRef, look: CardLook, desc: &[Segment]) {
+    draw_card_with_cost(f, area, card, look, desc, None);
+}
+
+/// Like [`draw_card`], showing `cost_now` on the badge (green when it is below the printed
+/// cost) instead of the printed cost.
+pub fn draw_card_with_cost(
+    f: &mut Frame,
+    area: Rect,
+    card: CardRef,
+    look: CardLook,
+    desc: &[Segment],
+    cost_now: Option<i32>,
+) {
     let id = card.id;
     let def = card.def();
     let color = theme::kind_color(def.kind);
@@ -255,14 +268,16 @@ pub fn draw_card(f: &mut Frame, area: Rect, card: CardRef, look: CardLook, desc:
     let cost = if def.unplayable {
         "-".to_string()
     } else {
-        def.cost.to_string()
+        cost_now.unwrap_or(def.cost).to_string()
     };
+    let cheaper = cost_now.is_some_and(|c| c < def.cost);
+    let badge_color = if cheaper { theme::GOOD } else { theme::ENERGY };
     let (edge, face) = if look.playable {
         (
-            fg(theme::ENERGY),
+            fg(badge_color),
             Style::new()
                 .fg(Color::Black)
-                .bg(theme::ENERGY)
+                .bg(badge_color)
                 .add_modifier(Modifier::BOLD),
         )
     } else {
@@ -928,6 +943,47 @@ mod tests {
             wrap_text("supercalifragilistic", 5),
             vec!["supercalifragilistic"]
         );
+    }
+
+    fn badge(cost: Option<i32>) -> (String, ratatui::style::Color) {
+        use ratatui::Terminal;
+        use ratatui::backend::TestBackend;
+        let mut t = Terminal::new(TestBackend::new(CARD_W, CARD_H)).unwrap();
+        let card = CardRef::new(CardId::Cut);
+        t.draw(|f| {
+            draw_card_with_cost(
+                f,
+                Rect::new(0, 0, CARD_W, CARD_H),
+                card,
+                CardLook {
+                    selected: false,
+                    playable: true,
+                },
+                &plain_segments(card),
+                cost,
+            )
+        })
+        .unwrap();
+        let buf = t.backend().buffer().clone();
+        let row: String = (0..CARD_W).map(|x| buf[(x, 0)].symbol()).collect();
+        let at = (0..CARD_W).find(|&x| buf[(x, 0)].symbol() == "▐").unwrap();
+        (row, buf[(at + 1, 0)].bg)
+    }
+
+    #[test]
+    fn a_cut_cost_shows_on_a_green_badge() {
+        let (row, bg) = badge(Some(0));
+        assert!(row.contains("▐ 0 ▌"), "{row}");
+        assert_eq!(bg, theme::GOOD);
+    }
+
+    #[test]
+    fn an_uncut_cost_keeps_the_energy_badge() {
+        let (row, bg) = badge(None);
+        assert!(row.contains("▐ 1 ▌"), "{row}");
+        assert_eq!(bg, theme::ENERGY);
+        let (_, same) = badge(Some(1));
+        assert_eq!(same, theme::ENERGY, "not cheaper than printed");
     }
 
     #[test]

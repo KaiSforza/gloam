@@ -6,8 +6,8 @@ use crate::combat_ui::CombatUi;
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
-    CARD_H, CARD_W, CardLook, PLAYER_ART, TipSide, art_lines, centered, draw_card,
-    draw_card_tooltip, enemy_art, orbs, status_lines,
+    CARD_H, CARD_W, CardLook, PLAYER_ART, TipSide, art_lines, centered, draw_card_tooltip,
+    draw_card_with_cost, enemy_art, orbs, status_lines,
 };
 use gloam_core::card::CardRef;
 use gloam_core::combat::{Combat, Phase};
@@ -624,12 +624,13 @@ fn draw_hand(
         // A card still flying in from the draw pile isn't there yet.
         let arrived = !anim.hidden(card.uid);
         if arrived {
-            draw_card(
+            draw_card_with_cost(
                 f,
                 rect,
                 card.card_ref(),
                 CardLook { selected, playable },
                 &ui.card_segments(i),
+                Some(c.cost_of(card)),
             );
             // A discard is a different thing to do with a card: red frames.
             if discarding {
