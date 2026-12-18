@@ -21,6 +21,7 @@ pub mod dusk_cloak;
 pub mod fade;
 pub mod fangs;
 pub mod festering_cut;
+pub mod flare;
 pub mod fleeting_cut;
 pub mod flurry;
 pub mod gale;
@@ -28,6 +29,7 @@ pub mod gnaw;
 pub mod grudge;
 pub mod haunting_gaze;
 pub mod haze;
+pub mod kindling;
 pub mod lost_lullaby;
 pub mod miasma;
 pub mod needle_storm;
@@ -37,6 +39,8 @@ mod probe;
 pub mod reckless_dash;
 pub mod shroud;
 pub mod shuffle_step;
+pub mod shutter;
+pub mod singe;
 pub mod siphon;
 pub mod skitter;
 pub mod slink;
@@ -756,6 +760,11 @@ pub enum CardId {
     Torpor,
     /// Unplayable and Eternal: it can never leave the deck.
     Brand,
+    // The Keeper's starters.
+    Singe,
+    Shutter,
+    Kindling,
+    Flare,
     /// Test cards: not in any list.
     #[cfg(test)]
     ProbeEnergyNext,
@@ -778,7 +787,7 @@ pub enum CardId {
 }
 
 impl CardId {
-    pub const ALL: [CardId; 39] = [
+    pub const ALL: [CardId; 43] = [
         CardId::Cut,
         CardId::Shroud,
         CardId::Fade,
@@ -818,6 +827,10 @@ impl CardId {
         CardId::Gnaw,
         CardId::Torpor,
         CardId::Brand,
+        CardId::Singe,
+        CardId::Shutter,
+        CardId::Kindling,
+        CardId::Flare,
     ];
 
     /// Cards that can appear as combat rewards and in shops: everything but
@@ -894,6 +907,10 @@ impl CardId {
             CardId::Gnaw => &gnaw::Gnaw,
             CardId::Torpor => &torpor::Torpor,
             CardId::Brand => &brand::Brand,
+            CardId::Singe => &singe::Singe,
+            CardId::Shutter => &shutter::Shutter,
+            CardId::Kindling => &kindling::Kindling,
+            CardId::Flare => &flare::Flare,
             #[cfg(test)]
             CardId::ProbeEnergyNext => &probe::ENERGY_NEXT,
             #[cfg(test)]
@@ -1028,6 +1045,15 @@ impl Card {
     }
 }
 
+/// The Keeper's starting deck: twelve cards, none of which exhaust.
+pub fn keeper_starter_deck() -> Vec<CardId> {
+    let mut deck = vec![CardId::Singe; 5];
+    deck.extend([CardId::Shutter; 5]);
+    deck.push(CardId::Kindling);
+    deck.push(CardId::Flare);
+    deck
+}
+
 /// The Haunter's starting deck.
 pub fn haunter_starter_deck() -> Vec<CardId> {
     let mut deck = vec![CardId::Cut; 5];
@@ -1095,6 +1121,27 @@ mod tests {
     }
 
     #[test]
+    fn the_keepers_starter_deck_matches_the_design() {
+        let deck = keeper_starter_deck();
+        assert_eq!(deck.len(), 12);
+        let count = |id: CardId| deck.iter().filter(|c| **c == id).count();
+        assert_eq!(count(CardId::Singe), 5);
+        assert_eq!(count(CardId::Shutter), 5);
+        assert_eq!(count(CardId::Kindling), 1);
+        assert_eq!(count(CardId::Flare), 1);
+        for id in deck {
+            assert_eq!(id.rarity(), CardRarity::Starter, "{id:?}");
+            assert_eq!(id.character(), Some(Character::Keeper), "{id:?}");
+            assert!(!id.def().exhaust, "no starter exhausts: {id:?}");
+        }
+        let text = |id: CardId| id.def().description();
+        assert_eq!(text(CardId::Singe), "Deal 6 damage.");
+        assert_eq!(text(CardId::Shutter), "Gain 5 Block.");
+        assert_eq!(text(CardId::Kindling), "Gain 1 Energy next turn. Draw 1.");
+        assert_eq!(text(CardId::Flare), "Deal 4 damage. Gain 1 Energy.");
+    }
+
+    #[test]
     fn cost_cut_texts() {
         let text = |id: CardId| id.def().description();
         assert_eq!(
@@ -1125,7 +1172,7 @@ mod tests {
         for id in CardId::ALL {
             assert!(seen.insert(id), "{id:?} listed twice");
         }
-        assert_eq!(seen.len(), 39);
+        assert_eq!(seen.len(), 43);
     }
 
     #[test]
@@ -1133,7 +1180,7 @@ mod tests {
         let expected: Vec<CardId> = CardId::ALL
             .into_iter()
             .filter(|c| {
-                !STARTERS.contains(c)
+                c.rarity() != CardRarity::Starter
                     && !matches!(
                         c,
                         CardId::Sliver

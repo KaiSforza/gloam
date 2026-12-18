@@ -1,7 +1,8 @@
 # Cards
 
-39 cards: 4 starters, 27 you can be offered, 2 that only exist mid-fight (the Sliver
-token and the Burn status card) and 6 curses from events. Numbers are base values,
+43 cards: 8 starters (4 each for the Haunter and the Keeper), 27 you can be offered, 2
+that only exist mid-fight (the Sliver token and the Burn status card) and 6 curses from
+events. Numbers are base values,
 before Strength, Weak, Dexterity and so on.
 
 Rarity decides how often a card shows up (see [rewards]) and what it costs in a shop
@@ -42,6 +43,18 @@ deck by enemies, and Curse cards by events. All of these have no gem.
 | Shroud | 1    | Gain 5 Block.                |
 | Fade   | 1    | Gain 7 Block. Discard 1.     |
 | Sting  | 0    | Deal 3 damage. Apply 1 Weak. |
+
+## The Keeper's starters
+
+The Keeper's starting deck is 5 Singe, 5 Shutter, 1 Kindling and 1 Flare. He is not
+playable yet, so these only show in the library.
+
+| Card     | Cost | Effect                           |
+| -------- | ---- | -------------------------------- |
+| Singe    | 1    | Deal 6 damage.                   |
+| Shutter  | 1    | Gain 5 Block.                    |
+| Kindling | 0    | Gain 1 Energy next turn. Draw 1. |
+| Flare    | 0    | Deal 4 damage. Gain 1 Energy.    |
 
 ## Poison
 
@@ -149,6 +162,10 @@ keywords (Exhaust, Retain, ...) stay. Upgraded cards show a green name with a `+
 
 | Card         | Before                         | After                          |
 | ------------ | ------------------------------ | ------------------------------ |
+| Singe        | Deal 6 damage.                 | Deal 8 damage.                 |
+| Shutter      | Gain 5 Block.                  | Gain 7 Block.                  |
+| Kindling     | Draw 1.                        | Draw 2.                        |
+| Flare        | Deal 4 damage.                 | Deal 6 damage.                 |
 | Cut          | Deal 6 damage.                 | Deal 8 damage.                 |
 | Shroud       | Gain 5 Block.                  | Gain 7 Block.                  |
 | Fade         | Gain 7 Block.                  | Gain 10 Block.                 |
