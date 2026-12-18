@@ -33,6 +33,12 @@ are built in `gloam-core`; names and numbers are still placeholders and can chan
   (at most 4 enemies at once). The fight isn't won until they are gone too. They appear
   after the attack that killed the cluster is finished, so a multi-hit card doesn't
   spill onto them.
+- **Minions:** an enemy brought in by a *Summon* move (Mother Mire's Leeches) is a minion.
+  When the last enemy that isn't a minion falls, the minions run away and you win the
+  fight. They don't count as kills. The Leeches she starts with, and the Sporelings a
+  cluster leaves, are not minions. Hovering a minion says so.
+- **Sizes:** normal enemies are six lines tall, elites seven, and the boss eight. They
+  all stand on the same ground line.
 - **Stunned:** anything that spawns (Sporelings, Mother Mire's Leeches) is **Stunned** and
   skips its first turn; the icon shows it, and it is gone by your next turn.
 - **Marsh Crawler:** Spit puts 3 Poison on *you*. Poison hurts at the start of your turn

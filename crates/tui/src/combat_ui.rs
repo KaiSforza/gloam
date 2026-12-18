@@ -116,6 +116,7 @@ pub fn describe(combat: &Combat, event: &Event) -> Option<String> {
             format!("{} uses {}.", enemy_label(combat, *enemy), mv.name())
         }
         Event::EnemyDied { enemy } => format!("{} dies.", enemy_label(combat, *enemy)),
+        Event::EnemyFled { enemy } => format!("{} runs away.", enemy_label(combat, *enemy)),
         Event::RelicTriggered { relic } => format!("{} glows.", relic.name()),
         Event::CardAdded { card, .. } => format!("{} is created.", card.def().display_name()),
         Event::PowerTriggered { status } => format!("{} stirs.", status.name()),

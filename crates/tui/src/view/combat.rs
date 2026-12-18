@@ -152,8 +152,14 @@ fn draw_stage(
 // beneath, then the status icons. The name and the details are in the popup
 // you get by resting the mouse on a character.
 
-/// Rows above the portrait: marker, intent, a gap.
-const ABOVE_ART: usize = 3;
+/// The tallest portrait (a boss). Shorter ones stand on the same ground line,
+/// so the room above them stays empty.
+const ART_H: usize = 8;
+/// Rows from the top of a panel to the ground line: the marker and intent
+/// rows, then the portrait.
+const TOP_H: usize = ART_H + 2;
+/// Lines of status icons under the health bar.
+const STATUS_ROWS: usize = 3;
 /// Width of the health bar in cells.
 const BAR_W: usize = 16;
 
@@ -169,6 +175,16 @@ fn center_block(lines: Vec<Line<'static>>, width: u16) -> Vec<Line<'static>> {
             l
         })
         .collect()
+}
+
+/// The top of a panel: `head` (marker and intent) sits right above the
+/// portrait, and the portrait's feet are on the ground line.
+fn stack(head: Vec<Line<'static>>, art: Vec<Line<'static>>) -> Vec<Line<'static>> {
+    let used = head.len() + art.len();
+    let mut lines = vec![Line::raw(""); TOP_H.saturating_sub(used)];
+    lines.extend(head);
+    lines.extend(art);
+    lines
 }
 
 fn centered_line(spans: Vec<Span<'static>>) -> Line<'static> {
@@ -215,11 +231,10 @@ fn draw_player(f: &mut Frame, rect: Rect, c: &Combat, hp: i32, energy: i32, flas
     let p = &c.player;
     let max = c.energy_per_turn();
     let body = flash.unwrap_or(theme::TEXT);
-    let mut lines: Vec<Line<'static>> = vec![Line::raw(""); ABOVE_ART];
-    lines.extend(center_block(
-        art_lines(&PLAYER_ART, body, theme::GOOD),
-        rect.width,
-    ));
+    let mut lines = stack(
+        Vec::new(),
+        center_block(art_lines(&PLAYER_ART, body, theme::GOOD), rect.width),
+    );
     lines.push(health_bar(hp, p.max_hp, p.block));
     lines.push(hp_number(hp, p.max_hp));
     lines.push(centered_line(vec![
@@ -227,7 +242,10 @@ fn draw_player(f: &mut Frame, rect: Rect, c: &Combat, hp: i32, energy: i32, flas
         Span::styled(format!("{energy}/{max} "), fg(theme::ENERGY)),
         Span::styled(orbs(energy, max), bold(theme::ENERGY)),
     ]));
-    for l in status_lines(&p.statuses, rect.width).into_iter().take(3) {
+    for l in status_lines(&p.statuses, rect.width)
+        .into_iter()
+        .take(STATUS_ROWS)
+    {
         lines.push(l.alignment(Alignment::Center));
     }
     f.render_widget(Paragraph::new(lines), rect);
@@ -310,9 +328,9 @@ struct EnemyView<'a> {
 fn crumbled_art(kind: EnemyKind, dissolve: f32, body: Color) -> Vec<Line<'static>> {
     let art = enemy_art(kind);
     if dissolve <= 0.0 {
-        return art_lines(&art, body, theme::ATTACK);
+        return art_lines(art, body, theme::ATTACK);
     }
-    let lines = dissolve_art(&art, dissolve);
+    let lines = dissolve_art(art, dissolve);
     let refs: Vec<&str> = lines.iter().map(String::as_str).collect();
     art_lines(&refs, body, theme::ATTACK)
 }
@@ -322,26 +340,21 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
     let i = v.index;
     let e = &c.enemies[i];
     let w = rect.width;
-    let mut lines: Vec<Line<'static>> = vec![Line::raw(""); ABOVE_ART];
 
     match v.slot {
         SlotView::Ghost { kind, dissolve } => {
             // The enemy that is leaving, crumbling away.
             let body = v.flash.unwrap_or(theme::TEXT);
-            lines.extend(center_block(crumbled_art(kind, dissolve, body), w));
-            f.render_widget(Paragraph::new(lines), rect);
+            let art = center_block(crumbled_art(kind, dissolve, body), w);
+            f.render_widget(Paragraph::new(stack(Vec::new(), art)), rect);
             return;
         }
         SlotView::Vacant => return,
         SlotView::Normal | SlotView::Appearing { .. } => {}
     }
 
+    // Nothing is left of a dead enemy.
     if !e.is_alive() {
-        lines.push(centered_line(vec![Span::styled(
-            "defeated",
-            fg(theme::DIM),
-        )]));
-        f.render_widget(Paragraph::new(lines), rect);
         return;
     }
 
@@ -356,18 +369,21 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
     } else {
         theme::TEXT
     };
-    if v.targeted {
-        lines[0] = centered_line(vec![Span::styled("▼", bold(theme::SELECT))]);
-    }
-    lines[1] = intent_line(c, i, v.intent);
-    lines.extend(center_block(crumbled_art(e.kind, veil, body), w));
+    let marker = if v.targeted {
+        centered_line(vec![Span::styled("▼", bold(theme::SELECT))])
+    } else {
+        Line::raw("")
+    };
+    let head = vec![marker, intent_line(c, i, v.intent)];
+    let art = center_block(crumbled_art(e.kind, veil, body), w);
+    let mut lines = stack(head, art);
     lines.push(health_bar(v.hp, e.max_hp, e.block));
     lines.push(hp_number(v.hp, e.max_hp));
     lines.push(match v.preview {
         Some((shown, printed, hits)) => preview_line(shown, printed, hits),
         None => Line::raw(""),
     });
-    for l in status_lines(&e.statuses, w).into_iter().take(3) {
+    for l in status_lines(&e.statuses, w).into_iter().take(STATUS_ROWS) {
         lines.push(l.alignment(Alignment::Center));
     }
     f.render_widget(Paragraph::new(lines), rect);

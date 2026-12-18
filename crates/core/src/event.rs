@@ -76,6 +76,11 @@ pub enum Event {
     EnemyDied {
         enemy: usize,
     },
+    /// A minion ran away because the last of the others fell. It counts as
+    /// gone, not as a kill.
+    EnemyFled {
+        enemy: usize,
+    },
     /// An enemy took `card` out of the player's draw pile.
     CardStolen {
         enemy: usize,

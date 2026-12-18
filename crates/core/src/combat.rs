@@ -102,7 +102,8 @@ pub struct Combat {
     /// Cutpurse's Glove has drawn this turn.
     glove_used: bool,
     /// Enemies to bring into dead slots once the current action settles.
-    pending_spawns: Vec<(usize, EnemyKind)>,
+    /// The flag says whether the newcomer is a minion.
+    pending_spawns: Vec<(usize, EnemyKind, bool)>,
     /// The enemies are taking their turns.
     in_enemy_phase: bool,
     /// uid for the next card created during the fight.
@@ -208,6 +209,7 @@ impl Combat {
                     turns: 0,
                     stolen: None,
                     phase: 1,
+                    minion: false,
                 }
             })
             .collect();
@@ -686,7 +688,7 @@ impl Combat {
                 }
                 MoveAction::Summon(kind) => {
                     if let Some(slot) = self.free_slot() {
-                        self.pending_spawns.push((slot, kind));
+                        self.pending_spawns.push((slot, kind, true));
                     }
                 }
             }
@@ -896,9 +898,11 @@ impl Combat {
             EnemyKind::SporeCluster => {
                 // Two Sporelings: one where it stood, one in another free
                 // place (or a new one, while the field has room).
-                self.pending_spawns.push((dead, EnemyKind::Sporeling));
+                self.pending_spawns
+                    .push((dead, EnemyKind::Sporeling, false));
                 if let Some(slot) = self.extra_slot() {
-                    self.pending_spawns.push((slot, EnemyKind::Sporeling));
+                    self.pending_spawns
+                        .push((slot, EnemyKind::Sporeling, false));
                 }
             }
             EnemyKind::TwinBell => {
@@ -952,7 +956,7 @@ impl Combat {
         self.enemies
             .iter()
             .enumerate()
-            .filter(|(i, e)| !e.is_alive() && !self.pending_spawns.iter().any(|(s, _)| s == i))
+            .filter(|(i, e)| !e.is_alive() && !self.pending_spawns.iter().any(|(s, ..)| s == i))
             .count()
     }
 
@@ -966,7 +970,7 @@ impl Combat {
         let appended = self
             .pending_spawns
             .iter()
-            .filter(|(s, _)| *s >= len)
+            .filter(|(s, ..)| *s >= len)
             .count();
         (len + appended < MAX_ENEMIES).then_some(len + appended)
     }
@@ -977,13 +981,13 @@ impl Combat {
 
     fn free_slot(&self) -> Option<usize> {
         (0..self.enemies.len()).find(|i| {
-            !self.enemies[*i].is_alive() && !self.pending_spawns.iter().any(|(s, _)| s == i)
+            !self.enemies[*i].is_alive() && !self.pending_spawns.iter().any(|(s, ..)| s == i)
         })
     }
 
     /// Bring the waiting spawns into their slots.
     fn flush_spawns(&mut self) {
-        for (slot, kind) in mem::take(&mut self.pending_spawns) {
+        for (slot, kind, minion) in mem::take(&mut self.pending_spawns) {
             if slot < self.enemies.len() && self.enemies[slot].is_alive() {
                 continue;
             }
@@ -999,6 +1003,7 @@ impl Combat {
                 turns: 0,
                 stolen: None,
                 phase: 1,
+                minion,
             };
             if slot < self.enemies.len() {
                 self.enemies[slot] = enemy;
@@ -1072,6 +1077,24 @@ impl Combat {
         }
     }
 
+    /// With the last of the non-minions gone, the minions run away. Returns
+    /// true if any did (the fight is won).
+    fn minions_flee(&mut self) -> bool {
+        if self.enemies.iter().any(|e| e.is_alive() && !e.minion) {
+            return false;
+        }
+        let fleeing = self.living_enemies();
+        for &i in &fleeing {
+            self.enemies[i].hp = 0;
+            if let Some(card) = self.enemies[i].stolen.take() {
+                self.discard.push(card);
+                self.events.push(Event::CardReturned { card });
+            }
+            self.events.push(Event::EnemyFled { enemy: i });
+        }
+        !fleeing.is_empty()
+    }
+
     /// Settle win/loss. Returns true if combat is over.
     fn check_end(&mut self) -> bool {
         self.flush_spawns();
@@ -1082,7 +1105,7 @@ impl Combat {
             self.phase = Phase::Lost;
             self.events.push(Event::Defeat);
             true
-        } else if self.enemies.iter().all(|e| !e.is_alive()) {
+        } else if self.enemies.iter().all(|e| !e.is_alive()) || self.minions_flee() {
             self.phase = Phase::Won;
             self.events.push(Event::Victory);
             true
@@ -2982,6 +3005,46 @@ mod tests {
         }));
         assert!(c.enemies[0].is_alive());
         assert!(!acted(&events, 0));
+    }
+
+    #[test]
+    fn summoned_enemies_are_minions_and_flee_when_the_last_other_enemy_falls() {
+        let mut c = boss_fight();
+        assert!(
+            c.enemies.iter().all(|e| !e.minion),
+            "the opening ones aren't"
+        );
+        c.enemies[0].hp = 1;
+        c.enemies[2].hp = 1;
+        set_hand(&mut c, &[CardId::Cut, CardId::Cut]);
+        play(&mut c, 0, Some(0));
+        play(&mut c, 0, Some(2));
+        c.enemies[1].intent = EnemyMove::MireSummon;
+        c.apply(Action::EndTurn).unwrap();
+        assert!(c.enemies[0].is_alive() && c.enemies[0].minion);
+        assert!(!c.enemies[1].minion);
+        assert!(!c.is_over(), "she is still up");
+
+        let kills = c.kills;
+        c.enemies[1].hp = 1;
+        c.enemies[1].block = 0;
+        set_hand(&mut c, &[CardId::Cut]);
+        let events = play(&mut c, 0, Some(1));
+        assert_eq!(c.phase, Phase::Won);
+        assert!(events.contains(&Event::EnemyFled { enemy: 0 }));
+        assert!(events.contains(&Event::Victory));
+        assert!(!c.enemies[0].is_alive());
+        assert_eq!(c.kills, kills + 1, "only she counts as a kill");
+    }
+
+    #[test]
+    fn spore_splits_are_not_minions() {
+        let mut c = fight(&[EnemyKind::SporeCluster]);
+        c.enemies[0].hp = 1;
+        set_hand(&mut c, &[CardId::Cut]);
+        play(&mut c, 0, Some(0));
+        assert!(!c.is_over(), "the Sporelings still fight");
+        assert!(c.enemies.iter().filter(|e| e.is_alive()).all(|e| !e.minion));
     }
 
     #[test]

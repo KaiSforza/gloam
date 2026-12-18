@@ -724,6 +724,9 @@ pub struct Enemy {
     pub stolen: Option<Card>,
     /// Boss phase (1 for everything else).
     pub phase: u8,
+    /// Summoned by another enemy. When the last enemy that isn't a minion
+    /// falls, the minions run away and the fight is won.
+    pub minion: bool,
 }
 
 impl Enemy {

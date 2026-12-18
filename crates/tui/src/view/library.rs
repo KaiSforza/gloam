@@ -342,7 +342,7 @@ fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
     let art_h = art.len() as u16;
     let art_rect = Rect::new(inner.x, inner.y + 1, inner.width, art_h);
     f.render_widget(
-        Paragraph::new(art_lines(&art, theme::TEXT, theme::BAD)).alignment(Alignment::Center),
+        Paragraph::new(art_lines(art, theme::TEXT, theme::BAD)).alignment(Alignment::Center),
         centered(art_rect, 30.min(inner.width), art_h),
     );
 

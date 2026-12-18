@@ -924,7 +924,7 @@ impl Anim {
                         self.end = self.end.max(t + 1);
                     }
                 }
-                Event::EnemyDied { enemy } => {
+                Event::EnemyDied { enemy } | Event::EnemyFled { enemy } => {
                     let kind = anchors
                         .enemies
                         .get(*enemy)

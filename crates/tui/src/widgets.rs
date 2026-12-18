@@ -198,9 +198,11 @@ pub fn card_art(id: CardId) -> [&'static str; 5] {
     }
 }
 
-pub fn enemy_art(kind: EnemyKind) -> [&'static str; 6] {
+/// The portrait of an enemy. Elites are a little taller and bosses taller
+/// still; the rest are six lines.
+pub fn enemy_art(kind: EnemyKind) -> &'static [&'static str] {
     match kind {
-        EnemyKind::LanternToad => [
+        EnemyKind::LanternToad => &[
             "       ╭─╮",
             "    ╭──╯░╰──╮",
             "   ╱ ◉      ◉ ╲",
@@ -208,7 +210,7 @@ pub fn enemy_art(kind: EnemyKind) -> [&'static str; 6] {
             "  ╰╮▐▌      ▐▌╭╯",
             "   ╰┘╰──────╯└╯",
         ],
-        EnemyKind::CinderMoth => [
+        EnemyKind::CinderMoth => &[
             "  ╲╲╲      ╱╱╱",
             "   ╲╲╲╭──╮╱╱╱",
             "  ╱╱╱ │◉◉│ ╲╲╲",
@@ -216,7 +218,7 @@ pub fn enemy_art(kind: EnemyKind) -> [&'static str; 6] {
             "        ││",
             "        ╵╵",
         ],
-        EnemyKind::HollowPilgrim => [
+        EnemyKind::HollowPilgrim => &[
             "      ╭────╮",
             "     ╱ ◉  ◉ ╲",
             "    │  ╰──╯  │",
@@ -224,7 +226,7 @@ pub fn enemy_art(kind: EnemyKind) -> [&'static str; 6] {
             "    │ ▒▒▒▒▒▒ │",
             "    ╰╲╱╲╱╲╱╲╱╯",
         ],
-        EnemyKind::SporeCluster => [
+        EnemyKind::SporeCluster => &[
             "     ◦   ◦",
             "   ╭──╮╭──╮ ◦",
             "  ╭╯◉ ╰╯ ◉╰╮",
@@ -232,8 +234,8 @@ pub fn enemy_art(kind: EnemyKind) -> [&'static str; 6] {
             "  ╰╮  ░░░  ╭╯",
             "   ╰───────╯",
         ],
-        EnemyKind::Sporeling => ["", "", "     ╭──╮", "    ╱◉  ◉╲", "    ╰╮░░╭╯", "     ╰╯╰╯"],
-        EnemyKind::GutterRat => [
+        EnemyKind::Sporeling => &["", "", "     ╭──╮", "    ╱◉  ◉╲", "    ╰╮░░╭╯", "     ╰╯╰╯"],
+        EnemyKind::GutterRat => &[
             "    ╭╮  ╭╮",
             "   ╭╯╰──╯╰╮",
             "  ╭╯ ◉  ◉ ╰──╮",
@@ -241,31 +243,44 @@ pub fn enemy_art(kind: EnemyKind) -> [&'static str; 6] {
             "     ╰╮╭╮╭╮╱",
             "      ╰╯╰╯╰╯",
         ],
-        EnemyKind::DrownedWarden => [
-            "    ╭──────────╮",
-            "   ╱▓▓▓▓▓▓▓▓▓▓▓▓╲",
-            "  │▓▓ ◉▓▓▓▓▓▓◉ ▓▓│",
-            "  │▓▓▓▓╲╱╲╱▓▓▓▓▓│",
-            " ╭┤▓▓▓▓▓▓▓▓▓▓▓▓├╮",
-            " ╰╯╵ ╵  ╵  ╵ ╵╰╯",
+        EnemyKind::DrownedWarden => &[
+            "    ╭────────────╮",
+            "   ╱▓▓▓▓▓▓▓▓▓▓▓▓▓▓╲",
+            "  │▓▓▓ ◉▓▓▓▓▓▓◉ ▓▓▓│",
+            "  │▓▓▓▓▓▓╲╱╲╱▓▓▓▓▓▓│",
+            "  │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│",
+            " ╭┤▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓├╮",
+            " ╰╯ ╵ ╵  ╵  ╵  ╵ ╵ ╰╯",
         ],
-        EnemyKind::TwinBell => [
-            "        ╭╮",
-            "       ╭╯╰╮",
-            "      ╱ ◉◉ ╲",
-            "     │ ▄▄▄▄ │",
-            "    ╱▀▀▀▀▀▀▀▀╲",
-            "    ╰───┬┬───╯",
+        EnemyKind::TwinBell => &[
+            "          ╭╮",
+            "         ╭╯╰╮",
+            "        ╱    ╲",
+            "       ╱ ◉  ◉ ╲",
+            "      │  ▄▄▄▄  │",
+            "     ╱▀▀▀▀▀▀▀▀▀▀╲",
+            "     ╰────┬┬────╯",
         ],
-        EnemyKind::MotherMire => [
-            "    ╭──────────────╮",
-            "   ╱ ▒▒▒▒▒▒▒▒▒▒▒▒▒▒ ╲",
-            "  │   ◉    ◉    ◉   │",
-            "  │  ╲╱╲╱╲╱╲╱╲╱╲╱  │",
-            "   ╲╲ ░░░░░░░░░░░░ ╱╱",
-            "    ╰╯╰╯╰╯╰╯╰╯╰╯╰╯╰╯",
+        EnemyKind::MotherMire => &[
+            "      ╱╲   ╱╲╱╲   ╱╲",
+            "     ╭──────────────╮",
+            "    ╱ ▒▒▒▒▒▒▒▒▒▒▒▒▒▒ ╲",
+            "   │   ◉    ◉     ◉   │",
+            "   │  ╲╱╲╱╲╱╲╱╲╱╲╱╲╱  │",
+            "   │ ░░░░░░░░░░░░░░░░ │",
+            "    ╲╲ ░░░░░░░░░░░░ ╱╱",
+            "     ╰╯╰╯╰╯╰╯╰╯╰╯╰╯╰╯",
         ],
-        EnemyKind::MireLeech => [
+        EnemyKind::HexedStag => &[
+            "  ╲│╱            ╲│╱",
+            "   ╲╲╲╭────────╮╱╱╱",
+            "    ╲╲╲╱ ◉  ◉ ╲╱╱╱",
+            "       │  ╲╱  │",
+            "      ╭╯▓▓▓▓▓▓╰╮",
+            "      │▓▓▓▓▓▓▓▓│",
+            "      ╰╲╱╲╱╲╱╲╱╯",
+        ],
+        EnemyKind::MireLeech => &[
             "     ╭──────────╮",
             "    ╱ ◉      ◉ ╲╌╌",
             "   │    ╰────╯   │",
@@ -273,7 +288,7 @@ pub fn enemy_art(kind: EnemyKind) -> [&'static str; 6] {
             "     ╰╯╰╯╰╯╰╯",
             "",
         ],
-        EnemyKind::BogWisp => [
+        EnemyKind::BogWisp => &[
             "     ╭╮",
             "    ╱││╲",
             "   │ ◉◉ │",
@@ -281,7 +296,7 @@ pub fn enemy_art(kind: EnemyKind) -> [&'static str; 6] {
             "    ╱╱╲╲",
             "   ╰╯  ╰╯",
         ],
-        EnemyKind::MarshCrawler => [
+        EnemyKind::MarshCrawler => &[
             "       ╭────╮",
             "   ╲╲╲╱ ◉  ◉ ╲╱╱╱",
             "    ╲╲│  ╰╯  │╱╱",
@@ -289,7 +304,7 @@ pub fn enemy_art(kind: EnemyKind) -> [&'static str; 6] {
             "   ╰╮╭╯╰╮╭╯╰╮╭╯",
             "    ╵╵  ╵╵  ╵╵",
         ],
-        EnemyKind::CandleWraith => [
+        EnemyKind::CandleWraith => &[
             "        ╱╲",
             "       ╱╱╲╲",
             "      ╭────╮",
@@ -297,7 +312,7 @@ pub fn enemy_art(kind: EnemyKind) -> [&'static str; 6] {
             "     │ ╲╱╲╱ │",
             "    ╱╲╱╲╱╲╱╲╱╲",
         ],
-        EnemyKind::TallowBrute => [
+        EnemyKind::TallowBrute => &[
             "    ╭──────────╮",
             "   ╱▒▒▒▒▒▒▒▒▒▒▒▒╲",
             "  │▒▒ ◉▒▒▒▒◉ ▒▒▒│",
@@ -305,16 +320,8 @@ pub fn enemy_art(kind: EnemyKind) -> [&'static str; 6] {
             " ╭┤▒▒▒▒▒▒▒▒▒▒▒▒├╮",
             " ╰╯ ╰╯      ╰╯ ╰╯",
         ],
-        EnemyKind::MireMidge => ["", "", "    ╲╲╱╱", "   ╲╲◉◉╱╱", "     ╰╮╭╯", "      ╵╵"],
-        EnemyKind::HexedStag => [
-            "   ╲│╱      ╲│╱",
-            "    ╲╲╲╭──╮╱╱╱",
-            "     ╲╱ ◉◉ ╲╱",
-            "      │ ╲╱ │",
-            "     ╭╯▓▓▓▓╰╮",
-            "     ╰╲╱╲╱╲╱╯",
-        ],
-        EnemyKind::RotHound => [
+        EnemyKind::MireMidge => &["", "", "    ╲╲╱╱", "   ╲╲◉◉╱╱", "     ╰╮╭╯", "      ╵╵"],
+        EnemyKind::RotHound => &[
             "    ╱╲    ╱╲",
             "   ╱  ╲──╱  ╲",
             "  │ ◉    ◉    ╰──╮",
@@ -657,6 +664,14 @@ pub fn enemy_tooltip_lines(c: &Combat, i: usize, width: usize) -> Vec<Line<'stat
     ]));
     for l in wrap_text(e.kind.blurb(), width) {
         lines.push(Line::styled(l, fg(theme::DIM)));
+    }
+    if e.minion {
+        for l in wrap_text(
+            "Minion: runs away when the last enemy that isn't a minion falls.",
+            width,
+        ) {
+            lines.push(Line::styled(l, fg(theme::POWER)));
+        }
     }
     if e.is_alive() {
         lines.push(Line::raw(""));

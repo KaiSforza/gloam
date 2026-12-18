@@ -3164,3 +3164,41 @@ fn card_borders_are_the_character_color_or_gray_for_status_cards() {
     // The kind shows in the art, not the border.
     assert_eq!(count_fg(&buf, "╭", theme::ATTACK), 0);
 }
+
+#[test]
+fn a_dead_enemy_leaves_no_defeated_text() {
+    let mut app = fight_against(&[
+        gloam_core::enemy::EnemyKind::HollowPilgrim,
+        gloam_core::enemy::EnemyKind::RotHound,
+    ]);
+    app.combat.as_mut().unwrap().combat.enemies[0].hp = 0;
+    settle(&mut app);
+    let text = render(&mut app);
+    assert!(!text.contains("defeated"), "{text}");
+}
+
+#[test]
+fn elites_are_taller_than_normal_enemies_and_bosses_taller_still() {
+    use gloam_core::enemy::EnemyKind::*;
+    use gloam_tui::widgets::enemy_art;
+    let normal = [
+        MireLeech,
+        BogWisp,
+        RotHound,
+        LanternToad,
+        CinderMoth,
+        HollowPilgrim,
+        SporeCluster,
+        GutterRat,
+        MarshCrawler,
+        CandleWraith,
+        TallowBrute,
+    ];
+    for k in normal {
+        assert!(enemy_art(k).len() <= 6, "{k:?}");
+    }
+    for k in [DrownedWarden, TwinBell, HexedStag] {
+        assert_eq!(enemy_art(k).len(), 7, "{k:?}");
+    }
+    assert!(enemy_art(MotherMire).len() > 7);
+}
