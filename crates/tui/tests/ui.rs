@@ -112,7 +112,10 @@ fn the_ancient_screen_lists_the_boons() {
     assert_eq!(app.screen(), Screen::Ancient);
     let text = render(&mut app);
     assert!(text.contains(app.run.ancient.name()), "{text}");
-    assert!(text.contains(app.run.ancient.greeting()), "{text}");
+    assert!(
+        text.contains(app.run.ancient.greeting(app.run.character)),
+        "{text}"
+    );
     for b in &app.run.offers {
         assert!(text.contains(&b.name()), "{} missing\n{text}", b.name());
     }
@@ -2563,7 +2566,10 @@ fn changing_screens_wipes_from_the_old_picture() {
     settle(&mut app);
     let after = render(&mut app);
     assert!(!app.anim.in_transition());
-    assert!(!after.contains(app.run.ancient.greeting()), "{after}");
+    assert!(
+        !after.contains(app.run.ancient.greeting(app.run.character)),
+        "{after}"
+    );
 }
 
 #[test]
@@ -4595,7 +4601,7 @@ fn every_ancient_fills_the_screen_with_a_picture_and_lays_the_offers_over_it() {
             "{who:?}: {art_rows} rows of picture\n{text}"
         );
         assert!(
-            text.contains(who.name()) && text.contains(who.greeting()),
+            text.contains(who.name()) && text.contains(who.greeting(app.run.character)),
             "{text}"
         );
         // The offers sit over its bottom: every offer's name is under some picture.
@@ -4625,4 +4631,23 @@ fn clicking_an_offer_on_the_ancients_screen_takes_it() {
     assert!(app.run.offers.is_empty(), "{first}");
     assert_ne!(app.screen(), Screen::Ancient);
     let _ = gold;
+}
+
+#[test]
+fn the_ancients_speak_differently_to_each_character() {
+    use gloam_core::ancient::Ancient;
+    use gloam_core::character::Character;
+    for who in Ancient::ALL {
+        let mut said = Vec::new();
+        for ch in Character::ALL {
+            let mut app = App::new(seed());
+            app.run = gloam_core::run::Run::with_character(seed(), ch);
+            app.run.ancient = who;
+            let text = render(&mut app);
+            assert!(text.contains(who.greeting(ch)), "{who:?} to {ch:?}\n{text}");
+            assert!(text.contains(who.prompt(ch)), "{who:?} to {ch:?}\n{text}");
+            said.push(who.prompt(ch));
+        }
+        assert_ne!(said[0], said[1], "{who:?} says the same to everyone");
+    }
 }

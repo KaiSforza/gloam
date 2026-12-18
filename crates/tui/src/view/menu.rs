@@ -37,14 +37,11 @@ fn header(app: &App) -> (String, Vec<Line<'static>>) {
             run.ancient.name().to_string(),
             vec![
                 Line::styled(
-                    format!("\"{}\"", run.ancient.greeting()),
+                    format!("\"{}\"", run.ancient.greeting(run.character)),
                     Style::new().fg(theme::TEXT).add_modifier(Modifier::ITALIC),
                 ),
                 Line::raw(""),
-                Line::styled(
-                    "Choose one. A gift is free; a bargain is worth more, but costs you.",
-                    fg(theme::DIM),
-                ),
+                Line::styled(run.ancient.prompt(run.character), fg(theme::DIM)),
             ],
         ),
         Screen::Rewards => (

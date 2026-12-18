@@ -8,6 +8,7 @@
 //! HP costs are percentages so they stay meaningful as max HP grows.
 
 use crate::card::{CardId, CardRarity};
+use crate::character::Character;
 use crate::relic::{RelicId, roll_elite_relic};
 use crate::run::Run;
 use crate::seed::Rng;
@@ -24,7 +25,10 @@ mod lamplighter;
 pub trait AncientSpec: Send + Sync {
     fn id(&self) -> Ancient;
     fn name(&self) -> &'static str;
-    fn greeting(&self) -> &'static str;
+    fn greeting(&self, who: Character) -> &'static str;
+    /// How they ask you to choose, in their own voice (and to whoever is asking). It should make clear that a gift
+    /// is free and a bargain is not.
+    fn prompt(&self, who: Character) -> &'static str;
     /// A big picture of them in block and box-drawing characters: up to 30 lines and 116
     /// columns. The front end centres it and lays the choices over its bottom.
     fn art(&self) -> &'static [&'static str];
@@ -121,8 +125,12 @@ impl Ancient {
         self.spec().name()
     }
 
-    pub fn greeting(self) -> &'static str {
-        self.spec().greeting()
+    pub fn greeting(self, who: Character) -> &'static str {
+        self.spec().greeting(who)
+    }
+
+    pub fn prompt(self, who: Character) -> &'static str {
+        self.spec().prompt(who)
     }
 
     pub fn art(self) -> &'static [&'static str] {
@@ -492,6 +500,26 @@ mod tests {
         assert_eq!(b.description(&r), "Choose 1 of 3 rare cards. Lose 75 gold.");
         let b = Boon::gift(Gain::MaxHpPercent(10));
         assert_eq!(b.description(&r), "Gain 10% max HP (7).");
+    }
+
+    #[test]
+    fn every_ancient_asks_in_their_own_voice_to_whoever_is_asking() {
+        let mut seen = std::collections::HashSet::new();
+        for a in Ancient::ALL {
+            for who in Character::ALL {
+                let (g, p) = (a.greeting(who), a.prompt(who));
+                assert!(g.len() > 20, "{a:?} to {who:?}: {g}");
+                let lower = p.to_lowercase();
+                assert!(
+                    lower.contains("gift") && lower.contains("bargain"),
+                    "{a:?} to {who:?}: {p}"
+                );
+                assert!(
+                    seen.insert(g) && seen.insert(p),
+                    "{a:?} to {who:?} repeats words"
+                );
+            }
+        }
     }
 
     #[test]

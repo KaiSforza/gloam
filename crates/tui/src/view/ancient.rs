@@ -135,13 +135,10 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     f.render_widget(
         Paragraph::new(vec![
             Line::styled(
-                format!("\"{}\"", who.greeting()),
+                format!("\"{}\"", who.greeting(app.run.character)),
                 Style::new().fg(theme::TEXT).add_modifier(Modifier::ITALIC),
             ),
-            Line::styled(
-                "Choose one. A gift is free; a bargain is worth more, but costs you.",
-                fg(theme::DIM),
-            ),
+            Line::styled(who.prompt(app.run.character), fg(theme::DIM)),
         ])
         .alignment(Alignment::Center),
         Rect::new(inner.x, inner.y + 1, inner.width, 2),

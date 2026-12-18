@@ -1,6 +1,7 @@
 use super::{Ancient, AncientSpec, Boon, Cost as C, Gain as G};
 use crate::card::CardId;
 use crate::card::CardRarity;
+use crate::character::Character;
 
 /// Gifts of light: gold, cards, a thinner deck.
 pub struct Lamplighter;
@@ -12,8 +13,25 @@ impl AncientSpec for Lamplighter {
     fn name(&self) -> &'static str {
         "Orrin the Lamplighter"
     }
-    fn greeting(&self) -> &'static str {
-        "Take a light, wanderer. The Mire is dark."
+    fn greeting(&self, who: Character) -> &'static str {
+        match who {
+            Character::Haunter => {
+                "Ah. A shade on my road. Take a light anyway, wanderer. The Mire is dark."
+            }
+            Character::Keeper => {
+                "Another keeper of flames! Come, wanderer, sit by my light. The Mire is dark."
+            }
+        }
+    }
+    fn prompt(&self, who: Character) -> &'static str {
+        match who {
+            Character::Haunter => {
+                "Take what you need, friend. A gift burns free; a bargain burns something of yours."
+            }
+            Character::Keeper => {
+                "Choose, fellow lamp-bearer. A gift burns free; a bargain burns something of yours."
+            }
+        }
     }
     fn art(&self) -> &'static [&'static str] {
         &ART
