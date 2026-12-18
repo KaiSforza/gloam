@@ -1306,10 +1306,22 @@ fn the_main_menu_shows_the_logo_the_entries_and_the_seed() {
     assert_eq!(app.screen(), Screen::Title);
     let text = render(&mut app);
     assert!(text.contains("██████"), "{text}");
-    for want in ["Start run", "Library", "Quit", "K7QM-X2PA"] {
+    for want in ["Start run", "Library", "Settings", "Quit"] {
         assert!(text.contains(want), "{want} missing\n{text}");
     }
     assert!(!text.contains("HP "), "no run bar on the menu\n{text}");
+    assert!(
+        !text.contains("Seed ") && !text.contains("Animations "),
+        "{text}"
+    );
+}
+
+/// The start-run dialog, where the seed lives.
+fn new_run_app() -> App {
+    let mut app = menu_app();
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.mode, Mode::NewRun);
+    app
 }
 
 #[test]
@@ -1326,21 +1338,20 @@ fn starting_a_run_uses_the_seed_in_the_field() {
 
 #[test]
 fn r_picks_a_new_random_seed() {
-    let mut app = menu_app();
+    let mut app = new_run_app();
     ch(&mut app, 'r');
     assert_ne!(app.menu.seed, seed());
     let text = render(&mut app);
     assert!(text.contains(&app.menu.seed.to_string()), "{text}");
-    key(&mut app, KeyCode::Enter);
-    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Enter); // Begin
     assert_eq!(app.run.seed, app.menu.seed);
 }
 
 #[test]
 fn a_seed_can_be_typed_in() {
     let mut app = App::main_menu(Seed::from_bits(5));
-    key(&mut app, KeyCode::Down); // Seed
-    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Enter); // Start run
+    ch(&mut app, 'e');
     assert!(app.menu.editing.is_some());
     type_text(&mut app, "k7qm-x2pa");
     let text = render(&mut app);
@@ -1351,16 +1362,13 @@ fn a_seed_can_be_typed_in() {
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.menu.editing, None);
     assert_eq!(app.menu.seed, seed());
-    // Back on Start run: go.
-    key(&mut app, KeyCode::Up);
-    key(&mut app, KeyCode::Enter);
-    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Enter); // Begin
     assert_eq!(app.run.seed, seed());
 }
 
 #[test]
 fn letters_that_are_menu_keys_can_be_typed_into_the_seed() {
-    let mut app = menu_app();
+    let mut app = new_run_app();
     ch(&mut app, 'e');
     for c in ['q', 'r', 'e', 'j', 'k'] {
         ch(&mut app, c);
@@ -1374,13 +1382,13 @@ fn letters_that_are_menu_keys_can_be_typed_into_the_seed() {
 
 #[test]
 fn seed_input_is_capped_and_a_bad_seed_is_refused() {
-    let mut app = menu_app();
+    let mut app = new_run_app();
     ch(&mut app, 'e');
     type_text(&mut app, "0123456789");
     assert_eq!(app.menu.editing.as_deref(), Some("01234567"));
 
     // Too short.
-    let mut app = menu_app();
+    let mut app = new_run_app();
     ch(&mut app, 'e');
     type_text(&mut app, "k7");
     key(&mut app, KeyCode::Enter);
@@ -1389,7 +1397,7 @@ fn seed_input_is_capped_and_a_bad_seed_is_refused() {
     assert!(render(&mut app).contains("Not a seed"));
 
     // A character outside the alphabet.
-    let mut app = menu_app();
+    let mut app = new_run_app();
     ch(&mut app, 'e');
     type_text(&mut app, "uuuuuuuu");
     key(&mut app, KeyCode::Enter);
@@ -1399,7 +1407,7 @@ fn seed_input_is_capped_and_a_bad_seed_is_refused() {
 
 #[test]
 fn escape_abandons_a_seed_edit() {
-    let mut app = menu_app();
+    let mut app = new_run_app();
     ch(&mut app, 'e');
     type_text(&mut app, "abc");
     key(&mut app, KeyCode::Esc);
@@ -1412,15 +1420,14 @@ fn escape_abandons_a_seed_edit() {
 fn the_seed_field_works_with_the_mouse() {
     let mut app = menu_app();
     render(&mut app);
-    click_hit(&mut app, Hit::Choice(1));
+    click_hit(&mut app, Hit::Choice(0));
+    assert_eq!(app.mode, Mode::NewRun);
+    render(&mut app);
+    click_hit(&mut app, Hit::CharSeed);
     assert!(app.menu.editing.is_some());
     type_text(&mut app, "7qmx2pak");
     render(&mut app);
-    // Clicking another entry commits the seed first, then acts.
-    click_hit(&mut app, Hit::Choice(0));
-    assert_eq!(app.menu.seed.to_string(), "7QMX-2PAK");
-    assert_eq!(app.mode, Mode::NewRun);
-    render(&mut app);
+    // Clicking Begin commits the seed first, then begins.
     click_hit(&mut app, Hit::CharBegin);
     assert_eq!(app.mode, Mode::Run);
     assert_eq!(app.run.seed.to_string(), "7QMX-2PAK");
@@ -1438,7 +1445,7 @@ fn quitting_from_the_menu_needs_no_confirmation() {
 
     let mut app = menu_app();
     render(&mut app);
-    click_hit(&mut app, Hit::Choice(5));
+    click_hit(&mut app, Hit::Choice(4));
     assert!(app.quit);
 }
 
@@ -1455,7 +1462,6 @@ fn the_menu_cursor_follows_the_mouse() {
 fn the_library_opens_from_the_menu_and_returns_to_it() {
     let mut app = menu_app();
     key(&mut app, KeyCode::Down);
-    key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.mode, Mode::Library);
     assert_eq!(app.screen(), Screen::Library);
@@ -1467,14 +1473,14 @@ fn the_library_opens_from_the_menu_and_returns_to_it() {
     assert!(text.contains("Cut") && text.contains("Shroud"), "{text}");
     key(&mut app, KeyCode::Esc);
     assert_eq!(app.screen(), Screen::Title);
-    assert_eq!(app.cursor, 2, "the highlight stays on Library");
+    assert_eq!(app.cursor, 1, "the highlight stays on Library");
     assert!(!app.quit);
 }
 
 #[test]
 fn the_library_has_cards_relics_and_enemies() {
     let mut app = menu_app();
-    ch(&mut app, '3'); // third entry: Library
+    ch(&mut app, '2'); // third entry: Library
     key(&mut app, KeyCode::Enter);
     ch(&mut app, '2');
     assert_eq!(app.library.tab, LibTab::Relics);
@@ -1510,7 +1516,7 @@ fn the_library_has_cards_relics_and_enemies() {
 #[test]
 fn every_card_can_be_reached_and_seen_in_the_library() {
     let mut app = menu_app();
-    ch(&mut app, '3');
+    ch(&mut app, '2');
     key(&mut app, KeyCode::Enter);
     for (i, id) in gloam_core::card::CardId::ALL.into_iter().enumerate() {
         let text = render(&mut app);
@@ -1528,7 +1534,7 @@ fn every_card_can_be_reached_and_seen_in_the_library() {
 #[test]
 fn the_card_grid_scrolls_by_rows() {
     let mut app = menu_app();
-    ch(&mut app, '3');
+    ch(&mut app, '2');
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.library.scroll, 0);
     key(&mut app, KeyCode::Down); // row 1
@@ -1547,7 +1553,7 @@ fn the_card_grid_scrolls_by_rows() {
 fn the_library_works_with_the_mouse() {
     let mut app = menu_app();
     render(&mut app);
-    click_hit(&mut app, Hit::Choice(2));
+    click_hit(&mut app, Hit::Choice(1));
     render(&mut app);
     click_hit(&mut app, Hit::LibTab(2));
     assert_eq!(app.library.tab, LibTab::Enemies);
@@ -1564,7 +1570,7 @@ fn the_library_works_with_the_mouse() {
 
     // Right-click also goes back.
     render(&mut app);
-    click_hit(&mut app, Hit::Choice(2));
+    click_hit(&mut app, Hit::Choice(1));
     mouse(&mut app, MouseEventKind::Down(MouseButton::Right), 5, 5);
     assert_eq!(app.screen(), Screen::Title);
 }
@@ -1572,7 +1578,7 @@ fn the_library_works_with_the_mouse() {
 #[test]
 fn tab_cycles_the_library_tabs() {
     let mut app = menu_app();
-    ch(&mut app, '3');
+    ch(&mut app, '2');
     key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Tab);
     assert_eq!(app.library.tab, LibTab::Relics);
@@ -1979,7 +1985,7 @@ fn the_upgrade_preview_resets_when_the_viewer_reopens() {
 #[test]
 fn u_shows_the_library_upgraded() {
     let mut app = App::main_menu(seed());
-    ch(&mut app, '3');
+    ch(&mut app, '2');
     key(&mut app, KeyCode::Enter);
     let text = render(&mut app);
     assert!(text.contains("Deal 6") && !text.contains("Cut+"), "{text}");
@@ -2005,7 +2011,7 @@ fn u_shows_the_library_upgraded() {
 #[test]
 fn the_library_panel_follows_the_selected_card() {
     let mut app = App::main_menu(seed());
-    ch(&mut app, '3');
+    ch(&mut app, '2');
     key(&mut app, KeyCode::Enter);
     let text = render(&mut app);
     assert!(
@@ -2069,7 +2075,7 @@ fn the_boss_reward_offers_a_choice_of_boss_relics() {
 fn the_library_lists_every_relic_including_boss_relics() {
     use gloam_core::relic::RelicId;
     let mut app = App::main_menu(seed());
-    ch(&mut app, '3');
+    ch(&mut app, '2');
     key(&mut app, KeyCode::Enter);
     ch(&mut app, '2');
     let text = render(&mut app);
@@ -2221,7 +2227,7 @@ fn stealing_is_logged_and_the_card_comes_back() {
 fn the_library_describes_every_enemy_and_its_moves() {
     use gloam_core::enemy::EnemyKind;
     let mut app = App::main_menu(seed());
-    ch(&mut app, '3');
+    ch(&mut app, '2');
     key(&mut app, KeyCode::Enter);
     ch(&mut app, '3');
     let text = render(&mut app);
@@ -2315,21 +2321,33 @@ fn animations_are_off_unless_asked_for() {
 fn the_menu_steps_through_animation_speeds() {
     let mut app = App::main_menu(seed());
     let text = render(&mut app);
+    assert!(text.contains("Settings"), "{text}");
+    ch(&mut app, '4'); // Settings
+    key(&mut app, KeyCode::Enter);
+    assert!(app.options.is_some());
+    let text = render(&mut app);
     assert!(
-        text.contains("Animations") && text.contains("Off"),
+        text.contains("Settings") && text.contains("Tooltip delay"),
         "{text}"
     );
-    ch(&mut app, '5'); // the Animations row
+    assert!(
+        !text.contains("Abandon") && !text.contains("Quit game"),
+        "{text}"
+    );
     for want in [AnimSpeed::Fast, AnimSpeed::Normal, AnimSpeed::Off] {
         key(&mut app, KeyCode::Enter);
         assert_eq!(app.anim.speed(), want);
         let text = render(&mut app);
-        assert!(
-            text.contains(&format!("Animations   {}", want.name())),
-            "{text}"
-        );
-        assert_eq!(app.cursor, 4, "the highlight stays on the row");
+        assert!(text.contains(&format!("◂ {} ▸", want.name())), "{text}");
     }
+    // Down stops at the last setting; q does not quit from here.
+    key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Down);
+    ch(&mut app, 'q');
+    assert!(!app.quit && !app.confirm_quit);
+    key(&mut app, KeyCode::Esc);
+    assert!(app.options.is_none());
+    assert_eq!(app.screen(), Screen::Title);
 }
 
 #[test]
@@ -3477,7 +3495,7 @@ fn a_run_is_kept_as_it_goes_and_resumes_from_the_main_menu() {
     let text = render(&mut b);
     assert!(text.contains("Continue run"), "{text}");
     assert!(text.contains("Start new run"), "{text}");
-    assert!(text.contains("Replaces the saved run"), "{text}");
+    assert!(text.contains("replaces the saved run"), "{text}");
     key(&mut b, KeyCode::Enter); // Continue run
     assert_eq!(b.screen(), Screen::Combat);
     assert_eq!(b.run.seed, seed());
@@ -3997,7 +4015,7 @@ fn the_piles_are_not_filtered_and_do_not_show_their_order() {
 #[test]
 fn the_library_cards_can_be_sorted_and_filtered() {
     let mut app = App::main_menu(seed());
-    ch(&mut app, '3');
+    ch(&mut app, '2');
     key(&mut app, KeyCode::Enter);
     let all = app.library_len();
     let text = render(&mut app);
@@ -4703,4 +4721,103 @@ fn the_ancient_screen_changes_as_time_passes_when_animations_are_on() {
     app.tick(500);
     let b = render(&mut app);
     assert_ne!(a, b, "the weather should drift");
+}
+
+/// A main menu that has a run to continue.
+fn menu_with_saved_run() -> App {
+    use gloam_tui::app::SaveOp;
+    let mut a = App::new(seed());
+    into_fight(&mut a);
+    let saved = match a.pending_save.take() {
+        Some(SaveOp::Write(s)) => *s,
+        other => panic!("{other:?}"),
+    };
+    let mut b = App::main_menu(Seed::from_bits(99));
+    b.resume = Some(saved);
+    b
+}
+
+#[test]
+fn starting_a_new_run_over_a_saved_one_asks_first() {
+    let mut app = menu_with_saved_run();
+    key(&mut app, KeyCode::Down); // Start new run
+    key(&mut app, KeyCode::Enter);
+    assert!(app.confirm_new);
+    assert_eq!(app.mode, Mode::Menu, "nothing happens yet");
+    let text = render(&mut app);
+    assert!(text.contains("Are you sure"), "{text}");
+    assert!(text.contains("will be lost"), "{text}");
+    assert_eq!(app.confirm_sel, ConfirmSel::No, "starts on the safe answer");
+    // Enter on the default, Esc and n all keep the run.
+    for cancel in [KeyCode::Enter, KeyCode::Esc, KeyCode::Char('n')] {
+        key(&mut app, cancel);
+        assert!(!app.confirm_new && app.mode == Mode::Menu && app.resume.is_some());
+        key(&mut app, KeyCode::Enter);
+        assert!(app.confirm_new, "{cancel:?}");
+    }
+    // Other keys do nothing while asking, not even quit.
+    ch(&mut app, 'x');
+    key(&mut app, KeyCode::Down);
+    assert!(app.confirm_new && !app.quit);
+    ch(&mut app, 'y');
+    assert!(!app.confirm_new);
+    assert_eq!(app.mode, Mode::NewRun);
+    assert!(
+        app.resume.is_some(),
+        "the save is only replaced when the run begins"
+    );
+}
+
+#[test]
+fn the_new_run_question_can_be_answered_with_the_arrows_or_the_mouse() {
+    let mut app = menu_with_saved_run();
+    key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Left);
+    assert_eq!(app.confirm_sel, ConfirmSel::Yes);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.mode, Mode::NewRun);
+
+    let mut app = menu_with_saved_run();
+    render(&mut app);
+    click_hit(&mut app, Hit::Choice(1));
+    assert!(app.confirm_new);
+    render(&mut app);
+    click_hit(&mut app, Hit::ConfirmNo);
+    assert!(!app.confirm_new && app.mode == Mode::Menu);
+    click_hit(&mut app, Hit::Choice(1));
+    render(&mut app);
+    // Clicking away is a no.
+    click(&mut app, 2, 2);
+    assert!(!app.confirm_new && app.mode == Mode::Menu);
+    click_hit(&mut app, Hit::Choice(1));
+    render(&mut app);
+    click_hit(&mut app, Hit::ConfirmYes);
+    assert_eq!(app.mode, Mode::NewRun);
+}
+
+#[test]
+fn continuing_and_a_first_run_ask_nothing() {
+    let mut app = menu_with_saved_run();
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Combat);
+    let mut app = menu_app();
+    key(&mut app, KeyCode::Enter);
+    assert!(!app.confirm_new);
+    assert_eq!(app.mode, Mode::NewRun);
+}
+
+#[test]
+fn settings_open_from_the_menu_with_the_mouse() {
+    let mut app = menu_app();
+    render(&mut app);
+    click_hit(&mut app, Hit::Choice(3));
+    assert!(app.options.is_some());
+    render(&mut app);
+    click_hit(&mut app, Hit::OptRow(0));
+    assert_eq!(app.anim.speed(), AnimSpeed::Fast);
+    // Only the two settings are rows.
+    assert_eq!(app.option_rows(), 2);
+    click(&mut app, 2, 2);
+    assert!(app.options.is_none());
 }

@@ -8,10 +8,10 @@ Needs a terminal of at least 150x40 with mouse support.
 nix develop path:. --command cargo run -p gloam -- --seed K7QM-X2PA
 ```
 
-The game opens on the main menu. `--seed` only fills in the menu's seed field; leave it
-out for a random one. The seed is always shown in the top bar and printed when you
-quit, so you can replay the same run. A seed is 8 characters (`K7QM-X2PA`); case and
-the dash don't matter.
+The game opens on the main menu. `--seed` only fills in the start-run dialog's seed;
+leave it out for a random one. The seed is always shown in the top bar and printed
+when you quit, so you can replay the same run. A seed is 8 characters (`K7QM-X2PA`);
+case and the dash don't matter.
 
 ## Main menu
 
@@ -19,12 +19,11 @@ the dash don't matter.
 | ------------ | -------------------------------------------------------------------- |
 | Continue run | Picks up the saved run. Only shown when there is one.                |
 | Start run    | Opens the start-run dialog (below). With a saved run it reads        |
-|              | Start new run, and replaces that run.                                |
-| Seed         | Enter (or `e`) to type one: 8 letters or digits, Enter sets it, Esc  |
-|              | cancels. `r` rolls a random one.                                     |
+|              | Start new run and first asks whether you are sure, since it replaces |
+|              | that run. The question starts on No; Esc and `n` also keep the run.  |
 | Library      | Browse every card, relic and enemy (below).                          |
 | Run history  | Every finished run kept in the database (below).                     |
-| Animations   | Off, Fast or Normal; Enter steps through them.                       |
+| Settings     | Animations (Off, Fast or Normal) and how long explanations take.     |
 | Quit         | Leaves at once. The menu never asks, since there is nothing to lose. |
 
 The start-run dialog shows each character as a portrait. Left and right (or a click)

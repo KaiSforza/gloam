@@ -1,13 +1,14 @@
 //! The main menu.
 
-use crate::app::{App, Hit, HitRegion};
+use crate::app::{App, ConfirmSel, Hit, HitRegion};
 use crate::theme::{self, bold, fg};
 use crate::view::menu::draw_entry;
 use crate::widgets::centered;
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
+use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, BorderType, Paragraph};
+use ratatui::widgets::{Block, BorderType, Clear, Paragraph};
 
 /// Placeholder logo, in block characters.
 pub const LOGO: [&str; 5] = [
@@ -70,15 +71,80 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
 
     draw_best_runs(f, area, rect, app);
 
-    let hint = if app.menu.editing.is_some() {
-        "Type the seed   Backspace delete   Enter set   Esc cancel"
-    } else {
-        "↑/↓ choose   Enter select   r random seed   e edit seed   q quit"
-    };
     f.render_widget(
-        Paragraph::new(Line::styled(hint, fg(theme::DIM))).alignment(Alignment::Center),
+        Paragraph::new(Line::styled(
+            "↑/↓ choose   Enter select   q quit",
+            fg(theme::DIM),
+        ))
+        .alignment(Alignment::Center),
         Rect::new(area.x, rect.bottom() + 1, area.width, 1),
     );
+}
+
+/// "Start a new run?" when a saved run would be replaced. Drawn last.
+pub fn draw_confirm_new(f: &mut Frame, area: Rect, app: &mut App) {
+    let r = centered(area, 64, 10);
+    f.render_widget(Clear, r);
+    let block = Block::bordered()
+        .border_type(BorderType::Double)
+        .border_style(bold(theme::SELECT))
+        .title(Line::styled(" Start a new run? ", bold(theme::TEXT)));
+    let inner = block.inner(r);
+    f.render_widget(block, r);
+    let saved = app
+        .resume
+        .as_ref()
+        .map(|s| {
+            format!(
+                "Your saved run (seed {}, act {}) will be lost.",
+                s.run.seed, s.run.act
+            )
+        })
+        .unwrap_or_default();
+    f.render_widget(
+        Paragraph::new(vec![
+            Line::raw(""),
+            Line::styled(
+                "Are you sure you want to start a new run?",
+                bold(theme::TEXT),
+            ),
+            Line::styled(saved, fg(theme::BAD)),
+            Line::styled("Continue run keeps it.", fg(theme::DIM)),
+        ])
+        .centered(),
+        Rect::new(inner.x, inner.y, inner.width, inner.height.min(4)),
+    );
+    let (bw, bh, gap) = (16u16, 3u16, 3u16);
+    let total = bw * 2 + gap;
+    let x0 = inner.x + inner.width.saturating_sub(total) / 2;
+    let y = inner.bottom().saturating_sub(bh + 1).max(inner.y);
+    for (i, (label, hit, sel)) in [
+        ("Yes (y)", Hit::ConfirmYes, ConfirmSel::Yes),
+        ("No (n)", Hit::ConfirmNo, ConfirmSel::No),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let rect = Rect::new(x0 + i as u16 * (bw + gap), y, bw, bh);
+        let style = if sel == app.confirm_sel {
+            Style::new()
+                .fg(Color::Black)
+                .bg(theme::SELECT)
+                .add_modifier(Modifier::BOLD)
+        } else {
+            fg(theme::TEXT)
+        };
+        let button = Block::bordered()
+            .border_type(BorderType::Thick)
+            .style(style);
+        let inside = button.inner(rect);
+        f.render_widget(button, rect);
+        f.render_widget(
+            Paragraph::new(Line::styled(label, style)).centered(),
+            inside,
+        );
+        app.hits.push(HitRegion { rect, hit });
+    }
 }
 
 /// The best finished runs, to the right of the menu when there is room.

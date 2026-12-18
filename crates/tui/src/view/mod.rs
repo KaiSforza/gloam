@@ -61,6 +61,12 @@ fn draw_screen(app: &mut App, f: &mut Frame) {
             _ => history::draw(f, area, app),
         }
         draw_notice(f, area, app);
+        if app.options.is_some() {
+            draw_options(f, area, app);
+        }
+        if app.confirm_new {
+            title::draw_confirm_new(f, area, app);
+        }
         return;
     }
     let [top, body] = Layout::vertical([Constraint::Length(1), Constraint::Min(0)]).areas(area);
@@ -357,13 +363,23 @@ fn draw_hover(f: &mut Frame, app: &App) {
 /// The options menu, opened with the gear or `o`.
 fn draw_options(f: &mut Frame, area: Rect, app: &mut App) {
     let sel = app.options.unwrap_or(0);
-    let r = centered(area, 46, 11);
+    // The main menu has just the settings; a run adds abandoning and quitting.
+    let shown = app.option_rows();
+    let r = centered(area, 46, shown as u16 * 2 + 5);
     f.render_widget(Clear, r);
     let block = Block::bordered()
         .border_type(BorderType::Double)
         .border_style(bold(theme::SELECT))
         .title(Line::styled(
-            format!(" {} Options ", icons::GEAR),
+            format!(
+                " {} {} ",
+                icons::GEAR,
+                if shown == OPTION_ROWS {
+                    "Options"
+                } else {
+                    "Settings"
+                }
+            ),
             bold(theme::TEXT),
         ));
     let inner = block.inner(r);
@@ -374,7 +390,7 @@ fn draw_options(f: &mut Frame, area: Rect, app: &mut App) {
         ("Abandon run", String::new()),
         ("Quit game", String::new()),
     ];
-    for (i, (label, value)) in rows.iter().enumerate() {
+    for (i, (label, value)) in rows.iter().enumerate().take(shown) {
         let rect = Rect::new(inner.x + 1, inner.y + 1 + i as u16 * 2, inner.width - 2, 1);
         let style = if i == sel {
             Style::new()

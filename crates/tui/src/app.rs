@@ -344,11 +344,10 @@ pub enum Choice {
     StartRun,
     /// Pick up the saved run.
     Continue,
-    EditSeed,
     OpenLibrary,
     OpenHistory,
-    /// Step through Off / Fast / Normal animations.
-    CycleAnim,
+    /// The settings sub-menu.
+    OpenSettings,
     /// Abandon the run (or leave the game-over screen) for the main menu.
     BackToMenu,
 }
@@ -498,6 +497,8 @@ pub struct App {
     pub confirm_quit: bool,
     /// Which button of the quit dialog is highlighted (starts on No).
     pub confirm_sel: ConfirmSel,
+    /// Asking whether to throw away the saved run for a new one (main menu).
+    pub confirm_new: bool,
     /// Regions registered by the last draw, for mouse input.
     pub hits: Vec<HitRegion>,
     pub quit: bool,
@@ -571,6 +572,7 @@ impl App {
             notice: None,
             confirm_quit: false,
             confirm_sel: ConfirmSel::No,
+            confirm_new: false,
             hits: Vec::new(),
             quit: false,
             mode: Mode::Menu,
@@ -1320,15 +1322,6 @@ impl App {
                 Entry::new(Choice::Quit, "Quit", "Leave the game."),
             ],
             Screen::Title => {
-                let seed = match &self.menu.editing {
-                    Some(text) => format!("Seed   {text}█"),
-                    None => format!("Seed   {}", self.menu.seed),
-                };
-                let seed_detail = if self.menu.editing.is_some() {
-                    "Type 8 letters or digits. Enter sets it, Esc cancels."
-                } else {
-                    "Enter to type one, r for a random one. The same seed is the same run."
-                };
                 let mut v = Vec::new();
                 if let Some(saved) = &self.resume {
                     let r = &saved.run;
@@ -1350,13 +1343,12 @@ impl App {
                     );
                 }
                 let (start, start_detail) = if self.resume.is_some() {
-                    ("Start new run", "Replaces the saved run.")
+                    ("Start new run", "Asks first: it replaces the saved run.")
                 } else {
                     ("Start run", "Choose who to play, then begin.")
                 };
                 v.push(Entry::new(Choice::StartRun, start, start_detail).color(theme::GOOD));
                 v.extend([
-                    Entry::new(Choice::EditSeed, seed, seed_detail).color(theme::SELECT),
                     Entry::new(
                         Choice::OpenLibrary,
                         "Library",
@@ -1368,9 +1360,9 @@ impl App {
                         "Every finished run: scroll through them, sort and filter.",
                     ),
                     Entry::new(
-                        Choice::CycleAnim,
-                        format!("Animations   {}", self.anim.speed().name()),
-                        "How much things move. Enter steps through Off, Fast and Normal.",
+                        Choice::OpenSettings,
+                        "Settings",
+                        "How much things move, and how long explanations take to appear.",
                     ),
                     Entry::new(Choice::Quit, "Quit", "Leave the game."),
                 ]);
@@ -1530,8 +1522,13 @@ impl App {
                 Ok(())
             }
             Choice::StartRun => {
-                self.menu.editing = None;
-                self.mode = Mode::NewRun;
+                // A saved run would be lost: make sure.
+                if self.resume.is_some() {
+                    self.confirm_new = true;
+                    self.confirm_sel = ConfirmSel::No;
+                } else {
+                    self.begin_new_run_dialog();
+                }
                 Ok(())
             }
             Choice::Continue => {
@@ -1551,10 +1548,6 @@ impl App {
                 self.run.keep_going();
                 Ok(())
             }
-            Choice::EditSeed => {
-                self.menu.editing = Some(String::new());
-                Ok(())
-            }
             Choice::OpenLibrary => {
                 self.open_library();
                 Ok(())
@@ -1563,9 +1556,8 @@ impl App {
                 self.open_history();
                 Ok(())
             }
-            Choice::CycleAnim => {
-                let next = self.anim.speed().next();
-                self.set_anim_speed(next);
+            Choice::OpenSettings => {
+                self.open_options();
                 Ok(())
             }
         };
@@ -1580,10 +1572,9 @@ impl App {
             choice,
             Choice::BuyCard(_)
                 | Choice::BuyRelic(_)
-                | Choice::EditSeed
                 | Choice::OpenLibrary
                 | Choice::OpenHistory
-                | Choice::CycleAnim
+                | Choice::OpenSettings
                 | Choice::StartRun
         ) {
             self.cursor = 0;
@@ -1826,8 +1817,11 @@ impl App {
     }
 
     fn on_title_key(&mut self, key: KeyEvent) {
-        if self.edit_seed_key(key) {
-            return;
+        if self.confirm_new {
+            return self.on_confirm_new_key(key.code);
+        }
+        if self.options.is_some() {
+            return self.on_options_key(key.code);
         }
         let len = self.entries().len();
         match key.code {
@@ -1842,8 +1836,6 @@ impl App {
                 self.cursor = n.min(len.saturating_sub(1));
             }
             KeyCode::Enter | KeyCode::Char(' ') => self.activate_cursor(),
-            KeyCode::Char('r') => self.randomize_seed(),
-            KeyCode::Char('e') => self.activate(Choice::EditSeed),
             KeyCode::Char('q') => self.quit = true,
             _ => {}
         }
@@ -2262,6 +2254,35 @@ impl App {
         }
     }
 
+    /// How many rows the options show: the main menu has no run to abandon.
+    pub fn option_rows(&self) -> usize {
+        if self.mode == Mode::Run {
+            OPTION_ROWS
+        } else {
+            OPT_ABANDON
+        }
+    }
+
+    fn on_options_mouse(&mut self, m: MouseEvent) {
+        match m.kind {
+            MouseEventKind::Moved | MouseEventKind::Drag(_) => {
+                if let Some(Hit::OptRow(i)) = self.hit_at(m.column, m.row) {
+                    self.options = Some(i);
+                }
+            }
+            MouseEventKind::Down(MouseButton::Left) => match self.hit_at(m.column, m.row) {
+                Some(Hit::OptRow(i)) => {
+                    self.options = Some(i);
+                    self.options_step(i, 1);
+                }
+                // The gear again, or anywhere outside, closes it.
+                _ => self.options = None,
+            },
+            MouseEventKind::Down(MouseButton::Right) => self.options = None,
+            _ => {}
+        }
+    }
+
     fn open_options(&mut self) {
         self.options = Some(0);
         self.overlay = None;
@@ -2297,13 +2318,13 @@ impl App {
         let sel = self.options.unwrap_or(0);
         match code {
             KeyCode::Esc | KeyCode::Char('o') => self.options = None,
-            KeyCode::Char('q') => {
+            KeyCode::Char('q') if self.mode == Mode::Run => {
                 self.options = None;
                 self.ask_to_quit();
             }
             KeyCode::Up | KeyCode::Char('k') => self.options = Some(sel.saturating_sub(1)),
             KeyCode::Down | KeyCode::Char('j') | KeyCode::Tab => {
-                self.options = Some((sel + 1).min(OPTION_ROWS - 1))
+                self.options = Some((sel + 1).min(self.option_rows() - 1))
             }
             KeyCode::Left | KeyCode::Char('h') => self.options_step(sel, -1),
             KeyCode::Right | KeyCode::Char('l') | KeyCode::Enter | KeyCode::Char(' ') => {
@@ -2560,26 +2581,7 @@ impl App {
             return;
         }
         if self.options.is_some() {
-            match m.kind {
-                MouseEventKind::Moved | MouseEventKind::Drag(_) => {
-                    if let Some(Hit::OptRow(i)) = self.hit_at(m.column, m.row) {
-                        self.options = Some(i);
-                    }
-                }
-                MouseEventKind::Down(MouseButton::Left) => {
-                    match self.hit_at(m.column, m.row) {
-                        Some(Hit::OptRow(i)) => {
-                            self.options = Some(i);
-                            self.options_step(i, 1);
-                        }
-                        // The gear again, or anywhere outside, closes it.
-                        _ => self.options = None,
-                    }
-                }
-                MouseEventKind::Down(MouseButton::Right) => self.options = None,
-                _ => {}
-            }
-            return;
+            return self.on_options_mouse(m);
         }
         if self.overlay.is_some() {
             return self.on_overlay_mouse(m);
@@ -2612,43 +2614,87 @@ impl App {
     }
 
     fn on_title_mouse(&mut self, m: MouseEvent) {
+        if self.confirm_new {
+            return self.on_confirm_new_mouse(m);
+        }
+        if self.options.is_some() {
+            return self.on_options_mouse(m);
+        }
         match m.kind {
             MouseEventKind::Moved | MouseEventKind::Drag(_) => {
-                if self.menu.editing.is_none()
-                    && let Some(Hit::Choice(i)) = self.hit_at(m.column, m.row)
-                {
+                if let Some(Hit::Choice(i)) = self.hit_at(m.column, m.row) {
                     self.cursor = i;
                 }
             }
             MouseEventKind::Down(MouseButton::Left) => {
                 self.notice = None;
-                match self.hit_at(m.column, m.row) {
-                    Some(Hit::Choice(i)) => {
-                        // Clicking away from the field ends editing.
-                        if self.menu.editing.is_some() {
-                            self.commit_seed();
-                            if self.menu.editing.is_some() {
-                                return;
-                            }
-                        }
-                        self.cursor = i;
-                        self.activate_cursor();
-                    }
-                    _ => {
-                        if self.menu.editing.is_some() {
-                            self.commit_seed();
-                        }
-                    }
+                if let Some(Hit::Choice(i)) = self.hit_at(m.column, m.row) {
+                    self.cursor = i;
+                    self.activate_cursor();
                 }
             }
-            MouseEventKind::ScrollUp if self.menu.editing.is_none() => {
+            MouseEventKind::ScrollUp => {
                 let len = self.entries().len();
                 self.move_cursor(-1, len);
             }
-            MouseEventKind::ScrollDown if self.menu.editing.is_none() => {
+            MouseEventKind::ScrollDown => {
                 let len = self.entries().len();
                 self.move_cursor(1, len);
             }
+            _ => {}
+        }
+    }
+
+    /// Open the start-run dialog.
+    fn begin_new_run_dialog(&mut self) {
+        self.menu.editing = None;
+        self.mode = Mode::NewRun;
+    }
+
+    fn answer_new_run(&mut self, yes: bool) {
+        self.confirm_new = false;
+        self.confirm_sel = ConfirmSel::No;
+        if yes {
+            self.begin_new_run_dialog();
+        }
+    }
+
+    fn on_confirm_new_key(&mut self, code: KeyCode) {
+        match code {
+            KeyCode::Char('y') | KeyCode::Char('Y') => self.answer_new_run(true),
+            KeyCode::Char('n') | KeyCode::Char('N') | KeyCode::Esc | KeyCode::Char('q') => {
+                self.answer_new_run(false)
+            }
+            KeyCode::Left
+            | KeyCode::Right
+            | KeyCode::Tab
+            | KeyCode::Char('h')
+            | KeyCode::Char('l') => {
+                self.confirm_sel = if self.confirm_sel == ConfirmSel::Yes {
+                    ConfirmSel::No
+                } else {
+                    ConfirmSel::Yes
+                }
+            }
+            KeyCode::Enter | KeyCode::Char(' ') => {
+                self.answer_new_run(self.confirm_sel == ConfirmSel::Yes)
+            }
+            _ => {}
+        }
+    }
+
+    fn on_confirm_new_mouse(&mut self, m: MouseEvent) {
+        match m.kind {
+            MouseEventKind::Moved | MouseEventKind::Drag(_) => match self.hit_at(m.column, m.row) {
+                Some(Hit::ConfirmYes) => self.confirm_sel = ConfirmSel::Yes,
+                Some(Hit::ConfirmNo) => self.confirm_sel = ConfirmSel::No,
+                _ => {}
+            },
+            MouseEventKind::Down(MouseButton::Left) => {
+                let yes = self.hit_at(m.column, m.row) == Some(Hit::ConfirmYes);
+                self.answer_new_run(yes);
+            }
+            MouseEventKind::Down(MouseButton::Right) => self.answer_new_run(false),
             _ => {}
         }
     }
