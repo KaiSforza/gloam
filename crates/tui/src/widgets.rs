@@ -676,7 +676,7 @@ pub fn enemy_tooltip_lines(c: &Combat, i: usize, width: usize) -> Vec<Line<'stat
     if e.is_alive() {
         lines.push(Line::raw(""));
         for l in wrap_text(&intent_sentence(c, i, e.intent), width) {
-            lines.push(Line::styled(l, fg(theme::TEXT)));
+            lines.push(intent_colored(&l));
         }
     }
     for (s, n) in e.statuses.iter() {
@@ -690,6 +690,28 @@ pub fn enemy_tooltip_lines(c: &Combat, i: usize, width: usize) -> Vec<Line<'stat
         }
     }
     lines
+}
+
+/// One line of an intent sentence with its key words colored like the intent
+/// icons: damage red, block blue, debuffs purple, buffs green.
+fn intent_colored(line: &str) -> Line<'static> {
+    let spans: Vec<Span<'static>> = line
+        .split_inclusive(' ')
+        .map(|chunk| {
+            let word = chunk.trim_end_matches(|c: char| !c.is_alphanumeric());
+            let style = match word {
+                "deal" | "damage" => bold(theme::ATTACK),
+                w if !w.is_empty() && w.chars().all(|c| c.is_ascii_digit()) => bold(theme::ATTACK),
+                "block" => bold(theme::BLOCK),
+                "debuff" | "steal" | "junk" => bold(theme::POWER),
+                "buff" | "summon" => bold(theme::GOOD),
+                "strong" | "weak" => bold(theme::GOLD),
+                _ => fg(theme::TEXT),
+            };
+            Span::styled(chunk.to_string(), style)
+        })
+        .collect();
+    Line::from(spans)
 }
 
 /// Amount at which a buff or debuff counts as strong.

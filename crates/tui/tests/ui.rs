@@ -3202,3 +3202,24 @@ fn elites_are_taller_than_normal_enemies_and_bosses_taller_still() {
     }
     assert!(enemy_art(MotherMire).len() > 7);
 }
+
+#[test]
+fn key_words_in_the_intent_hover_are_colored() {
+    use gloam_core::enemy::{EnemyKind, EnemyMove};
+    let mut app = fight_against(&[EnemyKind::RotHound]);
+    app.combat.as_mut().unwrap().combat.enemies[0].intent = EnemyMove::HoundLunge;
+    hover(&mut app, Hit::Enemy(0));
+    app.tick(700);
+    let buf = render_buf(&mut app);
+    // "damage" is red; the rest of the sentence is plain text.
+    assert!(count_fg(&buf, "m", theme::ATTACK) >= 1);
+
+    let mut app = fight_against(&[EnemyKind::BogWisp]);
+    app.combat.as_mut().unwrap().combat.enemies[0].intent = EnemyMove::WispFlicker;
+    hover(&mut app, Hit::Enemy(0));
+    app.tick(700);
+    let text = render(&mut app);
+    assert!(text.contains("gain block"), "{text}");
+    let buf = render_buf(&mut app);
+    assert!(count_fg(&buf, "k", theme::BLOCK) >= 1);
+}
