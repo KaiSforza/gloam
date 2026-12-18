@@ -10,9 +10,9 @@ grey common, blue uncommon, gold rare.
 
 | Rarity   | Normal fight | Elite fight | Cards |
 | -------- | ------------ | ----------- | ----- |
-| Common   | 60%          | 50%         | 11    |
-| Uncommon | 37%          | 40%         | 10    |
-| Rare     | 3%           | 10%         | 6     |
+| Common   | 55%          | 40%         | 11    |
+| Uncommon | 40%          | 50%         | 9     |
+| Rare     | 5%           | 10%         | 7     |
 
 Starter cards are only in your first deck. Special cards only exist when another card
 makes them.
@@ -90,7 +90,7 @@ makes them.
 | Siphon       | Common   | 1    | Draw 2. Exhaust.                              |
 | Ambush       | Common   | 1    | Deal 8 damage. Innate.                        |
 | Dread Gaze   | Uncommon | 1    | Apply 1 Weak and 1 Vulnerable to ALL enemies. |
-| Cold Rush    | Uncommon | 0    | Gain 1 Energy. Draw 2. Exhaust.               |
+| Cold Rush    | Rare     | 0    | Gain 1 Energy. Draw 2. Exhaust.               |
 | Fleeting Cut | Uncommon | 0    | Deal 7 damage. Ethereal.                      |
 
 ## Status cards

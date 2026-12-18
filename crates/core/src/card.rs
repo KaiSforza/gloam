@@ -661,14 +661,14 @@ impl CardId {
             | CardId::DeepSleep
             | CardId::RecklessDash
             | CardId::HauntingGaze
-            | CardId::ColdRush
             | CardId::FleetingCut => Uncommon,
             CardId::Wither
             | CardId::Miasma
             | CardId::Fangs
             | CardId::Grudge
             | CardId::DuskCloak
-            | CardId::SwiftShadow => Rare,
+            | CardId::SwiftShadow
+            | CardId::ColdRush => Rare,
         }
     }
 
@@ -1069,7 +1069,7 @@ mod tests {
             .iter()
             .map(|&r| CardId::of_rarity(r).len())
             .collect();
-        assert_eq!(counts, vec![11, 10, 6]);
+        assert_eq!(counts, vec![11, 9, 7]);
         assert_eq!(counts.iter().sum::<usize>(), CardId::REWARD_POOL.len());
     }
 

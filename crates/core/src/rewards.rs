@@ -30,11 +30,11 @@ pub fn maybe_upgraded(cards: Vec<CardId>, rng: &mut Rng) -> Vec<CardRef> {
 /// Relative chance of a card rarity. Elites are kinder about rares.
 pub fn card_weight(rarity: CardRarity, kind: RoomKind) -> u32 {
     match (kind, rarity) {
-        (RoomKind::Normal, CardRarity::Common) => 60,
-        (RoomKind::Normal, CardRarity::Uncommon) => 37,
-        (RoomKind::Normal, CardRarity::Rare) => 3,
-        (RoomKind::Elite, CardRarity::Common) => 50,
-        (RoomKind::Elite, CardRarity::Uncommon) => 40,
+        (RoomKind::Normal, CardRarity::Common) => 55,
+        (RoomKind::Normal, CardRarity::Uncommon) => 40,
+        (RoomKind::Normal, CardRarity::Rare) => 5,
+        (RoomKind::Elite, CardRarity::Common) => 40,
+        (RoomKind::Elite, CardRarity::Uncommon) => 50,
         (RoomKind::Elite, CardRarity::Rare) => 10,
         // Bosses offer only rares.
         (RoomKind::Boss, CardRarity::Rare) => 100,
@@ -175,12 +175,12 @@ mod tests {
         let [common, uncommon, rare] = rarity_counts(RoomKind::Normal, 3000);
         let total = (common + uncommon + rare) as f64;
         assert_eq!(total as u32, 9000);
-        // Weights are 60/37/3, but picking without replacement among a small
+        // Weights are 55/40/5, but picking without replacement among a small
         // rare pool shifts things a little; allow slack.
-        assert!(common as f64 / total > 0.5, "{common} {uncommon} {rare}");
+        assert!(common as f64 / total > 0.4, "{common} {uncommon} {rare}");
         assert!(uncommon > rare * 4, "{common} {uncommon} {rare}");
         assert!(rare > 0, "rares do show up");
-        assert!((rare as f64 / total) < 0.08, "{common} {uncommon} {rare}");
+        assert!((rare as f64 / total) < 0.10, "{common} {uncommon} {rare}");
     }
 
     #[test]
