@@ -11,7 +11,8 @@ use gloam_core::run::Run;
 use gloam_core::score::{RunRecord, ScoreEntry};
 use rusqlite::{Connection, params};
 use serde::{Deserialize, Serialize};
-use std::path::Path;
+use std::ffi::OsString;
+use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// The database version this code writes (`PRAGMA user_version`).
@@ -134,8 +135,45 @@ pub struct Store {
     db: Connection,
 }
 
+/// The database's file name.
+pub const DB_FILE: &str = "gloam.db";
+
+/// Where the database lives, first match wins:
+/// 1. the `--db` flag;
+/// 2. the `GLOAM_DB` environment variable;
+/// 3. `$XDG_DATA_HOME/gloam/gloam.db`;
+/// 4. `~/.local/share/gloam/gloam.db`.
+///
+/// A flag or variable may name a file, or a directory to keep `gloam.db` in.
+/// `var` reads the environment, so this can be tested.
+pub fn db_path(
+    flag: Option<PathBuf>,
+    var: impl Fn(&str) -> Option<OsString>,
+) -> Result<PathBuf, String> {
+    let given = flag.or_else(|| var("GLOAM_DB").filter(|v| !v.is_empty()).map(PathBuf::from));
+    if let Some(p) = given {
+        return Ok(if p.is_dir() { p.join(DB_FILE) } else { p });
+    }
+    let data = match var("XDG_DATA_HOME").filter(|v| !v.is_empty()) {
+        Some(x) => PathBuf::from(x),
+        None => {
+            let home = var("HOME")
+                .filter(|v| !v.is_empty())
+                .ok_or("no place to keep saves: set HOME, or pass --db or GLOAM_DB")?;
+            PathBuf::from(home).join(".local/share")
+        }
+    };
+    Ok(data.join("gloam").join(DB_FILE))
+}
+
 impl Store {
+    /// Open (or create) the database at `path`, making its directory if needed.
     pub fn open(path: impl AsRef<Path>) -> rusqlite::Result<Store> {
+        let path = path.as_ref();
+        if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
+            // If this fails, opening the file reports why.
+            let _ = std::fs::create_dir_all(dir);
+        }
         Store::init(Connection::open(path)?)
     }
 
@@ -513,6 +551,56 @@ mod tests {
         let s = Store::open(&path).unwrap();
         assert_eq!(s.count().unwrap(), 1);
         assert_eq!(s.best(5).unwrap()[0].secs, 10);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn env<'a>(pairs: &'a [(&'a str, &'a str)]) -> impl Fn(&str) -> Option<OsString> + 'a {
+        move |k| {
+            pairs
+                .iter()
+                .find(|(name, _)| *name == k)
+                .map(|(_, v)| OsString::from(v))
+        }
+    }
+
+    #[test]
+    fn the_database_goes_where_the_flag_then_the_variable_then_the_data_dir_say() {
+        let all = [
+            ("GLOAM_DB", "/var/g.db"),
+            ("XDG_DATA_HOME", "/x"),
+            ("HOME", "/h"),
+        ];
+        let flag = Some(PathBuf::from("/flag.db"));
+        assert_eq!(db_path(flag, env(&all)).unwrap(), Path::new("/flag.db"));
+        assert_eq!(db_path(None, env(&all)).unwrap(), Path::new("/var/g.db"));
+        assert_eq!(
+            db_path(None, env(&all[1..])).unwrap(),
+            Path::new("/x/gloam/gloam.db")
+        );
+        assert_eq!(
+            db_path(None, env(&all[2..])).unwrap(),
+            Path::new("/h/.local/share/gloam/gloam.db")
+        );
+        // Empty values count as unset.
+        let empty = [("GLOAM_DB", ""), ("XDG_DATA_HOME", ""), ("HOME", "/h")];
+        assert_eq!(
+            db_path(None, env(&empty)).unwrap(),
+            Path::new("/h/.local/share/gloam/gloam.db")
+        );
+        assert!(db_path(None, env(&[])).is_err());
+    }
+
+    #[test]
+    fn a_directory_is_given_a_database_file_and_missing_ones_are_made() {
+        let dir = std::env::temp_dir().join(format!("gloam-dir-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let got = db_path(Some(dir.clone()), env(&[])).unwrap();
+        assert_eq!(got, dir.join("gloam.db"));
+        // A directory that doesn't exist yet is created on opening.
+        let deep = dir.join("a/b/saves.db");
+        let s = Store::open(&deep).unwrap();
+        assert_eq!(s.count().unwrap(), 0);
+        assert!(deep.exists());
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

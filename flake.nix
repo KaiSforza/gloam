@@ -88,6 +88,8 @@
               export CARGO_HOME="$root/.cargo-home"
               # Always the same output directory, whatever the working directory.
               export CARGO_TARGET_DIR="$root/target"
+              # Development saves and history stay in the repo, apart from real games.
+              export GLOAM_DB="$root/gloam.db"
             '';
           };
         };

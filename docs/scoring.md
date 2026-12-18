@@ -29,10 +29,21 @@ adds the time.
 
 ## Saved runs
 
-Finished runs go into a SQLite database, `gloam.db`, in the directory the game is run
-from (ignored by git). The main menu lists the best five. A win is kept however you
-leave the victory screen, but quitting in the middle of a run saves nothing. If the
-database can't be opened or written, the game carries on without saving.
+Finished runs, and the run in progress, go into one SQLite database, `gloam.db`. Where
+it lives, first match wins:
+
+1. `--db PATH`;
+2. the `GLOAM_DB` environment variable;
+3. `$XDG_DATA_HOME/gloam/gloam.db`;
+4. `~/.local/share/gloam/gloam.db`.
+
+`--db` and `GLOAM_DB` may name a file, or a directory to keep `gloam.db` in. Missing
+directories are made. The dev shell sets `GLOAM_DB` to the repo's `gloam.db` (ignored by
+git), so development games stay apart from real ones.
+
+The main menu lists the best five. A win is kept however you leave the victory screen.
+If the database can't be opened, the game says so on starting and again on leaving, and
+carries on without saving.
 
 Look at it with any SQLite tool, for example `sqlite3 gloam.db`:
 

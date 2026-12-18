@@ -1,18 +1,19 @@
 use gloam_core::seed::Seed;
 use gloam_tui::anim::AnimSpeed;
 use gloam_tui::app::{App, SaveOp};
-use gloam_tui::store::Store;
+use gloam_tui::store::{self, Store};
 use gloam_tui::view;
 use ratatui::crossterm::event::{self, DisableMouseCapture, EnableMouseCapture};
 use ratatui::crossterm::execute;
 use std::io;
+use std::path::PathBuf;
 use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
 const USAGE: &str = "\
 Gloam: a deck-building roguelike for the terminal.
 
-Usage: gloam [--seed SEED] [--animations off|fast|normal]
+Usage: gloam [--seed SEED] [--animations off|fast|normal] [--db PATH]
 
 Options:
   -s, --seed SEED   Fill the main menu's seed field with this seed (e.g.
@@ -23,14 +24,25 @@ Options:
                     the main menu.
       --no-animations
                     Same as --animations off.
+      --db PATH     Keep saves and run history here (a file, or a directory to
+                    keep gloam.db in). Otherwise the GLOAM_DB environment variable,
+                    then $XDG_DATA_HOME/gloam/gloam.db, then
+                    ~/.local/share/gloam/gloam.db.
   -h, --help        Show this help.
 
 Needs a terminal of at least 150x40.";
 
-fn parse_args() -> Result<(Seed, AnimSpeed), String> {
+struct Args {
+    seed: Seed,
+    speed: AnimSpeed,
+    db: Option<PathBuf>,
+}
+
+fn parse_args() -> Result<Args, String> {
     let mut args = std::env::args().skip(1);
     let mut seed = None;
     let mut speed = AnimSpeed::Normal;
+    let mut db = None;
     while let Some(a) = args.next() {
         match a.as_str() {
             "-h" | "--help" => {
@@ -45,6 +57,7 @@ fn parse_args() -> Result<(Seed, AnimSpeed), String> {
                         .map_err(|e| format!("bad seed: {e}"))?,
                 );
             }
+            "--db" => db = Some(PathBuf::from(args.next().ok_or("--db needs a path")?)),
             "--no-animations" => speed = AnimSpeed::Off,
             "-a" | "--animations" => {
                 let value = args.next().ok_or("--animations needs a value")?;
@@ -55,12 +68,12 @@ fn parse_args() -> Result<(Seed, AnimSpeed), String> {
             other => return Err(format!("unknown argument {other:?}\n\n{USAGE}")),
         }
     }
-    Ok((seed.unwrap_or_else(Seed::random), speed))
+    Ok(Args {
+        seed: seed.unwrap_or_else(Seed::random),
+        speed,
+        db,
+    })
 }
-
-/// Finished runs are kept in this database, in the directory the game is run
-/// from.
-const DB_FILE: &str = "gloam.db";
 
 /// Write what the app has recorded since last time. A failure to save must
 /// never interrupt the game, so it is ignored.
@@ -115,13 +128,32 @@ fn run(
 }
 
 fn main() -> ExitCode {
-    let (seed, speed) = match parse_args() {
+    let args = match parse_args() {
         Ok(s) => s,
         Err(msg) => {
             eprintln!("{msg}");
             return ExitCode::from(2);
         }
     };
+
+    // Saves and history. If they can't be kept the game still runs, but says so
+    // here and again on the way out, where it will be seen.
+    let (store, warning) = match store::db_path(args.db, |k| std::env::var_os(k)) {
+        Ok(path) => match Store::open(&path) {
+            Ok(s) => (Some(s), None),
+            Err(e) => (
+                None,
+                Some(format!(
+                    "can't open {}: {e}. Nothing will be saved.",
+                    path.display()
+                )),
+            ),
+        },
+        Err(e) => (None, Some(format!("{e}. Nothing will be saved."))),
+    };
+    if let Some(w) = &warning {
+        eprintln!("warning: {w}");
+    }
 
     let mut terminal = ratatui::init();
     // ratatui's panic hook restores the screen; also release the mouse.
@@ -132,9 +164,9 @@ fn main() -> ExitCode {
     }));
     let _ = execute!(io::stdout(), EnableMouseCapture);
 
-    let mut app = App::main_menu(seed);
-    app.set_anim_speed(speed);
-    let mut store = Store::open(DB_FILE).ok();
+    let mut app = App::main_menu(args.seed);
+    app.set_anim_speed(args.speed);
+    let mut store = store;
     if let Some(s) = &store {
         for entry in s.best(5).unwrap_or_default() {
             app.add_score(entry);
@@ -153,6 +185,9 @@ fn main() -> ExitCode {
     save_runs(&mut app, &mut store, &mut last);
     if app.run_started {
         println!("Seed: {}", app.run.seed);
+    }
+    if let Some(w) = warning {
+        eprintln!("warning: {w}");
     }
     match result {
         Ok(()) => ExitCode::SUCCESS,
