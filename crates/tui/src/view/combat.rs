@@ -107,6 +107,7 @@ fn draw_stage(
     let space = area.right().saturating_sub(left);
     let start = left + space.saturating_sub(total) / 2;
     anchors.enemies.clear();
+    let through = c.attacks_getting_through();
     for i in 0..c.enemies.len() {
         let rect = Rect::new(start + i as u16 * (ew + gap), y, ew, PANEL_H);
         let targeted = ui.targeting.is_some_and(|t| t.cursor == i);
@@ -135,6 +136,7 @@ fn draw_stage(
                 targeted,
                 preview: ui.target_preview(i),
                 pulse_ms: anim.enabled().then(|| anim.now()),
+                hurts: through.get(i).copied().unwrap_or(false),
             },
         );
         if c.enemies[i].is_alive() && view == SlotView::Normal {
@@ -277,7 +279,13 @@ fn badge(icon: char, text: Option<String>, bg: Color) -> Vec<Span<'static>> {
 ///
 /// An attack that will get past your Block glows (and pulses, while
 /// animations are on); one your Block soaks up completely is dimmed.
-fn intent_line(c: &Combat, i: usize, mv: EnemyMove, pulse_ms: Option<u64>) -> Line<'static> {
+fn intent_line(
+    c: &Combat,
+    i: usize,
+    mv: EnemyMove,
+    pulse_ms: Option<u64>,
+    hurts: bool,
+) -> Line<'static> {
     let intent = c.intent_for(i, mv);
     let mut parts: Vec<Span<'static>> = Vec::new();
     let mut push = |spans: Vec<Span<'static>>| {
@@ -292,7 +300,6 @@ fn intent_line(c: &Combat, i: usize, mv: EnemyMove, pulse_ms: Option<u64>) -> Li
         } else {
             d.to_string()
         };
-        let hurts = d * hits as i32 > c.player.block;
         let white = Color::Rgb(255, 255, 255);
         let bg = if !hurts {
             theme::mix(theme::ATTACK, Color::Rgb(0, 0, 0), 0.5)
@@ -353,6 +360,9 @@ struct EnemyView<'a> {
     /// The animation clock, when animations are on (for the attack badge's
     /// pulse).
     pulse_ms: Option<u64>,
+    /// Its attack gets past your Block (counting what the enemies before it
+    /// use up).
+    hurts: bool,
 }
 
 /// Art with part of it crumbled away (or none, when `dissolve` is 0), in
@@ -406,7 +416,7 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
     } else {
         Line::raw("")
     };
-    let head = vec![marker, intent_line(c, i, v.intent, v.pulse_ms)];
+    let head = vec![marker, intent_line(c, i, v.intent, v.pulse_ms, v.hurts)];
     let art = center_block(crumbled_art(e.kind, veil, body), w);
     let mut lines = stack(head, art);
     lines.push(health_bar(v.hp, e.max_hp, e.block));

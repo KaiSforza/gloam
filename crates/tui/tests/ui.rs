@@ -3348,3 +3348,35 @@ fn intents_are_solid_badges_that_dim_when_your_block_soaks_them_up() {
     };
     assert!(r2 < r1, "{soaked:?} should be darker than {hurting:?}");
 }
+
+#[test]
+fn block_dims_only_the_attacks_it_actually_soaks_up() {
+    use gloam_core::enemy::{EnemyKind, EnemyMove};
+    use gloam_tui::icons::INTENT_ATTACK;
+    use ratatui::style::Color;
+    let mut app = fight_against(&[EnemyKind::RotHound, EnemyKind::RotHound]);
+    {
+        let c = &mut app.combat.as_mut().unwrap().combat;
+        c.enemies[0].intent = EnemyMove::HoundLunge; // 3 x 2 = 6
+        c.enemies[1].intent = EnemyMove::HoundLunge;
+        c.player.block = 6; // exactly the first one
+    }
+    let buf = render_buf(&mut app);
+    let icon = INTENT_ATTACK.to_string();
+    let area = buf.area;
+    let mut bgs: Vec<(u16, Color)> = (0..area.height)
+        .flat_map(|y| (0..area.width).map(move |x| (x, y)))
+        .filter(|&(x, y)| buf[(x, y)].symbol() == icon)
+        .map(|(x, y)| (x, buf[(x, y)].bg))
+        .collect();
+    bgs.sort_by_key(|(x, _)| *x);
+    assert_eq!(bgs.len(), 2, "two attack badges");
+    let red = |c: Color| match c {
+        Color::Rgb(r, ..) => r,
+        other => panic!("{other:?}"),
+    };
+    assert!(
+        red(bgs[0].1) < red(bgs[1].1),
+        "{bgs:?}: the first is soaked, the second hurts"
+    );
+}

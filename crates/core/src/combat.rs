@@ -338,6 +338,29 @@ impl Combat {
         intent
     }
 
+    /// For each enemy, whether its attack (if it has one) gets past your Block
+    /// when the enemies act. They go left to right and each hit uses up Block,
+    /// so with 5 Block and two 5-damage attacks only the second gets through.
+    /// Enemies that are stunned or dead don't attack.
+    pub fn attacks_getting_through(&self) -> Vec<bool> {
+        let mut block = self.player.block;
+        (0..self.enemies.len())
+            .map(|i| {
+                let e = &self.enemies[i];
+                if !e.is_alive() || self.is_stunned(i) {
+                    return false;
+                }
+                let Some((damage, hits)) = self.intent_for(i, e.intent).attack else {
+                    return false;
+                };
+                let total = damage * hits as i32;
+                let through = total > block;
+                block = (block - total).max(0);
+                through
+            })
+            .collect()
+    }
+
     /// Perform an action. On error nothing changes.
     pub fn apply(&mut self, action: Action) -> Result<Vec<Event>, ActionError> {
         match action {
@@ -3045,6 +3068,30 @@ mod tests {
         play(&mut c, 0, Some(0));
         assert!(!c.is_over(), "the Sporelings still fight");
         assert!(c.enemies.iter().filter(|e| e.is_alive()).all(|e| !e.minion));
+    }
+
+    #[test]
+    fn block_is_used_up_by_the_enemies_in_order() {
+        let mut c = fight(&[
+            EnemyKind::RotHound,
+            EnemyKind::RotHound,
+            EnemyKind::HollowPilgrim,
+        ]);
+        c.enemies[0].intent = EnemyMove::HoundLunge; // 3 x 2 = 6
+        c.enemies[1].intent = EnemyMove::HoundLunge;
+        c.enemies[2].intent = EnemyMove::PilgrimChant; // no attack
+        c.player.block = 0;
+        assert_eq!(c.attacks_getting_through(), vec![true, true, false]);
+        c.player.block = 6;
+        assert_eq!(c.attacks_getting_through(), vec![false, true, false]);
+        c.player.block = 11;
+        assert_eq!(c.attacks_getting_through(), vec![false, true, false]);
+        c.player.block = 12;
+        assert_eq!(c.attacks_getting_through(), vec![false, false, false]);
+        // A stunned enemy doesn't attack, so it doesn't use any Block.
+        c.player.block = 6;
+        c.enemies[0].statuses.add(Status::Stunned, 1);
+        assert_eq!(c.attacks_getting_through(), vec![false, false, false]);
     }
 
     #[test]
