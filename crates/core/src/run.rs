@@ -1185,6 +1185,54 @@ mod tests {
     }
 
     #[test]
+    fn the_newer_relics_do_their_one_thing() {
+        // Tin Candle: Block on the first turn only.
+        let mut c = fight_with(&[RelicId::TinCandle]);
+        assert_eq!(c.player.block, 8);
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.player.block, 0, "not on turn 2");
+
+        // Opening Spark: one more Energy on turn 1 only.
+        let c = fight_with(&[RelicId::OpeningSpark]);
+        assert_eq!(c.player.energy, 4);
+        let mut c = c;
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.player.energy, 3);
+
+        // Wayfarer's Whistle: a sixth card.
+        let plain = fight_with(&[]).hand.len();
+        let c = fight_with(&[RelicId::WayfarersWhistle]);
+        assert_eq!(c.hand.len(), plain + 1);
+
+        // Grave Salt: Block when an enemy dies.
+        let mut c = fight_with(&[RelicId::GraveSalt]);
+        c.enemies[0].hp = 1;
+        c.hand = vec![crate::card::Card {
+            uid: 900,
+            id: CardId::Cut,
+            upgraded: false,
+        }];
+        c.apply(Action::PlayCard {
+            hand_index: 0,
+            target: Some(0),
+        })
+        .unwrap();
+        assert_eq!(c.player.block, 4);
+    }
+
+    #[test]
+    fn gilded_tooth_and_tithe_chest_pay_out_on_pickup() {
+        let mut r = ready();
+        let gold = r.gold;
+        r.gain_relic(RelicId::GildedTooth);
+        assert_eq!(r.gold, gold + 80);
+        let (gold, max) = (r.gold, r.max_hp);
+        r.gain_relic(RelicId::TitheChest);
+        assert_eq!(r.gold, gold + 250);
+        assert_eq!(r.max_hp, max - 10);
+    }
+
+    #[test]
     fn marrow_bead_heals_after_a_win_not_past_max() {
         let mut r = ready();
         r.gain_relic(RelicId::MarrowBead);

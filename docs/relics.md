@@ -1,6 +1,6 @@
 # Gloam: Relics
 
-22 relics: 2 starters, 7 common, 4 uncommon, 3 rare, 6 boss. All are built in
+30 relics: 2 starters, 9 common, 8 uncommon, 4 rare, 7 boss. All are built in
 `gloam-core`.
 
 | Relic            | Rarity   | Effect                                                   |
@@ -46,6 +46,27 @@
 - **Chalice of Rot:** stops the "Rest" option at rest sites (you can still upgrade or
   remove a card there). It does not stop Marrow Bead, an ancient's full heal or an
   event's heal.
+
+## More relics
+
+Everyone can be offered these, except the Keeper's Smoldering Wick.
+
+| Relic              | Rarity   | Effect                                            |
+| ------------------ | -------- | ------------------------------------------------- |
+| Tin Candle         | common   | First turn of each combat: gain 8 Block           |
+| Gilded Tooth       | common   | On pickup: gain 80 gold                           |
+| Ember Locket       | uncommon | Whenever you exhaust a card, gain 3 Block         |
+| Grave Salt         | uncommon | Whenever an enemy dies, gain 4 Block              |
+| Opening Spark      | uncommon | First turn of each combat: 1 extra Energy         |
+| Wayfarer's Whistle | rare     | Draw 1 extra card each turn                       |
+| Tithe Chest        | boss     | On pickup: gain 250 gold, lose 10 max HP          |
+| Smoldering Wick    | uncommon | Keeper only: playing an X-cost card gives 4 Block |
+
+- **Tin Candle** and **Opening Spark:** only the first turn of a combat.
+- **Grave Salt:** triggers for every enemy that dies, including ones that split or
+  summon.
+- **Ember Locket:** triggers on every exhaust, including Ethereal cards at turn end.
+- **Tithe Chest:** the max HP loss never takes you below 1.
 
 ## The Keeper's relics
 

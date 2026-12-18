@@ -21,20 +21,28 @@ pub mod bloodied_banner;
 pub mod bottomless_flask;
 pub mod chalice_of_rot;
 pub mod cutpurses_glove;
+pub mod ember_locket;
 pub mod furnace_door;
+pub mod gilded_tooth;
+pub mod grave_salt;
 pub mod heartwood;
 pub mod keepers_lantern;
 pub mod marrow_bead;
 pub mod mourning_veil;
 pub mod obsidian_crown;
+pub mod opening_spark;
 pub mod overfull_satchel;
 pub mod pale_wick;
 #[cfg(test)]
 mod probe;
 pub mod quiet_bell;
 pub mod rusted_spur;
+pub mod smoldering_wick;
 pub mod soot_lens;
 pub mod stillwater_pearl;
+pub mod tin_candle;
+pub mod tithe_chest;
+pub mod wayfarers_whistle;
 pub mod whetstone_chip;
 pub mod wick_clippings;
 pub mod widows_comb;
@@ -158,6 +166,15 @@ pub enum RelicId {
     BankedFlame,
     AshCrown,
     FurnaceDoor,
+    // More, for everyone.
+    TinCandle,
+    GildedTooth,
+    EmberLocket,
+    GraveSalt,
+    OpeningSpark,
+    WayfarersWhistle,
+    SmolderingWick,
+    TitheChest,
     /// A test relic: not in any list.
     #[cfg(test)]
     ProbeLantern,
@@ -168,7 +185,7 @@ pub enum RelicId {
 }
 
 impl RelicId {
-    pub const ALL: [RelicId; 22] = [
+    pub const ALL: [RelicId; 30] = [
         RelicId::PaleWick,
         RelicId::KeepersLantern,
         RelicId::RustedSpur,
@@ -191,10 +208,18 @@ impl RelicId {
         RelicId::BankedFlame,
         RelicId::AshCrown,
         RelicId::FurnaceDoor,
+        RelicId::TinCandle,
+        RelicId::GildedTooth,
+        RelicId::EmberLocket,
+        RelicId::GraveSalt,
+        RelicId::OpeningSpark,
+        RelicId::WayfarersWhistle,
+        RelicId::SmolderingWick,
+        RelicId::TitheChest,
     ];
 
     /// Relics that can drop from elites or be sold (neither starter nor boss).
-    pub const OFFERABLE: [RelicId; 14] = [
+    pub const OFFERABLE: [RelicId; 21] = [
         RelicId::RustedSpur,
         RelicId::MourningVeil,
         RelicId::AdderFang,
@@ -209,16 +234,24 @@ impl RelicId {
         RelicId::BottomlessFlask,
         RelicId::WickClippings,
         RelicId::BankedFlame,
+        RelicId::TinCandle,
+        RelicId::GildedTooth,
+        RelicId::EmberLocket,
+        RelicId::GraveSalt,
+        RelicId::OpeningSpark,
+        RelicId::WayfarersWhistle,
+        RelicId::SmolderingWick,
     ];
 
     /// Relics a boss offers.
-    pub const BOSS: [RelicId; 6] = [
+    pub const BOSS: [RelicId; 7] = [
         RelicId::ObsidianCrown,
         RelicId::BloodiedBanner,
         RelicId::OverfullSatchel,
         RelicId::ChaliceOfRot,
         RelicId::AshCrown,
         RelicId::FurnaceDoor,
+        RelicId::TitheChest,
     ];
 
     /// The relics that can drop or be sold to `character`: everyone's, and their own.
@@ -262,6 +295,14 @@ impl RelicId {
             RelicId::BankedFlame => &banked_flame::BankedFlame,
             RelicId::AshCrown => &ash_crown::AshCrown,
             RelicId::FurnaceDoor => &furnace_door::FurnaceDoor,
+            RelicId::TinCandle => &tin_candle::TinCandle,
+            RelicId::GildedTooth => &gilded_tooth::GildedTooth,
+            RelicId::EmberLocket => &ember_locket::EmberLocket,
+            RelicId::GraveSalt => &grave_salt::GraveSalt,
+            RelicId::OpeningSpark => &opening_spark::OpeningSpark,
+            RelicId::WayfarersWhistle => &wayfarers_whistle::WayfarersWhistle,
+            RelicId::SmolderingWick => &smoldering_wick::SmolderingWick,
+            RelicId::TitheChest => &tithe_chest::TitheChest,
             #[cfg(test)]
             RelicId::ProbeLantern => &probe::ProbeLantern,
             #[cfg(test)]
@@ -398,6 +439,7 @@ mod tests {
             RelicId::BankedFlame,
             RelicId::AshCrown,
             RelicId::FurnaceDoor,
+            RelicId::SmolderingWick,
         ];
         for id in RelicId::ALL {
             let bound = id.rarity() == Rarity::Starter || keepers.contains(&id);
@@ -421,16 +463,16 @@ mod tests {
                 Character::Keeper
             );
         }
-        assert_eq!(RelicId::offerable_for(Character::Haunter).len(), 10);
-        assert_eq!(RelicId::offerable_for(Character::Keeper).len(), 14);
-        assert_eq!(RelicId::boss_for(Character::Haunter).len(), 4);
-        assert_eq!(RelicId::boss_for(Character::Keeper).len(), 6);
+        assert_eq!(RelicId::offerable_for(Character::Haunter).len(), 16);
+        assert_eq!(RelicId::offerable_for(Character::Keeper).len(), 21);
+        assert_eq!(RelicId::boss_for(Character::Haunter).len(), 5);
+        assert_eq!(RelicId::boss_for(Character::Keeper).len(), 7);
         // Everything the Keeper's boss list holds can really come up.
         let mut seen = std::collections::HashSet::new();
         for _ in 0..200 {
             seen.extend(roll_boss_relics(Character::Keeper, &[], &mut rng));
         }
-        assert_eq!(seen.len(), 6);
+        assert_eq!(seen.len(), 7);
     }
 
     #[test]
@@ -519,7 +561,7 @@ mod tests {
                 count(Rarity::Rare),
                 count(Rarity::Boss)
             ],
-            [2, 7, 4, 3, 6]
+            [2, 9, 8, 4, 7]
         );
         for r in RelicId::BOSS {
             assert_eq!(r.rarity(), Rarity::Boss);
@@ -538,7 +580,11 @@ mod tests {
                 assert!(!v[i + 1..].contains(r));
             }
         }
-        let owned = [RelicId::ObsidianCrown, RelicId::ChaliceOfRot];
+        let owned = [
+            RelicId::ObsidianCrown,
+            RelicId::ChaliceOfRot,
+            RelicId::TitheChest,
+        ];
         let v = roll_boss_relics(Character::Haunter, &owned, &mut rng);
         assert_eq!(v.len(), 2, "only two left");
         assert!(v.iter().all(|r| !owned.contains(r)));
