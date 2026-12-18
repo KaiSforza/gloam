@@ -5,6 +5,8 @@
 //! clock time and so is not known to the engine: whoever shows the score
 //! passes it in.
 
+use crate::history::HistoryEntry;
+
 pub const BOSSES_TO_WIN: u32 = 3;
 
 pub const POINTS_PER_ROOM: i64 = 100;
@@ -150,6 +152,25 @@ impl ScoreEntry {
         };
         f.next().is_none().then_some(entry)
     }
+}
+
+/// Everything worth keeping about a finished run.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RunRecord {
+    pub entry: ScoreEntry,
+    pub score: Score,
+    pub stats: RunStats,
+    /// The player kept going after winning.
+    pub endless: bool,
+    pub act: u32,
+    pub hp: i32,
+    pub max_hp: i32,
+    pub gold: i32,
+    /// The final deck: card id, display name, upgraded.
+    pub deck: Vec<(String, String, bool)>,
+    /// The relics held at the end, by name.
+    pub relics: Vec<String>,
+    pub history: Vec<HistoryEntry>,
 }
 
 /// The best `n` entries, highest score first.

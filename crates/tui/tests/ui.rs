@@ -2986,9 +2986,10 @@ fn finishing_a_won_run_records_it_and_returns_to_the_menu() {
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.screen(), Screen::Title);
     assert_eq!(app.unsaved.len(), 1);
-    let e = &app.unsaved[0];
+    let e = &app.unsaved[0].entry;
     assert!(e.won && e.score == expected && e.secs == 600 && e.bosses == 3);
-    assert_eq!(app.scores, app.unsaved);
+    assert_eq!(app.scores, vec![e.clone()]);
+    assert!(!app.unsaved[0].endless && app.unsaved[0].score.total == expected);
     let text = render(&mut app);
     assert!(
         text.contains("Best runs") && text.contains(&expected.to_string()),
@@ -3040,8 +3041,8 @@ fn dying_is_scored_too_and_recorded_once() {
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Up);
     assert_eq!(app.unsaved.len(), 1);
-    assert!(!app.unsaved[0].won);
-    assert_eq!(app.unsaved[0].score, 7 * 100 + 9 * 25);
+    assert!(!app.unsaved[0].entry.won);
+    assert_eq!(app.unsaved[0].entry.score, 7 * 100 + 9 * 25);
 }
 
 #[test]

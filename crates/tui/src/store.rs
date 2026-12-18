@@ -1,0 +1,273 @@
+//! Where finished runs are kept: a SQLite database.
+//!
+//! One row per run in `runs`, with the score breakdown, the final deck and
+//! relics, and the room-by-room history in tables of their own, so any of it
+//! can be queried later (`sqlite3 gloam.db`). Opening an old file upgrades it
+//! in place.
+
+use gloam_core::score::{RunRecord, ScoreEntry};
+use rusqlite::{params, Connection};
+use std::path::Path;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+/// The database version this code writes (`PRAGMA user_version`).
+const VERSION: i32 = 1;
+
+const SCHEMA: &str = "
+CREATE TABLE runs (
+    id          INTEGER PRIMARY KEY,
+    finished_at INTEGER NOT NULL,
+    seed        TEXT    NOT NULL,
+    won         INTEGER NOT NULL,
+    endless     INTEGER NOT NULL,
+    score       INTEGER NOT NULL,
+    secs        INTEGER NOT NULL,
+    act         INTEGER NOT NULL,
+    rooms       INTEGER NOT NULL,
+    enemies     INTEGER NOT NULL,
+    elites      INTEGER NOT NULL,
+    bosses      INTEGER NOT NULL,
+    hp          INTEGER NOT NULL,
+    max_hp      INTEGER NOT NULL,
+    gold        INTEGER NOT NULL
+);
+CREATE TABLE score_lines (
+    run_id INTEGER NOT NULL REFERENCES runs(id),
+    ord    INTEGER NOT NULL,
+    label  TEXT    NOT NULL,
+    detail TEXT    NOT NULL,
+    points INTEGER NOT NULL
+);
+CREATE TABLE deck (
+    run_id   INTEGER NOT NULL REFERENCES runs(id),
+    ord      INTEGER NOT NULL,
+    card     TEXT    NOT NULL,
+    name     TEXT    NOT NULL,
+    upgraded INTEGER NOT NULL
+);
+CREATE TABLE relics (
+    run_id INTEGER NOT NULL REFERENCES runs(id),
+    ord    INTEGER NOT NULL,
+    name   TEXT    NOT NULL
+);
+CREATE TABLE history (
+    run_id INTEGER NOT NULL REFERENCES runs(id),
+    seq    INTEGER NOT NULL,
+    act    INTEGER NOT NULL,
+    floor  INTEGER NOT NULL,
+    kind   TEXT    NOT NULL,
+    name   TEXT    NOT NULL,
+    n1     INTEGER NOT NULL,
+    n2     INTEGER NOT NULL,
+    n3     INTEGER NOT NULL,
+    n4     INTEGER NOT NULL,
+    note   TEXT    NOT NULL
+);
+CREATE INDEX runs_by_score ON runs(score DESC);
+CREATE INDEX history_by_run ON history(run_id, seq);
+";
+
+pub struct Store {
+    db: Connection,
+}
+
+impl Store {
+    pub fn open(path: impl AsRef<Path>) -> rusqlite::Result<Store> {
+        Store::init(Connection::open(path)?)
+    }
+
+    pub fn open_in_memory() -> rusqlite::Result<Store> {
+        Store::init(Connection::open_in_memory()?)
+    }
+
+    fn init(db: Connection) -> rusqlite::Result<Store> {
+        db.pragma_update(None, "foreign_keys", true)?;
+        let version: i32 = db.pragma_query_value(None, "user_version", |r| r.get(0))?;
+        if version < 1 {
+            db.execute_batch(SCHEMA)?;
+        }
+        db.pragma_update(None, "user_version", VERSION)?;
+        Ok(Store { db })
+    }
+
+    /// Keep a finished run. Everything about it goes in together or not at all.
+    pub fn save(&mut self, run: &RunRecord) -> rusqlite::Result<i64> {
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs() as i64);
+        let tx = self.db.transaction()?;
+        tx.execute(
+            "INSERT INTO runs (finished_at, seed, won, endless, score, secs, act, rooms,
+                               enemies, elites, bosses, hp, max_hp, gold)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
+            params![
+                now,
+                run.entry.seed,
+                run.entry.won,
+                run.endless,
+                run.entry.score,
+                run.entry.secs as i64,
+                run.act,
+                run.stats.rooms,
+                run.stats.enemies,
+                run.stats.elites,
+                run.stats.bosses,
+                run.hp,
+                run.max_hp,
+                run.gold,
+            ],
+        )?;
+        let id = tx.last_insert_rowid();
+        {
+            let mut stmt = tx.prepare(
+                "INSERT INTO score_lines (run_id, ord, label, detail, points)
+                 VALUES (?1, ?2, ?3, ?4, ?5)",
+            )?;
+            for (i, l) in run.score.lines.iter().enumerate() {
+                stmt.execute(params![id, i, l.label, l.detail, l.points])?;
+            }
+            let mut stmt = tx.prepare(
+                "INSERT INTO deck (run_id, ord, card, name, upgraded) VALUES (?1, ?2, ?3, ?4, ?5)",
+            )?;
+            for (i, (card, name, up)) in run.deck.iter().enumerate() {
+                stmt.execute(params![id, i, card, name, up])?;
+            }
+            let mut stmt =
+                tx.prepare("INSERT INTO relics (run_id, ord, name) VALUES (?1, ?2, ?3)")?;
+            for (i, name) in run.relics.iter().enumerate() {
+                stmt.execute(params![id, i, name])?;
+            }
+            let mut stmt = tx.prepare(
+                "INSERT INTO history (run_id, seq, act, floor, kind, name, n1, n2, n3, n4, note)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+            )?;
+            for (i, e) in run.history.iter().enumerate() {
+                stmt.execute(params![
+                    id,
+                    i,
+                    e.act,
+                    e.floor,
+                    e.kind.as_str(),
+                    e.name,
+                    e.n1,
+                    e.n2,
+                    e.n3,
+                    e.n4,
+                    e.note
+                ])?;
+            }
+        }
+        tx.commit()?;
+        Ok(id)
+    }
+
+    /// The best `n` runs, highest score first (faster first on a tie).
+    pub fn best(&self, n: usize) -> rusqlite::Result<Vec<ScoreEntry>> {
+        let mut stmt = self.db.prepare(
+            "SELECT seed, won, score, secs, bosses, rooms FROM runs
+             ORDER BY score DESC, secs ASC, id ASC LIMIT ?1",
+        )?;
+        let rows = stmt.query_map([n as i64], |r| {
+            Ok(ScoreEntry {
+                seed: r.get(0)?,
+                won: r.get(1)?,
+                score: r.get(2)?,
+                secs: r.get::<_, i64>(3)? as u64,
+                bosses: r.get(4)?,
+                rooms: r.get(5)?,
+            })
+        })?;
+        rows.collect()
+    }
+
+    /// How many runs are kept.
+    pub fn count(&self) -> rusqlite::Result<i64> {
+        self.db
+            .query_row("SELECT COUNT(*) FROM runs", [], |r| r.get(0))
+    }
+
+    #[cfg(test)]
+    fn conn(&self) -> &Connection {
+        &self.db
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gloam_core::card::CardId;
+    use gloam_core::run::Run;
+
+    fn a_run() -> Run {
+        let mut r = Run::new("K7QM-X2PA".parse().unwrap());
+        r.offers.clear();
+        let start = r.map.start_nodes()[0];
+        r.enter_node(start).unwrap();
+        r.gold = 5;
+        r.deck.push(CardId::Cut.into());
+        r
+    }
+
+    #[test]
+    fn a_run_is_saved_with_all_its_parts() {
+        let mut store = Store::open_in_memory().unwrap();
+        let rec = a_run().record(300);
+        let id = store.save(&rec).unwrap();
+        let q = |sql: &str| -> i64 { store.conn().query_row(sql, [], |r| r.get(0)).unwrap() };
+        assert_eq!(q("SELECT COUNT(*) FROM runs"), 1);
+        assert_eq!(q("SELECT secs FROM runs"), 300);
+        assert_eq!(q("SELECT gold FROM runs"), 5);
+        assert_eq!(q("SELECT COUNT(*) FROM deck") as usize, rec.deck.len());
+        assert_eq!(q("SELECT COUNT(*) FROM relics"), 1);
+        assert_eq!(
+            q("SELECT COUNT(*) FROM score_lines") as usize,
+            rec.score.lines.len()
+        );
+        assert_eq!(
+            q("SELECT COUNT(*) FROM history") as usize,
+            rec.history.len()
+        );
+        assert_eq!(
+            q(&format!("SELECT COUNT(*) FROM history WHERE run_id = {id}")),
+            1
+        );
+        let kind: String = store
+            .conn()
+            .query_row("SELECT kind FROM history", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(kind, "room");
+    }
+
+    #[test]
+    fn the_best_runs_come_back_sorted_and_limited() {
+        let mut store = Store::open_in_memory().unwrap();
+        for rooms in [3, 9, 1, 6] {
+            let mut r = a_run();
+            r.stats.rooms = rooms;
+            store.save(&r.record(60)).unwrap();
+        }
+        let best = store.best(3).unwrap();
+        assert_eq!(
+            best.iter().map(|e| e.rooms).collect::<Vec<_>>(),
+            vec![9, 6, 3]
+        );
+        assert_eq!(store.count().unwrap(), 4);
+        assert!(!best[0].won);
+    }
+
+    #[test]
+    fn a_file_keeps_its_runs_between_openings() {
+        let dir = std::env::temp_dir().join(format!("gloam-store-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("gloam.db");
+        let _ = std::fs::remove_file(&path);
+        {
+            let mut s = Store::open(&path).unwrap();
+            s.save(&a_run().record(10)).unwrap();
+        }
+        let s = Store::open(&path).unwrap();
+        assert_eq!(s.count().unwrap(), 1);
+        assert_eq!(s.best(5).unwrap()[0].secs, 10);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

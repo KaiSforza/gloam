@@ -95,6 +95,8 @@ pub struct Combat {
     bonus_damage: i32,
     /// Enemies killed so far this fight.
     pub kills: u32,
+    /// The enemies the fight began with (slots later refill with summons).
+    pub opened_with: Vec<EnemyKind>,
     /// Cutpurse's Glove has drawn this turn.
     glove_used: bool,
     /// Enemies to bring into dead slots once the current action settles.
@@ -190,6 +192,7 @@ impl Combat {
         let draw = rest;
         let next_uid = deck.len() as u32;
 
+        let opened_with = enemies.to_vec();
         let enemies = enemies
             .iter()
             .map(|&kind| {
@@ -232,6 +235,7 @@ impl Combat {
             whetstone_used: false,
             bonus_damage: 0,
             kills: 0,
+            opened_with,
             glove_used: false,
             pending_spawns: Vec::new(),
             in_enemy_phase: false,

@@ -7,4 +7,4 @@ sts2ext/
 target/
 export-emails-test/
 .superpowers/
-gloam-scores.tsv
+gloam.db

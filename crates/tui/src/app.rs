@@ -10,7 +10,7 @@ use gloam_core::enemy::EnemyKind;
 use gloam_core::map::NodeId;
 use gloam_core::relic::RelicId;
 use gloam_core::run::{Room, Run, RunError, REST_HEAL_PERCENT};
-use gloam_core::score::{best, score, Score, ScoreEntry};
+use gloam_core::score::{best, score, RunRecord, Score, ScoreEntry};
 use gloam_core::seed::Seed;
 use ratatui::crossterm::event::{
     Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
@@ -380,8 +380,8 @@ pub struct App {
     pub recorded: bool,
     /// The best finished runs, highest first (loaded by the caller).
     pub scores: Vec<ScoreEntry>,
-    /// Results not yet written anywhere; the caller drains these.
-    pub unsaved: Vec<ScoreEntry>,
+    /// Finished runs not yet written anywhere; the caller drains these.
+    pub unsaved: Vec<RunRecord>,
     /// The options menu, with its highlighted row, while it is open.
     pub options: Option<usize>,
 }
@@ -627,16 +627,9 @@ impl App {
             return;
         }
         self.recorded = true;
-        let entry = ScoreEntry {
-            seed: self.run.seed.to_string(),
-            won: self.run.won,
-            score: self.score().total,
-            secs: self.run_ms / 1000,
-            bosses: self.run.stats.bosses,
-            rooms: self.run.stats.rooms,
-        };
-        self.add_score(entry.clone());
-        self.unsaved.push(entry);
+        let record = self.run.record(self.run_ms / 1000);
+        self.add_score(record.entry.clone());
+        self.unsaved.push(record);
     }
 
     /// Put an entry in the best-scores list (also used to load saved ones).

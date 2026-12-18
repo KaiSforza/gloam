@@ -13,3 +13,4 @@ path = "src/main.rs"
 [dependencies]
 gloam-core = { path = "../core" }
 ratatui = { workspace = true }
+rusqlite = { workspace = true }

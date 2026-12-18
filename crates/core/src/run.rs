@@ -13,10 +13,11 @@ use crate::card::{haunter_starter_deck, CardRef};
 use crate::combat::{Combat, Phase};
 use crate::encounter::EncounterId;
 use crate::enemy::EnemyKind;
+use crate::history::{HistoryEntry, HistoryKind};
 use crate::map::{Map, NodeId, NodeKind};
 use crate::relic::RelicId;
 use crate::rewards::{maybe_upgraded, roll_cards, roll_cards_of, Rewards, RoomKind, CARD_CHOICES};
-use crate::score::{RunStats, BOSSES_TO_WIN};
+use crate::score::{score, RunRecord, RunStats, ScoreEntry, BOSSES_TO_WIN};
 use crate::seed::{Seed, Stream};
 use crate::shop::Shop;
 
@@ -95,6 +96,8 @@ pub struct Run {
     pub removals: u32,
     /// What the run has done, for scoring.
     pub stats: RunStats,
+    /// Everything that happened, in order.
+    pub history: Vec<HistoryEntry>,
     /// Enough bosses have fallen: the run is won.
     pub won: bool,
     /// The player chose to keep going after winning.
@@ -131,6 +134,7 @@ impl Run {
             act_complete: false,
             removals: 0,
             stats: RunStats::default(),
+            history: Vec::new(),
             won: false,
             endless: false,
             ancient_order: order,
@@ -161,6 +165,44 @@ impl Run {
     /// time to show the result.
     pub fn is_finished_victory(&self) -> bool {
         self.won && !self.endless && self.act_complete
+    }
+
+    /// The whole run as it stands, scored with `secs` seconds on the clock.
+    pub fn record(&self, secs: u64) -> RunRecord {
+        let score = score(&self.stats, self.won, self.hp, secs);
+        RunRecord {
+            entry: ScoreEntry {
+                seed: self.seed.to_string(),
+                won: self.won,
+                score: score.total,
+                secs,
+                bosses: self.stats.bosses,
+                rooms: self.stats.rooms,
+            },
+            score,
+            stats: self.stats,
+            endless: self.endless,
+            act: self.act,
+            hp: self.hp,
+            max_hp: self.max_hp,
+            gold: self.gold,
+            deck: self
+                .deck
+                .iter()
+                .map(|c| (format!("{:?}", c.id), c.def().display_name(), c.upgraded))
+                .collect(),
+            relics: self.relics.iter().map(|r| r.name().to_string()).collect(),
+            history: self.history.clone(),
+        }
+    }
+
+    /// Add an entry to the history, stamped with the act and floor.
+    fn log(&mut self, mut entry: HistoryEntry) {
+        entry.act = self.act;
+        entry.floor = self
+            .position
+            .map_or(0, |p| self.map.node(p).floor as u32 + 1);
+        self.history.push(entry);
     }
 
     /// Move on to the next act and its ancient.
@@ -220,6 +262,7 @@ impl Run {
         self.position = Some(id);
         self.visited.push(id);
         self.stats.rooms += 1;
+        self.log(HistoryEntry::new(HistoryKind::Room, kind.name()));
         self.room = Some(match kind {
             NodeKind::Fight => Room::Fight,
             NodeKind::Elite => Room::Elite,
@@ -260,7 +303,9 @@ impl Run {
         let before = self.hp;
         self.hp = (self.hp + heal).min(self.max_hp);
         self.room = None;
-        Ok(self.hp - before)
+        let healed = self.hp - before;
+        self.log(HistoryEntry::new(HistoryKind::Rest, "Rest").nums(healed as i64, 0));
+        Ok(healed)
     }
 
     /// Instead of healing, remove the card at `deck_index` from the deck.
@@ -272,7 +317,11 @@ impl Run {
             return Err(RunError::BadChoice);
         }
         self.room = None;
-        Ok(self.deck.remove(deck_index))
+        let card = self.deck.remove(deck_index);
+        self.log(
+            HistoryEntry::new(HistoryKind::CardRemoved, card.def().display_name()).note("rest"),
+        );
+        Ok(card)
     }
 
     /// Instead of healing, upgrade the card at `deck_index`. Each card can be
@@ -288,6 +337,10 @@ impl Run {
         card.upgraded = true;
         let upgraded = *card;
         self.room = None;
+        self.log(HistoryEntry::new(
+            HistoryKind::CardUpgraded,
+            upgraded.def().display_name(),
+        ));
         Ok(upgraded)
     }
 
@@ -322,6 +375,10 @@ impl Run {
         let (card, price) = (item.item, item.price);
         self.gold -= price;
         self.deck.push(card);
+        self.log(
+            HistoryEntry::new(HistoryKind::CardBought, card.def().display_name())
+                .nums(price as i64, card.upgraded as i64),
+        );
         Ok(())
     }
 
@@ -342,6 +399,7 @@ impl Run {
         let (relic, price) = (item.item, item.price);
         self.gold -= price;
         self.gain_relic(relic);
+        self.log(HistoryEntry::new(HistoryKind::RelicBought, relic.name()).nums(price as i64, 0));
         Ok(())
     }
 
@@ -364,7 +422,13 @@ impl Run {
         let price = shop.removal_price;
         self.gold -= price;
         self.removals += 1;
-        Ok(self.deck.remove(deck_index))
+        let card = self.deck.remove(deck_index);
+        self.log(
+            HistoryEntry::new(HistoryKind::CardRemoved, card.def().display_name())
+                .nums(price as i64, 0)
+                .note("shop"),
+        );
+        Ok(card)
     }
 
     // ---- ancients -------------------------------------------------------
@@ -375,6 +439,8 @@ impl Run {
         }
         let boon = *self.offers.get(index).ok_or(RunError::BadChoice)?;
         self.offers.clear();
+        let ancient = self.ancient.name();
+        self.log(HistoryEntry::new(HistoryKind::Boon, boon.name()).note(ancient));
         self.apply_boon(boon);
         Ok(())
     }
@@ -494,6 +560,7 @@ impl Run {
     pub fn finish_combat(&mut self, combat: &Combat, kind: RoomKind) {
         // Kills count even if you then fall.
         self.stats.enemies += combat.kills;
+        let hp_before = self.hp;
         match combat.phase {
             Phase::Won => {
                 match kind {
@@ -530,8 +597,19 @@ impl Run {
                 self.hp = 0;
                 self.dead = true;
             }
-            _ => {}
+            _ => return,
         }
+        let names: Vec<&str> = combat.opened_with.iter().map(|k| k.name()).collect();
+        let mut entry = HistoryEntry::new(HistoryKind::Fight, names.join(", "))
+            .nums(hp_before as i64, self.hp as i64)
+            .note(if combat.phase == Phase::Won {
+                "won"
+            } else {
+                "lost"
+            });
+        entry.n3 = combat.turn as i64;
+        entry.n4 = combat.kills as i64;
+        self.log(entry);
     }
 
     // ---- rewards --------------------------------------------------------
@@ -540,6 +618,7 @@ impl Run {
         let r = self.rewards.as_mut().ok_or(RunError::NothingToClaim)?;
         let gold = r.gold.take().ok_or(RunError::NothingToClaim)?;
         self.gold += gold;
+        self.log(HistoryEntry::new(HistoryKind::Gold, "Gold").nums(gold as i64, 0));
         self.tidy_rewards();
         Ok(())
     }
@@ -551,6 +630,10 @@ impl Run {
         let card = *choices.get(index).ok_or(RunError::BadChoice)?;
         r.cards = None;
         self.deck.push(card);
+        self.log(
+            HistoryEntry::new(HistoryKind::CardTaken, card.def().display_name())
+                .nums(card.upgraded as i64, 0),
+        );
         self.tidy_rewards();
         Ok(())
     }
@@ -558,6 +641,7 @@ impl Run {
     pub fn skip_cards(&mut self) -> Result<(), RunError> {
         let r = self.rewards.as_mut().ok_or(RunError::NothingToClaim)?;
         r.cards.take().ok_or(RunError::NothingToClaim)?;
+        self.log(HistoryEntry::new(HistoryKind::CardSkipped, ""));
         self.tidy_rewards();
         Ok(())
     }
@@ -569,6 +653,7 @@ impl Run {
         let relic = *choices.get(index).ok_or(RunError::BadChoice)?;
         r.boss_relics = None;
         self.gain_relic(relic);
+        self.log(HistoryEntry::new(HistoryKind::RelicTaken, relic.name()));
         self.tidy_rewards();
         Ok(())
     }
@@ -577,6 +662,7 @@ impl Run {
         let r = self.rewards.as_mut().ok_or(RunError::NothingToClaim)?;
         let relic = r.relic.take().ok_or(RunError::NothingToClaim)?;
         self.gain_relic(relic);
+        self.log(HistoryEntry::new(HistoryKind::RelicTaken, relic.name()));
         self.tidy_rewards();
         Ok(())
     }
@@ -1646,6 +1732,137 @@ mod tests {
         let mut r = ready();
         r.keep_going();
         assert!(!r.endless);
+    }
+
+    // ---- history --------------------------------------------------------
+
+    fn kinds(r: &Run) -> Vec<HistoryKind> {
+        r.history.iter().map(|e| e.kind).collect()
+    }
+
+    #[test]
+    fn rooms_and_fights_are_logged_with_their_numbers() {
+        let mut r = ready();
+        let start = r.map.start_nodes()[0];
+        r.enter_node(start).unwrap();
+        let (mut c, kind, _) = r.start_room_combat().unwrap();
+        c.phase = Phase::Won;
+        c.kills = 2;
+        c.player.hp = 55;
+        let hp_before = r.hp;
+        r.finish_combat(&c, kind);
+        assert_eq!(kinds(&r), vec![HistoryKind::Room, HistoryKind::Fight]);
+        let room = &r.history[0];
+        assert_eq!((room.act, room.floor, room.name.as_str()), (1, 1, "Fight"));
+        let fight = &r.history[1];
+        assert_eq!(fight.note, "won");
+        assert_eq!((fight.n1, fight.n2, fight.n4), (hp_before as i64, 55, 2));
+        assert!(!fight.name.is_empty());
+    }
+
+    #[test]
+    fn dying_is_logged_as_a_lost_fight() {
+        let mut r = ready();
+        let (mut c, kind, _) = {
+            let start = r.map.start_nodes()[0];
+            r.enter_node(start).unwrap();
+            r.start_room_combat().unwrap()
+        };
+        c.phase = Phase::Lost;
+        r.finish_combat(&c, kind);
+        let fight = r.history.last().unwrap();
+        assert_eq!(
+            (fight.kind, fight.note.as_str(), fight.n2),
+            (HistoryKind::Fight, "lost", 0)
+        );
+    }
+
+    #[test]
+    fn everything_taken_or_bought_is_logged() {
+        let mut r = ready();
+        r.rewards = Some(Rewards {
+            gold: Some(20),
+            cards: Some(vec![
+                CardRef::upgraded(CardId::Cut),
+                CardRef::new(CardId::Sting),
+            ]),
+            relic: Some(RelicId::QuietBell),
+            boss_relics: None,
+        });
+        r.claim_gold().unwrap();
+        r.claim_card(0).unwrap();
+        r.claim_relic().unwrap();
+        let got: Vec<(HistoryKind, String, i64)> = r
+            .history
+            .iter()
+            .map(|e| (e.kind, e.name.clone(), e.n1))
+            .collect();
+        assert_eq!(got[0], (HistoryKind::Gold, "Gold".to_string(), 20));
+        assert_eq!(got[1], (HistoryKind::CardTaken, "Cut+".to_string(), 1));
+        assert_eq!(got[2].0, HistoryKind::RelicTaken);
+        assert_eq!(got[2].1, "Quiet Bell");
+
+        let mut r = ready();
+        r.rewards = Some(Rewards {
+            gold: None,
+            cards: Some(vec![CardRef::new(CardId::Cut)]),
+            relic: None,
+            boss_relics: None,
+        });
+        r.skip_cards().unwrap();
+        assert_eq!(kinds(&r), vec![HistoryKind::CardSkipped]);
+    }
+
+    #[test]
+    fn shops_and_rest_sites_are_logged() {
+        let (mut r, rest) = run_before(NodeKind::Rest);
+        r.enter_node(rest).unwrap();
+        r.rest_upgrade(0).unwrap();
+        assert_eq!(
+            kinds(&r),
+            vec![HistoryKind::Room, HistoryKind::CardUpgraded]
+        );
+
+        let (mut r, rest) = run_before(NodeKind::Rest);
+        r.enter_node(rest).unwrap();
+        r.hp = 10;
+        r.rest_heal().unwrap();
+        let rested = r.history.last().unwrap();
+        assert_eq!((rested.kind, rested.n1 > 0), (HistoryKind::Rest, true));
+
+        let (mut r, shop) = run_before(NodeKind::Shop);
+        r.enter_node(shop).unwrap();
+        r.gold = 999;
+        r.buy_card(0).unwrap();
+        r.buy_relic(0).unwrap();
+        r.buy_removal(0).unwrap();
+        assert_eq!(
+            kinds(&r),
+            vec![
+                HistoryKind::Room,
+                HistoryKind::CardBought,
+                HistoryKind::RelicBought,
+                HistoryKind::CardRemoved
+            ]
+        );
+        let bought = &r.history[1];
+        assert!(bought.n1 >= 50, "the price is logged");
+        assert_eq!(r.history[3].note, "shop");
+    }
+
+    #[test]
+    fn the_record_has_the_score_deck_relics_and_history() {
+        let mut r = ready();
+        let start = r.map.start_nodes()[0];
+        r.enter_node(start).unwrap();
+        let rec = r.record(125);
+        assert_eq!(rec.entry.secs, 125);
+        assert_eq!(rec.entry.score, rec.score.total);
+        assert_eq!(rec.entry.seed, r.seed.to_string());
+        assert_eq!(rec.deck.len(), r.deck.len());
+        assert_eq!(rec.relics, vec!["Pale Wick"]);
+        assert_eq!(rec.history, r.history);
+        assert_eq!(rec.score.total, 100, "one room, nothing else");
     }
 
     // ---- boss relics ----------------------------------------------------
