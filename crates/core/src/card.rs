@@ -352,11 +352,32 @@ impl CardDef {
         let none = Statuses::default();
         let target = target.unwrap_or(&none);
 
-        let mut sentences: Vec<Vec<Segment>> = self
-            .effects
-            .iter()
-            .map(|e| self.effect_segments(e, player, target))
-            .collect();
+        let all = self.target == CardTarget::AllEnemies;
+        let mut sentences: Vec<Vec<Segment>> = Vec::new();
+        let mut i = 0;
+        while i < self.effects.len() {
+            // Neighbouring Applies read as one sentence: "Apply 1 Weak and 1
+            // Vulnerable."
+            let run: Vec<String> = self.effects[i..]
+                .iter()
+                .map_while(|e| match *e {
+                    Effect::Apply { status, amount } => Some(format!("{amount} {}", status.name())),
+                    _ => None,
+                })
+                .collect();
+            if run.len() > 1 {
+                let (last, rest) = run.split_last().expect("two or more");
+                let to_all = if all { " to ALL enemies" } else { "" };
+                sentences.push(vec![text(format!(
+                    "Apply {} and {last}{to_all}.",
+                    rest.join(", ")
+                ))]);
+                i += run.len();
+            } else {
+                sentences.push(self.effect_segments(&self.effects[i], player, target));
+                i += 1;
+            }
+        }
         if self.unplayable {
             sentences.push(vec![text("Unplayable.")]);
         }
@@ -1380,11 +1401,11 @@ mod tests {
         );
         assert_eq!(
             CardId::HauntingGaze.def().description(),
-            "Apply 1 Weak to ALL enemies. Apply 1 Vulnerable to ALL enemies."
+            "Apply 1 Weak and 1 Vulnerable to ALL enemies."
         );
         assert_eq!(
             CardId::HauntingGaze.upgraded_def().description(),
-            "Apply 2 Weak to ALL enemies. Apply 2 Vulnerable to ALL enemies."
+            "Apply 2 Weak and 2 Vulnerable to ALL enemies."
         );
     }
 

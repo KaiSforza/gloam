@@ -499,12 +499,21 @@ pub fn draw_card(f: &mut Frame, area: Rect, card: CardRef, look: CardLook, desc:
         Rect::new(area.right().saturating_sub(block_w + 1), area.y, block_w, 1),
     );
 
-    let [art_area, name_area, text_area] = Layout::vertical([
+    let [art_area, name_area, rule_area, text_area] = Layout::vertical([
         Constraint::Length(5),
+        Constraint::Length(1),
         Constraint::Length(1),
         Constraint::Min(0),
     ])
     .areas(inner);
+    // A thin line between the name and what the card does.
+    f.render_widget(
+        Paragraph::new(Line::styled(
+            "─".repeat(rule_area.width as usize),
+            fg(theme::DIM),
+        )),
+        rule_area,
+    );
     let art_color = if look.playable { color } else { theme::DIM };
     f.render_widget(
         Paragraph::new(art_lines(&card_art(id), art_color, art_color)).alignment(Alignment::Center),
@@ -1175,7 +1184,9 @@ mod tests {
         );
         // The name is under the art.
         assert!(row(6).contains("Cut+"), "{}", row(6));
-        assert!(row(7).contains("Deal 8"), "{}", row(7));
+        // A line between the name and the rules.
+        assert!(row(7).contains("──────"), "{}", row(7));
+        assert!(row(8).contains("Deal 8"), "{}", row(8));
         // It is green and underlined.
         let name_cell = (0..CARD_W).find(|&x| buf[(x, 6)].symbol() == "C").unwrap();
         assert_eq!(buf[(name_cell, 6)].fg, theme::GOOD);
@@ -1194,6 +1205,18 @@ mod tests {
             .unwrap();
         let (left, right) = (first as i32 - 1, CARD_W as i32 - 2 - last as i32);
         assert!((left - right).abs() <= 1, "{left} {right}: {}", row(6));
+    }
+
+    #[test]
+    fn every_card_text_fits_under_the_name() {
+        // Inside a card: 12 wide, and 6 lines under the name and its rule.
+        for id in CardId::ALL {
+            for card in [CardRef::new(id), CardRef::upgraded(id)] {
+                let text = card.def().description();
+                let lines = wrap_text(&text, (CARD_W - 2) as usize).len();
+                assert!(lines <= 6, "{id:?} needs {lines} lines: {text}");
+            }
+        }
     }
 
     #[test]
