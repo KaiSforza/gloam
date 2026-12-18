@@ -304,7 +304,10 @@ fn q_asks_before_quitting() {
     assert!(app.confirm_quit);
     let text = render(&mut app);
     assert!(text.contains("Leave Gloam?"), "{text}");
-    assert!(text.contains("K7QM-X2PA replays this run"), "{text}");
+    assert!(
+        text.contains("Your run is saved (seed K7QM-X2PA)"),
+        "{text}"
+    );
     assert!(
         text.contains("Yes (y)") && text.contains("No (n)"),
         "{text}"
@@ -3404,4 +3407,68 @@ fn a_stunned_enemy_shows_that_as_its_intent_not_its_next_move() {
     let text = render(&mut app);
     assert!(text.contains("skip its turn"), "{text}");
     assert!(!text.contains("deal 3 damage"), "{text}");
+}
+
+#[test]
+fn a_run_is_kept_as_it_goes_and_resumes_from_the_main_menu() {
+    use gloam_tui::app::SaveOp;
+    let mut a = App::new(seed());
+    into_fight(&mut a);
+    let hand = a.combat.as_ref().unwrap().combat.hand.clone();
+    let fights = a.run.fights;
+    let saved = match a.pending_save.take() {
+        Some(SaveOp::Write(s)) => *s,
+        other => panic!("{other:?}"),
+    };
+    // A fight is saved as it was before it began, so it starts over.
+    assert_eq!(saved.run.fights, fights - 1);
+    let saved: gloam_tui::store::SavedRun =
+        serde_json::from_str(&serde_json::to_string(&saved).unwrap()).unwrap();
+
+    let mut b = App::main_menu(Seed::from_bits(99));
+    b.resume = Some(saved);
+    let text = render(&mut b);
+    assert!(text.contains("Continue run"), "{text}");
+    assert!(text.contains("Start new run"), "{text}");
+    assert!(text.contains("Replaces the saved run"), "{text}");
+    key(&mut b, KeyCode::Enter); // Continue run
+    assert_eq!(b.screen(), Screen::Combat);
+    assert_eq!(b.run.seed, seed());
+    assert_eq!(b.run.fights, fights);
+    assert_eq!(
+        b.combat.as_ref().unwrap().combat.hand,
+        hand,
+        "the same fight, with the same draws"
+    );
+    assert!(b.resume.is_none());
+}
+
+#[test]
+fn the_saved_run_follows_the_run_and_goes_when_it_ends() {
+    use gloam_tui::app::SaveOp;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    assert!(matches!(app.pending_save, Some(SaveOp::Write(_))));
+    // Dying clears it.
+    app.combat.as_mut().unwrap().combat.phase = Phase::Lost;
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::GameOver);
+    assert!(matches!(app.pending_save, Some(SaveOp::Clear)));
+    // So does abandoning one.
+    let mut app = App::new(seed());
+    app.pending_save = None;
+    ch(&mut app, 'q');
+    ch(&mut app, 'm');
+    assert!(matches!(app.pending_save, Some(SaveOp::Clear)));
+    // Starting another puts a new one in its place.
+    key(&mut app, KeyCode::Enter);
+    assert!(matches!(app.pending_save, Some(SaveOp::Write(_))));
+}
+
+#[test]
+fn a_menu_without_a_saved_run_has_no_continue() {
+    let mut app = App::main_menu(seed());
+    let text = render(&mut app);
+    assert!(!text.contains("Continue run"), "{text}");
+    assert!(text.contains("Start run"), "{text}");
 }

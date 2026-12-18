@@ -2,7 +2,7 @@
 //! taken or bought along the way. It is data only; the front end decides how
 //! to store or show it.
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum HistoryKind {
     /// A room entered. `name` is its kind (Fight, Elite, Rest, Shop, Boss).
     Room,
@@ -52,7 +52,7 @@ impl HistoryKind {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct HistoryEntry {
     pub act: u32,
     /// The floor of the room it happened in (1-based; 0 before the first).

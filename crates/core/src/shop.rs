@@ -10,14 +10,14 @@ pub const RELIC_SLOTS: usize = 2;
 const REMOVAL_BASE: i32 = 75;
 const REMOVAL_STEP: i32 = 25;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ShopItem<T> {
     pub item: T,
     pub price: i32,
     pub sold: bool,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Shop {
     pub cards: Vec<ShopItem<CardRef>>,
     pub relics: Vec<ShopItem<RelicId>>,

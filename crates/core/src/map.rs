@@ -18,7 +18,7 @@ pub const MIN_ELITES: usize = 3;
 const SHOP_MIN_FLOOR: usize = 2;
 const REST_MIN_FLOOR: usize = 3;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum NodeKind {
     Fight,
     Elite,
@@ -56,7 +56,7 @@ impl NodeKind {
 
 pub type NodeId = usize;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Node {
     pub floor: usize,
     pub col: usize,
@@ -65,7 +65,7 @@ pub struct Node {
     pub next: Vec<NodeId>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Map {
     /// Sorted by (floor, col). The boss is last.
     pub nodes: Vec<Node>,

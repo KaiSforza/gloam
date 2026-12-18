@@ -102,7 +102,7 @@ impl RoomKind {
 }
 
 /// What is left to claim. A claimed reward becomes `None`.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Rewards {
     pub gold: Option<i32>,
     /// Pick one, or skip.

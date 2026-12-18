@@ -4,14 +4,35 @@
 //! relics, and the room-by-room history in tables of their own, so any of it
 //! can be queried later (`sqlite3 gloam.db`). Opening an old file upgrades it
 //! in place.
+//!
+//! The run in progress, if any, is kept too: a single row in `saved_run`.
 
+use gloam_core::run::Run;
 use gloam_core::score::{RunRecord, ScoreEntry};
 use rusqlite::{Connection, params};
+use serde::{Deserialize, Serialize};
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// The database version this code writes (`PRAGMA user_version`).
-const VERSION: i32 = 1;
+const VERSION: i32 = 2;
+
+/// The run being played, as it is kept between sessions.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct SavedRun {
+    pub run: Run,
+    /// Seconds are counted from this, so time away doesn't count.
+    pub run_ms: u64,
+}
+
+/// Added in version 2. One row at most: there is only one run to resume.
+const SAVED_SCHEMA: &str = "
+CREATE TABLE IF NOT EXISTS saved_run (
+    id       INTEGER PRIMARY KEY CHECK (id = 1),
+    saved_at INTEGER NOT NULL,
+    state    TEXT    NOT NULL
+);
+";
 
 const SCHEMA: &str = "
 CREATE TABLE runs (
@@ -86,6 +107,9 @@ impl Store {
         if version < 1 {
             db.execute_batch(SCHEMA)?;
         }
+        if version < 2 {
+            db.execute_batch(SAVED_SCHEMA)?;
+        }
         db.pragma_update(None, "user_version", VERSION)?;
         Ok(Store { db })
     }
@@ -159,6 +183,39 @@ impl Store {
         }
         tx.commit()?;
         Ok(id)
+    }
+
+    /// Keep the run in progress, replacing any earlier one.
+    pub fn save_run(&mut self, saved: &SavedRun) -> rusqlite::Result<()> {
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs() as i64);
+        let state = serde_json::to_string(saved)
+            .map_err(|e| rusqlite::Error::ToSqlConversionFailure(Box::new(e)))?;
+        self.db.execute(
+            "INSERT OR REPLACE INTO saved_run (id, saved_at, state) VALUES (1, ?1, ?2)",
+            params![now, state],
+        )?;
+        Ok(())
+    }
+
+    /// The run in progress, if there is one that this version can read.
+    pub fn load_run(&self) -> rusqlite::Result<Option<SavedRun>> {
+        let state: Option<String> = self
+            .db
+            .query_row("SELECT state FROM saved_run WHERE id = 1", [], |r| r.get(0))
+            .map(Some)
+            .or_else(|e| match e {
+                rusqlite::Error::QueryReturnedNoRows => Ok(None),
+                e => Err(e),
+            })?;
+        Ok(state.and_then(|s| serde_json::from_str(&s).ok()))
+    }
+
+    /// Forget the run in progress (it ended or was abandoned).
+    pub fn clear_run(&mut self) -> rusqlite::Result<()> {
+        self.db.execute("DELETE FROM saved_run", [])?;
+        Ok(())
     }
 
     /// The best `n` runs, highest score first (faster first on a tie).
@@ -253,6 +310,55 @@ mod tests {
         );
         assert_eq!(store.count().unwrap(), 4);
         assert!(!best[0].won);
+    }
+
+    #[test]
+    fn the_run_in_progress_is_kept_replaced_and_cleared() {
+        let mut store = Store::open_in_memory().unwrap();
+        assert!(store.load_run().unwrap().is_none());
+        let mut run = a_run();
+        store
+            .save_run(&SavedRun {
+                run: run.clone(),
+                run_ms: 5_000,
+            })
+            .unwrap();
+        run.gold = 77;
+        store
+            .save_run(&SavedRun {
+                run: run.clone(),
+                run_ms: 9_000,
+            })
+            .unwrap();
+        let q = |sql: &str| -> i64 { store.conn().query_row(sql, [], |r| r.get(0)).unwrap() };
+        assert_eq!(
+            q("SELECT COUNT(*) FROM saved_run"),
+            1,
+            "only one run is kept"
+        );
+        let back = store.load_run().unwrap().unwrap();
+        assert_eq!(back.run_ms, 9_000);
+        assert_eq!(back.run.gold, 77);
+        assert_eq!(back.run.seed, run.seed);
+        assert_eq!(back.run.deck, run.deck);
+        assert_eq!(back.run.map, run.map);
+        assert_eq!(back.run.position, run.position);
+        store.clear_run().unwrap();
+        assert!(store.load_run().unwrap().is_none());
+    }
+
+    #[test]
+    fn a_saved_run_this_version_cannot_read_is_ignored() {
+        let mut store = Store::open_in_memory().unwrap();
+        store
+            .conn()
+            .execute(
+                "INSERT INTO saved_run (id, saved_at, state) VALUES (1, 0, '{\"old\":1}')",
+                [],
+            )
+            .unwrap();
+        assert!(store.load_run().unwrap().is_none());
+        store.clear_run().unwrap();
     }
 
     #[test]

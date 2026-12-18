@@ -28,7 +28,7 @@ impl Rarity {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum RelicId {
     /// Starter. First turn of each combat: draw 2 extra cards.
     PaleWick,

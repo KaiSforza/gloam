@@ -58,7 +58,7 @@ pub enum RunError {
 }
 
 /// The room the player is currently in, until it is finished.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Room {
     Fight,
     Elite,
@@ -67,7 +67,7 @@ pub enum Room {
     Shop(Shop),
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Run {
     pub seed: Seed,
     pub hp: i32,

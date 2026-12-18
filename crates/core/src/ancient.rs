@@ -12,7 +12,7 @@ use crate::relic::{RelicId, roll_elite_relic};
 use crate::run::Run;
 use crate::seed::Rng;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum Ancient {
     /// Gifts of light: gold, cards, a thinner deck.
     Lamplighter,
@@ -32,7 +32,7 @@ pub enum Tier {
 }
 
 /// What a boon gives.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Gain {
     Gold(i32),
     /// Max HP, and the same amount healed, as a percentage of max HP.
@@ -52,7 +52,7 @@ pub enum Gain {
 }
 
 /// What a boon takes.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Cost {
     Gold(i32),
     /// Lose this percentage of max HP as current HP (never kills).
@@ -61,7 +61,7 @@ pub enum Cost {
     MaxHpPercent(i32),
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Boon {
     pub gain: Gain,
     pub cost: Option<Cost>,

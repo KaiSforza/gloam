@@ -21,7 +21,7 @@ pub const TIME_BONUS_MAX: i64 = 200;
 pub const SECONDS_PER_TIME_POINT: u64 = 30;
 
 /// What a run has done so far.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct RunStats {
     /// Rooms entered: fights, elites, rests, shops and bosses.
     pub rooms: u32,

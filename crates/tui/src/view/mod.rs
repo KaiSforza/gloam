@@ -120,10 +120,16 @@ fn draw_confirm(f: &mut Frame, area: Rect, app: &mut App) {
             Line::raw(""),
             Line::styled("Leave Gloam?", bold(theme::TEXT)),
             Line::styled(
-                format!("Seed {} replays this run.", app.run.seed),
+                format!(
+                    "Your run is saved (seed {}); Continue resumes it.",
+                    app.run.seed
+                ),
                 fg(theme::DIM),
             ),
-            Line::styled("Menu abandons the run for the main menu.", fg(theme::DIM)),
+            Line::styled(
+                "Menu abandons it, and its save, for the main menu.",
+                fg(theme::DIM),
+            ),
         ])
         .centered(),
         Rect::new(inner.x, inner.y, inner.width, inner.height.min(4)),

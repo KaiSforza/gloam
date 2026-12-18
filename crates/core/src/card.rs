@@ -516,7 +516,7 @@ impl CardDef {
 
 /// How common a card is in rewards and shops. Curses, status cards and the
 /// like will get their own variants when they exist.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum CardRarity {
     /// In the starting deck; never offered.
     Starter,
@@ -543,7 +543,7 @@ impl CardRarity {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum CardId {
     // Starter and early cards.
     Cut,
@@ -972,7 +972,7 @@ impl CardId {
 }
 
 /// A card as it sits in the deck: which card, and whether it is upgraded.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub struct CardRef {
     pub id: CardId,
     pub upgraded: bool,

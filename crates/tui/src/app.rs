@@ -3,6 +3,7 @@
 
 use crate::anim::{Anchor, Anchors, Anim, AnimSpeed, SchedCtx};
 use crate::combat_ui::CombatUi;
+use crate::store::SavedRun;
 use crate::theme;
 use gloam_core::ancient::{Gain, Tier};
 use gloam_core::card::{CardId, CardRef};
@@ -134,6 +135,15 @@ pub enum ConfirmSel {
     Menu,
     /// Keep playing. The default, so a stray Enter is safe.
     No,
+}
+
+/// What the caller should do about the saved run.
+#[derive(Clone, Debug)]
+pub enum SaveOp {
+    /// Keep this as the run in progress.
+    Write(Box<SavedRun>),
+    /// There is no run in progress any more (it ended or was abandoned).
+    Clear,
 }
 
 /// What the app is showing at the top level.
@@ -268,6 +278,8 @@ pub enum Choice {
     Quit,
     // Main menu.
     StartRun,
+    /// Pick up the saved run.
+    Continue,
     EditSeed,
     OpenLibrary,
     /// Step through Off / Fast / Normal animations.
@@ -422,6 +434,14 @@ pub struct App {
     pub unsaved: Vec<RunRecord>,
     /// The options menu, with its highlighted row, while it is open.
     pub options: Option<usize>,
+    /// The run saved by an earlier session, offered by the main menu
+    /// (loaded by the caller).
+    pub resume: Option<SavedRun>,
+    /// What to do about the saved run; the caller drains this.
+    pub pending_save: Option<SaveOp>,
+    /// The run as it was just before the current fight began. A fight is not
+    /// saved part-way: resuming starts it again, with the same draws.
+    checkpoint: Option<Run>,
 }
 
 impl App {
@@ -475,6 +495,9 @@ impl App {
             scores: Vec::new(),
             unsaved: Vec::new(),
             options: None,
+            resume: None,
+            pending_save: None,
+            checkpoint: None,
         }
     }
 
@@ -685,6 +708,33 @@ impl App {
         if self.mode == Mode::Run && self.screen() == Screen::Victory {
             self.record_run();
         }
+        // Leave the time played up to date.
+        self.queue_save();
+    }
+
+    /// The run as it should be kept: a fight in progress counts as not yet
+    /// begun.
+    pub fn snapshot(&self) -> SavedRun {
+        let run = match (&self.combat, &self.checkpoint) {
+            (Some(_), Some(before)) => before.clone(),
+            _ => self.run.clone(),
+        };
+        SavedRun {
+            run,
+            run_ms: self.run_ms,
+        }
+    }
+
+    /// Note that the saved run should follow the one being played, or go
+    /// when it is over.
+    fn queue_save(&mut self) {
+        if self.mode != Mode::Run {
+            return;
+        }
+        self.pending_save = Some(match self.screen() {
+            Screen::GameOver | Screen::Victory => SaveOp::Clear,
+            _ => SaveOp::Write(Box::new(self.snapshot())),
+        });
     }
 
     /// A death or a finished victory has not been recorded yet: record it.
@@ -699,15 +749,30 @@ impl App {
 
     /// Begin a fresh run with the menu's seed.
     pub fn start_run(&mut self) {
-        self.run_ms = 0;
+        self.begin(Run::new(self.menu.seed), 0);
+    }
+
+    /// Pick up the saved run, if there is one.
+    pub fn continue_run(&mut self) {
+        if let Some(saved) = self.resume.take() {
+            self.begin(saved.run, saved.run_ms);
+        }
+    }
+
+    /// Play `run`, which has been going for `run_ms` already. Any saved run
+    /// is replaced by it.
+    fn begin(&mut self, run: Run, run_ms: u64) {
+        self.resume = None;
+        self.checkpoint = None;
+        self.run_ms = run_ms;
         self.recorded = false;
-        self.run = Run::new(self.menu.seed);
+        self.run = run;
         self.combat = None;
         self.cursor = 0;
         self.picking = None;
         self.pick_preview = None;
         self.overlay = None;
-        self.rewards_open = false;
+        self.rewards_open = self.run.rewards.is_some();
         self.notice = None;
         self.confirm_quit = false;
         self.confirm_sel = ConfirmSel::No;
@@ -728,6 +793,9 @@ impl App {
         }
         self.menu.seed = self.run.seed;
         self.menu.editing = None;
+        // Abandoned, finished or lost: there is nothing to resume.
+        self.resume = None;
+        self.pending_save = Some(SaveOp::Clear);
         self.combat = None;
         self.picking = None;
         self.pick_preview = None;
@@ -779,10 +847,13 @@ impl App {
         if matches!(
             self.run.room,
             Some(Room::Fight) | Some(Room::Elite) | Some(Room::Boss)
-        ) && let Ok((combat, kind, enc)) = self.run.start_room_combat()
-        {
-            self.combat = Some(CombatUi::new(combat, kind, enc));
-            self.cursor = 0;
+        ) {
+            let before = self.run.clone();
+            if let Ok((combat, kind, enc)) = self.run.start_room_combat() {
+                self.checkpoint = Some(before);
+                self.combat = Some(CombatUi::new(combat, kind, enc));
+                self.cursor = 0;
+            }
         }
     }
 
@@ -1061,13 +1132,33 @@ impl App {
                 } else {
                     "Enter to type one, r for a random one. The same seed is the same run."
                 };
-                vec![
-                    Entry::new(
-                        Choice::StartRun,
-                        "Start run",
-                        "Begin as The Haunter with the seed below.",
-                    )
-                    .color(theme::GOOD),
+                let mut v = Vec::new();
+                if let Some(saved) = &self.resume {
+                    let r = &saved.run;
+                    v.push(
+                        Entry::new(
+                            Choice::Continue,
+                            "Continue run",
+                            format!(
+                                "Act {}, {}/{} HP, {} gold, {} played. Seed {}.",
+                                r.act,
+                                r.hp,
+                                r.max_hp,
+                                r.gold,
+                                gloam_core::score::format_time(saved.run_ms / 1000),
+                                r.seed
+                            ),
+                        )
+                        .color(theme::GOOD),
+                    );
+                }
+                let (start, start_detail) = if self.resume.is_some() {
+                    ("Start new run", "Replaces the saved run.")
+                } else {
+                    ("Start run", "Begin as The Haunter with the seed below.")
+                };
+                v.push(Entry::new(Choice::StartRun, start, start_detail).color(theme::GOOD));
+                v.extend([
                     Entry::new(Choice::EditSeed, seed, seed_detail).color(theme::SELECT),
                     Entry::new(
                         Choice::OpenLibrary,
@@ -1080,7 +1171,8 @@ impl App {
                         "How much things move. Enter steps through Off, Fast and Normal.",
                     ),
                     Entry::new(Choice::Quit, "Quit", "Leave the game."),
-                ]
+                ]);
+                v
             }
             Screen::Library | Screen::Combat | Screen::Map => Vec::new(),
         }
@@ -1196,6 +1288,10 @@ impl App {
             }
             Choice::StartRun => {
                 self.start_run();
+                Ok(())
+            }
+            Choice::Continue => {
+                self.continue_run();
                 Ok(())
             }
             Choice::BackToMenu => {
@@ -1468,6 +1564,7 @@ impl App {
         }
         self.sync();
         self.record_if_ended();
+        self.queue_save();
         self.update_tip(event);
         self.flush_anim();
     }

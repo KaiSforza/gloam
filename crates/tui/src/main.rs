@@ -1,6 +1,6 @@
 use gloam_core::seed::Seed;
 use gloam_tui::anim::AnimSpeed;
-use gloam_tui::app::App;
+use gloam_tui::app::{App, SaveOp};
 use gloam_tui::store::Store;
 use gloam_tui::view;
 use ratatui::crossterm::event::{self, DisableMouseCapture, EnableMouseCapture};
@@ -64,11 +64,26 @@ const DB_FILE: &str = "gloam.db";
 
 /// Write what the app has recorded since last time. A failure to save must
 /// never interrupt the game, so it is ignored.
-fn save_runs(app: &mut App, store: &mut Option<Store>) {
+fn save_runs(app: &mut App, store: &mut Option<Store>, last: &mut Option<String>) {
+    let Some(s) = store.as_mut() else {
+        app.unsaved.clear();
+        app.pending_save = None;
+        return;
+    };
     for record in app.unsaved.drain(..) {
-        if let Some(s) = store.as_mut() {
-            let _ = s.save(&record);
+        let _ = s.save(&record);
+    }
+    // The run in progress is kept up to date; an unchanged one is not rewritten.
+    match app.pending_save.take() {
+        Some(SaveOp::Write(saved)) => {
+            let state = serde_json::to_string(&saved.run).ok();
+            if state != *last && s.save_run(&saved).is_ok() {
+                *last = state;
+            }
         }
+        Some(SaveOp::Clear) if s.clear_run().is_ok() => *last = None,
+        Some(SaveOp::Clear) => {}
+        None => {}
     }
 }
 
@@ -76,6 +91,7 @@ fn run(
     terminal: &mut ratatui::DefaultTerminal,
     app: &mut App,
     store: &mut Option<Store>,
+    kept: &mut Option<String>,
 ) -> io::Result<()> {
     let mut last = Instant::now();
     while !app.quit {
@@ -85,7 +101,7 @@ fn run(
         if event::poll(Duration::from_millis(wait))? {
             let ev = event::read()?;
             app.handle_event(&ev);
-            save_runs(app, store);
+            save_runs(app, store, kept);
         }
         let now = Instant::now();
         app.tick(now.duration_since(last).as_millis() as u64);
@@ -119,14 +135,18 @@ fn main() -> ExitCode {
         for entry in s.best(5).unwrap_or_default() {
             app.add_score(entry);
         }
+        app.resume = s.load_run().ok().flatten();
     }
-    let result = run(&mut terminal, &mut app, &mut store);
+    let mut last = None;
+    let result = run(&mut terminal, &mut app, &mut store, &mut last);
 
     let _ = execute!(io::stdout(), DisableMouseCapture);
     ratatui::restore();
     // A win left unrecorded by quitting is kept too.
     app.on_exit();
-    save_runs(&mut app, &mut store);
+    // The time played is kept even if nothing else changed.
+    last = None;
+    save_runs(&mut app, &mut store, &mut last);
     if app.run_started {
         println!("Seed: {}", app.run.seed);
     }

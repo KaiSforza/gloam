@@ -15,18 +15,25 @@ the dash don't matter.
 
 ## Main menu
 
-| Entry      | What it does                                                         |
-| ---------- | -------------------------------------------------------------------- |
-| Start run  | Begins a run with the seed in the field below it.                    |
-| Seed       | Enter (or `e`) to type one: 8 letters or digits, Enter sets it, Esc  |
-|            | cancels. `r` rolls a random one.                                     |
-| Library    | Browse every card, relic and enemy (below).                          |
-| Animations | Off, Fast or Normal; Enter steps through them.                       |
-| Quit       | Leaves at once. The menu never asks, since there is nothing to lose. |
+| Entry        | What it does                                                          |
+| ------------ | --------------------------------------------------------------------- |
+| Continue run | Picks up the saved run. Only shown when there is one.                 |
+| Start run    | Begins a run with the seed in the field below it. With a saved run it |
+|              | reads Start new run, and replaces that run.                           |
+| Seed         | Enter (or `e`) to type one: 8 letters or digits, Enter sets it, Esc   |
+|              | cancels. `r` rolls a random one.                                      |
+| Library      | Browse every card, relic and enemy (below).                           |
+| Animations   | Off, Fast or Normal; Enter steps through them.                        |
+| Quit         | Leaves at once. The menu never asks, since there is nothing to lose.  |
 
-Quitting a run (`q`) offers **Yes** (leave the game), **Menu** (abandon the run and go
-back to the main menu) and **No**. The abandoned run's seed stays in the seed field, so
-Start replays it. The game-over screen also leads back to the menu.
+The run is saved after every move, so closing the game (or the terminal) loses nothing.
+Only one run is kept. A fight in progress is saved as it was when it began: Continue
+starts that fight again, with the same draws. Dying, winning or abandoning a run
+clears the save, and Start new run replaces it.
+
+Quitting a run (`q`) offers **Yes** (save and leave the game), **Menu** (abandon the run
+and its save, and go back to the main menu) and **No**. The abandoned run's seed stays in
+the seed field, so Start replays it. The game-over screen also leads back to the menu.
 
 ### Library
 

@@ -16,7 +16,7 @@ const SEED_BITS: u32 = 40;
 const SEED_MASK: u64 = (1 << SEED_BITS) - 1;
 const SEED_CHARS: usize = 8;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub struct Seed(u64);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
