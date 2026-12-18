@@ -819,8 +819,8 @@ impl Combat {
                 });
             }
             Effect::Discard(n) => self.pending_discard += n,
-            Effect::LoseHp(n) => {
-                self.hit(Combatant::Player, n, true);
+            Effect::TakeDamage(n) => {
+                self.hit(Combatant::Player, n, false);
             }
         }
     }
@@ -955,11 +955,11 @@ impl Combat {
         }
     }
 
-    /// Thorns: attacking this enemy hurts you.
+    /// Thorns: attacking this enemy hurts you (your Block soaks it up).
     fn reflect_thorns(&mut self, t: usize) {
         let thorns = self.enemies[t].statuses.get(Status::Thorns);
         if thorns > 0 && self.player.hp > 0 {
-            self.hit(Combatant::Player, thorns, true);
+            self.hit(Combatant::Player, thorns, false);
         }
     }
 
@@ -2619,14 +2619,23 @@ mod tests {
             }),
             Err(ActionError::Unplayable)
         );
-        c.player.block = 50;
         c.apply(Action::EndTurn).unwrap();
-        assert_eq!(c.player.hp, 80 - 4, "2 each, and Block doesn't help");
+        assert_eq!(c.player.hp, 80 - 4, "2 each");
         assert_eq!(
             c.discard.iter().filter(|x| x.id == CardId::Burn).count(),
             2,
             "they go to the discard pile like anything else"
         );
+    }
+
+    #[test]
+    fn burn_is_soaked_up_by_block() {
+        let mut c = fight(&[LEECH]);
+        c.enemies[0].intent = EnemyMove::WispFlicker;
+        set_hand(&mut c, &[CardId::Burn, CardId::Burn]);
+        c.player.block = 3;
+        c.apply(Action::EndTurn).unwrap();
+        assert_eq!(c.player.hp, 80 - 1, "4 damage, 3 blocked");
     }
 
     #[test]
@@ -2727,17 +2736,18 @@ mod tests {
     }
 
     #[test]
-    fn thorns_hurt_you_for_each_hit_and_ignore_block() {
+    fn thorns_hurt_you_for_each_hit_unless_block_soaks_them_up() {
         let mut c = fight(&[EnemyKind::DrownedWarden]);
         c.enemies[0].hp = 99;
         c.enemies[0].statuses.add(Status::Thorns, 2);
-        c.player.block = 50;
+        c.player.block = 3;
         set_hand(&mut c, &[CardId::Cut, CardId::Flurry]);
         play(&mut c, 0, Some(0));
-        assert_eq!(c.player.hp, 78);
-        assert_eq!(c.player.block, 50, "Block is untouched");
+        assert_eq!(c.player.hp, 80, "2 damage, all blocked");
+        assert_eq!(c.player.block, 1);
         play(&mut c, 0, Some(0));
-        assert_eq!(c.player.hp, 78 - 6, "three hits, 2 each");
+        assert_eq!(c.player.hp, 80 - 5, "three hits, 2 each, 1 blocked");
+        assert_eq!(c.player.block, 0);
     }
 
     #[test]

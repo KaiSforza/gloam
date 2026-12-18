@@ -2123,7 +2123,11 @@ fn burn_shows_as_an_unplayable_status_card_and_refuses_to_play() {
         "{text}"
     );
     assert!(text.contains("Status"), "{text}");
-    assert!(text.contains("Lose 2 HP"), "{text}");
+    // The text wraps at 12 columns, so "Take 2" and "damage." are on separate lines.
+    assert!(
+        text.contains("Take 2") && text.contains("damage."),
+        "{text}"
+    );
     key(&mut app, KeyCode::Enter);
     let ui = app.combat.as_ref().unwrap();
     assert_eq!(ui.combat.hand.len(), 1, "it stays in hand");

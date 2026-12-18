@@ -67,8 +67,8 @@ pub enum Effect {
     Discard(u32),
     /// Discard this many cards from hand at random.
     DiscardRandom(u32),
-    /// Lose this much HP. Block doesn't help.
-    LoseHp(i32),
+    /// Damage to you that Block soaks up like any other (Burn).
+    TakeDamage(i32),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -323,7 +323,7 @@ impl CardDef {
             Effect::ApplySelf { status, amount } => {
                 vec![text(format!("Gain {amount} {}.", status.name()))]
             }
-            Effect::LoseHp(n) => vec![text(format!("Lose {n} HP."))],
+            Effect::TakeDamage(n) => vec![text(format!("Take {n} damage."))],
             Effect::Draw(n) => vec![text(format!("Draw {n}."))],
             Effect::Energy(n) => vec![text(format!("Gain {n} Energy."))],
             Effect::AddToHand { card, count } => {
@@ -901,7 +901,7 @@ impl CardId {
             .innate(),
             CardId::Burn => CardDef::new("Burn", 0, StatusCard, T::None, vec![])
                 .unplayable()
-                .end_of_turn_in_hand(vec![LoseHp(2)]),
+                .end_of_turn_in_hand(vec![TakeDamage(2)]),
             CardId::FleetingCut => CardDef::new(
                 "Fleeting Cut",
                 0,
@@ -1153,7 +1153,7 @@ mod tests {
         assert_eq!(d.kind, CardKind::StatusCard);
         assert_eq!(
             d.description(),
-            "Unplayable. End of turn, if in hand: Lose 2 HP."
+            "Unplayable. End of turn, if in hand: Take 2 damage."
         );
         assert!(d.keywords().contains(&Keyword::Unplayable));
     }

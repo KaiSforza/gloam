@@ -98,9 +98,9 @@ makes them.
 Junk that enemies put in your deck. They never appear as rewards, can't be upgraded and
 go away when the fight ends.
 
-| Card | Cost | Effect                                          | From        |
-| ---- | ---- | ----------------------------------------------- | ----------- |
-| Burn | -    | Unplayable. End of turn, if in hand: Lose 2 HP. | Cinder Moth |
+| Card | Cost | Effect                                              | From        |
+| ---- | ---- | --------------------------------------------------- | ----------- |
+| Burn | -    | Unplayable. End of turn, if in hand: Take 2 damage. | Cinder Moth |
 
 ## Upgrades
 

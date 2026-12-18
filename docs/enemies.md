@@ -80,8 +80,8 @@ One encounter is one group, fought together. At most 4 enemies on the field.
 | Hexed Stag     | 78-86  | Bellow (+3 Str, Vuln), Gore (15), Charge (8 x2 + Block) |
 
 - **Drowned Warden:** alternates Guard and Smash, starting with Guard. Every Guard adds
-  2 **Thorns**: whenever you attack it, you take that much damage per hit, and Block
-  doesn't help. Poison doesn't set Thorns off. Many small hits are a bad idea here.
+  2 **Thorns**: whenever you attack it, you take that much damage per hit (Block
+  soaks it up first). Poison doesn't set Thorns off. Many small hits are a bad idea here.
 - **Hexed Stag:** a fixed cycle: Bellow (+3 Strength, you become Vulnerable), Gore,
   Charge, and again. The intent shows each step a turn early.
 - **Twin Bells:** two of the same enemy. When one dies the other **enrages** and gains
