@@ -25,9 +25,9 @@ impl EventSpec for KnuckleboneHag {
                 vec![G::Gold(120)],
             ),
             opt(
-                "Wager blood",
+                "Give blood",
                 Some(Cost::HpPercent(15)),
-                Some(40),
+                Some(100),
                 vec![G::Relic],
             ),
             walk_on(),
