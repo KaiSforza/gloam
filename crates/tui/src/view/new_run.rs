@@ -3,7 +3,7 @@
 use crate::app::{App, Hit, HitRegion};
 use crate::theme::{self, bold, fg};
 use crate::view::grid::button;
-use crate::widgets::{art_lines, centered, player_art};
+use crate::widgets::{Tone, centered, player_lines};
 use gloam_core::card::CardId;
 use gloam_core::character::Character;
 use gloam_core::run::STARTING_HP;
@@ -114,11 +114,7 @@ fn draw_portrait(f: &mut Frame, rect: Rect, ch: Character, selected: bool) {
         });
     let inner = block.inner(rect);
     f.render_widget(block, rect);
-    let art = art_lines(
-        &player_art(ch),
-        if selected { theme::TEXT } else { theme::DIM },
-        theme::GOOD,
-    );
+    let art = player_lines(ch, if selected { Tone::Normal } else { Tone::Dim });
     f.render_widget(
         Paragraph::new(art).alignment(Alignment::Center),
         Rect::new(inner.x, inner.y + 1, inner.width, 6),

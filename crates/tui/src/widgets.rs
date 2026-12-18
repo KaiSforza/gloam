@@ -118,6 +118,77 @@ pub fn player_art(character: gloam_core::character::Character) -> [&'static str;
     character.art()
 }
 
+/// How a character's picture is lit.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Tone {
+    Normal,
+    /// Not the one chosen.
+    Dim,
+    /// A flash over everything, for a hit.
+    Flash(Color),
+}
+
+/// The colour of one labelled part of a character's picture (see
+/// [`gloam_core::character::CharacterSpec::art_parts`]).
+pub fn player_part_color(character: gloam_core::character::Character, part: char) -> Color {
+    use gloam_core::character::Character;
+    let rgb = Color::Rgb;
+    match (character, part) {
+        (Character::Haunter, 'H') => rgb(156, 118, 214),
+        (Character::Haunter, 'V') => rgb(70, 52, 104),
+        (Character::Haunter, 'E') => rgb(124, 255, 156),
+        (Character::Haunter, 'A') => rgb(214, 208, 234),
+        (Character::Haunter, 'T') => rgb(112, 92, 158),
+        (Character::Haunter, _) => rgb(122, 134, 178),
+        (Character::Keeper, 'H') => rgb(196, 132, 84),
+        (Character::Keeper, 'F') => rgb(236, 204, 164),
+        (Character::Keeper, 'E') => rgb(255, 244, 190),
+        (Character::Keeper, 'A') => rgb(214, 150, 96),
+        (Character::Keeper, 'L') => rgb(150, 154, 172),
+        (Character::Keeper, 'G') => rgb(255, 204, 92),
+        (Character::Keeper, 'T') => rgb(150, 100, 72),
+        (Character::Keeper, _) => rgb(220, 152, 92),
+    }
+}
+
+/// A character's picture, each part in its own colour. Eyes and flames are bold.
+pub fn player_lines(character: gloam_core::character::Character, tone: Tone) -> Vec<Line<'static>> {
+    let art = character.art();
+    let parts = character.art_parts();
+    art.iter()
+        .zip(parts)
+        .map(|(row, labels)| {
+            let mut spans: Vec<Span<'static>> = Vec::new();
+            let mut run = String::new();
+            let mut run_style: Option<Style> = None;
+            let flush = |spans: &mut Vec<Span<'static>>, run: &mut String, style: Option<Style>| {
+                if let Some(s) = style
+                    && !run.is_empty()
+                {
+                    spans.push(Span::styled(std::mem::take(run), s));
+                }
+            };
+            for (c, label) in row.chars().zip(labels.chars()) {
+                let mut color = player_part_color(character, label);
+                match tone {
+                    Tone::Normal => {}
+                    Tone::Dim => color = theme::mix(color, theme::DIM, 0.65),
+                    Tone::Flash(f) => color = f,
+                }
+                let glow = matches!(label, 'E' | 'G');
+                let style = if glow { bold(color) } else { fg(color) };
+                if run_style != Some(style) {
+                    flush(&mut spans, &mut run, run_style);
+                    run_style = Some(style);
+                }
+                run.push(c);
+            }
+            flush(&mut spans, &mut run, run_style);
+            Line::from(spans)
+        })
+        .collect()
+}
+
 /// Art as colored lines. [`EYE`] glyphs get `eye`; everything else `base`.
 /// Lines are padded to the widest one, so centering moves the art as a block
 /// instead of each line on its own (which would shear the picture).

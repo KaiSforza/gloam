@@ -24,14 +24,27 @@ impl CharacterSpec for Haunter {
     fn starter_relic(&self) -> RelicId {
         RelicId::PaleWick
     }
+    /// Seen from the side, facing right (towards the enemies): the hood's mouth opens
+    /// to the right, both eyes are near its front, and a hand reaches out.
     fn art(&self) -> [&'static str; 6] {
         [
-            "   ╭──────────╮",
-            "  ╱ ▄▄▄▄▄▄▄▄▄▄ ╲",
-            "  │ █◉      ◉█ │",
-            "  │ █  ╲╱╲╱  █ │",
-            "  │ ▀▄▄▄▄▄▄▄▄▀ │",
-            "  ╰╲╱╲╱╲╱╲╱╲╱╲╱╯",
+            "     ▄▄▄▄▄▄▄▄     ",
+            "   ▄██▀▀▀▀▀▀██▄   ",
+            "  ██▀ ░░░░ ◉ ◉██▄ ",
+            "  ██▄ ░░░░░▄▄▄█▀▀ ",
+            "  ▀██▄▄▄▄▄██▀══╼  ",
+            "   ╲╱╲╱╲╱╲╱╲╱╲╱   ",
+        ]
+    }
+    /// H hood, V the dark inside it, E eyes, C body, A the reaching hand, T tatters.
+    fn art_parts(&self) -> [&'static str; 6] {
+        [
+            "     HHHHHHHH     ",
+            "   HHHHHHHHHHHH   ",
+            "  HHH VVVV E EHHH ",
+            "  HHH VVVVVHHHHHH ",
+            "  CCCCCCCCCCCAAA  ",
+            "   TTTTTTTTTTTT   ",
         ]
     }
 }

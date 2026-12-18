@@ -1,6 +1,7 @@
 //! UI tests: render screens into an in-memory terminal, drive them with
 //! keyboard and mouse events, and fuzz with random input.
 
+use gloam_core::character::Character;
 use gloam_core::combat::Phase;
 use gloam_core::seed::Seed;
 use gloam_tui::app::{App, ConfirmSel, Hit, LibTab, Mode, Overlay, Screen};
@@ -1166,7 +1167,57 @@ fn the_haunter_looks_spooky() {
     assert!(text.contains("╲╱╲╱"), "tattered hem missing\n{text}");
     // The eyes glow in their own color.
     let buf = render_buf(&mut app);
-    assert_eq!(count_fg(&buf, "◉", theme::GOOD), 2);
+    let eye = gloam_tui::widgets::player_part_color(Character::Haunter, 'E');
+    assert_eq!(count_fg(&buf, "◉", eye), 2);
+}
+
+#[test]
+fn both_characters_are_drawn_in_many_colours_in_a_fight() {
+    use gloam_tui::widgets::{Tone, player_lines};
+    for who in Character::ALL {
+        let mut app = App::new(seed());
+        app.run = gloam_core::run::Run::with_character(seed(), who);
+        // The ancient, then perhaps a card to take, then the map and the first room.
+        for _ in 0..4 {
+            if app.screen() == Screen::Map {
+                break;
+            }
+            key(&mut app, KeyCode::Enter);
+        }
+        key(&mut app, KeyCode::Enter);
+        assert_eq!(app.screen(), Screen::Combat);
+        let buf = render_buf(&mut app);
+        let screen: std::collections::HashSet<String> = (0..H)
+            .flat_map(|y| (0..W).map(move |x| (x, y)))
+            .filter(|&(x, y)| buf[(x, y)].symbol() != " ")
+            .map(|(x, y)| format!("{:?}", buf[(x, y)].fg))
+            .collect();
+        let figure: std::collections::HashSet<String> = player_lines(who, Tone::Normal)
+            .iter()
+            .flat_map(|l| l.spans.iter().map(|s| format!("{:?}", s.style.fg.unwrap())))
+            .collect();
+        assert!(figure.len() >= 5, "{who:?}: only {figure:?}");
+        for c in &figure {
+            assert!(screen.contains(c), "{who:?}: {c} is not on the screen");
+        }
+    }
+}
+
+#[test]
+fn a_hit_flashes_the_whole_figure_one_colour_and_the_unchosen_are_dim() {
+    use gloam_tui::widgets::{Tone, player_lines};
+    let colours = |who, tone| -> std::collections::HashSet<String> {
+        player_lines(who, tone)
+            .iter()
+            .flat_map(|l| l.spans.iter().map(|s| format!("{:?}", s.style.fg)))
+            .collect()
+    };
+    for who in Character::ALL {
+        let flash = Color::Rgb(255, 0, 0);
+        assert_eq!(colours(who, Tone::Flash(flash)).len(), 1, "{who:?}");
+        let (dim, lit) = (colours(who, Tone::Dim), colours(who, Tone::Normal));
+        assert!(dim.is_disjoint(&lit), "{who:?}: dimmed is not different");
+    }
 }
 
 #[test]
