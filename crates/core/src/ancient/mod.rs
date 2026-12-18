@@ -264,8 +264,8 @@ impl Cost {
         let n = self.amount(run);
         match self {
             Cost::Gold(_) => format!("Lose {n} gold."),
-            Cost::HpPercent(p) => format!("Lose {n} HP ({p}% of max)."),
-            Cost::MaxHpPercent(p) => format!("Lose {n} max HP ({p}%)."),
+            Cost::HpPercent(_) => format!("Lose {n} HP."),
+            Cost::MaxHpPercent(_) => format!("Lose {n} max HP."),
         }
     }
 
