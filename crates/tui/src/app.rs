@@ -719,10 +719,7 @@ impl App {
             (Some(_), Some(before)) => before.clone(),
             _ => self.run.clone(),
         };
-        SavedRun {
-            run,
-            run_ms: self.run_ms,
-        }
+        SavedRun::new(run, self.run_ms)
     }
 
     /// Note that the saved run should follow the one being played, or go

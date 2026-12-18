@@ -17,12 +17,28 @@ use std::time::{SystemTime, UNIX_EPOCH};
 /// The database version this code writes (`PRAGMA user_version`).
 const VERSION: i32 = 2;
 
+/// The layout of a saved run. Raise it whenever the run's data changes in a
+/// way an older save can't be read as; such saves are then left behind.
+pub const SAVE_VERSION: u32 = 1;
+
 /// The run being played, as it is kept between sessions.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct SavedRun {
+    /// [`SAVE_VERSION`] when it was written.
+    pub version: u32,
     pub run: Run,
     /// Seconds are counted from this, so time away doesn't count.
     pub run_ms: u64,
+}
+
+impl SavedRun {
+    pub fn new(run: Run, run_ms: u64) -> SavedRun {
+        SavedRun {
+            version: SAVE_VERSION,
+            run,
+            run_ms,
+        }
+    }
 }
 
 /// Added in version 2. One row at most: there is only one run to resume.
@@ -209,7 +225,16 @@ impl Store {
                 rusqlite::Error::QueryReturnedNoRows => Ok(None),
                 e => Err(e),
             })?;
-        Ok(state.and_then(|s| serde_json::from_str(&s).ok()))
+        // The version is read first, so a save from another layout is told
+        // apart from a damaged one without trying to understand it.
+        let Some(value) = state.and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok())
+        else {
+            return Ok(None);
+        };
+        if value.get("version").and_then(|v| v.as_u64()) != Some(SAVE_VERSION as u64) {
+            return Ok(None);
+        }
+        Ok(serde_json::from_value(value).ok())
     }
 
     /// Forget the run in progress (it ended or was abandoned).
@@ -317,19 +342,9 @@ mod tests {
         let mut store = Store::open_in_memory().unwrap();
         assert!(store.load_run().unwrap().is_none());
         let mut run = a_run();
-        store
-            .save_run(&SavedRun {
-                run: run.clone(),
-                run_ms: 5_000,
-            })
-            .unwrap();
+        store.save_run(&SavedRun::new(run.clone(), 5_000)).unwrap();
         run.gold = 77;
-        store
-            .save_run(&SavedRun {
-                run: run.clone(),
-                run_ms: 9_000,
-            })
-            .unwrap();
+        store.save_run(&SavedRun::new(run.clone(), 9_000)).unwrap();
         let q = |sql: &str| -> i64 { store.conn().query_row(sql, [], |r| r.get(0)).unwrap() };
         assert_eq!(
             q("SELECT COUNT(*) FROM saved_run"),
@@ -344,6 +359,17 @@ mod tests {
         assert_eq!(back.run.map, run.map);
         assert_eq!(back.run.position, run.position);
         store.clear_run().unwrap();
+        assert!(store.load_run().unwrap().is_none());
+    }
+
+    #[test]
+    fn a_save_from_another_layout_is_left_behind() {
+        let mut store = Store::open_in_memory().unwrap();
+        let mut saved = SavedRun::new(a_run(), 1);
+        store.save_run(&saved).unwrap();
+        assert!(store.load_run().unwrap().is_some());
+        saved.version = SAVE_VERSION + 1;
+        store.save_run(&saved).unwrap();
         assert!(store.load_run().unwrap().is_none());
     }
 
