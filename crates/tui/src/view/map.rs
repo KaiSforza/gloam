@@ -74,6 +74,18 @@ pub fn add_edge(row: &mut Row, lower_x: u16, upper_x: u16, priority: u8) {
     }
 }
 
+/// Where an edge leaves the lower token (at `x`) and arrives at the upper one
+/// (at `nx`). Straight edges use the middle cell; edges that lean use the
+/// outer cell on their side, so two edges that share a node never share a
+/// cell and can't be misread as a different pair of connections.
+pub fn ports(x: u16, nx: u16) -> (u16, u16) {
+    match nx.cmp(&x) {
+        std::cmp::Ordering::Equal => (x + 1, nx + 1),
+        std::cmp::Ordering::Greater => (x + 2, nx),
+        std::cmp::Ordering::Less => (x, nx + 2),
+    }
+}
+
 pub fn kind_glyph(kind: NodeKind) -> char {
     match kind {
         NodeKind::Fight => 'F',
@@ -159,7 +171,8 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App) {
                 0
             };
             if y >= 1 {
-                add_edge(rows.entry(y - 1).or_default(), x + 1, nx + 1, priority);
+                let (lower, upper) = ports(x, nx);
+                add_edge(rows.entry(y - 1).or_default(), lower, upper, priority);
             }
         }
     }
@@ -374,6 +387,32 @@ mod tests {
         add_edge(&mut row, 0, 4, 0);
         add_edge(&mut row, 8, 4, 0);
         assert_eq!(text(&row, 0, 8), "┌───┴───┐");
+    }
+
+    #[test]
+    fn a_leaning_edge_next_to_a_straight_one_stays_readable() {
+        // a1 -> a2, a1 -> b2, b1 -> b2: tokens at 0 and 8, three cells wide.
+        let mut row = Row::new();
+        for (x, nx) in [(0, 0), (0, 8), (8, 8)] {
+            let (lo, up) = ports(x, nx);
+            add_edge(&mut row, lo, up, 0);
+        }
+        // a1's straight line and its lean are separate; b1 climbs by itself.
+        assert_eq!(text(&row, 0, 10), " │┌─────┘│ ");
+    }
+
+    #[test]
+    fn edges_sharing_a_node_never_share_a_cell() {
+        // b1 at 8 feeds a2, b2 and c2; a1 and c1 feed b2 as well.
+        let mut row = Row::new();
+        for (x, nx) in [(8, 0), (8, 8), (8, 16), (0, 8), (16, 8)] {
+            let (lo, up) = ports(x, nx);
+            add_edge(&mut row, lo, up, 0);
+        }
+        let b2_in: Vec<u16> = vec![ports(0, 8).1, ports(8, 8).1, ports(16, 8).1];
+        assert_eq!(b2_in, vec![8, 9, 10]);
+        let b1_out: Vec<u16> = vec![ports(8, 0).0, ports(8, 8).0, ports(8, 16).0];
+        assert_eq!(b1_out, vec![8, 9, 10]);
     }
 
     #[test]
