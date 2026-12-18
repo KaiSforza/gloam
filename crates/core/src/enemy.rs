@@ -235,7 +235,9 @@ impl EnemyKind {
             EnemyKind::CandleWraith => "Hexes you frail behind a shield, then rakes twice.",
             EnemyKind::TallowBrute => "Cleaves hard, and roars every third turn to grow stronger.",
             EnemyKind::MireMidge => "Stings and drones. Always in a cloud.",
-            EnemyKind::HexedStag => "Bellows to grow stronger and leave you exposed, then gores and charges.",
+            EnemyKind::HexedStag => {
+                "Bellows to grow stronger and leave you exposed, then gores and charges."
+            }
         }
     }
 

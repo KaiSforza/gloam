@@ -6,13 +6,13 @@
 
 use crate::app::{App, Hit, HitRegion};
 use crate::theme::{self, bold, fg};
-use gloam_core::map::{Map, NodeId, NodeKind, FLOORS, WIDTH};
+use gloam_core::map::{FLOORS, Map, NodeId, NodeKind, WIDTH};
 use gloam_core::run::Run;
+use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Paragraph, Wrap};
-use ratatui::Frame;
 use std::collections::BTreeMap;
 
 const COL_STEP: u16 = 8;
@@ -221,13 +221,11 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App) {
         }
         f.buffer_mut()
             .set_string(x, y, token(node.kind, visited), style);
-        if is_avail {
-            if let Some(i) = available.iter().position(|&a| a == id) {
-                app.hits.push(HitRegion {
-                    rect: Rect::new(x.saturating_sub(1), y, 5, 1),
-                    hit: Hit::Node(i),
-                });
-            }
+        if is_avail && let Some(i) = available.iter().position(|&a| a == id) {
+            app.hits.push(HitRegion {
+                rect: Rect::new(x.saturating_sub(1), y, 5, 1),
+                hit: Hit::Node(i),
+            });
         }
     }
 }

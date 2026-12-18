@@ -3,7 +3,7 @@
 //! can't drift apart.
 
 use crate::combat::{calc_attack, calc_block};
-use crate::keyword::{split_keywords, Keyword};
+use crate::keyword::{Keyword, split_keywords};
 use crate::status::{Status, Statuses};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -186,22 +186,22 @@ impl CardDef {
 
     fn plus_apply(&mut self, which: Status, n: i32) {
         for e in &mut self.effects {
-            if let Effect::Apply { status, amount } = e {
-                if *status == which {
-                    *amount += n;
-                    return;
-                }
+            if let Effect::Apply { status, amount } = e
+                && *status == which
+            {
+                *amount += n;
+                return;
             }
         }
     }
 
     fn plus_self(&mut self, which: Status, n: i32) {
         for e in &mut self.effects {
-            if let Effect::ApplySelf { status, amount } = e {
-                if *status == which {
-                    *amount += n;
-                    return;
-                }
+            if let Effect::ApplySelf { status, amount } = e
+                && *status == which
+            {
+                *amount += n;
+                return;
             }
         }
     }
@@ -452,10 +452,10 @@ impl CardDef {
     pub fn keywords(&self) -> Vec<Keyword> {
         let mut out: Vec<Keyword> = Vec::new();
         for seg in self.segments(&Statuses::default(), None) {
-            if let Segment::Keyword(k, _) = seg {
-                if !out.contains(&k) {
-                    out.push(k);
-                }
+            if let Segment::Keyword(k, _) = seg
+                && !out.contains(&k)
+            {
+                out.push(k);
             }
         }
         if self.kind == CardKind::Power && !out.contains(&Keyword::Power) {
@@ -1340,16 +1340,20 @@ mod tests {
     #[test]
     fn keywords_show_in_the_text() {
         assert!(CardId::Slink.def().description().contains("Retain."));
-        assert!(CardId::FleetingCut
-            .def()
-            .description()
-            .contains("Ethereal."));
+        assert!(
+            CardId::FleetingCut
+                .def()
+                .description()
+                .contains("Ethereal.")
+        );
         assert!(CardId::Ambush.def().description().contains("Innate."));
         assert!(CardId::Siphon.def().description().contains("Exhaust."));
-        assert!(CardId::LostLullaby
-            .def()
-            .description()
-            .contains("If discarded: Gain 1 Energy."));
+        assert!(
+            CardId::LostLullaby
+                .def()
+                .description()
+                .contains("If discarded: Gain 1 Energy.")
+        );
     }
 
     #[test]

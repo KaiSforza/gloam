@@ -1,21 +1,21 @@
 //! The library: every card, relic and enemy in the game.
 
-use crate::app::{App, Hit, HitRegion, LibTab, LIB_COLS, LIB_ROWS};
+use crate::app::{App, Hit, HitRegion, LIB_COLS, LIB_ROWS, LibTab};
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
-    art_lines, centered, draw_card, draw_tooltip_box, enemy_art, plain_segments, tooltip_lines,
-    CardLook, CARD_H, CARD_W,
+    CARD_H, CARD_W, CardLook, art_lines, centered, draw_card, draw_tooltip_box, enemy_art,
+    plain_segments, tooltip_lines,
 };
 use gloam_core::card::{CardId, CardRef};
 use gloam_core::encounter::EncounterId;
 use gloam_core::enemy::{EnemyKind, MoveAction};
 use gloam_core::relic::{Rarity, RelicId};
 use gloam_core::shop::relic_price;
+use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Paragraph, Wrap};
-use ratatui::Frame;
 
 const TAB_W: u16 = 15;
 const LIST_W: u16 = 40;

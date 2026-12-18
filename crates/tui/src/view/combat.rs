@@ -1,13 +1,13 @@
 //! The combat screen: enemies on top, you on the left, your hand below.
 
-use crate::anim::{dissolve as dissolve_art, Anchors, Anim, EnemySnap, SlotView};
+use crate::anim::{Anchors, Anim, EnemySnap, SlotView, dissolve as dissolve_art};
 use crate::app::{Hit, HitRegion};
 use crate::combat_ui::CombatUi;
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
-    art_lines, centered, draw_card, draw_card_tooltip, enemy_art, orbs, status_lines, CardLook,
-    TipSide, CARD_H, CARD_W, PLAYER_ART,
+    CARD_H, CARD_W, CardLook, PLAYER_ART, TipSide, art_lines, centered, draw_card,
+    draw_card_tooltip, enemy_art, orbs, status_lines,
 };
 use gloam_core::card::CardRef;
 use gloam_core::combat::{Combat, Phase};
@@ -15,11 +15,11 @@ use gloam_core::enemy::{EnemyKind, EnemyMove};
 use gloam_core::event::Combatant;
 use gloam_core::rewards::RoomKind;
 use gloam_core::run::Run;
+use ratatui::Frame;
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Clear, Paragraph};
-use ratatui::Frame;
 
 const PANEL_W: u16 = 30;
 const PANEL_H: u16 = 16;

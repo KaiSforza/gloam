@@ -4,10 +4,10 @@ use crate::app::{App, Hit, HitRegion};
 use crate::theme::{self, bold, fg};
 use crate::view::menu::draw_entry;
 use crate::widgets::centered;
+use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Paragraph};
-use ratatui::Frame;
 
 /// Placeholder logo, in block characters.
 pub const LOGO: [&str; 5] = [

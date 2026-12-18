@@ -81,11 +81,7 @@ pub fn relic_rarity_name(rarity: gloam_core::relic::Rarity) -> &'static str {
 }
 
 pub fn status_color(status: Status) -> Color {
-    if status.is_debuff() {
-        BAD
-    } else {
-        GOOD
-    }
+    if status.is_debuff() { BAD } else { GOOD }
 }
 
 pub fn fg(color: Color) -> Style {

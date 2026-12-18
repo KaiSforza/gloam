@@ -8,16 +8,16 @@
 //! [`Run::next_act`] is allowed. Rewards from a won fight stay claimable until
 //! the player enters the next room (or act), which forfeits what is left.
 
-use crate::ancient::{percent_of, Ancient, Boon, Cost, Gain};
-use crate::card::{haunter_starter_deck, CardRef};
+use crate::ancient::{Ancient, Boon, Cost, Gain, percent_of};
+use crate::card::{CardRef, haunter_starter_deck};
 use crate::combat::{Combat, Phase};
 use crate::encounter::EncounterId;
 use crate::enemy::EnemyKind;
 use crate::history::{HistoryEntry, HistoryKind};
 use crate::map::{Map, NodeId, NodeKind};
 use crate::relic::RelicId;
-use crate::rewards::{maybe_upgraded, roll_cards, roll_cards_of, Rewards, RoomKind, CARD_CHOICES};
-use crate::score::{score, RunRecord, RunStats, ScoreEntry, BOSSES_TO_WIN};
+use crate::rewards::{CARD_CHOICES, Rewards, RoomKind, maybe_upgraded, roll_cards, roll_cards_of};
+use crate::score::{BOSSES_TO_WIN, RunRecord, RunStats, ScoreEntry, score};
 use crate::seed::{Seed, Stream};
 use crate::shop::Shop;
 
@@ -1984,8 +1984,10 @@ mod tests {
                 }
             }
         }
-        assert!(RelicId::BOSS
-            .iter()
-            .all(|r| !RelicId::OFFERABLE.contains(r)));
+        assert!(
+            RelicId::BOSS
+                .iter()
+                .all(|r| !RelicId::OFFERABLE.contains(r))
+        );
     }
 }

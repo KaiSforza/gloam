@@ -1,8 +1,8 @@
 //! The shop: a few cards and relics for gold, plus card removal.
 
 use crate::card::{CardRarity, CardRef};
-use crate::relic::{roll_elite_relic, Rarity, RelicId};
-use crate::rewards::{maybe_upgraded, roll_cards, RoomKind};
+use crate::relic::{Rarity, RelicId, roll_elite_relic};
+use crate::rewards::{RoomKind, maybe_upgraded, roll_cards};
 use crate::seed::Rng;
 
 pub const CARD_SLOTS: usize = 5;
@@ -42,11 +42,7 @@ pub fn card_price(card: CardRef) -> i32 {
         CardRarity::Starter | CardRarity::Special => 999,
     };
     // An upgraded card costs half again as much.
-    if card.upgraded {
-        base * 3 / 2
-    } else {
-        base
-    }
+    if card.upgraded { base * 3 / 2 } else { base }
 }
 
 /// Card removal costs more each time it is bought during a run.

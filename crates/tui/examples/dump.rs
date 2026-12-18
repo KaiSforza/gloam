@@ -6,9 +6,9 @@
 use gloam_core::seed::Seed;
 use gloam_tui::app::App;
 use gloam_tui::view;
+use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::crossterm::event::{Event, KeyCode, KeyEvent, KeyModifiers};
-use ratatui::Terminal;
 
 fn text(app: &mut App) -> String {
     let (w, h) = (gloam_tui::MIN_WIDTH, gloam_tui::MIN_HEIGHT);
@@ -55,7 +55,7 @@ fn main() {
         }
     }
     if args.iter().any(|a| a == "anim") {
-        use gloam_core::card::{haunter_starter_deck, CardId};
+        use gloam_core::card::{CardId, haunter_starter_deck};
         use gloam_core::combat::Combat;
         use gloam_core::encounter::EncounterId;
         use gloam_core::enemy::EnemyKind;

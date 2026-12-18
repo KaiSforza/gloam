@@ -5,14 +5,14 @@ use crate::theme::{self, bold, fg};
 use gloam_core::card::{CardId, CardKind, CardRef, Segment};
 use gloam_core::combat::Combat;
 use gloam_core::enemy::{EnemyKind, EnemyMove, MoveAction};
-use gloam_core::keyword::{split_keywords, Keyword};
+use gloam_core::keyword::{Keyword, split_keywords};
 use gloam_core::relic::RelicId;
 use gloam_core::status::{Status, Statuses};
+use ratatui::Frame;
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Clear, Paragraph, Wrap};
-use ratatui::Frame;
 
 pub const CARD_W: u16 = 14;
 pub const CARD_H: u16 = 15;
@@ -681,11 +681,7 @@ pub fn enemy_tooltip_lines(c: &Combat, i: usize, width: usize) -> Vec<Line<'stat
 const STRONG: i32 = 3;
 
 fn strength_word(amount: i32) -> &'static str {
-    if amount >= STRONG {
-        "strong"
-    } else {
-        "weak"
-    }
+    if amount >= STRONG { "strong" } else { "weak" }
 }
 
 /// "Intends to deal 8 damage 2 times and apply a weak debuff." Damage is
@@ -1105,8 +1101,8 @@ mod tests {
 
     #[test]
     fn upgraded_cards_look_upgraded() {
-        use ratatui::backend::TestBackend;
         use ratatui::Terminal;
+        use ratatui::backend::TestBackend;
         let mut t = Terminal::new(TestBackend::new(CARD_W, CARD_H)).unwrap();
         let card = CardRef::upgraded(CardId::Cut);
         t.draw(|f| {

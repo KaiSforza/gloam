@@ -8,7 +8,7 @@
 //! HP costs are percentages so they stay meaningful as max HP grows.
 
 use crate::card::{CardId, CardRarity};
-use crate::relic::{roll_elite_relic, RelicId};
+use crate::relic::{RelicId, roll_elite_relic};
 use crate::run::Run;
 use crate::seed::Rng;
 
@@ -348,10 +348,11 @@ mod tests {
         );
         for a in Ancient::ALL {
             assert!(a.pool(Tier::Gift).iter().all(|b| b.tier() == Tier::Gift));
-            assert!(a
-                .pool(Tier::Bargain)
-                .iter()
-                .all(|b| b.tier() == Tier::Bargain));
+            assert!(
+                a.pool(Tier::Bargain)
+                    .iter()
+                    .all(|b| b.tier() == Tier::Bargain)
+            );
         }
     }
 

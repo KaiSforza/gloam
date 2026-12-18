@@ -9,8 +9,8 @@ use gloam_core::card::{CardId, CardRef};
 use gloam_core::enemy::EnemyKind;
 use gloam_core::map::NodeId;
 use gloam_core::relic::RelicId;
-use gloam_core::run::{Room, Run, RunError, REST_HEAL_PERCENT};
-use gloam_core::score::{best, score, RunRecord, Score, ScoreEntry};
+use gloam_core::run::{REST_HEAL_PERCENT, Room, Run, RunError};
+use gloam_core::score::{RunRecord, Score, ScoreEntry, best, score};
 use gloam_core::seed::Seed;
 use ratatui::crossterm::event::{
     Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
@@ -737,11 +737,10 @@ impl App {
         if matches!(
             self.run.room,
             Some(Room::Fight) | Some(Room::Elite) | Some(Room::Boss)
-        ) {
-            if let Ok((combat, kind, enc)) = self.run.start_room_combat() {
-                self.combat = Some(CombatUi::new(combat, kind, enc));
-                self.cursor = 0;
-            }
+        ) && let Ok((combat, kind, enc)) = self.run.start_room_combat()
+        {
+            self.combat = Some(CombatUi::new(combat, kind, enc));
+            self.cursor = 0;
         }
     }
 
@@ -1758,10 +1757,10 @@ impl App {
     fn on_title_mouse(&mut self, m: MouseEvent) {
         match m.kind {
             MouseEventKind::Moved | MouseEventKind::Drag(_) => {
-                if self.menu.editing.is_none() {
-                    if let Some(Hit::Choice(i)) = self.hit_at(m.column, m.row) {
-                        self.cursor = i;
-                    }
+                if self.menu.editing.is_none()
+                    && let Some(Hit::Choice(i)) = self.hit_at(m.column, m.row)
+                {
+                    self.cursor = i;
                 }
             }
             MouseEventKind::Down(MouseButton::Left) => {
@@ -1849,19 +1848,19 @@ impl App {
         }
         match self.hit_at(x, y) {
             Some(Hit::Card(i)) => {
-                if let Some(ui) = self.combat.as_mut() {
-                    if ui.targeting.is_none() && !ui.is_over() {
-                        ui.select(i);
-                    }
+                if let Some(ui) = self.combat.as_mut()
+                    && ui.targeting.is_none()
+                    && !ui.is_over()
+                {
+                    ui.select(i);
                 }
             }
             Some(Hit::Enemy(i)) => {
-                if let Some(ui) = self.combat.as_mut() {
-                    if let Some(t) = ui.targeting.as_mut() {
-                        if ui.combat.enemies.get(i).is_some_and(|e| e.is_alive()) {
-                            t.cursor = i;
-                        }
-                    }
+                if let Some(ui) = self.combat.as_mut()
+                    && let Some(t) = ui.targeting.as_mut()
+                    && ui.combat.enemies.get(i).is_some_and(|e| e.is_alive())
+                {
+                    t.cursor = i;
                 }
             }
             Some(Hit::Choice(i)) | Some(Hit::Node(i)) => self.cursor = i,
@@ -1875,10 +1874,10 @@ impl App {
         };
         match hit {
             Hit::Card(i) => {
-                if let Some(ui) = self.combat.as_mut() {
-                    if !ui.is_over() {
-                        ui.play(i);
-                    }
+                if let Some(ui) = self.combat.as_mut()
+                    && !ui.is_over()
+                {
+                    ui.play(i);
                 }
             }
             Hit::Enemy(i) => {
@@ -1887,10 +1886,10 @@ impl App {
                 }
             }
             Hit::EndTurn => {
-                if let Some(ui) = self.combat.as_mut() {
-                    if !ui.is_over() {
-                        ui.end_turn();
-                    }
+                if let Some(ui) = self.combat.as_mut()
+                    && !ui.is_over()
+                {
+                    ui.end_turn();
                 }
             }
             Hit::Anywhere => self.finish_fight(),

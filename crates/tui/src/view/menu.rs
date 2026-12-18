@@ -6,15 +6,15 @@ use crate::app::{App, Choice, Entry, Hit, HitRegion, Screen};
 use crate::theme::{self, bold, fg};
 use crate::view::pick_title;
 use crate::widgets::{
-    centered, draw_card, draw_card_tooltip, plain_segments, CardLook, TipSide, CARD_H, CARD_W,
+    CARD_H, CARD_W, CardLook, TipSide, centered, draw_card, draw_card_tooltip, plain_segments,
 };
 use gloam_core::card::CardRef;
 use gloam_core::run::{Room, Run};
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Paragraph};
-use ratatui::Frame;
 
 const ROWS_PER_ENTRY: u16 = 3;
 const MENU_W: u16 = 100;

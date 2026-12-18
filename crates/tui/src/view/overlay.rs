@@ -6,10 +6,10 @@ use crate::theme::{self, bold, fg};
 use crate::widgets::{centered, segment_spans};
 use gloam_core::card::CardRef;
 use gloam_core::status::Statuses;
+use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Clear, Paragraph};
-use ratatui::Frame;
 
 fn pile_lines(title: &str, counts: &[(CardRef, usize)]) -> Vec<Line<'static>> {
     let total: usize = counts.iter().map(|(_, n)| n).sum();

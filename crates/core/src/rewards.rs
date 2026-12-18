@@ -5,7 +5,7 @@
 //! the player may leave the rest behind.
 
 use crate::card::{CardId, CardRarity, CardRef};
-use crate::relic::{roll_boss_relics, roll_elite_relic, RelicId};
+use crate::relic::{RelicId, roll_boss_relics, roll_elite_relic};
 use crate::seed::Rng;
 
 pub const CARD_CHOICES: usize = 3;

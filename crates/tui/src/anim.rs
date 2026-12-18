@@ -1250,11 +1250,7 @@ pub fn dissolve(art: &[&str], p: f32) -> Vec<String> {
                         .wrapping_add((y as u32).wrapping_mul(19_349_663))
                         .wrapping_mul(2_654_435_761)
                         % 1000;
-                    if (h as f32 / 1000.0) < p {
-                        ' '
-                    } else {
-                        c
-                    }
+                    if (h as f32 / 1000.0) < p { ' ' } else { c }
                 })
                 .collect()
         })

@@ -6,13 +6,13 @@ use gloam_core::seed::Seed;
 use gloam_tui::app::{App, ConfirmSel, Hit, LibTab, Mode, Overlay, Screen};
 use gloam_tui::theme;
 use gloam_tui::view;
+use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
 use ratatui::crossterm::event::{
     Event, KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
 use ratatui::style::Color;
-use ratatui::Terminal;
 
 const W: u16 = 150;
 const H: u16 = 40;

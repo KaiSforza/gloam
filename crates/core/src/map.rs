@@ -320,10 +320,11 @@ mod tests {
                 m.nodes.iter().filter(|x| x.kind == NodeKind::Boss).count(),
                 1
             );
-            assert!(m
-                .nodes
-                .windows(2)
-                .all(|w| (w[0].floor, w[0].col) < (w[1].floor, w[1].col)));
+            assert!(
+                m.nodes
+                    .windows(2)
+                    .all(|w| (w[0].floor, w[0].col) < (w[1].floor, w[1].col))
+            );
         }
     }
 

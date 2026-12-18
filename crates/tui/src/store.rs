@@ -6,7 +6,7 @@
 //! in place.
 
 use gloam_core::score::{RunRecord, ScoreEntry};
-use rusqlite::{params, Connection};
+use rusqlite::{Connection, params};
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 

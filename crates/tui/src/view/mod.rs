@@ -8,23 +8,23 @@ mod menu;
 mod overlay;
 mod title;
 
-use crate::anim::{lerp_rect, mix, Anchor, Anchors, Anim};
-use crate::app::{App, ConfirmSel, Hit, HitRegion, HoverTarget, Pick, Screen, OPTION_ROWS};
+use crate::anim::{Anchor, Anchors, Anim, lerp_rect, mix};
+use crate::app::{App, ConfirmSel, Hit, HitRegion, HoverTarget, OPTION_ROWS, Pick, Screen};
 use crate::combat_ui::enemy_label;
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
-    centered, draw_info_tooltip, enemy_tooltip_lines, player_tooltip_lines, relic_tooltip_lines,
-    TipSide, TIP_W,
+    TIP_W, TipSide, centered, draw_info_tooltip, enemy_tooltip_lines, player_tooltip_lines,
+    relic_tooltip_lines,
 };
 use crate::{MIN_HEIGHT, MIN_WIDTH};
 use gloam_core::card::CardRef;
 use gloam_core::run::Run;
+use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Clear, Paragraph};
-use ratatui::Frame;
 
 pub fn draw(app: &mut App, f: &mut Frame) {
     draw_screen(app, f);
@@ -398,10 +398,10 @@ fn finish_frame(app: &mut App, f: &mut Frame) {
 
     let clean = f.buffer_mut().clone();
     let key = (app.mode as u8, app.screen());
-    if app.last_key.is_some_and(|k| k != key) {
-        if let Some(prev) = app.prev_frame.take() {
-            app.anim.begin_transition(prev);
-        }
+    if app.last_key.is_some_and(|k| k != key)
+        && let Some(prev) = app.prev_frame.take()
+    {
+        app.anim.begin_transition(prev);
     }
     app.last_key = Some(key);
     app.anim.apply_transition(f.buffer_mut());
@@ -452,7 +452,7 @@ fn draw_motion(f: &mut Frame, anim: &Anim, anchors: &Anchors) {
 /// A card in the air: the real card when there is room for it, a little
 /// labelled box while it is shrunk to a pile.
 fn draw_flying_card(f: &mut Frame, r: Rect, card: CardRef, tint: Option<Color>) {
-    use crate::widgets::{draw_card, plain_segments, CardLook, CARD_H, CARD_W};
+    use crate::widgets::{CARD_H, CARD_W, CardLook, draw_card, plain_segments};
     if r.width >= CARD_W && r.height >= CARD_H {
         draw_card(
             f,

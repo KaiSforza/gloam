@@ -4,7 +4,7 @@
 //! happened. All randomness comes from the two RNG streams it owns.
 
 use crate::card::{Card, CardDef, CardId, CardKind, CardRef, CardTarget, Effect};
-use crate::enemy::{phase_for, AiCtx, Enemy, EnemyKind, EnemyMove, MoveAction};
+use crate::enemy::{AiCtx, Enemy, EnemyKind, EnemyMove, MoveAction, phase_for};
 use crate::event::{Combatant, Event};
 use crate::relic::RelicId;
 use crate::seed::{Rng, Seed, Stream};
@@ -1359,9 +1359,11 @@ mod tests {
         assert_eq!(c.draw.len(), before_draw - 2);
         assert_eq!(c.exhaust.len(), 1);
         assert!(c.discard.is_empty());
-        assert!(events
-            .iter()
-            .any(|e| matches!(e, Event::CardExhausted { .. })));
+        assert!(
+            events
+                .iter()
+                .any(|e| matches!(e, Event::CardExhausted { .. }))
+        );
     }
 
     #[test]
@@ -1427,18 +1429,22 @@ mod tests {
         assert_eq!(c.player.energy, 3);
         assert_eq!(c.player.block, 0);
         assert!(events.contains(&Event::TurnStarted { turn: 2 }));
-        assert!(events
-            .iter()
-            .any(|e| matches!(e, Event::EnemyActed { enemy: 0, .. })));
+        assert!(
+            events
+                .iter()
+                .any(|e| matches!(e, Event::EnemyActed { enemy: 0, .. }))
+        );
     }
 
     #[test]
     fn enemy_picks_a_new_intent_each_turn() {
         let mut c = fight(&[LEECH]);
         let events = c.apply(Action::EndTurn).unwrap();
-        assert!(events
-            .iter()
-            .any(|e| matches!(e, Event::EnemyIntent { enemy: 0, .. })));
+        assert!(
+            events
+                .iter()
+                .any(|e| matches!(e, Event::EnemyIntent { enemy: 0, .. }))
+        );
     }
 
     #[test]
@@ -2053,9 +2059,11 @@ mod tests {
         assert_eq!(c.discard.len(), 1, "a played ethereal card is discarded");
         let events = c.apply(Action::EndTurn).unwrap();
         assert_eq!(c.exhaust.len(), 1, "the unplayed one is exhausted");
-        assert!(events
-            .iter()
-            .any(|e| matches!(e, Event::CardExhausted { card } if card.id == CardId::FleetingCut)));
+        assert!(
+            events.iter().any(
+                |e| matches!(e, Event::CardExhausted { card } if card.id == CardId::FleetingCut)
+            )
+        );
     }
 
     #[test]
@@ -2607,9 +2615,11 @@ mod tests {
                 .count()
         };
         assert_eq!(burns(&c), 1);
-        assert!(events
-            .iter()
-            .any(|e| matches!(e, Event::CardAdded { card } if card.id == CardId::Burn)));
+        assert!(
+            events
+                .iter()
+                .any(|e| matches!(e, Event::CardAdded { card } if card.id == CardId::Burn))
+        );
     }
 
     #[test]
@@ -2632,9 +2642,11 @@ mod tests {
             card: stolen
         }));
         assert_eq!(total(&c), before, "nothing lost: the rat is holding it");
-        assert!(![&c.hand, &c.draw, &c.discard]
-            .iter()
-            .any(|p| p.contains(&stolen)));
+        assert!(
+            ![&c.hand, &c.draw, &c.discard]
+                .iter()
+                .any(|p| p.contains(&stolen))
+        );
 
         // Kill it.
         c.enemies[0].hp = 1;
@@ -2923,9 +2935,11 @@ mod tests {
         assert_eq!(c.enemies[1].statuses.get(Status::Strength), 2);
         // A later hit that stays in the same phase does not repeat it.
         let events = play(&mut c, 0, Some(1));
-        assert!(!events
-            .iter()
-            .any(|e| matches!(e, Event::PhaseChanged { .. })));
+        assert!(
+            !events
+                .iter()
+                .any(|e| matches!(e, Event::PhaseChanged { .. }))
+        );
         c.enemies[1].hp = 42;
         let events = play(&mut c, 0, Some(1)); // 36: under a third
         assert!(events.contains(&Event::PhaseChanged { enemy: 1, phase: 3 }));
@@ -3104,7 +3118,9 @@ mod tests {
         }
         assert_eq!(
             seen,
-            vec![StagBellow, StagGore, StagCharge, StagBellow, StagGore, StagCharge, StagBellow]
+            vec![
+                StagBellow, StagGore, StagCharge, StagBellow, StagGore, StagCharge, StagBellow
+            ]
         );
     }
 

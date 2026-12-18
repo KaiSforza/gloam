@@ -138,7 +138,7 @@ pub fn describe(combat: &Combat, event: &Event) -> Option<String> {
         Event::Victory => "Victory!".to_string(),
         Event::Defeat => "You are defeated.".to_string(),
         Event::CardDrawn { .. } | Event::EnergyChanged { .. } | Event::EnemyIntent { .. } => {
-            return None
+            return None;
         }
     })
 }
@@ -278,11 +278,11 @@ impl CombatUi {
 
     /// Clicking an enemy while targeting plays the card on it.
     pub fn click_enemy(&mut self, enemy: usize) {
-        if let Some(t) = self.targeting.as_mut() {
-            if self.combat.enemies.get(enemy).is_some_and(|e| e.is_alive()) {
-                t.cursor = enemy;
-                self.confirm_target();
-            }
+        if let Some(t) = self.targeting.as_mut()
+            && self.combat.enemies.get(enemy).is_some_and(|e| e.is_alive())
+        {
+            t.cursor = enemy;
+            self.confirm_target();
         }
     }
 
@@ -346,7 +346,7 @@ impl CombatUi {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gloam_core::card::{haunter_starter_deck, Card, CardId};
+    use gloam_core::card::{Card, CardId, haunter_starter_deck};
     use gloam_core::enemy::EnemyKind;
     use gloam_core::seed::Seed;
 
