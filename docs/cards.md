@@ -139,7 +139,7 @@ keywords (Exhaust, Retain, ...) stay. Upgraded cards show a green name with a `+
 | Slink        | Gain 8 Block.                  | Gain 11 Block.                 |
 | Slipstream   | Gain 4 Block.                  | Gain 6 Block.                  |
 | Swift Shadow | Gain 2 Dexterity.              | Gain 3 Dexterity.              |
-| Dread Gaze   | Apply 1 Weak to ALL.           | Apply 2 Weak to ALL.           |
+| Dread Gaze   | 1 Weak, 1 Vulnerable to ALL.   | 2 Weak, 2 Vulnerable to ALL.   |
 | Cold Rush    | Draw 2.                        | Draw 3.                        |
 | Ambush       | Deal 8 damage.                 | Deal 11 damage.                |
 | Fleeting Cut | Deal 7 damage.                 | Deal 10 damage.                |

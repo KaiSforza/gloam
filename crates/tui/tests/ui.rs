@@ -2891,3 +2891,29 @@ fn a_crowd_of_statuses_wraps_instead_of_being_cut_off() {
     assert!(text.contains("Energy"), "{text}");
     assert!(text.contains("HP 70/70"), "{text}");
 }
+
+#[test]
+fn energy_shows_the_count_first_and_dots_after_and_can_exceed_the_usual() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    app.combat.as_mut().unwrap().combat.player.energy = 2;
+    assert!(render(&mut app).contains("Energy 2/3 ●●○"));
+    // Energy from a card: more full dots, and no extra empty one later.
+    app.combat.as_mut().unwrap().combat.player.energy = 5;
+    assert!(render(&mut app).contains("Energy 5/3 ●●●●●"));
+    app.combat.as_mut().unwrap().combat.player.energy = 3;
+    let text = render(&mut app);
+    assert!(text.contains("Energy 3/3 ●●●"), "{text}");
+    assert!(!text.contains("●●●○"), "{text}");
+}
+
+#[test]
+fn a_relic_that_adds_energy_adds_an_empty_dot() {
+    use gloam_core::relic::RelicId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    let c = &mut app.combat.as_mut().unwrap().combat;
+    c.relics.push(RelicId::ObsidianCrown);
+    c.player.energy = 3;
+    assert!(render(&mut app).contains("Energy 3/4 ●●●○"));
+}

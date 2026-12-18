@@ -162,6 +162,7 @@ fn hp_line(hp: i32, max: i32, width: usize) -> Line<'static> {
 
 fn draw_player(f: &mut Frame, rect: Rect, c: &Combat, hp: i32, energy: i32, flash: Option<Color>) {
     let p = &c.player;
+    let max = c.energy_per_turn();
     let border = match flash {
         Some(color) => bold(color),
         None => fg(theme::ACCENT),
@@ -186,8 +187,8 @@ fn draw_player(f: &mut Frame, rect: Rect, c: &Combat, hp: i32, energy: i32, flas
     lines.extend(status.into_iter().take(3));
     lines.push(Line::from(vec![
         Span::styled("Energy ", fg(theme::DIM)),
-        Span::styled(orbs(energy, 3), bold(theme::ENERGY)),
-        Span::styled(format!(" {energy}/3"), fg(theme::ENERGY)),
+        Span::styled(format!("{energy}/{max} "), fg(theme::ENERGY)),
+        Span::styled(orbs(energy, max), bold(theme::ENERGY)),
     ]));
     f.render_widget(Paragraph::new(lines), inner);
 }

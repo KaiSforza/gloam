@@ -31,10 +31,12 @@ pub fn bar(cur: i32, max: i32, width: usize) -> String {
     format!("{}{}", "█".repeat(filled), "░".repeat(width - filled))
 }
 
+/// Energy dots: a full dot for each point you have (even above your usual
+/// amount), and an empty one for each point you are short of it.
 pub fn orbs(cur: i32, max: i32) -> String {
-    let max = max.max(0) as usize;
-    let cur = (cur.max(0) as usize).min(max);
-    format!("{}{}", "●".repeat(cur), "○".repeat(max - cur))
+    let full = cur.max(0) as usize;
+    let empty = (max - cur.max(0)).max(0) as usize;
+    format!("{}{}", "●".repeat(full), "○".repeat(empty))
 }
 
 /// Status icons with their counts, packed into lines of at most `width`
@@ -815,7 +817,8 @@ mod tests {
     #[test]
     fn energy_orbs() {
         assert_eq!(orbs(2, 3), "●●○");
-        assert_eq!(orbs(5, 3), "●●●");
+        assert_eq!(orbs(5, 3), "●●●●●", "extra energy adds full dots");
+        assert_eq!(orbs(3, 4), "●●●○", "a relic adds an empty dot");
         assert_eq!(orbs(-1, 3), "○○○");
     }
 

@@ -296,6 +296,11 @@ impl Combat {
         self.intent_for(enemy, self.enemies[enemy].intent)
     }
 
+    /// The energy you start each turn with.
+    pub fn energy_per_turn(&self) -> i32 {
+        ENERGY_PER_TURN + i32::from(self.has_relic(RelicId::ObsidianCrown))
+    }
+
     /// What `mv` would look like as `enemy`'s intent (damage adjusted for
     /// the statuses in play now).
     pub fn intent_for(&self, enemy: usize, mv: EnemyMove) -> Intent {
@@ -568,10 +573,9 @@ impl Combat {
         if !self.has_relic(RelicId::StillwaterPearl) {
             self.player.block = 0;
         }
-        self.player.energy = ENERGY_PER_TURN;
+        self.player.energy = self.energy_per_turn();
         if self.has_relic(RelicId::ObsidianCrown) {
             self.relic_triggered(RelicId::ObsidianCrown);
-            self.player.energy += 1;
         }
         self.events.push(Event::EnergyChanged {
             energy: self.player.energy,

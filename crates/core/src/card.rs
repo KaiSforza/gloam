@@ -915,7 +915,10 @@ impl CardId {
             CardId::DuskCloak => d.plus_self(Status::Murk, 1),
             CardId::SwiftShadow => d.plus_self(Status::Dexterity, 1),
             CardId::Slipstream => d.plus_block(2),
-            CardId::HauntingGaze => d.plus_apply(Status::Weak, 1),
+            CardId::HauntingGaze => {
+                d.plus_apply(Status::Weak, 1);
+                d.plus_apply(Status::Vulnerable, 1);
+            }
             CardId::ColdRush => d.plus_draw(1),
             CardId::Ambush | CardId::FleetingCut => d.plus_damage(3),
             // Junk can't be improved.
@@ -1350,6 +1353,10 @@ mod tests {
         assert_eq!(
             CardId::HauntingGaze.def().description(),
             "Apply 1 Weak to ALL enemies. Apply 1 Vulnerable to ALL enemies."
+        );
+        assert_eq!(
+            CardId::HauntingGaze.upgraded_def().description(),
+            "Apply 2 Weak to ALL enemies. Apply 2 Vulnerable to ALL enemies."
         );
     }
 
