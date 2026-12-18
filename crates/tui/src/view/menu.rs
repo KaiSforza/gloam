@@ -11,6 +11,8 @@ use crate::widgets::{
     draw_info_tooltip, plain_segments, relic_tooltip_lines,
 };
 use gloam_core::card::CardRef;
+use gloam_core::event_room::{Gain as EventGain, PickKind};
+use gloam_core::rewards::RoomKind;
 use gloam_core::run::Run;
 use ratatui::Frame;
 use ratatui::layout::Rect;
@@ -291,10 +293,13 @@ fn draw_rewards(
         }
         row_y += ROWS_PER_ENTRY;
     }
-    if let (Some(row), Some(p)) = (looked_at, entries.get(cursor).and_then(|e| e.preview))
+    if let (Some(row), Some(p)) = (
+        looked_at,
+        entries.get(cursor).map(|e| e.previews.as_slice()),
+    ) && !p.is_empty()
         && app.tip_ready(cursor)
     {
-        draw_preview(f, row, p);
+        draw_previews(f, row, p);
     }
 }
 
@@ -329,7 +334,7 @@ fn draw_relic_choice(
     let relics: Vec<(usize, gloam_core::relic::RelicId)> = entries
         .iter()
         .enumerate()
-        .filter_map(|(i, e)| match e.preview {
+        .filter_map(|(i, e)| match e.previews.first().copied() {
             Some(Preview::Relic(r)) if matches!(e.choice, Choice::BossRelic(_)) => Some((i, r)),
             _ => None,
         })
@@ -501,10 +506,13 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
             looked_at = Some(row);
         }
     }
-    if let (Some(row), Some(p)) = (looked_at, entries.get(cursor).and_then(|e| e.preview))
+    if let (Some(row), Some(p)) = (
+        looked_at,
+        entries.get(cursor).map(|e| e.previews.as_slice()),
+    ) && !p.is_empty()
         && app.tip_ready(cursor)
     {
-        draw_preview(f, row, p);
+        draw_previews(f, row, p);
     }
     if entries.len() > visible {
         let more = format!(" {}/{} ", cursor + 1, entries.len());
@@ -517,6 +525,172 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
                 1,
             ),
         );
+    }
+}
+
+/// What the highlighted entry gives or takes, shown beside its row. One card or relic is
+/// drawn on its own; an option with several things (an event's prizes) lays them out in
+/// a row under it, each explained.
+fn draw_previews(f: &mut Frame, row: Rect, previews: &[Preview]) {
+    if let [one] = previews
+        && !matches!(one, Preview::Note(_))
+    {
+        draw_preview(f, row, *one);
+        return;
+    }
+    let bounds = Rect::new(0, 1, f.area().width, f.area().height.saturating_sub(1));
+    let width = (TIP_W - 4) as usize;
+    // The same thing twice is one popup (or two cards).
+    let mut groups: Vec<(Preview, usize)> = Vec::new();
+    for p in previews {
+        match groups.iter_mut().find(|(q, _)| q == p) {
+            Some(g) => g.1 += 1,
+            None => groups.push((*p, 1)),
+        }
+    }
+    let tiles: Vec<(Preview, Vec<Line<'static>>, String, Color)> = groups
+        .iter()
+        .flat_map(|&(p, n)| match p {
+            Preview::Card(_) => vec![(p, Vec::new(), String::new(), theme::TEXT); n],
+            Preview::Relic(r) => vec![(
+                p,
+                relic_tooltip_lines(r, width),
+                format!("{} {}", icons::relic(r), r.name()),
+                theme::ACCENT,
+            )],
+            Preview::Note(g) => {
+                let (title, color, lines) = note(g, n, width);
+                vec![(p, lines, title, color)]
+            }
+        })
+        .collect();
+    let tile_w = |p: &Preview| {
+        if matches!(p, Preview::Card(_)) {
+            CARD_W
+        } else {
+            TIP_W
+        }
+    };
+    let tile_h = |(p, lines, ..): &(Preview, Vec<Line<'static>>, String, Color)| {
+        if matches!(p, Preview::Card(_)) {
+            CARD_H
+        } else {
+            lines.len() as u16 + 2
+        }
+    };
+    let total: u16 = tiles
+        .iter()
+        .map(|t| tile_w(&t.0) + 1)
+        .sum::<u16>()
+        .saturating_sub(1);
+    let tallest = tiles.iter().map(tile_h).max().unwrap_or(0);
+    let mut x = (row.x + 4)
+        .min(bounds.right().saturating_sub(total))
+        .max(bounds.x);
+    let y = if row.bottom() + tallest <= bounds.bottom() {
+        row.bottom()
+    } else {
+        row.y.saturating_sub(tallest).max(bounds.y)
+    };
+    let mut last_card: Option<(Rect, CardRef)> = None;
+    for t in &tiles {
+        let (p, lines, title, color) = t;
+        match p {
+            Preview::Card(card) => {
+                let r = Rect::new(x, y, CARD_W, CARD_H);
+                draw_card(
+                    f,
+                    r,
+                    *card,
+                    CardLook {
+                        selected: false,
+                        playable: true,
+                    },
+                    &plain_segments(*card),
+                );
+                last_card = Some((r, *card));
+            }
+            _ => {
+                let anchor = Rect::new(x, y.saturating_sub(1), 1, 1);
+                draw_info_tooltip(
+                    f,
+                    bounds,
+                    anchor,
+                    TipSide::Below,
+                    title,
+                    *color,
+                    lines.clone(),
+                );
+            }
+        }
+        x += tile_w(p) + 1;
+    }
+    if let Some((r, card)) = last_card {
+        draw_card_tooltip(f, bounds, r, TipSide::Beside, card);
+    }
+}
+
+/// What an event's prize is, for the popup over it: a title, its colour and its lines.
+fn note(gain: EventGain, count: usize, width: usize) -> (String, Color, Vec<Line<'static>>) {
+    let text = |s: &str| -> Vec<Line<'static>> {
+        crate::widgets::wrap_text(s, width)
+            .into_iter()
+            .map(|l| Line::styled(l, fg(theme::TEXT)))
+            .collect()
+    };
+    match gain {
+        EventGain::Gold(n) => (format!("{n} gold"), theme::GOLD, text("Spend it in shops.")),
+        EventGain::Relic => (
+            if count > 1 {
+                format!("{count} random relics")
+            } else {
+                "A random relic".to_string()
+            },
+            theme::ACCENT,
+            text(if count > 1 {
+                "Ones you don't own yet, chosen the way an elite's drop is. You see which \
+                 when you take them."
+            } else {
+                "One you don't own yet, chosen the way an elite's drop is. You see which \
+                 when you take it."
+            }),
+        ),
+        EventGain::Card(_) => (String::new(), theme::TEXT, Vec::new()),
+        EventGain::Heal(p) => (
+            format!("Heal {p}%"),
+            theme::GOOD,
+            text(&format!("Restores {p}% of your max HP, up to full.")),
+        ),
+        EventGain::Pick(PickKind::Upgrade) => (
+            "Upgrade a card".to_string(),
+            theme::SELECT,
+            text("You choose a card in your deck. It becomes its upgraded version."),
+        ),
+        EventGain::Pick(PickKind::Remove) => (
+            "Remove a card".to_string(),
+            theme::SELECT,
+            text(
+                "You choose a card in your deck to remove for good. Eternal cards can't \
+                 be chosen.",
+            ),
+        ),
+        EventGain::Pick(PickKind::Transform) => (
+            "Transform a card".to_string(),
+            theme::SELECT,
+            text(
+                "You choose a card in your deck. It is replaced by a random card, never the same one.",
+            ),
+        ),
+        EventGain::Fight(RoomKind::Elite) => (
+            "An elite fight".to_string(),
+            theme::ATTACK,
+            text("The room becomes a fight against an elite, with an elite's rewards."),
+        ),
+        EventGain::Fight(_) => (
+            "A fight".to_string(),
+            theme::ATTACK,
+            text("The room becomes a fight, with the usual rewards."),
+        ),
     }
 }
 
@@ -547,6 +721,7 @@ fn draw_preview(f: &mut Frame, row: Rect, preview: Preview) {
             );
             draw_card_tooltip(f, bounds, r, TipSide::Beside, card);
         }
+        Preview::Note(_) => {}
         Preview::Relic(relic) => {
             let width = (TIP_W - 4) as usize;
             draw_info_tooltip(

@@ -17,6 +17,10 @@ An option has an optional **cost**, an optional **chance**, and a list of **gain
 - **A chance** makes the gains happen only that often. The cost is paid either way.
 - **Gains** are gold, a random relic, a card, healing, a card from your deck to work on
   (upgrade, remove or transform), or a fight.
+- Rest the mouse on an option (or leave the cursor on it) and every gain is shown under
+  it: a card you would be given is drawn with its keywords explained, and a random
+  relic, healing, gold, a card to work on or a fight gets a short note. Two of the same
+  thing share one note ("2 random relics").
 - An option that works on a card opens the usual card picker. Nothing is paid until you
   have chosen one, and backing out costs nothing. Upgrades show what the card becomes
   first.

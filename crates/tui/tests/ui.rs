@@ -4397,3 +4397,36 @@ fn the_exhaust_pile_only_shows_once_a_card_is_exhausted() {
     assert!(a.exhaust_pile.right() < a.discard_pile.x);
     assert_eq!(a.exhaust_pile.y, a.discard_pile.y);
 }
+
+#[test]
+fn an_event_option_shows_what_it_gives_when_looked_at() {
+    use gloam_core::event_room::EventId;
+    let mut app = at_event(EventId::FacelessSmith);
+    let text = render(&mut app);
+    assert!(
+        !text.contains("A random relic"),
+        "not before the pause\n{text}"
+    );
+    key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Up);
+    app.tick(5000);
+    let text = render(&mut app);
+    // Two relics that aren't picked yet, and the Brand itself with its keywords.
+    assert!(text.contains("2 random relics"), "{text}");
+    assert!(text.contains("Eternal"), "{text}");
+    assert!(text.contains("Brand"), "{text}");
+}
+
+#[test]
+fn an_event_option_that_works_on_a_card_says_so() {
+    use gloam_core::event_room::EventId;
+    let mut app = at_event(EventId::FogPeddler);
+    key(&mut app, KeyCode::Down);
+    app.tick(5000);
+    let text = render(&mut app);
+    assert!(text.contains("Upgrade a card"), "{text}");
+    assert!(
+        text.contains("Unplayable"),
+        "the Haze it adds is explained\n{text}"
+    );
+}

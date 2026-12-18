@@ -11,7 +11,7 @@ use crate::theme;
 use gloam_core::ancient::{Gain, Tier};
 use gloam_core::card::{CardId, CardRef};
 use gloam_core::enemy::EnemyKind;
-use gloam_core::event_room::PickKind;
+use gloam_core::event_room::{Gain as EventGain, PickKind};
 use gloam_core::map::NodeId;
 use gloam_core::relic::RelicId;
 use gloam_core::run::{REST_HEAL_PERCENT, Room, Run, RunError};
@@ -344,6 +344,9 @@ pub enum Choice {
 pub enum Preview {
     Card(CardRef),
     Relic(RelicId),
+    /// Anything else an event option gives: gold, healing, a card to work on, a fight,
+    /// a relic that isn't picked yet.
+    Note(EventGain),
 }
 
 impl Preview {
@@ -357,12 +360,21 @@ impl Preview {
             _ => None,
         }
     }
+
+    /// What an event option gives: the card itself for a card, a note for the rest.
+    pub fn of_event_gain(gain: EventGain) -> Preview {
+        match gain {
+            EventGain::Card(id) => Preview::Card(CardRef::new(id)),
+            other => Preview::Note(other),
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
 pub struct Entry {
     pub choice: Choice,
-    pub preview: Option<Preview>,
+    /// What it gives or takes, shown beside it when it is looked at.
+    pub previews: Vec<Preview>,
     pub title: String,
     pub detail: String,
     pub price: Option<i32>,
@@ -376,13 +388,13 @@ impl Entry {
         matches!(
             self.choice,
             Choice::RewardCard(_) | Choice::ShopRemoval | Choice::Register
-        ) || self.preview.is_some()
+        ) || !self.previews.is_empty()
     }
 
     fn new(choice: Choice, title: impl Into<String>, detail: impl Into<String>) -> Entry {
         Entry {
             choice,
-            preview: None,
+            previews: Vec::new(),
             title: title.into(),
             detail: detail.into(),
             price: None,
@@ -392,7 +404,12 @@ impl Entry {
     }
 
     fn preview(mut self, preview: Option<Preview>) -> Entry {
-        self.preview = preview;
+        self.previews = preview.into_iter().collect();
+        self
+    }
+
+    fn previews(mut self, previews: Vec<Preview>) -> Entry {
+        self.previews = previews;
         self
     }
 
@@ -1143,7 +1160,10 @@ impl App {
                 } else {
                     for (i, (o, ok)) in run.event_options().into_iter().enumerate() {
                         let mut entry =
-                            Entry::new(Choice::EventOption(i), o.label, o.description(run));
+                            Entry::new(Choice::EventOption(i), o.label, o.description(run))
+                                .previews(
+                                    o.gains.iter().map(|g| Preview::of_event_gain(*g)).collect(),
+                                );
                         if !o.is_leaving() {
                             entry = entry.color(theme::SELECT);
                         }
