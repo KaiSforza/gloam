@@ -58,6 +58,7 @@ impl TipDelay {
 /// A thing other than a card that explains itself when the mouse rests on it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HoverTarget {
+    Player,
     Enemy(usize),
     Relic(usize),
 }
@@ -90,6 +91,8 @@ pub enum Hit {
     /// A card in the combat hand.
     Card(usize),
     Enemy(usize),
+    /// The player's own panel in combat.
+    Player,
     EndTurn,
     /// An entry in a menu list.
     Choice(usize),
@@ -476,6 +479,7 @@ impl App {
             {
                 Some(HoverTarget::Enemy(i))
             }
+            Hit::Player => Some(HoverTarget::Player),
             Hit::Relic(i) => Some(HoverTarget::Relic(i)),
             _ => None,
         }
@@ -1775,7 +1779,7 @@ impl App {
             }
             Hit::Deck => self.open_overlay(Overlay::Deck),
             Hit::Options => self.open_options(),
-            Hit::Relic(_) | Hit::OptRow(_) => {}
+            Hit::Relic(_) | Hit::OptRow(_) | Hit::Player => {}
             Hit::Rewards => self.rewards_open = self.run.rewards.is_some(),
             Hit::ConfirmYes
             | Hit::ConfirmMenu

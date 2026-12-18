@@ -85,6 +85,10 @@ fn draw_stage(
 
     let player_rect = Rect::new(area.x + 2, y, PANEL_W, PANEL_H);
     anchors.player = player_rect;
+    hits.push(HitRegion {
+        rect: player_rect,
+        hit: Hit::Player,
+    });
     let who = Combatant::Player;
     draw_player(
         f,

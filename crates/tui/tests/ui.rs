@@ -2827,3 +2827,39 @@ fn nothing_underneath_reacts_while_the_options_are_open() {
     assert_eq!(app.combat.as_ref().unwrap().combat.hand.len(), hand);
     assert_eq!(app.combat.as_ref().unwrap().combat.turn, 1);
 }
+
+#[test]
+fn resting_the_mouse_on_you_lists_your_statuses() {
+    use gloam_core::status::Status;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    hover(&mut app, Hit::Player);
+    app.tick(700);
+    let text = render(&mut app);
+    assert!(text.contains("No buffs or debuffs"), "{text}");
+    app.combat
+        .as_mut()
+        .unwrap()
+        .combat
+        .player
+        .statuses
+        .add(Status::Murk, 2);
+    app.combat
+        .as_mut()
+        .unwrap()
+        .combat
+        .player
+        .statuses
+        .add(Status::Weak, 1);
+    let text = render(&mut app);
+    assert!(
+        text.contains("Murk 2") && text.contains("Turn end: gain 2 Block"),
+        "{text}"
+    );
+    assert!(
+        text.contains("Weak 1") && text.contains("25% less attack damage"),
+        "{text}"
+    );
+    mouse(&mut app, MouseEventKind::Moved, 100, 38);
+    assert!(!render(&mut app).contains("Turn end: gain 2 Block"));
+}

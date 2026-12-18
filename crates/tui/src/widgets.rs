@@ -663,6 +663,38 @@ pub fn enemy_tooltip_lines(c: &Combat, i: usize, width: usize) -> Vec<Line<'stat
     lines
 }
 
+/// What the popup over you says: your numbers and what each status does.
+pub fn player_tooltip_lines(c: &Combat, width: usize) -> Vec<Line<'static>> {
+    let p = &c.player;
+    let mut lines = vec![Line::from(vec![
+        Span::styled(format!("HP {}/{}", p.hp, p.max_hp), bold(theme::HP)),
+        Span::styled(
+            if p.block > 0 {
+                format!("   Block {}", p.block)
+            } else {
+                String::new()
+            },
+            bold(theme::BLOCK),
+        ),
+    ])];
+    let mut any = false;
+    for (s, n) in p.statuses.iter() {
+        any = true;
+        lines.push(Line::raw(""));
+        lines.push(Line::styled(
+            format!("{} {n}", s.name()),
+            bold(theme::status_color(s)),
+        ));
+        for l in wrap_text(&status_text(s, n), width) {
+            lines.push(keyworded(&l, fg(theme::TEXT)));
+        }
+    }
+    if !any {
+        lines.push(Line::styled("No buffs or debuffs.", fg(theme::DIM)));
+    }
+    lines
+}
+
 /// What the popup over a relic says.
 pub fn relic_tooltip_lines(relic: RelicId, width: usize) -> Vec<Line<'static>> {
     let mut lines = vec![Line::styled(

@@ -73,6 +73,8 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
 - **Relics:** the top bar shows one icon per relic. Rest the mouse on one to read it.
 - **Enemies:** rest the mouse on an enemy for its HP, what it will do next, and what
   each of its statuses means. Not shown while you are aiming a card.
+- **You:** rest the mouse on your own panel to see your HP, Block and every buff,
+  debuff and power, with what each one does.
 - **Options (`o` or the gear):** animation speed, tooltip delay (Short 0.3 s, Normal
   0.6 s, Long 1 s), and shortcuts to abandon the run or quit (both ask first). Not
   saved yet.

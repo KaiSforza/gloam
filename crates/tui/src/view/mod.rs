@@ -14,7 +14,8 @@ use crate::combat_ui::enemy_label;
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
-    centered, draw_info_tooltip, enemy_tooltip_lines, relic_tooltip_lines, TipSide, TIP_W,
+    centered, draw_info_tooltip, enemy_tooltip_lines, player_tooltip_lines, relic_tooltip_lines,
+    TipSide, TIP_W,
 };
 use crate::{MIN_HEIGHT, MIN_WIDTH};
 use gloam_core::card::CardRef;
@@ -264,6 +265,20 @@ fn draw_hover(f: &mut Frame, app: &App) {
     let bounds = Rect::new(0, 1, f.area().width, f.area().height.saturating_sub(1));
     let width = (TIP_W - 4) as usize;
     match target {
+        HoverTarget::Player => {
+            let Some(ui) = app.combat.as_ref() else {
+                return;
+            };
+            draw_info_tooltip(
+                f,
+                bounds,
+                app.anchors.player,
+                TipSide::Beside,
+                "The Haunter",
+                theme::ACCENT,
+                player_tooltip_lines(&ui.combat, width),
+            );
+        }
         HoverTarget::Enemy(i) => {
             let (Some(ui), Some(snap)) = (app.combat.as_ref(), app.anchors.enemies.get(i)) else {
                 return;
