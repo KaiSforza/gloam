@@ -435,6 +435,20 @@ impl CardDef {
 
     /// The game words this card uses, once each, in the order they appear
     /// (plus Power for Power cards), for explaining them.
+    /// The cards this card creates, with how many of each.
+    pub fn created_cards(&self) -> Vec<(CardId, u32)> {
+        let mut out: Vec<(CardId, u32)> = Vec::new();
+        for e in &self.effects {
+            if let Effect::AddToHand { card, count } = e {
+                match out.iter_mut().find(|(id, _)| id == card) {
+                    Some((_, n)) => *n += count,
+                    None => out.push((*card, *count)),
+                }
+            }
+        }
+        out
+    }
+
     pub fn keywords(&self) -> Vec<Keyword> {
         let mut out: Vec<Keyword> = Vec::new();
         for seg in self.segments(&Statuses::default(), None) {
@@ -1171,6 +1185,16 @@ mod tests {
             CardId::RecklessDash.upgraded_def().description(),
             "Draw 3. Discard 1 card at random."
         );
+    }
+
+    #[test]
+    fn only_cards_that_add_cards_report_created_ones() {
+        assert_eq!(CardId::Cut.def().created_cards(), vec![]);
+        let storm = CardId::SliverStorm.def().created_cards();
+        assert_eq!(storm.len(), 1);
+        assert_eq!(storm[0].0, CardId::Sliver);
+        let up = CardId::SliverStorm.upgraded_def().created_cards();
+        assert_eq!(up[0].1, storm[0].1 + 1);
     }
 
     #[test]

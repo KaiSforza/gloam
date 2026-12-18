@@ -3106,3 +3106,36 @@ fn intents_show_the_damage_number_and_nothing_more() {
         assert!(!text.contains(name), "{name}\n{text}");
     }
 }
+
+#[test]
+fn a_card_that_creates_cards_shows_a_ghost_of_them_in_its_hover() {
+    use gloam_core::card::CardId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::SliverStorm, CardId::Cut]);
+    ch(&mut app, '1');
+    assert!(
+        !render(&mut app).contains("Creates"),
+        "not before the pause"
+    );
+    app.tick(700);
+    let text = render(&mut app);
+    assert!(text.contains("Creates"), "{text}");
+    // The ghost is a faded Sliver card.
+    assert!(text.contains("╭ Sliver ─"), "{text}");
+    let buf = render_buf(&mut app);
+    let ghost = text.lines().position(|l| l.contains("╭ Sliver ─")).unwrap() as u16;
+    let line = text.lines().nth(ghost as usize).unwrap();
+    let byte = line.find("╭ Sliver ─").unwrap();
+    let x = line[..byte].chars().count() as u16 + 2;
+    assert!(
+        buf[(x, ghost)]
+            .modifier
+            .contains(ratatui::style::Modifier::DIM),
+        "the ghost is faded"
+    );
+    // A card that creates nothing has no ghost.
+    ch(&mut app, '2');
+    app.tick(700);
+    assert!(!render(&mut app).contains("Creates"));
+}

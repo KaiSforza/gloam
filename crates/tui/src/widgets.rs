@@ -9,7 +9,7 @@ use gloam_core::keyword::{split_keywords, Keyword};
 use gloam_core::relic::RelicId;
 use gloam_core::status::{Status, Statuses};
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
-use ratatui::style::{Color, Style};
+use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Clear, Paragraph, Wrap};
 use ratatui::Frame;
@@ -752,6 +752,53 @@ pub fn draw_card_tooltip(f: &mut Frame, bounds: Rect, anchor: Rect, side: TipSid
     let h = lines.len() as u16 + 2;
     let rect = tooltip_rect(bounds, anchor, side, TIP_W, h);
     draw_tooltip_box(f, rect, card, lines);
+    draw_ghosts(f, bounds, rect, card);
+}
+
+/// Cards that this card creates, shown faded next to its popup: a preview,
+/// not something you hold.
+fn draw_ghosts(f: &mut Frame, bounds: Rect, tip: Rect, card: CardRef) {
+    let made = card.def().created_cards();
+    if made.is_empty() {
+        return;
+    }
+    // To the right of the popup if there is room for all of them, else left.
+    let total = made.len() as u16 * (CARD_W + 1);
+    let x0 = if tip.right() + 1 + total <= bounds.right() {
+        tip.right() + 1
+    } else {
+        tip.x.saturating_sub(total).max(bounds.x)
+    };
+    let y = tip
+        .y
+        .min(bounds.bottom().saturating_sub(CARD_H + 1))
+        .max(bounds.y);
+    for (i, (id, count)) in made.into_iter().enumerate() {
+        let r = Rect::new(x0 + i as u16 * (CARD_W + 1), y, CARD_W, CARD_H);
+        let ghost = CardRef::new(id);
+        f.render_widget(Clear, r);
+        draw_card(
+            f,
+            r,
+            ghost,
+            CardLook {
+                selected: false,
+                playable: false,
+            },
+            &plain_segments(ghost),
+        );
+        let buf = f.buffer_mut();
+        for yy in r.y..r.bottom() {
+            for xx in r.x..r.right() {
+                buf[(xx, yy)].set_style(Style::new().add_modifier(Modifier::DIM));
+            }
+        }
+        let label = format!("Creates {count}");
+        f.render_widget(
+            Paragraph::new(Line::styled(label, fg(theme::DIM))).centered(),
+            Rect::new(r.x, r.bottom(), r.width, 1).intersection(bounds),
+        );
+    }
 }
 
 /// The popup, drawn into exactly `rect`.
