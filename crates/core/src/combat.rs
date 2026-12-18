@@ -4,7 +4,7 @@
 //! happened. All randomness comes from the two RNG streams it owns.
 
 use crate::card::{Card, CardDef, CardId, CardKind, CardRef, CardTarget, Effect};
-use crate::enemy::{AiCtx, Enemy, EnemyKind, EnemyMove, MoveAction, phase_for};
+use crate::enemy::{AiCtx, Enemy, EnemyKind, EnemyMove, MoveAction};
 use crate::event::{Combatant, Event};
 use crate::relic::{Relic, RelicId};
 use crate::seed::{Rng, Seed, Stream};
@@ -103,14 +103,14 @@ pub struct Combat {
     pub(crate) glove_used: bool,
     /// Enemies to bring into dead slots once the current action settles.
     /// The flag says whether the newcomer is a minion.
-    pending_spawns: Vec<(usize, EnemyKind, bool)>,
+    pub(crate) pending_spawns: Vec<(usize, EnemyKind, bool)>,
     /// The enemies are taking their turns.
     in_enemy_phase: bool,
     /// Cards to draw fewer at the start of the next turn.
     draw_penalty: u32,
     /// uid for the next card created during the fight.
     next_uid: u32,
-    events: Vec<Event>,
+    pub(crate) events: Vec<Event>,
 }
 
 /// Outgoing attack damage after Strength, Weak and the target's Vulnerable.
@@ -890,42 +890,14 @@ impl Combat {
             self.events.push(Event::CardReturned { card });
         }
         self.each_relic(|r, c| r.on_enemy_death(c, dead));
-        match self.enemies[dead].kind {
-            EnemyKind::SporeCluster => {
-                // Two Sporelings: one where it stood, one in another free
-                // place (or a new one, while the field has room).
-                self.pending_spawns
-                    .push((dead, EnemyKind::Sporeling, false));
-                if let Some(slot) = self.extra_slot() {
-                    self.pending_spawns
-                        .push((slot, EnemyKind::Sporeling, false));
-                }
-            }
-            EnemyKind::TwinBell => {
-                // Its twin flies into a rage.
-                for j in self.living_enemies() {
-                    if self.enemies[j].kind == EnemyKind::TwinBell {
-                        self.events.push(Event::Enraged { enemy: j });
-                        self.apply_status(Combatant::Enemy(j), Status::Strength, 4);
-                    }
-                }
-            }
-            _ => {}
-        }
+        let spec = self.enemies[dead].kind.spec();
+        spec.on_death(self, dead);
     }
 
-    /// A boss gets stronger as it is worn down.
+    /// Whatever an enemy does when it is hurt and lives on (a boss growing stronger).
     fn update_phase(&mut self, i: usize) {
-        if self.enemies[i].kind != EnemyKind::MotherMire {
-            return;
-        }
-        let e = &self.enemies[i];
-        let phase = phase_for(e.hp, e.max_hp);
-        if phase > e.phase {
-            self.enemies[i].phase = phase;
-            self.events.push(Event::PhaseChanged { enemy: i, phase });
-            self.apply_status(Combatant::Enemy(i), Status::Strength, 2);
-        }
+        let spec = self.enemies[i].kind.spec();
+        spec.on_hurt(self, i);
     }
 
     /// Thorns: attacking this enemy hurts you (your Block soaks it up).
@@ -958,7 +930,7 @@ impl Combat {
 
     /// A free place for an extra spawn: an empty slot, else a new one if the
     /// field is not yet full.
-    fn extra_slot(&self) -> Option<usize> {
+    pub(crate) fn extra_slot(&self) -> Option<usize> {
         if let Some(i) = self.free_slot() {
             return Some(i);
         }

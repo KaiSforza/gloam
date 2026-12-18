@@ -1,7 +1,37 @@
 //! Enemy groups. One encounter is one group, fought together.
 
 use crate::enemy::EnemyKind;
+use crate::rewards::RoomKind;
 use crate::seed::Rng;
+
+pub mod brute_and_midges;
+pub mod crawler_and_wraith;
+pub mod drowned_warden;
+pub mod hexed_stag;
+pub mod hound_and_wisp;
+pub mod leech_pair;
+pub mod midge_cloud;
+pub mod mother_mire;
+pub mod pilgrims_procession;
+pub mod spore_garden;
+pub mod toad_and_hound;
+pub mod twin_bells;
+pub mod wisp_swarm;
+pub mod wraith_vigil;
+
+/// Everything an encounter is: one group of enemies, fought together. Each encounter is a
+/// unit struct in its own file under `encounter/`; [`EncounterId::spec`] finds it.
+///
+/// To add one: write its file, add an [`EncounterId`] variant, and list it in
+/// [`EncounterId::ALL`], [`EncounterId::spec`] and the `NORMAL` or `ELITE` list for its
+/// tier. A test checks the lists against the tiers.
+pub trait EncounterSpec: Send + Sync {
+    fn id(&self) -> EncounterId;
+    fn name(&self) -> &'static str;
+    /// Which kind of room it is fought in.
+    fn tier(&self) -> RoomKind;
+    fn enemies(&self) -> &'static [EnemyKind];
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum EncounterId {
@@ -57,68 +87,36 @@ impl EncounterId {
     ];
     pub const BOSS: EncounterId = EncounterId::MotherMire;
 
-    pub fn name(self) -> &'static str {
+    /// The encounter itself.
+    pub fn spec(self) -> &'static dyn EncounterSpec {
         match self {
-            EncounterId::LeechPair => "Leech Pair",
-            EncounterId::WispSwarm => "Wisp Swarm",
-            EncounterId::HoundAndWisp => "Hound and Wisp",
-            EncounterId::ToadAndHound => "Toad and Hound",
-            EncounterId::SporeGarden => "Spore Garden",
-            EncounterId::PilgrimsProcession => "Pilgrims' Procession",
-            EncounterId::DrownedWarden => "The Drowned Warden",
-            EncounterId::TwinBells => "Twin Bells",
-            EncounterId::MotherMire => "Mother Mire",
-            EncounterId::CrawlerAndWraith => "Crawler and Wraith",
-            EncounterId::MidgeCloud => "Midge Cloud",
-            EncounterId::BruteAndMidges => "Brute and Midges",
-            EncounterId::WraithVigil => "Wraith Vigil",
-            EncounterId::HexedStag => "The Hexed Stag",
+            EncounterId::LeechPair => &leech_pair::LeechPair,
+            EncounterId::WispSwarm => &wisp_swarm::WispSwarm,
+            EncounterId::HoundAndWisp => &hound_and_wisp::HoundAndWisp,
+            EncounterId::ToadAndHound => &toad_and_hound::ToadAndHound,
+            EncounterId::SporeGarden => &spore_garden::SporeGarden,
+            EncounterId::PilgrimsProcession => &pilgrims_procession::PilgrimsProcession,
+            EncounterId::DrownedWarden => &drowned_warden::DrownedWarden,
+            EncounterId::TwinBells => &twin_bells::TwinBells,
+            EncounterId::MotherMire => &mother_mire::MotherMire,
+            EncounterId::CrawlerAndWraith => &crawler_and_wraith::CrawlerAndWraith,
+            EncounterId::MidgeCloud => &midge_cloud::MidgeCloud,
+            EncounterId::BruteAndMidges => &brute_and_midges::BruteAndMidges,
+            EncounterId::WraithVigil => &wraith_vigil::WraithVigil,
+            EncounterId::HexedStag => &hexed_stag::HexedStag,
         }
     }
 
+    pub fn name(self) -> &'static str {
+        self.spec().name()
+    }
+
+    pub fn tier(self) -> RoomKind {
+        self.spec().tier()
+    }
+
     pub fn enemies(self) -> &'static [EnemyKind] {
-        match self {
-            EncounterId::LeechPair => &[EnemyKind::MireLeech, EnemyKind::MireLeech],
-            EncounterId::WispSwarm => &[EnemyKind::BogWisp, EnemyKind::BogWisp, EnemyKind::BogWisp],
-            EncounterId::HoundAndWisp => &[EnemyKind::RotHound, EnemyKind::BogWisp],
-            EncounterId::ToadAndHound => &[EnemyKind::LanternToad, EnemyKind::RotHound],
-            EncounterId::SporeGarden => &[
-                EnemyKind::SporeCluster,
-                EnemyKind::CinderMoth,
-                EnemyKind::SporeCluster,
-            ],
-            EncounterId::PilgrimsProcession => &[
-                EnemyKind::GutterRat,
-                EnemyKind::HollowPilgrim,
-                EnemyKind::GutterRat,
-            ],
-            EncounterId::DrownedWarden => &[EnemyKind::DrownedWarden],
-            EncounterId::TwinBells => &[EnemyKind::TwinBell, EnemyKind::TwinBell],
-            EncounterId::CrawlerAndWraith => &[EnemyKind::MarshCrawler, EnemyKind::CandleWraith],
-            EncounterId::MidgeCloud => &[
-                EnemyKind::MireMidge,
-                EnemyKind::MireMidge,
-                EnemyKind::MireMidge,
-                EnemyKind::MireMidge,
-            ],
-            EncounterId::BruteAndMidges => &[
-                EnemyKind::MireMidge,
-                EnemyKind::TallowBrute,
-                EnemyKind::MireMidge,
-            ],
-            EncounterId::WraithVigil => &[
-                EnemyKind::CandleWraith,
-                EnemyKind::MarshCrawler,
-                EnemyKind::CandleWraith,
-            ],
-            EncounterId::HexedStag => &[EnemyKind::HexedStag],
-            // The two Leeches are what she raises again when they fall.
-            EncounterId::MotherMire => &[
-                EnemyKind::MireLeech,
-                EnemyKind::MotherMire,
-                EnemyKind::MireLeech,
-            ],
-        }
+        self.spec().enemies()
     }
 
     pub fn roll_normal(rng: &mut Rng) -> EncounterId {
@@ -134,6 +132,24 @@ impl EncounterId {
 mod tests {
     use super::*;
     use crate::seed::{Seed, Stream};
+
+    #[test]
+    fn the_lists_agree_with_the_tiers() {
+        for e in EncounterId::ALL {
+            assert_eq!(e.spec().id(), e);
+            assert_eq!(
+                EncounterId::NORMAL.contains(&e),
+                e.tier() == RoomKind::Normal,
+                "{e:?}"
+            );
+            assert_eq!(
+                EncounterId::ELITE.contains(&e),
+                e.tier() == RoomKind::Elite,
+                "{e:?}"
+            );
+            assert_eq!(e == EncounterId::BOSS, e.tier() == RoomKind::Boss, "{e:?}");
+        }
+    }
 
     #[test]
     fn encounters_are_grouped() {
