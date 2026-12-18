@@ -1,13 +1,14 @@
 # Gloam: Map, Rest Sites and Shops
 
 The numbers here are defaults chosen to get started. Items marked **(review)** were
-not discussed and are easy to change. Random events are out of scope for now.
+not discussed and are easy to change. Event rooms have a page of their own: [events].
 
 ## Flow of an act
 
 1. Meet the act's ancient and choose one boon.
 2. Pick a node on the map, then play that room.
-3. Fights: win, then optionally claim rewards. Rest and shop: act, then leave.
+3. Fights: win, then optionally claim rewards. Rest and shop: act, then leave. Events:
+   choose, see what happened, then continue.
    Unclaimed rewards stay available until the next room is entered.
 4. Beat the boss to finish the act. The next act has a new map and the next ancient, and
    you arrive at the ancient fully healed (unless you carry the Chalice of Rot).
@@ -32,8 +33,10 @@ it; heading on forfeits them.
 | Elites                 | Floor 6 and up                                    |
 | Rest sites             | Floor 4 and up, never on the second-to-last floor |
 | Shops                  | Floor 3 and up                                    |
-| Back to back           | Elite, rest and shop never follow themselves      |
-| Weights                | Fight 55, rest 14, elite 10, shop 6               |
+| Events                 | Floor 2 and up                                    |
+| Back to back           | Elite, rest, shop and event never follow          |
+|                        | themselves                                        |
+| Weights                | Fight 55, event 12, rest 14, elite 10, shop 6     |
 | At least 3 elites      | Promoted from fights if fewer rolled              |
 
 ## Rest site
@@ -80,4 +83,6 @@ Only 4 non-starter cards exist, so shops currently stock at most 4 cards. **(rev
 - Which enemy groups appear at which node. Elite and boss enemies do not exist yet;
   `Run` only tracks the room, and the caller picks the fight.
 - Boss reward (uses the elite table for now) and the boss relic choice.
-- Random events, treasure rooms.
+- Treasure rooms. More events (see [events]).
+
+[events]: events.md

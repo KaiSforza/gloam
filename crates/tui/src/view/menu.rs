@@ -59,6 +59,32 @@ fn header(app: &App) -> (String, Vec<Line<'static>>) {
                 fg(theme::DIM),
             )],
         ),
+        Screen::Event => match run.event() {
+            Some(e) => {
+                let mut head: Vec<Line<'static>> = wrap(e.id.story(), 90)
+                    .into_iter()
+                    .map(|l| {
+                        Line::styled(
+                            l,
+                            Style::new().fg(theme::TEXT).add_modifier(Modifier::ITALIC),
+                        )
+                    })
+                    .collect();
+                if let Some(result) = &e.result {
+                    head.push(Line::raw(""));
+                    head.extend(
+                        result
+                            .iter()
+                            .map(|l| Line::styled(l.clone(), bold(theme::GOLD))),
+                    );
+                } else {
+                    head.push(Line::raw(""));
+                    head.push(Line::styled("Choose one.", fg(theme::DIM)));
+                }
+                (e.id.name().to_string(), head)
+            }
+            None => (String::new(), Vec::new()),
+        },
         Screen::Shop => (
             "The Peddler".to_string(),
             vec![Line::styled(
@@ -103,6 +129,25 @@ fn header(app: &App) -> (String, Vec<Line<'static>>) {
             (String::new(), Vec::new())
         }
     }
+}
+
+/// `text` broken into lines of at most `width` columns.
+fn wrap(text: &str, width: usize) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    let mut line = String::new();
+    for word in text.split_whitespace() {
+        if !line.is_empty() && line.chars().count() + 1 + word.chars().count() > width {
+            lines.push(std::mem::take(&mut line));
+        }
+        if !line.is_empty() {
+            line.push(' ');
+        }
+        line.push_str(word);
+    }
+    if !line.is_empty() {
+        lines.push(line);
+    }
+    lines
 }
 
 /// The score breakdown: a row per thing earned, the time, and the total.
@@ -394,6 +439,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     let mut heading = vec![Span::styled(format!(" {title} "), bold(theme::TEXT))];
     let room = match app.screen() {
         Screen::Rest if app.picking.is_none() => Some(gloam_core::map::NodeKind::Rest),
+        Screen::Event if app.picking.is_none() => Some(gloam_core::map::NodeKind::Event),
         _ => None,
     };
     if let Some(kind) = room {

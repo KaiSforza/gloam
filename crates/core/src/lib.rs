@@ -6,6 +6,7 @@ pub mod combat;
 pub mod encounter;
 pub mod enemy;
 pub mod event;
+pub mod event_room;
 pub mod history;
 pub mod keyword;
 pub mod map;

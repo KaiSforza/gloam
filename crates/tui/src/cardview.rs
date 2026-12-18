@@ -35,11 +35,12 @@ impl CardSort {
     }
 }
 
-const KINDS: [CardKind; 4] = [
+const KINDS: [CardKind; 5] = [
     CardKind::Attack,
     CardKind::Skill,
     CardKind::Power,
     CardKind::StatusCard,
+    CardKind::Curse,
 ];
 
 const RARITIES: [CardRarity; 5] = [

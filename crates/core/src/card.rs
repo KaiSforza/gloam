@@ -14,6 +14,9 @@ pub enum CardKind {
     Power,
     /// Junk that enemies put in your deck (shown as "Status").
     StatusCard,
+    /// Junk you take on by choice (an event's bargain). It stays until you
+    /// pay to remove it.
+    Curse,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -587,10 +590,15 @@ pub enum CardId {
     // Junk added by enemies.
     /// Unplayable; hurts if it is still in your hand at the end of your turn.
     Burn,
+    // Curses taken on in events.
+    /// Unplayable, and does nothing: a dead card.
+    Doubt,
+    /// Unplayable; hurts if it is still in your hand at the end of your turn.
+    Ache,
 }
 
 impl CardId {
-    pub const ALL: [CardId; 33] = [
+    pub const ALL: [CardId; 35] = [
         CardId::Cut,
         CardId::Shroud,
         CardId::Fade,
@@ -624,6 +632,8 @@ impl CardId {
         CardId::Ambush,
         CardId::FleetingCut,
         CardId::Burn,
+        CardId::Doubt,
+        CardId::Ache,
     ];
 
     /// Cards that can appear as combat rewards and in shops: everything but
@@ -662,7 +672,7 @@ impl CardId {
         use CardRarity::*;
         match self {
             CardId::Cut | CardId::Shroud | CardId::Fade | CardId::Sting => Starter,
-            CardId::Sliver | CardId::Burn => Special,
+            CardId::Sliver | CardId::Burn | CardId::Doubt | CardId::Ache => Special,
             CardId::VenomKiss
             | CardId::FesteringCut
             | CardId::CreepingRot
@@ -902,6 +912,10 @@ impl CardId {
             CardId::Burn => CardDef::new("Burn", 0, StatusCard, T::None, vec![])
                 .unplayable()
                 .end_of_turn_in_hand(vec![TakeDamage(2)]),
+            CardId::Doubt => CardDef::new("Doubt", 0, Curse, T::None, vec![]).unplayable(),
+            CardId::Ache => CardDef::new("Ache", 0, Curse, T::None, vec![])
+                .unplayable()
+                .end_of_turn_in_hand(vec![TakeDamage(1)]),
             CardId::FleetingCut => CardDef::new(
                 "Fleeting Cut",
                 0,
@@ -957,7 +971,7 @@ impl CardId {
             CardId::ColdRush => d.plus_draw(1),
             CardId::Ambush | CardId::FleetingCut => d.plus_damage(3),
             // Junk can't be improved.
-            CardId::Burn => d.upgraded = false,
+            CardId::Burn | CardId::Doubt | CardId::Ache => d.upgraded = false,
         }
         d
     }
@@ -992,6 +1006,12 @@ impl CardRef {
 
     pub fn def(self) -> CardDef {
         self.id.def_for(self.upgraded)
+    }
+
+    /// Whether an upgrade would improve it: not if it already is, and never
+    /// junk.
+    pub fn upgradable(self) -> bool {
+        !self.upgraded && !matches!(self.def().kind, CardKind::StatusCard | CardKind::Curse)
     }
 }
 
@@ -1049,14 +1069,20 @@ mod tests {
         for id in CardId::ALL {
             assert!(seen.insert(id), "{id:?} listed twice");
         }
-        assert_eq!(seen.len(), 33);
+        assert_eq!(seen.len(), 35);
     }
 
     #[test]
     fn reward_pool_is_everything_but_starters_and_created_cards() {
         let expected: Vec<CardId> = CardId::ALL
             .into_iter()
-            .filter(|c| !STARTERS.contains(c) && !matches!(c, CardId::Sliver | CardId::Burn))
+            .filter(|c| {
+                !STARTERS.contains(c)
+                    && !matches!(
+                        c,
+                        CardId::Sliver | CardId::Burn | CardId::Doubt | CardId::Ache
+                    )
+            })
             .collect();
         assert_eq!(CardId::REWARD_POOL.to_vec(), expected);
         for c in haunter_starter_deck() {
@@ -1081,7 +1107,10 @@ mod tests {
             .into_iter()
             .filter(|c| c.rarity() == CardRarity::Special)
             .collect();
-        assert_eq!(special, vec![CardId::Sliver, CardId::Burn]);
+        assert_eq!(
+            special,
+            vec![CardId::Sliver, CardId::Burn, CardId::Doubt, CardId::Ache]
+        );
     }
 
     #[test]
@@ -1110,7 +1139,7 @@ mod tests {
     #[test]
     fn every_card_has_a_real_upgrade() {
         for id in CardId::ALL {
-            if id.def().kind == CardKind::StatusCard {
+            if matches!(id.def().kind, CardKind::StatusCard | CardKind::Curse) {
                 continue;
             }
             let (base, up) = (id.def(), id.upgraded_def());
@@ -1144,6 +1173,23 @@ mod tests {
             CardId::Burn.def().description()
         );
         assert!(!CardId::Burn.upgraded_def().upgraded);
+    }
+
+    #[test]
+    fn curses_are_unplayable_and_cannot_be_upgraded() {
+        for id in [CardId::Doubt, CardId::Ache] {
+            let d = id.def();
+            assert!(d.unplayable && d.kind == CardKind::Curse, "{id:?}");
+            assert!(!CardRef::new(id).upgradable());
+            assert!(!id.upgraded_def().upgraded);
+        }
+        assert_eq!(CardId::Doubt.def().description(), "Unplayable.");
+        assert_eq!(
+            CardId::Ache.def().description(),
+            "Unplayable. End of turn, if in hand: Take 1 damage."
+        );
+        assert!(CardRef::new(CardId::Cut).upgradable());
+        assert!(!CardRef::upgraded(CardId::Cut).upgradable());
     }
 
     #[test]

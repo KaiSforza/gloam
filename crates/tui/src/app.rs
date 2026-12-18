@@ -11,6 +11,7 @@ use crate::theme;
 use gloam_core::ancient::{Gain, Tier};
 use gloam_core::card::{CardId, CardRef};
 use gloam_core::enemy::EnemyKind;
+use gloam_core::event_room::PickKind;
 use gloam_core::map::NodeId;
 use gloam_core::relic::RelicId;
 use gloam_core::run::{REST_HEAL_PERCENT, Room, Run, RunError};
@@ -274,6 +275,7 @@ pub enum Screen {
     Rewards,
     Rest,
     Shop,
+    Event,
     ActComplete,
     Map,
 }
@@ -284,6 +286,8 @@ pub enum Pick {
     RestUpgrade,
     RestRemove,
     ShopRemoval,
+    /// A card for an event option (index into the event's options).
+    Event(usize),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -307,6 +311,8 @@ pub enum Choice {
     RestUpgrade,
     RestRemove,
     ShopRemoval,
+    /// An option of an event room.
+    EventOption(usize),
     Pick(usize),
     BackFromPick,
     BuyCard(usize),
@@ -422,6 +428,8 @@ pub fn run_error_text(e: RunError) -> &'static str {
         RunError::AlreadySold => "Already sold.",
         RunError::AlreadyUpgraded => "That card is already upgraded.",
         RunError::CannotHeal => "The Chalice of Rot forbids healing.",
+        RunError::Unavailable => "You can't do that right now.",
+        RunError::NeedsCard => "Choose a card first.",
     }
 }
 
@@ -887,6 +895,7 @@ impl App {
             match self.run.room {
                 Some(Room::Rest) => Screen::Rest,
                 Some(Room::Shop(_)) => Screen::Shop,
+                Some(Room::Event(_)) => Screen::Event,
                 _ if self.run.is_finished_victory() => Screen::Victory,
                 _ if self.run.act_complete => Screen::ActComplete,
                 _ => Screen::Map,
@@ -943,7 +952,8 @@ impl App {
 
     pub fn entries(&self) -> Vec<Entry> {
         let run = &self.run;
-        if let Some(pick) = self.picking {
+        if self.picking.is_some() {
+            let kind = self.pick_kind();
             let mut v: Vec<Entry> = run
                 .deck
                 .iter()
@@ -956,11 +966,15 @@ impl App {
                     } else {
                         theme::kind_color(def.kind)
                     };
-                    if pick == Pick::RestUpgrade {
+                    if kind == Some(PickKind::Upgrade) {
                         // Show what the upgrade does: before, then after.
-                        if def.upgraded {
-                            return Entry::new(Choice::Pick(i), title, "Already upgraded.")
-                                .enabled(false);
+                        if !card.upgradable() {
+                            let why = if card.upgraded {
+                                "Already upgraded."
+                            } else {
+                                "Can't be improved."
+                            };
+                            return Entry::new(Choice::Pick(i), title, why).enabled(false);
                         }
                         let up = card.id.upgraded_def();
                         let detail = format!(
@@ -1112,6 +1126,22 @@ impl App {
                     ),
                     Entry::new(Choice::Leave, "Leave", "Move on without doing anything."),
                 ]
+            }
+            Screen::Event => {
+                let mut v = Vec::new();
+                if run.event().is_some_and(|e| e.result.is_some()) {
+                    v.push(Entry::new(Choice::Leave, "Continue", "Back to the map."));
+                } else {
+                    for (i, (o, ok)) in run.event_options().into_iter().enumerate() {
+                        let mut entry =
+                            Entry::new(Choice::EventOption(i), o.label, o.description(run));
+                        if !o.is_leaving() {
+                            entry = entry.color(theme::SELECT);
+                        }
+                        v.push(entry.enabled(ok));
+                    }
+                }
+                v
             }
             Screen::Shop => {
                 let mut v = Vec::new();
@@ -1369,6 +1399,19 @@ impl App {
                 self.picking = Some(Pick::ShopRemoval);
                 Ok(())
             }
+            Choice::EventOption(i) => {
+                let needs_card = self
+                    .run
+                    .event_options()
+                    .get(i)
+                    .is_some_and(|(o, ok)| *ok && o.pick().is_some());
+                if needs_card {
+                    self.picking = Some(Pick::Event(i));
+                    Ok(())
+                } else {
+                    self.run.event_choose(i)
+                }
+            }
             Choice::Pick(i) => {
                 self.pick_preview = None;
                 let pick = self.picking.take();
@@ -1376,6 +1419,7 @@ impl App {
                     Some(Pick::RestUpgrade) => self.run.rest_upgrade(i).map(|_| ()),
                     Some(Pick::RestRemove) => self.run.rest_remove(i).map(|_| ()),
                     Some(Pick::ShopRemoval) => self.run.buy_removal(i).map(|_| ()),
+                    Some(Pick::Event(option)) => self.run.event_pick(option, i),
                     None => Ok(()),
                 }
             }
@@ -1386,6 +1430,7 @@ impl App {
             }
             Choice::BuyCard(i) => self.run.buy_card(i),
             Choice::BuyRelic(i) => self.run.buy_relic(i),
+            Choice::Leave if self.run.event().is_some() => self.run.leave_event(),
             Choice::Leave => self.run.leave_room(),
             Choice::Register => Ok(()),
             Choice::NextAct => {
@@ -1766,6 +1811,19 @@ impl App {
         }
     }
 
+    /// What the card being picked from the deck is for.
+    pub fn pick_kind(&self) -> Option<PickKind> {
+        match self.picking? {
+            Pick::RestUpgrade => Some(PickKind::Upgrade),
+            Pick::RestRemove | Pick::ShopRemoval => Some(PickKind::Remove),
+            Pick::Event(option) => self
+                .run
+                .event_options()
+                .get(option)
+                .and_then(|(o, _)| o.pick()),
+        }
+    }
+
     fn activate_cursor(&mut self) {
         let entries = self.entries();
         let Some(entry) = entries.get(self.cursor) else {
@@ -1779,7 +1837,7 @@ impl App {
             });
             return;
         }
-        if self.picking == Some(Pick::RestUpgrade) {
+        if self.pick_kind() == Some(PickKind::Upgrade) {
             match entry.choice {
                 // The first Enter shows the card and what it becomes; the
                 // second one upgrades it.

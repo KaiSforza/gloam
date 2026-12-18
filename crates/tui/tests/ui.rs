@@ -676,9 +676,12 @@ fn bot_step(app: &mut App) -> bool {
         Screen::GameOver | Screen::Victory | Screen::Title | Screen::Library | Screen::History => {
             return false;
         }
-        Screen::Ancient | Screen::Map | Screen::Rewards | Screen::Rest | Screen::ActComplete => {
-            key(app, KeyCode::Enter)
-        }
+        Screen::Ancient
+        | Screen::Map
+        | Screen::Rewards
+        | Screen::Rest
+        | Screen::Event
+        | Screen::ActComplete => key(app, KeyCode::Enter),
         Screen::Shop => {
             // Walk to the last entry (Leave) and take it.
             for _ in 0..20 {
@@ -1443,7 +1446,7 @@ fn the_library_opens_from_the_menu_and_returns_to_it() {
     assert_eq!(app.screen(), Screen::Library);
     let text = render(&mut app);
     assert!(
-        text.contains("Library") && text.contains("Cards (33)"),
+        text.contains("Library") && text.contains("Cards (35)"),
         "{text}"
     );
     assert!(text.contains("Cut") && text.contains("Shroud"), "{text}");
@@ -1504,7 +1507,7 @@ fn every_card_can_be_reached_and_seen_in_the_library() {
         assert!(text.contains(id.rarity().name()), "{text}");
         key(&mut app, KeyCode::Right);
     }
-    assert_eq!(app.library.cursor, 32, "stops at the last card");
+    assert_eq!(app.library.cursor, 34, "stops at the last card");
 }
 
 #[test]
@@ -1521,7 +1524,7 @@ fn the_card_grid_scrolls_by_rows() {
     key(&mut app, KeyCode::Up);
     assert_eq!((app.library.cursor, app.library.scroll), (0, 0));
     key(&mut app, KeyCode::End);
-    assert_eq!(app.library.cursor, 32);
+    assert_eq!(app.library.cursor, 34);
     assert_eq!(app.library.scroll, 3);
 }
 
@@ -4172,4 +4175,158 @@ fn the_history_works_with_the_mouse() {
     render(&mut app);
     click_hit(&mut app, Hit::LibBack);
     assert_eq!(app.screen(), Screen::Title);
+}
+
+// ---- event rooms -----------------------------------------------------------
+
+fn at_event(id: gloam_core::event_room::EventId) -> App {
+    use gloam_core::event_room::EventRoom;
+    use gloam_core::run::Room;
+    let mut app = App::new(seed());
+    app.run.offers.clear();
+    app.run.room = Some(Room::Event(EventRoom { id, result: None }));
+    app
+}
+
+#[test]
+fn an_event_room_shows_its_story_and_what_each_option_costs() {
+    use gloam_core::event_room::EventId;
+    let mut app = at_event(EventId::KnuckleboneHag);
+    assert_eq!(app.screen(), Screen::Event);
+    let text = render(&mut app);
+    for want in [
+        "The Knucklebone Hag",
+        "rattling bones",
+        "Wager gold",
+        "Lose 40 gold.",
+        "50% chance: Gain 120 gold.",
+        "Walk on",
+    ] {
+        assert!(text.contains(want), "{want} missing\n{text}");
+    }
+}
+
+#[test]
+fn choosing_an_option_shows_what_happened_and_then_continues_to_the_map() {
+    use gloam_core::event_room::EventId;
+    let mut app = at_event(EventId::PaleTithe);
+    key(&mut app, KeyCode::Down); // take the coin
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.run.gold, 99 + 150);
+    let text = render(&mut app);
+    assert!(text.contains("You gain 150 gold."), "{text}");
+    assert!(text.contains("Ache joins your deck."), "{text}");
+    assert!(
+        text.contains("Continue") && !text.contains("Take the relic"),
+        "{text}"
+    );
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Map);
+}
+
+#[test]
+fn an_option_you_cannot_afford_is_refused() {
+    use gloam_core::event_room::EventId;
+    let mut app = at_event(EventId::KnuckleboneHag);
+    app.run.gold = 10;
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.run.gold, 10);
+    assert_eq!(app.screen(), Screen::Event, "still choosing");
+    assert!(app.notice.is_some());
+}
+
+#[test]
+fn walking_on_leaves_at_once() {
+    use gloam_core::event_room::EventId;
+    let mut app = at_event(EventId::MirrorPool);
+    key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Map);
+}
+
+#[test]
+fn the_shrine_upgrades_a_card_you_choose_after_showing_what_it_becomes() {
+    use gloam_core::event_room::EventId;
+    let mut app = at_event(EventId::WickShrine);
+    key(&mut app, KeyCode::Enter); // Light a wick
+    assert!(app.picking.is_some());
+    let text = render(&mut app);
+    assert!(text.contains("Choose a card"), "{text}");
+    key(&mut app, KeyCode::Enter); // the first card: shows the preview
+    assert!(app.pick_preview.is_some());
+    assert!(!app.run.deck[0].upgraded);
+    key(&mut app, KeyCode::Enter); // confirm
+    assert!(app.run.deck[0].upgraded);
+    assert_eq!(app.run.hp, 70 - 5, "paid only now");
+    assert!(app.picking.is_none());
+    assert!(render(&mut app).contains("is upgraded."));
+}
+
+#[test]
+fn backing_out_of_the_card_choice_costs_nothing() {
+    use gloam_core::event_room::EventId;
+    let mut app = at_event(EventId::WickShrine);
+    key(&mut app, KeyCode::Down); // Snuff a wick: 50 gold
+    key(&mut app, KeyCode::Enter);
+    assert!(app.picking.is_some());
+    key(&mut app, KeyCode::Esc);
+    assert!(app.picking.is_none());
+    assert_eq!((app.run.gold, app.run.deck.len()), (99, 12));
+    assert_eq!(app.screen(), Screen::Event);
+    // And doing it takes the card out for the price.
+    key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!((app.run.gold, app.run.deck.len()), (49, 11));
+}
+
+#[test]
+fn the_pool_transforms_the_card_you_choose() {
+    use gloam_core::event_room::EventId;
+    let mut app = at_event(EventId::MirrorPool);
+    let old = app.run.deck[0].id;
+    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Enter);
+    assert_ne!(app.run.deck[0].id, old);
+    assert_eq!(app.run.deck.len(), 12);
+}
+
+#[test]
+fn following_the_light_starts_an_elite_fight() {
+    use gloam_core::event_room::EventId;
+    let mut app = at_event(EventId::LampInTheReeds);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Combat);
+    assert_eq!(
+        app.combat.as_ref().unwrap().kind,
+        gloam_core::rewards::RoomKind::Elite
+    );
+}
+
+#[test]
+fn event_rooms_are_on_the_map_and_in_the_legend() {
+    let mut app = App::new(seed());
+    app.run.offers.clear();
+    let start = app.run.map.start_nodes()[0];
+    app.run.map.nodes[start].kind = gloam_core::map::NodeKind::Event;
+    let text = render(&mut app);
+    assert!(text.contains("Event"), "{text}");
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Event);
+}
+
+#[test]
+fn curses_are_dark_cards_that_cannot_be_played() {
+    use gloam_core::card::{CardId, CardRef};
+    let mut app = App::new(seed());
+    app.run.offers.clear();
+    app.run.deck.push(CardRef::new(CardId::Doubt));
+    ch(&mut app, 'd');
+    let text = render(&mut app);
+    assert!(text.contains("Doubt") && text.contains("Curse"), "{text}");
+    assert_eq!(
+        gloam_tui::theme::card_border(CardId::Doubt),
+        gloam_tui::theme::CURSE_GRAY
+    );
 }

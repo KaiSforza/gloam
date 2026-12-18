@@ -406,6 +406,7 @@ pub(crate) fn pick_title(pick: Pick) -> &'static str {
         Pick::RestUpgrade => "Upgrade which card?",
         Pick::RestRemove => "Remove which card?",
         Pick::ShopRemoval => "Pay to remove which card?",
+        Pick::Event(_) => "Choose a card",
     }
 }
 

@@ -96,6 +96,7 @@ pub fn kind_color(kind: NodeKind) -> Color {
         NodeKind::Elite => theme::BAD,
         NodeKind::Rest => theme::GOOD,
         NodeKind::Shop => theme::GOLD,
+        NodeKind::Event => theme::KEYWORD,
         NodeKind::Boss => theme::POWER,
     }
 }
@@ -106,6 +107,9 @@ fn kind_blurb(kind: NodeKind) -> &'static str {
         NodeKind::Elite => "A dangerous fight. Rewards: gold, a card and a relic.",
         NodeKind::Rest => "A quiet place. Heal, or remove a card from your deck.",
         NodeKind::Shop => "Spend gold on cards, relics and card removal.",
+        NodeKind::Event => {
+            "Something unknown: a story with choices. A gamble, a bargain or a trap."
+        }
         NodeKind::Boss => "The guardian of this act.",
     }
 }
@@ -165,6 +169,7 @@ pub fn draw_overlay(f: &mut Frame, area: Rect, app: &mut App) {
         NodeKind::Elite,
         NodeKind::Rest,
         NodeKind::Shop,
+        NodeKind::Event,
         NodeKind::Boss,
     ] {
         lines.push(Line::from(vec![
@@ -394,6 +399,7 @@ fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
         NodeKind::Elite,
         NodeKind::Rest,
         NodeKind::Shop,
+        NodeKind::Event,
         NodeKind::Boss,
     ] {
         lines.push(Line::from(vec![
@@ -544,6 +550,7 @@ mod tests {
             NodeKind::Elite,
             NodeKind::Rest,
             NodeKind::Shop,
+            NodeKind::Event,
             NodeKind::Boss,
         ] {
             for visited in [false, true] {

@@ -9,6 +9,7 @@ use crate::widgets::{
     CARD_H, CARD_W, CardLook, TIP_W, draw_card, draw_tooltip_box, plain_segments, tooltip_lines,
 };
 use gloam_core::card::CardRef;
+use gloam_core::event_room::PickKind;
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
@@ -40,10 +41,14 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         return;
     }
 
-    let hint = match pick {
-        Pick::RestUpgrade => "Choose a card to improve. You will see what it becomes first.",
-        Pick::RestRemove => "Choose a card to remove from your deck for good.",
-        Pick::ShopRemoval => "Choose a card to pay to remove from your deck.",
+    let kind = app.pick_kind();
+    let hint = match (pick, kind) {
+        (_, Some(PickKind::Upgrade)) => {
+            "Choose a card to improve. You will see what it becomes first."
+        }
+        (Pick::ShopRemoval, _) => "Choose a card to pay to remove from your deck.",
+        (_, Some(PickKind::Transform)) => "Choose a card to turn into a random one.",
+        _ => "Choose a card to remove from your deck for good.",
     };
     f.render_widget(
         Paragraph::new(vec![
@@ -72,7 +77,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         .map(|&card| Item {
             card,
             // Already upgraded cards can't be upgraded again.
-            dim: pick == Pick::RestUpgrade && card.upgraded,
+            dim: kind == Some(PickKind::Upgrade) && !card.upgradable(),
         })
         .collect();
     let cursor = app.cursor.min(back);

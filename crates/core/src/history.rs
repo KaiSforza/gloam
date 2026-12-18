@@ -4,7 +4,7 @@
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum HistoryKind {
-    /// A room entered. `name` is its kind (Fight, Elite, Rest, Shop, Boss).
+    /// A room entered. `name` is its kind (Fight, Elite, Rest, Shop, Event, Boss).
     Room,
     /// A fight ended. `name` lists the enemies it opened with; `n1` HP going
     /// in, `n2` HP coming out, `n3` turns, `n4` enemies killed; `note` is
@@ -31,6 +31,9 @@ pub enum HistoryKind {
     CardUpgraded,
     /// Rested: `n1` is the HP healed.
     Rest,
+    /// An event room: `name` is the event, `note` what was chosen (with
+    /// " (lost)" if a gamble failed).
+    Event,
 }
 
 impl HistoryKind {
@@ -48,6 +51,7 @@ impl HistoryKind {
             HistoryKind::CardRemoved => "card_removed",
             HistoryKind::CardUpgraded => "card_upgraded",
             HistoryKind::Rest => "rest",
+            HistoryKind::Event => "event",
         }
     }
 }

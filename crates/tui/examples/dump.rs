@@ -206,6 +206,27 @@ fn main() {
         h.set_history(rows);
         println!("=== history ===\n{}", text(&mut h));
     }
+    if args.iter().any(|a| a == "event") {
+        use gloam_core::event_room::{EventId, EventRoom};
+        use gloam_core::run::Room;
+        let mut e = App::new(seed);
+        e.run.offers.clear();
+        e.run.room = Some(Room::Event(EventRoom {
+            id: EventId::KnuckleboneHag,
+            result: None,
+        }));
+        println!("=== event ===\n{}", text(&mut e));
+        press(&mut e, KeyCode::Enter);
+        println!("=== event, after ===\n{}", text(&mut e));
+        let mut s = App::new(seed);
+        s.run.offers.clear();
+        s.run.room = Some(Room::Event(EventRoom {
+            id: EventId::WickShrine,
+            result: None,
+        }));
+        press(&mut s, KeyCode::Enter);
+        println!("=== shrine, picking ===\n{}", text(&mut s));
+    }
     if args.iter().any(|a| a == "deck") {
         press(&mut app, KeyCode::Char('d'));
         press(&mut app, KeyCode::Char('f'));

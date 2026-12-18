@@ -1,7 +1,7 @@
 # Cards
 
-33 cards: 4 starters, 27 you can be offered, and 2 that only exist mid-fight (the
-Sliver token and the Burn status card). Numbers are base values,
+35 cards: 4 starters, 27 you can be offered, 2 that only exist mid-fight (the Sliver
+token and the Burn status card) and 2 curses from events. Numbers are base values,
 before Strength, Weak, Dexterity and so on.
 
 Rarity decides how often a card shows up (see [rewards]) and what it costs in a shop
@@ -102,6 +102,16 @@ go away when the fight ends.
 | ---- | ---- | --------------------------------------------------- | ----------- |
 | Burn | -    | Unplayable. End of turn, if in hand: Take 2 damage. | Cinder Moth |
 
+## Curses
+
+Cards you take on by choice, from an [event]. They never appear as rewards, can't be
+upgraded, and stay in your deck until removed (or transformed).
+
+| Card  | Cost | Effect                                              | From           |
+| ----- | ---- | --------------------------------------------------- | -------------- |
+| Doubt | -    | Unplayable.                                         | The Pale Tithe |
+| Ache  | -    | Unplayable. End of turn, if in hand: Take 1 damage. | The Pale Tithe |
+
 ## Upgrades
 
 At a rest site you can **upgrade a card** instead of resting (or removing a card). Each
@@ -157,3 +167,4 @@ gets a popup that says what the card's upgrade does and explains each of its gam
 The explanations live in `crates/core/src/keyword.rs`.
 
 [rewards]: design.md
+[event]: events.md

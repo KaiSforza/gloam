@@ -13,6 +13,7 @@ use crate::card::{CardRef, haunter_starter_deck};
 use crate::combat::{Combat, Phase};
 use crate::encounter::EncounterId;
 use crate::enemy::EnemyKind;
+use crate::event_room::{EventId, EventRoom};
 use crate::history::{HistoryEntry, HistoryKind};
 use crate::map::{Map, NodeId, NodeKind};
 use crate::relic::RelicId;
@@ -55,6 +56,10 @@ pub enum RunError {
     AlreadyUpgraded,
     /// The Chalice of Rot stops all healing from rests.
     CannotHeal,
+    /// You can't take that option now (too dear, or nothing to use it on).
+    Unavailable,
+    /// That option works on a card from your deck: choose one.
+    NeedsCard,
 }
 
 /// The room the player is currently in, until it is finished.
@@ -65,6 +70,7 @@ pub enum Room {
     Boss,
     Rest,
     Shop(Shop),
+    Event(EventRoom),
 }
 
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
@@ -97,6 +103,8 @@ pub struct Run {
     pub act_complete: bool,
     /// Cards removed at shops so far (raises the price).
     pub removals: u32,
+    /// The events met so far this run (they don't repeat until all have been).
+    pub events_seen: Vec<EventId>,
     /// What the run has done, for scoring.
     pub stats: RunStats,
     /// Everything that happened, in order.
@@ -137,6 +145,7 @@ impl Run {
             left_room: None,
             act_complete: false,
             removals: 0,
+            events_seen: Vec::new(),
             stats: RunStats::default(),
             history: Vec::new(),
             won: false,
@@ -202,7 +211,7 @@ impl Run {
     }
 
     /// Add an entry to the history, stamped with the act and floor.
-    fn log(&mut self, mut entry: HistoryEntry) {
+    pub(crate) fn log(&mut self, mut entry: HistoryEntry) {
         entry.act = self.act;
         entry.floor = self
             .position
@@ -280,6 +289,17 @@ impl Run {
                     .stream_n(Stream::Shop, self.act * 1000 + id as u32);
                 Room::Shop(Shop::roll(&self.relics, self.removals, &mut rng))
             }
+            NodeKind::Event => {
+                let mut rng = self
+                    .seed
+                    .stream_n(Stream::Events, 10_000 + self.act * 1000 + id as u32);
+                let event = EventId::roll(&self.events_seen, &mut rng);
+                self.events_seen.push(event);
+                Room::Event(EventRoom {
+                    id: event,
+                    result: None,
+                })
+            }
         });
         Ok(kind)
     }
@@ -354,7 +374,7 @@ impl Run {
             return Err(RunError::WrongRoom);
         }
         let card = self.deck.get_mut(deck_index).ok_or(RunError::BadChoice)?;
-        if card.upgraded {
+        if !card.upgradable() {
             return Err(RunError::AlreadyUpgraded);
         }
         card.upgraded = true;
@@ -369,7 +389,7 @@ impl Run {
 
     /// Whether the deck has any card left to upgrade.
     pub fn has_upgradable_card(&self) -> bool {
-        self.deck.iter().any(|c| !c.upgraded)
+        self.deck.iter().any(|c| c.upgradable())
     }
 
     // ---- shop -----------------------------------------------------------
@@ -523,7 +543,7 @@ impl Run {
         self.hp += n;
     }
 
-    fn lose_max_hp(&mut self, n: i32) {
+    pub(crate) fn lose_max_hp(&mut self, n: i32) {
         self.max_hp -= n;
         self.hp = self.hp.min(self.max_hp);
     }

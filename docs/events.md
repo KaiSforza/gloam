@@ -1,0 +1,61 @@
+# Event Rooms
+
+The `?` rooms on the map. You walk into a short story with two or three choices. Each
+choice says what it costs and what it gives before you pick it, and the text on the
+button is made from the same data as the effect, so the two can't drift apart.
+
+Events show up from floor 2, weighted 12 against fight 55, rest 14, elite 10 and shop 6,
+and never back to back on a path. An event you have met doesn't come again until you
+have met them all.
+
+## How an option works
+
+An option has an optional **cost**, an optional **chance**, and a list of **gains**.
+
+- **Costs** are gold, a share of your max HP taken as damage (this can't kill you), or
+  max HP. An option you can't pay for, or that has nothing to work on, is grayed out.
+- **A chance** makes the gains happen only that often. The cost is paid either way.
+- **Gains** are gold, a random relic, a card, healing, a card from your deck to work on
+  (upgrade, remove or transform), or a fight.
+- An option that works on a card opens the usual card picker. Nothing is paid until you
+  have chosen one, and backing out costs nothing. Upgrades show what the card becomes
+  first.
+- After you choose, the screen says what happened and offers Continue. Walking on has no
+  result screen: it leaves at once.
+- What you chose is kept in the run history (kind `event`, with " (lost)" after a gamble
+  that failed).
+
+Rolls use the `Events` stream, keyed by act and room, so a seed always plays the same.
+
+## The events
+
+| Event               | Kind   | Choices                                                |
+| ------------------- | ------ | ------------------------------------------------------ |
+| The Knucklebone Hag | Gamble | 40 gold for 50% to win 120. 15% HP for 40% at a relic. |
+| The Wick Shrine     | Shrine | 8% HP: upgrade a card. 50 gold: remove a card.         |
+| The Mirror Pool     | Shrine | Transform a card (free), or drink to heal 25%.         |
+| The Pale Tithe      | Curse  | A relic and a Doubt, or 150 gold and an Ache.          |
+| A Lamp in the Reeds | Ambush | Follow the light: an elite fight and its rewards.      |
+
+Every event can also be walked past. The ambush fight is saved like any other, as it
+was before it began.
+
+## Curses
+
+A curse is a card you take on by choice. It is a new kind of card (shown as "Curse" with
+a dark gray border), it never appears as a reward or in a shop, and it can't be upgraded.
+Once it is in your deck it is yours until you pay to remove it (at a rest site or a
+shop), or transform it at the Mirror Pool.
+
+| Card  | Cost | Effect                                              |
+| ----- | ---- | --------------------------------------------------- |
+| Doubt | -    | Unplayable.                                         |
+| Ache  | -    | Unplayable. End of turn, if in hand: Take 1 damage. |
+
+Both are unplayable, so they are dead draws that thin your hand.
+
+## Adding an event
+
+Add a variant to `EventId` in `crates/core/src/event_room.rs`, give it a name, a story
+and its options (data, no code), and add it to `EventId::ALL`. A test checks that every
+event has text, a way out, and a description for each option.

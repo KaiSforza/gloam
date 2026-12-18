@@ -24,6 +24,8 @@ pub enum NodeKind {
     Elite,
     Rest,
     Shop,
+    /// A "?": a story with choices (see `event_room`).
+    Event,
     Boss,
 }
 
@@ -34,6 +36,7 @@ impl NodeKind {
             NodeKind::Elite => "Elite",
             NodeKind::Rest => "Rest",
             NodeKind::Shop => "Shop",
+            NodeKind::Event => "Event",
             NodeKind::Boss => "Boss",
         }
     }
@@ -44,13 +47,16 @@ impl NodeKind {
         match self {
             NodeKind::Fight => Some(RoomKind::Normal),
             NodeKind::Elite | NodeKind::Boss => Some(RoomKind::Elite),
-            NodeKind::Rest | NodeKind::Shop => None,
+            NodeKind::Rest | NodeKind::Shop | NodeKind::Event => None,
         }
     }
 
     /// Kinds that may not appear twice in a row along a path.
     fn no_repeat(self) -> bool {
-        matches!(self, NodeKind::Elite | NodeKind::Rest | NodeKind::Shop)
+        matches!(
+            self,
+            NodeKind::Elite | NodeKind::Rest | NodeKind::Shop | NodeKind::Event
+        )
     }
 }
 
@@ -252,6 +258,7 @@ fn pick_kind(floor: usize, parents: &[NodeKind], rng: &mut Rng) -> NodeKind {
     if floor >= SHOP_MIN_FLOOR {
         weights.push((NodeKind::Shop, 6));
     }
+    weights.push((NodeKind::Event, 12));
     let total: u32 = weights.iter().map(|&(_, w)| w).sum();
     for _ in 0..20 {
         let mut roll = rng.below(total);
@@ -280,6 +287,25 @@ mod tests {
 
     fn seeds() -> impl Iterator<Item = u64> {
         0..200
+    }
+
+    #[test]
+    fn events_appear_after_the_first_floor_and_never_back_to_back() {
+        let mut total = 0;
+        for n in seeds() {
+            let map = map(n);
+            for node in &map.nodes {
+                if node.kind != NodeKind::Event {
+                    continue;
+                }
+                total += 1;
+                assert!(node.floor >= 1, "seed {n}");
+                for &next in &node.next {
+                    assert_ne!(map.node(next).kind, NodeKind::Event, "seed {n}");
+                }
+            }
+        }
+        assert!(total > 200, "events are common enough: {total}");
     }
 
     #[test]

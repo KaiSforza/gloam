@@ -195,6 +195,20 @@ pub fn card_art(id: CardId) -> [&'static str; 5] {
         ],
         CardId::ColdRush => ["    ╱╲", "   ╱╱╲╲", "  ╱ ╱╲ ╲", "    ╱╲", "   ╱  ╲"],
         CardId::Ambush => ["    ▄▄▄", "   ▄███▄", "  ▀▀▀█▀▀▀", "     █", "    ▀▀▀"],
+        CardId::Doubt => [
+            "   ╭────╮",
+            "  ╱  ?   ╲",
+            " │  ?  ?  │",
+            "  ╲   ?  ╱",
+            "   ╰────╯",
+        ],
+        CardId::Ache => [
+            "  ╲  │  ╱",
+            "   ╲ │ ╱",
+            " ──  ◉  ──",
+            "   ╱ │ ╲",
+            "  ╱  │  ╲",
+        ],
         CardId::Burn => ["     ╭╮", "    ╱██╲", "   ╱████╲", "   │▓██▓│", "   ╰▀▀▀▀╯"],
         CardId::FleetingCut => ["     ╱╱", "    ╱╱ ░", "  ━╋╱ ░░", "   ╵ ░░░", "    ░░░░"],
     }
@@ -420,6 +434,7 @@ pub fn kind_name(kind: CardKind) -> &'static str {
         CardKind::Skill => "Skill",
         CardKind::Power => "Power",
         CardKind::StatusCard => "Status",
+        CardKind::Curse => "Curse",
     }
 }
 
