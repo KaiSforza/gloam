@@ -89,7 +89,7 @@ pub struct CardView {
 
 /// The step after `current` in `all`, with "everything" (`None`) before the
 /// first and after the last.
-fn next_of<T: Copy + PartialEq>(all: &[T], current: Option<T>) -> Option<T> {
+pub(crate) fn next_of<T: Copy + PartialEq>(all: &[T], current: Option<T>) -> Option<T> {
     match current {
         None => all.first().copied(),
         Some(c) => {

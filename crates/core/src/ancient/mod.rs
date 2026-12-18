@@ -112,6 +112,29 @@ impl Ancient {
         Ancient::Ashweather,
     ];
 
+    /// Their first name, for a short label.
+    pub fn short(self) -> &'static str {
+        match self {
+            Ancient::Lamplighter => "Orrin",
+            Ancient::Gravewarden => "Sethe",
+            Ancient::Ashweather => "Ashweather",
+        }
+    }
+
+    /// The place their act is set in.
+    pub fn place(self) -> &'static str {
+        match self {
+            Ancient::Lamplighter => "The Mire",
+            Ancient::Gravewarden => "The Barrow",
+            Ancient::Ashweather => "The Ashfall",
+        }
+    }
+
+    /// Which act (1 to 3) is theirs.
+    pub fn act(self) -> u32 {
+        Self::ALL.iter().position(|a| *a == self).unwrap_or(0) as u32 + 1
+    }
+
     /// Whose act it is: each act has its own ancient, and the order is fixed.
     pub fn for_act(act: u32) -> Ancient {
         Self::ALL[(act.max(1) as usize - 1) % Self::ALL.len()]

@@ -50,7 +50,8 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
     }
     if which == Overlay::Deck {
         let view = app.deck_view;
-        grid::view_chips(f, inner.x + 1, inner.y, &view, &mut app.hits);
+        let labels: Vec<(String, bool)> = (0..3).map(|i| view.label(i)).collect();
+        grid::view_chips(f, inner.x + 1, inner.y, &labels, &mut app.hits);
     }
     let back = Rect::new(inner.right().saturating_sub(16), inner.y, 15, 3);
     button(f, back, "Close (Esc)", false);

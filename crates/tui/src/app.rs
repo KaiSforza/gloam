@@ -6,6 +6,7 @@ use crate::cardview::CardView;
 use crate::combat_ui::CombatUi;
 use crate::historyview::HistoryView;
 use crate::icons;
+use crate::libview::{EnemyView, RelicView};
 use crate::store::{RunSummary, SavedRun};
 use crate::theme;
 use gloam_core::ancient::{Gain, Tier};
@@ -237,6 +238,10 @@ pub struct LibraryState {
     pub upgraded: bool,
     /// How the cards are filtered and sorted.
     pub view: CardView,
+    /// Which relics are shown.
+    pub relics: RelicView,
+    /// Which enemies are shown, and in what order.
+    pub enemies: EnemyView,
 }
 
 /// How many runs the history lists at once.
@@ -587,6 +592,8 @@ impl App {
                 scroll: 0,
                 upgraded: false,
                 view: CardView::default(),
+                relics: RelicView::default(),
+                enemies: EnemyView::default(),
             },
             deck_view: CardView::default(),
             history: HistoryState::default(),
@@ -1594,6 +1601,8 @@ impl App {
             scroll: 0,
             upgraded: false,
             view: CardView::default(),
+            relics: RelicView::default(),
+            enemies: EnemyView::default(),
         };
         self.mode = Mode::Library;
     }
@@ -1877,11 +1886,32 @@ impl App {
         )
     }
 
+    /// The library's relics, filtered.
+    pub fn library_relics(&self) -> Vec<RelicId> {
+        self.library.relics.apply()
+    }
+
+    /// The library's enemies, filtered and sorted.
+    pub fn library_enemies(&self) -> Vec<EnemyKind> {
+        self.library.enemies.apply()
+    }
+
     /// How many things the open library tab lists.
     pub fn library_len(&self) -> usize {
         match self.library.tab {
             LibTab::Cards => self.library_cards().len(),
-            other => other.len(),
+            LibTab::Relics => self.library_relics().len(),
+            LibTab::Enemies => self.library_enemies().len(),
+        }
+    }
+
+    /// Which option a key steps on the open library tab.
+    fn lib_chip_key(&self, c: char) -> Option<usize> {
+        match (self.library.tab, c) {
+            (LibTab::Cards, 's') | (LibTab::Relics, 'r') | (LibTab::Enemies, 'p') => Some(0),
+            (LibTab::Cards, 'f') | (LibTab::Relics, 'f') | (LibTab::Enemies, 't') => Some(1),
+            (LibTab::Cards, 'r') | (LibTab::Relics, 'a') | (LibTab::Enemies, 's') => Some(2),
+            _ => None,
         }
     }
 
@@ -1889,11 +1919,13 @@ impl App {
     /// list of cards is showing: the library's, or the deck's.
     fn cycle_view(&mut self, which: usize) {
         if self.mode == Mode::Library {
-            if self.library.tab == LibTab::Cards {
-                self.library.view.cycle(which);
-                self.library.cursor = 0;
-                self.library.scroll = 0;
+            match self.library.tab {
+                LibTab::Cards => self.library.view.cycle(which),
+                LibTab::Relics => self.library.relics.cycle(which),
+                LibTab::Enemies => self.library.enemies.cycle(which),
             }
+            self.library.cursor = 0;
+            self.library.scroll = 0;
         } else if self.overlay == Some(Overlay::Deck) {
             self.deck_view.cycle(which);
             self.overlay_cursor = 0;
@@ -1941,9 +1973,6 @@ impl App {
                     .cursor
                     .min(self.library_len().saturating_sub(1));
             }
-            KeyCode::Char('s') if cards => self.cycle_view(0),
-            KeyCode::Char('f') if cards => self.cycle_view(1),
-            KeyCode::Char('r') if cards => self.cycle_view(2),
             KeyCode::Char('1') => self.lib_set_tab(LibTab::Cards),
             KeyCode::Char('2') => self.lib_set_tab(LibTab::Relics),
             KeyCode::Char('3') => self.lib_set_tab(LibTab::Enemies),
@@ -1955,6 +1984,11 @@ impl App {
             KeyCode::Down | KeyCode::Char('j') => self.lib_move(cols),
             KeyCode::Home => self.lib_move(-(self.library.cursor as i32)),
             KeyCode::End => self.lib_move(self.library_len() as i32),
+            KeyCode::Char(c) => {
+                if let Some(i) = self.lib_chip_key(c) {
+                    self.cycle_view(i);
+                }
+            }
             _ => {}
         }
     }

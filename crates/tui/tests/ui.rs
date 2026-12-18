@@ -4954,3 +4954,103 @@ fn enemies_differ_from_each_other_in_colour() {
         .collect();
     assert!(looks.len() >= EnemyKind::ALL.len() - 1, "{looks:?}");
 }
+
+#[test]
+fn the_relic_list_filters_by_rarity_and_ancient() {
+    let mut app = App::main_menu(seed());
+    ch(&mut app, '2');
+    key(&mut app, KeyCode::Enter);
+    ch(&mut app, '2');
+    let text = render(&mut app);
+    assert!(
+        text.contains("Rarity: All") && text.contains("Ancient: All"),
+        "{text}"
+    );
+    for _ in 0..6 {
+        ch(&mut app, 'r');
+    }
+    assert_eq!(app.library_len(), 18);
+    let text = render(&mut app);
+    assert!(text.contains("Rarity: Ancient"), "{text}");
+    assert!(!text.contains("Pale Wick"), "{text}");
+    // One ancient's own six.
+    ch(&mut app, 'a');
+    ch(&mut app, 'a');
+    assert_eq!(app.library_len(), 6);
+    let text = render(&mut app);
+    assert!(text.contains("Ancient: Sethe"), "{text}");
+    assert!(
+        text.contains("Blood Ledger") && !text.contains("Oil Purse"),
+        "{text}"
+    );
+    assert!(
+        text.contains("Only Sethe, Gravewarden offers this"),
+        "{text}"
+    );
+    // The Keeper's relics only.
+    ch(&mut app, 'r');
+    ch(&mut app, 'a');
+    ch(&mut app, 'a');
+    ch(&mut app, 'f');
+    ch(&mut app, 'f');
+    let text = render(&mut app);
+    assert!(text.contains("For: The Keeper"), "{text}");
+    assert!(
+        text.contains("Soot Lens") && !text.contains("Pale Wick"),
+        "{text}"
+    );
+    // Something that matches nothing says so: no boss relic is an ancient's.
+    for _ in 0..5 {
+        ch(&mut app, 'r');
+    }
+    ch(&mut app, 'a');
+    let text = render(&mut app);
+    assert!(text.contains("No relic matches"), "{text}");
+}
+
+#[test]
+fn the_enemy_list_filters_by_place_and_tier_and_says_where_they_live() {
+    let mut app = App::main_menu(seed());
+    ch(&mut app, '2');
+    key(&mut app, KeyCode::Enter);
+    ch(&mut app, '3');
+    let text = render(&mut app);
+    assert!(
+        text.contains("Place: All") && text.contains("Tier: All"),
+        "{text}"
+    );
+    ch(&mut app, 'p');
+    ch(&mut app, 'p');
+    let text = render(&mut app);
+    assert!(text.contains("Place: The Barrow"), "{text}");
+    assert!(
+        text.contains("Grave Digger") && !text.contains("Mire Leech"),
+        "{text}"
+    );
+    assert!(
+        text.contains("Met in act 2, The Barrow (Sethe, Gravewarden)"),
+        "{text}"
+    );
+    ch(&mut app, 't');
+    ch(&mut app, 't');
+    assert_eq!(app.library_len(), 2, "two elites in the barrow");
+    ch(&mut app, 't');
+    assert_eq!(
+        app.library_enemies(),
+        vec![gloam_core::enemy::EnemyKind::Sexton]
+    );
+    let text = render(&mut app);
+    assert!(
+        text.contains("The Sexton") && text.contains("Boss"),
+        "{text}"
+    );
+    // Every place has a boss.
+    for _ in 0..2 {
+        ch(&mut app, 'p');
+    }
+    ch(&mut app, 's');
+    ch(&mut app, 's');
+    let text = render(&mut app);
+    assert!(text.contains("Sort: HP"), "{text}");
+    assert_eq!(app.library_len(), 3, "a boss for each act");
+}

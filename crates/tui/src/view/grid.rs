@@ -103,13 +103,12 @@ pub fn view_chips(
     f: &mut Frame,
     x: u16,
     y: u16,
-    view: &crate::cardview::CardView,
+    labels: &[(String, bool)],
     hits: &mut Vec<HitRegion>,
 ) {
-    for i in 0..3 {
-        let (label, active) = view.label(i);
-        let rect = Rect::new(x + i as u16 * 21, y, 20, 3);
-        button(f, rect, &label, active);
+    for (i, (label, active)) in labels.iter().enumerate() {
+        let rect = Rect::new(x + i as u16 * 25, y, 24, 3);
+        button(f, rect, label, *active);
         hits.push(HitRegion {
             rect,
             hit: Hit::View(i),

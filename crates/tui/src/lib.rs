@@ -7,6 +7,7 @@ pub mod cardview;
 pub mod combat_ui;
 pub mod historyview;
 pub mod icons;
+pub mod libview;
 pub mod play;
 pub mod store;
 pub mod theme;

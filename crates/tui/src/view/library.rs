@@ -1,6 +1,7 @@
 //! The library: every card, relic and enemy in the game.
 
 use crate::app::{App, Hit, HitRegion, LIB_COLS, LIB_ROWS, LibTab};
+use crate::libview::{enemy_home, enemy_tier, tier_name};
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
     CARD_H, CARD_W, CardLook, Tone, centered, draw_card, draw_tooltip_box, enemy_art, enemy_lines,
@@ -42,7 +43,17 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     }
     f.render_widget(
         Paragraph::new(Line::styled(
-            "Tab or 1-3 switch   arrows move   wheel scrolls   s sort   f type   r rarity   u upgraded cards   Esc back",
+            match app.library.tab {
+                LibTab::Cards => {
+                    "Tab or 1-3 switch   arrows move   wheel scrolls   s sort   f type   r rarity   u upgraded cards   Esc back"
+                }
+                LibTab::Relics => {
+                    "Tab or 1-3 switch   arrows move   wheel scrolls   r rarity   f for   a ancient   Esc back"
+                }
+                LibTab::Enemies => {
+                    "Tab or 1-3 switch   arrows move   wheel scrolls   p place   t tier   s sort   Esc back"
+                }
+            },
             fg(theme::DIM),
         ))
         .alignment(Alignment::Center),
@@ -84,11 +95,15 @@ fn draw_tabs(f: &mut Frame, inner: Rect, app: &mut App) {
             hit: Hit::LibTab(i),
         });
     }
-    if app.library.tab == LibTab::Cards {
-        let view = app.library.view;
-        let x = inner.x + 2 + LibTab::ALL.len() as u16 * (TAB_W + 1);
-        super::grid::view_chips(f, x, inner.y, &view, &mut app.hits);
-    }
+    let labels: Vec<(String, bool)> = (0..3)
+        .map(|i| match app.library.tab {
+            LibTab::Cards => app.library.view.label(i),
+            LibTab::Relics => app.library.relics.label(i),
+            LibTab::Enemies => app.library.enemies.label(i),
+        })
+        .collect();
+    let x = inner.x + 2 + LibTab::ALL.len() as u16 * (TAB_W + 1);
+    super::grid::view_chips(f, x, inner.y, &labels, &mut app.hits);
     let w = 14;
     let back = Rect::new(inner.right().saturating_sub(w + 1), inner.y, w, 3);
     button(f, back, "Back (Esc)".to_string(), false);
@@ -238,7 +253,18 @@ fn split_list_and_detail(area: Rect) -> (Rect, Rect) {
 
 fn draw_relics(f: &mut Frame, area: Rect, app: &mut App) {
     let (list, detail) = split_list_and_detail(area);
-    let rows = RelicId::ALL
+    let relics = app.library_relics();
+    if relics.is_empty() {
+        f.render_widget(
+            Paragraph::new(Line::styled(
+                "No relic matches these filters.",
+                fg(theme::DIM),
+            )),
+            list,
+        );
+        return;
+    }
+    let rows = relics
         .iter()
         .map(|r| {
             (
@@ -250,7 +276,7 @@ fn draw_relics(f: &mut Frame, area: Rect, app: &mut App) {
         .collect();
     draw_list(f, list, app, rows);
 
-    let Some(&relic) = RelicId::ALL.get(app.library.cursor) else {
+    let Some(&relic) = relics.get(app.library.cursor) else {
         return;
     };
     let block = detail_block(relic.name());
@@ -352,7 +378,18 @@ fn found_in(kind: EnemyKind) -> Vec<String> {
 
 fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
     let (list, detail) = split_list_and_detail(area);
-    let rows = EnemyKind::ALL
+    let enemies = app.library_enemies();
+    if enemies.is_empty() {
+        f.render_widget(
+            Paragraph::new(Line::styled(
+                "No enemy matches these filters.",
+                fg(theme::DIM),
+            )),
+            list,
+        );
+        return;
+    }
+    let rows = enemies
         .iter()
         .map(|k| {
             let (lo, hi) = k.hp_range();
@@ -361,7 +398,7 @@ fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
         .collect();
     draw_list(f, list, app, rows);
 
-    let Some(&kind) = EnemyKind::ALL.get(app.library.cursor) else {
+    let Some(&kind) = enemies.get(app.library.cursor) else {
         return;
     };
     let block = detail_block(kind.name());
@@ -377,10 +414,22 @@ fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
     );
 
     let (lo, hi) = kind.hp_range();
+    let home = enemy_home(kind);
     let mut lines = vec![
         Line::from(vec![
             Span::styled("HP ", fg(theme::DIM)),
             Span::styled(format!("{lo}-{hi}"), bold(theme::HP)),
+        ]),
+        Line::from(vec![
+            Span::styled("Met in ", fg(theme::DIM)),
+            Span::styled(
+                format!("act {}, {} ({})", home.act(), home.place(), home.name()),
+                bold(theme::ACCENT),
+            ),
+            Span::styled(
+                format!("   {}", tier_name(enemy_tier(kind))),
+                fg(theme::TEXT),
+            ),
         ]),
         Line::styled(kind.blurb(), fg(theme::TEXT)),
         Line::raw(""),

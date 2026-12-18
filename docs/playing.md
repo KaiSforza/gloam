@@ -50,11 +50,29 @@ the seed field, so Start replays it. The game-over screen also leads back to the
 ### Library
 
 Three tabs: Cards (all of them, drawn as real cards with their rarity), Relics (rarity,
-text, where they come from) and Enemies (art, HP, every move, and which fights they
-appear in). Everything is visible from the start; nothing has to be discovered first.
+text, and where they come from: elites and shops, a boss, or which ancient offers them)
+and Enemies (art, HP, every move, which act and place they belong to, and which fights
+they appear in). Everything is visible from the start; nothing has to be discovered
+first.
 
-Tab or `1`-`3` switch tabs, arrows move, the wheel scrolls the card grid, Esc or
+Tab or `1`-`3` switch tabs, arrows move, the wheel scrolls the list, Esc or
 right-click goes back.
+
+Each tab has three chips along the top. Click one, or press its key, to step it; one that
+is narrowing the list or changing its order is lit. They combine, and the count under the
+cursor follows what is shown.
+
+| Tab     | Chip    | Key | Steps through                                       |
+| ------- | ------- | --- | --------------------------------------------------- |
+| Cards   | Sort    | s   | Default, name, cost, type, rarity                   |
+| Cards   | Type    | f   | All, Attack, Skill, Power, Status, Curse            |
+| Cards   | Rarity  | r   | All, then each card rarity                          |
+| Relics  | Rarity  | r   | All, Starter, Common, Uncommon, Rare, Boss, Ancient |
+| Relics  | For     | f   | All, Haunter, The Keeper (theirs and everyone's)    |
+| Relics  | Ancient | a   | All, Orrin, Sethe, Ashweather (what they offer)     |
+| Enemies | Place   | p   | All, The Mire, The Barrow, The Ashfall              |
+| Enemies | Tier    | t   | All, Normal, Elite, Boss                            |
+| Enemies | Sort    | s   | Default, name, HP                                   |
 
 ### Run history
 
