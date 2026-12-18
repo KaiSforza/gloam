@@ -39,9 +39,9 @@ pub fn draw(
     anim: &Anim,
     tip_ok: bool,
 ) {
-    let [stage, log, hand, bottom] = Layout::vertical([
+    let [stage, mid, hand, bottom] = Layout::vertical([
         Constraint::Min(PANEL_H),
-        Constraint::Length(3),
+        Constraint::Length(BUTTON_H),
         Constraint::Length(CARD_H + 1),
         Constraint::Length(BUTTON_H + 1),
     ])
@@ -52,7 +52,15 @@ pub fn draw(
     anchors.center = stage;
 
     draw_stage(f, stage, ui, hits, anchors, anim);
+    // The log leaves the right end of its row to the End Turn button.
+    let log = Rect::new(
+        mid.x,
+        mid.y,
+        mid.width.saturating_sub(BUTTON_W + 3),
+        mid.height,
+    );
     draw_log(f, log, ui);
+    draw_end_turn(f, mid, ui, hits);
     draw_hand(f, hand, ui, hits, anchors, anim, tip_ok);
     draw_bottom(f, bottom, ui, hits, anchors);
 
@@ -637,66 +645,12 @@ fn draw_hand(
     }
 }
 
-fn draw_bottom(
-    f: &mut Frame,
-    area: Rect,
-    ui: &CombatUi,
-    hits: &mut Vec<HitRegion>,
-    anchors: &mut Anchors,
-) {
+/// The End Turn button, between the fight and your hand. The log keeps the room to its
+/// left.
+fn draw_end_turn(f: &mut Frame, area: Rect, ui: &CombatUi, hits: &mut Vec<HitRegion>) {
     let c = &ui.combat;
-
-    // The draw and exhaust piles sit on the left, the discard pile under the
-    // End Turn button on the right, so cards cross the screen differently
-    // going out and coming back. The deck count lives in the top bar.
-    let y = area.y + BUTTON_H / 2;
-    let draw_label = format!("{} Draw {}", icons::DRAW, c.draw.len());
-    let exhaust_label = format!("{} Exhaust {}", icons::EXHAUST, c.exhaust.len());
-    let discard_label = format!("{} Discard {}", icons::DISCARD, c.discard.len());
-    let w = |s: &str| s.chars().count() as u16;
-    let draw_rect = Rect::new(area.x + 1, y, w(&draw_label), 1);
-    let exhaust_rect = Rect::new(draw_rect.right() + 3, y, w(&exhaust_label), 1);
-    let button_x = area.right().saturating_sub(BUTTON_W + 2);
-    let discard_rect = Rect::new(
-        (button_x + BUTTON_W).saturating_sub(w(&discard_label)),
-        area.y + BUTTON_H,
-        w(&discard_label),
-        1,
-    );
-    anchors.draw_pile = draw_rect;
-    anchors.exhaust_pile = exhaust_rect;
-    anchors.discard_pile = discard_rect;
-    let room = match ui.kind {
-        RoomKind::Normal => NodeKind::Fight,
-        RoomKind::Elite => NodeKind::Elite,
-        RoomKind::Boss => NodeKind::Boss,
-    };
-    let turn = format!("{} Turn {}", icons::room(room), c.turn);
-    f.render_widget(
-        Paragraph::new(Line::styled(draw_label, fg(theme::TEXT))),
-        draw_rect,
-    );
-    f.render_widget(
-        Paragraph::new(Line::styled(exhaust_label, fg(theme::TEXT))),
-        exhaust_rect,
-    );
-    f.render_widget(
-        Paragraph::new(Line::styled(discard_label, fg(theme::TEXT))),
-        discard_rect,
-    );
-    f.render_widget(
-        Paragraph::new(Line::styled(turn.clone(), fg(theme::DIM))),
-        Rect::new(exhaust_rect.right() + 3, y, w(&turn), 1),
-    );
-    for rect in [draw_rect, exhaust_rect, discard_rect] {
-        hits.push(HitRegion {
-            rect,
-            hit: Hit::Piles,
-        });
-    }
-
-    // A big End Turn button.
-    let button = Rect::new(button_x, area.y, BUTTON_W, BUTTON_H.min(area.height));
+    let x = area.right().saturating_sub(BUTTON_W + 2);
+    let button = Rect::new(x, area.y, BUTTON_W, BUTTON_H.min(area.height));
     let can_end = c.phase == Phase::PlayerTurn;
     let (block_style, text_style) = if can_end {
         (
@@ -724,6 +678,125 @@ fn draw_bottom(
             hit: Hit::EndTurn,
         });
     }
+}
+
+fn pile_width(label: &str) -> u16 {
+    label.chars().count() as u16 + 4
+}
+
+/// A smaller button for a pile: a thick frame around "icon Name n".
+fn draw_pile_button(f: &mut Frame, rect: Rect, label: String, hits: &mut Vec<HitRegion>) {
+    let block = Block::bordered()
+        .border_type(BorderType::Thick)
+        .style(fg(theme::TEXT));
+    let inner = block.inner(rect);
+    f.render_widget(block, rect);
+    f.render_widget(
+        Paragraph::new(Line::styled(label, fg(theme::TEXT))).alignment(Alignment::Center),
+        inner,
+    );
+    hits.push(HitRegion {
+        rect,
+        hit: Hit::Piles,
+    });
+}
+
+/// The draw pile, drawn as the top corner of a deck: a card on top and the edge of the
+/// one behind it peeking out above and to the right. Returns the top card's rect.
+fn draw_deck_corner(f: &mut Frame, x: u16, y: u16, label: &str, hits: &mut Vec<HitRegion>) -> Rect {
+    let inner = label.chars().count() + 2;
+    let bar = "─".repeat(inner);
+    let text = fg(theme::TEXT);
+    let behind = fg(theme::DIM);
+    let lines = vec![
+        Line::from(vec![
+            Span::raw(" "),
+            Span::styled(format!("╭{bar}╮"), behind),
+        ]),
+        Line::from(vec![
+            Span::styled(format!("╭{bar}╮"), text),
+            Span::styled("│", behind),
+        ]),
+        Line::from(vec![
+            Span::styled(format!("│ {label} │"), text),
+            Span::styled("╯", behind),
+        ]),
+        Line::styled(format!("╰{bar}╯"), text),
+    ];
+    let sprite = Rect::new(x, y, inner as u16 + 3, 4);
+    f.render_widget(Paragraph::new(lines), sprite);
+    hits.push(HitRegion {
+        rect: sprite,
+        hit: Hit::Piles,
+    });
+    Rect::new(x, y + 1, inner as u16 + 2, 3)
+}
+
+fn draw_bottom(
+    f: &mut Frame,
+    area: Rect,
+    ui: &CombatUi,
+    hits: &mut Vec<HitRegion>,
+    anchors: &mut Anchors,
+) {
+    let c = &ui.combat;
+
+    // The draw pile sits bottom left and the discard pile bottom right, with the exhaust
+    // pile beside it once something has been exhausted, so cards cross the screen
+    // differently going out and coming back. The deck count lives in the top bar.
+    let draw_label = format!("{} Draw {}", icons::DRAW, c.draw.len());
+    let exhaust_label = format!("{} Exhaust {}", icons::EXHAUST, c.exhaust.len());
+    let discard_label = format!("{} Discard {}", icons::DISCARD, c.discard.len());
+    let low = area.bottom().saturating_sub(3);
+
+    let draw_x = area.x + 1;
+    anchors.draw_pile = draw_deck_corner(
+        f,
+        draw_x,
+        area.bottom().saturating_sub(4),
+        &draw_label,
+        hits,
+    );
+
+    let discard_w = pile_width(&discard_label);
+    let discard_rect = Rect::new(
+        area.right().saturating_sub(discard_w + 2),
+        low,
+        discard_w,
+        3,
+    );
+    anchors.discard_pile = discard_rect;
+    draw_pile_button(f, discard_rect, discard_label, hits);
+
+    // Its spot is always known, so a first exhausted card has somewhere to fly to.
+    let exhaust_w = pile_width(&exhaust_label);
+    let exhaust_rect = Rect::new(
+        discard_rect.x.saturating_sub(exhaust_w + 1),
+        low,
+        exhaust_w,
+        3,
+    );
+    anchors.exhaust_pile = exhaust_rect;
+    if !c.exhaust.is_empty() {
+        draw_pile_button(f, exhaust_rect, exhaust_label, hits);
+    }
+
+    let room = match ui.kind {
+        RoomKind::Normal => NodeKind::Fight,
+        RoomKind::Elite => NodeKind::Elite,
+        RoomKind::Boss => NodeKind::Boss,
+    };
+    let turn = format!("{} Turn {}", icons::room(room), c.turn);
+    let turn_x = anchors.draw_pile.right() + 5;
+    f.render_widget(
+        Paragraph::new(Line::styled(turn.clone(), fg(theme::DIM))),
+        Rect::new(
+            turn_x,
+            area.bottom().saturating_sub(2),
+            turn.chars().count() as u16,
+            1,
+        ),
+    );
 }
 
 fn draw_banner(f: &mut Frame, stage: Rect, run: &Run, ui: &CombatUi, hits: &mut Vec<HitRegion>) {

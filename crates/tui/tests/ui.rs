@@ -2678,17 +2678,26 @@ fn the_piles_are_spread_out_and_the_deck_is_top_right() {
     into_fight(&mut app);
     render(&mut app);
     let a = &app.anchors;
-    // Draw on the left; discard on the right, under the End Turn button.
-    assert!(a.draw_pile.x < 20, "{:?}", a.draw_pile);
-    assert!(a.discard_pile.x > 100, "{:?}", a.discard_pile);
+    // Draw bottom left; discard bottom right. End Turn sits between the fight and your hand.
+    assert!(
+        a.draw_pile.x < 20 && a.draw_pile.y > 33,
+        "{:?}",
+        a.draw_pile
+    );
+    assert!(
+        a.discard_pile.x > 100 && a.discard_pile.bottom() > 36,
+        "{:?}",
+        a.discard_pile
+    );
     let end = app
         .hits
         .iter()
         .find(|h| h.hit == Hit::EndTurn)
         .unwrap()
         .rect;
-    assert_eq!(a.discard_pile.y, end.bottom());
-    assert!(a.discard_pile.right() <= end.right());
+    assert!(end.bottom() <= a.hand_area.y, "{end:?}");
+    assert!(end.y > a.center.bottom().saturating_sub(1), "{end:?}");
+    assert!(end.y < a.discard_pile.y);
     // The deck is in the top bar, near the right edge.
     assert_eq!(a.deck.y, 0);
     assert!(a.deck.x > 120, "{:?}", a.deck);
@@ -4364,4 +4373,27 @@ fn the_smith_event_shows_its_two_relics_and_its_brand() {
     ] {
         assert!(text.contains(want), "{want} missing\n{text}");
     }
+}
+
+#[test]
+fn the_exhaust_pile_only_shows_once_a_card_is_exhausted() {
+    use gloam_core::card::{Card, CardId};
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    let text = render(&mut app);
+    assert!(!text.contains("Exhaust"), "{text}");
+    let piles = |app: &App| app.hits.iter().filter(|h| h.hit == Hit::Piles).count();
+    assert_eq!(piles(&app), 2, "draw and discard");
+    let uid = 900;
+    app.combat.as_mut().unwrap().combat.exhaust.push(Card {
+        uid,
+        id: CardId::Siphon,
+        upgraded: false,
+    });
+    let text = render(&mut app);
+    assert!(text.contains("Exhaust 1"), "{text}");
+    assert_eq!(piles(&app), 3);
+    let a = &app.anchors;
+    assert!(a.exhaust_pile.right() < a.discard_pile.x);
+    assert_eq!(a.exhaust_pile.y, a.discard_pile.y);
 }

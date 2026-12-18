@@ -109,8 +109,10 @@ each card's explanation outside; Enter again upgrades, Esc goes back to the grid
 
 Icons are Nerd Font glyphs and assume a patched *Mono* font.
 
-- **Piles:** Draw (and Exhaust) sit bottom left, Discard bottom right under End Turn,
-  and the deck count is top right next to the options gear. Cards fly between them.
+- **Piles:** Draw is bottom left, drawn as the corner of a deck. Discard is a button
+  bottom right, with an Exhaust button beside it that only appears once a card has been
+  exhausted this fight. The End Turn button sits between the fight and your hand. The
+  deck count is top right next to the options gear. Cards fly between them.
 - **Relics:** the top bar shows one icon per relic. Rest the mouse on one to read it.
 - **Characters** have no frame; only cards do. Above each is its intent as solid colored
   badges: the damage of an attack (`3x2` for two hits), a shield if it will block, an up
