@@ -14,13 +14,13 @@ rewards first if you like, then choose:
 
 | Part           | Points                                 | When          |
 | -------------- | -------------------------------------- | ------------- |
-| Rooms climbed  | 100 each (fights, elites, rests, ...)  | always        |
-| Enemies killed | 25 each, of any kind                   | always        |
-| Elites killed  | 300 each                               | always        |
-| Bosses killed  | 1000 each                              | always        |
-| Victory        | 2000                                   | won runs only |
-| HP left        | 10 per HP                              | won runs only |
-| Speed          | 2000, minus 1 per 3 seconds, down to 0 | won runs only |
+| Rooms climbed  | 10 each (fights, elites, rests, ...)   | always        |
+| Enemies killed | 3 each, of any kind                    | always        |
+| Elites killed  | 30 each                                | always        |
+| Bosses killed  | 100 each                               | always        |
+| Victory        | 200                                    | won runs only |
+| HP left        | 1 per HP                               | won runs only |
+| Speed          | 200, minus 1 per 30 seconds, down to 0 | won runs only |
 
 The speed bonus is gone after 100 minutes. Time is **wall-clock time spent in the run**
 and stops when the run ends. It is never part of the game engine, which stays

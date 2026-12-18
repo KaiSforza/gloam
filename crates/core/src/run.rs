@@ -1862,7 +1862,7 @@ mod tests {
         assert_eq!(rec.deck.len(), r.deck.len());
         assert_eq!(rec.relics, vec!["Pale Wick"]);
         assert_eq!(rec.history, r.history);
-        assert_eq!(rec.score.total, 100, "one room, nothing else");
+        assert_eq!(rec.score.total, 10, "one room, nothing else");
     }
 
     // ---- boss relics ----------------------------------------------------

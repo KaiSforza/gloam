@@ -9,16 +9,16 @@ use crate::history::HistoryEntry;
 
 pub const BOSSES_TO_WIN: u32 = 3;
 
-pub const POINTS_PER_ROOM: i64 = 100;
-pub const POINTS_PER_ENEMY: i64 = 25;
-pub const POINTS_PER_ELITE: i64 = 300;
-pub const POINTS_PER_BOSS: i64 = 1000;
-pub const VICTORY_BONUS: i64 = 2000;
-pub const POINTS_PER_HP_LEFT: i64 = 10;
+pub const POINTS_PER_ROOM: i64 = 10;
+pub const POINTS_PER_ENEMY: i64 = 3;
+pub const POINTS_PER_ELITE: i64 = 30;
+pub const POINTS_PER_BOSS: i64 = 100;
+pub const VICTORY_BONUS: i64 = 200;
+pub const POINTS_PER_HP_LEFT: i64 = 1;
 /// A won run earns up to this much for speed, losing a point every
 /// [`SECONDS_PER_TIME_POINT`] seconds (so nothing after 100 minutes).
-pub const TIME_BONUS_MAX: i64 = 2000;
-pub const SECONDS_PER_TIME_POINT: u64 = 3;
+pub const TIME_BONUS_MAX: i64 = 200;
+pub const SECONDS_PER_TIME_POINT: u64 = 30;
 
 /// What a run has done so far.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -197,7 +197,7 @@ mod tests {
     fn a_lost_run_scores_only_what_it_did() {
         let s = score(&stats(), false, 0, 9999);
         assert_eq!(s.lines.len(), 4);
-        assert_eq!(s.total, 3000 + 1500 + 1200 + 3000);
+        assert_eq!(s.total, 300 + 180 + 120 + 300);
     }
 
     #[test]
@@ -205,8 +205,8 @@ mod tests {
         let s = score(&stats(), true, 40, 600);
         let by = |l: &str| s.lines.iter().find(|x| x.label == l).unwrap().points;
         assert_eq!(by("Victory"), VICTORY_BONUS);
-        assert_eq!(by("HP left"), 400);
-        assert_eq!(by("Speed"), TIME_BONUS_MAX - 200);
+        assert_eq!(by("HP left"), 40);
+        assert_eq!(by("Speed"), TIME_BONUS_MAX - 20);
         assert_eq!(s.total, s.lines.iter().map(|l| l.points).sum::<i64>());
     }
 

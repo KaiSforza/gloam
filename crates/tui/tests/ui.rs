@@ -3042,7 +3042,7 @@ fn dying_is_scored_too_and_recorded_once() {
     key(&mut app, KeyCode::Up);
     assert_eq!(app.unsaved.len(), 1);
     assert!(!app.unsaved[0].entry.won);
-    assert_eq!(app.unsaved[0].entry.score, 7 * 100 + 9 * 25);
+    assert_eq!(app.unsaved[0].entry.score, 7 * 10 + 9 * 3);
 }
 
 #[test]
