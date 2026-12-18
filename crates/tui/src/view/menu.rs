@@ -2,11 +2,13 @@
 //! act-complete / game-over screens.
 
 use crate::anim::mix;
-use crate::app::{App, Choice, Entry, Hit, HitRegion, Screen};
+use crate::app::{App, Choice, Entry, Hit, HitRegion, Preview, Screen};
+use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::view::pick_title;
 use crate::widgets::{
-    CARD_H, CARD_W, CardLook, TipSide, centered, draw_card, draw_card_tooltip, plain_segments,
+    CARD_H, CARD_W, CardLook, TIP_W, TipSide, centered, draw_card, draw_card_tooltip,
+    draw_info_tooltip, plain_segments, relic_tooltip_lines,
 };
 use gloam_core::card::CardRef;
 use gloam_core::run::{Room, Run};
@@ -216,6 +218,7 @@ fn draw_rewards(
     // Everything else as rows below the cards.
     let list_y = card_y + CARD_H + 2;
     let mut row_y = list_y;
+    let mut looked_at: Option<Rect> = None;
     for (i, e) in entries.iter().enumerate() {
         if matches!(e.choice, Choice::RewardCard(_)) {
             continue;
@@ -234,7 +237,15 @@ fn draw_rewards(
             rect: row,
             hit: Hit::Choice(i),
         });
+        if i == cursor {
+            looked_at = Some(row);
+        }
         row_y += ROWS_PER_ENTRY;
+    }
+    if let (Some(row), Some(p)) = (looked_at, entries.get(cursor).and_then(|e| e.preview))
+        && app.tip_ready(cursor)
+    {
+        draw_preview(f, row, p);
     }
 }
 
@@ -282,6 +293,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         0
     };
 
+    let mut looked_at: Option<Rect> = None;
     for (slot, (i, e)) in entries
         .iter()
         .enumerate()
@@ -296,6 +308,14 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
             rect: row,
             hit: Hit::Choice(i),
         });
+        if i == cursor {
+            looked_at = Some(row);
+        }
+    }
+    if let (Some(row), Some(p)) = (looked_at, entries.get(cursor).and_then(|e| e.preview))
+        && app.tip_ready(cursor)
+    {
+        draw_preview(f, row, p);
     }
     if entries.len() > visible {
         let more = format!(" {}/{} ", cursor + 1, entries.len());
@@ -311,6 +331,48 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     }
     if matches!(app.run.room, Some(Room::Shop(_))) && app.picking.is_none() {
         // nothing extra yet; shop details are in the entries
+    }
+}
+
+/// What the highlighted entry gives or takes, shown beside its row: a card
+/// with its explanation, or a relic's.
+fn draw_preview(f: &mut Frame, row: Rect, preview: Preview) {
+    let bounds = Rect::new(0, 1, f.area().width, f.area().height.saturating_sub(1));
+    match preview {
+        Preview::Card(card) => {
+            // The card sits just under the row (above it when there is no
+            // room), with its explanation beside it.
+            let x = (row.x + 4).min(bounds.right().saturating_sub(CARD_W));
+            let y = if row.bottom() + CARD_H <= bounds.bottom() {
+                row.bottom()
+            } else {
+                row.y.saturating_sub(CARD_H).max(bounds.y)
+            };
+            let r = Rect::new(x, y, CARD_W, CARD_H);
+            draw_card(
+                f,
+                r,
+                card,
+                CardLook {
+                    selected: false,
+                    playable: true,
+                },
+                &plain_segments(card),
+            );
+            draw_card_tooltip(f, bounds, r, TipSide::Beside, card);
+        }
+        Preview::Relic(relic) => {
+            let width = (TIP_W - 4) as usize;
+            draw_info_tooltip(
+                f,
+                bounds,
+                row,
+                TipSide::Below,
+                &format!("{} {}", icons::relic(relic), relic.name()),
+                theme::ACCENT,
+                relic_tooltip_lines(relic, width),
+            );
+        }
     }
 }
 

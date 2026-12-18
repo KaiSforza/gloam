@@ -3223,3 +3223,38 @@ fn key_words_in_the_intent_hover_are_colored() {
     let buf = render_buf(&mut app);
     assert!(count_fg(&buf, "k", theme::BLOCK) >= 1);
 }
+
+#[test]
+fn choices_that_give_a_card_or_relic_show_it_beside_the_option() {
+    use gloam_core::ancient::{Boon, Gain};
+    use gloam_core::card::CardId;
+    use gloam_core::relic::RelicId;
+    let mut app = App::new(seed());
+    app.run.offers = vec![
+        Boon::gift(Gain::GainCard(CardId::VenomKiss)),
+        Boon::gift(Gain::Relic(RelicId::BloodiedBanner)),
+        Boon::gift(Gain::Gold(50)),
+    ];
+    let card = format!("╭ {} ", CardId::VenomKiss.def().name);
+    key(&mut app, KeyCode::Up); // start looking at the first choice
+    assert!(!render(&mut app).contains(&card), "not before the pause");
+    app.tick(700);
+    let text = render(&mut app);
+    assert!(text.contains(&card), "the card is shown\n{text}");
+    // Its explanation comes with it.
+    assert!(text.contains("Poison"), "{text}");
+
+    key(&mut app, KeyCode::Down);
+    let name = RelicId::BloodiedBanner.name();
+    assert_eq!(render(&mut app).matches(name).count(), 1, "waits again");
+    app.tick(700);
+    let text = render(&mut app);
+    assert!(!text.contains(&card), "the card is gone");
+    assert_eq!(text.matches(name).count(), 2, "the relic's popup\n{text}");
+
+    // Gold has nothing to show.
+    key(&mut app, KeyCode::Down);
+    app.tick(700);
+    let text = render(&mut app);
+    assert!(!text.contains(&card) && text.matches(name).count() == 1);
+}

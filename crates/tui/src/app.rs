@@ -4,7 +4,7 @@
 use crate::anim::{Anchor, Anchors, Anim, AnimSpeed, SchedCtx};
 use crate::combat_ui::CombatUi;
 use crate::theme;
-use gloam_core::ancient::Tier;
+use gloam_core::ancient::{Gain, Tier};
 use gloam_core::card::{CardId, CardRef};
 use gloam_core::enemy::EnemyKind;
 use gloam_core::map::NodeId;
@@ -276,9 +276,30 @@ pub enum Choice {
     BackToMenu,
 }
 
+/// What a menu entry gives or takes, shown beside it when it is looked at.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Preview {
+    Card(CardRef),
+    Relic(RelicId),
+}
+
+impl Preview {
+    /// What a boon gives (or, for removals, takes), if it is a card or relic.
+    pub fn of_gain(gain: Gain) -> Option<Preview> {
+        match gain {
+            Gain::GainCard(id) | Gain::RemoveCards { card: id, .. } => {
+                Some(Preview::Card(CardRef::new(id)))
+            }
+            Gain::Relic(r) => Some(Preview::Relic(r)),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct Entry {
     pub choice: Choice,
+    pub preview: Option<Preview>,
     pub title: String,
     pub detail: String,
     pub price: Option<i32>,
@@ -287,15 +308,26 @@ pub struct Entry {
 }
 
 impl Entry {
+    /// A reward card, or anything with a card or relic to show beside it.
+    pub fn explains_itself(&self) -> bool {
+        matches!(self.choice, Choice::RewardCard(_)) || self.preview.is_some()
+    }
+
     fn new(choice: Choice, title: impl Into<String>, detail: impl Into<String>) -> Entry {
         Entry {
             choice,
+            preview: None,
             title: title.into(),
             detail: detail.into(),
             price: None,
             enabled: true,
             color: theme::TEXT,
         }
+    }
+
+    fn preview(mut self, preview: Option<Preview>) -> Entry {
+        self.preview = preview;
+        self
     }
 
     fn color(mut self, color: Color) -> Entry {
@@ -448,11 +480,10 @@ impl App {
                 .as_ref()
                 .filter(|ui| !ui.combat.hand.is_empty())
                 .map(|ui| ui.selected),
-            Screen::Rewards => self
+            _ => self
                 .entries()
                 .get(self.cursor)
-                .and_then(|e| matches!(e.choice, Choice::RewardCard(_)).then_some(self.cursor)),
-            _ => None,
+                .and_then(|e| e.explains_itself().then_some(self.cursor)),
         }
     }
 
@@ -460,10 +491,10 @@ impl App {
     fn card_under(&self, x: u16, y: u16) -> Option<usize> {
         match (self.hit_at(x, y)?, self.screen()) {
             (Hit::Card(i), Screen::Combat) => Some(i),
-            (Hit::Choice(i), Screen::Rewards) => self
+            (Hit::Choice(i), s) if s != Screen::Combat => self
                 .entries()
                 .get(i)
-                .and_then(|e| matches!(e.choice, Choice::RewardCard(_)).then_some(i)),
+                .and_then(|e| e.explains_itself().then_some(i)),
             _ => None,
         }
     }
@@ -787,9 +818,13 @@ impl App {
                             up.description(),
                             up.cost
                         );
-                        return Entry::new(Choice::Pick(i), title, detail).color(color);
+                        return Entry::new(Choice::Pick(i), title, detail)
+                            .preview(Some(Preview::Card(CardRef::upgraded(card.id))))
+                            .color(color);
                     }
-                    Entry::new(Choice::Pick(i), title, def.description()).color(color)
+                    Entry::new(Choice::Pick(i), title, def.description())
+                        .preview(Some(Preview::Card(*card)))
+                        .color(color)
                 })
                 .collect();
             v.push(Entry::new(
@@ -814,6 +849,7 @@ impl App {
                         format!("[{tag}] {}", b.name()),
                         b.description(run),
                     )
+                    .preview(Preview::of_gain(b.gain))
                     .color(color)
                 })
                 .collect(),
@@ -847,6 +883,7 @@ impl App {
                                     format!("Boss relic: {}", r.name()),
                                     r.description(),
                                 )
+                                .preview(Some(Preview::Relic(*r)))
                                 .color(theme::GOLD),
                             );
                         }
@@ -858,6 +895,7 @@ impl App {
                                 format!("Relic: {}", r.name()),
                                 r.description(),
                             )
+                            .preview(Some(Preview::Relic(r)))
                             .color(theme::ACCENT),
                         );
                     }
@@ -919,6 +957,7 @@ impl App {
                         };
                         v.push(
                             Entry::new(Choice::BuyCard(i), title, def.description())
+                                .preview(Some(Preview::Card(it.item)))
                                 .color(theme::kind_color(def.kind))
                                 .price(it.price)
                                 .enabled(!it.sold && run.gold >= it.price),
@@ -932,6 +971,7 @@ impl App {
                         };
                         v.push(
                             Entry::new(Choice::BuyRelic(i), title, it.item.description())
+                                .preview(Some(Preview::Relic(it.item)))
                                 .color(theme::ACCENT)
                                 .price(it.price)
                                 .enabled(!it.sold && run.gold >= it.price),

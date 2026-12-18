@@ -85,6 +85,9 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
   Dexterity (Frail). Crosshairs: Vulnerable. Green drop: Poison. Cloud: Miasma.
   Moon: Murk. Paw: Fangs.
   Bolt: Spite. Asterisk: Thorns. Wand: Ritual. Hover to read each one.
+- **Choices:** an option that gives a card (an Ancient's gift, a shop card, a card to
+  upgrade or remove) or a relic shows it beside the option after a short pause: a card
+  with its explanation, a relic with its text.
 - **You:** rest the mouse on your own panel to see your HP, Block and every buff,
   debuff and power, with what each one does.
 - **Options (`o` or the gear):** animation speed, tooltip delay (Short 0.3 s, Normal
