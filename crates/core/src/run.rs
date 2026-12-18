@@ -26,6 +26,10 @@ use crate::shop::Shop;
 /// Share of max HP restored by resting, in percent.
 pub const REST_HEAL_PERCENT: i32 = 30;
 
+/// How full the ancient leaves your health, in percent of max HP: 100 is fully healed.
+/// Harder ascensions will lower it (80, 60); nothing does yet.
+pub const ANCIENT_HEAL_PERCENT: i32 = 100;
+
 pub const STARTING_HP: i32 = 70;
 pub const STARTING_GOLD: i32 = 99;
 
@@ -165,7 +169,20 @@ impl Run {
         run
     }
 
+    /// How full the ancient leaves your health, in percent of max HP.
+    pub fn ancient_heal_percent(&self) -> i32 {
+        ANCIENT_HEAL_PERCENT
+    }
+
+    /// Heal up to `percent` of max HP (rounded up). Never lowers your HP.
+    pub(crate) fn heal_up_to_percent(&mut self, percent: i32) {
+        let target = (self.max_hp * percent.clamp(0, 100) + 99) / 100;
+        self.hp = self.hp.max(target.min(self.max_hp));
+    }
+
     fn begin_act(&mut self) {
+        // The ancient finds you rested, before it prices its bargains.
+        self.heal_up_to_percent(self.ancient_heal_percent());
         self.ancient = self.ancient_order[(self.act as usize - 1) % self.ancient_order.len()];
         let mut rng = self.seed.stream_n(Stream::Events, self.act);
         self.offers = self.ancient.roll_offers(self, &mut rng);
@@ -242,8 +259,6 @@ impl Run {
         // Moving on forfeits anything left unclaimed.
         self.rewards = None;
         self.act += 1;
-        // The ancient finds you rested (before it prices its bargains).
-        self.hp = self.max_hp;
         self.begin_act();
         Ok(())
     }
@@ -1058,6 +1073,35 @@ mod tests {
         r.hp = 10;
         r.next_act().unwrap();
         assert_eq!(r.hp, r.max_hp);
+    }
+
+    #[test]
+    fn the_ancient_heals_you_when_you_arrive() {
+        let mut r = Run::new(seed(1));
+        r.offers.clear();
+        r.hp = 10;
+        r.act_complete = true;
+        r.next_act().unwrap();
+        assert_eq!(r.hp, r.max_hp, "healed to full by default");
+        assert_eq!(r.ancient_heal_percent(), 100);
+    }
+
+    #[test]
+    fn healing_up_to_a_percent_rounds_up_and_never_lowers_hp() {
+        let mut r = Run::new(seed(1));
+        r.max_hp = 70;
+        r.hp = 10;
+        r.heal_up_to_percent(60);
+        assert_eq!(r.hp, 42);
+        r.heal_up_to_percent(80);
+        assert_eq!(r.hp, 56);
+        r.heal_up_to_percent(60);
+        assert_eq!(r.hp, 56, "a lower mark doesn't hurt");
+        r.heal_up_to_percent(100);
+        assert_eq!(r.hp, 70);
+        r.hp = 3;
+        r.heal_up_to_percent(1);
+        assert_eq!(r.hp, 3);
     }
 
     #[test]

@@ -166,7 +166,8 @@ Ctrl-C while it is open quits straight away.
 
 ## A run
 
-1. Meet the act's ancient and take one boon. The ancient fills the screen as a big
+1. Meet the act's ancient and take one boon. They heal you to full first (a setting
+   that later ascensions can lower). The ancient fills the screen as a big
    picture (Orrin the Lamplighter, Sethe the Gravewarden or Mother Ashweather), with the
    three offers laid over its bottom: a gift, then two bargains. Left and right (or a
    click) choose; rest on one to see what it gives.
