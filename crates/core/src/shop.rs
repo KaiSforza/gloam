@@ -31,7 +31,7 @@ pub fn relic_price(relic: RelicId) -> i32 {
         Rarity::Common => 150,
         Rarity::Uncommon => 250,
         Rarity::Rare => 300,
-        Rarity::Starter | Rarity::Boss => 999,
+        Rarity::Starter | Rarity::Boss | Rarity::Ancient => 999,
     }
 }
 

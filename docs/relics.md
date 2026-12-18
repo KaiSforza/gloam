@@ -1,7 +1,7 @@
 # Gloam: Relics
 
-30 relics: 2 starters, 9 common, 8 uncommon, 4 rare, 7 boss. All are built in
-`gloam-core`.
+48 relics: 2 starters, 9 common, 8 uncommon, 4 rare, 7 boss and 18 ancient (only the
+ancients offer these; see [ancients][ancients]). All are built in `gloam-core`.
 
 | Relic            | Rarity   | Effect                                                   |
 | ---------------- | -------- | -------------------------------------------------------- |
@@ -95,8 +95,12 @@ These are only offered to the Keeper (the Haunter's relics are offered to both).
 - **Starter:** Pale Wick for the Haunter, Keeper's Lantern for the Keeper.
 - **Elite drops and shops:** any common, uncommon or rare relic you don't own. Elites
   roll rarity 50 / 33 / 17 (common / uncommon / rare). Shop prices are 150 / 250 / 300.
-- **Ancients:** the "random relic" bargains use the same pool as elites.
+- **Ancients:** each of the three ancients offers their own six relics (rarity
+  Ancient), a gift or a bargain at the start of the act. No other source gives them. See
+  [ancients][ancients].
 - **Bosses:** beating the boss offers a choice of 3 boss relics (fewer if you already own
   some). Taking one forfeits the others. Boss relics are never dropped, sold or offered by
   ancients. Each has a drawback. The reward screen has a "Choose a relic" option that
   opens them side by side, like a card choice; rest on one for its details.
+
+[ancients]: ancients.md

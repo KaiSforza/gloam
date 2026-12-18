@@ -16,33 +16,51 @@ use crate::seed::Rng;
 
 pub mod adder_fang;
 pub mod ash_crown;
+pub mod ashfall_hourglass;
 pub mod banked_flame;
+pub mod barrow_dust;
+pub mod beacon_lens;
+pub mod blood_ledger;
 pub mod bloodied_banner;
 pub mod bottomless_flask;
+pub mod brazier_coal;
+pub mod burning_wick;
 pub mod chalice_of_rot;
 pub mod cutpurses_glove;
 pub mod ember_locket;
+pub mod fogbank;
 pub mod furnace_door;
 pub mod gilded_tooth;
 pub mod grave_salt;
+pub mod grave_wax;
+pub mod hailstone;
 pub mod heartwood;
 pub mod keepers_lantern;
 pub mod marrow_bead;
+pub mod menders_ash;
+pub mod merchants_lamp;
 pub mod mourning_veil;
 pub mod obsidian_crown;
+pub mod oil_purse;
 pub mod opening_spark;
+pub mod orrins_taper;
 pub mod overfull_satchel;
 pub mod pale_wick;
 #[cfg(test)]
 mod probe;
 pub mod quiet_bell;
+pub mod rain_charm;
+pub mod reapers_tally;
 pub mod rusted_spur;
+pub mod sextons_spade;
 pub mod smoldering_wick;
 pub mod soot_lens;
 pub mod stillwater_pearl;
 pub mod tin_candle;
 pub mod tithe_chest;
+pub mod wardens_keyring;
 pub mod wayfarers_whistle;
+pub mod weatherglass;
 pub mod whetstone_chip;
 pub mod wick_clippings;
 pub mod widows_comb;
@@ -54,6 +72,8 @@ pub enum Rarity {
     Uncommon,
     Rare,
     Boss,
+    /// Only ever offered by an ancient, as a gift or a bargain.
+    Ancient,
 }
 
 impl Rarity {
@@ -64,7 +84,7 @@ impl Rarity {
             Rarity::Common => 50,
             Rarity::Uncommon => 33,
             Rarity::Rare => 17,
-            Rarity::Starter | Rarity::Boss => 0,
+            Rarity::Starter | Rarity::Boss | Rarity::Ancient => 0,
         }
     }
 }
@@ -175,6 +195,25 @@ pub enum RelicId {
     WayfarersWhistle,
     SmolderingWick,
     TitheChest,
+    // Each ancient's own, offered only by them.
+    OrrinsTaper,
+    OilPurse,
+    BrazierCoal,
+    BurningWick,
+    WardensKeyring,
+    BarrowDust,
+    SextonsSpade,
+    BloodLedger,
+    MendersAsh,
+    Weatherglass,
+    RainCharm,
+    AshfallHourglass,
+    BeaconLens,
+    MerchantsLamp,
+    GraveWax,
+    ReapersTally,
+    Hailstone,
+    Fogbank,
     /// A test relic: not in any list.
     #[cfg(test)]
     ProbeLantern,
@@ -185,7 +224,7 @@ pub enum RelicId {
 }
 
 impl RelicId {
-    pub const ALL: [RelicId; 30] = [
+    pub const ALL: [RelicId; 48] = [
         RelicId::PaleWick,
         RelicId::KeepersLantern,
         RelicId::RustedSpur,
@@ -216,6 +255,24 @@ impl RelicId {
         RelicId::WayfarersWhistle,
         RelicId::SmolderingWick,
         RelicId::TitheChest,
+        RelicId::OrrinsTaper,
+        RelicId::OilPurse,
+        RelicId::BrazierCoal,
+        RelicId::BurningWick,
+        RelicId::WardensKeyring,
+        RelicId::BarrowDust,
+        RelicId::SextonsSpade,
+        RelicId::BloodLedger,
+        RelicId::MendersAsh,
+        RelicId::Weatherglass,
+        RelicId::RainCharm,
+        RelicId::AshfallHourglass,
+        RelicId::BeaconLens,
+        RelicId::MerchantsLamp,
+        RelicId::GraveWax,
+        RelicId::ReapersTally,
+        RelicId::Hailstone,
+        RelicId::Fogbank,
     ];
 
     /// Relics that can drop from elites or be sold (neither starter nor boss).
@@ -303,6 +360,24 @@ impl RelicId {
             RelicId::WayfarersWhistle => &wayfarers_whistle::WayfarersWhistle,
             RelicId::SmolderingWick => &smoldering_wick::SmolderingWick,
             RelicId::TitheChest => &tithe_chest::TitheChest,
+            RelicId::OrrinsTaper => &orrins_taper::OrrinsTaper,
+            RelicId::OilPurse => &oil_purse::OilPurse,
+            RelicId::BrazierCoal => &brazier_coal::BrazierCoal,
+            RelicId::BurningWick => &burning_wick::BurningWick,
+            RelicId::WardensKeyring => &wardens_keyring::WardensKeyring,
+            RelicId::BarrowDust => &barrow_dust::BarrowDust,
+            RelicId::SextonsSpade => &sextons_spade::SextonsSpade,
+            RelicId::BloodLedger => &blood_ledger::BloodLedger,
+            RelicId::MendersAsh => &menders_ash::MendersAsh,
+            RelicId::Weatherglass => &weatherglass::Weatherglass,
+            RelicId::RainCharm => &rain_charm::RainCharm,
+            RelicId::AshfallHourglass => &ashfall_hourglass::AshfallHourglass,
+            RelicId::BeaconLens => &beacon_lens::BeaconLens,
+            RelicId::MerchantsLamp => &merchants_lamp::MerchantsLamp,
+            RelicId::GraveWax => &grave_wax::GraveWax,
+            RelicId::ReapersTally => &reapers_tally::ReapersTally,
+            RelicId::Hailstone => &hailstone::Hailstone,
+            RelicId::Fogbank => &fogbank::Fogbank,
             #[cfg(test)]
             RelicId::ProbeLantern => &probe::ProbeLantern,
             #[cfg(test)]
@@ -399,7 +474,7 @@ mod tests {
     #[test]
     fn offerable_is_neither_starter_nor_boss() {
         for r in RelicId::ALL {
-            let expected = !matches!(r.rarity(), Rarity::Starter | Rarity::Boss);
+            let expected = !matches!(r.rarity(), Rarity::Starter | Rarity::Boss | Rarity::Ancient);
             assert_eq!(RelicId::OFFERABLE.contains(&r), expected, "{r:?}");
         }
     }
@@ -424,7 +499,7 @@ mod tests {
         assert_eq!(boss, RelicId::BOSS);
         let offerable: Vec<RelicId> = RelicId::ALL
             .into_iter()
-            .filter(|r| !matches!(r.rarity(), Rarity::Starter | Rarity::Boss))
+            .filter(|r| !matches!(r.rarity(), Rarity::Starter | Rarity::Boss | Rarity::Ancient))
             .collect();
         assert_eq!(offerable, RelicId::OFFERABLE);
     }
@@ -559,9 +634,10 @@ mod tests {
                 count(Rarity::Common),
                 count(Rarity::Uncommon),
                 count(Rarity::Rare),
-                count(Rarity::Boss)
+                count(Rarity::Boss),
+                count(Rarity::Ancient)
             ],
-            [2, 9, 8, 4, 7]
+            [2, 9, 8, 4, 7, 18]
         );
         for r in RelicId::BOSS {
             assert_eq!(r.rarity(), Rarity::Boss);

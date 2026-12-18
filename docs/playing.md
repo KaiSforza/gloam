@@ -141,9 +141,9 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
   Dexterity (Frail). Crosshairs: Vulnerable. Green drop: Poison. Cloud: Miasma.
   Moon: Murk. Paw: Fangs.
   Bolt: Spite. Asterisk: Thorns. Wand: Ritual. Hover to read each one.
-- **Choices:** an option that gives a card (an Ancient's gift, a shop card, a card to
-  upgrade or remove) or a relic shows it beside the option after a short pause: a card
-  with its explanation, a relic with its text.
+- **Choices:** an option that gives a card (a shop card, a card to upgrade or
+  remove) or a relic (every offer from an ancient is one) shows it beside the option
+  after a short pause: a card with its explanation, a relic with its text.
 - **You:** rest the mouse on your own panel to see your HP, Block and every buff,
   debuff and power, with what each one does.
 - **Options (`o` or the gear):** animation speed, tooltip delay (Short 0.3 s, Normal
@@ -173,7 +173,7 @@ Ctrl-C while it is open quits straight away.
 
 ## A run
 
-1. Meet the act's ancient and take one boon. They heal you to full first (a setting
+1. Meet the act's ancient and take one relic. They heal you to full first (a setting
    that later ascensions can lower). The ancient fills the screen as a big
    picture (Orrin the Lamplighter, Sethe the Gravewarden or Mother Ashweather), with the
    three offers laid over its bottom: a gift, then two bargains. Left and right (or a

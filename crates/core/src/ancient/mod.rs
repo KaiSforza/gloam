@@ -40,11 +40,11 @@ pub trait AncientSpec: Send + Sync {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum Ancient {
-    /// Gifts of light: gold, cards, a thinner deck.
+    /// Light: energy, cards, gold and early Strength.
     Lamplighter,
-    /// Bargains: blood for gold, cards and relics.
+    /// Death and blood: Block, and kills that feed you.
     Gravewarden,
-    /// Mends and reshapes: healing and thinning the deck.
+    /// Weather and mending: healing, Weak and Poison.
     Ashweather,
 }
 
@@ -149,6 +149,15 @@ impl Ancient {
             Tier::Gift => self.spec().gifts(),
             Tier::Bargain => self.spec().bargains(),
         }
+    }
+
+    /// The ancient who offers `relic`, if it is one of the relics only an ancient gives.
+    pub fn of_relic(relic: RelicId) -> Option<Ancient> {
+        Self::ALL.into_iter().find(|a| {
+            [Tier::Gift, Tier::Bargain]
+                .into_iter()
+                .any(|t| a.pool(t).iter().any(|b| b.gain == Gain::Relic(relic)))
+        })
     }
 
     /// The pool for `tier` with random relics decided and unavailable boons
@@ -394,6 +403,53 @@ mod tests {
         let a = Run::new(Seed::from_bits(3));
         let b = Run::new(Seed::from_bits(3));
         assert_eq!(a.offers, b.offers);
+    }
+
+    #[test]
+    fn each_ancient_has_its_own_relics_and_nobody_else_offers_them() {
+        use crate::relic::Rarity;
+        let own: Vec<RelicId> = RelicId::ALL
+            .into_iter()
+            .filter(|r| r.rarity() == Rarity::Ancient)
+            .collect();
+        for relic in &own {
+            let givers: Vec<Ancient> = Ancient::ALL
+                .into_iter()
+                .filter(|a| {
+                    [Tier::Gift, Tier::Bargain]
+                        .into_iter()
+                        .any(|t| a.pool(t).iter().any(|b| b.gain == Gain::Relic(*relic)))
+                })
+                .collect();
+            assert_eq!(givers.len(), 1, "{relic:?}");
+            assert_eq!(Ancient::of_relic(*relic), Some(givers[0]));
+        }
+        for a in Ancient::ALL {
+            // Two to give away, four for a price.
+            let relics = |t: Tier| {
+                a.pool(t)
+                    .into_iter()
+                    .filter(|b| matches!(b.gain, Gain::Relic(_)))
+                    .count()
+            };
+            assert_eq!(relics(Tier::Gift), 2, "{a:?}");
+            assert_eq!(relics(Tier::Bargain), 4, "{a:?}");
+            // And that is everything they offer.
+            assert_eq!(a.pool(Tier::Gift).len(), 2, "{a:?}");
+            assert_eq!(a.pool(Tier::Bargain).len(), 4, "{a:?}");
+            // No other pool names a relic that only an ancient gives, outside its own.
+            for t in [Tier::Gift, Tier::Bargain] {
+                for b in a.pool(t) {
+                    if let Gain::Relic(r) = b.gain {
+                        assert_eq!(r.rarity(), Rarity::Ancient, "{a:?} {r:?}");
+                    }
+                }
+            }
+        }
+        // Ancient relics never drop from elites or go on sale.
+        for r in own {
+            assert!(!RelicId::OFFERABLE.contains(&r) && !RelicId::BOSS.contains(&r));
+        }
     }
 
     #[test]

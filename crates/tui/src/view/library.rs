@@ -186,12 +186,15 @@ fn draw_cards(f: &mut Frame, area: Rect, app: &mut App) {
 /// A one-line list on the left; clicking or hovering a row selects it.
 fn draw_list(f: &mut Frame, area: Rect, app: &mut App, rows: Vec<(String, String, Color)>) {
     let w = LIST_W.min(area.width);
-    for (i, (left, right, color)) in rows.into_iter().enumerate() {
-        if i as u16 >= area.height {
+    // A long list scrolls to keep the selected row in view.
+    let top = (app.library.cursor + 1).saturating_sub(area.height as usize);
+    for (i, (left, right, color)) in rows.into_iter().enumerate().skip(top) {
+        let row = (i - top) as u16;
+        if row >= area.height {
             break;
         }
         let selected = i == app.library.cursor;
-        let rect = Rect::new(area.x, area.y + i as u16, w, 1);
+        let rect = Rect::new(area.x, area.y + row, w, 1);
         let style = if selected {
             Style::new()
                 .fg(Color::Black)
@@ -279,6 +282,10 @@ fn draw_relics(f: &mut Frame, area: Rect, app: &mut App) {
                 }
             ),
             Rarity::Boss => "Dropped by bosses.".to_string(),
+            Rarity::Ancient => match gloam_core::ancient::Ancient::of_relic(relic) {
+                Some(a) => format!("Only {} offers this, at the start of an act.", a.name()),
+                None => "Not obtainable yet.".to_string(),
+            },
             _ if RelicId::OFFERABLE.contains(&relic) => format!(
                 "Dropped by elites. Costs {} gold in a shop.",
                 relic_price(relic)

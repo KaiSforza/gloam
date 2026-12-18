@@ -1,9 +1,8 @@
 use super::{Ancient, AncientSpec, Boon, Cost as C, Gain as G};
-use crate::card::CardId;
-use crate::card::CardRarity;
 use crate::character::Character;
+use crate::relic::RelicId;
 
-/// Gifts of light: gold, cards, a thinner deck.
+/// Light: energy, cards, gold and early Strength.
 pub struct Lamplighter;
 
 impl AncientSpec for Lamplighter {
@@ -39,25 +38,17 @@ impl AncientSpec for Lamplighter {
     fn gifts(&self) -> Vec<Boon> {
         let gift = Boon::gift;
         vec![
-            gift(G::Gold(50)),
-            gift(G::MaxHpPercent(10)),
-            gift(G::CardChoice(None)),
-            gift(G::GainCard(CardId::VenomKiss)),
-            gift(G::GainCard(CardId::Flurry)),
-            gift(G::GainCard(CardId::Gale)),
-            gift(G::RemoveCards {
-                card: CardId::Cut,
-                count: 1,
-            }),
+            gift(G::Relic(RelicId::OrrinsTaper)),
+            gift(G::Relic(RelicId::OilPurse)),
         ]
     }
     fn bargains(&self) -> Vec<Boon> {
         let deal = Boon::bargain;
-        let rare = G::CardChoice(Some(CardRarity::Rare));
         vec![
-            deal(rare, C::Gold(75)),
-            deal(G::RandomRelic, C::HpPercent(15)),
-            deal(G::Gold(150), C::MaxHpPercent(10)),
+            deal(G::Relic(RelicId::BrazierCoal), C::MaxHpPercent(15)),
+            deal(G::Relic(RelicId::BurningWick), C::HpPercent(20)),
+            deal(G::Relic(RelicId::BeaconLens), C::MaxHpPercent(12)),
+            deal(G::Relic(RelicId::MerchantsLamp), C::MaxHpPercent(8)),
         ]
     }
 }

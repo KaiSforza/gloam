@@ -84,6 +84,8 @@ fn into_fight(app: &mut App) {
     key(app, KeyCode::Enter); // ancient: first boon
     app.tick(view::PLANT_MS); // (with animations on, they plant their staff first)
     assert_eq!(app.screen(), Screen::Map);
+    // Whatever relic the ancient gave stays out of the way of the tests.
+    app.run.relics.truncate(1);
     key(app, KeyCode::Enter); // first available node
     assert_eq!(app.screen(), Screen::Combat);
 }
@@ -1536,9 +1538,12 @@ fn the_library_has_cards_relics_and_enemies() {
     ch(&mut app, '2');
     assert_eq!(app.library.tab, LibTab::Relics);
     let text = render(&mut app);
-    for r in gloam_core::relic::RelicId::ALL {
+    for (i, r) in gloam_core::relic::RelicId::ALL.iter().enumerate() {
+        app.library.cursor = i;
+        let text = render(&mut app);
         assert!(text.contains(r.name()), "{} missing\n{text}", r.name());
     }
+    app.library.cursor = 0;
     assert!(
         text.contains("draw 2 extra cards"),
         "first relic's text\n{text}"
@@ -2130,11 +2135,17 @@ fn the_library_lists_every_relic_including_boss_relics() {
     key(&mut app, KeyCode::Enter);
     ch(&mut app, '2');
     let text = render(&mut app);
-    assert!(text.contains("Relics (30)"), "{text}");
-    for r in RelicId::ALL {
+    assert!(text.contains("Relics (48)"), "{text}");
+    for (i, r) in RelicId::ALL.iter().enumerate() {
+        app.library.cursor = i;
+        let text = render(&mut app);
         assert!(text.contains(r.name()), "{} missing\n{text}", r.name());
     }
     assert!(text.contains("Boss"), "{text}");
+    // The last one is far down the list and still on screen when it is picked.
+    app.library.cursor = RelicId::ALL.len() - 1;
+    let text = render(&mut app);
+    assert!(text.contains("> "), "{text}");
 }
 
 #[test]

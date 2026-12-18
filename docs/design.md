@@ -78,15 +78,8 @@ Starting deck: 5 Cut, 5 Shroud, 1 Fade, 1 Sting.
 - An **ancient** greets the player at the start of each act and offers up to three
   boons; the player takes one. Act 1 is the Lamplighter's, act 2 the Gravewarden's and
   act 3 Ashweather's, each with its own enemies and a harder boss.
-- For now ancients offer plain choices (gold, HP, deck changes). Relic boons exist in
-  the code but are in no pool yet; relics from ancients come later, to make the
-  choices feel more permanent.
-
-| Ancient               | Style    | Offers                                          |
-| --------------------- | -------- | ----------------------------------------------- |
-| Orrin the Lamplighter | Gifts    | 100 gold, +8 max HP, a card, remove a Cut       |
-| Sethe, Gravewarden    | Bargains | Lose max HP for gold or a card                  |
-| Mother Ashweather     | Mending  | Full heal, +10 max HP, remove 2 Cuts or Shrouds |
+- Everything an ancient offers is a relic, from their own six (rarity Ancient): see
+  [ancients][ancients].
 
 ## Rewards
 
@@ -134,3 +127,4 @@ are renormalised over what remains.
 [relics]: relics.md
 
 [events]: events.md
+[ancients]: ancients.md

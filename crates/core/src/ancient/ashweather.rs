@@ -1,8 +1,8 @@
 use super::{Ancient, AncientSpec, Boon, Cost as C, Gain as G};
-use crate::card::CardId;
 use crate::character::Character;
+use crate::relic::RelicId;
 
-/// Mends and reshapes: healing and thinning the deck.
+/// Weather and mending: healing, Weak and Poison.
 pub struct Ashweather;
 
 impl AncientSpec for Ashweather {
@@ -38,34 +38,17 @@ impl AncientSpec for Ashweather {
     fn gifts(&self) -> Vec<Boon> {
         let gift = Boon::gift;
         vec![
-            gift(G::HealFull),
-            gift(G::MaxHpPercent(10)),
-            gift(G::Gold(50)),
-            gift(G::RemoveCards {
-                card: CardId::Cut,
-                count: 1,
-            }),
+            gift(G::Relic(RelicId::MendersAsh)),
+            gift(G::Relic(RelicId::Weatherglass)),
         ]
     }
     fn bargains(&self) -> Vec<Boon> {
         let deal = Boon::bargain;
         vec![
-            deal(
-                G::RemoveCards {
-                    card: CardId::Cut,
-                    count: 2,
-                },
-                C::HpPercent(10),
-            ),
-            deal(
-                G::RemoveCards {
-                    card: CardId::Shroud,
-                    count: 2,
-                },
-                C::HpPercent(10),
-            ),
-            deal(G::MaxHpPercent(20), C::Gold(75)),
-            deal(G::RandomRelic, C::HpPercent(15)),
+            deal(G::Relic(RelicId::RainCharm), C::MaxHpPercent(10)),
+            deal(G::Relic(RelicId::AshfallHourglass), C::HpPercent(25)),
+            deal(G::Relic(RelicId::Hailstone), C::HpPercent(15)),
+            deal(G::Relic(RelicId::Fogbank), C::MaxHpPercent(8)),
         ]
     }
 }

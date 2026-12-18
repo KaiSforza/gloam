@@ -138,8 +138,7 @@ fn looking_changes_nothing_and_is_not_kept() {
 #[test]
 fn fights_list_hands_and_enemies_and_ask_for_targets() {
     let mut g = Game::new(seed(), Character::Keeper);
-    g.apply("choose 1").unwrap(); // the ancient's gift: a card
-    g.apply("choose 1").unwrap(); // take it
+    g.apply("choose 1").unwrap(); // the ancient's gift: a relic
     g.apply("node 1").unwrap();
     let v = g.view();
     assert!(

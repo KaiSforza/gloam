@@ -1,9 +1,8 @@
 use super::{Ancient, AncientSpec, Boon, Cost as C, Gain as G};
-use crate::card::CardId;
-use crate::card::CardRarity;
 use crate::character::Character;
+use crate::relic::RelicId;
 
-/// Bargains: blood for gold, cards and relics.
+/// Death and blood: Block, and kills that feed you.
 pub struct Gravewarden;
 
 impl AncientSpec for Gravewarden {
@@ -39,22 +38,17 @@ impl AncientSpec for Gravewarden {
     fn gifts(&self) -> Vec<Boon> {
         let gift = Boon::gift;
         vec![
-            gift(G::Gold(50)),
-            gift(G::MaxHpPercent(10)),
-            gift(G::CardChoice(None)),
+            gift(G::Relic(RelicId::WardensKeyring)),
+            gift(G::Relic(RelicId::BarrowDust)),
         ]
     }
     fn bargains(&self) -> Vec<Boon> {
         let deal = Boon::bargain;
-        let rare = G::CardChoice(Some(CardRarity::Rare));
         vec![
-            deal(G::Gold(160), C::MaxHpPercent(10)),
-            deal(G::Gold(90), C::MaxHpPercent(6)),
-            deal(G::GainCard(CardId::Gale), C::MaxHpPercent(9)),
-            deal(G::GainCard(CardId::Flurry), C::MaxHpPercent(9)),
-            deal(G::RandomRelic, C::MaxHpPercent(10)),
-            deal(G::RandomRelic, C::HpPercent(15)),
-            deal(rare, C::Gold(75)),
+            deal(G::Relic(RelicId::SextonsSpade), C::MaxHpPercent(8)),
+            deal(G::Relic(RelicId::BloodLedger), C::HpPercent(20)),
+            deal(G::Relic(RelicId::GraveWax), C::HpPercent(15)),
+            deal(G::Relic(RelicId::ReapersTally), C::MaxHpPercent(10)),
         ]
     }
 }
