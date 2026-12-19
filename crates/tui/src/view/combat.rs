@@ -6,8 +6,8 @@ use crate::combat_ui::CombatUi;
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
-    CARD_H, CARD_W, CardLook, TipSide, Tone, centered, draw_card_tooltip, draw_card_with_cost,
-    enemy_art, enemy_lines, orbs, player_lines, status_lines,
+    CARD_H, CARD_W, CardLook, EYE, TipSide, Tone, centered, draw_card_tooltip, draw_card_with_cost,
+    enemy_art, enemy_lines, orbs, player_lines_blinking, status_lines,
 };
 use gloam_core::card::CardRef;
 use gloam_core::character::Character;
@@ -112,6 +112,7 @@ fn draw_stage(
             block: anim.block(who, c.player.block),
             energy: anim.energy(c.player.energy),
             lift: anim.lift(who),
+            blink: anim.blink(who),
         },
         anim.flash(who),
     );
@@ -156,6 +157,7 @@ fn draw_stage(
                 pulse_ms: anim.enabled().then(|| anim.now()),
                 hurts: through.get(i).copied().unwrap_or(false),
                 lift: anim.lift(who),
+                blink: anim.blink(who),
             },
         );
         if c.enemies[i].is_alive() && view == SlotView::Normal {
@@ -277,6 +279,8 @@ struct PlayerShown {
     energy: i32,
     /// Rows the picture is raised.
     lift: usize,
+    /// Its eyes are shut.
+    blink: bool,
 }
 
 fn draw_player(
@@ -292,13 +296,14 @@ fn draw_player(
         block,
         energy,
         lift,
+        blink,
     } = shown;
     let p = &c.player;
     let max = c.energy_per_turn();
     let tone = flash.map_or(Tone::Normal, Tone::Flash);
     let mut lines = stack(
         Vec::new(),
-        center_block(player_lines(character, tone), rect.width),
+        center_block(player_lines_blinking(character, tone, blink), rect.width),
         lift,
     );
     lines.push(health_bar(hp, p.max_hp, block, 0, None));
@@ -441,17 +446,26 @@ struct EnemyView<'a> {
     /// Its attack gets past your Block (counting what the enemies before it
     /// use up).
     hurts: bool,
-    /// Rows the picture is raised (a hop or a breath).
+    /// Rows the picture is raised (a hop).
     lift: usize,
+    /// Its eyes are shut.
+    blink: bool,
 }
 
 /// Art with part of it crumbled away (or none, when the dissolve is 0), in its colours.
-fn crumbled_art(kind: EnemyKind, dissolve: f32, tone: Tone) -> Vec<Line<'static>> {
+fn crumbled_art(kind: EnemyKind, dissolve: f32, tone: Tone, blink: bool) -> Vec<Line<'static>> {
     let art = enemy_art(kind);
+    let shut: Vec<String>;
+    let art = if blink {
+        shut = art.iter().map(|l| l.replace(EYE, "─")).collect();
+        shut.iter().map(String::as_str).collect()
+    } else {
+        art.to_vec()
+    };
     if dissolve <= 0.0 {
-        return enemy_lines(art, kind, tone);
+        return enemy_lines(&art, kind, tone);
     }
-    let lines = dissolve_art(art, dissolve);
+    let lines = dissolve_art(&art, dissolve);
     let refs: Vec<&str> = lines.iter().map(String::as_str).collect();
     enemy_lines(&refs, kind, tone)
 }
@@ -466,7 +480,7 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
         SlotView::Ghost { kind, dissolve } => {
             // The enemy that is leaving, crumbling away.
             let tone = v.flash.map_or(Tone::Normal, Tone::Flash);
-            let art = center_block(crumbled_art(kind, dissolve, tone), w);
+            let art = center_block(crumbled_art(kind, dissolve, tone, false), w);
             f.render_widget(Paragraph::new(stack(Vec::new(), art, 0)), rect);
             return;
         }
@@ -496,7 +510,7 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
         Line::raw("")
     };
     let head = vec![marker, intent_line(c, i, v.intent, v.pulse_ms, v.hurts)];
-    let art = center_block(crumbled_art(e.kind, veil, tone), w);
+    let art = center_block(crumbled_art(e.kind, veil, tone, v.blink), w);
     let mut lines = stack(head, art, v.lift);
     // What the aimed attack would take off after Block soaks some of it.
     let doomed = v

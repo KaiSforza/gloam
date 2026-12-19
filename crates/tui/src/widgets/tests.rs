@@ -387,3 +387,21 @@ fn modified_numbers_are_colored() {
     let dim = segment_spans(&segs, fg(theme::DIM), false);
     assert!(dim.iter().all(|s| s.style.fg == Some(theme::DIM)));
 }
+
+#[test]
+fn a_blink_shuts_the_eyes_and_nothing_else() {
+    use gloam_core::character::Character;
+    for who in [Character::Haunter, Character::Keeper] {
+        let text = |blink| -> Vec<String> {
+            player_lines_blinking(who, Tone::Normal, blink)
+                .iter()
+                .map(|l| l.spans.iter().map(|s| s.content.as_ref()).collect())
+                .collect()
+        };
+        let (open, shut) = (text(false), text(true));
+        assert_ne!(open, shut, "{who:?}");
+        for (o, s) in open.iter().zip(&shut) {
+            assert_eq!(o.chars().count(), s.chars().count());
+        }
+    }
+}

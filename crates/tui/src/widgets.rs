@@ -156,6 +156,15 @@ pub fn player_part_color(character: gloam_core::character::Character, part: char
 
 /// A character's picture, each part in its own colour. Eyes and flames are bold.
 pub fn player_lines(character: gloam_core::character::Character, tone: Tone) -> Vec<Line<'static>> {
+    player_lines_blinking(character, tone, false)
+}
+
+/// [`player_lines`], with the eyes shut when `blink` is set.
+pub fn player_lines_blinking(
+    character: gloam_core::character::Character,
+    tone: Tone,
+    blink: bool,
+) -> Vec<Line<'static>> {
     let art = character.art();
     let parts = character.art_parts();
     art.iter()
@@ -172,6 +181,7 @@ pub fn player_lines(character: gloam_core::character::Character, tone: Tone) -> 
                 }
             };
             for (c, label) in row.chars().zip(labels.chars()) {
+                let c = if blink && label == 'E' { '─' } else { c };
                 let mut color = player_part_color(character, label);
                 match tone {
                     Tone::Normal => {}

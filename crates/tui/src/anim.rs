@@ -315,8 +315,6 @@ pub enum Fx {
     Swing,
     /// Knocked back by a hit and settling again.
     Recoil,
-    /// A small hop, for a Power taking hold.
-    Hop,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -433,12 +431,12 @@ const TRANSITION_MS: Ms = 300;
 const WINDUP_MS: Ms = 110;
 const LUNGE_MS: Ms = 300;
 const HIT_AFTER_LUNGE_MS: Ms = 120;
-const ENEMY_GAP_MS: Ms = 140;
+const ENEMY_GAP_MS: Ms = 200;
 /// How long a hit knocks its target back.
 const RECOIL_MS: Ms = 260;
-/// A character's idle breath: one short rise every so often (each one out of step).
-const IDLE_PERIOD_MS: u64 = 2600;
-const IDLE_RISE_MS: u64 = 380;
+/// A character's idle blink: eyes shut for a moment every so often (each one out of step).
+const BLINK_PERIOD_MS: u64 = 3600;
+const BLINK_MS: u64 = 160;
 
 #[derive(Clone, Debug, Default)]
 pub struct Anim {
@@ -744,7 +742,7 @@ impl Anim {
                     let reach = self.s(200);
                     let hold = self.s(80);
                     // You act along with the card: an Attack is a swing at the enemy; a
-                    // Skill or Power glows in its color as it reaches you.
+                    // Skill does nothing to you and a Power glows as it reaches you.
                     let me = Combatant::Player;
                     match def.kind {
                         gloam_core::card::CardKind::Attack => {
@@ -756,24 +754,16 @@ impl Anim {
                                 dur,
                             });
                         }
-                        kind => {
-                            let power = kind == gloam_core::card::CardKind::Power;
-                            let dur = self.s(if power { 380 } else { 220 });
+                        // A Power is the one thing worth a glow, a brief one.
+                        gloam_core::card::CardKind::Power => {
                             self.push_effect(Effect {
                                 who: me,
-                                fx: Fx::Flash(theme::kind_color(kind)),
+                                fx: Fx::Flash(theme::kind_color(def.kind)),
                                 start: t + reach,
-                                dur,
+                                dur: self.s(260),
                             });
-                            if power {
-                                self.push_effect(Effect {
-                                    who: me,
-                                    fx: Fx::Hop,
-                                    start: t + reach,
-                                    dur,
-                                });
-                            }
                         }
+                        _ => {}
                     }
                     self.push_flight(Flight {
                         card: card.card_ref(),
@@ -1310,14 +1300,13 @@ impl Anim {
                 Fx::Recoil => {
                     dx += (3.0 * (1.0 - p)).round() as i16;
                 }
-                Fx::Flash(_) | Fx::Hop => {}
+                Fx::Flash(_) => {}
             }
         }
         dx
     }
 
-    /// How many rows a combatant's picture is raised: a hop while winding up, swinging
-    /// or taking hold of a Power, and otherwise a slow, out-of-step breath.
+    /// How many rows a combatant's picture is raised: a hop while winding up or swinging.
     pub fn lift(&self, who: Combatant) -> usize {
         if !self.enabled() {
             return 0;
@@ -1328,19 +1317,24 @@ impl Anim {
             }
             let p = (self.now - e.start) as f32 / e.dur.max(1) as f32;
             match e.fx {
-                Fx::Windup | Fx::Hop => true,
+                Fx::Windup => true,
                 Fx::Swing => p < 0.5,
                 _ => false,
             }
         });
-        if acting {
-            return 1;
+        usize::from(acting)
+    }
+
+    /// Its eyes are shut: an idle blink every few seconds, each one out of step.
+    pub fn blink(&self, who: Combatant) -> bool {
+        if !self.enabled() {
+            return false;
         }
         let offset = match who {
             Combatant::Player => 0,
-            Combatant::Enemy(i) => (i as u64 + 1) * 830,
+            Combatant::Enemy(i) => (i as u64 + 1) * 1130,
         };
-        usize::from((self.idle_ms + offset) % IDLE_PERIOD_MS < IDLE_RISE_MS)
+        (self.idle_ms + offset) % BLINK_PERIOD_MS < BLINK_MS
     }
 
     /// A color the panel border flashes, if any.
