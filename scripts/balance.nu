@@ -6,6 +6,9 @@
 # plays like a modest player, so read the numbers as a floor, and compare enemies with
 # each other rather than trusting any single value.
 
+# Wide tables, so no column is cut off.
+def show [t: any] { print ($t | table --width 250) }
+
 def main [games: int = 50, start: int = 0, who: string = "both"] {
     let raw = (^./target/release/examples/balance $games $start $who | lines)
     let fights = (
@@ -31,7 +34,7 @@ def main [games: int = 50, start: int = 0, who: string = "both"] {
     )
     print $"runs: ($runs | length)"
     print "== outcome by character"
-    print (
+    show (
         $runs | group-by who | transpose who rs | each {|g|
             {
                 who: $g.who, runs: ($g.rs | length),
@@ -43,9 +46,9 @@ def main [games: int = 50, start: int = 0, who: string = "both"] {
         }
     )
     print "== where runs end (act)"
-    print ($runs | group-by act | transpose act rs | each {|g| {act: $g.act, runs: ($g.rs | length)} } | sort-by act)
+    show ($runs | group-by act | transpose act rs | each {|g| {act: $g.act, runs: ($g.rs | length)} } | sort-by act)
     print "== fights by enemy group (lost = HP lost; died = ended the run)"
-    print (
+    show (
         $fights | group-by enc | transpose enc fs | each {|g|
             {
                 enc: $g.enc, tier: ($g.fs.0.tier), act: ($g.fs.0.act), n: ($g.fs | length),
@@ -58,7 +61,7 @@ def main [games: int = 50, start: int = 0, who: string = "both"] {
         } | sort-by act tier lost_avg
     )
     print "== by tier and act"
-    print (
+    show (
         $fights | group-by --to-table tier | each {|t|
             $t.items | group-by act | transpose act fs | each {|g|
                 {

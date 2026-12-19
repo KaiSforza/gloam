@@ -74,11 +74,11 @@ One encounter is one group, fought together. At most 4 enemies on the field.
 
 ## Elites
 
-| Elite          | HP     | Moves                                                   |
-| -------------- | ------ | ------------------------------------------------------- |
-| Drowned Warden | 92-100 | Guard (10 Block, +1 Thorns), Smash (15)                 |
-| Twin Bell      | 34-38  | Toll (hit), Clang (Block + Frail)                       |
-| Hexed Stag     | 78-86  | Bellow (+2 Str, Vuln), Gore (15), Charge (8 x2 + Block) |
+| Elite          | HP    | Moves                                                   |
+| -------------- | ----- | ------------------------------------------------------- |
+| Drowned Warden | 84-92 | Guard (10 Block, +1 Thorns), Smash (15)                 |
+| Twin Bell      | 34-38 | Toll (hit), Clang (Block + Frail)                       |
+| Hexed Stag     | 78-86 | Bellow (+2 Str, Vuln), Gore (15), Charge (8 x2 + Block) |
 
 - **Drowned Warden:** alternates Guard and Smash, starting with Guard. Every Guard adds
   1 **Thorns**: whenever you attack it, you take that much damage per hit (Block
@@ -128,10 +128,10 @@ Past act 3 (endless mode) the order starts again.
 
 | Enemy          | HP      | Moves                                                       |
 | -------------- | ------- | ----------------------------------------------------------- |
-| Grave Digger   | 40-46   | Chop (9), Bury (8 Block + Gnaw), Heave (16)                 |
+| Grave Digger   | 40-46   | Chop (9), Bury (8 Block + Gnaw), Heave (14)                 |
 | Shroud Widow   | 32-36   | Spin Web (Weak 2 + Frail 1), Bite (6 x2)                    |
 | Cairn Crawler  | 44-50   | Harden (10 Block, +1 Thorns), Heave (13)                    |
-| Wake Mourner   | 28-32   | Wail (allies +2 Str, you Weak), Strike (8)                  |
+| Wake Mourner   | 28-32   | Wail (allies +1 Str, you Weak), Strike (8)                  |
 | Ossuary Knight | 100-110 | Raise Shield (16 Block, +2 Str), Cleave (18), Flurry (6 x3) |
 | Pallbearer     | 52-58   | Dirge (8 Block, allies +1 Str), Heave (14)                  |
 | The Sexton     | 190-200 | Tithe, Knell, Scythe (6 x3), Interment (26)                 |
@@ -206,7 +206,7 @@ The Barrow's new enemies:
 | Enemy           | HP      | Moves                                                   |
 | --------------- | ------- | ------------------------------------------------------- |
 | Barrow Crow     | 24-28   | Peck (4 x2), Caw (allies +1 Str, you Weak)              |
-| Gravel Ghoul    | 42-48   | Claw (10), Gorge (+2 Str, 6 Block)                      |
+| Gravel Ghoul    | 42-48   | Claw (10), Gorge (+1 Str, 6 Block)                      |
 | Tomb Wight      | 36-42   | Drain (7, you lose 1 Str), Grave Chill (Vuln 2)         |
 | Coffin Mimic    | 48-54   | Snap (14), Lid Shut (12 Block, +2 Thorns)               |
 | Bone Piper      | 30-34   | Tune (allies +1 Str, 6 Block), Shriek (5 + Frail)       |

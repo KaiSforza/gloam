@@ -43,7 +43,7 @@ impl EnemySpec for WakeMourner {
             EnemyMove::MournerWail => vec![
                 BuffAllies {
                     status: Status::Strength,
-                    amount: 2,
+                    amount: 1,
                 },
                 Debuff {
                     status: Status::Weak,

@@ -54,7 +54,7 @@ impl EnemySpec for GraveDigger {
                 },
             ],
             EnemyMove::DiggerHeave => vec![Attack {
-                damage: 16,
+                damage: 14,
                 hits: 1,
             }],
             _ => vec![],

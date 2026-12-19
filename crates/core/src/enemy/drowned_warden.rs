@@ -15,7 +15,7 @@ impl EnemySpec for DrownedWarden {
         "Guards and gains Thorns, then smashes."
     }
     fn hp_range(&self) -> (i32, i32) {
-        (92, 100)
+        (84, 92)
     }
     fn art(&self) -> &'static [&'static str] {
         &[

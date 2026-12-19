@@ -47,7 +47,7 @@ impl EnemySpec for GravelGhoul {
             EnemyMove::GhoulGorge => vec![
                 Buff {
                     status: Status::Strength,
-                    amount: 2,
+                    amount: 1,
                 },
                 Block(6),
             ],
