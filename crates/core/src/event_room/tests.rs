@@ -1,0 +1,277 @@
+use super::*;
+use crate::map::NodeKind;
+
+/// A run standing in `id`'s room.
+fn at(id: EventId) -> Run {
+    let mut r = Run::new("K7QM-X2PA".parse().unwrap());
+    r.offers.clear();
+    r.room = Some(Room::Event(EventRoom { id, result: None }));
+    r
+}
+
+fn done(r: &Run) -> Vec<String> {
+    r.event().and_then(|e| e.result.clone()).expect("a result")
+}
+
+#[test]
+fn every_event_has_a_way_out_and_text() {
+    for id in EventId::ALL {
+        assert!(!id.name().is_empty() && !id.story().is_empty());
+        let options = id.options();
+        assert!((2..=4).contains(&options.len()), "{id:?}");
+        assert!(options.iter().any(|o| o.is_leaving()), "{id:?}");
+        let r = at(id);
+        for o in &options {
+            assert!(!o.description(&r).is_empty(), "{id:?} {}", o.label);
+        }
+    }
+}
+
+#[test]
+fn rolling_avoids_events_already_seen() {
+    let mut rng = crate::seed::Seed::from_bits(3).stream(Stream::Events);
+    let seen: Vec<EventId> = EventId::ALL
+        .into_iter()
+        .filter(|e| *e != EventId::LampInTheReeds)
+        .collect();
+    for _ in 0..20 {
+        assert_eq!(EventId::roll(&seen, &mut rng), EventId::LampInTheReeds);
+    }
+    // Having seen everything, any may come again.
+    let _ = EventId::roll(&EventId::ALL, &mut rng);
+}
+
+#[test]
+fn leaving_ends_the_room_at_once() {
+    let mut r = at(EventId::KnuckleboneHag);
+    let walk = r
+        .event_options()
+        .iter()
+        .position(|(o, _)| o.is_leaving())
+        .unwrap();
+    r.event_choose(walk).unwrap();
+    assert!(r.room.is_none());
+}
+
+#[test]
+fn a_wager_costs_gold_and_either_pays_out_or_not() {
+    let mut won = 0;
+    for bits in 0..40 {
+        let mut r = at(EventId::KnuckleboneHag);
+        r.seed = crate::seed::Seed::from_bits(bits);
+        r.gold = 100;
+        r.event_choose(0).unwrap();
+        let lines = done(&r);
+        if r.gold == 100 - 40 + 120 {
+            won += 1;
+            assert!(lines.iter().any(|l| l.contains("120")), "{lines:?}");
+        } else {
+            assert_eq!(r.gold, 60, "the stake is lost");
+        }
+        // Only leaving is left.
+        assert_eq!(r.event_choose(0), Err(RunError::WrongRoom));
+        r.leave_event().unwrap();
+        assert!(r.room.is_none());
+    }
+    assert!((8..=32).contains(&won), "about half win: {won}");
+}
+
+#[test]
+fn a_wager_you_cannot_afford_is_refused() {
+    let mut r = at(EventId::KnuckleboneHag);
+    r.gold = 39;
+    assert!(!r.event_options()[0].1);
+    assert_eq!(r.event_choose(0), Err(RunError::Unavailable));
+    assert_eq!(r.gold, 39);
+    assert!(r.event().unwrap().result.is_none(), "still choosing");
+}
+
+#[test]
+fn blood_is_paid_but_never_kills() {
+    let mut r = at(EventId::KnuckleboneHag);
+    r.hp = 70;
+    r.event_choose(1).unwrap();
+    assert_eq!(r.hp, 70 - 10, "15% of 70, rounded down");
+    let mut r = at(EventId::KnuckleboneHag);
+    r.hp = 10;
+    assert!(!r.event_options()[1].1, "can't pay 10 HP at 10 HP");
+}
+
+#[test]
+fn the_shrine_upgrades_or_removes_a_chosen_card() {
+    let mut r = at(EventId::WickShrine);
+    assert_eq!(r.event_choose(0), Err(RunError::NeedsCard));
+    assert_eq!(r.hp, 70, "nothing is paid until a card is chosen");
+    r.event_pick(0, 0).unwrap();
+    assert!(r.deck[0].upgraded);
+    assert_eq!(r.hp, 70 - 5);
+    assert!(done(&r).iter().any(|l| l.contains("upgraded")));
+
+    let mut r = at(EventId::WickShrine);
+    let before = r.deck.len();
+    r.event_pick(1, 3).unwrap();
+    assert_eq!((r.deck.len(), r.gold), (before - 1, 99 - 50));
+}
+
+#[test]
+fn an_upgraded_card_cannot_be_upgraded_again() {
+    let mut r = at(EventId::WickShrine);
+    r.deck[0].upgraded = true;
+    assert_eq!(r.event_pick(0, 0), Err(RunError::AlreadyUpgraded));
+    assert_eq!(r.hp, 70);
+    assert_eq!(r.event_pick(0, 99), Err(RunError::BadChoice));
+}
+
+#[test]
+fn the_pool_transforms_a_card_into_a_different_one() {
+    let mut r = at(EventId::MirrorPool);
+    let old = r.deck[0].id;
+    r.event_pick(0, 0).unwrap();
+    let new = r.deck[0];
+    assert_ne!(new.id, old);
+    assert!(CardId::REWARD_POOL.contains(&new.id) && !new.upgraded);
+    assert_eq!(r.deck.len(), 12);
+}
+
+#[test]
+fn drinking_heals_and_needs_something_to_heal() {
+    let mut r = at(EventId::MirrorPool);
+    assert!(!r.event_options()[1].1, "at full HP");
+    r.hp = 20;
+    r.event_choose(1).unwrap();
+    assert_eq!(r.hp, 20 + 17, "25% of 70");
+}
+
+#[test]
+fn the_tithe_pays_and_leaves_a_curse() {
+    let mut r = at(EventId::PaleTithe);
+    r.event_choose(0).unwrap();
+    assert_eq!(r.relics.len(), 2);
+    assert_eq!(r.deck.last().unwrap().id, CardId::Doubt);
+
+    let mut r = at(EventId::PaleTithe);
+    r.event_choose(1).unwrap();
+    assert_eq!(r.gold, 99 + 150);
+    assert_eq!(r.deck.last().unwrap().id, CardId::Ache);
+}
+
+#[test]
+fn curses_cannot_be_upgraded_but_can_be_transformed_away() {
+    let mut r = at(EventId::WickShrine);
+    r.deck = vec![CardRef::new(CardId::Doubt)];
+    assert!(!r.event_options()[0].1, "nothing to upgrade");
+    let mut r = at(EventId::MirrorPool);
+    r.deck = vec![CardRef::new(CardId::Ache)];
+    r.event_pick(0, 0).unwrap();
+    assert_ne!(r.deck[0].id, CardId::Ache);
+}
+
+#[test]
+fn the_new_events_pay_and_leave_their_curse() {
+    let mut r = at(EventId::FogPeddler);
+    r.event_choose(0).unwrap();
+    assert_eq!(r.gold, 99 + 100);
+    let hazes = r.deck.iter().filter(|c| c.id == CardId::Haze).count();
+    assert_eq!(hazes, 2);
+
+    let mut r = at(EventId::FogPeddler);
+    r.event_pick(1, 0).unwrap();
+    assert!(r.deck[0].upgraded);
+    assert_eq!(r.deck.last().unwrap().id, CardId::Haze);
+
+    let mut r = at(EventId::HungryReeds);
+    r.event_choose(1).unwrap();
+    assert_eq!(r.gold, 99 + 200);
+    assert_eq!(r.deck.last().unwrap().id, CardId::Gnaw);
+
+    let mut r = at(EventId::SleepersBed);
+    r.hp = 20;
+    r.event_choose(0).unwrap();
+    assert_eq!(r.hp, 20 + 28, "40% of 70");
+    assert_eq!(r.deck.last().unwrap().id, CardId::Torpor);
+    let mut r = at(EventId::SleepersBed);
+    r.hp = 20;
+    r.event_choose(1).unwrap();
+    assert_eq!(r.hp, 20 + 10);
+    assert!(r.deck.iter().all(|c| c.id != CardId::Torpor));
+}
+
+#[test]
+fn the_smith_gives_two_relics_and_a_brand_that_never_leaves() {
+    let mut r = at(EventId::FacelessSmith);
+    r.event_choose(0).unwrap();
+    assert_eq!(r.relics.len(), 3, "the starter and two more");
+    assert_eq!(r.deck.last().unwrap().id, CardId::Brand);
+
+    // Nothing can take it out: not a shrine, a pool, a rest site or a shop.
+    r.deck = vec![CardRef::new(CardId::Brand), CardRef::new(CardId::Cut)];
+    r.room = Some(Room::Event(EventRoom {
+        id: EventId::WickShrine,
+        result: None,
+    }));
+    assert!(r.event_options()[1].1, "the Cut can go");
+    assert_eq!(r.event_pick(1, 0), Err(RunError::Eternal));
+    r.room = Some(Room::Event(EventRoom {
+        id: EventId::MirrorPool,
+        result: None,
+    }));
+    assert_eq!(r.event_pick(0, 0), Err(RunError::Eternal));
+    r.room = Some(Room::Rest);
+    assert_eq!(r.rest_remove(0), Err(RunError::Eternal));
+    assert_eq!(r.deck.len(), 2);
+    // With only the Brand left, the options that need a card are grayed out.
+    r.deck.truncate(1);
+    r.room = Some(Room::Event(EventRoom {
+        id: EventId::WickShrine,
+        result: None,
+    }));
+    assert!(!r.event_options()[1].1, "nothing removable");
+
+    let mut r = at(EventId::FacelessSmith);
+    r.event_choose(1).unwrap();
+    assert_eq!((r.max_hp, r.relics.len()), (63, 2));
+    assert!(r.deck.iter().all(|c| c.id != CardId::Brand));
+}
+
+#[test]
+fn the_smith_is_rarer_than_the_rest() {
+    let mut rng = crate::seed::Seed::from_bits(9).stream(Stream::Events);
+    let smiths = (0..2000)
+        .filter(|_| EventId::roll(&[], &mut rng) == EventId::FacelessSmith)
+        .count();
+    assert!((10..=100).contains(&smiths), "about 2.4%: {smiths}");
+}
+
+#[test]
+fn the_lamp_turns_the_room_into_an_elite_fight() {
+    let mut r = at(EventId::LampInTheReeds);
+    r.event_choose(0).unwrap();
+    assert_eq!(r.room, Some(Room::Elite));
+    let (combat, kind, _) = r.start_room_combat().unwrap();
+    assert_eq!(kind, RoomKind::Elite);
+    assert!(!combat.enemies.is_empty());
+}
+
+#[test]
+fn events_are_remembered_in_the_history() {
+    let mut r = at(EventId::PaleTithe);
+    r.event_choose(1).unwrap();
+    let e = r.history.last().unwrap();
+    assert_eq!(e.kind, HistoryKind::Event);
+    assert_eq!(
+        (e.name.as_str(), e.note.as_str()),
+        ("The Pale Tithe", "Take the coin")
+    );
+}
+
+#[test]
+fn entering_an_event_node_picks_an_event_that_blocks_the_map() {
+    let mut r = Run::new("K7QM-X2PA".parse().unwrap());
+    r.offers.clear();
+    let start = r.map.start_nodes()[0];
+    r.map.nodes[start].kind = NodeKind::Event;
+    assert_eq!(r.enter_node(start), Ok(NodeKind::Event));
+    assert!(r.event().is_some());
+    assert_eq!(r.events_seen.len(), 1);
+    assert!(r.available_nodes().is_empty(), "finish the event first");
+}

@@ -1,0 +1,882 @@
+use super::*;
+use gloam_core::card::CardId;
+
+fn card(uid: u32, id: CardId) -> Card {
+    Card {
+        uid,
+        id,
+        upgraded: false,
+    }
+}
+
+fn anchors() -> Anchors {
+    Anchors {
+        bounds: Rect::new(0, 0, 150, 40),
+        hand_area: Rect::new(0, 23, 150, 16),
+        hand: vec![
+            (1, Rect::new(30, 24, 14, 15)),
+            (2, Rect::new(45, 24, 14, 15)),
+            (3, Rect::new(60, 24, 14, 15)),
+        ],
+        enemies: vec![
+            EnemySnap {
+                rect: Rect::new(40, 2, 30, 17),
+                kind: EnemyKind::MireLeech,
+                intent: EnemyMove::LeechBite,
+            },
+            EnemySnap {
+                rect: Rect::new(75, 2, 30, 17),
+                kind: EnemyKind::SporeCluster,
+                intent: EnemyMove::SporeBurst,
+            },
+        ],
+        player: Rect::new(2, 2, 30, 17),
+        draw_pile: Rect::new(1, 38, 8, 1),
+        discard_pile: Rect::new(14, 38, 12, 1),
+        exhaust_pile: Rect::new(30, 38, 12, 1),
+        center: Rect::new(0, 1, 150, 20),
+        deck: Rect::new(100, 0, 8, 1),
+        gold: Rect::new(80, 0, 8, 1),
+        relics: Rect::new(120, 0, 8, 1),
+    }
+}
+
+fn ctx<'a>(a: &'a Anchors, hand: &'a [Card], kinds: &'a [EnemyKind]) -> SchedCtx<'a> {
+    SchedCtx {
+        anchors: a,
+        hand,
+        kinds,
+        player_block: 0,
+        enemy_blocks: &[],
+    }
+}
+
+fn live(speed: AnimSpeed) -> Anim {
+    Anim::new(speed)
+}
+
+#[test]
+fn off_schedules_nothing_and_never_hides_anything() {
+    let mut a = live(AnimSpeed::Off);
+    let an = anchors();
+    let evs = [Event::CardDrawn {
+        card: card(9, CardId::Cut),
+    }];
+    a.schedule_combat(&evs, &ctx(&an, &[], &[]));
+    assert!(!a.busy());
+    assert!(!a.hidden(9));
+    assert_eq!(a.flights().count(), 0);
+    assert_eq!(a.hp(Combatant::Player, 40), 40);
+    assert_eq!(a.nudge(Combatant::Player), 0);
+    assert_eq!(a.slot(0), SlotView::Normal);
+    assert_eq!(a.hand_x(1, 33), 33);
+}
+
+#[test]
+fn speed_names_cycle_and_parse() {
+    assert_eq!(AnimSpeed::Off.next(), AnimSpeed::Fast);
+    assert_eq!(AnimSpeed::Fast.next(), AnimSpeed::Normal);
+    assert_eq!(AnimSpeed::Normal.next(), AnimSpeed::Off);
+    for s in AnimSpeed::ALL {
+        assert_eq!(AnimSpeed::parse(s.name()), Some(s));
+    }
+    assert_eq!(AnimSpeed::parse("NORMAL"), Some(AnimSpeed::Normal));
+    assert_eq!(AnimSpeed::parse("sideways"), None);
+    assert!(AnimSpeed::Fast.scale() < AnimSpeed::Normal.scale());
+}
+
+#[test]
+fn a_drawn_card_is_hidden_until_it_lands() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    let c = card(7, CardId::Cut);
+    a.schedule_combat(&[Event::CardDrawn { card: c }], &ctx(&an, &[c], &[]));
+    assert!(a.busy());
+    assert!(a.hidden(7));
+    assert!(!a.hidden(8));
+    a.tick(100, &an);
+    assert!(a.hidden(7), "still in the air");
+    let f = a.flights().next().unwrap();
+    assert_eq!((f.from, f.to), (Anchor::DrawPile, Anchor::HandCard(7)));
+    a.tick(400, &an);
+    assert!(!a.hidden(7));
+    assert!(!a.busy());
+}
+
+#[test]
+fn draws_are_staggered() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    let cs = [
+        card(1, CardId::Cut),
+        card(2, CardId::Shroud),
+        card(3, CardId::Fade),
+    ];
+    let evs: Vec<Event> = cs.iter().map(|c| Event::CardDrawn { card: *c }).collect();
+    a.schedule_combat(&evs, &ctx(&an, &cs, &[]));
+    let starts: Vec<Ms> = a.flights.iter().map(|f| f.start).collect();
+    assert!(starts[0] < starts[1] && starts[1] < starts[2], "{starts:?}");
+    // The second card is not visible yet when time starts.
+    assert!(a.flights().count() == 1);
+}
+
+#[test]
+fn a_played_card_flies_to_its_target_then_to_the_discard_pile() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    let c = card(2, CardId::Cut);
+    a.schedule_combat(
+        &[Event::CardPlayed {
+            card: c,
+            target: Some(1),
+        }],
+        &ctx(&an, &[], &[]),
+    );
+    assert_eq!(a.flights.len(), 2);
+    assert_eq!(a.flights[0].from, Anchor::Rect(Rect::new(45, 24, 14, 15)));
+    assert_eq!(a.flights[0].to, Anchor::Enemy(1));
+    assert_eq!(
+        (a.flights[1].from, a.flights[1].to),
+        (Anchor::Enemy(1), Anchor::DiscardPile)
+    );
+    assert!(
+        a.flights[1].start >= a.flights[0].end(),
+        "one after the other"
+    );
+}
+
+#[test]
+fn exhausting_cards_go_to_the_exhaust_pile_and_only_once() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    let c = card(2, CardId::Siphon);
+    a.schedule_combat(
+        &[
+            Event::CardPlayed {
+                card: c,
+                target: None,
+            },
+            Event::CardExhausted { card: c },
+        ],
+        &ctx(&an, &[], &[]),
+    );
+    assert_eq!(a.flights.len(), 2, "no extra flight for the exhaust event");
+    assert_eq!(a.flights[1].to, Anchor::ExhaustPile);
+    assert!(a.flights[1].tint.is_some());
+    assert_eq!(
+        a.flights[0].to,
+        Anchor::Player,
+        "self-targeted cards go to you"
+    );
+}
+
+#[test]
+fn powers_vanish_into_the_player_and_area_cards_to_the_middle() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    a.schedule_combat(
+        &[Event::CardPlayed {
+            card: card(1, CardId::Miasma),
+            target: None,
+        }],
+        &ctx(&an, &[], &[]),
+    );
+    assert_eq!(a.flights[1].to, Anchor::Player);
+    let mut a = live(AnimSpeed::Normal);
+    a.schedule_combat(
+        &[Event::CardPlayed {
+            card: card(1, CardId::Gale),
+            target: None,
+        }],
+        &ctx(&an, &[], &[]),
+    );
+    assert_eq!(a.flights[0].to, Anchor::Center);
+}
+
+#[test]
+fn a_hit_floats_a_number_shakes_the_target_and_drains_its_hp() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    let who = Combatant::Enemy(0);
+    a.schedule_combat(
+        &[Event::Damage {
+            target: who,
+            amount: 6,
+            blocked: 0,
+            hp_loss: 6,
+            hp_left: 4,
+        }],
+        &ctx(&an, &[], &[]),
+    );
+    // Right away the bar still shows the old HP.
+    assert_eq!(a.hp(who, 4), 10);
+    let (f, _) = a.floaters().next().unwrap();
+    assert_eq!(f.text, "-6");
+    assert!(a.flash(who).is_some());
+    a.tick(60, &an);
+    assert_ne!(a.nudge(who), 0, "shaking");
+    a.tick(80, &an);
+    let mid = a.hp(who, 4);
+    assert!((4..=10).contains(&mid), "{mid}");
+    a.tick(600, &an);
+    assert_eq!(a.hp(who, 4), 4);
+    assert_eq!(a.nudge(who), 0);
+    assert!(a.flash(who).is_none());
+}
+
+#[test]
+fn a_blocked_hit_says_so_and_flashes_blue() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    a.schedule_combat(
+        &[Event::Damage {
+            target: Combatant::Player,
+            amount: 5,
+            blocked: 5,
+            hp_loss: 0,
+            hp_left: 40,
+        }],
+        &ctx(&an, &[], &[]),
+    );
+    let (f, _) = a.floaters().next().unwrap();
+    assert_eq!(f.text, "Blocked");
+    assert_eq!(a.flash(Combatant::Player), Some(theme::BLOCK));
+    assert_eq!(a.nudge(Combatant::Player), 0, "no shake without damage");
+}
+
+#[test]
+fn consecutive_hits_chain_the_hp_track() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    let who = Combatant::Player;
+    let evs: Vec<Event> = [(30, 24), (24, 18)]
+        .iter()
+        .map(|(before, after)| Event::Damage {
+            target: who,
+            amount: before - after,
+            blocked: 0,
+            hp_loss: before - after,
+            hp_left: *after,
+        })
+        .collect();
+    a.schedule_combat(&evs, &ctx(&an, &[], &[]));
+    assert_eq!(a.hp(who, 18), 30);
+    a.tick(140, &an);
+    a.tick(1000, &an);
+    assert_eq!(a.hp(who, 18), 18);
+}
+
+#[test]
+fn events_are_sequenced_not_simultaneous() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    a.schedule_combat(
+        &[
+            Event::EnemyActed {
+                enemy: 0,
+                mv: EnemyMove::LeechBite,
+            },
+            Event::Damage {
+                target: Combatant::Player,
+                amount: 5,
+                blocked: 0,
+                hp_loss: 5,
+                hp_left: 35,
+            },
+            Event::EnemyActed {
+                enemy: 1,
+                mv: EnemyMove::SporeBurst,
+            },
+        ],
+        &ctx(&an, &[], &[]),
+    );
+    let lunges: Vec<(usize, Ms)> = a
+        .effects
+        .iter()
+        .filter(|e| e.fx == Fx::Lunge)
+        .map(|e| match e.who {
+            Combatant::Enemy(i) => (i, e.start),
+            _ => unreachable!(),
+        })
+        .collect();
+    assert_eq!(lunges.len(), 2);
+    assert!(lunges[0].1 < lunges[1].1, "{lunges:?}");
+    let dmg = a.floaters.iter().find(|f| f.text == "-5").unwrap().start;
+    assert!(
+        lunges[0].1 < dmg && dmg < lunges[1].1,
+        "the hit lands mid-turn"
+    );
+}
+
+#[test]
+fn a_lunge_moves_the_enemy_left_and_back() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    let who = Combatant::Enemy(0);
+    a.schedule_combat(
+        &[Event::EnemyActed {
+            enemy: 0,
+            mv: EnemyMove::LeechBite,
+        }],
+        &ctx(&an, &[], &[]),
+    );
+    assert_eq!(a.nudge(who), 0);
+    a.tick(160, &an);
+    assert!(a.nudge(who) < -2, "{}", a.nudge(who));
+    a.tick(400, &an);
+    assert_eq!(a.nudge(who), 0);
+}
+
+#[test]
+fn energy_orbs_follow_the_events() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    a.schedule_combat(&[Event::EnergyChanged { energy: 3 }], &ctx(&an, &[], &[]));
+    assert_eq!(a.energy(3), 3);
+    a.finish_all();
+    a.last_energy = Some(3.0);
+    a.schedule_combat(&[Event::EnergyChanged { energy: 2 }], &ctx(&an, &[], &[]));
+    assert_eq!(a.energy(2), 3, "still the old value for a moment");
+    a.tick(300, &an);
+    assert_eq!(a.energy(2), 2);
+}
+
+#[test]
+fn intents_change_when_the_enemy_has_acted() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    a.schedule_combat(
+        &[
+            Event::EnemyActed {
+                enemy: 0,
+                mv: EnemyMove::LeechBite,
+            },
+            Event::EnemyIntent {
+                enemy: 0,
+                mv: EnemyMove::LeechLatch,
+            },
+        ],
+        &ctx(&an, &[], &[]),
+    );
+    assert_eq!(a.intent(0, EnemyMove::LeechLatch), EnemyMove::LeechBite);
+    a.tick(300, &an);
+    assert_eq!(a.intent(0, EnemyMove::LeechLatch), EnemyMove::LeechLatch);
+    assert_eq!(
+        a.intent(1, EnemyMove::WispZap),
+        EnemyMove::WispZap,
+        "others untouched"
+    );
+}
+
+#[test]
+fn a_dying_enemy_dissolves_and_then_a_new_one_appears() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    a.schedule_combat(
+        &[
+            Event::EnemyDied { enemy: 1 },
+            Event::EnemySpawned {
+                enemy: 1,
+                kind: EnemyKind::Sporeling,
+            },
+        ],
+        &ctx(&an, &[], &[EnemyKind::Sporeling]),
+    );
+    // At first the old one is still there, intact.
+    assert_eq!(
+        a.slot(1),
+        SlotView::Ghost {
+            kind: EnemyKind::SporeCluster,
+            dissolve: 0.0
+        }
+    );
+    a.tick(220, &an);
+    match a.slot(1) {
+        SlotView::Ghost { kind, dissolve } => {
+            assert_eq!(kind, EnemyKind::SporeCluster);
+            assert!(dissolve > 0.2 && dissolve < 0.8, "{dissolve}");
+        }
+        other => panic!("{other:?}"),
+    }
+    a.tick(260, &an);
+    assert_eq!(a.slot(1), SlotView::Vacant, "an empty moment between");
+    a.tick(100, &an);
+    assert!(
+        matches!(a.slot(1), SlotView::Appearing { .. }),
+        "{:?}",
+        a.slot(1)
+    );
+    a.tick(700, &an);
+    assert_eq!(a.slot(1), SlotView::Normal);
+    assert_eq!(a.slot(0), SlotView::Normal);
+}
+
+#[test]
+fn a_death_without_a_replacement_just_ends_normally() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    a.schedule_combat(&[Event::EnemyDied { enemy: 0 }], &ctx(&an, &[], &[]));
+    assert!(matches!(a.slot(0), SlotView::Ghost { .. }));
+    a.tick(2000, &an);
+    assert_eq!(a.slot(0), SlotView::Normal);
+    assert!(!a.busy());
+}
+
+#[test]
+fn a_summon_into_an_old_slot_shows_it_empty_first() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    a.schedule_combat(
+        &[Event::EnemySpawned {
+            enemy: 0,
+            kind: EnemyKind::MireLeech,
+        }],
+        &ctx(&an, &[], &[]),
+    );
+    assert_eq!(a.slot(0), SlotView::Vacant);
+    a.tick(1000, &an);
+    assert_eq!(a.slot(0), SlotView::Normal);
+}
+
+#[test]
+fn skipping_finishes_everything_at_once() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    let c = card(1, CardId::Cut);
+    a.schedule_combat(
+        &[
+            Event::CardDrawn { card: c },
+            Event::Damage {
+                target: Combatant::Player,
+                amount: 5,
+                blocked: 0,
+                hp_loss: 5,
+                hp_left: 35,
+            },
+            Event::EnemyDied { enemy: 0 },
+        ],
+        &ctx(&an, &[c], &[]),
+    );
+    assert!(a.busy() && a.hidden(1));
+    a.finish_all();
+    assert!(!a.busy());
+    assert!(!a.hidden(1));
+    assert_eq!(a.hp(Combatant::Player, 35), 35);
+    assert_eq!(a.slot(0), SlotView::Normal);
+    assert_eq!(a.flights().count() + a.floaters().count(), 0);
+}
+
+#[test]
+fn new_actions_queue_after_the_current_ones() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    let c1 = card(1, CardId::Cut);
+    let c2 = card(2, CardId::Cut);
+    a.schedule_combat(
+        &[Event::CardPlayed {
+            card: c1,
+            target: Some(0),
+        }],
+        &ctx(&an, &[], &[]),
+    );
+    let first_end = a.cursor;
+    a.schedule_combat(
+        &[Event::CardPlayed {
+            card: c2,
+            target: Some(0),
+        }],
+        &ctx(&an, &[], &[]),
+    );
+    assert!(
+        a.flights[2].start >= first_end,
+        "{} {}",
+        a.flights[2].start,
+        first_end
+    );
+}
+
+fn ctx_with_block<'a>(a: &'a Anchors, player_block: i32, enemy_blocks: &'a [i32]) -> SchedCtx<'a> {
+    SchedCtx {
+        player_block,
+        enemy_blocks,
+        ..ctx(a, &[], &[])
+    }
+}
+
+#[test]
+fn block_builds_up_instead_of_appearing() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    a.schedule_combat(
+        &[
+            Event::TurnStarted { turn: 1 },
+            Event::BlockGained {
+                who: Combatant::Player,
+                amount: 8,
+            },
+        ],
+        &ctx_with_block(&an, 8, &[0, 0]),
+    );
+    assert_eq!(a.block(Combatant::Player, 8), 0, "not there yet");
+    a.tick(150, &an);
+    let mid = a.block(Combatant::Player, 8);
+    assert!((0..8).contains(&mid), "{mid}");
+    a.tick(2000, &an);
+    assert_eq!(a.block(Combatant::Player, 8), 8);
+}
+
+#[test]
+fn block_stays_until_the_hit_lands_then_wears_off_with_the_turn() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    // You ended the turn holding 5 Block; the enemy hits for 8: 5 soaked, 3 through.
+    a.last_block.insert(Combatant::Player, 5.0);
+    a.schedule_combat(
+        &[
+            Event::EnemyActed {
+                enemy: 0,
+                mv: EnemyMove::WispFlicker,
+            },
+            Event::Damage {
+                target: Combatant::Player,
+                amount: 8,
+                blocked: 5,
+                hp_loss: 3,
+                hp_left: 37,
+            },
+            Event::TurnStarted { turn: 2 },
+        ],
+        // After it all, the block is gone.
+        &ctx_with_block(&an, 0, &[0, 0]),
+    );
+    assert_eq!(
+        a.block(Combatant::Player, 0),
+        5,
+        "the block is still up when the enemy starts to act"
+    );
+    // The attack lands around 200 ms in; just before it, the block is still whole.
+    a.tick(150, &an);
+    assert_eq!(a.block(Combatant::Player, 0), 5);
+    // It is used up over a moment, not at once.
+    let mut seen = std::collections::BTreeSet::new();
+    for _ in 0..100 {
+        a.tick(10, &an);
+        seen.insert(a.block(Combatant::Player, 0));
+    }
+    assert!(seen.len() > 2, "block should drain in steps: {seen:?}");
+    assert!(seen.iter().all(|b| (0..=5).contains(b)), "{seen:?}");
+    a.tick(5000, &an);
+    assert_eq!(a.block(Combatant::Player, 0), 0);
+}
+
+#[test]
+fn block_you_keep_stays_and_an_enemys_wears_off_before_it_acts() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    a.last_block.insert(Combatant::Player, 4.0);
+    a.last_block.insert(Combatant::Enemy(0), 6.0);
+    a.schedule_combat(
+        &[
+            Event::EnemyActed {
+                enemy: 0,
+                mv: EnemyMove::WispFlicker,
+            },
+            Event::TurnStarted { turn: 2 },
+        ],
+        // Barricade-like: 4 is kept. The enemy has none left.
+        &ctx_with_block(&an, 4, &[0, 0]),
+    );
+    assert_eq!(a.block(Combatant::Enemy(0), 0), 6, "still there at first");
+    a.tick(5000, &an);
+    assert_eq!(a.block(Combatant::Enemy(0), 0), 0);
+    assert_eq!(a.block(Combatant::Player, 4), 4);
+}
+
+#[test]
+fn a_new_fight_forgets_the_last_ones_block() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    a.last_block.insert(Combatant::Player, 9.0);
+    a.schedule_combat(
+        &[Event::TurnStarted { turn: 1 }],
+        &ctx_with_block(&an, 0, &[0, 0]),
+    );
+    assert_eq!(a.block(Combatant::Player, 0), 0);
+}
+
+#[test]
+fn block_is_just_the_real_number_with_animations_off() {
+    let mut a = live(AnimSpeed::Off);
+    let an = anchors();
+    a.schedule_combat(
+        &[Event::BlockGained {
+            who: Combatant::Player,
+            amount: 3,
+        }],
+        &ctx_with_block(&an, 3, &[0, 0]),
+    );
+    assert_eq!(a.block(Combatant::Player, 3), 3);
+}
+
+#[test]
+fn fast_is_quicker_than_normal() {
+    let an = anchors();
+    let events = [Event::Damage {
+        target: Combatant::Player,
+        amount: 5,
+        blocked: 0,
+        hp_loss: 5,
+        hp_left: 35,
+    }];
+    let end = |s| {
+        let mut a = live(s);
+        a.schedule_combat(&events, &ctx(&an, &[], &[]));
+        a.end
+    };
+    assert!(end(AnimSpeed::Fast) < end(AnimSpeed::Normal));
+}
+
+#[test]
+fn labels_for_other_events() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    a.schedule_combat(
+        &[
+            Event::StatusChanged {
+                who: Combatant::Enemy(0),
+                status: Status::Weak,
+                delta: 2,
+                total: 2,
+            },
+            Event::BlockGained {
+                who: Combatant::Player,
+                amount: 7,
+            },
+            Event::PhaseChanged { enemy: 1, phase: 2 },
+            Event::Enraged { enemy: 0 },
+            Event::Shuffled,
+        ],
+        &ctx(&an, &[], &[]),
+    );
+    let texts: Vec<&str> = a.floaters.iter().map(|f| f.text.as_str()).collect();
+    let weak = format!("+2 {}", icons::status_glyphs(Status::Weak));
+    for want in [weak.as_str(), "+7", "PHASE 2", "Enraged!", "Shuffle"] {
+        assert!(texts.contains(&want), "{want} in {texts:?}");
+    }
+}
+
+#[test]
+fn ticking_statuses_stay_quiet_until_they_wear_off() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    let who = Combatant::Enemy(0);
+    let tick = |status, delta, total| Event::StatusChanged {
+        who,
+        status,
+        delta,
+        total,
+    };
+    a.schedule_combat(
+        &[
+            tick(Status::Poison, -1, 3),
+            tick(Status::Weak, -1, 1),
+            tick(Status::Vulnerable, -1, 2),
+            tick(Status::Frail, -1, 1),
+        ],
+        &ctx(&an, &[], &[]),
+    );
+    assert_eq!(a.floaters.len(), 0, "nothing for a plain tick down");
+
+    a.schedule_combat(
+        &[tick(Status::Poison, -1, 0), tick(Status::Weak, -1, 0)],
+        &ctx(&an, &[], &[]),
+    );
+    let texts: Vec<&str> = a.floaters.iter().map(|f| f.text.as_str()).collect();
+    let g = |s| icons::status_glyphs(s);
+    assert_eq!(
+        texts,
+        vec![
+            format!("{} wore off", g(Status::Poison)),
+            format!("{} wore off", g(Status::Weak))
+        ]
+    );
+}
+
+#[test]
+fn gaining_and_losing_other_statuses_still_shows() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    let ev = |status, delta, total| Event::StatusChanged {
+        who: Combatant::Player,
+        status,
+        delta,
+        total,
+    };
+    a.schedule_combat(
+        &[
+            ev(Status::Poison, 4, 4),
+            ev(Status::Weak, 2, 2),
+            // Strength drained below zero is not wearing off.
+            ev(Status::Strength, -1, -1),
+            ev(Status::Strength, -1, 0),
+        ],
+        &ctx(&an, &[], &[]),
+    );
+    let texts: Vec<&str> = a.floaters.iter().map(|f| f.text.as_str()).collect();
+    let g = |s| icons::status_glyphs(s);
+    assert_eq!(
+        texts,
+        vec![
+            format!("+4 {}", g(Status::Poison)),
+            format!("+2 {}", g(Status::Weak)),
+            format!("-1 {}", g(Status::Strength)),
+            format!("-1 {}", g(Status::Strength)),
+        ]
+    );
+}
+
+#[test]
+fn hand_cards_slide_into_place() {
+    let mut a = live(AnimSpeed::Normal);
+    let mut an = anchors();
+    a.tick(16, &an); // seeds positions
+    assert_eq!(a.hand_x(2, 45), 45);
+    // The first card leaves: the others' targets shift left.
+    an.hand = vec![
+        (2, Rect::new(30, 24, 14, 15)),
+        (3, Rect::new(45, 24, 14, 15)),
+    ];
+    a.tick(16, &an);
+    let x = a.hand_x(2, 30);
+    assert!(x > 30 && x < 45, "{x}");
+    assert!(a.busy(), "sliding counts as busy");
+    for _ in 0..60 {
+        a.tick(16, &an);
+    }
+    assert_eq!(a.hand_x(2, 30), 30);
+    assert!(!a.busy());
+}
+
+#[test]
+fn menu_entries_pulse_when_the_cursor_lands() {
+    let mut a = live(AnimSpeed::Normal);
+    a.observe_cursor(1, 0);
+    assert_eq!(a.pulse(0), 0.0, "no pulse on first sight");
+    a.observe_cursor(1, 2);
+    assert!(a.pulse(2) > 0.9);
+    assert_eq!(a.pulse(0), 0.0);
+    a.tick(130, &anchors());
+    let mid = a.pulse(2);
+    assert!(mid > 0.2 && mid < 0.8, "{mid}");
+    a.tick(300, &anchors());
+    assert_eq!(a.pulse(2), 0.0);
+    // A different screen starts fresh.
+    a.observe_cursor(2, 3);
+    assert_eq!(a.pulse(3), 0.0);
+}
+
+#[test]
+fn transitions_reveal_the_new_screen_from_the_top_left() {
+    use ratatui::buffer::Cell;
+    let area = Rect::new(0, 0, 40, 10);
+    let mut old = Buffer::empty(area);
+    for y in 0..10 {
+        for x in 0..40 {
+            old[(x, y)] = Cell::new("O");
+        }
+    }
+    let mut a = live(AnimSpeed::Normal);
+    a.begin_transition(old);
+    assert!(a.in_transition() && a.busy());
+    let fresh = || {
+        let mut b = Buffer::empty(area);
+        for y in 0..10 {
+            for x in 0..40 {
+                b[(x, y)] = Cell::new("N");
+            }
+        }
+        b
+    };
+    let mut b = fresh();
+    a.apply_transition(&mut b);
+    assert_eq!(
+        b[(39, 9)].symbol(),
+        "O",
+        "far corner still old at the start"
+    );
+    a.tick(150, &anchors());
+    let mut b = fresh();
+    a.apply_transition(&mut b);
+    assert_eq!(b[(0, 0)].symbol(), "N", "near corner already new");
+    assert_eq!(b[(39, 9)].symbol(), "O");
+    a.tick(300, &anchors());
+    assert!(!a.in_transition());
+    let mut b = fresh();
+    a.apply_transition(&mut b);
+    assert_eq!(b[(39, 9)].symbol(), "N");
+}
+
+#[test]
+fn dissolving_blanks_a_growing_share_of_the_art() {
+    let art = ["██████████", "██████████"];
+    let count = |p: f32| -> usize {
+        dissolve(&art, p)
+            .iter()
+            .map(|l| l.chars().filter(|c| *c != ' ').count())
+            .sum()
+    };
+    assert_eq!(count(0.0), 20);
+    assert_eq!(count(1.0), 0);
+    assert!(count(0.5) < count(0.2) && count(0.5) > 0);
+    // Same input, same picture.
+    assert_eq!(dissolve(&art, 0.4), dissolve(&art, 0.4));
+    // Lengths survive.
+    assert!(dissolve(&art, 0.6).iter().all(|l| l.chars().count() == 10));
+}
+
+#[test]
+fn anchors_resolve_to_sensible_rectangles() {
+    let an = anchors();
+    let r = an.resolve(Anchor::HandCard(2));
+    assert_eq!(r, Rect::new(45, 24, 14, 15));
+    // A card arriving on an enemy sits in the middle of its panel.
+    let e = an.resolve(Anchor::Enemy(0));
+    assert_eq!((e.width, e.height), CARD_SIZE);
+    assert!(e.x >= 40 && e.right() <= 70);
+    // Piles are small.
+    let p = an.resolve(Anchor::DiscardPile);
+    assert!(p.width < 10 && p.height <= 3);
+    // Unknown things fall back to somewhere on screen.
+    assert!(an.resolve(Anchor::HandCard(99)).width > 0);
+    assert!(an.resolve(Anchor::Enemy(9)).width > 0);
+}
+
+#[test]
+fn rect_lerp_hits_both_ends() {
+    let a = Rect::new(10, 20, 14, 15);
+    let b = Rect::new(50, 2, 8, 3);
+    assert_eq!(lerp_rect(a, b, 0.0), a);
+    assert_eq!(lerp_rect(a, b, 1.0), b);
+    let m = lerp_rect(a, b, 0.5);
+    assert_eq!((m.x, m.y), (30, 11));
+}
+
+#[test]
+fn colors_mix_only_when_they_can() {
+    let a = Color::Rgb(0, 0, 0);
+    let b = Color::Rgb(200, 100, 50);
+    assert_eq!(mix(a, b, 0.5), Color::Rgb(100, 50, 25));
+    assert_eq!(mix(Color::Red, Color::Blue, 0.2), Color::Red);
+    assert_eq!(mix(Color::Red, Color::Blue, 0.8), Color::Blue);
+}
+
+#[test]
+fn set_speed_clears_whatever_was_playing() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    a.schedule_combat(&[Event::Shuffled], &ctx(&an, &[], &[]));
+    assert!(a.busy());
+    a.set_speed(AnimSpeed::Off);
+    assert!(!a.busy());
+    assert_eq!(a.speed(), AnimSpeed::Off);
+}

@@ -1,0 +1,255 @@
+use super::*;
+use gloam_core::card::{Card, CardId, haunter_starter_deck};
+use gloam_core::enemy::EnemyKind;
+use gloam_core::seed::Seed;
+
+fn ui(enemies: &[EnemyKind]) -> CombatUi {
+    let c = Combat::new(
+        Seed::from_bits(1),
+        0,
+        &haunter_starter_deck(),
+        70,
+        70,
+        enemies,
+    );
+    CombatUi::new(c, RoomKind::Normal, EncounterId::LeechPair)
+}
+
+fn set_hand(ui: &mut CombatUi, cards: &[CardId]) {
+    ui.combat.hand = cards
+        .iter()
+        .enumerate()
+        .map(|(i, &id)| Card {
+            uid: 500 + i as u32,
+            id,
+            upgraded: false,
+        })
+        .collect();
+}
+
+const LEECH: EnemyKind = EnemyKind::MireLeech;
+
+#[test]
+fn labels_disambiguate_duplicates() {
+    let u = ui(&[LEECH, EnemyKind::BogWisp, LEECH]);
+    assert_eq!(enemy_label(&u.combat, 0), "Mire Leech A");
+    assert_eq!(enemy_label(&u.combat, 1), "Bog Wisp");
+    assert_eq!(enemy_label(&u.combat, 2), "Mire Leech B");
+}
+
+#[test]
+fn a_single_enemy_still_has_to_be_chosen() {
+    let mut u = ui(&[LEECH]);
+    set_hand(&mut u, &[CardId::Cut]);
+    let hp = u.combat.enemies[0].hp;
+    u.play_selected();
+    assert_eq!(u.targeting.map(|t| t.cursor), Some(0));
+    assert_eq!(
+        u.combat.enemies[0].hp, hp,
+        "nothing is spent until confirmed"
+    );
+    assert_eq!(u.combat.hand.len(), 1);
+    u.confirm_target();
+    assert!(u.targeting.is_none());
+    assert_eq!(u.combat.enemies[0].hp, hp - 6);
+}
+
+#[test]
+fn several_enemies_ask_for_a_target() {
+    let mut u = ui(&[LEECH, LEECH]);
+    set_hand(&mut u, &[CardId::Cut]);
+    u.play_selected();
+    assert_eq!(u.targeting.map(|t| t.cursor), Some(0));
+    assert_eq!(u.combat.hand.len(), 1, "nothing is spent yet");
+    u.move_target(1);
+    u.confirm_target();
+    assert!(u.targeting.is_none());
+    assert!(u.combat.enemies[1].hp < u.combat.enemies[1].max_hp);
+    assert_eq!(u.combat.enemies[0].hp, u.combat.enemies[0].max_hp);
+}
+
+#[test]
+fn target_cycling_skips_the_dead_and_wraps() {
+    let mut u = ui(&[LEECH, LEECH, LEECH]);
+    u.combat.enemies[1].hp = 0;
+    set_hand(&mut u, &[CardId::Cut]);
+    u.play_selected();
+    u.move_target(1);
+    assert_eq!(u.targeting.unwrap().cursor, 2);
+    u.move_target(1);
+    assert_eq!(u.targeting.unwrap().cursor, 0);
+    u.move_target(-1);
+    assert_eq!(u.targeting.unwrap().cursor, 2);
+}
+
+#[test]
+fn cancelling_targeting_keeps_the_card() {
+    let mut u = ui(&[LEECH, LEECH]);
+    set_hand(&mut u, &[CardId::Cut]);
+    u.play_selected();
+    u.cancel_targeting();
+    assert!(u.targeting.is_none());
+    assert_eq!(u.combat.hand.len(), 1);
+}
+
+#[test]
+fn clicking_an_enemy_plays_the_card_on_it() {
+    let mut u = ui(&[LEECH, LEECH]);
+    set_hand(&mut u, &[CardId::Cut]);
+    u.click_enemy(1); // not targeting: ignored
+    assert_eq!(u.combat.hand.len(), 1);
+    u.play_selected();
+    u.click_enemy(1);
+    assert!(u.combat.hand.is_empty());
+    assert!(u.combat.enemies[1].hp < u.combat.enemies[1].max_hp);
+}
+
+fn numbers(segs: &[Segment]) -> Vec<(i32, i32)> {
+    segs.iter()
+        .filter_map(|s| match s {
+            Segment::Number { shown, base } => Some((*shown, *base)),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn card_text_follows_the_players_statuses() {
+    let mut u = ui(&[LEECH]);
+    set_hand(&mut u, &[CardId::Cut, CardId::Shroud]);
+    assert_eq!(numbers(&u.card_segments(0)), vec![(6, 6)]);
+    u.combat
+        .player
+        .statuses
+        .add(gloam_core::status::Status::Strength, 2);
+    u.combat
+        .player
+        .statuses
+        .add(gloam_core::status::Status::Dexterity, -1);
+    assert_eq!(numbers(&u.card_segments(0)), vec![(8, 6)]);
+    assert_eq!(numbers(&u.card_segments(1)), vec![(4, 5)]);
+    assert!(u.card_segments(9).is_empty());
+}
+
+#[test]
+fn aiming_at_a_vulnerable_enemy_shows_the_real_damage() {
+    let mut u = ui(&[LEECH, LEECH]);
+    u.combat.enemies[1]
+        .statuses
+        .add(gloam_core::status::Status::Vulnerable, 1);
+    set_hand(&mut u, &[CardId::Cut, CardId::Cut]);
+    u.play(0);
+    // Aiming at the plain enemy: no change.
+    assert_eq!(numbers(&u.card_segments(0)), vec![(6, 6)]);
+    assert_eq!(u.target_preview(0), Some((6, 6, 1)));
+    assert_eq!(u.target_preview(1), None, "only the aimed enemy previews");
+    // Move to the vulnerable one: 6 -> 9.
+    u.move_target(1);
+    assert_eq!(numbers(&u.card_segments(0)), vec![(9, 6)]);
+    assert_eq!(u.target_preview(1), Some((9, 6, 1)));
+    // The other card in hand isn't being aimed, so it isn't affected.
+    assert_eq!(numbers(&u.card_segments(1)), vec![(6, 6)]);
+    // Confirming really does 9.
+    let hp = u.combat.enemies[1].hp;
+    u.confirm_target();
+    assert_eq!(u.combat.enemies[1].hp, hp - 9);
+}
+
+#[test]
+fn no_preview_when_not_aiming() {
+    let mut u = ui(&[LEECH]);
+    set_hand(&mut u, &[CardId::Cut]);
+    assert_eq!(u.target_preview(0), None);
+    u.play_selected();
+    assert!(u.target_preview(0).is_some());
+    u.cancel_targeting();
+    assert_eq!(u.target_preview(0), None);
+}
+
+#[test]
+fn untargeted_cards_play_immediately() {
+    let mut u = ui(&[LEECH, LEECH]);
+    set_hand(&mut u, &[CardId::Shroud]);
+    u.play_selected();
+    assert_eq!(u.combat.player.block, 5);
+}
+
+#[test]
+fn unaffordable_cards_explain_themselves() {
+    let mut u = ui(&[LEECH]);
+    set_hand(&mut u, &[CardId::Cut]);
+    u.combat.player.energy = 0;
+    u.play_selected();
+    assert_eq!(u.combat.hand.len(), 1);
+    assert!(u.log.last().unwrap().starts_with("! Not enough"));
+}
+
+#[test]
+fn discard_phase_discards_the_chosen_card() {
+    let mut u = ui(&[LEECH]);
+    set_hand(&mut u, &[CardId::Fade, CardId::Cut, CardId::Shroud]);
+    u.play_selected();
+    assert!(matches!(u.combat.phase, Phase::Discarding { count: 1 }));
+    u.select(1);
+    u.play_selected();
+    assert_eq!(u.combat.phase, Phase::PlayerTurn);
+    assert_eq!(u.combat.hand.len(), 1);
+    // Hand was [Cut, Shroud] after playing Fade; index 1 (Shroud) went.
+    assert_eq!(u.combat.hand[0].id, CardId::Cut);
+}
+
+#[test]
+fn selection_moves_and_stays_in_bounds() {
+    let mut u = ui(&[LEECH]);
+    set_hand(&mut u, &[CardId::Cut, CardId::Cut, CardId::Cut]);
+    u.select(0);
+    u.move_selection(-1);
+    assert_eq!(u.selected, 0);
+    u.move_selection(5);
+    assert_eq!(u.selected, 2);
+    u.select(99);
+    assert_eq!(u.selected, 2);
+}
+
+#[test]
+fn selection_clamps_after_the_hand_shrinks() {
+    let mut u = ui(&[LEECH]);
+    set_hand(&mut u, &[CardId::Shroud, CardId::Shroud]);
+    u.select(1);
+    u.play_selected();
+    assert_eq!(u.selected, 0);
+}
+
+#[test]
+fn log_describes_the_action() {
+    let mut u = ui(&[LEECH]);
+    set_hand(&mut u, &[CardId::Cut]);
+    u.play_selected();
+    u.confirm_target();
+    let text = u.log.join("\n");
+    assert!(text.contains("You play Cut."), "{text}");
+    assert!(text.contains("Mire Leech takes 6 damage."), "{text}");
+}
+
+#[test]
+fn end_turn_logs_enemy_actions() {
+    let mut u = ui(&[LEECH]);
+    u.end_turn();
+    let text = u.log.join("\n");
+    assert!(text.contains("Mire Leech uses"), "{text}");
+    assert!(text.contains("-- Turn 2 --"), "{text}");
+}
+
+#[test]
+fn nothing_happens_after_the_fight_is_over() {
+    let mut u = ui(&[LEECH]);
+    u.combat.enemies[0].hp = 1;
+    set_hand(&mut u, &[CardId::Cut, CardId::Cut]);
+    u.play_selected();
+    u.confirm_target();
+    assert!(u.is_over());
+    let before = u.combat.hand.len();
+    u.play_selected();
+    u.end_turn();
+    assert_eq!(u.combat.hand.len(), before);
+}
