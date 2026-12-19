@@ -1,4 +1,4 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction, phase_for};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, MoveAction, phase_for};
 use crate::combat::Combat;
 use crate::event::{Combatant, Event};
 use crate::seed::Rng;
@@ -18,6 +18,15 @@ impl EnemySpec for MotherMire {
     }
     fn hp_range(&self) -> (i32, i32) {
         (100, 108)
+    }
+    /// The icon shown on the map for the whole act, so you know who waits at the end.
+    fn icon(&self) -> Option<Icon> {
+        // A dripping bog-bloom.
+        Some([
+            ("░▄▒", "MBM"),
+            ("▒\u{f06c}░", "BGB"), // leaf
+            ("▝▒▘", "BBB"),
+        ])
     }
     fn art(&self) -> &'static [&'static str] {
         &[

@@ -1,4 +1,4 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction, phase_for};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, MoveAction, phase_for};
 use crate::card::CardId;
 use crate::combat::Combat;
 use crate::event::{Combatant, Event};
@@ -19,6 +19,15 @@ impl EnemySpec for CairnKing {
     }
     fn hp_range(&self) -> (i32, i32) {
         (205, 215)
+    }
+    /// The icon shown on the map for the whole act, so you know who waits at the end.
+    fn icon(&self) -> Option<Icon> {
+        // A crenellated crown around a star.
+        Some([
+            ("▙▄▟", "BBB"),
+            ("█\u{f005}█", "BGB"), // star
+            ("▟█▙", "BBB"),
+        ])
     }
     fn art(&self) -> &'static [&'static str] {
         &[

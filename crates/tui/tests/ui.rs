@@ -16,7 +16,7 @@ use ratatui::crossterm::event::{
 use ratatui::style::Color;
 
 const W: u16 = 150;
-const H: u16 = 40;
+const H: u16 = 42;
 
 fn seed() -> Seed {
     "K7QM-X2PA".parse().unwrap()
@@ -97,7 +97,7 @@ fn too_small_terminals_get_a_message() {
     let mut app = App::new(seed());
     let text = render_at(&mut app, 100, 30);
     assert!(text.contains("Terminal too small"), "{text}");
-    assert!(text.contains("150x40"));
+    assert!(text.contains("150x42"));
     assert!(app.hits.is_empty());
 }
 
@@ -757,7 +757,7 @@ fn a_bot_can_play_through_fights_rewards_rests_and_shops() {
 #[test]
 fn every_screen_renders_at_the_minimum_size() {
     // Run several seeds far enough to see every kind of screen and render
-    // each one at exactly 150x40.
+    // each one at exactly 150x42.
     let mut seen = std::collections::HashSet::new();
     for n in 0..16u64 {
         let mut app = App::new(Seed::from_bits(n));
@@ -1242,10 +1242,12 @@ fn the_map_uses_box_drawing_for_its_lines() {
         map.contains('┌') || map.contains('┐') || map.contains('└') || map.contains('┘'),
         "{map}"
     );
-    assert!(
-        map.contains("▟▀▙") && map.contains("█\u{edeb}█") && map.contains("▜▄▛"),
-        "boss token\n{map}"
-    );
+    // The act's own boss, drawn from its icon.
+    let icon = app.run.act_boss().boss_icon().unwrap();
+    for (cells, _) in icon {
+        let cells = cells.trim();
+        assert!(map.contains(cells), "boss icon row {cells:?}\n{map}");
+    }
 }
 
 #[test]
@@ -1263,16 +1265,19 @@ fn the_boss_is_three_by_three_and_the_ancient_stands_at_the_foot_of_the_map() {
     assert_eq!((region.width, region.height), (5, 3));
 
     // The emblem is whole, inside the frame, and linked to the first rooms.
-    let rows: Vec<&str> = text.lines().take(40).collect();
-    let emblem = ['\u{f0eb}', '\u{f132}', '\u{f0c2}'];
+    let rows: Vec<&str> = text.lines().take(42).collect();
+    let emblem = app.run.ancient.emblem();
+    let top = emblem[0].0.trim();
     let at = rows
         .iter()
-        .position(|r| emblem.iter().any(|g| r.chars().take(62).any(|c| c == *g)))
+        .position(|r| r.chars().take(62).collect::<String>().contains(top))
         .unwrap_or_else(|| panic!("no emblem\n{text}"));
-    assert!(
-        (36..=37).contains(&at),
-        "the emblem fills the last rows: row {at}"
-    );
+    // Five rows, the last just above the frame.
+    assert_eq!(at, 36, "the emblem fills the last rows");
+    for (i, (cells, _)) in emblem.iter().enumerate() {
+        let row: String = rows[at + i].chars().take(62).collect();
+        assert!(row.contains(cells.trim()), "emblem row {i}: {row}");
+    }
     // A line runs up from it to the first rooms.
     let link: String = rows[35].chars().take(62).collect();
     assert!(
@@ -1280,7 +1285,22 @@ fn the_boss_is_three_by_three_and_the_ancient_stands_at_the_foot_of_the_map() {
         "{link}"
     );
     // The map's frame closes on the last row of the screen.
-    assert!(rows[39].starts_with('╰'), "{}", rows[39]);
+    assert!(rows[41].starts_with('╰'), "{}", rows[41]);
+}
+
+#[test]
+fn the_top_bar_shows_the_icon_of_the_room_you_are_in() {
+    let mut app = App::new(seed());
+    key(&mut app, KeyCode::Enter);
+    let before = render(&mut app).lines().next().unwrap().to_string();
+    assert!(before.contains("Floor 0/15"), "{before}");
+    assert!(before.contains("Floor 0/15  │"), "no room yet: {before}");
+    let start = app.run.map.start_nodes()[0];
+    app.run.position = Some(start);
+    let kind = app.run.map.node(start).kind;
+    let after = render(&mut app).lines().next().unwrap().to_string();
+    let icon = gloam_tui::icons::room(kind);
+    assert!(after.contains(&format!("Floor 1/15  {icon}")), "{after}");
 }
 
 fn win_the_fight(app: &mut App) {

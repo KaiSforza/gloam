@@ -247,13 +247,23 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
             run.act,
             gloam_core::map::FLOORS
         )),
+    ];
+    // What kind of room you are in, as its map icon.
+    if let Some(p) = run.position {
+        let kind = run.map.node(p).kind;
+        spans.push(Span::styled(
+            format!("  {}", icons::room(kind)),
+            bold(map::kind_color(kind)),
+        ));
+    }
+    spans.extend([
         sep(),
         Span::styled(format!("HP {}/{}", run.hp, run.max_hp), fg(theme::HP)),
         sep(),
         Span::styled(format!("Gold {}", run.gold), fg(theme::GOLD)),
         sep(),
         Span::styled("Relics ", fg(theme::DIM)),
-    ];
+    ]);
     // Where the gold, deck and relics sit, for things that fly to them.
     let mut x = area.x;
     for span in &spans {

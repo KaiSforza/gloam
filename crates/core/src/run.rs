@@ -639,14 +639,18 @@ impl Run {
                 RoomKind::Elite,
                 EncounterId::roll_elite(self.ancient, &mut rng),
             ),
-            Some(Room::Boss) => (
-                RoomKind::Boss,
-                EncounterId::roll_boss(self.ancient, &mut rng),
-            ),
+            Some(Room::Boss) => (RoomKind::Boss, self.act_boss()),
             _ => return Err(RunError::WrongRoom),
         };
         let combat = self.start_combat(encounter.enemies())?;
         Ok((combat, kind, encounter))
+    }
+
+    /// The boss that ends this act. It is fixed by the seed and the act, so the map can
+    /// show it from the first step.
+    pub fn act_boss(&self) -> EncounterId {
+        let mut rng = self.seed.stream_n(Stream::Encounters, 90_000 + self.act);
+        EncounterId::roll_boss(self.ancient, &mut rng)
     }
 
     /// Carry the result of a finished fight back into the run. A win rolls

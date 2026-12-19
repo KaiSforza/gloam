@@ -1,4 +1,4 @@
-use super::{Ancient, AncientSpec, Boon, Cost as C, Gain as G};
+use super::{Ancient, AncientSpec, Boon, Cost as C, Emblem, Gain as G};
 use crate::character::Character;
 use crate::relic::RelicId;
 
@@ -34,6 +34,16 @@ impl AncientSpec for Lamplighter {
     }
     fn art(&self) -> &'static [&'static str] {
         &ART
+    }
+    fn emblem(&self) -> Emblem {
+        // A hooded old figure holding a lantern out on a pole.
+        [
+            (" ▗██▖  ·  ", " BBBB  M  "),
+            (" ▟██▙ ┌─┐ ", " BBBB FFF "),
+            (" ████─│\u{f06d}│ ", " BBBBFFGF "), // fire
+            (" ▟██▙ └─┘·", " BBBB FFFM"),
+            ("▟████▙    ", "BBBBBB    "),
+        ]
     }
     fn gifts(&self) -> Vec<Boon> {
         let gift = Boon::gift;

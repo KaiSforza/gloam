@@ -1,4 +1,4 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction, phase_for};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, MoveAction, phase_for};
 use crate::card::CardId;
 use crate::combat::Combat;
 use crate::event::{Combatant, Event};
@@ -19,6 +19,15 @@ impl EnemySpec for AshenTempest {
     }
     fn hp_range(&self) -> (i32, i32) {
         (260, 270)
+    }
+    /// The icon shown on the map for the whole act, so you know who waits at the end.
+    fn icon(&self) -> Option<Icon> {
+        // The storm's eye: wind around a bolt.
+        Some([
+            ("·▄░", "MBB"),
+            ("░\u{f0e7}·", "BGM"), // bolt
+            (" ·▘", " MG"),
+        ])
     }
     fn art(&self) -> &'static [&'static str] {
         &[

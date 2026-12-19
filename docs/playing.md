@@ -2,7 +2,7 @@
 
 ## Running
 
-Needs a terminal of at least 150x40 with mouse support.
+Needs a terminal of at least 150x42 with mouse support.
 
 ```sh
 nix develop path:. --command cargo run -p gloam -- --seed K7QM-X2PA

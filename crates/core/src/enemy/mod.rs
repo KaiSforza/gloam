@@ -296,6 +296,11 @@ pub struct AiCtx {
     pub free_slots: usize,
 }
 
+/// A 3 by 3 icon for the map: each row is its cells, one character each, and a string
+/// of the same length naming what colours them: `F` fold (thin outline), `B` body, `G`
+/// glow (lamps, fire, eyes), `M` mote (smoke, ash, sparks); a space for an empty cell.
+pub type Icon = [(&'static str, &'static str); 3];
+
 /// Everything an enemy is. Describe it with the required methods; make it do something
 /// when it dies or is hurt by overriding a hook. Every enemy is a unit struct in its
 /// own file under `enemy/`, with its name, numbers, moves, AI and portrait together.
@@ -315,6 +320,10 @@ pub trait EnemySpec: Send + Sync {
     /// The portrait, as box-drawing and block characters. Elites are a little taller
     /// and bosses taller still; the rest are six lines.
     fn art(&self) -> &'static [&'static str];
+    /// A 3 by 3 icon for the map, in the format of [`Icon`]; only bosses have one.
+    fn icon(&self) -> Option<Icon> {
+        None
+    }
     /// Every move this enemy can use.
     fn moves(&self) -> &'static [EnemyMove];
     /// What the move is called on its intent.
@@ -478,6 +487,11 @@ impl EnemyKind {
     /// Inclusive starting HP range.
     pub fn hp_range(self) -> (i32, i32) {
         self.spec().hp_range()
+    }
+
+    /// The boss icon for the map, if it is a boss.
+    pub fn icon(self) -> Option<Icon> {
+        self.spec().icon()
     }
 
     /// The portrait: an enemy owns its own art.

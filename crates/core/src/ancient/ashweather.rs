@@ -1,4 +1,4 @@
-use super::{Ancient, AncientSpec, Boon, Cost as C, Gain as G};
+use super::{Ancient, AncientSpec, Boon, Cost as C, Emblem, Gain as G};
 use crate::character::Character;
 use crate::relic::RelicId;
 
@@ -34,6 +34,16 @@ impl AncientSpec for Ashweather {
     }
     fn art(&self) -> &'static [&'static str] {
         &ART
+    }
+    fn emblem(&self) -> Emblem {
+        // A ragged storm cloud, a bolt beneath it, and ash falling.
+        [
+            (" ░▒▓██▓▒░ ", " BBBBBBBB "),
+            ("▓██▒██▓██▒", "BBBBBBBBBB"),
+            (" ▀▓▀\u{f0e7}▀▒▀  ", " BBBGBBB  "), // bolt
+            ("· ░  ▐  · ", "M M  G  M "),
+            ("  · ░  · ░", "  M M  M M"),
+        ]
     }
     fn gifts(&self) -> Vec<Boon> {
         let gift = Boon::gift;

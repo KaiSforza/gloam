@@ -1097,6 +1097,30 @@ fn shops_are_the_same_for_the_same_seed() {
 }
 
 #[test]
+fn the_acts_boss_is_known_from_the_start_and_is_the_one_you_fight() {
+    for n in 0..20u64 {
+        let (mut r, boss) = run_before(NodeKind::Boss);
+        r.seed = Seed::from_bits(n);
+        let known = r.act_boss();
+        assert!(EncounterId::bosses(r.ancient).contains(&known));
+        assert_eq!(known, r.act_boss(), "stable");
+        r.enter_node(boss).unwrap();
+        let (_, kind, fought) = r.start_room_combat().unwrap();
+        assert_eq!(kind, RoomKind::Boss);
+        assert_eq!(fought, known);
+    }
+    // Both of an act's bosses turn up across seeds.
+    let (mut r, _) = run_before(NodeKind::Boss);
+    let seen: std::collections::HashSet<EncounterId> = (0..40u64)
+        .map(|n| {
+            r.seed = Seed::from_bits(n);
+            r.act_boss()
+        })
+        .collect();
+    assert_eq!(seen.len(), 2, "{seen:?}");
+}
+
+#[test]
 fn beating_the_boss_completes_the_act() {
     let (mut r, boss) = run_before(NodeKind::Boss);
     assert_eq!(r.next_act(), Err(RunError::ActNotComplete));

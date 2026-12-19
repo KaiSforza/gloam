@@ -22,7 +22,7 @@ const BOSS_H: u16 = 3;
 /// Rows of map inside the frame: the boss, a connector, two rows a floor, a connector
 /// and the ancient's emblem.
 const MAP_ROWS: u16 = BOSS_H + FLOORS as u16 * 2 + 1 + super::emblem::H;
-/// The whole frame (it must fit the 150x40 minimum below the top bar).
+/// The whole frame (it must fit the 150x42 minimum below the top bar).
 const MAP_H: u16 = MAP_ROWS + 2;
 
 pub const UP: u8 = 1;
@@ -131,15 +131,6 @@ pub fn token(kind: NodeKind, visited: bool) -> String {
     format!("{bar}{}{bar}", kind_glyph(kind))
 }
 
-/// The boss: a rounded block frame around the crown, 3 cells wide and [`BOSS_H`] tall.
-pub fn boss_token() -> [String; BOSS_H as usize] {
-    [
-        "▟▀▙".to_string(),
-        format!("█{}█", kind_glyph(NodeKind::Boss)),
-        "▜▄▛".to_string(),
-    ]
-}
-
 /// Screen position of a node's token (3 cells wide; the boss is also [`BOSS_H`] tall).
 fn node_pos(map: &Map, id: NodeId, origin: Rect) -> (u16, u16) {
     let n = map.node(id);
@@ -154,10 +145,10 @@ fn node_pos(map: &Map, id: NodeId, origin: Rect) -> (u16, u16) {
 
 /// Where the ancient's emblem sits: centered under the middle column, two rows below
 /// the first floor.
-fn emblem_pos(origin: Rect) -> (u16, u16) {
+fn emblem_pos(origin: Rect, width: u16) -> (u16, u16) {
     let middle = origin.x + 4 + (WIDTH as u16 / 2) * COL_STEP + 1;
     let first_floor = origin.y + FLOORS as u16 * 2 + BOSS_H - 1;
-    (middle - super::emblem::W / 2, first_floor + 2)
+    (middle - width / 2, first_floor + 2)
 }
 
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
@@ -265,8 +256,9 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App, interactive: bool) {
         }
     }
     // The ancient's emblem, with a line from it to every place you may begin.
-    let (ex, ey) = emblem_pos(origin);
-    let middle = ex + super::emblem::W / 2;
+    let ew = super::emblem::width(run.ancient);
+    let (ex, ey) = emblem_pos(origin, ew);
+    let middle = ex + ew / 2;
     for &id in &map.start_nodes() {
         let (x, y) = node_pos(map, id, origin);
         let priority = if run.visited.contains(&id) {
@@ -328,9 +320,18 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App, interactive: bool) {
                 .add_modifier(Modifier::BOLD);
         }
         if boss {
-            for (dy, row) in boss_token().iter().enumerate() {
-                f.buffer_mut().set_string(x, y + dy as u16, row, style);
-            }
+            // The act's own boss, in its own colors, known from the first step.
+            let how = if visited {
+                super::emblem::Paint::Grey
+            } else if here || lit.contains(&id) || is_cursor || hovered == Some(id) {
+                super::emblem::Paint::Over(style)
+            } else if is_avail {
+                super::emblem::Paint::Full
+            } else {
+                super::emblem::Paint::Faded
+            };
+            let icon = run.act_boss().boss_icon().expect("a boss has an icon");
+            super::emblem::paint(f, x, y, &icon, run.ancient, how);
         } else {
             f.buffer_mut()
                 .set_string(x, y, token(node.kind, visited), style);
