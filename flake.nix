@@ -38,6 +38,8 @@
             pname = "gloam";
             version = "0.2.0";
             inherit src;
+            # The sandbox has no repository, so the game is told its commit here.
+            GLOAM_REV = inputs.self.shortRev or inputs.self.dirtyShortRev or "unknown";
             cargoBuildOptions = opts: opts ++ [ "--package" "gloam" ];
             meta.mainProgram = "gloam";
           };

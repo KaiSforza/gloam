@@ -5085,3 +5085,13 @@ fn the_enemy_list_filters_by_place_and_tier_and_says_where_they_live() {
     assert!(text.contains("Sort: HP"), "{text}");
     assert_eq!(app.library_len(), 6, "two bosses for each act");
 }
+
+#[test]
+fn every_screen_shows_the_version_and_commit() {
+    let label = gloam_tui::version_label();
+    assert!(label.starts_with("v") && label.contains(' '), "{label}");
+    let mut app = App::main_menu(seed());
+    assert!(render(&mut app).contains(&label), "title");
+    let mut app = fight_against(&[gloam_core::enemy::EnemyKind::GutterRat]);
+    assert!(render(&mut app).contains(&label), "combat");
+}

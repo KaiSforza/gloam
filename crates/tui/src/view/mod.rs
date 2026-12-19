@@ -36,7 +36,33 @@ use ratatui::widgets::{Block, BorderType, Clear, Paragraph};
 
 pub fn draw(app: &mut App, f: &mut Frame) {
     draw_screen(app, f);
+    draw_version(f, app.screen());
     finish_frame(app, f);
+}
+
+/// The version and commit, small and dim, in the top right just under the top bar
+/// buttons, on every screen.
+fn draw_version(f: &mut Frame, screen: Screen) {
+    let area = f.area();
+    if area.width < MIN_WIDTH || area.height < MIN_HEIGHT {
+        return;
+    }
+    // The screens without a top bar have nothing in their first row.
+    let bar = !matches!(
+        screen,
+        Screen::Title | Screen::NewRun | Screen::Library | Screen::History
+    );
+    let label = crate::version_label();
+    let w = label.chars().count() as u16;
+    // One column in from the edge, so a frame's corner there survives.
+    let r = Rect::new(
+        area.right().saturating_sub(w + 1),
+        area.y + u16::from(bar),
+        w,
+        1,
+    );
+    f.render_widget(Clear, r);
+    f.render_widget(Paragraph::new(Line::styled(label, fg(theme::DIM))), r);
 }
 
 fn draw_screen(app: &mut App, f: &mut Frame) {
