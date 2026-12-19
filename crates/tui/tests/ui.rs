@@ -1173,12 +1173,13 @@ fn the_haunter_looks_spooky() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     let text = render(&mut app);
-    assert!(text.contains("▄▄▄▄"), "hood missing\n{text}");
-    assert!(text.contains("╲╱╲╱"), "tattered hem missing\n{text}");
-    // The eyes glow in their own color.
+    assert!(text.contains("╲─◉╲"), "brow missing\n{text}");
+    assert!(text.contains("╲────╯"), "muzzle missing\n{text}");
     let buf = render_buf(&mut app);
     let eye = gloam_tui::widgets::player_part_color(Character::Haunter, 'E');
     assert_eq!(count_fg(&buf, "◉", eye), 1, "one eye, seen from the side");
+    let tatters = gloam_tui::widgets::player_part_color(Character::Haunter, 'T');
+    assert_eq!(count_fg(&buf, "·", tatters), 1, "wisp at the cloak hem");
 }
 
 #[test]

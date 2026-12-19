@@ -2,8 +2,7 @@ use super::{Character, CharacterSpec};
 use crate::card::{CardId, haunter_starter_deck};
 use crate::relic::RelicId;
 
-/// A hooded wraith with a long deer's skull and two horns: poison, many small hits, and
-/// discards.
+/// An antlered wraith with a tattered cloak: poison, many small hits, and discards.
 pub struct Haunter;
 
 impl CharacterSpec for Haunter {
@@ -25,35 +24,33 @@ impl CharacterSpec for Haunter {
     fn starter_relic(&self) -> RelicId {
         RelicId::PaleWick
     }
-    /// Seen from the side, facing right (towards the enemies): two horns, a long
-    /// deer's skull with its muzzle out in front, and a tattered cloak with a hand
-    /// reaching out.
+    /// Seen from the side, facing right (towards the enemies), with a short muzzle
+    /// and a hand reaching out from the cloak.
     fn art(&self) -> &'static [&'static str] {
         &[
-            "  ╲╲   ╲╲           ",
-            "   ╲╲   ╲╲          ",
-            "    ╲╲   ╲╲         ",
-            "   ▐█▄▄▄▄█▌▄▄▄▄▄▄   ",
-            "  ▐██ ◉░░███████▄▄▄ ",
-            "   ▀█▄▄▄▄▄▄▄▄▄▄▀▀▀▀▀",
-            "   ▐██▌             ",
-            " ▄██▀▀▀▀██▄═══╼     ",
-            " ╲╱╲╱╲╱╲╱╲╱╲╱       ",
+            " ╲╷    ╲╷           ",
+            "  ╲┤    ╲ │         ",
+            "   ╲╲     ╲╲        ",
+            "    ▟██▜╲           ",
+            "   ▐██╲─◉╲▄▄▄       ",
+            "   ▐█▓▒░     ╲      ",
+            "    ▀█▓▒╲────╯      ",
+            "   ▄█▓▒░╲╲──╼       ",
+            "  ░╱  ░╲╱  ·        ",
         ]
     }
-    /// N horns, S skull, V the dark of the eye socket, E the eye, C cloak, A the
-    /// reaching hand, T tatters.
+    /// N antlers, F face, V shadow, E eye, C cloak, A reaching hand, T tatters.
     fn art_parts(&self) -> &'static [&'static str] {
         &[
-            "  NN   NN           ",
-            "   NN   NN          ",
-            "    NN   NN         ",
-            "   SSSSSSSSSSSSSS   ",
-            "  SSS EVVSSSSSSSSSS ",
-            "   SSSSSSSSSSSSSSSSS",
-            "   CCCC             ",
-            " CCCCCCCCCCAAAA     ",
-            " TTTTTTTTTTTT       ",
+            " NN    NN           ",
+            "  NN    N N         ",
+            "   NN     NN        ",
+            "    CCCFF           ",
+            "   CCCVVEFFFF       ",
+            "   CCVVV     F      ",
+            "    CCCCFFFFFF      ",
+            "   CCCCCCAAAA       ",
+            "  TT  TTT  T        ",
         ]
     }
 }

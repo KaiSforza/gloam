@@ -24,33 +24,33 @@ impl CharacterSpec for Keeper {
     fn starter_relic(&self) -> RelicId {
         RelicId::KeepersLantern
     }
-    /// Seen from the side, facing right (towards the enemies), with the lamp held out
-    /// in front.
+    /// Seen from the side, facing right (towards the enemies), with a trailing cloak
+    /// and the lamp held out in front.
     fn art(&self) -> &'static [&'static str] {
         &[
-            "      ▄▄▄▄▄▄        ",
-            "    ▄██▀▀▀▀██▄▄▄▄ ╷ ",
-            "     ▀█▌▒▒▒◉▐    ╭┴╮",
-            "      █▌▒▒▒▒▐█══╼│▒│",
-            "     ▄▀█▀▀▀▀█▀▄  ╰┬╯",
-            "    ▐██████████▌    ",
-            "    ▐██▌▀▀▀▀▐██▌    ",
-            "    ▐▌▐▌    ▐▌▐▌    ",
-            "    ▀▀▀▀▄   ▀▀▀▀▄   ",
+            "       ▄▄▄          ",
+            "     ▄█▀  ▀╲        ",
+            "    ▐█▓░  ◉▐    ╷   ",
+            "     █▓▒░╭─╯   ╭┴╮  ",
+            "    ▟█▓▒░╰╮╲───┤✦│  ",
+            "   ▟█▓▒╲░ │    ╰┬╯  ",
+            "  ▟█▓▒░ ╲─╯         ",
+            " ░▒▓░   ╱           ",
+            "·░  ╲╱    ·         ",
         ]
     }
-    /// H cap, F face, E eye, C coat, A the arm, L the lamp's frame, G its flame, B boots.
+    /// H hood, F face, E eye, C cloak, A arm, L the lamp's frame, G its flame, B hem.
     fn art_parts(&self) -> &'static [&'static str] {
         &[
-            "      HHHHHH        ",
-            "    HHHHHHHHHHHHH L ",
-            "     HHHFFFEF    LLL",
-            "      CCFFFFCCAAALGL",
-            "     CCCCCCCCCC  LLL",
-            "    CCCCCCCCCCCC    ",
-            "    CCCCCCCCCCCC    ",
-            "    BBBB    BBBB    ",
-            "    BBBBB   BBBBB   ",
+            "       HHH          ",
+            "     HHH  HH        ",
+            "    HHHH  EF    L   ",
+            "     HHHHFFF   LLL  ",
+            "    CCCCCCCAAAALGL  ",
+            "   BCCCCC C    LLL  ",
+            "  BBBCC CCC         ",
+            " BBBB   B           ",
+            "BB  BB    B         ",
         ]
     }
 }

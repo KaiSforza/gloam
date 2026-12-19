@@ -47,26 +47,24 @@ fn the_art_is_labelled_cell_for_cell_tall_and_not_too_wide() {
 }
 
 #[test]
-fn the_haunter_has_two_horns_and_a_long_skull() {
+fn the_haunter_has_two_horns_and_a_short_muzzle() {
     let art = Character::Haunter.art();
     let parts = Character::Haunter.art_parts();
     // Two horns side by side in the top rows.
     let horns: Vec<usize> = parts[0].match_indices('N').map(|(i, _)| i).collect();
     assert_eq!(horns.len(), 4, "two horns, each two cells wide: {horns:?}");
     assert!(horns[2] - horns[1] > 1, "a gap between the horns");
-    // A skull longer than it is tall, its muzzle reaching out past the eye.
-    let skull = |row: &str| row.chars().filter(|c| *c == 'S').count();
-    let rows: Vec<usize> = parts.iter().map(|p| skull(p)).collect();
-    let longest = *rows.iter().max().unwrap();
-    let tall = rows.iter().filter(|n| **n > 0).count();
-    assert!(
-        longest >= 3 * tall,
-        "skull is {longest} long and {tall} tall"
-    );
     let eye = art
         .iter()
         .find_map(|r| r.chars().position(|c| c == '◉'))
         .unwrap();
-    let reach = parts.iter().filter_map(|p| p.rfind('S')).max().unwrap();
-    assert!(reach >= eye + 8, "muzzle ends {reach}, eye is at {eye}");
+    let reach = parts
+        .iter()
+        .filter_map(|p| p.rfind('F'))
+        .max()
+        .expect("the head has a face");
+    assert!(
+        ((eye + 3)..=(eye + 5)).contains(&reach),
+        "muzzle ends {reach}, eye is at {eye}"
+    );
 }
