@@ -111,6 +111,7 @@ fn draw_stage(
             hp: anim.hp(who, c.player.hp),
             block: anim.block(who, c.player.block),
             energy: anim.energy(c.player.energy),
+            lift: anim.lift(who),
         },
         anim.flash(who),
     );
@@ -154,6 +155,7 @@ fn draw_stage(
                 preview: ui.target_preview(i),
                 pulse_ms: anim.enabled().then(|| anim.now()),
                 hurts: through.get(i).copied().unwrap_or(false),
+                lift: anim.lift(who),
             },
         );
         if c.enemies[i].is_alive() && view == SlotView::Normal {
@@ -199,11 +201,17 @@ fn center_block(lines: Vec<Line<'static>>, width: u16) -> Vec<Line<'static>> {
 
 /// The top of a panel: `head` (marker and intent) sits right above the
 /// portrait, and the portrait's feet are on the ground line.
-fn stack(head: Vec<Line<'static>>, art: Vec<Line<'static>>) -> Vec<Line<'static>> {
+///
+/// `lift` raises everything that many rows (a hop) as far as the room above allows;
+/// the panel stays the same height.
+fn stack(head: Vec<Line<'static>>, art: Vec<Line<'static>>, lift: usize) -> Vec<Line<'static>> {
     let used = head.len() + art.len();
-    let mut lines = vec![Line::raw(""); TOP_H.saturating_sub(used)];
+    let room = TOP_H.saturating_sub(used);
+    let lift = lift.min(room);
+    let mut lines = vec![Line::raw(""); room - lift];
     lines.extend(head);
     lines.extend(art);
+    lines.extend(vec![Line::raw(""); lift]);
     lines
 }
 
@@ -267,6 +275,8 @@ struct PlayerShown {
     hp: i32,
     block: i32,
     energy: i32,
+    /// Rows the picture is raised.
+    lift: usize,
 }
 
 fn draw_player(
@@ -277,13 +287,19 @@ fn draw_player(
     shown: PlayerShown,
     flash: Option<Color>,
 ) {
-    let PlayerShown { hp, block, energy } = shown;
+    let PlayerShown {
+        hp,
+        block,
+        energy,
+        lift,
+    } = shown;
     let p = &c.player;
     let max = c.energy_per_turn();
     let tone = flash.map_or(Tone::Normal, Tone::Flash);
     let mut lines = stack(
         Vec::new(),
         center_block(player_lines(character, tone), rect.width),
+        lift,
     );
     lines.push(health_bar(hp, p.max_hp, block, 0, None));
     lines.push(hp_number(hp, p.max_hp));
@@ -431,6 +447,8 @@ struct EnemyView<'a> {
     /// Its attack gets past your Block (counting what the enemies before it
     /// use up).
     hurts: bool,
+    /// Rows the picture is raised (a hop or a breath).
+    lift: usize,
 }
 
 /// Art with part of it crumbled away (or none, when the dissolve is 0), in its colours.
@@ -455,7 +473,7 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
             // The enemy that is leaving, crumbling away.
             let tone = v.flash.map_or(Tone::Normal, Tone::Flash);
             let art = center_block(crumbled_art(kind, dissolve, tone), w);
-            f.render_widget(Paragraph::new(stack(Vec::new(), art)), rect);
+            f.render_widget(Paragraph::new(stack(Vec::new(), art, 0)), rect);
             return;
         }
         SlotView::Vacant => return,
@@ -485,7 +503,7 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
     };
     let head = vec![marker, intent_line(c, i, v.intent, v.pulse_ms, v.hurts)];
     let art = center_block(crumbled_art(e.kind, veil, tone), w);
-    let mut lines = stack(head, art);
+    let mut lines = stack(head, art, v.lift);
     // What the aimed attack would take off after Block soaks some of it.
     let doomed = v
         .preview

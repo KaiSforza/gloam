@@ -358,10 +358,155 @@ fn a_lunge_moves_the_enemy_left_and_back() {
         &ctx(&an, &[], &[]),
     );
     assert_eq!(a.nudge(who), 0);
-    a.tick(160, &an);
-    assert!(a.nudge(who) < -2, "{}", a.nudge(who));
+    // First it steps back and rises, then it strikes.
+    a.tick(55, &an);
+    assert!(a.nudge(who) > 1, "{}", a.nudge(who));
+    assert_eq!(a.lift(who), 1);
+    a.tick(205, &an);
+    assert!(a.nudge(who) < -3, "{}", a.nudge(who));
     a.tick(400, &an);
     assert_eq!(a.nudge(who), 0);
+}
+
+fn acts(enemy: usize) -> [Event; 2] {
+    [
+        Event::EnemyActed {
+            enemy,
+            mv: EnemyMove::LeechBite,
+        },
+        Event::Damage {
+            target: Combatant::Player,
+            amount: 5,
+            blocked: 0,
+            hp_loss: 5,
+            hp_left: 35,
+        },
+    ]
+}
+
+#[test]
+fn enemies_pause_between_one_attack_and_the_next() {
+    let an = anchors();
+    let mut a = live(AnimSpeed::Normal);
+    let events: Vec<Event> = acts(0).into_iter().chain(acts(1)).collect();
+    a.schedule_combat(&events, &ctx(&an, &[], &[]));
+    let windups: Vec<Ms> = a
+        .effects
+        .iter()
+        .filter(|e| e.fx == Fx::Windup)
+        .map(|e| e.start)
+        .collect();
+    let lunges: Vec<Ms> = a
+        .effects
+        .iter()
+        .filter(|e| e.fx == Fx::Lunge)
+        .map(|e| e.start)
+        .collect();
+    assert_eq!(windups.len(), 2);
+    assert_eq!(
+        lunges[0],
+        windups[0] + WINDUP_MS,
+        "the lunge follows the wind-up"
+    );
+    // The next enemy starts only after the first hit has landed, plus a breath.
+    let hit = a.floaters.iter().find(|f| f.text == "-5").unwrap().start;
+    assert!(windups[1] >= hit + ENEMY_GAP_MS, "{windups:?} hit at {hit}");
+    // And it all runs about half as fast again as it did.
+    assert!(windups[1] - windups[0] <= 600, "{windups:?}");
+}
+
+#[test]
+fn faster_speeds_shorten_the_pauses_too() {
+    let an = anchors();
+    let gap = |speed| {
+        let mut a = live(speed);
+        let events: Vec<Event> = acts(0).into_iter().chain(acts(1)).collect();
+        a.schedule_combat(&events, &ctx(&an, &[], &[]));
+        let starts: Vec<Ms> = a
+            .effects
+            .iter()
+            .filter(|e| e.fx == Fx::Windup)
+            .map(|e| e.start)
+            .collect();
+        starts[1] - starts[0]
+    };
+    assert!(gap(AnimSpeed::Fast) < gap(AnimSpeed::Normal));
+}
+
+#[test]
+fn an_attack_swings_you_toward_the_enemy_and_a_skill_glows() {
+    let an = anchors();
+    let me = Combatant::Player;
+    let mut a = live(AnimSpeed::Normal);
+    a.schedule_combat(
+        &[Event::CardPlayed {
+            card: card(1, CardId::Cut),
+            target: Some(0),
+        }],
+        &ctx(&an, &[], &[]),
+    );
+    a.tick(100, &an);
+    assert!(a.nudge(me) > 1, "{}", a.nudge(me));
+    assert_eq!(a.lift(me), 1, "you rise as you swing");
+    a.finish_all();
+
+    a.schedule_combat(
+        &[Event::CardPlayed {
+            card: card(2, CardId::Shroud),
+            target: None,
+        }],
+        &ctx(&an, &[], &[]),
+    );
+    assert_eq!(a.flash(me), None, "not until the card reaches you");
+    a.tick(260, &an);
+    assert_eq!(a.flash(me), Some(theme::SKILL));
+    assert_eq!(a.nudge(me), 0, "a Skill doesn't move you");
+}
+
+#[test]
+fn an_enemy_is_knocked_back_when_hit_and_you_shudder() {
+    let an = anchors();
+    let hit = |target| Event::Damage {
+        target,
+        amount: 6,
+        blocked: 0,
+        hp_loss: 6,
+        hp_left: 20,
+    };
+    let mut a = live(AnimSpeed::Normal);
+    a.schedule_combat(&[hit(Combatant::Enemy(0))], &ctx(&an, &[], &[]));
+    a.tick(20, &an);
+    assert!(a.nudge(Combatant::Enemy(0)) >= 2);
+    a.tick(400, &an);
+    assert_eq!(a.nudge(Combatant::Enemy(0)), 0);
+
+    a.finish_all();
+    a.schedule_combat(&[hit(Combatant::Player)], &ctx(&an, &[], &[]));
+    assert!(a.effects.iter().any(|e| e.fx == Fx::Shake));
+    assert!(!a.effects.iter().any(|e| e.fx == Fx::Recoil));
+}
+
+#[test]
+fn idle_breathing_is_slow_out_of_step_and_never_counts_as_busy() {
+    let an = anchors();
+    let mut a = live(AnimSpeed::Normal);
+    let (mut up, mut together) = (0, 0);
+    for _ in 0..520 {
+        a.tick(10, &an);
+        assert!(!a.busy(), "idle motion isn't an animation to wait for");
+        let (p, e0, e1) = (
+            a.lift(Combatant::Player),
+            a.lift(Combatant::Enemy(0)),
+            a.lift(Combatant::Enemy(1)),
+        );
+        up += p + e0 + e1;
+        together += usize::from(p + e0 + e1 == 3);
+    }
+    assert!(up > 0, "everyone rises now and then");
+    assert!(up < 3 * 520 / 4, "but only briefly");
+    assert_eq!(together, 0, "never all at once");
+    let off = live(AnimSpeed::Off);
+    assert_eq!(off.lift(Combatant::Player), 0);
 }
 
 #[test]

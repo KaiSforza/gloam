@@ -309,6 +309,14 @@ pub enum Fx {
     Shake,
     /// An enemy lunging toward the player.
     Lunge,
+    /// An enemy gathering itself before a lunge: a step back and a hop.
+    Windup,
+    /// The player swinging at an enemy with an Attack: a step forward and back.
+    Swing,
+    /// Knocked back by a hit and settling again.
+    Recoil,
+    /// A small hop, for a Power taking hold.
+    Hop,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -420,6 +428,18 @@ struct Transition {
 const PULSE_MS: Ms = 260;
 const TRANSITION_MS: Ms = 300;
 
+/// An enemy's action: the wind-up before the lunge, how long the lunge takes, how far
+/// into it the hit lands, and the pause before the next enemy starts.
+const WINDUP_MS: Ms = 110;
+const LUNGE_MS: Ms = 300;
+const HIT_AFTER_LUNGE_MS: Ms = 120;
+const ENEMY_GAP_MS: Ms = 140;
+/// How long a hit knocks its target back.
+const RECOIL_MS: Ms = 260;
+/// A character's idle breath: one short rise every so often (each one out of step).
+const IDLE_PERIOD_MS: u64 = 2600;
+const IDLE_RISE_MS: u64 = 380;
+
 #[derive(Clone, Debug, Default)]
 pub struct Anim {
     speed: AnimSpeed,
@@ -447,6 +467,9 @@ pub struct Anim {
     transition: Option<Transition>,
     pulses: Vec<(usize, Ms)>,
     last_cursor: Option<(u8, usize)>,
+    /// Runs on whenever animations are on, so idle motion never restarts or counts as
+    /// something playing.
+    idle_ms: u64,
 }
 
 /// What scheduling needs to know about the fight.
@@ -512,6 +535,7 @@ impl Anim {
             return;
         }
         self.now += dt;
+        self.idle_ms = self.idle_ms.wrapping_add(dt);
         self.slide_hand(dt, anchors);
         if self.now >= self.end {
             self.finish_scripts();
@@ -631,6 +655,7 @@ impl Anim {
         }
         let mut t = self.now.max(self.cursor);
         let mut exhausted_by_play: HashSet<u32> = HashSet::new();
+        let mut enemy_acted = false;
         let anchors = ctx.anchors;
         let hand_spot = |uid: u32| -> Anchor {
             match anchors.hand_rect(uid) {
@@ -718,6 +743,38 @@ impl Anim {
                     };
                     let reach = self.s(200);
                     let hold = self.s(80);
+                    // You act along with the card: an Attack is a swing at the enemy; a
+                    // Skill or Power glows in its color as it reaches you.
+                    let me = Combatant::Player;
+                    match def.kind {
+                        gloam_core::card::CardKind::Attack => {
+                            let dur = reach + self.s(60);
+                            self.push_effect(Effect {
+                                who: me,
+                                fx: Fx::Swing,
+                                start: t,
+                                dur,
+                            });
+                        }
+                        kind => {
+                            let power = kind == gloam_core::card::CardKind::Power;
+                            let dur = self.s(if power { 380 } else { 220 });
+                            self.push_effect(Effect {
+                                who: me,
+                                fx: Fx::Flash(theme::kind_color(kind)),
+                                start: t + reach,
+                                dur,
+                            });
+                            if power {
+                                self.push_effect(Effect {
+                                    who: me,
+                                    fx: Fx::Hop,
+                                    start: t + reach,
+                                    dur,
+                                });
+                            }
+                        }
+                    }
                     self.push_flight(Flight {
                         card: card.card_ref(),
                         from: hand_spot(card.uid),
@@ -848,9 +905,14 @@ impl Anim {
                         dur,
                     });
                     if *hp_loss > 0 {
+                        // You shudder; an enemy is knocked back and settles.
+                        let (fx, dur) = match target {
+                            Combatant::Player => (Fx::Shake, dur),
+                            Combatant::Enemy(_) => (Fx::Recoil, self.s(RECOIL_MS)),
+                        };
                         self.push_effect(Effect {
                             who: *target,
-                            fx: Fx::Shake,
+                            fx,
                             start: t,
                             dur,
                         });
@@ -937,17 +999,31 @@ impl Anim {
                     }
                 }
                 Event::EnemyActed { enemy, mv } => {
+                    // A pause between one enemy and the next.
+                    if enemy_acted {
+                        t += self.s(ENEMY_GAP_MS);
+                    }
+                    enemy_acted = true;
+                    let who = Combatant::Enemy(*enemy);
                     // An enemy's Block is gone when its own turn comes round.
-                    self.block_to(Combatant::Enemy(*enemy), 0.0, t, 250);
-                    let dur = self.s(320);
+                    self.block_to(who, 0.0, t, 250);
+                    // It gathers itself, then strikes; the hit lands as it reaches you.
+                    let windup = self.s(WINDUP_MS);
                     self.push_effect(Effect {
-                        who: Combatant::Enemy(*enemy),
-                        fx: Fx::Lunge,
+                        who,
+                        fx: Fx::Windup,
                         start: t,
+                        dur: windup,
+                    });
+                    let dur = self.s(LUNGE_MS);
+                    self.push_effect(Effect {
+                        who,
+                        fx: Fx::Lunge,
+                        start: t + windup,
                         dur,
                     });
                     self.float(mv.name(), theme::DIM, Anchor::Enemy(*enemy), t, 650);
-                    t += self.s(200);
+                    t += windup + self.s(HIT_AFTER_LUNGE_MS);
                 }
                 Event::EnemyIntent { enemy, mv } => {
                     let from = self
@@ -1223,10 +1299,48 @@ impl Anim {
                 Fx::Lunge => {
                     dx -= (4.0 * (std::f32::consts::PI * p).sin()).round() as i16;
                 }
-                Fx::Flash(_) => {}
+                // Back, away from you, and home again.
+                Fx::Windup => {
+                    dx += (3.0 * (std::f32::consts::PI * p).sin()).round() as i16;
+                }
+                // Toward the enemies, and back.
+                Fx::Swing => {
+                    dx += (3.0 * (std::f32::consts::PI * p).sin()).round() as i16;
+                }
+                Fx::Recoil => {
+                    dx += (3.0 * (1.0 - p)).round() as i16;
+                }
+                Fx::Flash(_) | Fx::Hop => {}
             }
         }
         dx
+    }
+
+    /// How many rows a combatant's picture is raised: a hop while winding up, swinging
+    /// or taking hold of a Power, and otherwise a slow, out-of-step breath.
+    pub fn lift(&self, who: Combatant) -> usize {
+        if !self.enabled() {
+            return 0;
+        }
+        let acting = self.effects.iter().filter(|e| e.who == who).any(|e| {
+            if self.now < e.start || self.now >= e.start + e.dur {
+                return false;
+            }
+            let p = (self.now - e.start) as f32 / e.dur.max(1) as f32;
+            match e.fx {
+                Fx::Windup | Fx::Hop => true,
+                Fx::Swing => p < 0.5,
+                _ => false,
+            }
+        });
+        if acting {
+            return 1;
+        }
+        let offset = match who {
+            Combatant::Player => 0,
+            Combatant::Enemy(i) => (i as u64 + 1) * 830,
+        };
+        usize::from((self.idle_ms + offset) % IDLE_PERIOD_MS < IDLE_RISE_MS)
     }
 
     /// A color the panel border flashes, if any.

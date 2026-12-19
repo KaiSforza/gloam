@@ -41,8 +41,16 @@ Fast plays everything at half the duration. The setting is not saved between run
 | Wearing off           | Poison, Weak, Vulnerable and Frail ticking down say nothing; |
 |                       | "Poison wore off" shows when one reaches 0.                  |
 | Energy orbs           | Change when the card that spent them lands.                  |
-| Enemy turn            | One enemy at a time: it lunges at you, its move is named,    |
-|                       | the hit lands mid-lunge, then its next intent appears.       |
+| Enemy turn            | One enemy at a time, with a breath between them: it steps    |
+|                       | back and rises, lunges, its move is named, the hit lands     |
+|                       | mid-lunge, then its next intent appears.                     |
+| Your attacks          | You swing toward the enemy as the card flies, and rise.      |
+| Your skills, powers   | You glow in the card's color as it reaches you; a Power      |
+|                       | also makes you hop.                                          |
+| Being hit             | You shudder. An enemy is knocked back a few cells and        |
+|                       | settles.                                                     |
+| Idling                | Everyone rises a row for a moment every few seconds, each    |
+|                       | out of step. Tall pictures with no room above stay put.      |
 | Death                 | The enemy crumbles away. A split or summon fades in after.   |
 | Phases, enrage        | A banner over the boss, with a shake and a flash.            |
 | Relics and powers     | A label over you when they trigger.                          |
@@ -71,5 +79,9 @@ Everything lives in `crates/tui/src/anim.rs`.
   yet.
 - **Time is explicit.** `App::tick(ms)` advances the clock, so tests step time by hand.
   The main loop redraws every 16 ms while something moves and every 100 ms otherwise.
+- **Idle motion has its own clock.** The breathing runs on a counter that keeps going
+  when nothing else plays, so it never counts as an animation to wait for.
+- **Enemy pacing** is a few constants at the top of the file: wind-up, lunge, the hit's
+  timing and the pause between enemies. All of them scale with the speed setting.
 - **Off is really off.** Nothing is scheduled, so screens behave exactly as they did
   before animations existed. Tests run with animations off unless they ask otherwise.
