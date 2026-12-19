@@ -6,7 +6,7 @@ She can sling poisonous spores herself, but tending her mushroom is how she
 keeps applying pressure through a long fight.
 
 **Starting stats:** 64 max HP, 3 Energy per turn, and a 12-card deck:
-5 Needlecast, 5 Capguard, 1 Seed Bed, 1 Spore Shot. Numbers are first-pass
+5 Needles, 5 Cap, 1 Seed Bed, 1 Spore Shot. Numbers are first-pass
 playtest values. The list has 25 cards, including the four starters, and 10
 Witch-only relics, including her starter.
 
@@ -47,8 +47,8 @@ THE WITCH  52/64 HP  [3 Block]     MUSHROOM  7/11 HP  [4 Block]
 
 | Card       | Type   | Cost | Effect                                               |
 | ---------- | ------ | ---- | ---------------------------------------------------- |
-| Needlecast | Attack | 1    | Deal 6 damage.                                       |
-| Capguard   | Skill  | 1    | Mushroom gains 6 Block. If absent, you gain 5 Block. |
+| Needle     | Attack | 1    | Deal 6 damage.                                       |
+| Cap        | Skill  | 1    | Mushroom gains 6 Block. If absent, you gain 5 Block. |
 | Seed Bed   | Skill  | 1    | Plant a mushroom. If alive, heal it for 4 instead.   |
 | Spore Shot | Attack | 1    | Deal 4 damage. Apply 2 Poison.                       |
 
