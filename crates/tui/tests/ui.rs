@@ -1242,7 +1242,45 @@ fn the_map_uses_box_drawing_for_its_lines() {
         map.contains('┌') || map.contains('┐') || map.contains('└') || map.contains('┘'),
         "{map}"
     );
-    assert!(map.contains("┃\u{edeb}┃"), "boss token\n{map}");
+    assert!(
+        map.contains("▟▀▙") && map.contains("█\u{edeb}█") && map.contains("▜▄▛"),
+        "boss token\n{map}"
+    );
+}
+
+#[test]
+fn the_boss_is_three_by_three_and_the_ancient_stands_at_the_foot_of_the_map() {
+    let mut app = App::new(seed());
+    key(&mut app, KeyCode::Enter);
+    let text = render(&mut app);
+    let boss = app.run.map.boss();
+    let region = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::MapNode(boss))
+        .expect("the boss can be pointed at")
+        .rect;
+    assert_eq!((region.width, region.height), (5, 3));
+
+    // The emblem is whole, inside the frame, and linked to the first rooms.
+    let rows: Vec<&str> = text.lines().take(40).collect();
+    let emblem = ['\u{f0eb}', '\u{f132}', '\u{f0c2}'];
+    let at = rows
+        .iter()
+        .position(|r| emblem.iter().any(|g| r.chars().take(62).any(|c| c == *g)))
+        .unwrap_or_else(|| panic!("no emblem\n{text}"));
+    assert!(
+        (36..=37).contains(&at),
+        "the emblem fills the last rows: row {at}"
+    );
+    // A line runs up from it to the first rooms.
+    let link: String = rows[35].chars().take(62).collect();
+    assert!(
+        link.contains('┴') || link.contains('│') || link.contains('┬'),
+        "{link}"
+    );
+    // The map's frame closes on the last row of the screen.
+    assert!(rows[39].starts_with('╰'), "{}", rows[39]);
 }
 
 fn win_the_fight(app: &mut App) {

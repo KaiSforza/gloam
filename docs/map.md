@@ -50,6 +50,11 @@ Rooms are promoted from fights (or from a kind in surplus) to reach the minimums
 too narrow to meet them is walked again. The counts are for the whole map, including the
 two all-rest floors.
 
+The boss is a 3 by 3 block-framed crown at the top. Below the first floor stands a small
+emblem of the act's ancient (a lantern, a gate and keys, or a cloud over ash), with a line
+up to every room you may begin in. The map needs 39 rows with its frame, so it fills
+the screen at the 150 by 40 minimum.
+
 ## Treasure floor
 
 One floor of every map, chosen by the seed from floor 7, 9 or 10 (not 8, which is the rest

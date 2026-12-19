@@ -17,6 +17,13 @@ use std::collections::BTreeMap;
 
 const COL_STEP: u16 = 8;
 const MAP_W: u16 = (WIDTH as u16 - 1) * COL_STEP + 3 + 8;
+/// The boss token is 3 cells wide and this tall; everything below it is shifted down.
+const BOSS_H: u16 = 3;
+/// Rows of map inside the frame: the boss, a connector, two rows a floor, a connector
+/// and the ancient's emblem.
+const MAP_ROWS: u16 = BOSS_H + FLOORS as u16 * 2 + 1 + super::emblem::H;
+/// The whole frame (it must fit the 150x40 minimum below the top bar).
+const MAP_H: u16 = MAP_ROWS + 2;
 
 pub const UP: u8 = 1;
 pub const DOWN: u8 = 2;
@@ -124,12 +131,33 @@ pub fn token(kind: NodeKind, visited: bool) -> String {
     format!("{bar}{}{bar}", kind_glyph(kind))
 }
 
-/// Screen position of a node's token (3 cells wide).
+/// The boss: a rounded block frame around the crown, 3 cells wide and [`BOSS_H`] tall.
+pub fn boss_token() -> [String; BOSS_H as usize] {
+    [
+        "▟▀▙".to_string(),
+        format!("█{}█", kind_glyph(NodeKind::Boss)),
+        "▜▄▛".to_string(),
+    ]
+}
+
+/// Screen position of a node's token (3 cells wide; the boss is also [`BOSS_H`] tall).
 fn node_pos(map: &Map, id: NodeId, origin: Rect) -> (u16, u16) {
     let n = map.node(id);
     let x = origin.x + 4 + n.col as u16 * COL_STEP;
-    let y = origin.y + ((FLOORS - n.floor) as u16) * 2;
+    let y = if n.floor >= FLOORS {
+        origin.y
+    } else {
+        origin.y + ((FLOORS - n.floor) as u16) * 2 + BOSS_H - 1
+    };
     (x, y)
+}
+
+/// Where the ancient's emblem sits: centered under the middle column, two rows below
+/// the first floor.
+fn emblem_pos(origin: Rect) -> (u16, u16) {
+    let middle = origin.x + 4 + (WIDTH as u16 / 2) * COL_STEP + 1;
+    let first_floor = origin.y + FLOORS as u16 * 2 + BOSS_H - 1;
+    (middle - super::emblem::W / 2, first_floor + 2)
 }
 
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
@@ -144,7 +172,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
 pub fn draw_overlay(f: &mut Frame, area: Rect, app: &mut App) {
     use crate::view::grid::button;
     f.render_widget(Clear, area);
-    let rect = crate::widgets::centered(area, MAP_W + 2, area.height.min(FLOORS as u16 * 2 + 4));
+    let rect = crate::widgets::centered(area, MAP_W + 2, area.height.min(MAP_H));
     draw_map(f, rect, app, false);
 
     let x = rect.right() + 3;
@@ -236,6 +264,23 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App, interactive: bool) {
             }
         }
     }
+    // The ancient's emblem, with a line from it to every place you may begin.
+    let (ex, ey) = emblem_pos(origin);
+    let middle = ex + super::emblem::W / 2;
+    for &id in &map.start_nodes() {
+        let (x, y) = node_pos(map, id, origin);
+        let priority = if run.visited.contains(&id) {
+            2
+        } else if run.position.is_none() {
+            1
+        } else {
+            0
+        };
+        add_edge(rows.entry(y + 1).or_default(), middle, x + 1, priority);
+    }
+    if ey + super::emblem::H <= inner.bottom() {
+        super::emblem::draw(f, ex, ey, run.ancient, run.position.is_some());
+    }
     for (y, row) in &rows {
         if *y >= inner.bottom() {
             continue;
@@ -257,7 +302,9 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App, interactive: bool) {
 
     for (id, node) in map.nodes.iter().enumerate() {
         let (x, y) = node_pos(map, id, origin);
-        if y >= inner.bottom() || x + 3 > inner.right() {
+        let boss = node.kind == NodeKind::Boss;
+        let height = if boss { BOSS_H } else { 1 };
+        if y + height > inner.bottom() || x + 3 > inner.right() {
             continue;
         }
         let visited = run.visited.contains(&id);
@@ -280,9 +327,15 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App, interactive: bool) {
                 .bg(theme::SELECT)
                 .add_modifier(Modifier::BOLD);
         }
-        f.buffer_mut()
-            .set_string(x, y, token(node.kind, visited), style);
-        let rect = Rect::new(x.saturating_sub(1), y, 5, 1);
+        if boss {
+            for (dy, row) in boss_token().iter().enumerate() {
+                f.buffer_mut().set_string(x, y + dy as u16, row, style);
+            }
+        } else {
+            f.buffer_mut()
+                .set_string(x, y, token(node.kind, visited), style);
+        }
+        let rect = Rect::new(x.saturating_sub(1), y, 5, height);
         // Every room can be pointed at; only the ones ahead can be clicked.
         app.hits.push(HitRegion {
             rect,
@@ -337,6 +390,10 @@ fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
     let available = run.available_nodes();
     let mut lines: Vec<Line<'static>> = vec![
         Line::styled("Choose your path", bold(theme::TEXT)),
+        Line::styled(
+            format!("Under the eye of {}", run.ancient.name()),
+            fg(theme::DIM),
+        ),
         Line::raw(""),
     ];
     if let Some(id) = app.map_hover.or_else(|| available.get(app.cursor).copied()) {
