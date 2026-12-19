@@ -19,12 +19,12 @@ impl CardSpec for LampOil {
             1,
             CardKind::Skill,
             CardTarget::None,
-            vec![Effect::EnergyNext(3)],
+            vec![Effect::Block(5), Effect::EnergyNext(3)],
         )
         .exhaust()
     }
     fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![Effect::EnergyNext(4)];
+        d.effects = vec![Effect::Block(5), Effect::EnergyNext(4)];
     }
     fn art(&self) -> [&'static str; 5] {
         ["   ▄▄", "  ╭██╮", "  │▒▒│", "  │▒▒│", "  ╰──╯"]

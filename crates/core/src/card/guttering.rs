@@ -19,12 +19,12 @@ impl CardSpec for Guttering {
             1,
             CardKind::Skill,
             CardTarget::None,
-            vec![Effect::Energy(2), Effect::LoseHp(3)],
+            vec![Effect::Block(4), Effect::Energy(2), Effect::LoseHp(3)],
         )
         .exhaust()
     }
     fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![Effect::Energy(2), Effect::LoseHp(1)];
+        d.effects = vec![Effect::Block(4), Effect::Energy(2), Effect::LoseHp(1)];
     }
     fn art(&self) -> [&'static str; 5] {
         ["    ╻", "   ╱│╲", "  ╱ ▓ ╲", "   ░▒░", "   ░ ░"]

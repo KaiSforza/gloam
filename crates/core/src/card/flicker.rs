@@ -19,11 +19,12 @@ impl CardSpec for Flicker {
             1,
             CardKind::Attack,
             CardTarget::Enemy,
-            vec![Effect::Damage { amount: 2, hits: 3 }],
+            vec![Effect::Damage { amount: 2, hits: 3 }, Effect::Block(3)],
         )
     }
     fn upgrade(&self, d: &mut CardDef) {
         d.plus_damage(1);
+        d.plus_block(1);
     }
     fn art(&self) -> [&'static str; 5] {
         ["   ╻  ╻", "  ╱│╲╱│╲", " ╱ │╳╳│ ╲", "   ╵  ╵", "  ░ ░ ░ "]

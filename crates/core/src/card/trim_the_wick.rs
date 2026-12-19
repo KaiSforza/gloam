@@ -19,7 +19,7 @@ impl CardSpec for TrimTheWick {
             0,
             CardKind::Skill,
             CardTarget::None,
-            vec![Effect::Energy(1)],
+            vec![Effect::Block(3), Effect::Energy(1)],
         )
         .exhaust()
     }

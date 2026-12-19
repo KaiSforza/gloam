@@ -19,7 +19,7 @@ impl CardSpec for BankTheCoals {
             1,
             CardKind::Skill,
             CardTarget::None,
-            vec![Effect::EnergyNext(2)],
+            vec![Effect::Block(4), Effect::EnergyNext(2)],
         )
     }
     fn upgrade(&self, d: &mut CardDef) {

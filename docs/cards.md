@@ -48,6 +48,8 @@ deck by enemies, and Curse cards by events. All of these have no gem.
 
 The Keeper's starting deck is 5 Singe, 5 Shutter, 1 Kindling and 1 Flare. He is
 playable from the main menu, and has 21 cards of his own to be offered (below).
+Shutter is his only dedicated Block card, so many of his others give a little Block
+too.
 
 | Card     | Cost | Effect                           |
 | -------- | ---- | -------------------------------- |
@@ -58,38 +60,39 @@ playable from the main menu, and has 21 cards of his own to be offered (below).
 
 ## The Keeper's energy and cost cards
 
-| Card         | Rarity   | Cost | Effect                                             |
-| ------------ | -------- | ---- | -------------------------------------------------- |
-| Trim Wick    | Common   | 0    | Gain 1 Energy. Exhaust.                            |
-| Bank Coals   | Common   | 1    | Gain 2 Energy next turn.                           |
-| Cinder Pass  | Common   | 0    | Your next card costs 2 less.                       |
-| Stoke        | Common   | 0    | A random card in your hand costs 1 less this turn. |
-|              |          |      | Draw 1.                                            |
-| Rekindle     | Uncommon | 1    | Cards in your hand cost 1 less this turn.          |
-| Lamp Oil     | Uncommon | 1    | Gain 3 Energy next turn. Exhaust.                  |
-| Guttering    | Uncommon | 1    | Gain 2 Energy. Lose 3 HP. Exhaust.                 |
-| Wick Trimmer | Rare     | 2    | Power. Your Attacks cost 1 less.                   |
-| Open Flue    | Rare     | 1    | Power. Turn start: a random card in your hand      |
-|              |          |      | costs 1 less.                                      |
-| Chandelier   | Rare     | X    | Exhaust your hand. Draw that many. Gain that much  |
-|              |          |      | Energy.                                            |
+| Card         | Rarity   | Cost | Effect                                                |
+| ------------ | -------- | ---- | ----------------------------------------------------- |
+| Trim Wick    | Common   | 0    | Gain 3 Block. Gain 1 Energy. Exhaust.                 |
+| Bank Coals   | Common   | 1    | Gain 4 Block. Gain 2 Energy next turn.                |
+| Cinder Pass  | Common   | 0    | Gain 3 Block. Your next card costs 2 less.            |
+| Stoke        | Common   | 0    | A random card in your hand costs 1 less this turn.    |
+|              |          |      | Draw 1.                                               |
+| Rekindle     | Uncommon | 1    | Gain 5 Block. Cards in your hand cost 1 less this     |
+|              |          |      | turn.                                                 |
+| Lamp Oil     | Uncommon | 1    | Gain 5 Block. Gain 3 Energy next turn. Exhaust.       |
+| Guttering    | Uncommon | 1    | Gain 4 Block. Gain 2 Energy. Lose 3 HP. Exhaust.      |
+| Wick Trimmer | Rare     | 2    | Power. Your Attacks cost 1 less.                      |
+| Open Flue    | Rare     | 1    | Power. Turn start: a random card in your hand costs 1 |
+|              |          |      | less.                                                 |
+| Chandelier   | Rare     | X    | Exhaust your hand. Draw that many. Gain that much     |
+|              |          |      | Energy.                                               |
 
 ## The Keeper's attacks and Strength
 
-| Card         | Rarity   | Cost | Effect                                            |
-| ------------ | -------- | ---- | ------------------------------------------------- |
-| Flicker      | Common   | 1    | Deal 2 damage 3 times.                            |
-| Lamp Swing   | Common   | 3    | Deal 18 damage.                                   |
-| Ember Rain   | Uncommon | 2    | Deal 3 damage 3 times to ALL enemies.             |
-| Spark Dance  | Uncommon | X    | X times: Deal 2 damage 2 times.                   |
-| Wildfire     | Uncommon | X    | X times: Deal 2 damage to ALL enemies.            |
-| Pyre         | Uncommon | 3    | Deal 22 damage. Exhaust.                          |
-| Cold Furnace | Uncommon | 4    | Deal 24 damage to ALL enemies.                    |
-| Long Night   | Rare     | 4    | Deal 42 damage. Exhaust.                          |
-| Final Wick   | Rare     | 4    | Deal 36 damage. Costs 1 less for each card played |
-|              |          |      | this turn.                                        |
-| Fan Flame    | Rare     | 2    | Power. Gain 2 Strength.                           |
-| Burn Bright  | Rare     | X    | X times: Gain 1 Strength.                         |
+| Card         | Rarity   | Cost | Effect                                              |
+| ------------ | -------- | ---- | --------------------------------------------------- |
+| Flicker      | Common   | 1    | Deal 2 damage 3 times. Gain 3 Block.                |
+| Lamp Swing   | Common   | 3    | Deal 18 damage. Gain 8 Block.                       |
+| Ember Rain   | Uncommon | 2    | Deal 3 damage 3 times to ALL enemies. Gain 4 Block. |
+| Spark Dance  | Uncommon | X    | X times: Deal 2 damage 2 times.                     |
+| Wildfire     | Uncommon | X    | X times: Deal 2 damage to ALL enemies.              |
+| Pyre         | Uncommon | 3    | Deal 22 damage. Gain 6 Block. Exhaust.              |
+| Cold Furnace | Uncommon | 4    | Deal 24 damage to ALL enemies. Gain 8 Block.        |
+| Long Night   | Rare     | 4    | Deal 42 damage. Gain 10 Block. Exhaust.             |
+| Final Wick   | Rare     | 4    | Deal 36 damage. Costs 1 less for each card played   |
+|              |          |      | this turn.                                          |
+| Fan Flame    | Rare     | 2    | Power. Gain 2 Strength.                             |
+| Burn Bright  | Rare     | X    | X times: Gain 1 Strength.                           |
 
 ## Poison
 

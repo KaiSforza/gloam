@@ -19,11 +19,11 @@ impl CardSpec for CinderPass {
             0,
             CardKind::Skill,
             CardTarget::None,
-            vec![Effect::CutNextCard { amount: 2 }],
+            vec![Effect::Block(3), Effect::CutNextCard { amount: 2 }],
         )
     }
     fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![Effect::CutNextCard { amount: 3 }];
+        d.effects = vec![Effect::Block(5), Effect::CutNextCard { amount: 3 }];
     }
     fn art(&self) -> [&'static str; 5] {
         ["  ░ ░ ░", "░▒░▒░▒░▒", "▒▓▒▓▒▓▒▓", "░▒░▒░▒░▒", "  ░ ░ ░"]

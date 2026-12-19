@@ -19,15 +19,19 @@ impl CardSpec for TheLongNight {
             4,
             CardKind::Attack,
             CardTarget::Enemy,
-            vec![Effect::Damage {
-                amount: 42,
-                hits: 1,
-            }],
+            vec![
+                Effect::Damage {
+                    amount: 42,
+                    hits: 1,
+                },
+                Effect::Block(10),
+            ],
         )
         .exhaust()
     }
     fn upgrade(&self, d: &mut CardDef) {
         d.plus_damage(8);
+        d.plus_block(3);
     }
     fn art(&self) -> [&'static str; 5] {
         ["  ▄▄▄▄▄", "▄█▀ ░ ▀█▄", "█▌ ░░░ ▐█", "▀█▄ ░ ▄█▀", "  ▀▀▀▀▀"]

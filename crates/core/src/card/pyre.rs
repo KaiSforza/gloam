@@ -19,15 +19,19 @@ impl CardSpec for Pyre {
             3,
             CardKind::Attack,
             CardTarget::Enemy,
-            vec![Effect::Damage {
-                amount: 22,
-                hits: 1,
-            }],
+            vec![
+                Effect::Damage {
+                    amount: 22,
+                    hits: 1,
+                },
+                Effect::Block(6),
+            ],
         )
         .exhaust()
     }
     fn upgrade(&self, d: &mut CardDef) {
         d.plus_damage(6);
+        d.plus_block(2);
     }
     fn art(&self) -> [&'static str; 5] {
         [

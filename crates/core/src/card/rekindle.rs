@@ -19,7 +19,7 @@ impl CardSpec for Rekindle {
             1,
             CardKind::Skill,
             CardTarget::None,
-            vec![Effect::CutCostHand { amount: 1 }],
+            vec![Effect::Block(5), Effect::CutCostHand { amount: 1 }],
         )
     }
     fn upgrade(&self, d: &mut CardDef) {

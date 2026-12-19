@@ -2639,10 +2639,13 @@ mod tests {
     #[test]
     fn the_keepers_cards_read_clearly() {
         let text = |id: CardId| id.def().description();
-        assert_eq!(text(CardId::Flicker), "Deal 2 damage 3 times.");
+        assert_eq!(
+            text(CardId::Flicker),
+            "Deal 2 damage 3 times. Gain 3 Block."
+        );
         assert_eq!(
             text(CardId::EmberRain),
-            "Deal 3 damage 3 times to ALL enemies."
+            "Deal 3 damage 3 times to ALL enemies. Gain 4 Block."
         );
         assert_eq!(text(CardId::SparkDance), "X times: Deal 2 damage 2 times.");
         assert_eq!(
@@ -2654,9 +2657,37 @@ mod tests {
         assert_eq!(text(CardId::WickTrimmer), "Your Attacks cost 1 less.");
         assert_eq!(
             text(CardId::Guttering),
-            "Gain 2 Energy. Lose 3 HP. Exhaust."
+            "Gain 4 Block. Gain 2 Energy. Lose 3 HP. Exhaust."
         );
-        assert_eq!(text(CardId::Pyre), "Deal 22 damage. Exhaust.");
+        assert_eq!(text(CardId::Pyre), "Deal 22 damage. Gain 6 Block. Exhaust.");
+    }
+
+    #[test]
+    fn the_keeper_can_block_with_more_than_shutter_but_the_starters_are_unchanged() {
+        let text = |id: CardId| id.def().description();
+        // The starting deck stays as it was.
+        assert_eq!(text(CardId::Singe), "Deal 6 damage.");
+        assert_eq!(text(CardId::Shutter), "Gain 5 Block.");
+        assert_eq!(text(CardId::Kindling), "Gain 1 Energy next turn. Draw 1.");
+        assert_eq!(text(CardId::Flare), "Deal 4 damage. Gain 1 Energy.");
+        // Some of the cards he is offered block as well.
+        for id in [
+            CardId::Flicker,
+            CardId::LanternSwing,
+            CardId::EmberRain,
+            CardId::Pyre,
+            CardId::ColdFurnace,
+            CardId::TheLongNight,
+            CardId::TrimTheWick,
+            CardId::BankTheCoals,
+            CardId::CinderPass,
+            CardId::Rekindle,
+            CardId::LampOil,
+            CardId::Guttering,
+        ] {
+            assert!(text(id).contains("Block"), "{id:?}: {}", text(id));
+            assert!(id.upgraded_def().description().contains("Block"), "{id:?}");
+        }
     }
 
     struct Xorshift(u64);
