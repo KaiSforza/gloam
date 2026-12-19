@@ -995,7 +995,7 @@ fn intent_sentence(c: &Combat, i: usize, mv: EnemyMove) -> String {
     let mut parts: Vec<String> = Vec::new();
     for a in mv.actions() {
         let part = match a {
-            MoveAction::Attack { .. } => match c.intent_for(i, mv).attack {
+            MoveAction::Attack { .. } => match c.intent_shown(i, mv).attack {
                 Some((d, 1)) => format!("deal {d} damage"),
                 Some((d, n)) => format!("deal {d} damage {n} times"),
                 None => continue,

@@ -62,7 +62,7 @@ impl EnemySpec for CairnKing {
                 Block(20),
                 Buff {
                     status: Status::Thorns,
-                    amount: 3,
+                    amount: 1,
                 },
             ],
             EnemyMove::KingDecree => vec![

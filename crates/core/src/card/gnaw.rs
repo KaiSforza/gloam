@@ -16,6 +16,7 @@ impl CardSpec for Gnaw {
     fn def(&self) -> CardDef {
         CardDef::new("Gnaw", 0, CardKind::Curse, CardTarget::None, vec![])
             .unplayable()
+            .ethereal()
             .end_of_turn_in_hand(vec![Effect::LoseHp(2)])
     }
     fn art(&self) -> [&'static str; 5] {

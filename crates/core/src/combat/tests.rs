@@ -3195,3 +3195,30 @@ fn murk_counts_towards_what_the_intents_say_gets_through() {
     c.player.block = total - 3;
     assert_eq!(c.attacks_getting_through(), vec![true]);
 }
+
+#[test]
+fn intents_include_what_a_poison_tick_sets_off_before_the_enemy_acts() {
+    use crate::enemy::phase_for;
+    let mut c = fight_relics(&[], &[EnemyKind::CairnKing]);
+    c.enemies[0].intent = EnemyMove::KingDecree;
+    c.enemies[0].statuses.add(Status::Poison, 5);
+    let max = c.enemies[0].max_hp;
+    // Just above the line where the next phase begins, so the tick crosses it.
+    let hp = (1..max)
+        .rev()
+        .find(|&h| phase_for(h, max) == 1 && phase_for(h - 5, max) == 2)
+        .expect("some hp where five Poison crosses a phase");
+    c.enemies[0].hp = hp;
+    let plain = c.intent_for(0, EnemyMove::KingDecree).attack.unwrap();
+    let shown = c.intent(0).attack.unwrap();
+    assert_eq!(
+        shown.0,
+        plain.0 + 2,
+        "the +2 Strength of the new phase is in the intent"
+    );
+    // And it is what really happens.
+    c.player.block = 0;
+    let before = c.player.hp;
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(before - c.player.hp, shown.0 * shown.1 as i32);
+}

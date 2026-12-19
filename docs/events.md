@@ -60,15 +60,15 @@ transform it at the Mirror Pool. The exception is **Eternal**.
 | Doubt  | -    | Unplayable.                                                        |
 | Ache   | -    | Unplayable. End of turn, if in hand: Take 1 damage.                |
 | Haze   | -    | Unplayable. Ethereal.                                              |
-| Gnaw   | -    | Unplayable. End of turn, if in hand: Lose 2 HP.                    |
+| Gnaw   | -    | Unplayable. End of turn, if in hand: Lose 2 HP. Ethereal.          |
 | Torpor | -    | Unplayable. End of turn, if in hand: Draw 2 fewer cards next turn. |
 | Brand  | -    | Unplayable. Eternal.                                               |
 
 All of them are unplayable, so they are dead draws that thin your hand. The rest:
 
 - **Ache** hurts like any damage: Block soaks it up.
-- **Gnaw** makes you *lose* HP, so Block doesn't help. It can't kill you by itself
-  any faster than Poison can.
+- **Gnaw** makes you *lose* HP, so Block doesn't help. It is Ethereal: it bites once,
+  then is exhausted for the rest of the fight.
 - **Haze** is Ethereal: it clogs one hand, then is exhausted for the rest of the fight.
 - **Torpor** takes 2 off your draw at the start of your next turn (more with more
   Torpors in hand). It only affects that one turn, and never draws below nothing.

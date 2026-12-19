@@ -93,6 +93,17 @@ pub struct Intent {
     pub summon: bool,
 }
 
+/// What one enemy is foreseen to do when you end your turn now: found by playing the
+/// enemy turn out on a copy of the fight, so Poison ticks that end an enemy or start
+/// the next phase of a boss, allies that buff each other and your end-of-turn Block are all in.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct EnemyPreview {
+    /// Its attack (damage per hit, hits) as it will really be when it strikes.
+    pub attack: Option<(i32, u32)>,
+    /// That attack takes some of your HP, after Block.
+    pub hurts: bool,
+}
+
 #[derive(Clone, Debug)]
 pub struct Combat {
     pub player: Player,
@@ -114,6 +125,8 @@ pub struct Combat {
     pending_discard: u32,
     /// Extra damage for every hit of the card being played.
     pub(crate) bonus_damage: i32,
+    /// Set on the copy that plays the enemy turn out for a preview: what each enemy does.
+    recorder: Option<Vec<Option<EnemyPreview>>>,
     /// Enemies killed so far this fight.
     pub kills: u32,
     /// The enemies the fight began with (slots later refill with summons).
@@ -295,6 +308,7 @@ impl Combat {
             rng_ai,
             pending_discard: 0,
             bonus_damage: 0,
+            recorder: None,
             kills: 0,
             opened_with,
             glove_used: false,
@@ -402,7 +416,32 @@ impl Combat {
     }
 
     pub fn intent(&self, enemy: usize) -> Intent {
-        self.intent_for(enemy, self.enemies[enemy].intent)
+        self.intent_shown(enemy, self.enemies[enemy].intent)
+    }
+
+    /// What every enemy is foreseen to do if you end your turn now (see [`EnemyPreview`]).
+    /// Only while it is your turn to play; otherwise nothing is foreseen.
+    pub fn enemy_turn_preview(&self) -> Vec<Option<EnemyPreview>> {
+        let none = vec![None; self.enemies.len()];
+        if self.phase != Phase::PlayerTurn {
+            return none;
+        }
+        let mut sim = self.clone();
+        sim.recorder = Some(none.clone());
+        let _ = sim.end_turn();
+        sim.recorder.take().unwrap_or(none)
+    }
+
+    /// [`Combat::intent_for`], but for the move an enemy is about to make, with the attack
+    /// as it will really land once everything before it in the enemy turn has happened.
+    pub fn intent_shown(&self, enemy: usize, mv: EnemyMove) -> Intent {
+        let mut intent = self.intent_for(enemy, mv);
+        if mv == self.enemies[enemy].intent
+            && let Some(Some(p)) = self.enemy_turn_preview().get(enemy)
+        {
+            intent.attack = p.attack;
+        }
+        intent
     }
 
     /// The energy you start each turn with.
@@ -449,6 +488,14 @@ impl Combat {
     /// so with 5 Block and two 5-damage attacks only the second gets through.
     /// Enemies that are stunned or dead don't attack.
     pub fn attacks_getting_through(&self) -> Vec<bool> {
+        // On your turn, play their turn out on a copy and see.
+        if self.phase == Phase::PlayerTurn {
+            return self
+                .enemy_turn_preview()
+                .into_iter()
+                .map(|p| p.is_some_and(|p| p.hurts))
+                .collect();
+        }
         // What you will have when they act: the Block you have, plus what Murk adds as
         // your turn ends.
         let murk = self.player.statuses.get(Status::Murk);
@@ -732,7 +779,20 @@ impl Combat {
             if !self.enemies[i].is_alive() || self.is_stunned(i) {
                 continue;
             }
+            let hp_before = self.player.hp;
+            let foreseen = if self.recorder.is_some() {
+                self.intent_for(i, self.enemies[i].intent).attack
+            } else {
+                None
+            };
             self.enemy_act(i);
+            let hurt = self.player.hp < hp_before;
+            if let Some(rec) = &mut self.recorder {
+                rec[i] = Some(EnemyPreview {
+                    attack: foreseen,
+                    hurts: hurt,
+                });
+            }
             if self.check_end() {
                 self.in_enemy_phase = false;
                 return Ok(());

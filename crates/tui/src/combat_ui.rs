@@ -4,6 +4,7 @@
 use gloam_core::card::{CardRef, Segment};
 use gloam_core::combat::{Action, ActionError, Combat, Phase};
 use gloam_core::encounter::EncounterId;
+use gloam_core::enemy::EnemyKind;
 use gloam_core::event::{Combatant, Event};
 use gloam_core::rewards::RoomKind;
 
@@ -24,6 +25,9 @@ pub struct CombatUi {
     pub selected: usize,
     pub targeting: Option<Targeting>,
     pub log: Vec<String>,
+    /// The kind in each enemy slot as the log last left it, so a line about a hit is
+    /// worded with who was hit, not whoever took the slot afterwards.
+    slot_kinds: Vec<EnemyKind>,
     /// Events not yet handed to the animator.
     events: Vec<Event>,
 }
@@ -41,12 +45,17 @@ pub fn action_error_text(e: ActionError) -> &'static str {
 
 /// "Mire Leech", or "Mire Leech B" when several of a kind are present.
 pub fn enemy_label(combat: &Combat, index: usize) -> String {
-    let kind = combat.enemies[index].kind;
-    let same: Vec<usize> = combat
-        .enemies
+    let kinds: Vec<EnemyKind> = combat.enemies.iter().map(|e| e.kind).collect();
+    label_in(&kinds, index)
+}
+
+/// [`enemy_label`] for slots as they were at some moment: the kind in each.
+fn label_in(kinds: &[EnemyKind], index: usize) -> String {
+    let kind = kinds[index];
+    let same: Vec<usize> = kinds
         .iter()
         .enumerate()
-        .filter(|(_, e)| e.kind == kind)
+        .filter(|(_, k)| **k == kind)
         .map(|(i, _)| i)
         .collect();
     if same.len() > 1 {
@@ -57,15 +66,15 @@ pub fn enemy_label(combat: &Combat, index: usize) -> String {
     }
 }
 
-fn who(combat: &Combat, c: Combatant) -> String {
+fn who(kinds: &[EnemyKind], c: Combatant) -> String {
     match c {
         Combatant::Player => "You".to_string(),
-        Combatant::Enemy(i) => enemy_label(combat, i),
+        Combatant::Enemy(i) => label_in(kinds, i),
     }
 }
 
 /// One line of log text for an event, or `None` if it isn't worth showing.
-pub fn describe(combat: &Combat, event: &Event) -> Option<String> {
+pub fn describe(kinds: &[EnemyKind], event: &Event) -> Option<String> {
     Some(match event {
         Event::TurnStarted { turn } => format!("-- Turn {turn} --"),
         Event::Shuffled => "The discard pile is shuffled into your draw pile.".to_string(),
@@ -78,7 +87,7 @@ pub fn describe(combat: &Combat, event: &Event) -> Option<String> {
             hp_loss,
             ..
         } => {
-            let name = who(combat, *target);
+            let name = who(kinds, *target);
             let verb = if *target == Combatant::Player {
                 "take"
             } else {
@@ -101,7 +110,7 @@ pub fn describe(combat: &Combat, event: &Event) -> Option<String> {
             } else {
                 "gains"
             };
-            format!("{} {verb} {amount} Block.", who(combat, *w))
+            format!("{} {verb} {amount} Block.", who(kinds, *w))
         }
         Event::StatusChanged {
             who: w,
@@ -110,19 +119,19 @@ pub fn describe(combat: &Combat, event: &Event) -> Option<String> {
             ..
         } => {
             let sign = if *delta >= 0 { "+" } else { "" };
-            format!("{}: {sign}{delta} {}.", who(combat, *w), status.name())
+            format!("{}: {sign}{delta} {}.", who(kinds, *w), status.name())
         }
         Event::EnemyActed { enemy, mv } => {
-            format!("{} uses {}.", enemy_label(combat, *enemy), mv.name())
+            format!("{} uses {}.", label_in(kinds, *enemy), mv.name())
         }
-        Event::EnemyDied { enemy } => format!("{} dies.", enemy_label(combat, *enemy)),
-        Event::EnemyFled { enemy } => format!("{} runs away.", enemy_label(combat, *enemy)),
+        Event::EnemyDied { enemy } => format!("{} dies.", label_in(kinds, *enemy)),
+        Event::EnemyFled { enemy } => format!("{} runs away.", label_in(kinds, *enemy)),
         Event::RelicTriggered { relic } => format!("{} glows.", relic.name()),
         Event::CardAdded { card, .. } => format!("{} is created.", card.def().display_name()),
         Event::PowerTriggered { status } => format!("{} stirs.", status.name()),
         Event::CardStolen { enemy, card } => format!(
             "{} steals {} from your draw pile.",
-            enemy_label(combat, *enemy),
+            label_in(kinds, *enemy),
             card.def().display_name()
         ),
         Event::CardReturned { card } => {
@@ -133,9 +142,9 @@ pub fn describe(combat: &Combat, event: &Event) -> Option<String> {
         }
         Event::EnemySpawned { kind, .. } => format!("A {} appears.", kind.name()),
         Event::PhaseChanged { enemy, phase } => {
-            format!("{} enters phase {phase}!", enemy_label(combat, *enemy))
+            format!("{} enters phase {phase}!", label_in(kinds, *enemy))
         }
-        Event::Enraged { enemy } => format!("{} flies into a rage!", enemy_label(combat, *enemy)),
+        Event::Enraged { enemy } => format!("{} flies into a rage!", label_in(kinds, *enemy)),
         Event::Victory => "Victory!".to_string(),
         Event::Defeat => "You are defeated.".to_string(),
         Event::CardDrawn { .. } | Event::EnergyChanged { .. } | Event::EnemyIntent { .. } => {
@@ -154,8 +163,11 @@ impl CombatUi {
             selected: 0,
             targeting: None,
             log: vec![format!("{} bars the way.", encounter.name())],
+            slot_kinds: Vec::new(),
             events: Vec::new(),
         };
+        // Names as the fight opened, before anything has happened to them.
+        ui.slot_kinds = ui.combat.enemies.iter().map(|e| e.kind).collect();
         ui.log_events(&opening);
         ui
     }
@@ -171,11 +183,21 @@ impl CombatUi {
 
     fn log_events(&mut self, events: &[Event]) {
         self.events.extend_from_slice(events);
+        let mut kinds = self.slot_kinds.clone();
         for e in events {
-            if let Some(line) = describe(&self.combat, e) {
+            if let Some(line) = describe(&kinds, e) {
                 self.log.push(line);
             }
+            // A newcomer takes its slot from here on.
+            if let Event::EnemySpawned { enemy, kind } = e {
+                if *enemy < kinds.len() {
+                    kinds[*enemy] = *kind;
+                } else {
+                    kinds.push(*kind);
+                }
+            }
         }
+        self.slot_kinds = kinds;
         if self.log.len() > LOG_LIMIT {
             let extra = self.log.len() - LOG_LIMIT;
             self.log.drain(..extra);

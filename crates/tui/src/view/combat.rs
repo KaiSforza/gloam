@@ -384,7 +384,7 @@ fn intent_line(
             STUNNED_BG,
         ));
     }
-    let intent = c.intent_for(i, mv);
+    let intent = c.intent_shown(i, mv);
     let mut parts: Vec<Span<'static>> = Vec::new();
     let mut push = |spans: Vec<Span<'static>>| {
         if !parts.is_empty() {

@@ -168,7 +168,7 @@ upgraded, and stay in your deck until removed (or transformed).
 | Doubt  | -    | Unplayable.                                                        |
 | Ache   | -    | Unplayable. End of turn, if in hand: Take 1 damage.                |
 | Haze   | -    | Unplayable. Ethereal.                                              |
-| Gnaw   | -    | Unplayable. End of turn, if in hand: Lose 2 HP.                    |
+| Gnaw   | -    | Unplayable. End of turn, if in hand: Lose 2 HP. Ethereal.          |
 | Torpor | -    | Unplayable. End of turn, if in hand: Draw 2 fewer cards next turn. |
 | Brand  | -    | Unplayable. Eternal. Can't be removed or transformed.              |
 

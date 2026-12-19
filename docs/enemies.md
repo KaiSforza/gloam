@@ -213,17 +213,17 @@ ends the act is decided by the seed. The first cast is above; these are the rest
 
 The Barrow's new enemies:
 
-| Enemy           | HP      | Moves                                                   |
-| --------------- | ------- | ------------------------------------------------------- |
-| Barrow Crow     | 24-28   | Peck (4 x2), Caw (allies +1 Str, you Weak)              |
-| Gravel Ghoul    | 42-48   | Claw (10), Gorge (+1 Str, 6 Block)                      |
-| Tomb Wight      | 36-42   | Drain (7, you lose 1 Str), Grave Chill (Vuln 2)         |
-| Coffin Mimic    | 48-54   | Snap (14), Lid Shut (12 Block, +2 Thorns)               |
-| Bone Piper      | 30-34   | Tune (allies +1 Str, 6 Block), Shriek (5 + Frail)       |
-| Winding Sheet   | 26-30   | Wrap (Frail 2 + Weak), Smother (9)                      |
-| Hollow Penitent | 34-40   | Vow (Ritual 1), Strike (8)                              |
-| The Reliquary   | 105-115 | Open (18 Block), Spectral Blast (8 x2), Curse (2 Doubt) |
-| The Cairn King  | 205-215 | Crown Guard, Decree (14), Landslide (8 x3), Entomb (30) |
+| Enemy           | HP      | Moves                                                                         |
+| --------------- | ------- | ----------------------------------------------------------------------------- |
+| Barrow Crow     | 24-28   | Peck (4 x2), Caw (allies +1 Str, you Weak)                                    |
+| Gravel Ghoul    | 42-48   | Claw (10), Gorge (+1 Str, 6 Block)                                            |
+| Tomb Wight      | 36-42   | Drain (7, you lose 1 Str), Grave Chill (Vuln 2)                               |
+| Coffin Mimic    | 48-54   | Snap (14), Lid Shut (12 Block, +2 Thorns)                                     |
+| Bone Piper      | 30-34   | Tune (allies +1 Str, 6 Block), Shriek (5 + Frail)                             |
+| Winding Sheet   | 26-30   | Wrap (Frail 2 + Weak), Smother (9)                                            |
+| Hollow Penitent | 34-40   | Vow (Ritual 1), Strike (8)                                                    |
+| The Reliquary   | 105-115 | Open (18 Block), Spectral Blast (8 x2), Curse (2 Doubt)                       |
+| The Cairn King  | 205-215 | Crown Guard (20 Block, +1 Thorns), Decree (14), Landslide (8 x3), Entomb (30) |
 
 The Ashfall's new enemies:
 

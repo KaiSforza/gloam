@@ -266,3 +266,20 @@ fn nothing_happens_after_the_fight_is_over() {
     u.end_turn();
     assert_eq!(u.combat.hand.len(), before);
 }
+
+#[test]
+fn the_log_names_the_cluster_that_was_hit_not_the_sporeling_that_replaced_it() {
+    let mut u = ui(&[gloam_core::enemy::EnemyKind::SporeCluster, LEECH]);
+    u.combat.enemies[0].hp = 1;
+    set_hand(&mut u, &[CardId::Cut]);
+    u.play_selected();
+    u.confirm_target();
+    let text = u.log.join(
+        "
+",
+    );
+    assert!(text.contains("Spore Cluster takes"), "{text}");
+    assert!(text.contains("Spore Cluster dies"), "{text}");
+    assert!(text.contains("A Sporeling appears"), "{text}");
+    assert!(!text.contains("Sporeling A takes"), "{text}");
+}
