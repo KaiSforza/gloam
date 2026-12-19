@@ -59,7 +59,7 @@ that would fall below 10. Percentages are of max HP (70 at the start, so 15% is 
 | Ashweather | Bargain | Ashfall Hourglass | Combat start: 2 Dex, 1 Str   | 25% HP     |
 | Ashweather | Bargain | Hailstone         | Playing an Attack: 2 Block   | 15% HP     |
 | Ashweather | Bargain | Fogbank           | Turn start: 1 Poison to all  | 8% max HP  |
-| Ashweather | Bargain | Chalice of Rot    | Enemies start with 4 Poison  | No resting |
+| Ashweather | Bargain | Chalice of Rot    | Enemies start with 6 Poison  | No resting |
 | Ashweather | Bargain | Ash Crown         | +1 Energy each turn          | 0 costs 1  |
 | Ashweather | Bargain | Furnace Door      | Deck costs 1 less per card   | -1 draw    |
 

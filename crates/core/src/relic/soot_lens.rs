@@ -1,7 +1,8 @@
 use super::{Rarity, Relic, RelicId};
-use crate::card::CardDef;
 use crate::character::Character;
 use crate::combat::Combat;
+use crate::event::Combatant;
+use crate::status::Status;
 
 pub struct SootLens;
 
@@ -25,11 +26,7 @@ impl Relic for SootLens {
         '\u{f06e}' // eye
     }
 
-    fn cost_modifier(&self, _c: &Combat, card: &CardDef) -> i32 {
-        if card.cost >= 3 && !card.unplayable && !card.x_cost {
-            -1
-        } else {
-            0
-        }
+    fn on_combat_start(&self, c: &mut Combat) {
+        c.apply_status(Combatant::Player, Status::Soot, 1);
     }
 }

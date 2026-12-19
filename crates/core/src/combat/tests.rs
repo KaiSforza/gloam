@@ -1136,8 +1136,8 @@ fn wick_clippings_pay_back_for_exhausting() {
 }
 
 #[test]
-fn banked_flame_carries_up_to_two_energy() {
-    for (left, carried) in [(0, 0), (1, 1), (2, 2), (5, 2)] {
+fn banked_flame_carries_all_unspent_energy() {
+    for (left, carried) in [(0, 0), (1, 1), (2, 2), (5, 5)] {
         let mut c = keeper_with_relic(RelicId::BankedFlame, &[CardId::Shutter]);
         c.player.energy = left;
         end_harmlessly(&mut c);
@@ -1914,8 +1914,16 @@ fn whetstone_chip_boosts_only_the_first_attack_of_the_fight() {
     c.enemies[0].hp = 99;
     set_hand(&mut c, &[CardId::Shroud, CardId::Cut, CardId::Cut]);
     play(&mut c, 0, None); // a Skill doesn't use it up
+    assert_eq!(
+        c.player.statuses.get(Status::Power),
+        4,
+        "shown from the start"
+    );
     let events = play(&mut c, 0, Some(0));
-    assert!(glowed(&events, RelicId::WhetstoneChip));
+    assert!(events.contains(&Event::PowerTriggered {
+        status: Status::Power
+    }));
+    assert_eq!(c.player.statuses.get(Status::Power), 0, "spent");
     assert_eq!(c.enemies[0].hp, 99 - 10, "6 + 4");
     play(&mut c, 0, Some(0));
     assert_eq!(c.enemies[0].hp, 99 - 10 - 6, "only the first");
@@ -2151,8 +2159,14 @@ fn torpor_slows_only_the_next_draw() {
 #[test]
 fn chalice_of_rot_poisons_every_enemy_from_the_start() {
     let c = fight_relics(&[RelicId::ChaliceOfRot], &[LEECH, EnemyKind::BogWisp]);
-    assert_eq!(poison_of(&c, 0), 4);
-    assert_eq!(poison_of(&c, 1), 4);
+    assert_eq!(poison_of(&c, 0), 6);
+    assert_eq!(poison_of(&c, 1), 6);
+}
+
+#[test]
+fn the_chalices_poison_gets_adder_fangs_extra() {
+    let c = fight_relics(&[RelicId::ChaliceOfRot, RelicId::AdderFang], &[LEECH]);
+    assert_eq!(poison_of(&c, 0), 7);
 }
 
 #[test]
@@ -2160,7 +2174,7 @@ fn the_chalices_poison_actually_hurts() {
     let mut c = fight_relics(&[RelicId::ChaliceOfRot], &[EnemyKind::RotHound]);
     let hp = c.enemies[0].hp;
     c.apply(Action::EndTurn).unwrap();
-    assert_eq!(c.enemies[0].hp, hp - 4);
+    assert_eq!(c.enemies[0].hp, hp - 6);
 }
 
 #[test]
@@ -3001,4 +3015,134 @@ fn energized_reads_drained_below_zero() {
     assert_eq!(Status::Energized.name_at(2), "Energized");
     assert_eq!(Status::Energized.name_at(-1), "Drained");
     assert!(Status::Energized.is_debuff_at(-1) && !Status::Energized.is_debuff_at(1));
+}
+
+// ---- relics as statuses, and who ticks when ------------------------------------
+
+#[test]
+fn block_relics_show_up_as_statuses_before_they_pay() {
+    let c = fight_relics(
+        &[
+            RelicId::RainCharm,
+            RelicId::TinCandle,
+            RelicId::MourningVeil,
+        ],
+        &[LEECH],
+    );
+    // The first turn: Rain Charm 3 and Tin Candle 8 are already in.
+    assert_eq!(c.player.block, 3 + 8);
+    assert_eq!(c.player.statuses.get(Status::Dawnward), 3);
+    assert_eq!(c.player.statuses.get(Status::Bracing), 0, "spent");
+    assert_eq!(c.player.statuses.get(Status::Murk), 2);
+}
+
+#[test]
+fn bracing_waits_for_the_turn_start() {
+    let c = fight_relics(&[RelicId::GraveWax], &[LEECH]);
+    assert_eq!(c.player.block, 14);
+    assert_eq!(c.player.statuses.get(Status::Bracing), 0);
+}
+
+#[test]
+fn stillwater_pearl_is_a_status_with_its_number() {
+    let mut c = fight_relics(&[RelicId::StillwaterPearl], &[LEECH]);
+    assert_eq!(c.player.statuses.get(Status::Steadfast), 12);
+    c.player.block = 20;
+    end_harmlessly(&mut c);
+    assert_eq!(c.player.block, 12);
+}
+
+#[test]
+fn reapers_tally_is_a_status() {
+    let mut c = fight_relics(&[RelicId::ReapersTally], &[LEECH, LEECH]);
+    assert_eq!(c.player.statuses.get(Status::Tally), 1);
+    c.enemies[0].hp = 1;
+    set_hand(&mut c, &[CardId::Cut]);
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.player.statuses.get(Status::Strength), 1);
+}
+
+#[test]
+fn cost_relics_are_statuses() {
+    let mut c = fight_relics(&[RelicId::KeepersLantern, RelicId::SootLens], &[LEECH]);
+    assert_eq!(c.player.statuses.get(Status::Soot), 1);
+    assert_eq!(c.player.statuses.get(Status::FirstLight), 1);
+    set_hand(
+        &mut c,
+        &[CardId::Shutter, CardId::Shutter, CardId::LanternSwing],
+    );
+    assert_eq!(c.cost_of(&c.hand[0]), 0);
+    assert_eq!(c.cost_of(&c.hand[2]), 1, "3 - 1 first light - 1 soot");
+    play(&mut c, 0, None);
+    assert_eq!(c.player.statuses.get(Status::FirstLight), 0, "used up");
+    assert_eq!(c.cost_of(&c.hand[0]), 1);
+    assert_eq!(c.cost_of(&c.hand[1]), 2, "soot only");
+    end_harmlessly(&mut c);
+    assert_eq!(
+        c.player.statuses.get(Status::FirstLight),
+        1,
+        "back next turn"
+    );
+}
+
+#[test]
+fn ash_crown_shows_its_price() {
+    let c = keeper_with_relic(RelicId::AshCrown, &[CardId::Flare]);
+    assert_eq!(c.player.statuses.get(Status::Ashen), 1);
+    assert_eq!(c.cost_of(&c.hand[0]), 1);
+}
+
+#[test]
+fn poison_ticks_on_every_enemy_before_any_of_them_acts() {
+    let mut c = fight_relics(&[], &[LEECH, LEECH, LEECH]);
+    for i in 0..3 {
+        c.enemies[i].statuses.add(Status::Poison, 2);
+        c.enemies[i].hp = 50;
+    }
+    let events = c.apply(Action::EndTurn).unwrap();
+    let ticks: Vec<usize> = events
+        .iter()
+        .enumerate()
+        .filter_map(|(i, e)| match e {
+            Event::Damage {
+                target: Combatant::Enemy(_),
+                ..
+            } => Some(i),
+            _ => None,
+        })
+        .collect();
+    let first_act = events
+        .iter()
+        .position(|e| matches!(e, Event::EnemyActed { .. }))
+        .unwrap();
+    assert_eq!(ticks.len(), 3);
+    assert!(ticks.iter().all(|&t| t < first_act), "all tick, then act");
+    assert!(c.enemies.iter().all(|e| e.hp == 48));
+}
+
+#[test]
+fn enemy_debuffs_wear_off_after_the_last_enemy_has_acted() {
+    let mut c = fight_relics(&[], &[LEECH, LEECH]);
+    for i in 0..2 {
+        c.enemies[i].statuses.add(Status::Vulnerable, 1);
+    }
+    let events = c.apply(Action::EndTurn).unwrap();
+    let last_act = events
+        .iter()
+        .rposition(|e| matches!(e, Event::EnemyActed { .. }))
+        .unwrap();
+    let wore_off: Vec<usize> = events
+        .iter()
+        .enumerate()
+        .filter_map(|(i, e)| match e {
+            Event::StatusChanged {
+                who: Combatant::Enemy(_),
+                status: Status::Vulnerable,
+                ..
+            } => Some(i),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(wore_off.len(), 2);
+    assert!(wore_off.iter().all(|&i| i > last_act));
 }

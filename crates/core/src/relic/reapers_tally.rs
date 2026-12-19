@@ -26,8 +26,8 @@ impl Relic for ReapersTally {
         '\u{f0ca}' // list-ul
     }
 
-    fn on_enemy_death(&self, c: &mut Combat, _dead: usize) {
+    fn on_combat_start(&self, c: &mut Combat) {
         c.relic_triggered(self.id());
-        c.apply_status(Combatant::Player, Status::Strength, 1);
+        c.apply_status(Combatant::Player, Status::Tally, 1);
     }
 }

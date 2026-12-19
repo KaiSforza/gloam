@@ -1,5 +1,8 @@
 use super::{Rarity, Relic, RelicId};
 use crate::character::Character;
+use crate::combat::Combat;
+use crate::event::Combatant;
+use crate::status::Status;
 
 pub struct WardensKeyring;
 
@@ -23,7 +26,8 @@ impl Relic for WardensKeyring {
         '\u{f0fe}' // plus-square
     }
 
-    fn kept_block(&self) -> i32 {
-        6
+    fn on_combat_start(&self, c: &mut Combat) {
+        c.relic_triggered(self.id());
+        c.apply_status(Combatant::Player, Status::Steadfast, 6);
     }
 }

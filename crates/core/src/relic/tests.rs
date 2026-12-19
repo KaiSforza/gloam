@@ -40,7 +40,6 @@ fn starters_and_the_keepers_relics_are_bound_to_a_character() {
         RelicId::SootLens,
         RelicId::BottomlessFlask,
         RelicId::WickClippings,
-        RelicId::BankedFlame,
         RelicId::AshCrown,
         RelicId::FurnaceDoor,
         RelicId::SmolderingWick,
@@ -67,7 +66,7 @@ fn each_character_is_only_offered_their_own_relics() {
             Character::Keeper
         );
     }
-    assert_eq!(RelicId::offerable_for(Character::Haunter).len(), 16);
+    assert_eq!(RelicId::offerable_for(Character::Haunter).len(), 17);
     assert_eq!(RelicId::offerable_for(Character::Keeper).len(), 21);
 }
 

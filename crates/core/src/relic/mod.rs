@@ -152,10 +152,6 @@ pub trait Relic: Send + Sync {
     fn bonus_draw(&self, _c: &mut Combat) -> i32 {
         0
     }
-    /// The most Block that survives into the next turn (the highest of all relics wins).
-    fn kept_block(&self) -> i32 {
-        0
-    }
     /// How much cheaper (negative) or dearer this makes a card, as it is now. Costs never
     /// drop below 0.
     fn cost_modifier(&self, _c: &Combat, _card: &CardDef) -> i32 {

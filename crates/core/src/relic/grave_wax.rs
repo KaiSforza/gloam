@@ -2,6 +2,7 @@ use super::{Rarity, Relic, RelicId};
 use crate::character::Character;
 use crate::combat::Combat;
 use crate::event::Combatant;
+use crate::status::Status;
 
 pub struct GraveWax;
 
@@ -25,10 +26,8 @@ impl Relic for GraveWax {
         '\u{f0c5}' // copy
     }
 
-    fn on_turn_start(&self, c: &mut Combat) {
-        if c.turn == 1 {
-            c.relic_triggered(self.id());
-            c.gain_block(Combatant::Player, 14);
-        }
+    fn on_combat_start(&self, c: &mut Combat) {
+        c.relic_triggered(self.id());
+        c.apply_status(Combatant::Player, Status::Bracing, 14);
     }
 }

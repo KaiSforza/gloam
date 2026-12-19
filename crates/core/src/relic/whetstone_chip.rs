@@ -1,7 +1,8 @@
 use super::{Rarity, Relic, RelicId};
-use crate::card::{CardDef, CardKind};
 use crate::character::Character;
 use crate::combat::Combat;
+use crate::event::Combatant;
+use crate::status::Status;
 
 const EXTRA_DAMAGE: i32 = 4;
 
@@ -27,11 +28,8 @@ impl Relic for WhetstoneChip {
         '\u{f0e7}' // bolt
     }
 
-    fn on_card_played(&self, c: &mut Combat, card: &CardDef) {
-        if card.kind == CardKind::Attack && !c.whetstone_used {
-            c.whetstone_used = true;
-            c.relic_triggered(self.id());
-            c.bonus_damage = EXTRA_DAMAGE;
-        }
+    fn on_combat_start(&self, c: &mut Combat) {
+        c.relic_triggered(self.id());
+        c.apply_status(Combatant::Player, Status::Power, EXTRA_DAMAGE);
     }
 }

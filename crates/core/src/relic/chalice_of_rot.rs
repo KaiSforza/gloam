@@ -4,7 +4,7 @@ use crate::combat::Combat;
 use crate::event::Combatant;
 use crate::status::Status;
 
-const POISON: i32 = 4;
+const POISON: i32 = 6;
 
 pub struct ChaliceOfRot;
 
@@ -16,7 +16,7 @@ impl Relic for ChaliceOfRot {
         "Chalice of Rot"
     }
     fn description(&self) -> &'static str {
-        "Enemies start combat with 4 Poison. You can't heal at rest sites."
+        "Apply 6 Poison to ALL enemies at the start of combat. You can't heal at rest sites."
     }
     fn rarity(&self) -> Rarity {
         Rarity::Ancient
@@ -37,8 +37,10 @@ impl Relic for ChaliceOfRot {
 
     fn on_combat_start(&self, c: &mut Combat) {
         c.relic_triggered(self.id());
+        // Like anything you apply, it gets Adder Fang's extra.
+        let poison = c.poison_with_relics(POISON);
         for i in 0..c.enemies.len() {
-            c.apply_status(Combatant::Enemy(i), Status::Poison, POISON);
+            c.apply_status(Combatant::Enemy(i), Status::Poison, poison);
         }
     }
     fn blocks_rest_heal(&self) -> bool {

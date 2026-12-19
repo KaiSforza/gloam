@@ -2,6 +2,7 @@ use super::{Rarity, Relic, RelicId};
 use crate::character::Character;
 use crate::combat::Combat;
 use crate::event::Combatant;
+use crate::status::Status;
 
 pub struct RainCharm;
 
@@ -25,8 +26,8 @@ impl Relic for RainCharm {
         '\u{f0c9}' // bars
     }
 
-    fn on_turn_start(&self, c: &mut Combat) {
+    fn on_combat_start(&self, c: &mut Combat) {
         c.relic_triggered(self.id());
-        c.gain_block(Combatant::Player, 3);
+        c.apply_status(Combatant::Player, Status::Dawnward, 3);
     }
 }

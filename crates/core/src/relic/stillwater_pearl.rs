@@ -1,5 +1,8 @@
 use super::{Rarity, Relic, RelicId};
 use crate::character::Character;
+use crate::combat::Combat;
+use crate::event::Combatant;
+use crate::status::Status;
 
 /// The most Block that carries into the next turn.
 pub const KEPT_BLOCK: i32 = 12;
@@ -26,7 +29,8 @@ impl Relic for StillwaterPearl {
         '\u{f192}' // dot-circle-o
     }
 
-    fn kept_block(&self) -> i32 {
-        KEPT_BLOCK
+    fn on_combat_start(&self, c: &mut Combat) {
+        c.relic_triggered(self.id());
+        c.apply_status(Combatant::Player, Status::Steadfast, KEPT_BLOCK);
     }
 }

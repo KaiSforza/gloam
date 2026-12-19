@@ -1,7 +1,8 @@
 use super::{Rarity, Relic, RelicId};
-use crate::card::CardDef;
 use crate::character::Character;
 use crate::combat::Combat;
+use crate::event::Combatant;
+use crate::status::Status;
 
 pub struct KeepersLantern;
 
@@ -25,7 +26,7 @@ impl Relic for KeepersLantern {
         '\u{f06d}' // fire
     }
 
-    fn cost_modifier(&self, c: &Combat, _card: &CardDef) -> i32 {
-        if c.cards_played == 0 { -1 } else { 0 }
+    fn on_turn_start(&self, c: &mut Combat) {
+        c.apply_status(Combatant::Player, Status::FirstLight, 1);
     }
 }

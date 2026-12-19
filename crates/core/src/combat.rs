@@ -110,8 +110,6 @@ pub struct Combat {
     rng_shuffle: Rng,
     rng_ai: Rng,
     pending_discard: u32,
-    /// Whetstone Chip has been used this fight.
-    pub(crate) whetstone_used: bool,
     /// Extra damage for every hit of the card being played.
     pub(crate) bonus_damage: i32,
     /// Enemies killed so far this fight.
@@ -294,7 +292,6 @@ impl Combat {
             rng_shuffle,
             rng_ai,
             pending_discard: 0,
-            whetstone_used: false,
             bonus_damage: 0,
             kills: 0,
             opened_with,
@@ -515,6 +512,11 @@ impl Combat {
         self.player.energy -= cost;
         self.cost_paid = cost;
         self.cards_played += 1;
+        // The first card of the turn has had its discount.
+        let first_light = self.player.statuses.get(Status::FirstLight);
+        if first_light > 0 {
+            self.apply_status(Combatant::Player, Status::FirstLight, -first_light);
+        }
         if !def.x_cost {
             self.next_card_cut = 0;
         }
@@ -529,6 +531,15 @@ impl Combat {
                 .filter(|_| def.target == CardTarget::Enemy),
         });
 
+        // Power is spent by the next Attack: every hit of it deals that much extra.
+        let power = self.player.statuses.get(Status::Power);
+        if def.kind == CardKind::Attack && power > 0 {
+            self.events.push(Event::PowerTriggered {
+                status: Status::Power,
+            });
+            self.apply_status(Combatant::Player, Status::Power, -power);
+            self.bonus_damage = power;
+        }
         self.each_relic(|r, c| r.on_card_played(c, &def));
 
         let repeats = if def.x_cost && def.x_repeats {
@@ -653,6 +664,10 @@ impl Combat {
             return Ok(());
         }
         self.each_relic(|r, c| r.on_turn_end(c));
+        let first_light = self.player.statuses.get(Status::FirstLight);
+        if first_light > 0 {
+            self.apply_status(Combatant::Player, Status::FirstLight, -first_light);
+        }
         self.cost_cuts.retain(|c| c.until == CostUntil::EndOfCombat);
         self.next_card_cut = 0;
 
@@ -679,26 +694,25 @@ impl Combat {
         }
 
         self.in_enemy_phase = true;
+        // The enemies' turn begins for all of them at once: their old Block goes (a
+        // stunned newcomer keeps what it has), and the Poison ticks around the table in
+        // order, before anyone acts.
         for i in 0..self.enemies.len() {
-            if !self.enemies[i].is_alive() {
-                continue;
+            if self.enemies[i].is_alive() && !self.is_stunned(i) {
+                self.enemies[i].block = 0;
             }
-            // Stunned (just appeared): it does nothing this turn, but poison
-            // still works on it.
-            if self.is_stunned(i) {
+        }
+        for i in 0..self.enemies.len() {
+            if self.enemies[i].is_alive() {
                 self.tick_poison(Combatant::Enemy(i));
                 if self.check_end() {
                     self.in_enemy_phase = false;
                     return Ok(());
                 }
-                continue;
             }
-            self.enemies[i].block = 0;
-            self.tick_poison(Combatant::Enemy(i));
-            if self.check_end() {
-                self.in_enemy_phase = false;
-                return Ok(());
-            }
+        }
+        for i in 0..self.enemies.len() {
+            // Stunned (just appeared): it does nothing this turn.
             if !self.enemies[i].is_alive() || self.is_stunned(i) {
                 continue;
             }
@@ -711,7 +725,6 @@ impl Combat {
             if ritual > 0 {
                 self.apply_status(Combatant::Enemy(i), Status::Strength, ritual);
             }
-            self.decay(Combatant::Enemy(i));
             self.enemies[i].turns += 1;
             let ctx = self.ai_ctx(i);
             let e = &self.enemies[i];
@@ -720,6 +733,12 @@ impl Combat {
             self.events.push(Event::EnemyIntent { enemy: i, mv: next });
         }
         self.in_enemy_phase = false;
+        // Their turns are over: Weak, Vulnerable and Frail wear down on every enemy at once.
+        for i in 0..self.enemies.len() {
+            if self.enemies[i].is_alive() {
+                self.decay(Combatant::Enemy(i));
+            }
+        }
         // The stun has been served.
         for i in 0..self.enemies.len() {
             let stun = self.enemies[i].statuses.get(Status::Stunned);
@@ -739,8 +758,8 @@ impl Combat {
         self.events.push(Event::TurnStarted { turn: self.turn });
         self.glove_used = false;
         self.cards_played = 0;
-        let kept = self.relics.iter().map(|r| r.def().kept_block()).max();
-        self.player.block = self.player.block.min(kept.unwrap_or(0));
+        let kept = self.player.statuses.get(Status::Steadfast).max(0);
+        self.player.block = self.player.block.min(kept);
         // Energized adds, Drained takes away; either way it is spent. You never start
         // below 0.
         let charge = self.player.statuses.get(Status::Energized);
@@ -757,6 +776,21 @@ impl Combat {
             return;
         }
         self.each_relic(|r, c| r.on_turn_start(c));
+        let dawn = self.player.statuses.get(Status::Dawnward);
+        if dawn > 0 {
+            self.events.push(Event::PowerTriggered {
+                status: Status::Dawnward,
+            });
+            self.gain_block(Combatant::Player, dawn);
+        }
+        let bracing = self.player.statuses.get(Status::Bracing);
+        if bracing > 0 {
+            self.events.push(Event::PowerTriggered {
+                status: Status::Bracing,
+            });
+            self.apply_status(Combatant::Player, Status::Bracing, -bracing);
+            self.gain_block(Combatant::Player, bracing);
+        }
         let miasma = self.player.statuses.get(Status::Miasma);
         if miasma > 0 {
             self.events.push(Event::PowerTriggered {
@@ -1087,7 +1121,7 @@ impl Combat {
 
     /// How much Poison you really apply, once relics like Adder Fang have had their say.
     /// For anything you do: cards, and powers like Miasma and Fangs alike.
-    fn poison_with_relics(&mut self, amount: i32) -> i32 {
+    pub(crate) fn poison_with_relics(&mut self, amount: i32) -> i32 {
         let mut amount = amount;
         for id in self.relics.clone() {
             amount = id.def().on_apply_poison(self, amount);
@@ -1101,6 +1135,13 @@ impl Combat {
         if let Some(card) = self.enemies[dead].stolen.take() {
             self.discard.push(card);
             self.events.push(Event::CardReturned { card });
+        }
+        let tally = self.player.statuses.get(Status::Tally);
+        if tally > 0 {
+            self.events.push(Event::PowerTriggered {
+                status: Status::Tally,
+            });
+            self.apply_status(Combatant::Player, Status::Strength, tally);
         }
         self.each_relic(|r, c| r.on_enemy_death(c, dead));
         let spec = self.enemies[dead].kind.spec();

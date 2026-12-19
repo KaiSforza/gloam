@@ -1,7 +1,8 @@
 use super::{Rarity, Relic, RelicId};
-use crate::card::CardDef;
 use crate::character::Character;
 use crate::combat::Combat;
+use crate::event::Combatant;
+use crate::status::Status;
 
 pub struct AshCrown;
 
@@ -35,12 +36,8 @@ impl Relic for AshCrown {
     fn energy_bonus(&self) -> i32 {
         1
     }
-    fn cost_modifier(&self, _c: &Combat, card: &CardDef) -> i32 {
-        if card.cost == 0 && !card.unplayable && !card.x_cost {
-            1
-        } else {
-            0
-        }
+    fn on_combat_start(&self, c: &mut Combat) {
+        c.apply_status(Combatant::Player, Status::Ashen, 1);
     }
     fn on_turn_start(&self, c: &mut Combat) {
         c.relic_triggered(self.id());

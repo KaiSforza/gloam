@@ -4,20 +4,28 @@ use crate::card::CardDef;
 use crate::combat::Combat;
 use std::collections::BTreeMap;
 
+mod ashen;
+mod bracing;
+mod dawnward;
 mod dexterity;
 mod energized;
 mod fangs;
+mod first_light;
 mod frail;
 mod miasma;
 mod murk;
 mod open_the_flue;
 mod poison;
+mod power;
 #[cfg(test)]
 mod probe;
 mod ritual;
+mod soot;
 mod spite;
+mod steadfast;
 mod strength;
 mod stunned;
+mod tally;
 mod thorns;
 mod vulnerable;
 mod weak;
@@ -125,13 +133,30 @@ pub enum Status {
     Ritual,
     /// Skips its next turn. Whatever just appeared starts this way.
     Stunned,
+    // ---- Given by relics, so you can see what they are doing. ----
+    /// Your next Attack deals this much extra damage with every hit; spent by it.
+    Power,
+    /// At the start of your turn, keep up to this much Block.
+    Steadfast,
+    /// Whenever an enemy dies, gain this much Strength.
+    Tally,
+    /// At the start of your turn, gain this much Block.
+    Dawnward,
+    /// At the start of your next turn, gain this much Block (once).
+    Bracing,
+    /// Cards that cost 3 or more cost this much less.
+    Soot,
+    /// The first card you play each turn costs this much less (until one is played).
+    FirstLight,
+    /// Cards that cost 0 cost this much more.
+    Ashen,
     /// A test status: not in any list.
     #[cfg(test)]
     ProbeHush,
 }
 
 impl Status {
-    pub const ALL: [Status; 16] = [
+    pub const ALL: [Status; 24] = [
         Status::Strength,
         Status::Dexterity,
         Status::Energized,
@@ -148,6 +173,14 @@ impl Status {
         Status::Thorns,
         Status::Ritual,
         Status::Stunned,
+        Status::Power,
+        Status::Steadfast,
+        Status::Tally,
+        Status::Dawnward,
+        Status::Bracing,
+        Status::Soot,
+        Status::FirstLight,
+        Status::Ashen,
     ];
 
     /// The status itself.
@@ -169,6 +202,14 @@ impl Status {
             Status::Thorns => &thorns::Thorns,
             Status::Ritual => &ritual::Ritual,
             Status::Stunned => &stunned::Stunned,
+            Status::Power => &power::Power,
+            Status::Steadfast => &steadfast::Steadfast,
+            Status::Tally => &tally::Tally,
+            Status::Dawnward => &dawnward::Dawnward,
+            Status::Bracing => &bracing::Bracing,
+            Status::Soot => &soot::Soot,
+            Status::FirstLight => &first_light::FirstLight,
+            Status::Ashen => &ashen::Ashen,
             #[cfg(test)]
             Status::ProbeHush => &probe::ProbeHush,
         }

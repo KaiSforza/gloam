@@ -12,20 +12,20 @@ impl Relic for BankedFlame {
         "Banked Flame"
     }
     fn description(&self) -> &'static str {
-        "Unspent Energy (up to 2) carries into the next turn."
+        "Unspent Energy carries into the next turn."
     }
     fn rarity(&self) -> Rarity {
         Rarity::Rare
     }
     fn character(&self) -> Option<Character> {
-        Some(Character::Keeper)
+        None
     }
     fn icon(&self) -> char {
         '\u{f19c}' // bank
     }
 
     fn on_turn_end(&self, c: &mut Combat) {
-        let kept = c.player.energy.clamp(0, 2);
+        let kept = c.player.energy.max(0);
         if kept > 0 {
             c.relic_energy += kept;
             c.relic_triggered(self.id());

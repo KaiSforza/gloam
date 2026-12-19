@@ -2,6 +2,7 @@ use super::{Rarity, Relic, RelicId};
 use crate::character::Character;
 use crate::combat::Combat;
 use crate::event::Combatant;
+use crate::status::Status;
 
 pub struct MourningVeil;
 
@@ -13,7 +14,7 @@ impl Relic for MourningVeil {
         "Mourning Veil"
     }
     fn description(&self) -> &'static str {
-        "At the start of each of your turns, gain 2 Block."
+        "At the end of each of your turns, gain 2 Block."
     }
     fn rarity(&self) -> Rarity {
         Rarity::Common
@@ -25,8 +26,8 @@ impl Relic for MourningVeil {
         '\u{f186}' // moon-o
     }
 
-    fn on_turn_start(&self, c: &mut Combat) {
+    fn on_combat_start(&self, c: &mut Combat) {
         c.relic_triggered(self.id());
-        c.gain_block(Combatant::Player, 2);
+        c.apply_status(Combatant::Player, Status::Murk, 2);
     }
 }

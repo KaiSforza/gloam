@@ -1889,7 +1889,7 @@ fn the_price_of_a_relic_is_red_in_the_library() {
     for (id, good, price) in [
         (
             RelicId::ChaliceOfRot,
-            "Enemies start combat with 4 Poison.",
+            "Apply 6 Poison to ALL enemies at the start of combat.",
             "You can't heal at rest sites.",
         ),
         (

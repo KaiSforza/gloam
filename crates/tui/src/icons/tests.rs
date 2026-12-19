@@ -17,6 +17,14 @@ fn every_status_has_its_own_icon() {
         Status::Thorns,
         Status::Ritual,
         Status::Stunned,
+        Status::Power,
+        Status::Steadfast,
+        Status::Tally,
+        Status::Dawnward,
+        Status::Bracing,
+        Status::Soot,
+        Status::FirstLight,
+        Status::Ashen,
     ];
     let glyphs: HashSet<String> = all.iter().map(|s| status_glyphs(*s)).collect();
     assert_eq!(glyphs.len(), all.len());
