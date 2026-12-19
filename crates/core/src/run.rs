@@ -130,11 +130,12 @@ impl Run {
     }
 
     pub fn with_character(seed: Seed, character: Character) -> Run {
+        let hp = character.spec().starting_hp();
         let mut run = Run {
             seed,
             character,
-            hp: STARTING_HP,
-            max_hp: STARTING_HP,
+            hp,
+            max_hp: hp,
             gold: STARTING_GOLD,
             deck: character
                 .starter_deck()

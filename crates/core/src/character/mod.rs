@@ -13,6 +13,7 @@ use crate::relic::RelicId;
 
 mod haunter;
 mod keeper;
+mod witch;
 
 pub trait CharacterSpec: Send + Sync {
     fn id(&self) -> Character;
@@ -21,9 +22,12 @@ pub trait CharacterSpec: Send + Sync {
     fn tagline(&self) -> &'static str;
     /// Energy at the start of every turn, before relics.
     fn base_energy(&self) -> i32;
+    fn starting_hp(&self) -> i32 {
+        crate::run::STARTING_HP
+    }
     fn starter_deck(&self) -> Vec<CardId>;
     fn starter_relic(&self) -> RelicId;
-    /// The portrait: six lines of box-drawing and block characters.
+    /// The portrait in box-drawing and block characters.
     fn art(&self) -> &'static [&'static str];
     /// What each cell of the art is part of, one letter a cell (a space is nothing), so
     /// the screen can colour the parts. The letters are the character's own, and the
@@ -38,16 +42,18 @@ pub enum Character {
     #[default]
     Haunter,
     Keeper,
+    Witch,
 }
 
 impl Character {
-    pub const ALL: [Character; 2] = [Character::Haunter, Character::Keeper];
+    pub const ALL: [Character; 3] = [Character::Haunter, Character::Keeper, Character::Witch];
 
     /// The character itself.
     pub fn spec(self) -> &'static dyn CharacterSpec {
         match self {
             Character::Haunter => &haunter::Haunter,
             Character::Keeper => &keeper::Keeper,
+            Character::Witch => &witch::Witch,
         }
     }
 

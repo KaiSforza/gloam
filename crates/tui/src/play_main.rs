@@ -12,7 +12,7 @@ use std::process::ExitCode;
 const USAGE: &str = "\
 gloam-play: play Gloam as text.
 
-  gloam-play new FILE [--seed SEED] [--character haunter|keeper]
+  gloam-play new FILE [--seed SEED] [--character haunter|keeper|witch]
       Start a game, kept in FILE. Prints how it begins.
   gloam-play show FILE         Print the game as it is now.
   gloam-play do FILE CMD...    Do commands, one per argument, then print the game.

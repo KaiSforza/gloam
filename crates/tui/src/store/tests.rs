@@ -106,6 +106,23 @@ fn the_run_in_progress_is_kept_replaced_and_cleared() {
 }
 
 #[test]
+fn a_witch_save_keeps_her_new_card_and_relic_ids() {
+    use gloam_core::card::CardRef;
+    use gloam_core::character::Character;
+    use gloam_core::relic::RelicId;
+
+    let mut store = Store::open_in_memory().unwrap();
+    let mut run = Run::with_character("K7QM-X2PA".parse().unwrap(), Character::Witch);
+    run.deck.push(CardRef::upgraded(CardId::Sporeglass));
+    run.relics.push(RelicId::HollowAcorn);
+    store.save_run(&SavedRun::new(run.clone(), 500)).unwrap();
+    let saved = store.load_run().unwrap().unwrap();
+    assert_eq!(saved.run.character, Character::Witch);
+    assert_eq!(saved.run.deck, run.deck);
+    assert_eq!(saved.run.relics, run.relics);
+}
+
+#[test]
 fn a_save_from_another_layout_is_left_behind() {
     let mut store = Store::open_in_memory().unwrap();
     let mut saved = SavedRun::new(a_run(), 1);

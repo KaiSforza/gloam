@@ -2,6 +2,7 @@
 //! Logic never depends on rendering, and rendering never mutates state.
 
 use crate::card::Card;
+use crate::combat::Mush;
 use crate::enemy::{EnemyKind, EnemyMove};
 use crate::relic::RelicId;
 use crate::status::Status;
@@ -44,6 +45,13 @@ pub enum Event {
     },
     EnergyChanged {
         energy: i32,
+    },
+    MushChanged {
+        before: Option<Mush>,
+        after: Option<Mush>,
+    },
+    MushAttacked {
+        enemy: usize,
     },
     Damage {
         target: Combatant,

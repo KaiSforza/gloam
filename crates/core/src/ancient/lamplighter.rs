@@ -20,6 +20,9 @@ impl AncientSpec for Lamplighter {
             Character::Keeper => {
                 "Another keeper of flames! Come, wanderer, sit by my light. The Mire is dark."
             }
+            Character::Witch => {
+                "Even a mushroom wants a light to walk by. Come, Witch. The Mire is dark."
+            }
         }
     }
     fn prompt(&self, who: Character) -> &'static str {
@@ -29,6 +32,9 @@ impl AncientSpec for Lamplighter {
             }
             Character::Keeper => {
                 "Choose, fellow lamp-bearer. A gift burns free; a bargain burns something of yours."
+            }
+            Character::Witch => {
+                "Pick what will grow in your hands. A gift burns free; a bargain burns something of yours."
             }
         }
     }

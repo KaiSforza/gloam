@@ -1,6 +1,7 @@
 //! UI tests: render screens into an in-memory terminal, drive them with
 //! keyboard and mouse events, and fuzz with random input.
 
+use gloam_core::card::CardId;
 use gloam_core::character::Character;
 use gloam_core::combat::Phase;
 use gloam_core::seed::Seed;
@@ -1680,7 +1681,7 @@ fn the_library_opens_from_the_menu_and_returns_to_it() {
     assert_eq!(app.screen(), Screen::Library);
     let text = render(&mut app);
     assert!(
-        text.contains("Library") && text.contains("Cards (64)"),
+        text.contains("Library") && text.contains(&format!("Cards ({})", CardId::ALL.len())),
         "{text}"
     );
     assert!(text.contains("Cut") && text.contains("Shroud"), "{text}");
@@ -1747,7 +1748,11 @@ fn every_card_can_be_reached_and_seen_in_the_library() {
         assert!(text.contains(id.rarity().name()), "{text}");
         key(&mut app, KeyCode::Right);
     }
-    assert_eq!(app.library.cursor, 63, "stops at the last card");
+    assert_eq!(
+        app.library.cursor,
+        CardId::ALL.len() - 1,
+        "stops at the last card"
+    );
 }
 
 #[test]
@@ -1764,8 +1769,9 @@ fn the_card_grid_scrolls_by_rows() {
     key(&mut app, KeyCode::Up);
     assert_eq!((app.library.cursor, app.library.scroll), (0, 0));
     key(&mut app, KeyCode::End);
-    assert_eq!(app.library.cursor, 63);
-    assert_eq!(app.library.scroll, 8);
+    let last = CardId::ALL.len() - 1;
+    assert_eq!(app.library.cursor, last);
+    assert_eq!(app.library.scroll, last / 7 - 1);
 }
 
 #[test]
@@ -2378,7 +2384,10 @@ fn the_library_lists_every_relic_including_ancient_relics() {
     key(&mut app, KeyCode::Enter);
     ch(&mut app, '2');
     let text = render(&mut app);
-    assert!(text.contains("Relics (48)"), "{text}");
+    assert!(
+        text.contains(&format!("Relics ({})", RelicId::ALL.len())),
+        "{text}"
+    );
     for (i, r) in RelicId::ALL.iter().enumerate() {
         app.library.cursor = i;
         let text = render(&mut app);
@@ -4862,6 +4871,7 @@ fn start_run_opens_a_dialog_to_choose_a_character() {
     for needle in [
         "The Haunter",
         "The Keeper",
+        "The Witch",
         "Starting deck (12 cards)",
         "Pale Wick",
         "3 a turn",
@@ -4882,6 +4892,53 @@ fn start_run_opens_a_dialog_to_choose_a_character() {
 }
 
 #[test]
+fn witch_can_grow_mush_and_charge_his_attack_with_spore_from_the_picker() {
+    let mut app = menu_app();
+    key(&mut app, KeyCode::Enter);
+    render(&mut app);
+    click_hit(&mut app, Hit::CharPick(2));
+    let text = render(&mut app);
+    assert!(text.contains("Tin Terrarium") && text.contains("5× Stem") && text.contains("64"));
+    click_hit(&mut app, Hit::CharBegin);
+    assert_eq!(app.run.character, Character::Witch);
+    into_fight(&mut app);
+    assert!(render(&mut app).contains("Mush 5/5"));
+    set_hand(
+        &mut app,
+        &[CardId::SeedBed, CardId::SporeShot, CardId::GillVolley],
+    );
+
+    hover_card(&mut app, 0);
+    app.tick(700);
+    let text = render(&mut app);
+    assert!(text.contains("Grow") && text.contains("max HP"), "{text}");
+    key(&mut app, KeyCode::Enter);
+    assert!(render(&mut app).contains("Mush 7/7"));
+
+    ch(&mut app, '1');
+    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Enter);
+    let ui = app.combat.as_mut().unwrap();
+    assert_eq!(
+        ui.combat.enemies[0]
+            .statuses
+            .get(gloam_core::status::Status::Spore),
+        2
+    );
+    ui.play(0);
+    assert_eq!(ui.target_preview(0), Some((11, 9, 1)));
+    key(&mut app, KeyCode::Enter);
+    let ui = app.combat.as_ref().unwrap();
+    assert_eq!(
+        ui.combat.enemies[0]
+            .statuses
+            .get(gloam_core::status::Status::Spore),
+        1
+    );
+    assert!(ui.log.iter().any(|line| line.contains("Mush strikes")));
+}
+
+#[test]
 fn the_start_run_dialog_works_from_the_keyboard() {
     use gloam_core::character::Character;
     let mut app = menu_app();
@@ -4890,7 +4947,11 @@ fn the_start_run_dialog_works_from_the_keyboard() {
     key(&mut app, KeyCode::Right);
     assert_eq!(app.menu.character, Character::Keeper);
     key(&mut app, KeyCode::Right);
+    assert_eq!(app.menu.character, Character::Witch);
+    key(&mut app, KeyCode::Right);
     assert_eq!(app.menu.character, Character::Haunter);
+    key(&mut app, KeyCode::Left);
+    assert_eq!(app.menu.character, Character::Witch);
     key(&mut app, KeyCode::Left);
     assert_eq!(app.menu.character, Character::Keeper);
     // The seed can be edited here; Esc then backs out, and the choice stays.

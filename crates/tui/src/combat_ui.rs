@@ -129,6 +129,19 @@ pub fn describe(kinds: &[EnemyKind], event: &Event) -> Option<String> {
         Event::RelicTriggered { relic } => format!("{} glows.", relic.name()),
         Event::CardAdded { card, .. } => format!("{} is created.", card.def().display_name()),
         Event::PowerTriggered { status } => format!("{} stirs.", status.name()),
+        Event::MushChanged { before, after } => match (before, after) {
+            (None, Some(mush)) => format!("Mush sprouts at {}/{} HP.", mush.hp, mush.max_hp),
+            (Some(_), None) => "Mush is gone.".into(),
+            (Some(before), Some(after)) if after.max_hp > before.max_hp => {
+                format!("Mush grows to {}/{} HP.", after.hp, after.max_hp)
+            }
+            (Some(before), Some(after)) if after.hp != before.hp => {
+                format!("Mush: {:+} HP.", after.hp - before.hp)
+            }
+            (Some(before), Some(after)) => format!("Mush: {:+} Block.", after.block - before.block),
+            _ => return None,
+        },
+        Event::MushAttacked { enemy } => format!("Mush strikes {}.", label_in(kinds, *enemy)),
         Event::CardStolen { enemy, card } => format!(
             "{} steals {} from your draw pile.",
             label_in(kinds, *enemy),
@@ -240,7 +253,13 @@ impl CombatUi {
             return;
         }
         if !self.combat.can_play(hand_index) {
-            let why = if self.combat.hand[hand_index].def().unplayable {
+            let def = self.combat.hand[hand_index].def();
+            if def.requires_mush() && self.combat.mush().is_none() {
+                self.log
+                    .push("! Mush must be alive to play that card.".into());
+                return;
+            }
+            let why = if def.unplayable {
                 ActionError::Unplayable
             } else {
                 ActionError::NotEnoughEnergy
@@ -345,9 +364,7 @@ impl CombatUi {
     pub fn target_preview(&self, enemy: usize) -> Option<(i32, i32, u32)> {
         let t = self.targeting.filter(|t| t.cursor == enemy)?;
         let card = self.combat.hand.get(t.hand_index)?;
-        let e = self.combat.enemies.get(enemy)?;
-        card.def()
-            .damage_preview(&self.combat.player.statuses, &e.statuses)
+        self.combat.card_damage_preview(&card.def(), enemy)
     }
 
     /// The cards in a pile: 0 is the draw pile, 1 the discard pile and 2

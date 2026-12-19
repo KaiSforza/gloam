@@ -20,6 +20,9 @@ impl AncientSpec for Ashweather {
             Character::Keeper => {
                 "There you are, little flame-minder. Sit, child. Let me see what can be mended."
             }
+            Character::Witch => {
+                "Sit, child. You and your little cap could use a moment out of the rain."
+            }
         }
     }
     fn prompt(&self, who: Character) -> &'static str {
@@ -30,6 +33,7 @@ impl AncientSpec for Ashweather {
             Character::Keeper => {
                 "Pick one, little ember. Gifts are free as rain; a bargain feeds my fire with your blood or coin."
             }
+            Character::Witch => "Pick one, dear. A gift needs no tending, but a bargain has roots.",
         }
     }
     fn art(&self) -> &'static [&'static str] {

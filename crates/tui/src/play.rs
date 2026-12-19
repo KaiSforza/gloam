@@ -51,7 +51,7 @@ seed and commands):
 Looking only:
   deck  relics  piles  map  log [N]  help";
 
-/// The character named by `name` ("haunter", "keeper"; any part of the name works).
+/// The character named by `name` ("haunter", "keeper", or "witch"; partial names work).
 pub fn parse_character(name: &str) -> Option<Character> {
     let name = name.to_lowercase();
     Character::ALL
@@ -484,6 +484,12 @@ fn combat_text(ui: &CombatUi) -> Vec<String> {
         p.energy,
         statuses_text(&p.statuses)
     ));
+    if let Some(mush) = c.mush() {
+        out.push(format!(
+            "Mush: HP {}/{}  Block {}",
+            mush.hp, mush.max_hp, mush.block
+        ));
+    }
     out.push("Enemies:".into());
     for (i, e) in c.enemies.iter().enumerate().filter(|(_, e)| e.is_alive()) {
         out.push(enemy_text(ui, i, e));

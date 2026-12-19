@@ -31,6 +31,191 @@ fn play(c: &mut Combat, hand_index: usize, target: Option<usize>) -> Vec<Event> 
 const LEECH: EnemyKind = EnemyKind::MireLeech;
 
 #[test]
+fn witch_starts_with_mush_and_her_own_cards() {
+    let witch = crate::character::Character::ALL
+        .into_iter()
+        .find(|character| character.name().contains("Witch"))
+        .expect("Witch is playable");
+    let run = crate::run::Run::with_character(seed(), witch);
+    assert_eq!((run.hp, run.max_hp), (64, 64));
+    assert_eq!(run.deck.len(), 12);
+    assert_eq!(run.deck[0].id.def().name, "Stem");
+    assert!(
+        run.deck
+            .iter()
+            .all(|card| card.id.character() == Some(witch))
+    );
+}
+
+#[test]
+fn seed_bed_plants_at_its_growth_amount_and_preserves_missing_hp() {
+    let mut c = fight(&[LEECH]);
+    set_hand(&mut c, &[CardId::SeedBed]);
+    play(&mut c, 0, None);
+    assert_eq!(c.mush().map(|mush| (mush.hp, mush.max_hp)), Some((2, 2)));
+    c.remove_mush();
+    c.plant_mush(5);
+    set_hand(&mut c, &[CardId::SeedBed]);
+    play(&mut c, 0, None);
+    assert_eq!(c.mush().map(|mush| (mush.hp, mush.max_hp)), Some((7, 7)));
+    c.remove_mush();
+    c.plant_mush(5);
+    c.enemy_attack_hit(0, 4);
+    c.apply_status(Combatant::Player, Status::RingOfRot, 2);
+    set_hand(&mut c, &[CardId::SeedBed]);
+    play(&mut c, 0, None);
+    assert_eq!(c.mush().map(|mush| (mush.hp, mush.max_hp)), Some((3, 7)));
+    assert_eq!(c.enemies[0].statuses.get(Status::Spore), 0);
+}
+
+#[test]
+fn mush_spends_spore_per_hit_and_target_even_through_block() {
+    let mut c = fight(&[LEECH, LEECH]);
+    c.plant_mush(5);
+    c.enemies[0].block = 30;
+    c.enemies[1].block = 30;
+    c.apply_spore(0, 4);
+    c.apply_spore(1, 3);
+    c.resolve_effect(
+        Effect::MushAttack {
+            amount: 6,
+            hp_multiplier: 0,
+            hits: 2,
+        },
+        &[0, 1],
+    );
+    assert_eq!(c.enemies[0].block, 12); // 10, then 8
+    assert_eq!(c.enemies[1].block, 14); // 9, then 7
+    assert_eq!(c.enemies[0].statuses.get(Status::Spore), 1);
+    assert_eq!(c.enemies[1].statuses.get(Status::Spore), 0);
+}
+
+#[test]
+fn stem_leaves_spore_and_sporeglass_reapplies_it_after_damage() {
+    let mut c = fight(&[LEECH]);
+    c.plant_mush(5);
+    c.enemies[0].block = 30;
+    c.apply_spore(0, 4);
+    set_hand(&mut c, &[CardId::Stem, CardId::Sporeglass]);
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].block, 24);
+    assert_eq!(c.enemies[0].statuses.get(Status::Spore), 4);
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].block, 15);
+    assert_eq!(c.enemies[0].statuses.get(Status::Spore), 5); // half of 4 + ceil(5/2)
+}
+
+#[test]
+fn lethal_overflow_resolves_before_cap_hook_and_subsequent_hits_skip_mush() {
+    let mut c = fight(&[LEECH]);
+    c.relics = vec![RelicId::CapHook, RelicId::HollowAcorn];
+    c.plant_mush(5);
+    c.give_mush_block(2);
+    c.player.block = 3;
+    c.enemy_attack_hit(0, 12);
+    assert_eq!((c.player.hp, c.player.block), (78, 4));
+    assert!(c.mush().is_none());
+    let seed = c
+        .hand
+        .iter()
+        .find(|card| card.id == CardId::AcornSeedBed)
+        .unwrap();
+    assert!(seed.def().exhaust);
+    c.enemy_attack_hit(0, 6);
+    assert_eq!((c.player.hp, c.player.block), (76, 0));
+}
+
+#[test]
+fn mushrooms_do_not_intercept_poison_or_attack_on_their_own() {
+    let mut c = fight(&[LEECH]);
+    c.plant_mush(5);
+    let enemy_hp = c.enemies[0].hp;
+    c.apply_spore(0, 4);
+    c.apply_status(Combatant::Player, Status::Poison, 3);
+    c.tick_poison(Combatant::Player);
+    assert_eq!(c.player.hp, 77);
+    assert_eq!(c.mush().unwrap().hp, 5);
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.enemies[0].hp, enemy_hp);
+    assert_eq!(c.enemies[0].statuses.get(Status::Spore), 4);
+}
+
+#[test]
+fn mushroom_milk_triggers_ring_of_rot_and_spindle_only_for_their_share() {
+    let mut c = fight(&[LEECH]);
+    c.relics = vec![RelicId::RootSpindle, RelicId::SporeSieve];
+    c.apply_status(Combatant::Player, Status::RingOfRot, 2);
+    c.plant_mush(5);
+    c.enemy_attack_hit(0, 1);
+    set_hand(&mut c, &[CardId::MushroomMilk, CardId::MushroomMilk]);
+    play(&mut c, 0, None);
+    assert_eq!(c.mush().map(|mush| (mush.hp, mush.block)), Some((5, 2)));
+    assert_eq!(c.enemies[0].statuses.get(Status::Spore), 4);
+    play(&mut c, 0, None);
+    assert_eq!(c.mush().unwrap().block, 5);
+    assert_eq!(c.enemies[0].statuses.get(Status::Spore), 4);
+}
+
+#[test]
+fn witch_relics_apply_to_the_right_plant_and_hit() {
+    let mut c = Combat::with_relics(
+        seed(),
+        0,
+        &[CardId::SeedBed],
+        64,
+        64,
+        &[LEECH],
+        &[
+            RelicId::TinTerrarium,
+            RelicId::ClayPlanter,
+            RelicId::DewVial,
+            RelicId::CorkWaterer,
+            RelicId::RainCatcher,
+            RelicId::AmberGills,
+        ],
+    );
+    assert_eq!(c.mush().map(|m| (m.hp, m.max_hp, m.block)), Some((5, 5, 3)));
+    c.enemy_attack_hit(0, 2);
+    assert_eq!(c.enemies[0].statuses.get(Status::Spore), 3);
+    c.enemy_attack_hit(0, 1);
+    c.enemy_attack_hit(0, 3);
+    assert_eq!(c.mush().unwrap().hp, 2);
+    c.give_mush_block(2);
+    c.start_player_turn();
+    assert_eq!(c.mush().map(|m| (m.hp, m.max_hp, m.block)), Some((6, 6, 2)));
+    c.enemy_attack_hit(0, 8);
+    set_hand(&mut c, &[CardId::SeedBed]);
+    play(&mut c, 0, None);
+    assert_eq!(c.mush().map(|m| (m.hp, m.max_hp, m.block)), Some((8, 8, 3)));
+    assert_eq!(c.enemies[0].statuses.get(Status::Spore), 6);
+}
+
+#[test]
+fn black_morel_sacrifice_does_not_trigger_acorn_or_cap_hook() {
+    let mut c = fight(&[LEECH, LEECH]);
+    c.relics = vec![RelicId::HollowAcorn, RelicId::CapHook];
+    c.plant_mush(5);
+    set_hand(&mut c, &[CardId::BlackMorel]);
+    play(&mut c, 0, Some(0));
+    assert!(c.mush().is_none());
+    assert!(c.hand.is_empty());
+    assert_eq!(c.player.block, 0);
+}
+
+#[test]
+fn hollow_acorn_sends_its_seed_to_discard_when_the_hand_is_full() {
+    let mut c = fight(&[LEECH]);
+    c.relics.push(RelicId::HollowAcorn);
+    c.plant_mush(2);
+    set_hand(&mut c, &[CardId::Stem; MAX_HAND]);
+    c.enemy_attack_hit(0, 2);
+    assert_eq!(c.hand.len(), MAX_HAND);
+    let card = c.discard.last().unwrap();
+    assert_eq!(card.id, CardId::AcornSeedBed);
+    assert!(card.def().exhaust);
+}
+
+#[test]
 fn opening_state() {
     let mut c = fight(&[LEECH, LEECH]);
     assert_eq!(c.hand.len(), 5);
@@ -1075,6 +1260,17 @@ fn every_card_can_be_played_from_a_fresh_fight() {
         set_hand(&mut c, &[id, CardId::Cut, CardId::Shroud]);
         c.player.energy = 4;
         let def = id.def();
+        if def.requires_mush() {
+            assert!(!c.can_play(0), "{id:?}");
+            assert_eq!(
+                c.apply(Action::PlayCard {
+                    hand_index: 0,
+                    target: Some(0)
+                }),
+                Err(ActionError::Unplayable)
+            );
+            c.plant_mush(5);
+        }
         let target = (def.target == CardTarget::Enemy).then_some(0);
         let r = c.apply(Action::PlayCard {
             hand_index: 0,

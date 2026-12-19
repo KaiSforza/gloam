@@ -8,16 +8,23 @@ use crate::keyword::{Keyword, split_keywords};
 use crate::status::{Status, Statuses};
 
 pub mod ache;
+pub mod acorn_seed_bed;
 pub mod ambush;
 pub mod bank_the_coals;
+pub mod bark_tea;
+pub mod black_morel;
 pub mod brand;
 pub mod burn;
 pub mod burn_bright;
+pub mod cap;
+pub mod capstone;
 pub mod chandelier;
 pub mod cinder_pass;
 pub mod cold_furnace;
 pub mod cold_rush;
+pub mod compost_dart;
 pub mod creeping_rot;
+pub mod crooked_stem;
 pub mod curdle;
 pub mod cut;
 pub mod deep_sleep;
@@ -25,6 +32,7 @@ pub mod doubt;
 pub mod dusk_cloak;
 pub mod ember_rain;
 pub mod fade;
+pub mod fairy_ring;
 pub mod fan_the_flame;
 pub mod fangs;
 pub mod festering_cut;
@@ -34,24 +42,38 @@ pub mod fleeting_cut;
 pub mod flicker;
 pub mod flurry;
 pub mod gale;
+pub mod giant_parasol;
+pub mod gill_volley;
 pub mod gnaw;
 pub mod grudge;
 pub mod guttering;
 pub mod haunting_gaze;
 pub mod haze;
+pub mod hedge_of_gills;
 pub mod kindling;
 pub mod lamp_oil;
 pub mod lantern_swing;
+pub mod last_spore;
 pub mod lost_lullaby;
 pub mod miasma;
+pub mod mulch;
+pub mod mushroom_milk;
 pub mod needle_storm;
+pub mod nightcap;
 pub mod open_the_flue;
 pub mod plague_cloud;
 #[cfg(test)]
 mod probe;
+pub mod puffball;
 pub mod pyre;
+pub mod rain_jar;
 pub mod reckless_dash;
 pub mod rekindle;
+pub mod ring_of_rot;
+pub mod root_cellar;
+pub mod root_stitch;
+pub mod rot_sling;
+pub mod seed_bed;
 pub mod shroud;
 pub mod shuffle_step;
 pub mod shutter;
@@ -63,12 +85,16 @@ pub mod slipstream;
 pub mod sliver;
 pub mod sliver_storm;
 pub mod spark_dance;
+pub mod spore_shot;
+pub mod sporeglass;
+pub mod stem;
 pub mod sting;
 pub mod stoke;
 pub mod swift_shadow;
 pub mod the_long_night;
 pub mod torpor;
 pub mod trim_the_wick;
+pub mod understory;
 pub mod venom_kiss;
 pub mod wick_trimmer;
 pub mod wildfire;
@@ -98,6 +124,22 @@ pub enum CardTarget {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Effect {
+    MushAttack {
+        amount: i32,
+        hp_multiplier: i32,
+        hits: u32,
+    },
+    GrowMush(i32),
+    GrowMushIfSpore(i32),
+    PlantMush,
+    MushBlock(i32),
+    BlockFromMush(i32),
+    MushBlockFromHp,
+    Parasol,
+    HealMush(i32),
+    HealMushFully,
+    RemoveMush,
+    SporeFromMush,
     /// Attack damage, `hits` times on each target.
     Damage {
         amount: i32,
@@ -396,6 +438,43 @@ impl CardDef {
         let all = self.target == CardTarget::AllEnemies;
         let to_all = if all { " to ALL enemies" } else { "" };
         match *e {
+            Effect::MushAttack {
+                amount,
+                hp_multiplier,
+                hits,
+            } => {
+                let scaled = match hp_multiplier {
+                    0 => String::new(),
+                    1 => " + his HP".into(),
+                    n => format!(" + {n}× his HP"),
+                };
+                let times = if hits == 1 {
+                    String::new()
+                } else {
+                    format!(" {hits} times")
+                };
+                vec![
+                    text("Mush deals "),
+                    Segment::Number {
+                        shown: amount,
+                        base: amount,
+                    },
+                    text(format!("{scaled} damage{times}.")),
+                ]
+            }
+            Effect::GrowMush(n) => vec![text(format!("Grow Mush {n}."))],
+            Effect::GrowMushIfSpore(n) => {
+                vec![text(format!("If target has Spore, grow Mush {n}."))]
+            }
+            Effect::PlantMush => vec![text("Plant Mush if absent.")],
+            Effect::MushBlock(n) => vec![text(format!("Mush gains {n} Block."))],
+            Effect::BlockFromMush(n) => vec![text(format!("Gain {n} + Mush HP Block."))],
+            Effect::MushBlockFromHp => vec![text("Mush gains Block equal to his HP.")],
+            Effect::Parasol => vec![text("You and Mush each gain ½ his max HP as Block.")],
+            Effect::HealMush(n) => vec![text(format!("Heal Mush {n}."))],
+            Effect::HealMushFully => vec![text("Full heal,")],
+            Effect::RemoveMush => vec![text("Remove him.")],
+            Effect::SporeFromMush => vec![text("Apply ½ his HP as Spore.")],
             Effect::Damage { amount, hits } => {
                 let shown = calc_attack(amount, player, target);
                 let times = if hits == 1 {
@@ -493,8 +572,59 @@ impl CardDef {
 
         let all = self.target == CardTarget::AllEnemies;
         let mut sentences: Vec<Vec<Segment>> = Vec::new();
+        if self.retain && self.effects.contains(&Effect::HealMushFully) {
+            sentences.push(vec![text("Retain.")]);
+        }
         let mut i = 0;
         while i < self.effects.len() {
+            match self.effects[i..] {
+                [
+                    Effect::Damage { amount, hits: 1 },
+                    Effect::Apply {
+                        status: Status::Spore,
+                        amount: spore,
+                    },
+                    ..,
+                ] if all => {
+                    sentences.push(vec![
+                        text("Deal "),
+                        Segment::Number {
+                            shown: calc_attack(amount, player, target),
+                            base: amount,
+                        },
+                        text(format!(" damage and {spore} Spore to ALL enemies.")),
+                    ]);
+                    i += 2;
+                    continue;
+                }
+                [Effect::GrowMush(n), Effect::MushBlock(block), ..] => {
+                    sentences.push(vec![text(format!(
+                        "Grow Mush {n}. He gains {block} Block."
+                    ))]);
+                    i += 2;
+                    continue;
+                }
+                [
+                    Effect::PlantMush,
+                    Effect::HealMushFully,
+                    Effect::MushBlock(block),
+                    ..,
+                ] => {
+                    sentences.push(vec![text(format!(
+                        "Plant if gone. Full heal, +{block} Block."
+                    ))]);
+                    i += 3;
+                    continue;
+                }
+                [Effect::PlantMush, Effect::MushBlock(block), ..] => {
+                    sentences.push(vec![text(format!(
+                        "Plant Mush if absent. He gains {block} Block."
+                    ))]);
+                    i += 2;
+                    continue;
+                }
+                _ => {}
+            }
             // Neighbouring Applies read as one sentence: "Apply 1 Weak and 1
             // Vulnerable."
             let run: Vec<String> = self.effects[i..]
@@ -551,7 +681,10 @@ impl CardDef {
         }
         for (on, word) in [
             (self.exhaust, "Exhaust."),
-            (self.retain, "Retain."),
+            (
+                self.retain && !self.effects.contains(&Effect::HealMushFully),
+                "Retain.",
+            ),
             (self.ethereal, "Ethereal."),
             (self.innate, "Innate."),
             (self.eternal, "Eternal."),
@@ -652,12 +785,26 @@ impl CardDef {
         })
     }
 
+    pub fn requires_mush(&self) -> bool {
+        self.effects.iter().any(|effect| {
+            matches!(
+                effect,
+                Effect::MushAttack { .. }
+                    | Effect::BlockFromMush(_)
+                    | Effect::MushBlockFromHp
+                    | Effect::Parasol
+                    | Effect::HealMush(_)
+            )
+        })
+    }
+
     /// Whether the card needs a chosen or implied enemy to do anything.
     pub fn needs_enemies(&self) -> bool {
         self.effects.iter().any(|e| {
             matches!(
                 e,
                 Effect::Damage { .. }
+                    | Effect::MushAttack { .. }
                     | Effect::DamageFromStatus { .. }
                     | Effect::Apply { .. }
                     | Effect::DoubleStatus { .. }
@@ -808,6 +955,32 @@ pub enum CardId {
     FinalWick,
     OpenTheFlue,
     Chandelier,
+    Stem,
+    Cap,
+    SeedBed,
+    SporeShot,
+    BarkTea,
+    Mulch,
+    GillVolley,
+    Puffball,
+    RainJar,
+    Understory,
+    CompostDart,
+    RootStitch,
+    CrookedStem,
+    Sporeglass,
+    RootCellar,
+    Nightcap,
+    Capstone,
+    FairyRing,
+    MushroomMilk,
+    RotSling,
+    HedgeOfGills,
+    GiantParasol,
+    BlackMorel,
+    RingOfRot,
+    LastSpore,
+    AcornSeedBed,
     /// Test cards: not in any list.
     #[cfg(test)]
     ProbeEnergyNext,
@@ -830,7 +1003,7 @@ pub enum CardId {
 }
 
 impl CardId {
-    pub const ALL: [CardId; 64] = [
+    pub const ALL: [CardId; 90] = [
         CardId::Cut,
         CardId::Shroud,
         CardId::Fade,
@@ -895,11 +1068,37 @@ impl CardId {
         CardId::FinalWick,
         CardId::OpenTheFlue,
         CardId::Chandelier,
+        CardId::Stem,
+        CardId::Cap,
+        CardId::SeedBed,
+        CardId::SporeShot,
+        CardId::BarkTea,
+        CardId::Mulch,
+        CardId::GillVolley,
+        CardId::Puffball,
+        CardId::RainJar,
+        CardId::Understory,
+        CardId::CompostDart,
+        CardId::RootStitch,
+        CardId::CrookedStem,
+        CardId::Sporeglass,
+        CardId::RootCellar,
+        CardId::Nightcap,
+        CardId::Capstone,
+        CardId::FairyRing,
+        CardId::MushroomMilk,
+        CardId::RotSling,
+        CardId::HedgeOfGills,
+        CardId::GiantParasol,
+        CardId::BlackMorel,
+        CardId::RingOfRot,
+        CardId::LastSpore,
+        CardId::AcornSeedBed,
     ];
 
     /// Cards that can appear as combat rewards and in shops: everything but
     /// the starters and cards that only exist by being created.
-    pub const REWARD_POOL: [CardId; 48] = [
+    pub const REWARD_POOL: [CardId; 69] = [
         CardId::VenomKiss,
         CardId::Flurry,
         CardId::Gale,
@@ -948,6 +1147,27 @@ impl CardId {
         CardId::FinalWick,
         CardId::OpenTheFlue,
         CardId::Chandelier,
+        CardId::BarkTea,
+        CardId::Mulch,
+        CardId::GillVolley,
+        CardId::Puffball,
+        CardId::RainJar,
+        CardId::Understory,
+        CardId::CompostDart,
+        CardId::RootStitch,
+        CardId::CrookedStem,
+        CardId::Sporeglass,
+        CardId::RootCellar,
+        CardId::Nightcap,
+        CardId::Capstone,
+        CardId::FairyRing,
+        CardId::MushroomMilk,
+        CardId::RotSling,
+        CardId::HedgeOfGills,
+        CardId::GiantParasol,
+        CardId::BlackMorel,
+        CardId::RingOfRot,
+        CardId::LastSpore,
     ];
 
     /// The card itself.
@@ -1017,6 +1237,32 @@ impl CardId {
             CardId::FinalWick => &final_wick::FinalWick,
             CardId::OpenTheFlue => &open_the_flue::OpenTheFlue,
             CardId::Chandelier => &chandelier::Chandelier,
+            CardId::Stem => &stem::Stem,
+            CardId::Cap => &cap::Cap,
+            CardId::SeedBed => &seed_bed::SeedBed,
+            CardId::SporeShot => &spore_shot::SporeShot,
+            CardId::BarkTea => &bark_tea::BarkTea,
+            CardId::Mulch => &mulch::Mulch,
+            CardId::GillVolley => &gill_volley::GillVolley,
+            CardId::Puffball => &puffball::Puffball,
+            CardId::RainJar => &rain_jar::RainJar,
+            CardId::Understory => &understory::Understory,
+            CardId::CompostDart => &compost_dart::CompostDart,
+            CardId::RootStitch => &root_stitch::RootStitch,
+            CardId::CrookedStem => &crooked_stem::CrookedStem,
+            CardId::Sporeglass => &sporeglass::Sporeglass,
+            CardId::RootCellar => &root_cellar::RootCellar,
+            CardId::Nightcap => &nightcap::Nightcap,
+            CardId::Capstone => &capstone::Capstone,
+            CardId::FairyRing => &fairy_ring::FairyRing,
+            CardId::MushroomMilk => &mushroom_milk::MushroomMilk,
+            CardId::RotSling => &rot_sling::RotSling,
+            CardId::HedgeOfGills => &hedge_of_gills::HedgeOfGills,
+            CardId::GiantParasol => &giant_parasol::GiantParasol,
+            CardId::BlackMorel => &black_morel::BlackMorel,
+            CardId::RingOfRot => &ring_of_rot::RingOfRot,
+            CardId::LastSpore => &last_spore::LastSpore,
+            CardId::AcornSeedBed => &acorn_seed_bed::AcornSeedBed,
             #[cfg(test)]
             CardId::ProbeEnergyNext => &probe::ENERGY_NEXT,
             #[cfg(test)]

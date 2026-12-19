@@ -9,9 +9,11 @@ mod bracing;
 mod dawnward;
 mod dexterity;
 mod energized;
+mod fairy_ring;
 mod fangs;
 mod first_light;
 mod frail;
+mod hedge_of_gills;
 mod miasma;
 mod murk;
 mod open_the_flue;
@@ -19,9 +21,11 @@ mod poison;
 mod power;
 #[cfg(test)]
 mod probe;
+mod ring_of_rot;
 mod ritual;
 mod soot;
 mod spite;
+mod spore;
 mod steadfast;
 mod strength;
 mod stunned;
@@ -150,13 +154,17 @@ pub enum Status {
     FirstLight,
     /// Cards that cost 0 cost this much more.
     Ashen,
+    Spore,
+    FairyRing,
+    HedgeOfGills,
+    RingOfRot,
     /// A test status: not in any list.
     #[cfg(test)]
     ProbeHush,
 }
 
 impl Status {
-    pub const ALL: [Status; 24] = [
+    pub const ALL: [Status; 28] = [
         Status::Strength,
         Status::Dexterity,
         Status::Energized,
@@ -181,6 +189,10 @@ impl Status {
         Status::Soot,
         Status::FirstLight,
         Status::Ashen,
+        Status::Spore,
+        Status::FairyRing,
+        Status::HedgeOfGills,
+        Status::RingOfRot,
     ];
 
     /// The status itself.
@@ -210,6 +222,10 @@ impl Status {
             Status::Soot => &soot::Soot,
             Status::FirstLight => &first_light::FirstLight,
             Status::Ashen => &ashen::Ashen,
+            Status::Spore => &spore::Spore,
+            Status::FairyRing => &fairy_ring::FairyRing,
+            Status::HedgeOfGills => &hedge_of_gills::HedgeOfGills,
+            Status::RingOfRot => &ring_of_rot::RingOfRot,
             #[cfg(test)]
             Status::ProbeHush => &probe::ProbeHush,
         }

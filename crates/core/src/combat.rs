@@ -100,13 +100,17 @@ pub struct Intent {
 pub struct EnemyPreview {
     /// Its attack (damage per hit, hits) as it will really be when it strikes.
     pub attack: Option<(i32, u32)>,
-    /// That attack takes some of your HP, after Block.
+    /// That attack costs you or Mush HP, after Block.
     pub hurts: bool,
 }
+
+mod mush;
+pub use mush::Mush;
 
 #[derive(Clone, Debug)]
 pub struct Combat {
     pub player: Player,
+    mush: Option<Mush>,
     pub enemies: Vec<Enemy>,
     pub hand: Vec<Card>,
     /// Top of the draw pile is the end of the vec.
@@ -287,6 +291,7 @@ impl Combat {
             .collect();
 
         let mut c = Combat {
+            mush: None,
             player: Player {
                 hp: player_hp,
                 max_hp: player_max_hp,
@@ -363,10 +368,13 @@ impl Combat {
 
     pub fn can_play(&self, hand_index: usize) -> bool {
         self.phase == Phase::PlayerTurn
-            && self
-                .hand
-                .get(hand_index)
-                .is_some_and(|c| !c.def().unplayable && self.cost_of(c) <= self.player.energy)
+            && self.hand.get(hand_index).is_some_and(|c| {
+                !self.card_unplayable(&c.def()) && self.cost_of(c) <= self.player.energy
+            })
+    }
+
+    fn card_unplayable(&self, def: &CardDef) -> bool {
+        def.unplayable || (def.requires_mush() && self.mush.is_none())
     }
 
     /// What a card costs to play right now: its printed cost, plus what relics and
@@ -540,7 +548,7 @@ impl Combat {
         }
         let card = *self.hand.get(idx).ok_or(ActionError::BadHandIndex)?;
         let def = card.def();
-        if def.unplayable {
+        if self.card_unplayable(&def) {
             return Err(ActionError::Unplayable);
         }
         // An X card spends everything; X is that much plus what relics add.
@@ -638,6 +646,17 @@ impl Combat {
         self.each_relic(|r, c| r.on_exhaust(c, &card));
     }
 
+    pub(crate) fn add_to_hand(&mut self, card: CardId) {
+        let made = self.new_card(card);
+        // A full hand sends the new card to the discard pile.
+        if self.hand.len() < MAX_HAND {
+            self.hand.push(made);
+        } else {
+            self.discard.push(made);
+        }
+        self.events.push(Event::CardAdded { card: made });
+    }
+
     fn discard_choice(&mut self, idx: usize) -> Result<(), ActionError> {
         let Phase::Discarding { count } = self.phase else {
             return Err(ActionError::WrongPhase);
@@ -721,6 +740,9 @@ impl Combat {
             return Ok(());
         }
         self.each_relic(|r, c| r.on_turn_end(c));
+        if self.mush.is_some() {
+            self.spore_all_from_power(Status::FairyRing);
+        }
         let first_light = self.player.statuses.get(Status::FirstLight);
         if first_light > 0 {
             self.apply_status(Combatant::Player, Status::FirstLight, -first_light);
@@ -780,13 +802,15 @@ impl Combat {
                 continue;
             }
             let hp_before = self.player.hp;
+            let mush_hp_before = self.mush().map_or(0, |mush| mush.hp);
             let foreseen = if self.recorder.is_some() {
                 self.intent_for(i, self.enemies[i].intent).attack
             } else {
                 None
             };
             self.enemy_act(i);
-            let hurt = self.player.hp < hp_before;
+            let hurt = self.player.hp < hp_before
+                || self.mush().map_or(0, |mush| mush.hp) < mush_hp_before;
             if let Some(rec) = &mut self.recorder {
                 rec[i] = Some(EnemyPreview {
                     attack: foreseen,
@@ -846,6 +870,7 @@ impl Combat {
         }
         let kept = self.player.statuses.get(Status::Steadfast).max(0);
         self.player.block = self.player.block.min(kept);
+        self.clear_mush_block();
         // Energized adds, Drained takes away; either way it is spent. You never start
         // below 0.
         let charge = self.player.statuses.get(Status::Energized);
@@ -858,6 +883,7 @@ impl Combat {
             energy: self.player.energy,
         });
         self.each_relic(|r, c| r.on_turn_start(c));
+        self.reset_mush_hurt();
         let dawn = self.player.statuses.get(Status::Dawnward);
         if dawn > 0 {
             self.events.push(Event::PowerTriggered {
@@ -915,7 +941,7 @@ impl Combat {
                         }
                         let d =
                             calc_attack(damage, &self.enemies[i].statuses, &self.player.statuses);
-                        self.hit(Combatant::Player, d, false);
+                        self.enemy_attack_hit(i, d);
                     }
                 }
                 MoveAction::Block(n) => self.gain_block(Combatant::Enemy(i), n),
@@ -980,6 +1006,63 @@ impl Combat {
 
     fn resolve_effect(&mut self, effect: Effect, targets: &[usize]) {
         match effect {
+            Effect::MushAttack {
+                amount,
+                hp_multiplier,
+                hits,
+            } => {
+                self.mush_attack(amount, hp_multiplier, hits, targets);
+            }
+            Effect::GrowMush(n) => self.grow_mush(n),
+            Effect::GrowMushIfSpore(n) => {
+                if targets
+                    .iter()
+                    .any(|&i| self.enemies[i].statuses.get(Status::Spore) > 0)
+                {
+                    self.grow_mush(n);
+                }
+            }
+            Effect::PlantMush => self.plant_mush(5),
+            Effect::MushBlock(n) => self.give_mush_block(n),
+            Effect::BlockFromMush(n) => {
+                if let Some(mush) = self.mush {
+                    self.gain_block(Combatant::Player, n + mush.hp);
+                }
+            }
+            Effect::MushBlockFromHp => {
+                if let Some(mush) = self.mush {
+                    self.give_mush_block(mush.hp);
+                }
+            }
+            Effect::Parasol => {
+                if let Some(mush) = self.mush {
+                    let block = (mush.max_hp + 1) / 2;
+                    self.gain_block(Combatant::Player, block);
+                    self.give_mush_block(block);
+                }
+            }
+            Effect::HealMush(n) => self.heal_mush(n, true),
+            Effect::HealMushFully => {
+                if let Some(mush) = self.mush {
+                    self.heal_mush(mush.max_hp - mush.hp, true);
+                }
+            }
+            Effect::RemoveMush => self.remove_mush(),
+            Effect::SporeFromMush => {
+                if let Some(mush) = self.mush {
+                    for &i in targets {
+                        self.apply_spore(i, (mush.hp + 1) / 2);
+                    }
+                }
+            }
+            Effect::Apply {
+                status: Status::Spore,
+                amount,
+            } => {
+                for &i in targets {
+                    self.apply_spore(i, amount);
+                }
+            }
             Effect::Damage { amount, hits } => {
                 for &t in targets {
                     for _ in 0..hits {
@@ -1031,14 +1114,7 @@ impl Combat {
             }
             Effect::AddToHand { card, count } => {
                 for _ in 0..count {
-                    let made = self.new_card(card);
-                    // A full hand sends the new card to the discard pile.
-                    if self.hand.len() < MAX_HAND {
-                        self.hand.push(made);
-                    } else {
-                        self.discard.push(made);
-                    }
-                    self.events.push(Event::CardAdded { card: made });
+                    self.add_to_hand(card);
                 }
             }
             Effect::DiscardRandom(n) => {

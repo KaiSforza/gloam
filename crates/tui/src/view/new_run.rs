@@ -6,7 +6,6 @@ use crate::view::grid::button;
 use crate::widgets::{Tone, centered, player_lines};
 use gloam_core::card::CardId;
 use gloam_core::character::Character;
-use gloam_core::run::STARTING_HP;
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::text::{Line, Span};
@@ -152,7 +151,7 @@ fn draw_details(f: &mut Frame, rect: Rect, ch: Character) {
     let left = vec![
         Line::from(vec![
             Span::styled("Health  ", fg(theme::DIM)),
-            Span::styled(format!("{STARTING_HP}"), bold(theme::GOOD)),
+            Span::styled(ch.spec().starting_hp().to_string(), bold(theme::GOOD)),
         ]),
         Line::from(vec![
             Span::styled("Energy  ", fg(theme::DIM)),

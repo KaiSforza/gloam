@@ -74,17 +74,21 @@ fn art_fits() {
 #[test]
 fn card_names_fit_the_title() {
     for id in CardId::ALL {
-        let name = id.def().name;
+        let def = id.def();
+        let width = (CARD_W - 2) as usize;
+        let lines = card_title(&def, width);
+        assert_eq!(lines.join(" "), def.name);
         assert!(
-            name.chars().count() <= (CARD_W - 2) as usize,
-            "{name} is too long for a card title"
+            (1..=2).contains(&lines.len())
+                && lines.iter().all(|line| line.chars().count() <= width),
+            "{id:?}"
         );
     }
 }
 
 #[test]
 fn card_text_fits_in_the_card() {
-    let rows = (CARD_H - 2 - 1 - 5) as usize;
+    let rows = (CARD_H - 2 - 2 - 5) as usize;
     let width = (CARD_W - 2) as usize;
     for id in CardId::ALL {
         for upgraded in [false, true] {
@@ -98,6 +102,58 @@ fn card_text_fits_in_the_card() {
                 .collect();
             let lines = wrap_text(&text, width).len();
             assert!(lines <= rows, "{card:?} needs {lines} rows: {text}");
+        }
+    }
+}
+
+#[test]
+fn the_widget_renders_every_witch_card_without_losing_rules_or_title() {
+    use gloam_core::character::Character;
+    use ratatui::{Terminal, backend::TestBackend};
+
+    let mut terminal = Terminal::new(TestBackend::new(CARD_W, CARD_H)).unwrap();
+    for id in CardId::ALL
+        .into_iter()
+        .filter(|id| id.character() == Some(Character::Witch))
+    {
+        for upgraded in [false, true] {
+            let card = CardRef { id, upgraded };
+            terminal
+                .draw(|f| {
+                    draw_card(
+                        f,
+                        f.area(),
+                        card,
+                        CardLook {
+                            selected: false,
+                            playable: true,
+                        },
+                        &plain_segments(card),
+                    );
+                })
+                .unwrap();
+            let buffer = terminal.backend().buffer();
+            let row = |y| {
+                (1..CARD_W - 1)
+                    .map(|x| buffer[(x, y)].symbol())
+                    .collect::<String>()
+            };
+            let title = card_title(&card.def(), (CARD_W - 2) as usize).join(" ");
+            assert_eq!(
+                (6..6 + card_title(&card.def(), (CARD_W - 2) as usize).len() as u16)
+                    .map(row)
+                    .map(|line| line.trim().to_owned())
+                    .collect::<Vec<_>>()
+                    .join(" "),
+                title,
+                "{card:?}",
+            );
+            let rules = (8..CARD_H - 1).map(row).collect::<Vec<_>>().join(" ");
+            assert_eq!(
+                rules.split_whitespace().collect::<Vec<_>>().join(" "),
+                card.def().description(),
+                "{card:?}",
+            );
         }
     }
 }
@@ -144,6 +200,16 @@ fn tooltips_explain_each_keyword_on_the_card() {
         "{t}"
     );
     assert!(t.contains("Poison"), "{t}");
+    let text = tip_text(CardRef::new(CardId::SeedBed)).replace('\n', " ");
+    assert!(
+        text.contains("Grow") && text.contains("current and max HP"),
+        "{text}"
+    );
+    let text = tip_text(CardRef::new(CardId::CompostDart)).replace('\n', " ");
+    assert!(
+        text.contains("Grow") && text.contains("halves Spore"),
+        "{text}"
+    );
 }
 
 #[test]

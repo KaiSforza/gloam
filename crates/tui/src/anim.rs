@@ -480,6 +480,16 @@ pub struct Anim {
     /// Runs on whenever animations are on, so idle motion never restarts or counts as
     /// something playing.
     idle_ms: u64,
+    mush_changes: Vec<MushChange>,
+    mush_swings: Vec<Tween>,
+}
+
+#[derive(Clone, Debug)]
+struct MushChange {
+    at: Ms,
+    before: Option<gloam_core::combat::Mush>,
+    after: Option<gloam_core::combat::Mush>,
+    glow_until: Ms,
 }
 
 /// What scheduling needs to know about the fight.
@@ -546,6 +556,14 @@ impl Anim {
         }
         self.now += dt;
         self.idle_ms = self.idle_ms.wrapping_add(dt);
+        if self
+            .mush_changes
+            .iter()
+            .all(|step| self.now > step.glow_until)
+        {
+            self.mush_changes.clear();
+        }
+        self.mush_swings.retain(|swing| self.now < swing.end());
         self.slide_hand(dt, anchors);
         if self.now >= self.end {
             self.finish_scripts();
@@ -758,7 +776,11 @@ impl Anim {
                     // Skill does nothing to you and a Power glows as it reaches you.
                     let me = Combatant::Player;
                     match def.kind {
-                        gloam_core::card::CardKind::Attack => {
+                        gloam_core::card::CardKind::Attack
+                            if !def.effects.iter().any(|effect| {
+                                matches!(effect, gloam_core::card::Effect::MushAttack { .. })
+                            }) =>
+                        {
                             let dur = reach + self.s(60);
                             self.push_effect(Effect {
                                 who: me,
@@ -883,6 +905,29 @@ impl Anim {
                         tint: Some(theme::GOOD),
                     });
                     t += self.s(100);
+                }
+                Event::MushChanged { before, after } => {
+                    let growing =
+                        after.is_some_and(|mush| before.is_none_or(|old| mush.max_hp > old.max_hp));
+                    let glow_until = t + if growing { self.s(250) } else { 0 };
+                    self.mush_changes.push(MushChange {
+                        at: t,
+                        before: *before,
+                        after: *after,
+                        glow_until,
+                    });
+                    self.end = self.end.max(glow_until);
+                }
+                Event::MushAttacked { .. } => {
+                    let dur = self.s(200);
+                    self.mush_swings.push(Tween {
+                        start: t,
+                        dur,
+                        from: 0.0,
+                        to: 1.0,
+                    });
+                    self.end = self.end.max(t + dur);
+                    t += self.s(75);
                 }
                 Event::Damage {
                     target,
@@ -1353,6 +1398,41 @@ impl Anim {
             }
         }
         dx
+    }
+
+    pub fn mush(
+        &self,
+        actual: Option<gloam_core::combat::Mush>,
+    ) -> (Option<gloam_core::combat::Mush>, bool) {
+        let Some(first) = self.mush_changes.first() else {
+            return (actual, false);
+        };
+        let latest = self
+            .mush_changes
+            .iter()
+            .rev()
+            .find(|step| step.at <= self.now);
+        match latest {
+            Some(step) => (
+                step.after,
+                self.mush_changes
+                    .iter()
+                    .any(|step| step.at <= self.now && self.now < step.glow_until),
+            ),
+            None => (first.before, false),
+        }
+    }
+
+    pub fn mush_nudge(&self) -> usize {
+        self.mush_swings
+            .iter()
+            .rev()
+            .find(|swing| self.now >= swing.start && self.now < swing.end())
+            .map(|swing| {
+                let phase = (self.now - swing.start) as f32 / swing.dur as f32;
+                (3.0 * (std::f32::consts::PI * phase).sin()).round() as usize
+            })
+            .unwrap_or(0)
     }
 
     /// How many rows a combatant's picture is raised: a hop while winding up or swinging.

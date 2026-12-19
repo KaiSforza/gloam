@@ -11,6 +11,16 @@
 use crate::card::{Card, CardDef};
 use crate::character::Character;
 use crate::combat::Combat;
+mod amber_gills;
+mod cap_hook;
+mod clay_planter;
+mod cork_waterer;
+mod dew_vial;
+mod hollow_acorn;
+mod rain_catcher;
+mod root_spindle;
+mod spore_sieve;
+mod tin_terrarium;
 use crate::run::Run;
 use crate::seed::Rng;
 
@@ -173,6 +183,20 @@ pub trait Relic: Send + Sync {
     fn on_shuffle(&self, _c: &mut Combat) {}
     /// Enemy `dead` just died (its statuses are still there to read).
     fn on_enemy_death(&self, _c: &mut Combat, _dead: usize) {}
+
+    fn on_mush_planted(&self, _c: &mut Combat) {}
+    fn on_mush_killed(&self, _c: &mut Combat) {}
+    fn on_mush_overheal(&self, _c: &mut Combat, _excess: i32) {}
+    fn on_mush_blocked_hit(&self, _c: &mut Combat, _enemy: usize) {}
+    fn on_apply_spore(&self, _c: &mut Combat, amount: i32) -> i32 {
+        amount
+    }
+    fn mush_replant_hp(&self, hp: i32) -> i32 {
+        hp
+    }
+    fn keeps_mush_block(&self) -> bool {
+        false
+    }
 }
 
 /// The key for a relic: small, copyable and saved with the run. Everything else
@@ -230,6 +254,16 @@ pub enum RelicId {
     ReapersTally,
     Hailstone,
     Fogbank,
+    TinTerrarium,
+    DewVial,
+    CorkWaterer,
+    CapHook,
+    RootSpindle,
+    SporeSieve,
+    ClayPlanter,
+    RainCatcher,
+    AmberGills,
+    HollowAcorn,
     /// A test relic: not in any list.
     #[cfg(test)]
     ProbeLantern,
@@ -240,7 +274,7 @@ pub enum RelicId {
 }
 
 impl RelicId {
-    pub const ALL: [RelicId; 48] = [
+    pub const ALL: [RelicId; 58] = [
         RelicId::PaleWick,
         RelicId::KeepersLantern,
         RelicId::RustedSpur,
@@ -289,10 +323,20 @@ impl RelicId {
         RelicId::ReapersTally,
         RelicId::Hailstone,
         RelicId::Fogbank,
+        RelicId::TinTerrarium,
+        RelicId::DewVial,
+        RelicId::CorkWaterer,
+        RelicId::CapHook,
+        RelicId::RootSpindle,
+        RelicId::SporeSieve,
+        RelicId::ClayPlanter,
+        RelicId::RainCatcher,
+        RelicId::AmberGills,
+        RelicId::HollowAcorn,
     ];
 
     /// Relics that can drop from elites or be sold (neither starter nor ancient).
-    pub const OFFERABLE: [RelicId; 21] = [
+    pub const OFFERABLE: [RelicId; 30] = [
         RelicId::RustedSpur,
         RelicId::MourningVeil,
         RelicId::AdderFang,
@@ -314,6 +358,15 @@ impl RelicId {
         RelicId::OpeningSpark,
         RelicId::WayfarersWhistle,
         RelicId::SmolderingWick,
+        RelicId::DewVial,
+        RelicId::CorkWaterer,
+        RelicId::CapHook,
+        RelicId::RootSpindle,
+        RelicId::SporeSieve,
+        RelicId::ClayPlanter,
+        RelicId::RainCatcher,
+        RelicId::AmberGills,
+        RelicId::HollowAcorn,
     ];
 
     /// The relics that can drop or be sold to `character`: everyone's, and their own.
@@ -375,6 +428,16 @@ impl RelicId {
             RelicId::ReapersTally => &reapers_tally::ReapersTally,
             RelicId::Hailstone => &hailstone::Hailstone,
             RelicId::Fogbank => &fogbank::Fogbank,
+            RelicId::TinTerrarium => &tin_terrarium::TinTerrarium,
+            RelicId::DewVial => &dew_vial::DewVial,
+            RelicId::CorkWaterer => &cork_waterer::CorkWaterer,
+            RelicId::CapHook => &cap_hook::CapHook,
+            RelicId::RootSpindle => &root_spindle::RootSpindle,
+            RelicId::SporeSieve => &spore_sieve::SporeSieve,
+            RelicId::ClayPlanter => &clay_planter::ClayPlanter,
+            RelicId::RainCatcher => &rain_catcher::RainCatcher,
+            RelicId::AmberGills => &amber_gills::AmberGills,
+            RelicId::HollowAcorn => &hollow_acorn::HollowAcorn,
             #[cfg(test)]
             RelicId::ProbeLantern => &probe::ProbeLantern,
             #[cfg(test)]

@@ -20,6 +20,9 @@ impl AncientSpec for Gravewarden {
             Character::Keeper => {
                 "Lamp-bearer. You carry fire where the dead sleep. Everything has a price. Name yours."
             }
+            Character::Witch => {
+                "Witch. Mind where you plant that thing. Everything here has a name."
+            }
         }
     }
     fn prompt(&self, who: Character) -> &'static str {
@@ -30,6 +33,7 @@ impl AncientSpec for Gravewarden {
             Character::Keeper => {
                 "Choose, Keeper. A gift is a courtesy. A bargain is a debt, and I always collect."
             }
+            Character::Witch => "Choose, Witch. A gift comes freely. A bargain takes root as debt.",
         }
     }
     fn art(&self) -> &'static [&'static str] {

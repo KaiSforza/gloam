@@ -105,7 +105,7 @@ fn all_lists_every_card_exactly_once() {
     for id in CardId::ALL {
         assert!(seen.insert(id), "{id:?} listed twice");
     }
-    assert_eq!(seen.len(), 64);
+    assert_eq!(seen.len(), 90);
 }
 
 #[test]
@@ -117,6 +117,7 @@ fn reward_pool_is_everything_but_starters_and_created_cards() {
                 && !matches!(
                     c,
                     CardId::Sliver
+                        | CardId::AcornSeedBed
                         | CardId::Burn
                         | CardId::Doubt
                         | CardId::Ache
@@ -152,7 +153,10 @@ fn rarities_match_how_cards_are_obtained() {
             .filter(|c| c.rarity() == r)
             .collect()
     };
-    assert_eq!(of(CardRarity::Special), vec![CardId::Sliver]);
+    assert_eq!(
+        of(CardRarity::Special),
+        vec![CardId::Sliver, CardId::AcornSeedBed]
+    );
     assert_eq!(of(CardRarity::Status), vec![CardId::Burn]);
     assert_eq!(
         of(CardRarity::Curse),
@@ -187,8 +191,15 @@ fn every_offered_rarity_has_cards() {
         .map(|&r| CardId::of_rarity(r, Character::Keeper).len())
         .collect();
     assert_eq!(keeper, vec![6, 8, 7]);
-    let both = counts.iter().sum::<usize>() + keeper.iter().sum::<usize>();
-    assert_eq!(both, CardId::REWARD_POOL.len());
+    let witch: Vec<usize> = CardRarity::OFFERED
+        .iter()
+        .map(|&r| CardId::of_rarity(r, Character::Witch).len())
+        .collect();
+    assert_eq!(witch, vec![9, 8, 4]);
+    assert_eq!(
+        counts.iter().chain(&keeper).chain(&witch).sum::<usize>(),
+        CardId::REWARD_POOL.len()
+    );
 }
 
 #[test]
@@ -683,7 +694,12 @@ fn only_damage_and_block_numbers_are_adjustable() {
             .effects
             .iter()
             .chain(def.on_discard.iter())
-            .filter(|e| matches!(e, Effect::Damage { .. } | Effect::Block(_)))
+            .filter(|e| {
+                matches!(
+                    e,
+                    Effect::Damage { .. } | Effect::MushAttack { .. } | Effect::Block(_)
+                )
+            })
             .count();
         assert_eq!(
             numbers(&def.segments(&Statuses::default(), None)).len(),

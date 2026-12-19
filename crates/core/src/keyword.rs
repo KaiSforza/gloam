@@ -13,6 +13,8 @@ pub enum Keyword {
     Strength,
     Dexterity,
     Poison,
+    Spore,
+    Grow,
     Block,
     Energy,
     Exhaust,
@@ -29,13 +31,15 @@ pub enum Keyword {
 }
 
 impl Keyword {
-    pub const ALL: [Keyword; 17] = [
+    pub const ALL: [Keyword; 19] = [
         Keyword::Weak,
         Keyword::Vulnerable,
         Keyword::Frail,
         Keyword::Strength,
         Keyword::Dexterity,
         Keyword::Poison,
+        Keyword::Spore,
+        Keyword::Grow,
         Keyword::Block,
         Keyword::Energy,
         Keyword::Exhaust,
@@ -57,6 +61,8 @@ impl Keyword {
             Keyword::Strength => "Strength",
             Keyword::Dexterity => "Dexterity",
             Keyword::Poison => "Poison",
+            Keyword::Spore => "Spore",
+            Keyword::Grow => "Grow",
             Keyword::Block => "Block",
             Keyword::Energy => "Energy",
             Keyword::Exhaust => "Exhaust",
@@ -80,13 +86,17 @@ impl Keyword {
             Keyword::Strength => Status::Strength.explain(),
             Keyword::Dexterity => Status::Dexterity.explain(),
             Keyword::Poison => Status::Poison.explain(),
+            Keyword::Spore => Status::Spore.explain(),
+            Keyword::Grow => {
+                "Add the stated amount to Mush’s current and max HP. If he’s absent, plant him with that much current and max HP."
+            }
             Keyword::Block => {
                 "Absorbs damage before HP does. It is lost at the \
                  start of its owner's next turn."
             }
             Keyword::Energy => {
                 "Spent to play cards. You get it back at the start of each turn: \
-                 3 for the Haunter, 2 for the Keeper."
+                 3 for the Haunter and Witch, 2 for the Keeper."
             }
             Keyword::Exhaust => {
                 "When played, the card is removed from the rest of \
@@ -122,7 +132,7 @@ impl Keyword {
     pub fn is_debuff(self) -> bool {
         matches!(
             self,
-            Keyword::Weak | Keyword::Vulnerable | Keyword::Frail | Keyword::Poison
+            Keyword::Weak | Keyword::Vulnerable | Keyword::Frail | Keyword::Poison | Keyword::Spore
         )
     }
 
@@ -135,6 +145,7 @@ impl Keyword {
             Status::Strength => Keyword::Strength,
             Status::Dexterity => Keyword::Dexterity,
             Status::Poison => Keyword::Poison,
+            Status::Spore => Keyword::Spore,
             _ => return None,
         })
     }
@@ -148,6 +159,8 @@ impl Keyword {
             "Strength" => Keyword::Strength,
             "Dexterity" => Keyword::Dexterity,
             "Poison" => Keyword::Poison,
+            "Spore" => Keyword::Spore,
+            "Grow" | "grow" => Keyword::Grow,
             "Block" => Keyword::Block,
             "Energy" => Keyword::Energy,
             "Exhaust" => Keyword::Exhaust,

@@ -82,12 +82,14 @@ fn a_whole_run_can_be_played_with_commands_alone() {
 
 #[test]
 fn a_game_file_plays_back_to_the_same_game() {
-    let g = play_out(Character::Haunter);
-    let text = serde_json::to_string(&g.file).unwrap();
-    let again = Game::load(serde_json::from_str::<GameFile>(&text).unwrap()).unwrap();
-    assert_eq!(g.view(), again.view());
-    assert_eq!(g.result(), again.result());
-    assert_eq!(g.file.commands, again.file.commands);
+    for who in Character::ALL {
+        let g = play_out(who);
+        let text = serde_json::to_string(&g.file).unwrap();
+        let again = Game::load(serde_json::from_str::<GameFile>(&text).unwrap()).unwrap();
+        assert_eq!(g.view(), again.view(), "{who:?}");
+        assert_eq!(g.result(), again.result(), "{who:?}");
+        assert_eq!(g.file.commands, again.file.commands, "{who:?}");
+    }
 }
 
 #[test]

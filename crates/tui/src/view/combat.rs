@@ -130,11 +130,21 @@ fn draw_stage(
         anim.flash(who),
     );
 
+    let mush_width = if character == Character::Witch { 20 } else { 0 };
+    let (mush, glowing) = anim.mush(c.mush());
+    if let Some(mush) = mush {
+        let rect = Rect::new(player_rect.right(), y, mush_width, PANEL_H);
+        draw_mush(f, rect, mush, glowing, anim.mush_nudge());
+    }
     let n = c.enemies.len() as u16;
     // Four enemies need slimmer panels to fit beside you.
-    let (ew, gap) = if n > 3 { (28, 1) } else { (PANEL_W, 2) };
+    let (ew, gap) = if n > 3 {
+        (if mush_width > 0 { 23 } else { 28 }, 1)
+    } else {
+        (PANEL_W, 2)
+    };
     let total = n * ew + n.saturating_sub(1) * gap;
-    let left = area.x + 2 + PANEL_W + 2;
+    let left = player_rect.right() + mush_width + 2;
     let space = area.right().saturating_sub(left);
     let start = left + space.saturating_sub(total) / 2;
     anchors.enemies.clear();
@@ -340,6 +350,131 @@ fn draw_player(
     f.render_widget(Paragraph::new(lines), rect);
 }
 
+fn draw_mush(
+    f: &mut Frame,
+    rect: Rect,
+    mush: gloam_core::combat::Mush,
+    glowing: bool,
+    nudge: usize,
+) {
+    let art: &[&str] = match mush.max_hp {
+        1..=7 => &["  ╭─╮", "╱  ·  ╲", "╰──┬──╯", "   │", "  ╱┴╲"],
+        8..=11 => &[
+            "  ╭─────╮",
+            " ╱ ·   · ╲",
+            "╱░░░░░░░░░╲",
+            "╰────┬────╯",
+            "    │││",
+            "    │││",
+            "   ╱─┴─╲",
+        ],
+        12..=17 => &[
+            "   ╭───────╮",
+            "  ╱ ·  ◦  · ╲",
+            " ╱░░░░░░░░░░░╲",
+            "╱▒▒▒▒▒▒▒▒▒▒▒▒▒╲",
+            "╰─┬────┬────┬─╯",
+            "  ╵   │││   ╵",
+            "      │││",
+            "     ╱─┴─╲",
+        ],
+        _ => &[
+            "     ╭───────╮",
+            "  ╭─╯ ·  ◦  · ╰─╮",
+            " ╱░░░░░░░░░░░░░░░╲",
+            "╱▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒╲",
+            "╰──┬─────┬─────┬──╯",
+            "   ╵    │▓│    ╵",
+            "      ╭─┤▓├─╮",
+            "      ╰─┤▓├─╯",
+            "       ╱─┴─╲",
+        ],
+    };
+    let cap = if mush.hp < mush.max_hp {
+        Color::Rgb(147, 88, 75)
+    } else {
+        Color::Rgb(223, 134, 102)
+    };
+    let cap = if glowing {
+        theme::mix(cap, theme::GOOD, 0.35)
+    } else {
+        cap
+    };
+    let mut lines = vec![Line::default(); TOP_H - art.len()];
+    let width = art.iter().map(|row| row.chars().count()).max().unwrap_or(0);
+    let stalk_rows = if mush.max_hp >= 18 { 4 } else { 2 };
+    let slack = (rect.width as usize).saturating_sub(width);
+    let offset = (slack / 2 + nudge).min(slack);
+    for (i, row) in art.iter().enumerate() {
+        let color = if i + stalk_rows >= art.len() {
+            Color::Rgb(229, 210, 173)
+        } else {
+            cap
+        };
+        lines.push(Line::styled(format!("{:offset$}{row}", ""), fg(color)));
+    }
+    lines.push(health_bar(mush.hp, mush.max_hp, mush.block, 0, None));
+    lines.push(centered_line(vec![Span::styled(
+        format!("Mush {}/{}", mush.hp, mush.max_hp),
+        bold(theme::GOOD),
+    )]));
+    lines.push(centered_line(vec![Span::styled(
+        "Intercepts attacks",
+        fg(theme::DIM),
+    )]));
+    f.render_widget(Paragraph::new(lines), rect);
+}
+
+#[cfg(test)]
+mod mush_art_tests {
+    use super::*;
+    use gloam_core::card::CardId;
+    use gloam_core::enemy::EnemyKind;
+    use gloam_core::relic::RelicId;
+    use ratatui::{Terminal, backend::TestBackend};
+
+    #[test]
+    fn growth_keeps_mush_grounded_and_injury_only_dims_his_cap() {
+        let combat = Combat::with_relics(
+            "K7QM-X2PA".parse().unwrap(),
+            0,
+            &[CardId::SeedBed],
+            64,
+            64,
+            &[EnemyKind::MireLeech],
+            &[RelicId::TinTerrarium],
+        );
+        let mut mush = combat.mush().unwrap();
+        let mut terminal = Terminal::new(TestBackend::new(20, PANEL_H)).unwrap();
+        for (hp, height) in [(2, 5), (8, 7), (12, 8), (18, 9)] {
+            mush.max_hp = hp;
+            mush.hp = hp;
+            terminal
+                .draw(|f| draw_mush(f, f.area(), mush, false, 0))
+                .unwrap();
+            let healthy = terminal.backend().buffer().clone();
+            mush.hp -= 1;
+            terminal
+                .draw(|f| draw_mush(f, f.area(), mush, false, 0))
+                .unwrap();
+            let injured = terminal.backend().buffer();
+            let ground = TOP_H as u16 - 1;
+            assert_eq!(injured[(9, ground)].symbol(), "┴");
+            let cap = TOP_H as u16 - height;
+            let x = (0..20)
+                .find(|&x| injured[(x, cap)].symbol() != " ")
+                .unwrap();
+            assert_ne!(healthy[(x, cap)].fg, injured[(x, cap)].fg);
+            assert_eq!(healthy[(9, ground)].fg, injured[(9, ground)].fg);
+            for y in 0..=ground {
+                for x in 0..20 {
+                    assert_eq!(healthy[(x, y)].symbol(), injured[(x, y)].symbol());
+                }
+            }
+        }
+    }
+}
+
 /// The badge of an enemy that is stunned.
 const STUNNED_BG: Color = Color::Rgb(150, 150, 165);
 
@@ -366,8 +501,8 @@ fn badge(icon: char, text: Option<String>, bg: Color) -> Vec<Span<'static>> {
 /// What an enemy means to do, as badges: the damage of an attack, whether it
 /// will block, and whether it will buff or debuff. Nothing more is shown.
 ///
-/// An attack that will get past your Block glows (and pulses, while
-/// animations are on); one your Block soaks up completely is dimmed.
+/// An attack that will cost you or Mush HP glows (and pulses while
+/// animations are on); one that Block soaks up completely is dimmed.
 fn intent_line(
     c: &Combat,
     i: usize,

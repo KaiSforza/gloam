@@ -34,7 +34,7 @@ fn the_lists_agree_with_the_rarities() {
 }
 
 #[test]
-fn starters_and_the_keepers_relics_are_bound_to_a_character() {
+fn character_relics_are_bound_to_their_owner() {
     let keepers = [
         RelicId::KeepersLantern,
         RelicId::SootLens,
@@ -44,13 +44,29 @@ fn starters_and_the_keepers_relics_are_bound_to_a_character() {
         RelicId::FurnaceDoor,
         RelicId::SmolderingWick,
     ];
+    let witches = [
+        RelicId::TinTerrarium,
+        RelicId::DewVial,
+        RelicId::CorkWaterer,
+        RelicId::CapHook,
+        RelicId::RootSpindle,
+        RelicId::SporeSieve,
+        RelicId::ClayPlanter,
+        RelicId::RainCatcher,
+        RelicId::AmberGills,
+        RelicId::HollowAcorn,
+    ];
     for id in RelicId::ALL {
-        let bound = id.rarity() == Rarity::Starter || keepers.contains(&id);
+        let bound =
+            id.rarity() == Rarity::Starter || keepers.contains(&id) || witches.contains(&id);
         assert_eq!(id.character().is_some(), bound, "{id:?}");
     }
     assert_eq!(RelicId::PaleWick.character(), Some(Character::Haunter));
     for id in keepers {
         assert_eq!(id.character(), Some(Character::Keeper), "{id:?}");
+    }
+    for id in witches {
+        assert_eq!(id.character(), Some(Character::Witch), "{id:?}");
     }
 }
 
@@ -156,7 +172,7 @@ fn the_relic_set_matches_the_design() {
             count(Rarity::Rare),
             count(Rarity::Ancient)
         ],
-        [2, 9, 8, 4, 25]
+        [3, 12, 11, 7, 25]
     );
 }
 

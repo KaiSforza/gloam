@@ -2,7 +2,7 @@
 
 use crate::icons;
 use crate::theme::{self, bold, fg};
-use gloam_core::card::{CardId, CardKind, CardRef, Segment};
+use gloam_core::card::{CardDef, CardId, CardKind, CardRef, Segment};
 use gloam_core::combat::Combat;
 use gloam_core::enemy::{EnemyKind, EnemyMove, MoveAction};
 use gloam_core::keyword::split_keywords;
@@ -151,6 +151,12 @@ pub fn player_part_color(character: gloam_core::character::Character, part: char
         (Character::Keeper, 'G') => rgb(255, 204, 92),
         (Character::Keeper, 'B') => rgb(120, 82, 60),
         (Character::Keeper, _) => rgb(220, 152, 92),
+        (Character::Witch, 'H') => rgb(116, 77, 123),
+        (Character::Witch, 'E') => rgb(193, 240, 162),
+        (Character::Witch, 'F') => rgb(225, 188, 164),
+        (Character::Witch, 'M') => rgb(191, 100, 79),
+        (Character::Witch, 'S') => rgb(229, 210, 173),
+        (Character::Witch, _) => rgb(157, 97, 144),
     }
 }
 
@@ -694,14 +700,6 @@ pub fn draw_card_with_cost(
     } else {
         bold(theme::TEXT)
     };
-    // The name sits under the art, so it may use the whole inside. An upgraded
-    // name gets its "+" when it fits; the "+" is always on the top border too.
-    let shown = def.display_name();
-    let name = if shown.chars().count() <= (CARD_W - 2) as usize {
-        shown
-    } else {
-        def.name.to_string()
-    };
     let kind = kind_name(def.kind);
     let mut bottom_left = Vec::new();
     if let Some(gem) = theme::rarity_color(id.rarity()) {
@@ -750,28 +748,37 @@ pub fn draw_card_with_cost(
         Rect::new(area.right().saturating_sub(block_w + 1), area.y, block_w, 1),
     );
 
+    let name = card_title(&def, inner.width as usize);
+    let name_height = name.len() as u16;
     let [art_area, name_area, rule_area, text_area] = Layout::vertical([
         Constraint::Length(5),
-        Constraint::Length(1),
-        Constraint::Length(1),
+        Constraint::Length(name_height),
+        Constraint::Length(2u16.saturating_sub(name_height)),
         Constraint::Min(0),
     ])
     .areas(inner);
     // A thin line between the name and what the card does.
-    f.render_widget(
-        Paragraph::new(Line::styled(
-            "─".repeat(rule_area.width as usize),
-            fg(theme::DIM),
-        )),
-        rule_area,
-    );
+    if name_height == 1 {
+        f.render_widget(
+            Paragraph::new(Line::styled(
+                "─".repeat(rule_area.width as usize),
+                fg(theme::DIM),
+            )),
+            rule_area,
+        );
+    }
     let art_color = if look.playable { color } else { theme::DIM };
     f.render_widget(
         Paragraph::new(art_lines(&card_art(id), art_color, art_color)).alignment(Alignment::Center),
         art_area,
     );
     f.render_widget(
-        Paragraph::new(Line::styled(name, name_style)).alignment(Alignment::Center),
+        Paragraph::new(
+            name.into_iter()
+                .map(|line| Line::styled(line, name_style))
+                .collect::<Vec<_>>(),
+        )
+        .alignment(Alignment::Center),
         name_area,
     );
     let text_style: Style = if look.playable {
@@ -785,6 +792,16 @@ pub fn draw_card_with_cost(
             .wrap(Wrap { trim: true }),
         text_area,
     );
+}
+
+fn card_title(def: &CardDef, width: usize) -> Vec<String> {
+    let shown = def.display_name();
+    if shown.chars().count() <= width {
+        vec![shown]
+    } else {
+        // Long names use the separator row. The upgrade mark stays on the top border.
+        wrap_text(def.name, width)
+    }
 }
 
 // ---- card tooltips --------------------------------------------------------
