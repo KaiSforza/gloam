@@ -32,8 +32,8 @@ ancients offer these; see [ancients][ancients]). All are built in `gloam-core`.
   Vulnerable all apply to it. Later Attacks are normal.
 - **Quiet Bell:** triggers whenever the draw pile runs out and the discard is shuffled
   back in, even mid-turn.
-- **Cutpurse's Glove:** "0-cost" means the card's cost is 0 (so an upgraded Curdle
-  counts). Once per turn.
+- **Cutpurse's Glove:** "0-cost" means the card's cost is 0. Once per
+  turn.
 - **Widow's Comb:** spreads the dead enemy's full Poison to every other living enemy. It
   also works when Poison itself kills. Nothing happens if it was the last enemy.
 - **Stillwater Pearl:** at the start of your turn your Block drops to 12 if it is higher,

@@ -20,7 +20,7 @@ impl CardSpec for ColdFurnace {
             CardKind::Attack,
             CardTarget::AllEnemies,
             vec![Effect::Damage {
-                amount: 30,
+                amount: 24,
                 hits: 1,
             }],
         )

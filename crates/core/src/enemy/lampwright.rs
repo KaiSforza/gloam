@@ -18,7 +18,7 @@ impl EnemySpec for Lampwright {
         "Boss: snuffs your strength, slicks the floor, flares, and every fourth turn blazes."
     }
     fn hp_range(&self) -> (i32, i32) {
-        (112, 120)
+        (104, 112)
     }
     fn art(&self) -> &'static [&'static str] {
         &[
@@ -61,7 +61,7 @@ impl EnemySpec for Lampwright {
                 },
             ],
             EnemyMove::LampSlick => vec![
-                Block(14),
+                Block(8),
                 Debuff {
                     status: Status::Frail,
                     amount: 1,
@@ -70,7 +70,7 @@ impl EnemySpec for Lampwright {
             EnemyMove::LampFlare => vec![Attack { damage: 6, hits: 3 }],
             EnemyMove::LampBlaze => vec![
                 Attack {
-                    damage: 22,
+                    damage: 16,
                     hits: 1,
                 },
                 AddCard {

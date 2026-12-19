@@ -45,7 +45,7 @@ impl EnemySpec for MarshCrawler {
                 Attack { damage: 2, hits: 1 },
                 Debuff {
                     status: Status::Poison,
-                    amount: 3,
+                    amount: 2,
                 },
             ],
             _ => vec![],

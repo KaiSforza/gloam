@@ -48,7 +48,7 @@ impl EnemySpec for TallowBrute {
                 Block(8),
                 Buff {
                     status: Status::Strength,
-                    amount: 2,
+                    amount: 1,
                 },
             ],
             _ => vec![],

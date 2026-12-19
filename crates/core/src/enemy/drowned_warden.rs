@@ -42,14 +42,14 @@ impl EnemySpec for DrownedWarden {
         use MoveAction::*;
         match mv {
             EnemyMove::WardenGuard => vec![
-                Block(14),
+                Block(10),
                 Buff {
                     status: Status::Thorns,
-                    amount: 2,
+                    amount: 1,
                 },
             ],
             EnemyMove::WardenSmash => vec![Attack {
-                damage: 17,
+                damage: 15,
                 hits: 1,
             }],
             _ => vec![],

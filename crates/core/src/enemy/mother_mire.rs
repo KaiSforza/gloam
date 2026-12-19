@@ -52,11 +52,11 @@ impl EnemySpec for MotherMire {
         use MoveAction::*;
         match mv {
             EnemyMove::MireLash => vec![Attack { damage: 7, hits: 1 }],
-            EnemyMove::MireSummon => vec![Block(12), Summon(EnemyKind::MireLeech)],
+            EnemyMove::MireSummon => vec![Block(6), Summon(EnemyKind::MireLeech)],
             EnemyMove::MireFrenzy => vec![Attack { damage: 5, hits: 3 }],
             EnemyMove::MireCrush => vec![
                 Attack {
-                    damage: 24,
+                    damage: 20,
                     hits: 1,
                 },
                 Debuff {

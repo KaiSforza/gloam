@@ -38,7 +38,7 @@ that would fall below 10. Percentages are of max HP (70 at the start, so 15% is 
 | ---------- | ------- | ----------------- | ------------------------------ | ---------- |
 | Orrin      | Gift    | Orrin's Taper     | Combat start: 1 Dexterity      | free       |
 | Orrin      | Gift    | Oil Purse         | After a fight: 8 gold          | free       |
-| Orrin      | Bargain | Brazier Coal      | +1 Energy each turn            | 15% max HP |
+| Orrin      | Bargain | Brazier Coal      | +1 Energy each turn            | 10% max HP |
 | Orrin      | Bargain | Burning Wick      | Combat start: 2 Strength       | 20% HP     |
 | Orrin      | Bargain | Beacon Lens       | Draw 2 extra cards a turn      | 12% max HP |
 | Orrin      | Bargain | Merchant's Lamp   | After a fight: 25 gold         | 8% max HP  |

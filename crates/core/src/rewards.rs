@@ -105,8 +105,8 @@ impl RoomKind {
     /// Inclusive gold range.
     pub fn gold_range(self) -> (i32, i32) {
         match self {
-            RoomKind::Normal => (15, 25),
-            RoomKind::Elite => (30, 45),
+            RoomKind::Normal => (12, 20),
+            RoomKind::Elite => (25, 38),
             RoomKind::Boss => (75, 100),
         }
     }
@@ -265,7 +265,7 @@ mod tests {
                 &mut rng(n),
             );
             let gold = r.gold.unwrap();
-            assert!((15..=25).contains(&gold), "{gold}");
+            assert!((12..=20).contains(&gold), "{gold}");
             let cards = r.cards.unwrap();
             assert_eq!(cards.len(), 3);
             for (i, c) in cards.iter().enumerate() {
@@ -311,7 +311,7 @@ mod tests {
                 &[RelicId::PaleWick],
                 &mut rng(n),
             );
-            assert!((30..=45).contains(&r.gold.unwrap()));
+            assert!((25..=38).contains(&r.gold.unwrap()));
             assert_eq!(r.cards.as_ref().unwrap().len(), 3);
             let relic = r.relic.expect("elites drop a relic");
             assert!(RelicId::OFFERABLE.contains(&relic));

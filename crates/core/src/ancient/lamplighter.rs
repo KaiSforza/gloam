@@ -45,7 +45,7 @@ impl AncientSpec for Lamplighter {
     fn bargains(&self) -> Vec<Boon> {
         let deal = Boon::bargain;
         vec![
-            deal(G::Relic(RelicId::BrazierCoal), C::MaxHpPercent(15)),
+            deal(G::Relic(RelicId::BrazierCoal), C::MaxHpPercent(10)),
             deal(G::Relic(RelicId::BurningWick), C::HpPercent(20)),
             deal(G::Relic(RelicId::BeaconLens), C::MaxHpPercent(12)),
             deal(G::Relic(RelicId::MerchantsLamp), C::MaxHpPercent(8)),

@@ -2545,7 +2545,7 @@ mod tests {
         let mut c = keeper_with(&[CardId::Wildfire]);
         let hp = c.enemies[0].hp;
         play(&mut c, 0, None);
-        assert_eq!(hp - c.enemies[0].hp, 6, "3 damage, X is 2");
+        assert_eq!(hp - c.enemies[0].hp, 4, "2 damage, X is 2");
     }
 
     #[test]
@@ -2625,7 +2625,7 @@ mod tests {
     fn the_big_hits_hit_big() {
         for (card, damage) in [
             (CardId::LanternSwing, 18),
-            (CardId::Pyre, 26),
+            (CardId::Pyre, 22),
             (CardId::TheLongNight, 42),
         ] {
             let mut c = keeper_with(&[card]);
@@ -2647,7 +2647,7 @@ mod tests {
         assert_eq!(text(CardId::SparkDance), "X times: Deal 2 damage 2 times.");
         assert_eq!(
             text(CardId::Wildfire),
-            "X times: Deal 3 damage to ALL enemies."
+            "X times: Deal 2 damage to ALL enemies."
         );
         assert_eq!(text(CardId::BurnBright), "X times: Gain 1 Strength.");
         assert_eq!(text(CardId::FanTheFlame), "Gain 2 Strength.");
@@ -2656,7 +2656,7 @@ mod tests {
             text(CardId::Guttering),
             "Gain 2 Energy. Lose 3 HP. Exhaust."
         );
-        assert_eq!(text(CardId::Pyre), "Deal 26 damage. Exhaust.");
+        assert_eq!(text(CardId::Pyre), "Deal 22 damage. Exhaust.");
     }
 
     struct Xorshift(u64);
@@ -3606,12 +3606,12 @@ mod tests {
         let mut c = fight(&[EnemyKind::DrownedWarden]);
         assert_eq!(c.enemies[0].intent, EnemyMove::WardenGuard);
         c.apply(Action::EndTurn).unwrap();
-        assert_eq!(c.enemies[0].statuses.get(Status::Thorns), 2);
+        assert_eq!(c.enemies[0].statuses.get(Status::Thorns), 1);
         assert_eq!(c.enemies[0].intent, EnemyMove::WardenSmash);
         c.apply(Action::EndTurn).unwrap();
         assert_eq!(c.enemies[0].intent, EnemyMove::WardenGuard);
         c.apply(Action::EndTurn).unwrap();
-        assert_eq!(c.enemies[0].statuses.get(Status::Thorns), 4, "it stacks");
+        assert_eq!(c.enemies[0].statuses.get(Status::Thorns), 2, "it stacks");
     }
 
     #[test]
@@ -3626,10 +3626,10 @@ mod tests {
         );
         assert_eq!(c.enemies[0].intent, EnemyMove::PilgrimChant);
         c.apply(Action::EndTurn).unwrap();
-        assert_eq!(c.enemies[0].statuses.get(Status::Ritual), 2);
-        assert_eq!(c.enemies[0].statuses.get(Status::Strength), 2);
+        assert_eq!(c.enemies[0].statuses.get(Status::Ritual), 1);
+        assert_eq!(c.enemies[0].statuses.get(Status::Strength), 1);
         let mut hp = c.player.hp;
-        for expected in [6, 8, 10, 12] {
+        for expected in [5, 6, 7, 8] {
             c.apply(Action::EndTurn).unwrap();
             assert_eq!(hp - c.player.hp, expected);
             hp = c.player.hp;
@@ -3644,8 +3644,8 @@ mod tests {
         c.enemies[2].intent = EnemyMove::WispFlicker;
         c.apply(Action::EndTurn).unwrap();
         assert_eq!(c.enemies[0].statuses.get(Status::Strength), 0);
-        assert_eq!(c.enemies[1].statuses.get(Status::Strength), 2);
-        assert_eq!(c.enemies[2].statuses.get(Status::Strength), 2);
+        assert_eq!(c.enemies[1].statuses.get(Status::Strength), 1);
+        assert_eq!(c.enemies[2].statuses.get(Status::Strength), 1);
         assert_eq!(c.enemies[0].block, 6, "it guards itself instead");
     }
 
@@ -3808,7 +3808,7 @@ mod tests {
         set_hand(&mut c, &[CardId::Cut, CardId::Cut]);
         let events = play(&mut c, 0, Some(0));
         assert!(events.contains(&Event::Enraged { enemy: 1 }));
-        assert_eq!(c.enemies[1].statuses.get(Status::Strength), 4);
+        assert_eq!(c.enemies[1].statuses.get(Status::Strength), 2);
         // Killing the last one just wins.
         c.enemies[1].hp = 1;
         let events = play(&mut c, 0, Some(1));
@@ -3995,7 +3995,7 @@ mod tests {
         let intent = c.intent(1);
         let (dmg, hits) = intent.attack.unwrap();
         assert_eq!(hits, 1);
-        assert!(dmg >= 24, "{dmg}");
+        assert!(dmg >= 20, "{dmg}");
         let hp = c.player.hp;
         let events = c.apply(Action::EndTurn).unwrap();
         assert!(events.contains(&Event::EnemyActed {
@@ -4039,9 +4039,9 @@ mod tests {
         c.enemies[0].intent = EnemyMove::CrawlerSpit;
         c.enemies[1].intent = EnemyMove::WispFlicker;
         c.apply(Action::EndTurn).unwrap();
-        // 3 Poison, then it ticks at the start of your turn: 3 damage, down to 2.
-        assert_eq!(c.player.statuses.get(Status::Poison), 2);
-        assert_eq!(c.player.hp, 80 - 2 - 3);
+        // 2 Poison, then it ticks at the start of your turn: 2 damage, down to 1.
+        assert_eq!(c.player.statuses.get(Status::Poison), 1);
+        assert_eq!(c.player.hp, 80 - 2 - 2);
     }
 
     #[test]
@@ -4050,9 +4050,9 @@ mod tests {
         c.enemies[0].intent = EnemyMove::WraithHex;
         c.apply(Action::EndTurn).unwrap();
         assert_eq!(c.player.statuses.get(Status::Frail), 1);
-        assert_eq!(c.enemies[0].block, 6);
+        assert_eq!(c.enemies[0].block, 4);
         let i = c.intent_for(0, EnemyMove::WraithRake);
-        assert_eq!(i.attack, Some((4, 2)));
+        assert_eq!(i.attack, Some((3, 2)));
     }
 
     #[test]

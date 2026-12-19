@@ -19,7 +19,7 @@ impl CardSpec for Wildfire {
             0,
             CardKind::Attack,
             CardTarget::AllEnemies,
-            vec![Effect::Damage { amount: 3, hits: 1 }],
+            vec![Effect::Damage { amount: 2, hits: 1 }],
         )
         .x_cost(true)
     }

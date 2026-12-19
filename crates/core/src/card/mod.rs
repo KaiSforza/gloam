@@ -1541,7 +1541,7 @@ mod tests {
     fn upgraded_cards_keep_their_rules() {
         assert!(CardId::Slink.upgraded_def().retain);
         assert!(CardId::Wither.upgraded_def().exhaust);
-        assert_eq!(CardId::Curdle.upgraded_def().cost, 0);
+        assert_eq!(CardId::Curdle.upgraded_def().cost, 1);
         assert_eq!(
             CardId::SliverStorm.upgraded_def().description(),
             "Add 4 Slivers to your hand. Exhaust."

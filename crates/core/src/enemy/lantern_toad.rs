@@ -44,7 +44,7 @@ impl EnemySpec for LanternToad {
                 Block(6),
                 BuffAllies {
                     status: Status::Strength,
-                    amount: 2,
+                    amount: 1,
                 },
             ],
             EnemyMove::ToadSlam => vec![Attack { damage: 9, hits: 1 }],

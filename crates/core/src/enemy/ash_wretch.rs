@@ -48,7 +48,7 @@ impl EnemySpec for AshWretch {
         match mv {
             EnemyMove::WretchCough => vec![Debuff {
                 status: Status::Poison,
-                amount: 5,
+                amount: 3,
             }],
             EnemyMove::WretchLash => vec![Attack {
                 damage: 16,

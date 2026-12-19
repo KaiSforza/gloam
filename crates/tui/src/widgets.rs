@@ -1331,7 +1331,7 @@ mod tests {
         let t = tip_text(CardRef::upgraded(CardId::Sting));
         assert!(t.contains("Upgraded") && !t.contains("Upgrade:"), "{t}");
         let t = tip_text(CardRef::new(CardId::Curdle));
-        assert!(t.contains("Costs 0 instead of 1"), "{t}");
+        assert!(t.contains("Costs 1 instead of 2"), "{t}");
     }
 
     #[test]

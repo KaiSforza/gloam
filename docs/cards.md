@@ -82,9 +82,9 @@ playable from the main menu, and has 21 cards of his own to be offered (below).
 | Lamp Swing   | Common   | 3    | Deal 18 damage.                                   |
 | Ember Rain   | Uncommon | 2    | Deal 3 damage 3 times to ALL enemies.             |
 | Spark Dance  | Uncommon | X    | X times: Deal 2 damage 2 times.                   |
-| Wildfire     | Uncommon | X    | X times: Deal 3 damage to ALL enemies.            |
-| Pyre         | Uncommon | 3    | Deal 26 damage. Exhaust.                          |
-| Cold Furnace | Uncommon | 4    | Deal 30 damage to ALL enemies.                    |
+| Wildfire     | Uncommon | X    | X times: Deal 2 damage to ALL enemies.            |
+| Pyre         | Uncommon | 3    | Deal 22 damage. Exhaust.                          |
+| Cold Furnace | Uncommon | 4    | Deal 24 damage to ALL enemies.                    |
 | Long Night   | Rare     | 4    | Deal 42 damage. Exhaust.                          |
 | Final Wick   | Rare     | 4    | Deal 36 damage. Costs 1 less for each card played |
 |              |          |      | this turn.                                        |
@@ -99,7 +99,7 @@ playable from the main menu, and has 21 cards of his own to be offered (below).
 | Creeping Rot | Common   | 1    | Apply 4 Poison. Apply 1 Weak.                |
 | Septic Cut   | Common   | 1    | Deal 4 damage. Apply 3 Poison.               |
 | Plague Cloud | Uncommon | 1    | Apply 3 Poison to ALL enemies.               |
-| Curdle       | Uncommon | 1    | Double the target's Poison. Exhaust.         |
+| Curdle       | Uncommon | 2    | Double the target's Poison. Exhaust.         |
 | Wither       | Rare     | 2    | Deal damage equal to 2x the target's Poison. |
 |              |          |      | Exhaust.                                     |
 | Miasma       | Rare     | 1    | Power. Turn start: 1 Poison to ALL enemies.  |
@@ -211,7 +211,7 @@ keywords (Exhaust, Retain, ...) stay. Upgraded cards show a green name with a `+
 | Siphon       | Draw 2.                        | Draw 3.                        |
 | Creeping Rot | Apply 4 Poison.                | Apply 6 Poison.                |
 | Septic Cut   | Deal 4 damage. Apply 3 Poison. | Deal 5 damage. Apply 4 Poison. |
-| Curdle       | Costs 1.                       | Costs 0.                       |
+| Curdle       | Costs 2.                       | Costs 1.                       |
 | Wither       | 2x the target's Poison.        | 3x the target's Poison.        |
 | Plague Cloud | Apply 3 Poison to ALL.         | Apply 4 Poison to ALL.         |
 | Miasma       | Costs 1.                       | Costs 0.                       |

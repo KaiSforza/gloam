@@ -73,7 +73,7 @@ impl EnemySpec for TwinBell {
         for j in c.living_enemies() {
             if c.enemies[j].kind == EnemyKind::TwinBell {
                 c.events.push(Event::Enraged { enemy: j });
-                c.apply_status(Combatant::Enemy(j), Status::Strength, 4);
+                c.apply_status(Combatant::Enemy(j), Status::Strength, 2);
             }
         }
     }

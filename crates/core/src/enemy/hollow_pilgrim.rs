@@ -42,7 +42,7 @@ impl EnemySpec for HollowPilgrim {
         match mv {
             EnemyMove::PilgrimChant => vec![Buff {
                 status: Status::Ritual,
-                amount: 2,
+                amount: 1,
             }],
             EnemyMove::PilgrimStrike => vec![Attack { damage: 4, hits: 1 }],
             _ => vec![],

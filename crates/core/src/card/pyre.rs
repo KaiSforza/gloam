@@ -20,7 +20,7 @@ impl CardSpec for Pyre {
             CardKind::Attack,
             CardTarget::Enemy,
             vec![Effect::Damage {
-                amount: 26,
+                amount: 22,
                 hits: 1,
             }],
         )

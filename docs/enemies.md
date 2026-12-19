@@ -11,24 +11,24 @@ to the end of the Mother Mire section are act 1. All enemies and groups are buil
 | Mire Leech     | 11-15 | Bite, Latch (hit + Weak)            | Intent, debuffs         |
 | Bog Wisp       | 8-11  | Flicker (block), Zap (hit)          | Block + intent          |
 | Rot Hound      | 28-32 | Lunge x2, Howl (Vuln + Str)         | Multi-hit, buffs        |
-| Lantern Toad   | 22-26 | Croak (Block, allies +2 Str), Slam  | Buffs on allies         |
+| Lantern Toad   | 22-26 | Croak (Block, allies +1 Str), Slam  | Buffs on allies         |
 | Cinder Moth    | 14-18 | Dust (adds a Burn card), Swoop      | Status cards            |
-| Hollow Pilgrim | 36-42 | Chant (Ritual 2), Strike            | Scaling                 |
+| Hollow Pilgrim | 36-42 | Chant (Ritual 1), Strike            | Scaling                 |
 | Spore Cluster  | 9-12  | Puff (Weak), Burst (hit)            | Spawn on death          |
 | Sporeling      | 4-6   | Nibble                              | What the cluster leaves |
 | Gutter Rat     | 6-9   | Nibble, Steal (hit + takes a card)  | Card theft              |
-| Marsh Crawler  | 24-28 | Gnaw (7), Spit (2 + 3 Poison)       | Poison on you           |
-| Candle Wraith  | 18-22 | Hex (6 Block + Frail), Rake (4 x2)  | Frail, multi-hit        |
-| Tallow Brute   | 38-44 | Cleave (11), Roar (8 Block, +2 Str) | A big hitter            |
+| Marsh Crawler  | 24-28 | Gnaw (7), Spit (2 + 2 Poison)       | Poison on you           |
+| Candle Wraith  | 18-22 | Hex (4 Block + Frail), Rake (3 x2)  | Frail, multi-hit        |
+| Tallow Brute   | 38-44 | Cleave (11), Roar (8 Block, +1 Str) | A big hitter            |
 | Mire Midge     | 6-9   | Sting (3), Drone (Weak)             | Crowds of four          |
 
-- **Lantern Toad:** Croak gives every *other* living enemy 2 Strength and the toad 6
+- **Lantern Toad:** Croak gives every *other* living enemy 1 Strength and the toad 6
   Block. It never croaks twice in a row.
 - **Cinder Moth:** Dust shuffles a Burn into your discard pile. Burn is unplayable and
   costs 2 HP if it is still in your hand when your turn ends. Discarding it in time
   (Fade, Shuffle Step, ...) is the answer.
-- **Hollow Pilgrim:** Chant gives it **Ritual 2**: at the end of each of its turns it
-  gains 2 Strength. Its Strikes go 6, 8, 10, ... so kill it early.
+- **Hollow Pilgrim:** Chant gives it **Ritual 1**: at the end of each of its turns it
+  gains 1 Strength. Its Strikes go 5, 6, 7, ... so kill it early.
 - **Spore Cluster:** when it dies, **two** Sporelings appear: one where it stood and one
   in another empty place, or in a new place at the end of the line if the field has room
   (at most 4 enemies at once). The fight isn't won until they are gone too. They appear
@@ -42,10 +42,10 @@ to the end of the Mother Mire section are act 1. All enemies and groups are buil
   all stand on the same ground line.
 - **Stunned:** anything that spawns (Sporelings, Mother Mire's Leeches) is **Stunned** and
   skips its first turn; the icon shows it, and it is gone by your next turn.
-- **Marsh Crawler:** Spit puts 3 Poison on *you*. Poison hurts at the start of your turn
+- **Marsh Crawler:** Spit puts 2 Poison on *you*. Poison hurts at the start of your turn
   and counts down by 1, so it is worth more the sooner you can cleanse or outlast it.
 - **Candle Wraith:** Hex gives it Block and makes you Frail (25% less Block from you).
-- **Tallow Brute:** Cleave, Cleave, Roar, repeating. Each Roar adds 2 Strength.
+- **Tallow Brute:** Cleave, Cleave, Roar, repeating. Each Roar adds 1 Strength.
 - **Mire Midges:** frail and everywhere. Area attacks shine; Weak from Drone blunts you.
 - **Gutter Rat:** Steal takes a random card out of your draw pile (your hand is already
   gone when enemies act). It holds the card and steals only once. **Kill the rat and the
@@ -76,17 +76,17 @@ One encounter is one group, fought together. At most 4 enemies on the field.
 
 | Elite          | HP     | Moves                                                   |
 | -------------- | ------ | ------------------------------------------------------- |
-| Drowned Warden | 92-100 | Guard (14 Block, +2 Thorns), Smash (17)                 |
+| Drowned Warden | 92-100 | Guard (10 Block, +1 Thorns), Smash (15)                 |
 | Twin Bell      | 34-38  | Toll (hit), Clang (Block + Frail)                       |
-| Hexed Stag     | 78-86  | Bellow (+3 Str, Vuln), Gore (15), Charge (8 x2 + Block) |
+| Hexed Stag     | 78-86  | Bellow (+2 Str, Vuln), Gore (15), Charge (8 x2 + Block) |
 
 - **Drowned Warden:** alternates Guard and Smash, starting with Guard. Every Guard adds
-  2 **Thorns**: whenever you attack it, you take that much damage per hit (Block
+  1 **Thorns**: whenever you attack it, you take that much damage per hit (Block
   soaks it up first). Poison doesn't set Thorns off. Many small hits are a bad idea here.
-- **Hexed Stag:** a fixed cycle: Bellow (+3 Strength, you become Vulnerable), Gore,
+- **Hexed Stag:** a fixed cycle: Bellow (+2 Strength, you become Vulnerable), Gore,
   Charge, and again. The intent shows each step a turn early.
 - **Twin Bells:** two of the same enemy. When one dies the other **enrages** and gains
-  4 Strength, so killing one first isn't free. Killing both at once is ideal.
+  2 Strength, so killing one first isn't free. Killing both at once is ideal.
 
 ## Boss: Mother Mire
 
@@ -95,9 +95,9 @@ One encounter is one group, fought together. At most 4 enemies on the field.
 | Move   | What it does                                            |
 | ------ | ------------------------------------------------------- |
 | Lash   | 7 damage                                                |
-| Summon | 12 Block, and a Mire Leech takes an empty slot          |
+| Summon | 6 Block, and a Mire Leech takes an empty slot           |
 | Frenzy | 5 damage 3 times                                        |
-| Crush  | 24 damage and drain 1 of your Strength (can go below 0) |
+| Crush  | 20 damage and drain 1 of your Strength (can go below 0) |
 
 - **Crush every fourth move**, always, so the intent shows it a turn early. It is the
   only way she drains Strength, so negative Strength stays rare.
@@ -166,7 +166,7 @@ Past act 3 (endless mode) the order starts again.
 | Soot Sprite       | 20-24   | Flit (5 x2), Smudge (adds Haze)                        |
 | Hail Wisp         | 30-36   | Chill (8 Block + Frail 2), Pelt (4 x3)                 |
 | Cinder Hound      | 46-52   | Howl (+3 Str, adds Burn), Bite (9 x2)                  |
-| Ash Wretch        | 52-58   | Cough (5 Poison), Lash (16), Smother (Block + Haze)    |
+| Ash Wretch        | 52-58   | Cough (3 Poison), Lash (16), Smother (Block + Haze)    |
 | Thunderhead       | 130-140 | Gather Storm (+2 Str), Downpour (5 x4), Lightning (28) |
 | Cinder Colossus   | 150-160 | Stoke (+3 Thorns), Embers (8 + Burn), Stomp (20)       |
 | The Ashen Tempest | 260-270 | Gust (7 x3), Hail (5 x4), Surge (18 Block), Eye (32)   |
@@ -197,8 +197,8 @@ Past act 3 (endless mode) the order starts again.
 Every place has 10 or more normal enemies, 3 elites and 2 bosses. Which of the two bosses
 ends the act is decided by the seed. The first cast is above; these are the rest.
 
-- **The Lampwright** (act 1 boss, 112-120 HP, flanked by two Bog Wisps): Snuff (8 + Weak),
-  Oil Slick (14 Block + Frail), Flare (6 x3) and, every fourth move, Blaze (22 and 2
+- **The Lampwright** (act 1 boss, 104-112 HP, flanked by two Bog Wisps): Snuff (8 + Weak),
+  Oil Slick (8 Block + Frail), Flare (6 x3) and, every fourth move, Blaze (16 and 2
   Burn). Three phases, +2 Strength each.
 
 The Barrow's new enemies:

@@ -17,7 +17,7 @@ impl CardSpec for Curdle {
     fn def(&self) -> CardDef {
         CardDef::new(
             "Curdle",
-            1,
+            2,
             CardKind::Skill,
             CardTarget::Enemy,
             vec![Effect::DoubleStatus {
@@ -28,7 +28,7 @@ impl CardSpec for Curdle {
     }
 
     fn upgrade(&self, d: &mut CardDef) {
-        d.cost = 0;
+        d.cost = 1;
     }
     fn art(&self) -> [&'static str; 5] {
         ["  ╭─╮ ╭─╮", "  │◦│ │◦│", "  ╰┬╯ ╰┬╯", "   ╰─╥─╯", "     ╨"]

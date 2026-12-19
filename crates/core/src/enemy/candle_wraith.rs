@@ -41,13 +41,13 @@ impl EnemySpec for CandleWraith {
         use MoveAction::*;
         match mv {
             EnemyMove::WraithHex => vec![
-                Block(6),
+                Block(4),
                 Debuff {
                     status: Status::Frail,
                     amount: 1,
                 },
             ],
-            EnemyMove::WraithRake => vec![Attack { damage: 4, hits: 2 }],
+            EnemyMove::WraithRake => vec![Attack { damage: 3, hits: 2 }],
             _ => vec![],
         }
     }

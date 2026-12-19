@@ -93,7 +93,7 @@ start directly while rewards are pending.
 
 | Reward      | Normal room         | Elite room            |
 | ----------- | ------------------- | --------------------- |
-| Gold        | 15-25               | 30-45                 |
+| Gold        | 12-20               | 25-38                 |
 | Card choice | 3 distinct, or skip | 3 distinct, or skip   |
 | Relic       | none                | 1, weighted by rarity |
 

@@ -49,7 +49,7 @@ impl EnemySpec for HexedStag {
             EnemyMove::StagBellow => vec![
                 Buff {
                     status: Status::Strength,
-                    amount: 3,
+                    amount: 2,
                 },
                 Debuff {
                     status: Status::Vulnerable,
