@@ -1365,7 +1365,7 @@ impl App {
                 v.push(
                     Entry::new(
                         Choice::RewardRelic,
-                        format!("Relic: {}", r.name()),
+                        format!("{} Relic: {}", icons::relic(r), r.name()),
                         r.description(),
                     )
                     .preview(Some(Preview::Relic(r)))
