@@ -1,7 +1,9 @@
-//! Print what each screen looks like as plain text (no colors).
+//! Print what each screen looks like as plain text; `--color` adds ANSI colors.
 //!
-//! Usage: cargo run -p gloam --example dump -- [SEED] [SCREEN...]
+//! Usage: cargo run -p gloam --example dump -- [SEED] [--color] [SCREEN...]
 //! Screens: ancient map combat rewards rest shop groups anim (default: all).
+
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use gloam_core::seed::Seed;
 use gloam_tui::app::App;
@@ -9,17 +11,84 @@ use gloam_tui::view;
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::crossterm::event::{Event, KeyCode, KeyEvent, KeyModifiers};
+use ratatui::style::{Color, Modifier};
+
+/// Set by `--color`: print ANSI escapes for the colors and text styles.
+static COLOR: AtomicBool = AtomicBool::new(false);
+
+/// The SGR codes (`;`-separated) that select `c` as a foreground or background.
+fn sgr(c: Color, bg: bool) -> Option<String> {
+    let (base, bright) = if bg { (40, 100) } else { (30, 90) };
+    let n = |i: u8| Some((base + i).to_string());
+    let b = |i: u8| Some((bright + i).to_string());
+    match c {
+        Color::Reset => None,
+        Color::Black => n(0),
+        Color::Red => n(1),
+        Color::Green => n(2),
+        Color::Yellow => n(3),
+        Color::Blue => n(4),
+        Color::Magenta => n(5),
+        Color::Cyan => n(6),
+        Color::Gray => n(7),
+        Color::DarkGray => b(0),
+        Color::LightRed => b(1),
+        Color::LightGreen => b(2),
+        Color::LightYellow => b(3),
+        Color::LightBlue => b(4),
+        Color::LightMagenta => b(5),
+        Color::LightCyan => b(6),
+        Color::White => b(7),
+        Color::Rgb(r, g, bl) => Some(format!("{};2;{r};{g};{bl}", if bg { 48 } else { 38 })),
+        Color::Indexed(i) => Some(format!("{};5;{i}", if bg { 48 } else { 38 })),
+    }
+}
+
+/// The escape that sets exactly this look, starting from a reset.
+fn escape(fg: Color, bg: Color, m: Modifier) -> String {
+    let mut codes = vec!["0".to_string()];
+    for (flag, code) in [
+        (Modifier::BOLD, "1"),
+        (Modifier::DIM, "2"),
+        (Modifier::ITALIC, "3"),
+        (Modifier::UNDERLINED, "4"),
+        (Modifier::REVERSED, "7"),
+        (Modifier::CROSSED_OUT, "9"),
+    ] {
+        if m.contains(flag) {
+            codes.push(code.to_string());
+        }
+    }
+    codes.extend(sgr(fg, false));
+    codes.extend(sgr(bg, true));
+    format!("\x1b[{}m", codes.join(";"))
+}
 
 fn text(app: &mut App) -> String {
     let (w, h) = (gloam_tui::MIN_WIDTH, gloam_tui::MIN_HEIGHT);
     let mut terminal = Terminal::new(TestBackend::new(w, h)).unwrap();
     terminal.draw(|f| view::draw(app, f)).unwrap();
     let buf = terminal.backend().buffer();
+    let color = COLOR.load(Ordering::Relaxed);
     let mut out = String::new();
     for y in 0..h {
-        let line: String = (0..w).map(|x| buf[(x, y)].symbol().to_string()).collect();
-        out.push_str(line.trim_end());
-        out.push('\n');
+        if !color {
+            let line: String = (0..w).map(|x| buf[(x, y)].symbol().to_string()).collect();
+            out.push_str(line.trim_end());
+            out.push('\n');
+            continue;
+        }
+        let mut last = None;
+        for x in 0..w {
+            let cell = &buf[(x, y)];
+            let look = (cell.fg, cell.bg, cell.modifier);
+            if last != Some(look) {
+                out.push_str(&escape(look.0, look.1, look.2));
+                last = Some(look);
+            }
+            out.push_str(cell.symbol());
+        }
+        out.push_str("\x1b[0m\n");
     }
     out
 }
@@ -37,6 +106,10 @@ fn main() {
         }
         _ => "K7QM-X2PA".parse().unwrap(),
     };
+    if let Some(i) = args.iter().position(|a| a == "--color") {
+        args.remove(i);
+        COLOR.store(true, Ordering::Relaxed);
+    }
     let want = |name: &str| args.is_empty() || args.iter().any(|a| a == name);
 
     if want("title") || want("library") {
