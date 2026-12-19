@@ -366,24 +366,6 @@ impl CardDef {
         }
     }
 
-    fn plus_added_cards(&mut self, n: u32) {
-        for e in &mut self.effects {
-            if let Effect::AddToHand { count, .. } = e {
-                *count += n;
-                return;
-            }
-        }
-    }
-
-    fn fewer_random_discards(&mut self, n: u32) {
-        for e in &mut self.effects {
-            if let Effect::DiscardRandom(d) = e {
-                *d = d.saturating_sub(n);
-                return;
-            }
-        }
-    }
-
     fn exhaust(mut self) -> Self {
         self.exhaust = true;
         self

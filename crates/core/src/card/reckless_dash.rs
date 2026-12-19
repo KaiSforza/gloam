@@ -16,15 +16,16 @@ impl CardSpec for RecklessDash {
     fn def(&self) -> CardDef {
         CardDef::new(
             "Wild Dash",
-            0,
+            1,
             CardKind::Skill,
             CardTarget::None,
             vec![Effect::Draw(3), Effect::DiscardRandom(2)],
         )
+        .exhaust()
     }
 
     fn upgrade(&self, d: &mut CardDef) {
-        d.fewer_random_discards(1);
+        d.cost = 0;
     }
     fn art(&self) -> [&'static str; 5] {
         ["  ╱╱ ╱╱ ╱╱▶", " ╱╱ ╱╱ ╱╱▶", "  ╱╱ ╱╱ ╱╱▶", " ╱╱ ╱╱ ╱╱▶", ""]

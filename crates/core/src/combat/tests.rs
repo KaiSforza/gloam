@@ -724,7 +724,11 @@ fn reckless_dash_discards_random_cards_deterministically() {
     assert_eq!(run(), (hand.clone(), discard.clone()));
     // 2 other cards + 3 drawn - 2 discarded = 3 in hand.
     assert_eq!(hand.len(), 3);
-    assert_eq!(discard.len(), 3, "the dash and the two discarded cards");
+    assert_eq!(
+        discard.len(),
+        2,
+        "the two discarded cards; the dash exhausts"
+    );
 }
 
 #[test]
@@ -750,7 +754,7 @@ fn random_discards_trigger_discard_effects() {
         let lullaby_gone = c.discard.iter().any(|x| x.id == CardId::LostLullaby);
         assert_eq!(
             c.player.energy,
-            if lullaby_gone { 4 } else { 3 },
+            if lullaby_gone { 3 } else { 2 },
             "seed {n}"
         );
     }
@@ -764,7 +768,7 @@ fn reckless_dash_with_a_small_hand_discards_what_it_can() {
     set_hand(&mut c, &[CardId::RecklessDash, CardId::Cut]);
     play(&mut c, 0, None);
     assert!(c.hand.is_empty());
-    assert_eq!(c.discard.len(), 2);
+    assert_eq!(c.discard.len(), 1);
 }
 
 #[test]

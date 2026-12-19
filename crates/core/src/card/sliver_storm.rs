@@ -28,7 +28,7 @@ impl CardSpec for SliverStorm {
     }
 
     fn upgrade(&self, d: &mut CardDef) {
-        d.plus_added_cards(1);
+        d.exhaust = false;
     }
     fn art(&self) -> [&'static str; 5] {
         ["  ╱ ╱ ╱ ╱", " ◢ ◢ ◢ ◢", "  ╱ ╱ ╱ ╱", " ◢ ◢ ◢ ◢", "  ╱ ╱ ╱"]

@@ -30,8 +30,7 @@ impl CardSpec for Pyre {
         .exhaust()
     }
     fn upgrade(&self, d: &mut CardDef) {
-        d.plus_damage(6);
-        d.plus_block(2);
+        d.exhaust = false;
     }
     fn art(&self) -> [&'static str; 5] {
         [

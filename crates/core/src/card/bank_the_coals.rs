@@ -23,7 +23,7 @@ impl CardSpec for BankTheCoals {
         )
     }
     fn upgrade(&self, d: &mut CardDef) {
-        d.effects.push(Effect::Draw(1));
+        d.effects = vec![Effect::Block(4), Effect::EnergyNext(3)];
     }
     fn art(&self) -> [&'static str; 5] {
         [

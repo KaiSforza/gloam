@@ -227,12 +227,13 @@ fn every_card_has_a_real_upgrade() {
         assert_eq!(base.kind, up.kind, "{id:?}");
         assert_eq!(base.target, up.target, "{id:?}");
         assert!(up.cost <= base.cost, "{id:?} got dearer");
-        // Keywords stay as they are.
+        // Keywords stay as they are, except that an upgrade may drop Exhaust.
         assert_eq!(
-            (base.exhaust, base.retain, base.ethereal, base.innate),
-            (up.exhaust, up.retain, up.ethereal, up.innate),
+            (base.retain, base.ethereal, base.innate),
+            (up.retain, up.ethereal, up.innate),
             "{id:?}"
         );
+        assert!(base.exhaust || !up.exhaust, "{id:?} gained Exhaust");
     }
 }
 
@@ -345,12 +346,18 @@ fn upgraded_cards_keep_their_rules() {
     assert_eq!(CardId::Curdle.upgraded_def().cost, 1);
     assert_eq!(
         CardId::SliverStorm.upgraded_def().description(),
-        "Add 4 Slivers to your hand. Exhaust."
+        "Add 3 Slivers to your hand."
     );
     assert_eq!(
         CardId::RecklessDash.upgraded_def().description(),
-        "Draw 3. Discard 1 card at random."
+        "Draw 3. Discard 2 cards at random. Exhaust."
     );
+    assert_eq!(CardId::RecklessDash.def().cost, 1);
+    assert_eq!(CardId::RecklessDash.upgraded_def().cost, 0);
+    // Upgrades that drop Exhaust.
+    assert!(!CardId::Siphon.upgraded_def().exhaust);
+    assert!(!CardId::SliverStorm.upgraded_def().exhaust);
+    assert!(!CardId::Pyre.upgraded_def().exhaust);
 }
 
 #[test]
@@ -359,8 +366,6 @@ fn only_cards_that_add_cards_report_created_ones() {
     let storm = CardId::SliverStorm.def().created_cards();
     assert_eq!(storm.len(), 1);
     assert_eq!(storm[0].0, CardId::Sliver);
-    let up = CardId::SliverStorm.upgraded_def().created_cards();
-    assert_eq!(up[0].1, storm[0].1 + 1);
 }
 
 #[test]
@@ -539,7 +544,7 @@ fn new_effect_texts() {
     );
     assert_eq!(
         CardId::RecklessDash.def().description(),
-        "Draw 3. Discard 2 cards at random."
+        "Draw 3. Discard 2 cards at random. Exhaust."
     );
     assert_eq!(
         CardId::NeedleStorm.def().description(),
