@@ -78,7 +78,7 @@ impl Stage {
         )];
         if let Some(was) = price.was {
             spans.insert(0, Span::styled("SALE ", bold(theme::GOOD)));
-            spans.push(Span::styled(format!(" "), fg(theme::DIM)));
+            spans.push(Span::styled(" ", fg(theme::DIM)));
             spans.push(Span::styled(
                 format!("{was}"),
                 fg(theme::DIM).add_modifier(Modifier::CROSSED_OUT),
