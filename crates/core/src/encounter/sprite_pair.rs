@@ -2,19 +2,19 @@ use super::{EncounterId, EncounterSpec};
 use crate::enemy::EnemyKind;
 use crate::rewards::RoomKind;
 
-pub struct ToadAndHound;
+pub struct SpritePair;
 
-impl EncounterSpec for ToadAndHound {
+impl EncounterSpec for SpritePair {
     fn id(&self) -> EncounterId {
-        EncounterId::ToadAndHound
+        EncounterId::SpritePair
     }
     fn name(&self) -> &'static str {
-        "Toad and Hound"
+        "Sprite Pair"
     }
     fn tier(&self) -> RoomKind {
         RoomKind::Normal
     }
     fn enemies(&self) -> &'static [EnemyKind] {
-        &[EnemyKind::LanternToad, EnemyKind::RotHound]
+        &[EnemyKind::SootSprite, EnemyKind::SootSprite]
     }
 }

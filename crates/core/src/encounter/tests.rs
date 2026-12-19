@@ -4,7 +4,7 @@ use crate::seed::{Seed, Stream};
 #[test]
 fn the_pools_agree_with_the_tiers() {
     for a in Ancient::ALL {
-        for e in EncounterId::normals(a) {
+        for e in EncounterId::normals(a).iter().chain(EncounterId::easy(a)) {
             assert_eq!(e.tier(), RoomKind::Normal, "{e:?}");
         }
         for e in EncounterId::elites(a) {
@@ -23,6 +23,7 @@ fn the_pools_agree_with_the_tiers() {
 fn each_act_has_enough_to_choose_from() {
     for a in Ancient::ALL {
         assert!(EncounterId::normals(a).len() >= 5, "{a:?}");
+        assert!(EncounterId::easy(a).len() >= 3, "{a:?}");
         assert_eq!(EncounterId::elites(a).len(), 3, "{a:?}");
         assert_eq!(EncounterId::bosses(a).len(), 2, "{a:?}");
     }
@@ -31,7 +32,7 @@ fn each_act_has_enough_to_choose_from() {
 #[test]
 fn encounters_are_grouped() {
     for a in Ancient::ALL {
-        for e in EncounterId::normals(a) {
+        for e in EncounterId::normals(a).iter().chain(EncounterId::easy(a)) {
             assert!(e.enemies().len() >= 2, "{e:?}");
         }
         for e in EncounterId::elites(a) {
@@ -58,6 +59,7 @@ fn the_pools_cover_every_group_exactly_once() {
     let mut all: Vec<EncounterId> = Vec::new();
     for a in Ancient::ALL {
         all.extend(EncounterId::normals(a));
+        all.extend(EncounterId::easy(a));
         all.extend(EncounterId::elites(a));
         all.extend(EncounterId::bosses(a));
     }
@@ -65,6 +67,34 @@ fn the_pools_cover_every_group_exactly_once() {
     let mut every = EncounterId::ALL.to_vec();
     every.sort_by_key(|e| e.name());
     assert_eq!(all, every);
+}
+
+#[test]
+fn the_easy_groups_are_easier_than_the_rest_of_their_act() {
+    let weight = |ids: &[EncounterId]| -> f32 {
+        let total: i32 = ids
+            .iter()
+            .map(|e| e.enemies().iter().map(|k| k.hp_range().0).sum::<i32>())
+            .sum();
+        total as f32 / ids.len() as f32
+    };
+    for a in Ancient::ALL {
+        assert!(
+            weight(EncounterId::easy(a)) < weight(EncounterId::normals(a)),
+            "{a:?}"
+        );
+    }
+}
+
+#[test]
+fn the_lantern_toad_and_the_rot_hound_never_share_a_group() {
+    for e in EncounterId::ALL {
+        let k = e.enemies();
+        assert!(
+            !(k.contains(&EnemyKind::LanternToad) && k.contains(&EnemyKind::RotHound)),
+            "{e:?}"
+        );
+    }
 }
 
 #[test]

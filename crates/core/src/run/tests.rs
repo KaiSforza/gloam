@@ -1138,7 +1138,8 @@ fn room_combat_picks_the_group_for_the_room() {
     r.enter_node(start).unwrap();
     let (c, kind, enc) = r.start_room_combat().unwrap();
     assert_eq!(kind, RoomKind::Normal);
-    assert!(EncounterId::normals(r.ancient).contains(&enc));
+    // The first floors have the easy groups.
+    assert!(EncounterId::easy(r.ancient).contains(&enc), "{enc:?}");
     assert_eq!(c.enemies.len(), enc.enemies().len());
 
     let (mut r, elite) = run_before(NodeKind::Elite);
@@ -1151,6 +1152,41 @@ fn room_combat_picks_the_group_for_the_room() {
     r.enter_node(boss).unwrap();
     let (_, _, enc) = r.start_room_combat().unwrap();
     assert!(EncounterId::bosses(r.ancient).contains(&enc));
+}
+
+#[test]
+fn only_the_first_three_floors_have_the_easy_groups() {
+    let mut r = ready();
+    let mut seen_easy = false;
+    let mut seen_normal = false;
+    for floor in 0..crate::map::FLOORS - 1 {
+        let Some(id) = r
+            .map
+            .nodes
+            .iter()
+            .position(|n| n.floor == floor && n.kind == NodeKind::Fight)
+        else {
+            continue;
+        };
+        r.position = Some(id);
+        r.room = Some(Room::Fight);
+        let (_, kind, enc) = r.start_room_combat().unwrap();
+        assert_eq!(kind, RoomKind::Normal);
+        if floor < crate::encounter::EASY_FLOORS {
+            assert!(
+                EncounterId::easy(r.ancient).contains(&enc),
+                "floor {floor}: {enc:?}"
+            );
+            seen_easy = true;
+        } else {
+            assert!(
+                EncounterId::normals(r.ancient).contains(&enc),
+                "floor {floor}: {enc:?}"
+            );
+            seen_normal = true;
+        }
+    }
+    assert!(seen_easy && seen_normal);
 }
 
 #[test]

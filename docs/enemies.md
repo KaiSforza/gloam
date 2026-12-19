@@ -55,16 +55,22 @@ to the end of the Mother Mire section are act 1. All enemies and groups are buil
 
 One encounter is one group, fought together. At most 4 enemies on the field.
 
+The first three floors of every act only have **easy** groups (the Kind column). They
+are small, and they are not in the pool for the rest of the act, so a fight on floor 4 or
+later is never one of them. The Lantern Toad and the Rot Hound are never in the same
+group: the Toad's Strength on a multi-hit Hound was too dangerous.
+
 | Group                | Kind   | Enemies                                     |
 | -------------------- | ------ | ------------------------------------------- |
-| Leech Pair           | normal | 2 Mire Leeches                              |
-| Wisp Swarm           | normal | 3 Bog Wisps                                 |
-| Hound and Wisp       | normal | Rot Hound + Bog Wisp                        |
-| Toad and Hound       | normal | Lantern Toad + Rot Hound                    |
+| Leech Pair           | easy   | 2 Mire Leeches                              |
+| Wisp Swarm           | easy   | 3 Bog Wisps                                 |
+| Hound and Wisp       | easy   | Rot Hound + Bog Wisp                        |
+| Toad and Wisp        | normal | Lantern Toad + Bog Wisp                     |
+| Hound and Leeches    | normal | Mire Leech, Rot Hound, Mire Leech           |
 | Spore Garden         | normal | Spore Cluster, Cinder Moth, Spore Cluster   |
 | Pilgrims' Procession | normal | Gutter Rat, Hollow Pilgrim, Gutter Rat      |
 | Crawler and Wraith   | normal | Marsh Crawler + Candle Wraith               |
-| Midge Cloud          | normal | 4 Mire Midges                               |
+| Midge Cloud          | easy   | 4 Mire Midges                               |
 | Brute and Midges     | normal | Mire Midge, Tallow Brute, Mire Midge        |
 | Wraith Vigil         | normal | Candle Wraith, Marsh Crawler, Candle Wraith |
 | The Drowned Warden   | elite  | The Drowned Warden, alone                   |
@@ -150,7 +156,8 @@ Past act 3 (endless mode) the order starts again.
 
 | Group              | Kind   | Enemies                                   |
 | ------------------ | ------ | ----------------------------------------- |
-| Graveside          | normal | Grave Digger + Wake Mourner               |
+| Sheet and Penitent | easy   | Winding Sheet + Hollow Penitent           |
+| Graveside          | easy   | Grave Digger + Wake Mourner               |
 | Widows' Web        | normal | Shroud Widow, Shroud Widow, Grave Digger  |
 | Cairn Garden       | normal | Cairn Crawler + Shroud Widow              |
 | Funeral Procession | normal | Wake Mourner, Cairn Crawler, Wake Mourner |
@@ -183,6 +190,9 @@ Past act 3 (endless mode) the order starts again.
 
 | Group             | Kind   | Enemies                                     |
 | ----------------- | ------ | ------------------------------------------- |
+| Sprite Pair       | easy   | 2 Soot Sprites                              |
+| Imp and Wisp      | easy   | Ember Imp + Hail Wisp                       |
+| Sprites and Imp   | easy   | Soot Sprite, Ember Imp, Soot Sprite         |
 | Ashfall           | normal | 4 Soot Sprites                              |
 | Hailstorm         | normal | Hail Wisp, Hail Wisp, Cinder Hound          |
 | Cinder Pack       | normal | Cinder Hound, Cinder Hound, Soot Sprite     |
@@ -233,7 +243,7 @@ The new groups:
 
 | Group             | Kind   | Enemies                                      |
 | ----------------- | ------ | -------------------------------------------- |
-| Crow Flock        | normal | Barrow Crow, Barrow Crow, Winding Sheet      |
+| Crow Flock        | easy   | Barrow Crow, Barrow Crow, Winding Sheet      |
 | Mimic Den         | normal | Coffin Mimic + Bone Piper                    |
 | Ghoul Feast       | normal | Gravel Ghoul, Hollow Penitent, Gravel Ghoul  |
 | Wight Hollow      | normal | Tomb Wight, Tomb Wight, Barrow Crow          |

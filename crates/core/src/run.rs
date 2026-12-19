@@ -12,7 +12,7 @@ use crate::ancient::{Ancient, Boon, Cost, Gain, percent_of};
 use crate::card::CardRef;
 use crate::character::Character;
 use crate::combat::{Combat, Phase};
-use crate::encounter::EncounterId;
+use crate::encounter::{EASY_FLOORS, EncounterId};
 use crate::enemy::EnemyKind;
 use crate::event_room::{EventId, EventRoom};
 use crate::history::{HistoryEntry, HistoryKind};
@@ -626,10 +626,15 @@ impl Run {
     pub fn start_room_combat(&mut self) -> Result<(Combat, RoomKind, EncounterId), RunError> {
         let mut rng = self.seed.stream_n(Stream::Encounters, 10_000 + self.fights);
         let (kind, encounter) = match self.room {
-            Some(Room::Fight) => (
-                RoomKind::Normal,
-                EncounterId::roll_normal(self.ancient, &mut rng),
-            ),
+            Some(Room::Fight) => {
+                let floor = self.position.map_or(usize::MAX, |p| self.map.node(p).floor);
+                let group = if floor < EASY_FLOORS {
+                    EncounterId::roll_easy(self.ancient, &mut rng)
+                } else {
+                    EncounterId::roll_normal(self.ancient, &mut rng)
+                };
+                (RoomKind::Normal, group)
+            }
             Some(Room::Elite) => (
                 RoomKind::Elite,
                 EncounterId::roll_elite(self.ancient, &mut rng),

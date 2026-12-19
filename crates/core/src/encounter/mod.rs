@@ -8,6 +8,9 @@ use crate::enemy::EnemyKind;
 use crate::rewards::RoomKind;
 use crate::seed::Rng;
 
+/// The first this many floors of an act (the first three) only have easy fights.
+pub const EASY_FLOORS: usize = 3;
+
 pub mod ashen_tempest;
 pub mod ashfall;
 pub mod barrow_watch;
@@ -28,7 +31,9 @@ pub mod graveside;
 pub mod hags_circle;
 pub mod hailstorm;
 pub mod hexed_stag;
+pub mod hound_and_leeches;
 pub mod hound_and_wisp;
+pub mod imp_and_wisp;
 pub mod imp_pack;
 pub mod lampwright;
 pub mod leech_pair;
@@ -41,12 +46,15 @@ pub mod pallbearers;
 pub mod pilgrims_procession;
 pub mod reliquary;
 pub mod sextons_wake;
+pub mod sheet_and_penitent;
 pub mod slag_titan;
 pub mod smokestack;
 pub mod spore_garden;
+pub mod sprite_pair;
+pub mod sprites_and_imp;
 pub mod storm_front;
 pub mod thunderhead;
-pub mod toad_and_hound;
+pub mod toad_and_wisp;
 pub mod twin_bells;
 pub mod widows_web;
 pub mod wight_hollow;
@@ -75,7 +83,8 @@ pub enum EncounterId {
     LeechPair,
     WispSwarm,
     HoundAndWisp,
-    ToadAndHound,
+    ToadAndWisp,
+    HoundAndLeeches,
     SporeGarden,
     PilgrimsProcession,
     DrownedWarden,
@@ -120,16 +129,22 @@ pub enum EncounterId {
     Smokestack,
     SentinelEnc,
     SlagTitanEnc,
+    // The easy groups of the first floors.
+    SheetAndPenitent,
+    SpritePair,
+    ImpAndWisp,
+    SpritesAndImp,
 }
 
 use EncounterId as E;
 
 impl EncounterId {
-    pub const ALL: [EncounterId; 45] = [
+    pub const ALL: [EncounterId; 50] = [
         E::LeechPair,
         E::WispSwarm,
         E::HoundAndWisp,
-        E::ToadAndHound,
+        E::ToadAndWisp,
+        E::HoundAndLeeches,
         E::SporeGarden,
         E::PilgrimsProcession,
         E::DrownedWarden,
@@ -171,30 +186,29 @@ impl EncounterId {
         E::Smokestack,
         E::SentinelEnc,
         E::SlagTitanEnc,
+        E::SheetAndPenitent,
+        E::SpritePair,
+        E::ImpAndWisp,
+        E::SpritesAndImp,
     ];
 
     /// The normal fights of an ancient's act.
     pub fn normals(ancient: Ancient) -> &'static [EncounterId] {
         match ancient {
             Ancient::Lamplighter => &[
-                E::LeechPair,
-                E::WispSwarm,
-                E::HoundAndWisp,
-                E::ToadAndHound,
+                E::ToadAndWisp,
+                E::HoundAndLeeches,
                 E::SporeGarden,
                 E::PilgrimsProcession,
                 E::CrawlerAndWraith,
-                E::MidgeCloud,
                 E::BruteAndMidges,
                 E::WraithVigil,
             ],
             Ancient::Gravewarden => &[
-                E::Graveside,
                 E::WidowsWeb,
                 E::CairnGarden,
                 E::FuneralProcession,
                 E::BarrowWatch,
-                E::CrowFlock,
                 E::MimicDen,
                 E::GhoulFeast,
                 E::WightHollow,
@@ -212,6 +226,17 @@ impl EncounterId {
                 E::HagsCircle,
                 E::Smokestack,
             ],
+        }
+    }
+
+    /// The easy fights of an ancient's act, for its first [`EASY_FLOORS`] floors only. They are
+    /// not in [`EncounterId::normals`], so the harder fights never repeat them and these never
+    /// turn up later.
+    pub fn easy(ancient: Ancient) -> &'static [EncounterId] {
+        match ancient {
+            Ancient::Lamplighter => &[E::LeechPair, E::WispSwarm, E::MidgeCloud, E::HoundAndWisp],
+            Ancient::Gravewarden => &[E::Graveside, E::CrowFlock, E::SheetAndPenitent],
+            Ancient::Ashweather => &[E::SpritePair, E::ImpAndWisp, E::SpritesAndImp],
         }
     }
 
@@ -239,7 +264,12 @@ impl EncounterId {
             E::LeechPair => &leech_pair::LeechPair,
             E::WispSwarm => &wisp_swarm::WispSwarm,
             E::HoundAndWisp => &hound_and_wisp::HoundAndWisp,
-            E::ToadAndHound => &toad_and_hound::ToadAndHound,
+            E::ToadAndWisp => &toad_and_wisp::ToadAndWisp,
+            E::HoundAndLeeches => &hound_and_leeches::HoundAndLeeches,
+            E::SheetAndPenitent => &sheet_and_penitent::SheetAndPenitent,
+            E::SpritePair => &sprite_pair::SpritePair,
+            E::ImpAndWisp => &imp_and_wisp::ImpAndWisp,
+            E::SpritesAndImp => &sprites_and_imp::SpritesAndImp,
             E::SporeGarden => &spore_garden::SporeGarden,
             E::PilgrimsProcession => &pilgrims_procession::PilgrimsProcession,
             E::DrownedWarden => &drowned_warden::DrownedWarden,
@@ -302,6 +332,7 @@ impl EncounterId {
             .into_iter()
             .find(|&a| {
                 Self::normals(a).contains(&self)
+                    || Self::easy(a).contains(&self)
                     || Self::elites(a).contains(&self)
                     || Self::bosses(a).contains(&self)
             })
@@ -310,6 +341,10 @@ impl EncounterId {
 
     pub fn roll_normal(ancient: Ancient, rng: &mut Rng) -> EncounterId {
         *rng.pick(Self::normals(ancient)).expect("pool is non-empty")
+    }
+
+    pub fn roll_easy(ancient: Ancient, rng: &mut Rng) -> EncounterId {
+        *rng.pick(Self::easy(ancient)).expect("pool is non-empty")
     }
 
     pub fn roll_boss(ancient: Ancient, rng: &mut Rng) -> EncounterId {
