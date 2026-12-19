@@ -26,6 +26,12 @@ impl CardSpec for Kindling {
         d.plus_draw(1);
     }
     fn art(&self) -> [&'static str; 5] {
-        ["      ╷", "     ╱│╲", "    │ ◦ │", "    ╰╮ ╭╯", "     ╰─╯"]
+        [
+            "     ╷      ",
+            "    ╱╲      ",
+            "   ╱░░╲     ",
+            "    ╲╱      ",
+            "   ╱╳╲      ",
+        ]
     }
 }

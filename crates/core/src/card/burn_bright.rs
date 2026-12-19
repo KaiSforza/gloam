@@ -31,6 +31,12 @@ impl CardSpec for BurnBright {
         d.plus_self(Status::Strength, 1);
     }
     fn art(&self) -> [&'static str; 5] {
-        ["  ✦ ✦ ✦", "╲ ╲│╱ ╱", "─ ◉◉◉ ─", "╱ ╱│╲ ╲", "  ✦ ✦ ✦"]
+        [
+            "  ✦  ✧  ✦   ",
+            "     ╱╲     ",
+            "    ╱▓▓╲    ",
+            "   │▓██▓│   ",
+            "    ╲▓▓╱    ",
+        ]
     }
 }

@@ -27,6 +27,12 @@ impl CardSpec for LampOil {
         d.effects = vec![Effect::Block(5), Effect::EnergyNext(4)];
     }
     fn art(&self) -> [&'static str; 5] {
-        ["   ▄▄", "  ╭██╮", "  │▒▒│", "  │▒▒│", "  ╰──╯"]
+        [
+            "    ▄▄      ",
+            "   ╭██╮     ",
+            "   │▒▒│  ◦  ",
+            "   │▒▒│     ",
+            "   ╰──╯     ",
+        ]
     }
 }

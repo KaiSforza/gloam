@@ -33,6 +33,12 @@ impl CardSpec for LanternSwing {
         d.plus_block(2);
     }
     fn art(&self) -> [&'static str; 5] {
-        ["  ╭───╮", "  │◉◉◉│", "  ╰─┬─╯", "  ╱ │", " ╱  ╰──"]
+        [
+            "    ╲       ",
+            "     ╰╮     ",
+            "    ╭─┴─╮   ",
+            " ·  │ ✦ │   ",
+            "  ╌ ╰───╯   ",
+        ]
     }
 }

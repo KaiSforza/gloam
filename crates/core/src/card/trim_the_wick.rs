@@ -27,6 +27,12 @@ impl CardSpec for TrimTheWick {
         d.effects.push(Effect::Draw(1));
     }
     fn art(&self) -> [&'static str; 5] {
-        ["    ╻", "    ┃", "   ╱█╲", "  ╱███╲", "  ▔▔▔▔▔"]
+        [
+            "     ╻      ",
+            "    ╱│╲     ",
+            "   ╱ ╳ ╲    ",
+            "  ╲ ╱┃      ",
+            "   ╳ ┴      ",
+        ]
     }
 }

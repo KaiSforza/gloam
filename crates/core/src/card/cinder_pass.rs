@@ -26,6 +26,12 @@ impl CardSpec for CinderPass {
         d.effects = vec![Effect::Block(5), Effect::CutNextCard { amount: 3 }];
     }
     fn art(&self) -> [&'static str; 5] {
-        ["  ░ ░ ░", "░▒░▒░▒░▒", "▒▓▒▓▒▓▒▓", "░▒░▒░▒░▒", "  ░ ░ ░"]
+        [
+            "   ░   ░    ",
+            "  ░▒░  ░    ",
+            "   ▒▓▒ ──▶  ",
+            "  ░▒░  ░    ",
+            "    ░   ░   ",
+        ]
     }
 }
