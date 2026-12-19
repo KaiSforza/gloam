@@ -201,11 +201,11 @@ keywords (Retain, ...) stay; a few upgrades drop Exhaust. Upgraded cards show a 
 | Card         | Before                         | After                          |
 | ------------ | ------------------------------ | ------------------------------ |
 | Singe        | Deal 6 damage.                 | Deal 8 damage.                 |
-| Shutter      | Gain 5 Block.                  | Gain 7 Block.                  |
+| Shutter      | Gain 5 Block.                  | Gain 8 Block.                  |
 | Kindling     | Draw 1.                        | Draw 2.                        |
 | Flare        | Deal 4 damage.                 | Deal 6 damage.                 |
 | Cut          | Deal 6 damage.                 | Deal 8 damage.                 |
-| Shroud       | Gain 5 Block.                  | Gain 7 Block.                  |
+| Shroud       | Gain 5 Block.                  | Gain 8 Block.                  |
 | Fade         | Gain 7 Block.                  | Gain 10 Block.                 |
 | Sting        | Deal 3 damage. Apply 1 Weak.   | Deal 4 damage. Apply 2 Weak.   |
 | Venom Kiss   | Apply 5 Poison.                | Apply 7 Poison.                |

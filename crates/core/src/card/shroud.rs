@@ -24,7 +24,7 @@ impl CardSpec for Shroud {
     }
 
     fn upgrade(&self, d: &mut CardDef) {
-        d.plus_block(2);
+        d.plus_block(3);
     }
     fn art(&self) -> [&'static str; 5] {
         [
