@@ -109,9 +109,9 @@ pub fn look(who: Ancient) -> Look {
                 },
                 // The lantern itself.
                 Part {
-                    area: Box4(66, 92, 0, 8),
+                    area: Box4(70, 86, 0, 8),
                     color: Color::Rgb(255, 214, 120),
-                    line: Color::Rgb(255, 214, 120),
+                    line: Color::Rgb(194, 149, 88),
                 },
                 // Lamp posts, cold iron.
                 Part {
@@ -126,7 +126,7 @@ pub fn look(who: Ancient) -> Look {
                 },
             ],
             eyes: &[Box4(42, 46, 8, 9), Box4(53, 57, 8, 9)],
-            staff: Box4(66, 92, 0, 8),
+            staff: Box4(70, 86, 0, 8),
             wisps: &[Wisps {
                 area: Box4(58, 100, 0, 8),
                 glyphs: &['·', '∙', '˙', '*'],
@@ -176,7 +176,7 @@ pub fn look(who: Ancient) -> Look {
                 },
                 // The halberd's blade, bright silver.
                 Part {
-                    area: Box4(76, 84, 0, 6),
+                    area: Box4(75, 84, 0, 6),
                     color: Color::Rgb(232, 238, 250),
                     line: Color::Rgb(232, 238, 250),
                 },
@@ -204,7 +204,7 @@ pub fn look(who: Ancient) -> Look {
                 },
             ],
             eyes: &[Box4(50, 54, 4, 8), Box4(61, 65, 4, 8)],
-            staff: Box4(76, 84, 0, 6),
+            staff: Box4(75, 84, 0, 6),
             wisps: &[
                 Wisps {
                     area: Box4(0, 22, 6, 18),
@@ -263,13 +263,19 @@ pub fn look(who: Ancient) -> Look {
                     line: Color::Rgb(96, 102, 118),
                 },
                 Part {
-                    area: Box4(66, 84, 17, 18),
+                    area: Box4(67, 83, 18, 18),
                     color: Color::Rgb(150, 220, 110),
-                    line: Color::Rgb(150, 220, 110),
+                    line: Color::Rgb(96, 102, 118),
+                },
+                // The curl above the brew.
+                Part {
+                    area: Box4(67, 88, 9, 16),
+                    color: Color::Rgb(158, 181, 165),
+                    line: Color::Rgb(158, 181, 165),
                 },
                 // The hut, grey timber.
                 Part {
-                    area: Box4(0, 22, 19, 26),
+                    area: Box4(0, 22, 16, 26),
                     color: Color::Rgb(156, 116, 84),
                     line: Color::Rgb(112, 84, 62),
                 },
@@ -282,24 +288,14 @@ pub fn look(who: Ancient) -> Look {
             ],
             eyes: &[Box4(41, 43, 6, 7), Box4(52, 54, 6, 7)],
             staff: Box4(26, 32, 13, 18),
-            wisps: &[
-                // Steam off the cauldron.
-                Wisps {
-                    area: Box4(64, 88, 8, 16),
-                    glyphs: &['°', 'o', '·', '˚'],
-                    color: Color::Rgb(170, 210, 150),
-                    density: 10,
-                    period_ms: 240,
-                },
-                // Smoke from the hut.
-                Wisps {
-                    area: Box4(0, 22, 8, 18),
-                    glyphs: &['·', '∙', '░'],
-                    color: Color::Rgb(130, 118, 120),
-                    density: 6,
-                    period_ms: 360,
-                },
-            ],
+            // Steam off the cauldron; stove smoke has its own path from the chimney.
+            wisps: &[Wisps {
+                area: Box4(67, 87, 8, 16),
+                glyphs: &['°', '·', '˚'],
+                color: Color::Rgb(170, 210, 150),
+                density: 5,
+                period_ms: 240,
+            }],
             motes: &['.', '·', ',', '˙'],
             density: 7,
             mote_color: Color::Rgb(112, 98, 96),
@@ -418,6 +414,9 @@ fn is_line(c: char) -> bool {
             | '╰'
             | '╯'
             | '─'
+            | '┬'
+            | '┴'
+            | '╷'
             | '▲'
             | '▼'
             | '╋'
@@ -479,7 +478,32 @@ pub fn picture(who: Ancient, pose: &Pose) -> Vec<Vec<Cell>> {
     plant(&look, pose, &mut grid);
     blink(&look, pose, &mut grid);
     wisps(&look, pose, who, &mut grid);
+    if who == Ancient::Ashweather && pose.live {
+        stove_smoke(pose.clock, &mut grid);
+    }
     grid
+}
+
+/// Puffs leave the chimney, drift right, and fade as they rise.
+fn stove_smoke(clock: u64, grid: &mut [Vec<Cell>]) {
+    const PERIOD: u64 = 480;
+    const PUFFS: u64 = 4;
+    const CYCLE: u64 = PERIOD * PUFFS;
+    let clock = clock % CYCLE;
+    for puff in 0..PUFFS {
+        let rise = ((clock + puff * PERIOD) % CYCLE / 180) as usize;
+        let x = 11 + rise / 3;
+        let y = 15 - rise;
+        let glyph = match rise {
+            0..=2 => '░',
+            3..=5 => '∙',
+            6..=8 => '·',
+            _ => '˚',
+        };
+        let strength = 0.85 - rise as f32 * 0.06;
+        let color = mix(BG, Color::Rgb(168, 152, 158), strength);
+        grid[y][x].get_or_insert((glyph, color, false));
+    }
 }
 
 /// Bring the staff's head down and back up.

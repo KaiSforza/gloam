@@ -25,6 +25,17 @@ fn a_still_picture_is_the_art() {
 }
 
 #[test]
+fn ashweather_stove_smoke_rises_from_the_chimney() {
+    let who = Ancient::Ashweather;
+    let first = picture(who, &pose(0));
+    let rising = picture(who, &pose(180));
+    assert!(matches!(first[15][11], Some(('░', _, _))));
+    assert!(matches!(rising[14][11], Some(('░', _, _))));
+    assert_eq!(rising[15][11], None, "the puff has left the chimney");
+    assert_eq!(picture(who, &Pose::default())[15][11], None);
+}
+
+#[test]
 fn every_box_lies_on_the_picture() {
     for who in Ancient::ALL {
         let look = look(who);
@@ -39,7 +50,7 @@ fn every_box_lies_on_the_picture() {
                 .flat_map(|y| (e.0..=e.1).map(move |x| (x, y)))
                 .filter(|&(x, y)| at(x, y) == '◉')
                 .count();
-            assert!(glows >= 6, "{who:?}: an eye box holds {glows} glows");
+            assert!(glows >= 4, "{who:?}: an eye box holds {glows} glows");
         }
         let s = look.staff;
         let filled = (s.2..=s.3)

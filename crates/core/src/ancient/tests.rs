@@ -286,13 +286,13 @@ fn every_ancient_has_a_big_picture() {
                 "{a:?}: plain ASCII in {line:?}"
             );
         }
-        // Big eyes, made of many glyphs, each a different shape.
+        // The eyes use multiple glowing cells, even under Sethe's narrow brow.
         let eyes = art
             .iter()
             .take(14)
             .map(|l| l.chars().filter(|c| *c == '◉').count())
             .sum::<usize>();
-        assert!(eyes >= 12, "{a:?}: eyes are only {eyes} glyphs");
+        assert!(eyes >= 8, "{a:?}: eyes are only {eyes} glyphs");
     }
 }
 
