@@ -121,6 +121,11 @@ pub trait Relic: Send + Sync {
     fn on_pickup(&self, _run: &mut Run) {}
     /// After a fight is won (the run's HP has already been set from the fight).
     fn on_combat_won(&self, _run: &mut Run) {}
+    /// The gold it hands you outright, once, when you pick it up. A shop won't sell it for
+    /// more than it gives back.
+    fn gold_return(&self) -> i32 {
+        0
+    }
     /// Whether resting to heal at a rest site is forbidden.
     fn blocks_rest_heal(&self) -> bool {
         false
@@ -422,9 +427,19 @@ pub fn pick_rarity(available: &[Rarity], rng: &mut Rng) -> Option<Rarity> {
 /// one already owned. Rarity is weighted; rarities with nothing left to give
 /// are skipped. `None` if the player owns everything eligible.
 pub fn roll_elite_relic(character: Character, owned: &[RelicId], rng: &mut Rng) -> Option<RelicId> {
+    roll_relic_where(character, owned, rng, |_| true)
+}
+
+/// [`roll_elite_relic`], from only the relics `allowed` says yes to.
+pub fn roll_relic_where(
+    character: Character,
+    owned: &[RelicId],
+    rng: &mut Rng,
+    allowed: impl Fn(RelicId) -> bool,
+) -> Option<RelicId> {
     let candidates: Vec<RelicId> = RelicId::offerable_for(character)
         .into_iter()
-        .filter(|r| !owned.contains(r))
+        .filter(|r| !owned.contains(r) && allowed(*r))
         .collect();
     let mut rarities: Vec<Rarity> = Vec::new();
     for r in &candidates {

@@ -112,7 +112,11 @@ fn each_ancient_has_its_own_relics_and_nobody_else_offers_them() {
         assert_eq!(Ancient::of_relic(*relic), Some(givers[0]));
     }
     for a in Ancient::ALL {
-        let bargains = if a == Ancient::Ashweather { 7 } else { 6 };
+        let bargains = match a {
+            Ancient::Lamplighter => 5,
+            Ancient::Gravewarden => 7,
+            Ancient::Ashweather => 7,
+        };
         let relics = |t: Tier| {
             a.pool(t)
                 .into_iter()
@@ -303,6 +307,26 @@ fn every_boon_has_a_name_and_description() {
                     "{b:?}"
                 );
             }
+        }
+    }
+}
+
+#[test]
+fn the_first_ancient_offers_nothing_that_changes_base_energy() {
+    let first = Ancient::for_act(1);
+    for t in [Tier::Gift, Tier::Bargain] {
+        for b in first.pool(t) {
+            if let Gain::Relic(r) = b.gain {
+                assert_eq!(r.def().energy_bonus(), 0, "{first:?} offers {r:?}");
+            }
+        }
+    }
+    // They are for later acts, and only ancients hand them out.
+    for r in RelicId::ALL {
+        if r.def().energy_bonus() != 0 {
+            let who = Ancient::of_relic(r).expect("an ancient offers it");
+            assert_ne!(who, first, "{r:?}");
+            assert!(!RelicId::OFFERABLE.contains(&r), "{r:?}");
         }
     }
 }

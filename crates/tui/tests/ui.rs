@@ -4993,7 +4993,7 @@ fn the_relic_list_filters_by_rarity_and_ancient() {
     // Sethe's own relics.
     ch(&mut app, 'a');
     ch(&mut app, 'a');
-    assert_eq!(app.library_len(), 8);
+    assert_eq!(app.library_len(), 9);
     let text = render(&mut app);
     assert!(text.contains("Ancient: Sethe"), "{text}");
     assert!(

@@ -55,6 +55,7 @@ impl AncientSpec for Gravewarden {
     fn bargains(&self) -> Vec<Boon> {
         let deal = Boon::bargain;
         vec![
+            deal(G::Relic(RelicId::BrazierCoal), C::MaxHpPercent(10)),
             deal(G::Relic(RelicId::SextonsSpade), C::MaxHpPercent(8)),
             deal(G::Relic(RelicId::BloodLedger), C::HpPercent(20)),
             deal(G::Relic(RelicId::GraveWax), C::HpPercent(15)),

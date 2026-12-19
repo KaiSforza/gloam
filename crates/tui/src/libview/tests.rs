@@ -17,7 +17,7 @@ fn relics_filter_by_rarity_character_and_ancient() {
     assert_eq!(v.apply().len(), 25);
     v.ancient = Some(Ancient::Gravewarden);
     let got = v.apply();
-    assert_eq!(got.len(), 8);
+    assert_eq!(got.len(), 9);
     assert!(got.contains(&RelicId::BloodiedBanner));
     assert!(
         got.iter()

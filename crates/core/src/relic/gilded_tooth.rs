@@ -24,7 +24,10 @@ impl Relic for GildedTooth {
         '\u{f155}' // usd
     }
 
+    fn gold_return(&self) -> i32 {
+        80
+    }
     fn on_pickup(&self, run: &mut Run) {
-        run.gold += 80;
+        run.gold += self.gold_return();
     }
 }

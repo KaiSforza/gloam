@@ -39,7 +39,6 @@ that would fall below 10. Percentages are of max HP (70 at the start, so 15% is 
 | ---------- | ------- | ----------------- | ---------------------------- | ---------- |
 | Orrin      | Gift    | Orrin's Taper     | Combat start: 1 Dexterity    | free       |
 | Orrin      | Gift    | Oil Purse         | After a fight: 8 gold        | free       |
-| Orrin      | Bargain | Brazier Coal      | +1 Energy each turn          | 10% max HP |
 | Orrin      | Bargain | Burning Wick      | Combat start: 2 Strength     | 20% HP     |
 | Orrin      | Bargain | Beacon Lens       | Draw 2 extra cards a turn    | 12% max HP |
 | Orrin      | Bargain | Merchant's Lamp   | After a fight: 25 gold       | 8% max HP  |
@@ -47,6 +46,7 @@ that would fall below 10. Percentages are of max HP (70 at the start, so 15% is 
 | Orrin      | Bargain | Overfull Satchel  | Draw 2 extra cards a turn    | 3 HP/fight |
 | Sethe      | Gift    | Warden's Keyring  | Keep up to 6 Block           | free       |
 | Sethe      | Gift    | Barrow Dust       | Playing a Power: 6 Block     | free       |
+| Sethe      | Bargain | Brazier Coal      | +1 Energy each turn          | 10% max HP |
 | Sethe      | Bargain | Sexton's Spade    | Enemies start Vulnerable (2) | 8% max HP  |
 | Sethe      | Bargain | Blood Ledger      | Enemy dies: 1 Energized      | 20% HP     |
 | Sethe      | Bargain | Grave Wax         | First turn: 14 Block         | 15% HP     |
@@ -64,6 +64,10 @@ that would fall below 10. Percentages are of max HP (70 at the start, so 15% is 
 | Ashweather | Bargain | Furnace Door      | Deck costs 1 less per card   | -1 draw    |
 
 Ash Crown and Furnace Door are Keeper-only. Draw penalties apply every turn.
+
+Relics that change your base Energy each turn (Brazier Coal, Obsidian Crown, Ash Crown) are
+never offered by the first ancient; they come only from the later ones. Energy for a single
+turn (Opening Spark) is fine anywhere.
 Chalice of Rot blocks rest healing but still allows upgrades and ancient healing.
 
 ## Adding more

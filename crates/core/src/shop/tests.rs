@@ -95,3 +95,34 @@ fn some_shop_cards_are_upgraded_and_priced_for_it() {
 fn rarer_relics_cost_more() {
     assert!(relic_price(RelicId::MarrowBead) < relic_price(RelicId::AdderFang));
 }
+
+#[test]
+fn a_shop_never_sells_a_relic_for_more_than_it_gives_back() {
+    // Gilded Tooth hands back 80 gold; nothing sells for that little.
+    assert!(!sellable(RelicId::GildedTooth));
+    assert!(sellable(RelicId::PaleWick));
+    for id in RelicId::OFFERABLE {
+        let back = id.def().gold_return();
+        assert!(
+            back == 0 || back >= relic_price(id) || !sellable(id),
+            "{id:?}"
+        );
+    }
+    for who in [
+        crate::character::Character::Haunter,
+        crate::character::Character::Keeper,
+    ] {
+        let mut seen = std::collections::HashSet::new();
+        for n in 0..400 {
+            for r in Shop::roll(who, &[], 0, &mut rng(n)).relics {
+                assert!(sellable(r.item), "{:?}", r.item);
+                seen.insert(r.item);
+            }
+        }
+        assert!(
+            seen.len() > 10,
+            "the shop still stocks a variety: {}",
+            seen.len()
+        );
+    }
+}

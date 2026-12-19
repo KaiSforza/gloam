@@ -2,7 +2,7 @@
 
 use crate::card::{CardRarity, CardRef};
 use crate::character::Character;
-use crate::relic::{Rarity, RelicId, roll_elite_relic};
+use crate::relic::{Rarity, RelicId, roll_relic_where};
 use crate::rewards::{RoomKind, maybe_upgraded, roll_cards};
 use crate::seed::Rng;
 
@@ -33,6 +33,12 @@ pub fn relic_price(relic: RelicId) -> i32 {
         Rarity::Rare => 300,
         Rarity::Starter | Rarity::Ancient => 999,
     }
+}
+
+/// A shop never sells a relic that gives back less gold than it costs.
+pub fn sellable(relic: RelicId) -> bool {
+    let back = relic.def().gold_return();
+    back == 0 || back >= relic_price(relic)
 }
 
 pub fn card_price(card: CardRef) -> i32 {
@@ -72,7 +78,7 @@ impl Shop {
         let mut taken: Vec<RelicId> = owned_relics.to_vec();
         let mut relics = Vec::new();
         for _ in 0..RELIC_SLOTS {
-            if let Some(r) = roll_elite_relic(character, &taken, rng) {
+            if let Some(r) = roll_relic_where(character, &taken, rng, sellable) {
                 taken.push(r);
                 relics.push(ShopItem {
                     item: r,
