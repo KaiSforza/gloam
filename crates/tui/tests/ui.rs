@@ -1698,9 +1698,78 @@ fn tab_cycles_the_library_tabs() {
     assert_eq!(app.library.tab, LibTab::Relics);
     key(&mut app, KeyCode::Tab);
     key(&mut app, KeyCode::Tab);
+    assert_eq!(app.library.tab, LibTab::Ancients);
+    key(&mut app, KeyCode::Tab);
     assert_eq!(app.library.tab, LibTab::Cards);
     key(&mut app, KeyCode::BackTab);
-    assert_eq!(app.library.tab, LibTab::Enemies);
+    assert_eq!(app.library.tab, LibTab::Ancients);
+}
+
+#[test]
+fn the_library_lists_the_ancients_with_what_they_offer() {
+    let mut app = App::main_menu(seed());
+    ch(&mut app, '2');
+    key(&mut app, KeyCode::Enter);
+    ch(&mut app, '4');
+    assert_eq!(app.library.tab, LibTab::Ancients);
+    assert_eq!(app.library_len(), 3);
+    let text = render(&mut app);
+    assert!(text.contains("Ancients (3)"), "{text}");
+    for a in gloam_core::ancient::Ancient::ALL {
+        assert!(text.contains(a.name()), "{} missing\n{text}", a.name());
+    }
+    assert!(
+        !text.contains("Sort:") && !text.contains("Rarity:"),
+        "{text}"
+    );
+    // Each one shows its relics, with their icons.
+    for (i, a) in gloam_core::ancient::Ancient::ALL.into_iter().enumerate() {
+        app.library.cursor = i;
+        let text = render(&mut app);
+        assert!(
+            text.contains("Gifts") && text.contains("Bargains"),
+            "{text}"
+        );
+        for t in [
+            gloam_core::ancient::Tier::Gift,
+            gloam_core::ancient::Tier::Bargain,
+        ] {
+            for b in a.pool(t) {
+                if let gloam_core::ancient::Gain::Relic(r) = b.gain {
+                    assert!(text.contains(r.name()), "{} missing\n{text}", r.name());
+                    assert!(text.contains(gloam_tui::icons::relic(r)), "{r:?}\n{text}");
+                }
+            }
+        }
+        for boss in gloam_core::encounter::EncounterId::bosses(a) {
+            assert!(text.contains(boss.name()), "{}\n{text}", boss.name());
+        }
+    }
+}
+
+#[test]
+fn library_relics_show_their_icon_and_no_shop_price() {
+    let mut app = App::main_menu(seed());
+    ch(&mut app, '2');
+    key(&mut app, KeyCode::Enter);
+    ch(&mut app, '2');
+    let relic = app.library_relics()[0];
+    let text = render(&mut app);
+    assert!(
+        text.contains(&format!(
+            "{} {}",
+            gloam_tui::icons::relic(relic),
+            relic.name()
+        )),
+        "{text}"
+    );
+    assert!(
+        !text.contains("gold in a shop") && !text.contains("Costs"),
+        "{text}"
+    );
+    // Every relic's icon is on its list row.
+    let rows = text.matches(gloam_tui::icons::relic(relic)).count();
+    assert!(rows >= 2, "the list row and the detail: {rows}");
 }
 
 #[test]

@@ -118,13 +118,15 @@ fn main() {
             println!("=== title ===\n{}", text(&mut menu));
         }
         if want("library") {
-            press(&mut menu, KeyCode::Char('3'));
+            press(&mut menu, KeyCode::Char('2'));
             press(&mut menu, KeyCode::Enter);
             println!("=== library cards ===\n{}", text(&mut menu));
             press(&mut menu, KeyCode::Char('2'));
             println!("=== library relics ===\n{}", text(&mut menu));
             press(&mut menu, KeyCode::Char('3'));
             println!("=== library enemies ===\n{}", text(&mut menu));
+            press(&mut menu, KeyCode::Char('4'));
+            println!("=== library ancients ===\n{}", text(&mut menu));
         }
     }
     if args.iter().any(|a| a == "ancient") {

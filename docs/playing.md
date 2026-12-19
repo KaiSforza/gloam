@@ -49,13 +49,14 @@ the seed field, so Start replays it. The game-over screen also leads back to the
 
 ### Library
 
-Three tabs: Cards (all of them, drawn as real cards with their rarity), Relics (rarity,
-text, and where they come from: elites and shops, a boss, or which ancient offers them)
-and Enemies (art, HP, every move, which act and place they belong to, and which fights
-they appear in). Everything is visible from the start; nothing has to be discovered
-first.
+Four tabs: Cards (all of them, drawn as real cards with their rarity), Relics (icon,
+rarity, text, and where they come from: elites and shops, a boss, or which ancient offers
+them), Enemies (art, HP, every move, which act and place they belong to, and which fights
+they appear in) and Ancients (their emblem, act, bosses, and every gift and bargain they
+can offer). Everything is visible from the start; nothing has to be discovered first.
+Prices are not shown.
 
-Tab or `1`-`3` switch tabs, arrows move, the wheel scrolls the list, Esc or
+Tab or `1`-`4` switch tabs, arrows move, the wheel scrolls the list, Esc or
 right-click goes back.
 
 Each tab has three chips along the top. Click one, or press its key, to step it; one that

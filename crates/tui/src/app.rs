@@ -201,16 +201,23 @@ pub enum LibTab {
     Cards,
     Relics,
     Enemies,
+    Ancients,
 }
 
 impl LibTab {
-    pub const ALL: [LibTab; 3] = [LibTab::Cards, LibTab::Relics, LibTab::Enemies];
+    pub const ALL: [LibTab; 4] = [
+        LibTab::Cards,
+        LibTab::Relics,
+        LibTab::Enemies,
+        LibTab::Ancients,
+    ];
 
     pub fn name(self) -> &'static str {
         match self {
             LibTab::Cards => "Cards",
             LibTab::Relics => "Relics",
             LibTab::Enemies => "Enemies",
+            LibTab::Ancients => "Ancients",
         }
     }
 
@@ -219,6 +226,7 @@ impl LibTab {
             LibTab::Cards => CardId::ALL.len(),
             LibTab::Relics => RelicId::ALL.len(),
             LibTab::Enemies => EnemyKind::ALL.len(),
+            LibTab::Ancients => gloam_core::ancient::Ancient::ALL.len(),
         }
     }
 
@@ -1832,6 +1840,7 @@ impl App {
             LibTab::Cards => self.library_cards().len(),
             LibTab::Relics => self.library_relics().len(),
             LibTab::Enemies => self.library_enemies().len(),
+            LibTab::Ancients => LibTab::Ancients.len(),
         }
     }
 
@@ -1853,6 +1862,8 @@ impl App {
                 LibTab::Cards => self.library.view.cycle(which),
                 LibTab::Relics => self.library.relics.cycle(which),
                 LibTab::Enemies => self.library.enemies.cycle(which),
+                // Three ancients; nothing to filter.
+                LibTab::Ancients => {}
             }
             self.library.cursor = 0;
             self.library.scroll = 0;
@@ -1906,6 +1917,7 @@ impl App {
             KeyCode::Char('1') => self.lib_set_tab(LibTab::Cards),
             KeyCode::Char('2') => self.lib_set_tab(LibTab::Relics),
             KeyCode::Char('3') => self.lib_set_tab(LibTab::Enemies),
+            KeyCode::Char('4') => self.lib_set_tab(LibTab::Ancients),
             KeyCode::Left | KeyCode::Char('h') if cards => self.lib_move(-1),
             KeyCode::Right | KeyCode::Char('l') if cards => self.lib_move(1),
             KeyCode::Left | KeyCode::Char('h') => self.lib_cycle_tab(-1),
@@ -2671,7 +2683,7 @@ impl App {
                 }
             }
             MouseEventKind::Down(MouseButton::Left) => match self.hit_at(m.column, m.row) {
-                Some(Hit::LibTab(i)) => self.lib_set_tab(LibTab::ALL[i.min(2)]),
+                Some(Hit::LibTab(i)) => self.lib_set_tab(LibTab::ALL[i.min(LibTab::ALL.len() - 1)]),
                 Some(Hit::LibItem(i)) => self.library.cursor = i,
                 Some(Hit::View(i)) => self.cycle_view(i),
                 Some(Hit::LibBack) => self.close_library(),

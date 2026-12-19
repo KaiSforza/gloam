@@ -1,24 +1,25 @@
 //! The library: every card, relic and enemy in the game.
 
 use crate::app::{App, Hit, HitRegion, LIB_COLS, LIB_ROWS, LibTab};
+use crate::icons;
 use crate::libview::{enemy_home, enemy_tier, tier_name};
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
     CARD_H, CARD_W, CardLook, Tone, centered, draw_card, draw_tooltip_box, enemy_art, enemy_lines,
     plain_segments, tooltip_lines,
 };
+use gloam_core::ancient::{Ancient, Boon, Cost, Gain, Tier};
 use gloam_core::encounter::EncounterId;
 use gloam_core::enemy::{EnemyKind, MoveAction};
 use gloam_core::relic::{Rarity, RelicId};
 use gloam_core::rewards::RoomKind;
-use gloam_core::shop::relic_price;
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Paragraph, Wrap};
 
-const TAB_W: u16 = 15;
+const TAB_W: u16 = 14;
 const LIST_W: u16 = 40;
 
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
@@ -40,19 +41,21 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         LibTab::Cards => draw_cards(f, content, app),
         LibTab::Relics => draw_relics(f, content, app),
         LibTab::Enemies => draw_enemies(f, content, app),
+        LibTab::Ancients => draw_ancients(f, content, app),
     }
     f.render_widget(
         Paragraph::new(Line::styled(
             match app.library.tab {
                 LibTab::Cards => {
-                    "Tab or 1-3 switch   arrows move   wheel scrolls   s sort   f type   r rarity   u upgraded cards   Esc back"
+                    "Tab or 1-4 switch   arrows move   wheel scrolls   s sort   f type   r rarity   u upgraded cards   Esc back"
                 }
                 LibTab::Relics => {
-                    "Tab or 1-3 switch   arrows move   wheel scrolls   r rarity   f for   a ancient   Esc back"
+                    "Tab or 1-4 switch   arrows move   wheel scrolls   r rarity   f for   a ancient   Esc back"
                 }
                 LibTab::Enemies => {
-                    "Tab or 1-3 switch   arrows move   wheel scrolls   p place   t tier   s sort   Esc back"
+                    "Tab or 1-4 switch   arrows move   wheel scrolls   p place   t tier   s sort   Esc back"
                 }
+                LibTab::Ancients => "Tab or 1-4 switch   arrows move   Esc back",
             },
             fg(theme::DIM),
         ))
@@ -87,7 +90,7 @@ fn draw_tabs(f: &mut Frame, inner: Rect, app: &mut App) {
         button(
             f,
             rect,
-            format!("{} ({}) ", tab.name(), tab.len()),
+            format!("{} ({})", tab.name(), tab.len()),
             *tab == app.library.tab,
         );
         app.hits.push(HitRegion {
@@ -95,17 +98,23 @@ fn draw_tabs(f: &mut Frame, inner: Rect, app: &mut App) {
             hit: Hit::LibTab(i),
         });
     }
-    let labels: Vec<(String, bool)> = (0..3)
+    // The ancients have nothing to filter or sort.
+    let chips = if app.library.tab == LibTab::Ancients {
+        0
+    } else {
+        3
+    };
+    let labels: Vec<(String, bool)> = (0..chips)
         .map(|i| match app.library.tab {
             LibTab::Cards => app.library.view.label(i),
             LibTab::Relics => app.library.relics.label(i),
-            LibTab::Enemies => app.library.enemies.label(i),
+            LibTab::Enemies | LibTab::Ancients => app.library.enemies.label(i),
         })
         .collect();
     let x = inner.x + 2 + LibTab::ALL.len() as u16 * (TAB_W + 1);
     super::grid::view_chips(f, x, inner.y, &labels, &mut app.hits);
-    let w = 14;
-    let back = Rect::new(inner.right().saturating_sub(w + 1), inner.y, w, 3);
+    let w = 12;
+    let back = Rect::new(inner.right().saturating_sub(w), inner.y, w, 3);
     button(f, back, "Back (Esc)".to_string(), false);
     app.hits.push(HitRegion {
         rect: back,
@@ -268,7 +277,7 @@ fn draw_relics(f: &mut Frame, area: Rect, app: &mut App) {
         .iter()
         .map(|r| {
             (
-                r.name().to_string(),
+                format!("{} {}", icons::relic(*r), r.name()),
                 theme::relic_rarity_name(r.rarity()).to_string(),
                 theme::relic_rarity_color(r.rarity()),
             )
@@ -284,10 +293,16 @@ fn draw_relics(f: &mut Frame, area: Rect, app: &mut App) {
     f.render_widget(block, detail);
     let rarity = relic.rarity();
     let mut lines = vec![
-        Line::styled(
-            theme::relic_rarity_name(rarity),
-            bold(theme::relic_rarity_color(rarity)),
-        ),
+        Line::from(vec![
+            Span::styled(
+                format!("{}  ", icons::relic(relic)),
+                bold(theme::relic_rarity_color(rarity)),
+            ),
+            Span::styled(
+                theme::relic_rarity_name(rarity),
+                bold(theme::relic_rarity_color(rarity)),
+            ),
+        ]),
         Line::raw(""),
         Line::styled(relic.description(), fg(theme::TEXT)),
         Line::raw(""),
@@ -303,11 +318,10 @@ fn draw_relics(f: &mut Frame, area: Rect, app: &mut App) {
                 None => "Not obtainable yet.".to_string(),
             },
             _ if RelicId::OFFERABLE.contains(&relic) => format!(
-                "{}Dropped by elites. Costs about {} gold in a shop.",
+                "{}Dropped by elites and found in shops.",
                 relic
                     .character()
                     .map_or_else(String::new, |c| format!("{} only. ", c.name())),
-                relic_price(relic)
             ),
             _ => "Not obtainable yet.".to_string(),
         },
@@ -452,6 +466,109 @@ fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
             inner.y + art_h + 3,
             inner.width.saturating_sub(4),
             inner.height.saturating_sub(art_h + 3),
+        ),
+    );
+}
+
+// ---- ancients ---------------------------------------------------------------
+
+/// What a bargain takes, without a run to measure it against.
+fn cost_text(cost: Cost) -> String {
+    match cost {
+        Cost::Gold(n) => format!("{n} gold"),
+        Cost::HpPercent(p) => format!("{p}% HP"),
+        Cost::MaxHpPercent(p) => format!("{p}% max HP"),
+    }
+}
+
+/// One thing an ancient offers: its icon and name, what it does, and what it takes.
+fn boon_line(boon: Boon) -> Line<'static> {
+    let (icon, name, what) = match boon.gain {
+        Gain::Relic(r) => (
+            format!("{} ", icons::relic(r)),
+            r.name().to_string(),
+            r.description().to_string(),
+        ),
+        _ => (String::new(), boon.name(), String::new()),
+    };
+    let mut spans = vec![
+        Span::styled(format!("  {icon}"), bold(theme::ACCENT)),
+        Span::styled(name, bold(theme::TEXT)),
+    ];
+    if !what.is_empty() {
+        spans.push(Span::styled(format!("  {what}"), fg(theme::DIM)));
+    }
+    if let Some(cost) = boon.cost {
+        spans.push(Span::styled(
+            format!("  ({})", cost_text(cost)),
+            fg(theme::BAD),
+        ));
+    }
+    Line::from(spans)
+}
+
+fn draw_ancients(f: &mut Frame, area: Rect, app: &mut App) {
+    let (list, detail) = split_list_and_detail(area);
+    let rows = Ancient::ALL
+        .iter()
+        .enumerate()
+        .map(|(i, a)| (a.name().to_string(), format!("Act {}", i + 1), theme::TEXT))
+        .collect();
+    draw_list(f, list, app, rows);
+
+    let Some(&who) = Ancient::ALL.get(app.library.cursor) else {
+        return;
+    };
+    let block = detail_block(who.name());
+    let inner = block.inner(detail);
+    f.render_widget(block, detail);
+
+    // Their emblem, as on the map.
+    let ew = super::emblem::width(who);
+    let ex = inner.x + 2;
+    super::emblem::draw(f, ex, inner.y + 1, who, false);
+
+    // Beside it: when you meet them, and who waits at the end of their act.
+    let act = Ancient::ALL.iter().position(|a| *a == who).unwrap_or(0) + 1;
+    let bosses: Vec<&str> = EncounterId::bosses(who).iter().map(|b| b.name()).collect();
+    let head = vec![
+        Line::from(vec![
+            Span::styled("Offers boons at the start of ", fg(theme::DIM)),
+            Span::styled(format!("act {act}"), bold(theme::ACCENT)),
+        ]),
+        Line::from(vec![
+            Span::styled("Boss at the end: ", fg(theme::DIM)),
+            Span::styled(bosses.join(" or "), bold(theme::ATTACK)),
+        ]),
+        Line::styled(
+            "One gift and two bargains are offered. A gift is free; a bargain has a price.",
+            fg(theme::DIM),
+        ),
+    ];
+    let hx = ex + ew + 3;
+    f.render_widget(
+        Paragraph::new(head).wrap(Wrap { trim: true }),
+        Rect::new(
+            hx,
+            inner.y + 1,
+            inner.right().saturating_sub(hx + 2),
+            gloam_core::ancient::EMBLEM_H as u16,
+        ),
+    );
+
+    let mut lines = vec![Line::styled("Gifts", bold(theme::GOOD))];
+    lines.extend(who.pool(Tier::Gift).into_iter().map(boon_line));
+    lines.push(Line::raw(""));
+    lines.push(Line::styled("Bargains", bold(theme::ATTACK)));
+    lines.extend(who.pool(Tier::Bargain).into_iter().map(boon_line));
+    let top = inner.y + gloam_core::ancient::EMBLEM_H as u16 + 3;
+    f.render_widget(
+        Paragraph::new(lines).wrap(Wrap { trim: false }),
+        Rect::new(
+            inner.x + 2,
+            top,
+            inner.width.saturating_sub(4),
+            inner.bottom().saturating_sub(top),
         ),
     );
 }
