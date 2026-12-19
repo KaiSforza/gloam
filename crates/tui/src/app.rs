@@ -2037,8 +2037,10 @@ impl App {
             return;
         };
         match self.run.enter_node(id) {
-            Ok(_) => {
-                self.rewards_open = false;
+            Ok(kind) => {
+                // A chest is opened on the rewards screen at once.
+                self.rewards_open =
+                    kind == gloam_core::map::NodeKind::Treasure && self.run.rewards.is_some();
                 self.cursor = 0;
                 self.sync();
             }

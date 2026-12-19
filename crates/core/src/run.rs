@@ -17,7 +17,7 @@ use crate::enemy::EnemyKind;
 use crate::event_room::{EventId, EventRoom};
 use crate::history::{HistoryEntry, HistoryKind};
 use crate::map::{Map, NodeId, NodeKind};
-use crate::relic::RelicId;
+use crate::relic::{RelicId, roll_treasure_relic};
 use crate::rewards::{CARD_CHOICES, Rewards, RoomKind, maybe_upgraded, roll_cards, roll_cards_of};
 use crate::score::{BOSSES_TO_WIN, RunRecord, RunStats, ScoreEntry, score};
 use crate::seed::{Seed, Stream};
@@ -25,6 +25,8 @@ use crate::shop::Shop;
 
 /// Share of max HP restored by resting, in percent.
 pub const REST_HEAL_PERCENT: i32 = 35;
+/// What a chest holds when there is no relic left to find.
+const TREASURE_GOLD: i32 = 50;
 
 /// How full the ancient leaves your health, in percent of max HP: 100 is fully healed.
 /// Harder ascensions will lower it (80, 60); nothing does yet.
@@ -294,7 +296,32 @@ impl Run {
         self.visited.push(id);
         self.stats.rooms += 1;
         self.log(HistoryEntry::new(HistoryKind::Room, kind.name()));
+        if kind == NodeKind::Treasure {
+            // A chest has no room to stand in: what is in it is simply there to claim.
+            let mut rng = self
+                .seed
+                .stream_n(Stream::Rewards, 20_000 + self.act * 1000 + id as u32);
+            self.rewards = Some(
+                match roll_treasure_relic(self.character, &self.relics, &mut rng) {
+                    Some(relic) => Rewards {
+                        gold: None,
+                        cards: None,
+                        relic: Some(relic),
+                        boss_relics: None,
+                    },
+                    // Nothing left to find: some gold instead.
+                    None => Rewards {
+                        gold: Some(TREASURE_GOLD),
+                        cards: None,
+                        relic: None,
+                        boss_relics: None,
+                    },
+                },
+            );
+            return Ok(kind);
+        }
         self.room = Some(match kind {
+            NodeKind::Treasure => return Ok(kind), // handled above
             NodeKind::Fight => Room::Fight,
             NodeKind::Elite => Room::Elite,
             NodeKind::Boss => Room::Boss,

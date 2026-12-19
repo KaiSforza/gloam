@@ -449,6 +449,31 @@ pub fn roll_elite_relic(character: Character, owned: &[RelicId], rng: &mut Rng) 
     rng.pick(&of_rarity).copied()
 }
 
+/// A random common or uncommon relic for a treasure chest: never one you already own.
+/// Rarity is weighted like an elite's drop. `None` if you own every one.
+pub fn roll_treasure_relic(
+    character: Character,
+    owned: &[RelicId],
+    rng: &mut Rng,
+) -> Option<RelicId> {
+    let candidates: Vec<RelicId> = RelicId::offerable_for(character)
+        .into_iter()
+        .filter(|r| !owned.contains(r) && matches!(r.rarity(), Rarity::Common | Rarity::Uncommon))
+        .collect();
+    let mut rarities: Vec<Rarity> = Vec::new();
+    for r in &candidates {
+        if !rarities.contains(&r.rarity()) {
+            rarities.push(r.rarity());
+        }
+    }
+    let rarity = pick_rarity(&rarities, rng)?;
+    let of_rarity: Vec<RelicId> = candidates
+        .into_iter()
+        .filter(|r| r.rarity() == rarity)
+        .collect();
+    rng.pick(&of_rarity).copied()
+}
+
 /// Up to [`BOSS_RELIC_CHOICES`] distinct boss relics you don't own.
 pub fn roll_boss_relics(character: Character, owned: &[RelicId], rng: &mut Rng) -> Vec<RelicId> {
     let mut pool: Vec<RelicId> = RelicId::boss_for(character)

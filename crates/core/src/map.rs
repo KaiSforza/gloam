@@ -17,6 +17,9 @@ pub const ELITE_MIN_FLOOR: usize = 5;
 pub const MIN_ELITES: usize = 3;
 const SHOP_MIN_FLOOR: usize = 2;
 const REST_MIN_FLOOR: usize = 3;
+/// The floors (0-based; 7, 9 or 10 as shown) one of which is all treasure chests. Not
+/// floor 8, which is the rest site every path crosses.
+const TREASURE_FLOORS: [usize; 3] = [6, 8, 9];
 /// Every path crosses a rest site here, halfway up, as well as the one below the boss.
 const MID_REST_FLOOR: usize = FLOORS / 2;
 
@@ -28,6 +31,8 @@ pub enum NodeKind {
     Shop,
     /// A "?": a story with choices (see `event_room`).
     Event,
+    /// A chest with a relic in it. One whole floor of each map is chests.
+    Treasure,
     Boss,
 }
 
@@ -39,6 +44,7 @@ impl NodeKind {
             NodeKind::Rest => "Rest",
             NodeKind::Shop => "Shop",
             NodeKind::Event => "Event",
+            NodeKind::Treasure => "Treasure",
             NodeKind::Boss => "Boss",
         }
     }
@@ -49,7 +55,7 @@ impl NodeKind {
         match self {
             NodeKind::Fight => Some(RoomKind::Normal),
             NodeKind::Elite | NodeKind::Boss => Some(RoomKind::Elite),
-            NodeKind::Rest | NodeKind::Shop | NodeKind::Event => None,
+            NodeKind::Rest | NodeKind::Shop | NodeKind::Event | NodeKind::Treasure => None,
         }
     }
 
@@ -145,6 +151,8 @@ impl Map {
             next: Vec::new(),
         });
 
+        let treasure_floor = TREASURE_FLOORS[rng.below(TREASURE_FLOORS.len() as u32) as usize];
+
         // Assign kinds floor by floor, so parents are always settled first.
         let mut parents: Vec<Vec<NodeId>> = vec![Vec::new(); nodes.len()];
         for (i, n) in nodes.iter().enumerate() {
@@ -154,7 +162,7 @@ impl Map {
         }
         for i in 0..boss {
             let parent_kinds: Vec<NodeKind> = parents[i].iter().map(|&p| nodes[p].kind).collect();
-            nodes[i].kind = pick_kind(nodes[i].floor, &parent_kinds, rng);
+            nodes[i].kind = pick_kind(nodes[i].floor, &parent_kinds, treasure_floor, rng);
         }
         ensure_elites(&mut nodes, &parents, rng);
         Map { nodes }
@@ -241,9 +249,12 @@ fn ensure_elites(nodes: &mut [Node], parents: &[Vec<NodeId>], rng: &mut Rng) {
     }
 }
 
-fn pick_kind(floor: usize, parents: &[NodeKind], rng: &mut Rng) -> NodeKind {
+fn pick_kind(floor: usize, parents: &[NodeKind], treasure_floor: usize, rng: &mut Rng) -> NodeKind {
     if floor == 0 {
         return NodeKind::Fight;
+    }
+    if floor == treasure_floor {
+        return NodeKind::Treasure;
     }
     if floor == FLOORS - 1 || floor == MID_REST_FLOOR {
         // A rest site halfway, and one before the boss.

@@ -188,6 +188,7 @@ fn map_move(g: &Game) -> String {
             "Elite" if healthy => 7,
             "Elite" => -5,
             "Event" => 4,
+            "Treasure" => 8,
             _ => 5,
         };
         if s > best.0 {

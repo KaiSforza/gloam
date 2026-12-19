@@ -677,6 +677,36 @@ fn run_before(kind: NodeKind) -> (Run, NodeId) {
 }
 
 #[test]
+fn a_treasure_chest_holds_a_common_or_uncommon_relic_to_claim() {
+    use crate::relic::Rarity;
+    let (mut r, chest) = run_before(NodeKind::Treasure);
+    let owned = r.relics.len();
+    assert_eq!(r.enter_node(chest), Ok(NodeKind::Treasure));
+    assert_eq!(r.room, None, "a chest has no room to stand in");
+    let relic = r.rewards.as_ref().and_then(|w| w.relic).expect("a relic");
+    assert!(
+        matches!(relic.rarity(), Rarity::Common | Rarity::Uncommon),
+        "{relic:?}"
+    );
+    assert!(!r.relics.contains(&relic));
+    assert!(!r.available_nodes().is_empty(), "the way on is open");
+    r.claim_relic().unwrap();
+    assert_eq!(r.relics.len(), owned + 1);
+    assert!(r.relics.contains(&relic));
+    assert_eq!(r.rewards, None);
+}
+
+#[test]
+fn the_same_chest_always_holds_the_same_relic() {
+    let find = || {
+        let (mut r, chest) = run_before(NodeKind::Treasure);
+        r.enter_node(chest).unwrap();
+        r.rewards.unwrap().relic
+    };
+    assert_eq!(find(), find());
+}
+
+#[test]
 fn map_nodes_unavailable_until_the_boon_is_chosen() {
     let mut r = run();
     assert!(r.available_nodes().is_empty());

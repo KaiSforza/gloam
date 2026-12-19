@@ -201,7 +201,8 @@ Ctrl-C while it is open quits straight away.
    click) choose; rest on one to see what it gives. With animations on, the ancient
    blinks, their lamps and cauldron glow and smoke, and when you choose they plant their
    staff before the offer is taken (any key skips that).
-2. Pick a path on the map: fights, elites, rest sites, shops, then the boss.
+2. Pick a path on the map: fights, elites, rest sites, shops, then the boss. One floor
+   is all treasure chests, each with a common or uncommon relic.
 3. After a win: take gold, one of 3 cards, and from elites a relic. Not
    taking a card is just continuing to the map.
 4. Rest sites heal 35% of max HP or **upgrade a card** (once per card, see [cards]).

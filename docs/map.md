@@ -31,6 +31,7 @@ it; heading on forfeits them.
 | Floor 1                | Always a fight                                |
 | Last floor before boss | Always a rest site                            |
 | Floor 8                | Always a rest site, so every path has one     |
+| Floor 7, 9 or 10       | All treasure chests (one of them, random)     |
 | Elites                 | Floor 6 and up                                |
 | Rest sites             | Floor 4 and up, not next to a guaranteed rest |
 | Shops                  | Floor 3 and up                                |
@@ -39,6 +40,15 @@ it; heading on forfeits them.
 |                        | themselves                                    |
 | Weights                | Fight 55, event 12, rest 14, elite 10, shop 6 |
 | At least 3 elites      | Promoted from fights if fewer rolled          |
+
+## Treasure floor
+
+One floor of every map, chosen by the seed from floor 7, 9 or 10 (not 8, which is the rest
+site), is made only of treasure chests, so every path crosses it. Stepping onto a chest
+opens the rewards screen at once with a relic in it: a random **common or uncommon**
+relic you don't own (weighted like an elite's drop, never a rare). Take it, or leave it
+and head on; it stays until you enter the next room. If you somehow own every common and
+uncommon relic, the chest holds 50 gold instead.
 
 ## Rest site
 

@@ -5086,3 +5086,39 @@ fn every_screen_shows_the_version_and_commit() {
     let mut app = fight_against(&[gloam_core::enemy::EnemyKind::GutterRat]);
     assert!(render(&mut app).contains(&label), "combat");
 }
+
+#[test]
+fn a_chest_opens_straight_onto_its_relic() {
+    use gloam_core::map::NodeKind;
+    let mut app = App::new(seed());
+    app.run.offers.clear();
+    let chest = app
+        .run
+        .map
+        .nodes
+        .iter()
+        .position(|n| n.kind == NodeKind::Treasure)
+        .expect("a treasure floor");
+    let below = app
+        .run
+        .map
+        .nodes
+        .iter()
+        .position(|n| n.next.contains(&chest))
+        .expect("a way in");
+    app.run.position = Some(below);
+    assert_eq!(app.screen(), Screen::Map);
+    app.cursor = app
+        .available_nodes()
+        .iter()
+        .position(|&n| n == chest)
+        .unwrap();
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Rewards);
+    let text = render(&mut app);
+    assert!(text.contains("A chest") && text.contains("Relic"), "{text}");
+    assert!(!text.contains("Spoils"), "{text}");
+    let relics = app.run.relics.len();
+    key(&mut app, KeyCode::Enter); // take it
+    assert_eq!(app.run.relics.len(), relics + 1);
+}

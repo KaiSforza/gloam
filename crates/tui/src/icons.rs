@@ -31,12 +31,13 @@ pub const GEAR: char = ''; // cog = '\u{f013}'; // cog
 /// The glyph for a kind of room.
 pub fn room(kind: NodeKind) -> char {
     match kind {
-        NodeKind::Fight => '󰞇',        // nf-md-sword_cross
-        NodeKind::Elite => '',        // nf-fa-dragon
-        NodeKind::Rest => '',         // nf-fa-campground
-        NodeKind::Shop => '',         // nf-fa-sack_dollar
-        NodeKind::Event => '\u{f059}', // nf-fa-question_circle
-        NodeKind::Boss => '',         // nf-fa-crown
+        NodeKind::Fight => '󰞇',           // nf-md-sword_cross
+        NodeKind::Elite => '',           // nf-fa-dragon
+        NodeKind::Rest => '',            // nf-fa-campground
+        NodeKind::Shop => '',            // nf-fa-sack_dollar
+        NodeKind::Event => '\u{f059}',    // nf-fa-question_circle
+        NodeKind::Treasure => '\u{f06b}', // nf-fa-gift
+        NodeKind::Boss => '',            // nf-fa-crown
     }
 }
 

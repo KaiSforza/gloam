@@ -97,6 +97,7 @@ pub fn kind_color(kind: NodeKind) -> Color {
         NodeKind::Rest => theme::GOOD,
         NodeKind::Shop => theme::GOLD,
         NodeKind::Event => theme::KEYWORD,
+        NodeKind::Treasure => theme::ACCENT,
         NodeKind::Boss => theme::POWER,
     }
 }
@@ -105,11 +106,12 @@ fn kind_blurb(kind: NodeKind) -> &'static str {
     match kind {
         NodeKind::Fight => "A fight against a group of enemies. Rewards: gold and a card.",
         NodeKind::Elite => "A dangerous fight. Rewards: gold, a card and a relic.",
-        NodeKind::Rest => "A quiet place. Heal, or remove a card from your deck.",
+        NodeKind::Rest => "A quiet place. Heal, or upgrade a card.",
         NodeKind::Shop => "Spend gold on cards, relics and card removal.",
         NodeKind::Event => {
             "Something unknown: a story with choices. A gamble, a bargain or a trap."
         }
+        NodeKind::Treasure => "A chest. Inside is a common or uncommon relic.",
         NodeKind::Boss => "The guardian of this act.",
     }
 }
@@ -170,6 +172,7 @@ pub fn draw_overlay(f: &mut Frame, area: Rect, app: &mut App) {
         NodeKind::Rest,
         NodeKind::Shop,
         NodeKind::Event,
+        NodeKind::Treasure,
         NodeKind::Boss,
     ] {
         lines.push(Line::from(vec![
@@ -400,6 +403,7 @@ fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
         NodeKind::Rest,
         NodeKind::Shop,
         NodeKind::Event,
+        NodeKind::Treasure,
         NodeKind::Boss,
     ] {
         lines.push(Line::from(vec![

@@ -95,6 +95,8 @@ These are only offered to the Keeper (the Haunter's relics are offered to both).
 - **Starter:** Pale Wick for the Haunter, Keeper's Lantern for the Keeper.
 - **Elite drops and shops:** any common, uncommon or rare relic you don't own. Elites
   roll rarity 50 / 33 / 17 (common / uncommon / rare). Shop prices are 150 / 250 / 300.
+- **Treasure chests:** one floor of every map is all chests. Each holds a random common
+  or uncommon relic you don't own (rarity 50 / 33, never rare).
 - **Ancients:** each of the three ancients offers their own six relics (rarity
   Ancient), a gift or a bargain at the start of the act. No other source gives them. See
   [ancients][ancients].

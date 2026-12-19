@@ -46,6 +46,30 @@ fn every_path_crosses_a_rest_site_halfway_up() {
 }
 
 #[test]
+fn one_floor_between_7_and_10_is_all_treasure_chests() {
+    let mut seen = HashSet::new();
+    for n in seeds() {
+        let m = map(n);
+        let floors: Vec<usize> = (0..FLOORS)
+            .filter(|&f| {
+                m.floor_nodes(f)
+                    .iter()
+                    .any(|&i| m.node(i).kind == NodeKind::Treasure)
+            })
+            .collect();
+        assert_eq!(floors.len(), 1, "seed {n}: exactly one treasure floor");
+        let floor = floors[0];
+        // Floors 7, 9 and 10 as shown; 8 is the rest site.
+        assert!([6, 8, 9].contains(&floor), "seed {n}: floor {floor}");
+        for id in m.floor_nodes(floor) {
+            assert_eq!(m.node(id).kind, NodeKind::Treasure, "seed {n}");
+        }
+        seen.insert(floor);
+    }
+    assert_eq!(seen.len(), 3, "every one of the floors gets used");
+}
+
+#[test]
 fn same_seed_same_map() {
     assert_eq!(map(5), map(5));
 }

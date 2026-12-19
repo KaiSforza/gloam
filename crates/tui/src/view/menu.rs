@@ -44,6 +44,19 @@ fn header(app: &App) -> (String, Vec<Line<'static>>) {
                 Line::styled(run.ancient.prompt(run.character), fg(theme::DIM)),
             ],
         ),
+        Screen::Rewards
+            if run
+                .position
+                .is_some_and(|p| run.map.node(p).kind == gloam_core::map::NodeKind::Treasure) =>
+        {
+            (
+                "A chest".to_string(),
+                vec![Line::styled(
+                    "Left here for whoever came next.",
+                    fg(theme::DIM),
+                )],
+            )
+        }
         Screen::Rewards => (
             "Spoils".to_string(),
             vec![Line::styled(
