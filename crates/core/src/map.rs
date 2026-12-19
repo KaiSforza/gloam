@@ -13,8 +13,15 @@ pub const WIDTH: usize = 7;
 pub const PATHS: usize = 6;
 /// Elites don't appear below this floor (0-based).
 pub const ELITE_MIN_FLOOR: usize = 5;
-/// Every map gets at least this many elites, where there is room for them.
-pub const MIN_ELITES: usize = 3;
+/// Every map gets between these many elites.
+pub const MIN_ELITES: usize = 4;
+pub const MAX_ELITES: usize = 6;
+/// Minimums for the whole map (the rest sites include the two all-rest floors).
+pub const MIN_SHOPS: usize = 4;
+pub const MIN_RESTS: usize = 6;
+pub const MIN_EVENTS: usize = 8;
+/// The map is cut into thirds by floor, and each kind is spread over them.
+const BANDS: usize = 3;
 const SHOP_MIN_FLOOR: usize = 2;
 const REST_MIN_FLOOR: usize = 3;
 /// The floors (0-based; 7, 9 or 10 as shown) one of which is all treasure chests. Not
@@ -88,7 +95,48 @@ pub struct Map {
 type Edge = (usize, usize, usize); // (floor, col, next col)
 
 impl Map {
+    /// A map meeting every minimum. A path layout too narrow for them is walked again.
     pub fn generate(rng: &mut Rng) -> Map {
+        let mut map = Map::build(rng);
+        for _ in 0..50 {
+            if map.meets_minimums() {
+                break;
+            }
+            map = Map::build(rng);
+        }
+        map
+    }
+
+    /// The room counts, their spread, and a shop on the way from every start (with a
+    /// way round it).
+    pub fn meets_minimums(&self) -> bool {
+        let nodes = &self.nodes;
+        let kinds = [
+            NodeKind::Elite,
+            NodeKind::Shop,
+            NodeKind::Rest,
+            NodeKind::Event,
+        ];
+        let counts_ok = kinds.iter().all(|&k| {
+            count(nodes, k, None) >= total_min(k)
+                && band_min(k)
+                    .into_iter()
+                    .enumerate()
+                    .all(|(b, min)| count(nodes, k, Some(b)) >= min)
+        }) && count(nodes, NodeKind::Elite, None) <= MAX_ELITES;
+        let mut shop = vec![false; nodes.len()];
+        let mut free = vec![false; nodes.len()];
+        for i in (0..nodes.len()).rev() {
+            let n = &nodes[i];
+            shop[i] = n.kind == NodeKind::Shop || n.next.iter().any(|&c| shop[c]);
+            free[i] =
+                n.kind != NodeKind::Shop && (n.next.is_empty() || n.next.iter().any(|&c| free[c]));
+        }
+        let starts: Vec<NodeId> = (0..nodes.len()).filter(|&i| nodes[i].floor == 0).collect();
+        counts_ok && starts.iter().all(|&s| shop[s]) && starts.iter().any(|&s| free[s])
+    }
+
+    fn build(rng: &mut Rng) -> Map {
         let mut edges: BTreeSet<Edge> = BTreeSet::new();
         let mut starts: Vec<usize> = Vec::new();
         for p in 0..PATHS {
@@ -164,7 +212,7 @@ impl Map {
             let parent_kinds: Vec<NodeKind> = parents[i].iter().map(|&p| nodes[p].kind).collect();
             nodes[i].kind = pick_kind(nodes[i].floor, &parent_kinds, treasure_floor, rng);
         }
-        ensure_elites(&mut nodes, &parents, rng);
+        settle_rooms(&mut nodes, &parents, treasure_floor, rng);
         Map { nodes }
     }
 
@@ -224,28 +272,218 @@ fn crosses(edges: &BTreeSet<Edge>, floor: usize, col: usize, next: usize) -> boo
         .any(|&(f, c, n)| f == floor && ((c < col && n > next) || (c > col && n < next)))
 }
 
-/// Turn ordinary fights into elites until the map has [`MIN_ELITES`] of them,
-/// keeping to the rules: not too early, not before the rest site below the
-/// boss, and never next to another elite.
-fn ensure_elites(nodes: &mut [Node], parents: &[Vec<NodeId>], rng: &mut Rng) {
-    loop {
-        let elites = nodes.iter().filter(|n| n.kind == NodeKind::Elite).count();
-        if elites >= MIN_ELITES {
-            return;
+/// Which third of the map a floor is in.
+fn band_of(floor: usize) -> usize {
+    (floor * BANDS / FLOORS).min(BANDS - 1)
+}
+
+/// The least of a kind in each third (shops, rests and events everywhere; elites
+/// only where they can appear).
+fn band_min(kind: NodeKind) -> [usize; BANDS] {
+    match kind {
+        NodeKind::Shop | NodeKind::Rest => [1, 1, 1],
+        NodeKind::Event => [2, 2, 2],
+        NodeKind::Elite => [0, 1, 1],
+        _ => [0; BANDS],
+    }
+}
+
+fn total_min(kind: NodeKind) -> usize {
+    match kind {
+        NodeKind::Elite => MIN_ELITES,
+        NodeKind::Shop => MIN_SHOPS,
+        NodeKind::Rest => MIN_RESTS,
+        NodeKind::Event => MIN_EVENTS,
+        _ => 0,
+    }
+}
+
+fn count(nodes: &[Node], kind: NodeKind, band: Option<usize>) -> usize {
+    nodes
+        .iter()
+        .filter(|n| {
+            n.kind == kind && n.floor < FLOORS && band.is_none_or(|b| band_of(n.floor) == b)
+        })
+        .count()
+}
+
+/// Whether node `i` may become `kind`: the floor rules, and never next to its own kind.
+fn can_host(
+    nodes: &[Node],
+    parents: &[Vec<NodeId>],
+    i: NodeId,
+    kind: NodeKind,
+    treasure_floor: usize,
+) -> bool {
+    let n = &nodes[i];
+    let f = n.floor;
+    // Floors of one kind, and the first floor, are left alone.
+    if f == 0 || f == treasure_floor || f == MID_REST_FLOOR || f == FLOORS - 1 {
+        return false;
+    }
+    let floor_ok = match kind {
+        NodeKind::Elite => f >= ELITE_MIN_FLOOR,
+        NodeKind::Shop => f >= SHOP_MIN_FLOOR,
+        NodeKind::Rest => {
+            f >= REST_MIN_FLOOR
+                && f != FLOORS - 2
+                && f != MID_REST_FLOOR - 1
+                && f != MID_REST_FLOOR + 1
+        }
+        NodeKind::Event => true,
+        _ => false,
+    };
+    floor_ok
+        && !parents[i]
+            .iter()
+            .chain(n.next.iter())
+            .any(|&j| nodes[j].kind == kind)
+}
+
+/// Whether node `i` can be changed without taking a kind below its minimum:
+/// plain fights always, and events only while there are spare ones.
+fn donor(nodes: &[Node], i: NodeId) -> bool {
+    let kind = nodes[i].kind;
+    match kind {
+        NodeKind::Fight => true,
+        NodeKind::Event | NodeKind::Shop | NodeKind::Rest | NodeKind::Elite => {
+            let b = band_of(nodes[i].floor);
+            count(nodes, kind, None) > total_min(kind)
+                && count(nodes, kind, Some(b)) > band_min(kind)[b]
+        }
+        _ => false,
+    }
+}
+
+/// Turn one elite back into a fight, from a third that has more than it needs if any.
+fn demote_elite(nodes: &mut [Node], rng: &mut Rng) {
+    let all: Vec<NodeId> = (0..nodes.len())
+        .filter(|&i| nodes[i].kind == NodeKind::Elite)
+        .collect();
+    let spare: Vec<NodeId> = all
+        .iter()
+        .copied()
+        .filter(|&i| donor_band(nodes, i))
+        .collect();
+    let pool = if spare.is_empty() { &all } else { &spare };
+    if let Some(&pick) = rng.pick(pool) {
+        nodes[pick].kind = NodeKind::Fight;
+    }
+}
+
+/// Whether node `i`'s third has more of its kind than that third needs.
+fn donor_band(nodes: &[Node], i: NodeId) -> bool {
+    let b = band_of(nodes[i].floor);
+    count(nodes, nodes[i].kind, Some(b)) > band_min(nodes[i].kind)[b]
+}
+
+/// Turn one donor room into `kind` (in the third `band`, if given). False if none fits.
+fn grow(
+    nodes: &mut [Node],
+    parents: &[Vec<NodeId>],
+    treasure_floor: usize,
+    kind: NodeKind,
+    band: Option<usize>,
+    rng: &mut Rng,
+) -> bool {
+    // Plain fights first, then whatever is in surplus.
+    for from in [
+        NodeKind::Fight,
+        NodeKind::Event,
+        NodeKind::Shop,
+        NodeKind::Rest,
+        NodeKind::Elite,
+    ] {
+        if from == kind {
+            continue;
         }
         let candidates: Vec<NodeId> = (0..nodes.len())
             .filter(|&i| {
-                let n = &nodes[i];
-                n.kind == NodeKind::Fight
-                    && (ELITE_MIN_FLOOR..FLOORS - 1).contains(&n.floor)
-                    && !parents[i].iter().any(|&p| nodes[p].kind == NodeKind::Elite)
-                    && !n.next.iter().any(|&c| nodes[c].kind == NodeKind::Elite)
+                nodes[i].kind == from
+                    && band.is_none_or(|b| band_of(nodes[i].floor) == b)
+                    && donor(nodes, i)
+                    && can_host(nodes, parents, i, kind, treasure_floor)
             })
             .collect();
-        let Some(&pick) = rng.pick(&candidates) else {
-            return;
-        };
-        nodes[pick].kind = NodeKind::Elite;
+        if let Some(&pick) = rng.pick(&candidates) {
+            nodes[pick].kind = kind;
+            return true;
+        }
+    }
+    false
+}
+
+/// Bring the map to its minimums (and no more than [`MAX_ELITES`] elites), spread
+/// over the thirds of the map, then make sure every start can reach a shop.
+fn settle_rooms(nodes: &mut [Node], parents: &[Vec<NodeId>], treasure_floor: usize, rng: &mut Rng) {
+    while count(nodes, NodeKind::Elite, None) > MAX_ELITES {
+        demote_elite(nodes, rng);
+    }
+    // The scarcest kinds first, so the others work around them.
+    for kind in [
+        NodeKind::Elite,
+        NodeKind::Shop,
+        NodeKind::Rest,
+        NodeKind::Event,
+    ] {
+        for (b, min) in band_min(kind).into_iter().enumerate() {
+            while count(nodes, kind, Some(b)) < min {
+                if kind == NodeKind::Elite && count(nodes, kind, None) >= MAX_ELITES {
+                    demote_elite(nodes, rng);
+                }
+                if !grow(nodes, parents, treasure_floor, kind, Some(b), rng) {
+                    break;
+                }
+            }
+        }
+        while count(nodes, kind, None) < total_min(kind)
+            && grow(nodes, parents, treasure_floor, kind, None, rng)
+        {}
+    }
+    ensure_shop_paths(nodes, parents, treasure_floor, rng);
+}
+
+/// Every starting room leads to at least one shop before the boss. A path that
+/// goes round it always remains: no floor is made of shops alone.
+fn ensure_shop_paths(
+    nodes: &mut [Node],
+    parents: &[Vec<NodeId>],
+    treasure_floor: usize,
+    rng: &mut Rng,
+) {
+    let starts: Vec<NodeId> = (0..nodes.len()).filter(|&i| nodes[i].floor == 0).collect();
+    for start in starts {
+        let mut has = vec![false; nodes.len()];
+        for i in (0..nodes.len()).rev() {
+            has[i] = nodes[i].kind == NodeKind::Shop || nodes[i].next.iter().any(|&c| has[c]);
+        }
+        if has[start] {
+            continue;
+        }
+        // Everything above this start.
+        let mut above = vec![start];
+        let mut k = 0;
+        while k < above.len() {
+            for &c in &nodes[above[k]].next {
+                if !above.contains(&c) {
+                    above.push(c);
+                }
+            }
+            k += 1;
+        }
+        let candidates: Vec<NodeId> = above
+            .into_iter()
+            .filter(|&i| {
+                donor(nodes, i)
+                    && can_host(nodes, parents, i, NodeKind::Shop, treasure_floor)
+                    && nodes.iter().enumerate().any(|(j, m)| {
+                        j != i && m.floor == nodes[i].floor && m.kind != NodeKind::Shop
+                    })
+            })
+            .collect();
+        if let Some(&pick) = rng.pick(&candidates) {
+            nodes[pick].kind = NodeKind::Shop;
+        }
     }
 }
 

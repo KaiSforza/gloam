@@ -39,7 +39,16 @@ it; heading on forfeits them.
 | Back to back           | Elite, rest, shop and event never follow      |
 |                        | themselves                                    |
 | Weights                | Fight 55, event 12, rest 14, elite 10, shop 6 |
-| At least 3 elites      | Promoted from fights if fewer rolled          |
+| Minimums               | 4 shops, 6 rests, 8 events, 4 to 6 elites     |
+| Spread                 | Each third of the map (floors 1-5, 6-10,      |
+|                        | 11-15) gets its share: 1 shop, 1 rest, 2      |
+|                        | events, and 1 elite in each of the last two   |
+| A shop on the way      | Every starting room leads to a shop, and a    |
+|                        | route round the shops always exists           |
+
+Rooms are promoted from fights (or from a kind in surplus) to reach the minimums. A map
+too narrow to meet them is walked again. The counts are for the whole map, including the
+two all-rest floors.
 
 ## Treasure floor
 

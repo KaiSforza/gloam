@@ -115,8 +115,79 @@ fn shape_and_bounds() {
     }
 }
 
+fn count(m: &Map, kind: NodeKind) -> usize {
+    m.nodes.iter().filter(|x| x.kind == kind).count()
+}
+
+fn count_in(m: &Map, kind: NodeKind, band: usize) -> usize {
+    m.nodes
+        .iter()
+        .filter(|x| x.kind == kind && x.floor < FLOORS && band_of(x.floor) == band)
+        .count()
+}
+
 #[test]
-fn every_map_has_at_least_three_elites() {
+fn every_map_has_the_minimum_rooms_of_each_kind() {
+    for n in 0..2000 {
+        let m = map(n);
+        for (kind, min) in [
+            (NodeKind::Shop, MIN_SHOPS),
+            (NodeKind::Rest, MIN_RESTS),
+            (NodeKind::Event, MIN_EVENTS),
+        ] {
+            let got = count(&m, kind);
+            assert!(got >= min, "seed {n}: {got} {kind:?}, wanted {min}");
+        }
+        let elites = count(&m, NodeKind::Elite);
+        assert!(
+            (MIN_ELITES..=MAX_ELITES).contains(&elites),
+            "seed {n}: {elites} elites"
+        );
+    }
+}
+
+#[test]
+fn rooms_are_spread_over_the_thirds_of_the_map() {
+    for n in 0..2000 {
+        let m = map(n);
+        for kind in [
+            NodeKind::Shop,
+            NodeKind::Rest,
+            NodeKind::Event,
+            NodeKind::Elite,
+        ] {
+            for (band, min) in band_min(kind).into_iter().enumerate() {
+                let got = count_in(&m, kind, band);
+                assert!(got >= min, "seed {n}: {got} {kind:?} in third {band}");
+            }
+        }
+    }
+}
+
+#[test]
+fn every_start_reaches_a_shop_and_a_shop_can_be_dodged() {
+    for n in 0..2000 {
+        let m = map(n);
+        let mut shop = vec![false; m.nodes.len()];
+        let mut free = vec![false; m.nodes.len()];
+        for i in (0..m.nodes.len()).rev() {
+            let node = m.node(i);
+            shop[i] = node.kind == NodeKind::Shop || node.next.iter().any(|&c| shop[c]);
+            free[i] = node.kind != NodeKind::Shop
+                && (node.next.is_empty() || node.next.iter().any(|&c| free[c]));
+        }
+        for s in m.start_nodes() {
+            assert!(shop[s], "seed {n}: no shop from start {s}");
+        }
+        assert!(
+            m.start_nodes().iter().any(|&s| free[s]),
+            "seed {n}: every path crosses a shop"
+        );
+    }
+}
+
+#[test]
+fn every_map_has_at_least_four_elites() {
     for n in 0..2000 {
         let m = map(n);
         let elites = m.nodes.iter().filter(|x| x.kind == NodeKind::Elite).count();
