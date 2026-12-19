@@ -176,6 +176,7 @@ pub struct Anchors {
 
 pub const CARD_SIZE: (u16, u16) = (crate::widgets::CARD_W, crate::widgets::CARD_H);
 const PILE_SIZE: (u16, u16) = (8, 3);
+const EXHAUST_PULSE_MS: Ms = 110;
 
 impl Anchors {
     pub fn hand_rect(&self, uid: u32) -> Option<Rect> {
@@ -254,7 +255,7 @@ pub struct Flight {
     pub dur: Ms,
     /// A hand card that stays hidden until this flight ends.
     pub hides: Option<u32>,
-    /// Border color override (exhaust, steal, ...).
+    /// Border color override.
     pub tint: Option<Color>,
 }
 
@@ -276,6 +277,11 @@ impl Flight {
         } else {
             ease_out((now - self.start) as f32 / self.move_dur as f32)
         }
+    }
+
+    /// Linear time through an exhaust departure; the remaining time is the pile pulse.
+    pub(crate) fn exhaust_progress(&self, now: Ms) -> f32 {
+        (now.saturating_sub(self.start) as f32 / self.move_dur.max(1) as f32).min(1.0)
     }
 }
 
@@ -704,7 +710,7 @@ impl Anim {
                     );
                     let (fate, tint) = if exhausts {
                         exhausted_by_play.insert(card.uid);
-                        (Anchor::ExhaustPile, Some(theme::STATUS))
+                        (Anchor::ExhaustPile, None)
                     } else if def.kind == gloam_core::card::CardKind::Power {
                         (Anchor::Player, Some(theme::POWER))
                     } else {
@@ -723,13 +729,18 @@ impl Anim {
                         tint: None,
                     });
                     let leave = self.s(240);
+                    let afterglow = if exhausts {
+                        self.s(EXHAUST_PULSE_MS)
+                    } else {
+                        0
+                    };
                     self.push_flight(Flight {
                         card: card.card_ref(),
                         from: dest,
                         to: fate,
                         start: t + reach + hold,
                         move_dur: leave,
-                        dur: leave,
+                        dur: leave + afterglow,
                         hides: None,
                         tint,
                     });
@@ -758,9 +769,9 @@ impl Anim {
                             to: Anchor::ExhaustPile,
                             start: t,
                             move_dur: leave,
-                            dur: leave,
+                            dur: leave + self.s(EXHAUST_PULSE_MS),
                             hides: None,
-                            tint: Some(theme::STATUS),
+                            tint: None,
                         });
                         t += self.s(40);
                     }
@@ -1093,6 +1104,22 @@ impl Anim {
     pub fn flights(&self) -> impl Iterator<Item = &Flight> + '_ {
         let now = self.now;
         self.flights.iter().filter(move |f| f.active(now))
+    }
+
+    /// Count cards as they land and flash the pile briefly after each arrival.
+    pub(crate) fn exhaust_pile(&self, actual: usize) -> (usize, f32) {
+        let mut count = actual;
+        let mut pulse: f32 = 0.0;
+        for flight in self.flights.iter().filter(|f| f.to == Anchor::ExhaustPile) {
+            let arrival = flight.start + flight.move_dur;
+            if self.now < arrival {
+                count = count.saturating_sub(1);
+            } else if self.now < flight.end() {
+                pulse =
+                    pulse.max(1.0 - (self.now - arrival) as f32 / (flight.end() - arrival) as f32);
+            }
+        }
+        (count, pulse)
     }
 
     pub fn floaters(&self) -> impl Iterator<Item = (&Floater, f32)> + '_ {

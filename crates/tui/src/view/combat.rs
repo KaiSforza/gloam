@@ -63,7 +63,7 @@ pub fn draw(
     draw_log(f, log, ui);
     draw_end_turn(f, mid, ui, hits);
     draw_hand(f, hand, ui, hits, anchors, anim, tip_ok);
-    draw_bottom(f, bottom, ui, hits, anchors);
+    draw_bottom(f, bottom, ui, hits, anchors, anim);
 
     // The result banner waits until the fight has finished playing out.
     if ui.is_over() && !anim.busy() {
@@ -716,14 +716,20 @@ fn pile_width(label: &str) -> u16 {
 }
 
 /// A smaller button for a pile: a thick frame around "icon Name n".
-fn draw_pile_button(f: &mut Frame, rect: Rect, label: String, hits: &mut Vec<HitRegion>) {
+fn draw_pile_button(
+    f: &mut Frame,
+    rect: Rect,
+    label: String,
+    hits: &mut Vec<HitRegion>,
+    color: Color,
+) {
     let block = Block::bordered()
         .border_type(BorderType::Thick)
-        .style(fg(theme::TEXT));
+        .style(fg(color));
     let inner = block.inner(rect);
     f.render_widget(block, rect);
     f.render_widget(
-        Paragraph::new(Line::styled(label, fg(theme::TEXT))).alignment(Alignment::Center),
+        Paragraph::new(Line::styled(label, fg(color))).alignment(Alignment::Center),
         inner,
     );
     hits.push(HitRegion {
@@ -769,6 +775,7 @@ fn draw_bottom(
     ui: &CombatUi,
     hits: &mut Vec<HitRegion>,
     anchors: &mut Anchors,
+    anim: &Anim,
 ) {
     let c = &ui.combat;
 
@@ -776,7 +783,8 @@ fn draw_bottom(
     // pile beside it once something has been exhausted, so cards cross the screen
     // differently going out and coming back. The deck count lives in the top bar.
     let draw_label = format!("{} Draw {}", icons::DRAW, c.draw.len());
-    let exhaust_label = format!("{} Exhaust {}", icons::EXHAUST, c.exhaust.len());
+    let (exhaust_count, exhaust_pulse) = anim.exhaust_pile(c.exhaust.len());
+    let exhaust_label = format!("{} Exhaust {exhaust_count}", icons::EXHAUST);
     let discard_label = format!("{} Discard {}", icons::DISCARD, c.discard.len());
     let low = area.bottom().saturating_sub(3);
 
@@ -797,10 +805,10 @@ fn draw_bottom(
         3,
     );
     anchors.discard_pile = discard_rect;
-    draw_pile_button(f, discard_rect, discard_label, hits);
+    draw_pile_button(f, discard_rect, discard_label, hits, theme::TEXT);
 
     // Its spot is always known, so a first exhausted card has somewhere to fly to.
-    let exhaust_w = pile_width(&exhaust_label);
+    let exhaust_w = pile_width(&format!("{} Exhaust {}", icons::EXHAUST, c.exhaust.len()));
     let exhaust_rect = Rect::new(
         discard_rect.x.saturating_sub(exhaust_w + 1),
         low,
@@ -809,7 +817,8 @@ fn draw_bottom(
     );
     anchors.exhaust_pile = exhaust_rect;
     if !c.exhaust.is_empty() {
-        draw_pile_button(f, exhaust_rect, exhaust_label, hits);
+        let color = theme::mix(theme::TEXT, theme::STATUS, exhaust_pulse);
+        draw_pile_button(f, exhaust_rect, exhaust_label, hits, color);
     }
 
     let room = match ui.kind {

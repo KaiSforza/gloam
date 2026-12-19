@@ -16,7 +16,7 @@ mod picker;
 mod shop;
 mod title;
 
-use crate::anim::{Anchor, Anchors, Anim, lerp_rect, mix};
+use crate::anim::{Anchor, Anchors, Anim, lerp, lerp_rect, mix};
 use crate::app::{App, ConfirmSel, Hit, HitRegion, HoverTarget, OPTION_ROWS, Pick, Screen};
 use crate::combat_ui::enemy_label;
 use crate::icons;
@@ -490,6 +490,16 @@ fn draw_motion(f: &mut Frame, anim: &Anim, anchors: &Anchors) {
     let bounds = f.area();
     let now = anim.now();
     for fl in anim.flights() {
+        if fl.to == Anchor::ExhaustPile {
+            draw_exhaust(
+                f,
+                anchors.resolve(fl.from),
+                anchors.exhaust_pile,
+                fl.card,
+                fl.exhaust_progress(now),
+            );
+            continue;
+        }
         let p = fl.progress(now);
         let r = lerp_rect(anchors.resolve(fl.from), anchors.resolve(fl.to), p).intersection(bounds);
         if r.width < 4 || r.height < 3 {
@@ -521,6 +531,71 @@ fn draw_motion(f: &mut Frame, anim: &Anim, anchors: &Anchors) {
             bold(color)
         };
         f.render_widget(Paragraph::new(Line::styled(fl.text.clone(), style)), r);
+    }
+}
+
+fn draw_exhaust(f: &mut Frame, source: Rect, pile: Rect, card: CardRef, life: f32) {
+    if life >= 1.0 || pile.is_empty() {
+        return;
+    }
+    let bounds = f.area();
+    let r = source.intersection(bounds);
+    // Let the ember edge read first, then erode the card from right to left.
+    let crumble = ((life - 0.10) / 0.25).clamp(0.0, 1.0);
+    if crumble < 1.0 && r.width >= 4 && r.height >= 3 {
+        let mut revealed = Vec::new();
+        for point in r.positions() {
+            // Vary the edge by row so it breaks apart rather than wiping in a straight line.
+            let edge = r.width as f32 * (1.0 - crumble);
+            let ragged = 2.0 * crumble * (point.y % 3) as f32;
+            if (point.x - r.x) as f32 + ragged >= edge {
+                revealed.push((point, f.buffer_mut()[point].clone()));
+            }
+        }
+        draw_flying_card(f, r, card, Some(theme::STATUS));
+        for (point, cell) in revealed {
+            f.buffer_mut()[point] = cell;
+        }
+    }
+
+    const FLECKS: [(f32, f32, f32); 9] = [
+        (0.80, 0.15, 0.10),
+        (0.75, 0.55, 0.12),
+        (0.90, 0.80, 0.14),
+        (0.50, 0.35, 0.16),
+        (0.60, 0.70, 0.18),
+        (0.40, 0.10, 0.20),
+        (0.30, 0.87, 0.22),
+        (0.20, 0.45, 0.24),
+        (0.10, 0.65, 0.26),
+    ];
+    let target_x = (pile.x + pile.width / 2) as f32;
+    let target_y = (pile.y + 1) as f32;
+    for (dx, dy, delay) in FLECKS {
+        if life < delay {
+            continue;
+        }
+        let t = (life - delay) / (1.0 - delay);
+        let x = lerp(source.x as f32 + source.width as f32 * dx, target_x, t);
+        let lift = 4.0 * t * (1.0 - t) * (1.0 + 3.0 * dy);
+        let y = lerp(source.y as f32 + source.height as f32 * dy, target_y, t) - lift;
+        if y < bounds.y as f32 {
+            continue;
+        }
+        let glyph = if t < 0.3 {
+            "▒"
+        } else if t < 0.65 {
+            "░"
+        } else {
+            "·"
+        };
+        let color = mix(theme::STATUS, theme::DIM, t);
+        if let Some(cell) = f
+            .buffer_mut()
+            .cell_mut((x.round() as u16, y.round() as u16))
+        {
+            cell.set_symbol(glyph).set_fg(color);
+        }
     }
 }
 

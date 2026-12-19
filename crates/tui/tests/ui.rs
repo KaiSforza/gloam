@@ -4433,6 +4433,44 @@ fn the_exhaust_pile_only_shows_once_a_card_is_exhausted() {
 }
 
 #[test]
+fn an_exhausted_card_leaves_an_ash_trail_then_lights_the_pile() {
+    use gloam_core::{card::CardId, enemy::EnemyKind};
+    let mut app = animated_fight(&[EnemyKind::MireLeech]);
+    settle(&mut app);
+    set_hand(&mut app, &[CardId::Siphon]);
+    render(&mut app);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.combat.as_ref().unwrap().combat.exhaust.len(), 1);
+
+    app.tick(400);
+    let mut terminal = Terminal::new(TestBackend::new(W, H)).unwrap();
+    terminal.draw(|f| view::draw(&mut app, f)).unwrap();
+    let buf = terminal.backend().buffer();
+    let ash = theme::mix(theme::STATUS, theme::DIM, (0.5 - 0.10) / (1.0 - 0.10));
+    assert!(
+        buf.content
+            .iter()
+            .any(|cell| cell.symbol() == "░" && cell.fg == ash)
+    );
+    assert!(render(&mut app).contains("Exhaust 0"));
+
+    app.tick(120);
+    terminal.draw(|f| view::draw(&mut app, f)).unwrap();
+    let pile = app.anchors.exhaust_pile;
+    assert_eq!(
+        terminal.backend().buffer()[(pile.x, pile.y)].fg,
+        theme::STATUS
+    );
+    assert!(render(&mut app).contains("Exhaust 1"));
+    settle(&mut app);
+    terminal.draw(|f| view::draw(&mut app, f)).unwrap();
+    assert_eq!(
+        terminal.backend().buffer()[(pile.x, pile.y)].fg,
+        theme::TEXT
+    );
+}
+
+#[test]
 fn an_event_option_shows_what_it_gives_when_looked_at() {
     use gloam_core::event_room::EventId;
     let mut app = at_event(EventId::FacelessSmith);

@@ -162,12 +162,49 @@ fn exhausting_cards_go_to_the_exhaust_pile_and_only_once() {
     );
     assert_eq!(a.flights.len(), 2, "no extra flight for the exhaust event");
     assert_eq!(a.flights[1].to, Anchor::ExhaustPile);
-    assert!(a.flights[1].tint.is_some());
+    assert!(
+        a.flights[1].dur > a.flights[1].move_dur,
+        "allow an arrival pulse"
+    );
     assert_eq!(
         a.flights[0].to,
         Anchor::Player,
         "self-targeted cards go to you"
     );
+}
+
+#[test]
+fn exhaust_count_and_pulse_follow_each_arrival() {
+    let an = anchors();
+    for speed in AnimSpeed::ALL {
+        let mut a = live(speed);
+        a.schedule_combat(
+            &[
+                Event::CardExhausted {
+                    card: card(1, CardId::Sliver),
+                },
+                Event::CardExhausted {
+                    card: card(2, CardId::Sliver),
+                },
+            ],
+            &ctx(&an, &[], &[]),
+        );
+        if speed == AnimSpeed::Off {
+            assert_eq!(a.exhaust_pile(2), (2, 0.0));
+            continue;
+        }
+        let first = a.flights[0].move_dur;
+        let second = a.flights[1].start + a.flights[1].move_dur;
+        assert_eq!(a.flights[0].from, Anchor::Rect(an.hand[0].1));
+        assert!(first < second, "simultaneous exhausts are staggered");
+        assert_eq!(a.exhaust_pile(2), (0, 0.0));
+        a.tick(first, &an);
+        assert_eq!(a.exhaust_pile(2), (1, 1.0));
+        a.tick(second - first, &an);
+        assert_eq!(a.exhaust_pile(2), (2, 1.0));
+        a.finish_all();
+        assert_eq!(a.exhaust_pile(2), (2, 0.0));
+    }
 }
 
 #[test]
