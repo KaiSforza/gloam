@@ -33,12 +33,21 @@
               ./crates
             ];
           };
+          root = pkgs.lib.fileset.toSource {
+            root = ./.;
+            fileset = pkgs.lib.fileset.unions [
+              ./Cargo.toml
+              ./Cargo.lock
+              ./crates/tui/Cargo.toml
+              ./crates/core/Cargo.toml
+            ];
+          };
 
           gloam = naersk'.buildPackage {
             pname = "gloam";
             # One place for the version: the workspace's Cargo.toml.
             version = (builtins.fromTOML (builtins.readFile ./Cargo.toml)).workspace.package.version;
-            inherit src;
+            inherit src root;
             # The sandbox has no repository, so the game is told its commit here.
             # Only the main build gets it, so a new commit never rebuilds the
             # dependencies.
