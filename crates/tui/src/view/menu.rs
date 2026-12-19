@@ -668,14 +668,21 @@ fn draw_preview(f: &mut Frame, row: Rect, preview: Preview) {
         Preview::Note(_) => {}
         Preview::Relic(relic) => {
             let width = (TIP_W - 4) as usize;
+            let lines = relic_tooltip_lines(relic, width);
+            // Under the row, or above it when there is no room: never over its text.
+            let side = if row.bottom() + lines.len() as u16 + 2 <= bounds.bottom() {
+                TipSide::Below
+            } else {
+                TipSide::Above
+            };
             draw_info_tooltip(
                 f,
                 bounds,
                 row,
-                TipSide::Below,
+                side,
                 &format!("{} {}", icons::relic(relic), relic.name()),
                 theme::ACCENT,
-                relic_tooltip_lines(relic, width),
+                lines,
             );
         }
     }

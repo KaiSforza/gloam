@@ -3669,6 +3669,14 @@ fn choices_that_give_a_card_or_relic_show_it_beside_the_option() {
     assert!(!text.contains(&card), "the card is gone");
     assert_eq!(text.matches(name).count(), 2, "the relic's popup\n{text}");
 
+    // The offers are along the bottom: the popup sits above its tile, not over its text.
+    let tags = text.matches(" Gift ").count() + text.matches(" Bargain ").count();
+    assert_eq!(tags, 3, "every tile intact\n{text}");
+    let lines: Vec<&str> = text.lines().collect();
+    let first = lines.iter().position(|l| l.contains(name)).unwrap();
+    let last = lines.iter().rposition(|l| l.contains(name)).unwrap();
+    assert!(last - first > 3, "popup well above the tile\n{text}");
+
     // Gold has nothing to show.
     key(&mut app, KeyCode::Down);
     app.tick(700);
