@@ -694,14 +694,9 @@ impl Combat {
         }
 
         self.in_enemy_phase = true;
-        // The enemies' turn begins for all of them at once: their old Block goes (a
-        // stunned newcomer keeps what it has), and the Poison ticks around the table in
-        // order, before anyone acts.
-        for i in 0..self.enemies.len() {
-            if self.enemies[i].is_alive() && !self.is_stunned(i) {
-                self.enemies[i].block = 0;
-            }
-        }
+        // The enemies' turn begins for all of them at once: the Poison ticks around the
+        // table in order, then their old Block goes (a stunned newcomer keeps what it
+        // has), and only then does anyone act.
         for i in 0..self.enemies.len() {
             if self.enemies[i].is_alive() {
                 self.tick_poison(Combatant::Enemy(i));
@@ -709,6 +704,11 @@ impl Combat {
                     self.in_enemy_phase = false;
                     return Ok(());
                 }
+            }
+        }
+        for i in 0..self.enemies.len() {
+            if self.enemies[i].is_alive() && !self.is_stunned(i) {
+                self.enemies[i].block = 0;
             }
         }
         for i in 0..self.enemies.len() {
@@ -758,6 +758,11 @@ impl Combat {
         self.events.push(Event::TurnStarted { turn: self.turn });
         self.glove_used = false;
         self.cards_played = 0;
+        // Poison first, then the old Block goes (all but what Steadfast keeps).
+        self.tick_poison(Combatant::Player);
+        if self.check_end() {
+            return;
+        }
         let kept = self.player.statuses.get(Status::Steadfast).max(0);
         self.player.block = self.player.block.min(kept);
         // Energized adds, Drained takes away; either way it is spent. You never start
@@ -771,10 +776,6 @@ impl Combat {
         self.events.push(Event::EnergyChanged {
             energy: self.player.energy,
         });
-        self.tick_poison(Combatant::Player);
-        if self.check_end() {
-            return;
-        }
         self.each_relic(|r, c| r.on_turn_start(c));
         let dawn = self.player.statuses.get(Status::Dawnward);
         if dawn > 0 {
