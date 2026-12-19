@@ -7,7 +7,7 @@ use crate::theme::{self, bold, fg};
 use crate::view::ancient_look::{BG, Pose, drift, look, picture, scramble};
 use crate::view::menu::draw_previews;
 use crate::widgets::wrap_text;
-use gloam_core::ancient::Tier;
+use gloam_core::ancient::{Gain, Tier};
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::{Color, Modifier, Style};
@@ -164,11 +164,20 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
             ),
             Line::raw(""),
         ];
-        for l in wrap_text(&desc, inside.width.saturating_sub(2) as usize) {
-            lines.push(Line::from(Span::styled(
-                l,
-                fg(if e.enabled { theme::TEXT } else { theme::DIM }),
-            )));
+        let base = fg(if e.enabled { theme::TEXT } else { theme::DIM });
+        let width = inside.width.saturating_sub(2) as usize;
+        match boon.map(|b| b.gain) {
+            // A relic with a price in its text shows that part in red.
+            Some(Gain::Relic(r))
+                if r.split_description().1.is_some() && boon.is_some_and(|b| b.cost.is_none()) =>
+            {
+                lines.extend(crate::widgets::relic_text_lines(r, width, base));
+            }
+            _ => {
+                for l in wrap_text(&desc, width) {
+                    lines.push(Line::from(Span::styled(l, base)));
+                }
+            }
         }
         f.render_widget(
             Paragraph::new(lines),

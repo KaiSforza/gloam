@@ -21,6 +21,10 @@ impl Relic for OverfullSatchel {
     fn rarity(&self) -> Rarity {
         Rarity::Ancient
     }
+    /// The part of the description that is the price, shown in red.
+    fn drawback_text(&self) -> Option<&'static str> {
+        Some("Lose 3 HP at the start of each combat.")
+    }
     fn drawback(&self) -> Option<super::Drawback> {
         Some(super::Drawback::Ongoing)
     }

@@ -17,6 +17,10 @@ impl Relic for FurnaceDoor {
     fn rarity(&self) -> Rarity {
         Rarity::Ancient
     }
+    /// The part of the description that is the price, shown in red.
+    fn drawback_text(&self) -> Option<&'static str> {
+        Some("Draw 1 fewer card each turn.")
+    }
     fn drawback(&self) -> Option<super::Drawback> {
         Some(super::Drawback::Ongoing)
     }

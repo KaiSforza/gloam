@@ -167,3 +167,24 @@ fn every_relic_has_text() {
         assert!(!r.name().is_empty() && !r.description().is_empty());
     }
 }
+
+#[test]
+fn a_price_is_the_end_of_the_description_and_only_priced_relics_have_one() {
+    for id in RelicId::ALL {
+        let def = id.def();
+        assert_eq!(
+            def.drawback().is_some(),
+            def.drawback_text().is_some(),
+            "{id:?}"
+        );
+        let (what, price) = id.split_description();
+        match price {
+            Some(p) => {
+                assert!(id.description().ends_with(p), "{id:?}");
+                assert!(!what.is_empty() && !what.ends_with(' '), "{id:?}: {what:?}");
+                assert_eq!(format!("{what} {p}"), id.description(), "{id:?}");
+            }
+            None => assert_eq!(what, id.description()),
+        }
+    }
+}

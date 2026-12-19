@@ -29,6 +29,10 @@ impl Relic for BloodiedBanner {
         '\u{f024}' // flag
     }
 
+    /// The part of the description that is the price, shown in red.
+    fn drawback_text(&self) -> Option<&'static str> {
+        Some("Upon pickup, lose 12 max HP.")
+    }
     fn drawback(&self) -> Option<super::Drawback> {
         Some(super::Drawback::MaxHp(MAX_HP_LOSS))
     }

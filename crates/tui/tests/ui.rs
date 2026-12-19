@@ -1765,6 +1765,47 @@ fn a_max_hp_price_built_into_a_relic_reads_like_the_ancients_own() {
     }
 }
 
+/// The color of the first cell where `needle` starts on the screen.
+fn color_of(buf: &Buffer, needle: &str) -> Option<ratatui::style::Color> {
+    for y in 0..buf.area.height {
+        let row: String = (0..buf.area.width)
+            .map(|x| buf[(x, y)].symbol().to_string())
+            .collect();
+        if let Some(at) = row.find(needle) {
+            let x = row[..at].chars().count() as u16;
+            return Some(buf[(x, y)].fg);
+        }
+    }
+    None
+}
+
+#[test]
+fn the_price_of_a_relic_is_red_in_the_library() {
+    use gloam_core::relic::RelicId;
+    let mut app = App::main_menu(seed());
+    ch(&mut app, '2');
+    key(&mut app, KeyCode::Enter);
+    ch(&mut app, '2');
+    for (id, good, price) in [
+        (
+            RelicId::ChaliceOfRot,
+            "Enemies start combat with 4 Poison.",
+            "You can't heal at rest sites.",
+        ),
+        (
+            RelicId::OverfullSatchel,
+            "Draw 2 extra cards each turn.",
+            "Lose 3 HP at the start of each combat.",
+        ),
+    ] {
+        app.library.cursor = app.library_relics().iter().position(|r| *r == id).unwrap();
+        let buf = render_buf(&mut app);
+        assert_eq!(color_of(&buf, price), Some(theme::BAD), "{id:?}");
+        let c = color_of(&buf, good).unwrap_or_else(|| panic!("{id:?}: {good}"));
+        assert_ne!(c, theme::BAD, "{id:?}");
+    }
+}
+
 #[test]
 fn library_relics_show_their_icon_and_no_shop_price() {
     let mut app = App::main_menu(seed());

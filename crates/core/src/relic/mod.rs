@@ -110,6 +110,11 @@ pub trait Relic: Send + Sync {
     fn drawback(&self) -> Option<Drawback> {
         None
     }
+    /// The price in the description's own words: the last sentence or two of
+    /// [`Relic::description`], which a front end shows in red.
+    fn drawback_text(&self) -> Option<&'static str> {
+        None
+    }
     /// Whose relic it is. `None` means every character can have it.
     fn character(&self) -> Option<Character>;
     /// A Nerd Font glyph, distinct from every other relic's.
@@ -398,6 +403,16 @@ impl RelicId {
 
     pub fn description(self) -> &'static str {
         self.def().description()
+    }
+
+    /// The description in two parts: what it does, and the price it carries, if any (the
+    /// last sentences of the description).
+    pub fn split_description(self) -> (&'static str, Option<&'static str>) {
+        let all = self.def().description();
+        match self.def().drawback_text() {
+            Some(tail) => (all.strip_suffix(tail).unwrap_or(all).trim_end(), Some(tail)),
+            None => (all, None),
+        }
     }
 
     pub fn icon(self) -> char {

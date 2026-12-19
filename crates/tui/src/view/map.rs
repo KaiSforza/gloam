@@ -489,10 +489,15 @@ fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
     lines.push(Line::raw(""));
     lines.push(Line::styled("Relics", bold(theme::TEXT)));
     for r in &run.relics {
-        lines.push(Line::from(vec![
+        let (what, price) = r.split_description();
+        let mut spans = vec![
             Span::styled(format!("{}: ", r.name()), bold(theme::ACCENT)),
-            Span::styled(r.description().to_string(), fg(theme::DIM)),
-        ]));
+            Span::styled(what.to_string(), fg(theme::DIM)),
+        ];
+        if let Some(price) = price {
+            spans.push(Span::styled(format!(" {price}"), fg(theme::BAD)));
+        }
+        lines.push(Line::from(spans));
     }
     lines.push(Line::raw(""));
     lines.push(Line::styled(

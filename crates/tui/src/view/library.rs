@@ -304,9 +304,13 @@ fn draw_relics(f: &mut Frame, area: Rect, app: &mut App) {
             ),
         ]),
         Line::raw(""),
-        Line::styled(relic.description(), fg(theme::TEXT)),
-        Line::raw(""),
     ];
+    lines.extend(crate::widgets::relic_text_lines(
+        relic,
+        inner.width.saturating_sub(4) as usize,
+        fg(theme::TEXT),
+    ));
+    lines.push(Line::raw(""));
     lines.push(Line::styled(
         match rarity {
             Rarity::Starter => "You begin every run with this.".to_string(),
@@ -483,25 +487,24 @@ fn cost_text(cost: Cost) -> String {
 
 /// One thing an ancient offers: its icon and name, what it does, and what it takes.
 fn boon_line(boon: Boon) -> Line<'static> {
-    let (icon, name, mut what) = match boon.gain {
-        Gain::Relic(r) => (
-            format!("{} ", icons::relic(r)),
-            r.name().to_string(),
-            r.description().to_string(),
-        ),
-        _ => (String::new(), boon.name(), String::new()),
+    let (icon, name, what, price) = match boon.gain {
+        Gain::Relic(r) => {
+            let (what, price) = r.split_description();
+            // A max HP price reads like the ancients' own, in brackets; any other is
+            // the relic's own words.
+            let price = match r.def().drawback() {
+                Some(Drawback::MaxHp(n)) => Some(format!("({n} max HP)")),
+                _ => price.map(str::to_string),
+            };
+            (
+                format!("{} ", icons::relic(r)),
+                r.name().to_string(),
+                what.to_string(),
+                price,
+            )
+        }
+        _ => (String::new(), boon.name(), String::new(), None),
     };
-    // A max HP price built into the relic reads like the ancients' own: red, in brackets,
-    // and not repeated in the text.
-    let mut built_in = None;
-    if let (Gain::Relic(r), None) = (boon.gain, boon.cost)
-        && let Some(Drawback::MaxHp(n)) = r.def().drawback()
-    {
-        what = what
-            .replace(&format!(" Upon pickup, lose {n} max HP."), "")
-            .replace(&format!(" and lose {n} max HP"), "");
-        built_in = Some(format!("{n} max HP"));
-    }
     let mut spans = vec![
         Span::styled(format!("  {icon}"), bold(theme::ACCENT)),
         Span::styled(name, bold(theme::TEXT)),
@@ -509,8 +512,15 @@ fn boon_line(boon: Boon) -> Line<'static> {
     if !what.is_empty() {
         spans.push(Span::styled(format!("  {what}"), fg(theme::DIM)));
     }
-    if let Some(cost) = boon.cost.map(cost_text).or(built_in) {
-        spans.push(Span::styled(format!("  ({cost})"), fg(theme::BAD)));
+    // What it costs is red: the ancient's price, or the one built into the relic.
+    if let Some(cost) = boon.cost {
+        spans.push(Span::styled(
+            format!("  ({})", cost_text(cost)),
+            fg(theme::BAD),
+        ));
+    }
+    if let Some(price) = price {
+        spans.push(Span::styled(format!(" {price}"), fg(theme::BAD)));
     }
     Line::from(spans)
 }

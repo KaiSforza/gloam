@@ -1065,10 +1065,38 @@ pub fn relic_tooltip_lines(relic: RelicId, width: usize) -> Vec<Line<'static>> {
         format!("{:?} relic", relic.rarity()),
         fg(theme::DIM),
     )];
-    for l in wrap_text(relic.description(), width) {
-        lines.push(keyworded(&l, fg(theme::TEXT)));
-    }
+    lines.extend(relic_text_lines(relic, width, fg(theme::TEXT)));
     lines
+}
+
+/// A relic's description wrapped to `width`, with the price it carries (if any) in red.
+pub fn relic_text_lines(relic: RelicId, width: usize, base: Style) -> Vec<Line<'static>> {
+    let (what, price) = relic.split_description();
+    // How many visible characters are the relic's good part; wrapping eats spaces, so
+    // count the rest and ignore them.
+    let keep = what.chars().filter(|c| !c.is_whitespace()).count();
+    let mut seen = 0usize;
+    wrap_text(relic.description(), width)
+        .into_iter()
+        .map(|l| {
+            if price.is_none() {
+                return keyworded(&l, base);
+            }
+            let (mut good, mut bad) = (String::new(), String::new());
+            for c in l.chars() {
+                let priced = seen >= keep;
+                if !c.is_whitespace() {
+                    seen += 1;
+                }
+                if priced { &mut bad } else { &mut good }.push(c);
+            }
+            let mut spans = keyworded(&good, base).spans;
+            if !bad.is_empty() {
+                spans.push(Span::styled(bad, fg(theme::BAD)));
+            }
+            Line::from(spans)
+        })
+        .collect()
 }
 
 /// A plain titled popup next to `anchor`, sized to its lines.

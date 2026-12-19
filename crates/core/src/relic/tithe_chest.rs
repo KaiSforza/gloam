@@ -12,7 +12,7 @@ impl Relic for TitheChest {
         "Tithe Chest"
     }
     fn description(&self) -> &'static str {
-        "Upon pickup, gain 250 gold and lose 10 max HP."
+        "Upon pickup, gain 250 gold. Lose 10 max HP."
     }
     fn rarity(&self) -> Rarity {
         Rarity::Ancient
@@ -24,6 +24,10 @@ impl Relic for TitheChest {
         '\u{f1b2}' // cube
     }
 
+    /// The part of the description that is the price, shown in red.
+    fn drawback_text(&self) -> Option<&'static str> {
+        Some("Lose 10 max HP.")
+    }
     fn drawback(&self) -> Option<super::Drawback> {
         Some(super::Drawback::MaxHp(10))
     }

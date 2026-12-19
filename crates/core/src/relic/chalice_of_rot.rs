@@ -21,6 +21,10 @@ impl Relic for ChaliceOfRot {
     fn rarity(&self) -> Rarity {
         Rarity::Ancient
     }
+    /// The part of the description that is the price, shown in red.
+    fn drawback_text(&self) -> Option<&'static str> {
+        Some("You can't heal at rest sites.")
+    }
     fn drawback(&self) -> Option<super::Drawback> {
         Some(super::Drawback::Ongoing)
     }
