@@ -50,7 +50,7 @@ pub fn status_lines(statuses: &Statuses, width: u16) -> Vec<Line<'static>> {
     for (s, n) in statuses.iter() {
         // Glyphs say which status it is; a negative Strength or Dexterity
         // is a debuff, so it turns red.
-        let negative = n < 0 && matches!(s, Status::Strength | Status::Dexterity);
+        let negative = s.is_debuff_at(n) && !s.is_debuff();
         let mut entry: Vec<Span<'static>> = Vec::new();
         for (glyph, color) in icons::status(s) {
             let color = if negative { theme::BAD } else { color };
@@ -939,8 +939,8 @@ pub fn enemy_tooltip_lines(c: &Combat, i: usize, width: usize) -> Vec<Line<'stat
     for (s, n) in e.statuses.iter() {
         lines.push(Line::raw(""));
         lines.push(Line::styled(
-            format!("{} {} {n}", icons::status_glyphs(s), s.name()),
-            bold(theme::status_color(s)),
+            format!("{} {} {n}", icons::status_glyphs(s), s.name_at(n)),
+            bold(theme::status_color_at(s, n)),
         ));
         for l in wrap_text(&status_text(s, n), width) {
             lines.push(keyworded(&l, fg(theme::TEXT)));
@@ -1036,8 +1036,8 @@ pub fn player_tooltip_lines(c: &Combat, width: usize) -> Vec<Line<'static>> {
         any = true;
         lines.push(Line::raw(""));
         lines.push(Line::styled(
-            format!("{} {} {n}", icons::status_glyphs(s), s.name()),
-            bold(theme::status_color(s)),
+            format!("{} {} {n}", icons::status_glyphs(s), s.name_at(n)),
+            bold(theme::status_color_at(s, n)),
         ));
         for l in wrap_text(&status_text(s, n), width) {
             lines.push(keyworded(&l, fg(theme::TEXT)));

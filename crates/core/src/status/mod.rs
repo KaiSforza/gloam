@@ -5,6 +5,7 @@ use crate::combat::Combat;
 use std::collections::BTreeMap;
 
 mod dexterity;
+mod energized;
 mod fangs;
 mod frail;
 mod miasma;
@@ -51,8 +52,16 @@ pub trait StatusSpec: Send + Sync {
         self.explain().to_string()
     }
     /// A Nerd Font glyph, distinct from every other status's.
+    /// The name at `n` stacks, for the ones that read differently below zero.
+    fn name_at(&self, _n: i32) -> &'static str {
+        self.name()
+    }
     fn glyph(&self) -> char;
     fn tone(&self) -> Tone;
+    /// It may be negative, and then it is a debuff (Strength, Dexterity, Energized).
+    fn signed(&self) -> bool {
+        false
+    }
     /// Drawn greyed out with a cross over it, for things that are taken away (Weak, Frail).
     fn broken(&self) -> bool {
         false
@@ -84,6 +93,9 @@ pub enum Status {
     Strength,
     /// Flat bonus to block gained. May be negative.
     Dexterity,
+    /// Energy at the start of your next turn: more when positive, less (Drained) when
+    /// negative. Used up then.
+    Energized,
     /// Deals 25% less attack damage. Duration; decays each turn.
     Weak,
     /// Takes 50% more attack damage. Duration; decays each turn.
@@ -119,9 +131,10 @@ pub enum Status {
 }
 
 impl Status {
-    pub const ALL: [Status; 15] = [
+    pub const ALL: [Status; 16] = [
         Status::Strength,
         Status::Dexterity,
+        Status::Energized,
         Status::Weak,
         Status::Vulnerable,
         Status::Frail,
@@ -142,6 +155,7 @@ impl Status {
         match self {
             Status::Strength => &strength::Strength,
             Status::Dexterity => &dexterity::Dexterity,
+            Status::Energized => &energized::Energized,
             Status::Weak => &weak::Weak,
             Status::Vulnerable => &vulnerable::Vulnerable,
             Status::Frail => &frail::Frail,
@@ -162,6 +176,16 @@ impl Status {
 
     pub fn name(self) -> &'static str {
         self.spec().name()
+    }
+
+    /// The name at `n` stacks (Energized reads Drained below zero).
+    pub fn name_at(self, n: i32) -> &'static str {
+        self.spec().name_at(n)
+    }
+
+    /// Below zero it is a debuff, for the statuses that can go there.
+    pub fn is_debuff_at(self, n: i32) -> bool {
+        self.is_debuff() || (n < 0 && self.spec().signed())
     }
 
     /// What it does, in general.

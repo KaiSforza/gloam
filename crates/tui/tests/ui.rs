@@ -4568,12 +4568,16 @@ fn an_event_option_that_works_on_a_card_says_so() {
 }
 
 #[test]
-fn a_marker_shows_energy_on_its_way() {
+fn energy_on_its_way_shows_as_a_status() {
+    use gloam_core::status::Status;
     let mut app = fight_against(&[gloam_core::enemy::EnemyKind::MireLeech]);
-    assert!(!render(&mut app).contains("next turn"));
-    app.combat.as_mut().unwrap().combat.next_turn_energy = 2;
+    let glyph = gloam_tui::icons::status_glyphs(Status::Energized);
+    assert!(!render(&mut app).contains(&glyph));
+    let p = &mut app.combat.as_mut().unwrap().combat.player;
+    p.statuses.add(Status::Energized, 2);
     let text = render(&mut app);
-    assert!(text.contains("+2 next turn"), "{text}");
+    assert!(text.contains(&format!("{glyph} 2")), "{text}");
+    assert!(!text.contains("next turn"), "{text}");
 }
 
 #[test]

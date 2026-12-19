@@ -35,33 +35,33 @@ that would fall below 10. Percentages are of max HP (70 at the start, so 15% is 
 
 ## Current pools
 
-| Ancient    | Tier    | Relic             | Effect                         | Cost       |
-| ---------- | ------- | ----------------- | ------------------------------ | ---------- |
-| Orrin      | Gift    | Orrin's Taper     | Combat start: 1 Dexterity      | free       |
-| Orrin      | Gift    | Oil Purse         | After a fight: 8 gold          | free       |
-| Orrin      | Bargain | Brazier Coal      | +1 Energy each turn            | 10% max HP |
-| Orrin      | Bargain | Burning Wick      | Combat start: 2 Strength       | 20% HP     |
-| Orrin      | Bargain | Beacon Lens       | Draw 2 extra cards a turn      | 12% max HP |
-| Orrin      | Bargain | Merchant's Lamp   | After a fight: 25 gold         | 8% max HP  |
-| Orrin      | Bargain | Tithe Chest       | Gain 250 gold                  | 10 max HP  |
-| Orrin      | Bargain | Overfull Satchel  | Draw 2 extra cards a turn      | 3 HP/fight |
-| Sethe      | Gift    | Warden's Keyring  | Keep up to 6 Block             | free       |
-| Sethe      | Gift    | Barrow Dust       | Playing a Power: 6 Block       | free       |
-| Sethe      | Bargain | Sexton's Spade    | Enemies start Vulnerable (2)   | 8% max HP  |
-| Sethe      | Bargain | Blood Ledger      | Enemy dies: 1 Energy next turn | 20% HP     |
-| Sethe      | Bargain | Grave Wax         | First turn: 14 Block           | 15% HP     |
-| Sethe      | Bargain | Reaper's Tally    | Enemy dies: 1 Strength         | 10% max HP |
-| Sethe      | Bargain | Bloodied Banner   | Combat start: 3 Strength       | 12 max HP  |
-| Sethe      | Bargain | Obsidian Crown    | +1 Energy each turn            | -1 draw    |
-| Ashweather | Gift    | Mender's Ash      | After a fight: heal 6 HP       | free       |
-| Ashweather | Gift    | Weatherglass      | Enemies start Weak (1)         | free       |
-| Ashweather | Bargain | Rain Charm        | Turn start: 3 Block            | 10% max HP |
-| Ashweather | Bargain | Ashfall Hourglass | Combat start: 2 Dex, 1 Str     | 25% HP     |
-| Ashweather | Bargain | Hailstone         | Playing an Attack: 2 Block     | 15% HP     |
-| Ashweather | Bargain | Fogbank           | Turn start: 1 Poison to all    | 8% max HP  |
-| Ashweather | Bargain | Chalice of Rot    | Enemies start with 4 Poison    | No resting |
-| Ashweather | Bargain | Ash Crown         | +1 Energy each turn            | 0 costs 1  |
-| Ashweather | Bargain | Furnace Door      | Deck costs 1 less per card     | -1 draw    |
+| Ancient    | Tier    | Relic             | Effect                       | Cost       |
+| ---------- | ------- | ----------------- | ---------------------------- | ---------- |
+| Orrin      | Gift    | Orrin's Taper     | Combat start: 1 Dexterity    | free       |
+| Orrin      | Gift    | Oil Purse         | After a fight: 8 gold        | free       |
+| Orrin      | Bargain | Brazier Coal      | +1 Energy each turn          | 10% max HP |
+| Orrin      | Bargain | Burning Wick      | Combat start: 2 Strength     | 20% HP     |
+| Orrin      | Bargain | Beacon Lens       | Draw 2 extra cards a turn    | 12% max HP |
+| Orrin      | Bargain | Merchant's Lamp   | After a fight: 25 gold       | 8% max HP  |
+| Orrin      | Bargain | Tithe Chest       | Gain 250 gold                | 10 max HP  |
+| Orrin      | Bargain | Overfull Satchel  | Draw 2 extra cards a turn    | 3 HP/fight |
+| Sethe      | Gift    | Warden's Keyring  | Keep up to 6 Block           | free       |
+| Sethe      | Gift    | Barrow Dust       | Playing a Power: 6 Block     | free       |
+| Sethe      | Bargain | Sexton's Spade    | Enemies start Vulnerable (2) | 8% max HP  |
+| Sethe      | Bargain | Blood Ledger      | Enemy dies: 1 Energized      | 20% HP     |
+| Sethe      | Bargain | Grave Wax         | First turn: 14 Block         | 15% HP     |
+| Sethe      | Bargain | Reaper's Tally    | Enemy dies: 1 Strength       | 10% max HP |
+| Sethe      | Bargain | Bloodied Banner   | Combat start: 3 Strength     | 12 max HP  |
+| Sethe      | Bargain | Obsidian Crown    | +1 Energy each turn          | -1 draw    |
+| Ashweather | Gift    | Mender's Ash      | After a fight: heal 6 HP     | free       |
+| Ashweather | Gift    | Weatherglass      | Enemies start Weak (1)       | free       |
+| Ashweather | Bargain | Rain Charm        | Turn start: 3 Block          | 10% max HP |
+| Ashweather | Bargain | Ashfall Hourglass | Combat start: 2 Dex, 1 Str   | 25% HP     |
+| Ashweather | Bargain | Hailstone         | Playing an Attack: 2 Block   | 15% HP     |
+| Ashweather | Bargain | Fogbank           | Turn start: 1 Poison to all  | 8% max HP  |
+| Ashweather | Bargain | Chalice of Rot    | Enemies start with 4 Poison  | No resting |
+| Ashweather | Bargain | Ash Crown         | +1 Energy each turn          | 0 costs 1  |
+| Ashweather | Bargain | Furnace Door      | Deck costs 1 less per card   | -1 draw    |
 
 Ash Crown and Furnace Door are Keeper-only. Draw penalties apply every turn.
 Chalice of Rot blocks rest healing but still allows upgrades and ancient healing.

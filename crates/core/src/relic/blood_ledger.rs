@@ -1,6 +1,8 @@
 use super::{Rarity, Relic, RelicId};
 use crate::character::Character;
 use crate::combat::Combat;
+use crate::event::Combatant;
+use crate::status::Status;
 
 pub struct BloodLedger;
 
@@ -12,7 +14,7 @@ impl Relic for BloodLedger {
         "Blood Ledger"
     }
     fn description(&self) -> &'static str {
-        "Whenever an enemy dies, gain 1 Energy next turn."
+        "Whenever an enemy dies, gain 1 Energized."
     }
     fn rarity(&self) -> Rarity {
         Rarity::Ancient
@@ -26,6 +28,6 @@ impl Relic for BloodLedger {
 
     fn on_enemy_death(&self, c: &mut Combat, _dead: usize) {
         c.relic_triggered(self.id());
-        c.next_turn_energy += 1;
+        c.apply_status(Combatant::Player, Status::Energized, 1);
     }
 }

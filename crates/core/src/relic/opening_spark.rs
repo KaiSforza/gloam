@@ -26,6 +26,6 @@ impl Relic for OpeningSpark {
 
     fn on_combat_start(&self, c: &mut Combat) {
         c.relic_triggered(self.id());
-        c.next_turn_energy += 1;
+        c.relic_energy += 1;
     }
 }

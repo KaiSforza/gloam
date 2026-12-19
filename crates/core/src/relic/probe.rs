@@ -4,6 +4,8 @@ use super::{Rarity, Relic, RelicId};
 use crate::card::{Card, CardDef, CardKind};
 use crate::character::Character;
 use crate::combat::Combat;
+use crate::event::Combatant;
+use crate::status::Status;
 
 /// Attacks cost 1 less.
 pub struct ProbeLantern;
@@ -61,7 +63,7 @@ impl Relic for ProbeCandle {
     }
 }
 
-/// Whenever a card is exhausted, gain 1 Energy next turn.
+/// Whenever a card is exhausted, gain 1 Energized.
 pub struct ProbeAsh;
 
 impl Relic for ProbeAsh {
@@ -72,7 +74,7 @@ impl Relic for ProbeAsh {
         "Probe Ash"
     }
     fn description(&self) -> &'static str {
-        "Exhausting gives energy."
+        "Whenever a card is exhausted, gain 1 Energized."
     }
     fn rarity(&self) -> Rarity {
         Rarity::Ancient
@@ -85,6 +87,6 @@ impl Relic for ProbeAsh {
     }
 
     fn on_exhaust(&self, c: &mut Combat, _card: &Card) {
-        c.next_turn_energy += 1;
+        c.apply_status(Combatant::Player, Status::Energized, 1);
     }
 }

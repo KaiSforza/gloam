@@ -76,7 +76,7 @@ These are only offered to the Keeper (the Haunter's relics are offered to both).
 | ---------------- | -------- | --------------------------------------------------- |
 | Keeper's Lantern | starter  | The first card you play each turn costs 1 less      |
 | Soot Lens        | common   | Cards that cost 3 or more cost 1 less               |
-| Wick Clippings   | common   | When you exhaust a card, gain 1 Energy next turn    |
+| Wick Clippings   | common   | When you exhaust a card, gain 1 Energized           |
 | Bottomless Flask | uncommon | X is 1 higher                                       |
 | Banked Flame     | rare     | Unspent Energy (up to 2) carries into the next turn |
 | Ash Crown        | ancient  | Gain 1 Energy each turn. Cards that cost 0 cost 1   |

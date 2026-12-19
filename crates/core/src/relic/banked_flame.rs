@@ -27,7 +27,7 @@ impl Relic for BankedFlame {
     fn on_turn_end(&self, c: &mut Combat) {
         let kept = c.player.energy.clamp(0, 2);
         if kept > 0 {
-            c.next_turn_energy += kept;
+            c.relic_energy += kept;
             c.relic_triggered(self.id());
         }
     }

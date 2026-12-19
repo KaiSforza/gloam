@@ -51,25 +51,25 @@ playable from the main menu, and has 21 cards of his own to be offered (below).
 Shutter is his only dedicated Block card, so many of his others give a little Block
 too.
 
-| Card     | Cost | Effect                           |
-| -------- | ---- | -------------------------------- |
-| Singe    | 1    | Deal 6 damage.                   |
-| Shutter  | 1    | Gain 5 Block.                    |
-| Kindling | 0    | Gain 1 Energy next turn. Draw 1. |
-| Flare    | 0    | Deal 4 damage. Gain 1 Energy.    |
+| Card     | Cost | Effect                        |
+| -------- | ---- | ----------------------------- |
+| Singe    | 1    | Deal 6 damage.                |
+| Shutter  | 1    | Gain 5 Block.                 |
+| Kindling | 0    | Gain 1 Energized. Draw 1.     |
+| Flare    | 0    | Deal 4 damage. Gain 1 Energy. |
 
 ## The Keeper's energy and cost cards
 
 | Card         | Rarity   | Cost | Effect                                                |
 | ------------ | -------- | ---- | ----------------------------------------------------- |
 | Trim Wick    | Common   | 0    | Gain 3 Block. Gain 1 Energy. Exhaust.                 |
-| Bank Coals   | Common   | 1    | Gain 4 Block. Gain 2 Energy next turn.                |
+| Bank Coals   | Common   | 1    | Gain 4 Block. Gain 2 Energized.                       |
 | Cinder Pass  | Common   | 0    | Gain 3 Block. Your next card costs 2 less.            |
 | Stoke        | Common   | 0    | A random card in your hand costs 1 less this turn.    |
 |              |          |      | Draw 1.                                               |
 | Rekindle     | Uncommon | 1    | Gain 5 Block. Cards in your hand cost 1 less this     |
 |              |          |      | turn.                                                 |
-| Lamp Oil     | Uncommon | 1    | Gain 5 Block. Gain 3 Energy next turn. Exhaust.       |
+| Lamp Oil     | Uncommon | 1    | Gain 5 Block. Gain 3 Energized. Exhaust.              |
 | Guttering    | Uncommon | 1    | Gain 4 Block. Gain 2 Energy. Lose 3 HP. Exhaust.      |
 | Wick Trimmer | Rare     | 2    | Power. Your Attacks cost 1 less.                      |
 | Open Flue    | Rare     | 1    | Power. Turn start: a random card in your hand costs 1 |
@@ -189,7 +189,7 @@ plus anything a relic adds, and its text says "X times:" if its effects repeat.
 - **Your next card costs N less.** The next card played this turn, even a free one.
 
 A card shows what it costs right now, on a green badge when that is less than printed.
-The Energy line shows "+N next turn" while some is on its way.
+Energized and Drained show with your other statuses.
 
 ## Upgrades
 

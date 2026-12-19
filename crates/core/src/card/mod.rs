@@ -473,7 +473,7 @@ impl CardDef {
             Effect::EnergyExhausted => vec![text("Gain that much Energy.")],
             Effect::Draw(n) => vec![text(format!("Draw {n}."))],
             Effect::Energy(n) => vec![text(format!("Gain {n} Energy."))],
-            Effect::EnergyNext(n) => vec![text(format!("Gain {n} Energy next turn."))],
+            Effect::EnergyNext(n) => vec![text(format!("Gain {n} Energized."))],
             Effect::CutCostRandom { amount } => vec![text(format!(
                 "A random card in your hand costs {amount} less this turn."
             ))],

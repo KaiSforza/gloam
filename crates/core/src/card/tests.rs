@@ -70,7 +70,7 @@ fn the_keepers_starter_deck_matches_the_design() {
     let text = |id: CardId| id.def().description();
     assert_eq!(text(CardId::Singe), "Deal 6 damage.");
     assert_eq!(text(CardId::Shutter), "Gain 5 Block.");
-    assert_eq!(text(CardId::Kindling), "Gain 1 Energy next turn. Draw 1.");
+    assert_eq!(text(CardId::Kindling), "Gain 1 Energized. Draw 1.");
     assert_eq!(text(CardId::Flare), "Deal 4 damage. Gain 1 Energy.");
 }
 
@@ -91,7 +91,7 @@ fn cost_cut_texts() {
 #[test]
 fn energy_next_turn_text() {
     let text = CardId::ProbeEnergyNext.def().description();
-    assert_eq!(text, "Gain 2 Energy next turn.");
+    assert_eq!(text, "Gain 2 Energized.");
 }
 
 #[test]

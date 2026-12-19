@@ -127,8 +127,9 @@ pub struct Combat {
     in_enemy_phase: bool,
     /// Cards to draw fewer at the start of the next turn.
     draw_penalty: u32,
-    /// Energy that arrives at the start of the next turn, on top of the usual.
-    pub next_turn_energy: i32,
+    /// Extra Energy for the next turn from a relic (Banked Flame, Opening Spark). Not a
+    /// status, so it is never shown.
+    pub(crate) relic_energy: i32,
     /// Cuts to single cards' costs.
     pub cost_cuts: Vec<CostCut>,
     /// The next card played this turn costs this much less.
@@ -301,7 +302,7 @@ impl Combat {
             pending_spawns: Vec::new(),
             in_enemy_phase: false,
             draw_penalty: 0,
-            next_turn_energy: 0,
+            relic_energy: 0,
             cost_cuts: Vec::new(),
             next_card_cut: 0,
             cards_played: 0,
@@ -740,7 +741,14 @@ impl Combat {
         self.cards_played = 0;
         let kept = self.relics.iter().map(|r| r.def().kept_block()).max();
         self.player.block = self.player.block.min(kept.unwrap_or(0));
-        self.player.energy = self.energy_per_turn() + mem::take(&mut self.next_turn_energy);
+        // Energized adds, Drained takes away; either way it is spent. You never start
+        // below 0.
+        let charge = self.player.statuses.get(Status::Energized);
+        if charge != 0 {
+            self.apply_status(Combatant::Player, Status::Energized, -charge);
+        }
+        self.player.energy =
+            (self.energy_per_turn() + charge + mem::take(&mut self.relic_energy)).max(0);
         self.events.push(Event::EnergyChanged {
             energy: self.player.energy,
         });
@@ -942,7 +950,7 @@ impl Combat {
                 self.apply_status(Combatant::Player, status, amount)
             }
             Effect::Draw(n) => self.draw_cards(n),
-            Effect::EnergyNext(n) => self.next_turn_energy += n,
+            Effect::EnergyNext(n) => self.apply_status(Combatant::Player, Status::Energized, n),
             Effect::CutNextCard { amount } => self.next_card_cut += amount,
             Effect::CutCostHand { amount } => {
                 for uid in self.hand.iter().map(|c| c.uid).collect::<Vec<_>>() {

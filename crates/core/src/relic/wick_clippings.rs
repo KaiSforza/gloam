@@ -2,6 +2,8 @@ use super::{Rarity, Relic, RelicId};
 use crate::card::Card;
 use crate::character::Character;
 use crate::combat::Combat;
+use crate::event::Combatant;
+use crate::status::Status;
 
 pub struct WickClippings;
 
@@ -13,7 +15,7 @@ impl Relic for WickClippings {
         "Wick Clippings"
     }
     fn description(&self) -> &'static str {
-        "When you exhaust a card, gain 1 Energy next turn."
+        "When you exhaust a card, gain 1 Energized."
     }
     fn rarity(&self) -> Rarity {
         Rarity::Common
@@ -26,7 +28,7 @@ impl Relic for WickClippings {
     }
 
     fn on_exhaust(&self, c: &mut Combat, _card: &Card) {
-        c.next_turn_energy += 1;
+        c.apply_status(Combatant::Player, Status::Energized, 1);
         c.relic_triggered(self.id());
     }
 }

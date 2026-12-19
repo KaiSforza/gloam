@@ -1126,7 +1126,7 @@ fn bottomless_flask_raises_x() {
 fn wick_clippings_pay_back_for_exhausting() {
     let mut c = keeper_with_relic(RelicId::WickClippings, &[CardId::TrimTheWick]);
     play(&mut c, 0, None);
-    assert_eq!(c.next_turn_energy, 1);
+    assert_eq!(c.player.statuses.get(Status::Energized), 1);
     end_harmlessly(&mut c);
     assert_eq!(c.player.energy, 2 + 1);
 }
@@ -1138,7 +1138,7 @@ fn banked_flame_carries_up_to_two_energy() {
         c.player.energy = left;
         end_harmlessly(&mut c);
         assert_eq!(c.player.energy, 2 + carried, "{left} left");
-        assert_eq!(c.next_turn_energy, 0, "only once");
+        assert_eq!(c.relic_energy, 0, "only once");
     }
 }
 
@@ -1257,7 +1257,7 @@ fn chandelier_sets_off_exhaust_relics_for_every_card() {
         &[CardId::Chandelier, CardId::Singe, CardId::Singe],
     );
     play(&mut c, 0, None);
-    assert_eq!(c.next_turn_energy, 2);
+    assert_eq!(c.player.statuses.get(Status::Energized), 2);
 }
 
 #[test]
@@ -1335,7 +1335,7 @@ fn energy_cards_move_energy() {
     assert_eq!(c.exhaust.len(), 1, "Trim Wick exhausts");
     play(&mut c, 0, None);
     play(&mut c, 0, None);
-    assert_eq!(c.next_turn_energy, 5);
+    assert_eq!(c.player.statuses.get(Status::Energized), 5);
     assert_eq!(c.player.energy, 1);
 }
 
@@ -1410,7 +1410,7 @@ fn the_keeper_can_block_with_more_than_shutter_but_the_starters_are_unchanged() 
     // The starting deck stays as it was.
     assert_eq!(text(CardId::Singe), "Deal 6 damage.");
     assert_eq!(text(CardId::Shutter), "Gain 5 Block.");
-    assert_eq!(text(CardId::Kindling), "Gain 1 Energy next turn. Draw 1.");
+    assert_eq!(text(CardId::Kindling), "Gain 1 Energized. Draw 1.");
     assert_eq!(text(CardId::Flare), "Deal 4 damage. Gain 1 Energy.");
     // Some of the cards he is offered block as well.
     for id in [
@@ -1558,11 +1558,11 @@ fn energy_next_turn_arrives_once() {
     set_hand(&mut c, &[CardId::ProbeEnergyNext]);
     play(&mut c, 0, None);
     assert_eq!(c.player.energy, 1);
-    assert_eq!(c.next_turn_energy, 2);
+    assert_eq!(c.player.statuses.get(Status::Energized), 2);
     c.enemies[0].intent = EnemyMove::WispFlicker;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.player.energy, 4);
-    assert_eq!(c.next_turn_energy, 0);
+    assert_eq!(c.player.statuses.get(Status::Energized), 0);
     c.enemies[0].intent = EnemyMove::WispFlicker;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.player.energy, 2, "only once");
@@ -1574,7 +1574,7 @@ fn queued_energy_stacks() {
     set_hand(&mut c, &[CardId::ProbeEnergyNext, CardId::ProbeEnergyNext]);
     play(&mut c, 0, None);
     play(&mut c, 0, None);
-    assert_eq!(c.next_turn_energy, 4);
+    assert_eq!(c.player.statuses.get(Status::Energized), 4);
 }
 
 // ---- cost cuts -------------------------------------------------------------
@@ -1830,7 +1830,7 @@ fn a_relic_hears_every_exhausted_card() {
     let mut c = keeper_fight(&[RelicId::ProbeAsh], &[LEECH]);
     set_hand(&mut c, &[CardId::Siphon]);
     play(&mut c, 0, None);
-    assert_eq!(c.next_turn_energy, 1);
+    assert_eq!(c.player.statuses.get(Status::Energized), 1);
     // Ethereal at the end of the turn:
     let mut c = keeper_fight(&[RelicId::ProbeAsh], &[LEECH]);
     set_hand(&mut c, &[CardId::Haze]);
@@ -2969,4 +2969,32 @@ fn every_group_survives_random_play_and_conserves_cards() {
             }
         }
     }
+}
+
+#[test]
+fn energized_adds_and_drained_takes_away_once() {
+    let mut c = keeper_fight(&[], &[LEECH]);
+    c.apply_status(Combatant::Player, Status::Energized, 2);
+    end_harmlessly(&mut c);
+    assert_eq!(c.player.energy, 2 + 2, "Energized");
+    assert_eq!(c.player.statuses.get(Status::Energized), 0, "used up");
+    c.apply_status(Combatant::Player, Status::Energized, -1);
+    end_harmlessly(&mut c);
+    assert_eq!(c.player.energy, 2 - 1, "Drained");
+    assert_eq!(c.player.statuses.get(Status::Energized), 0, "used up");
+}
+
+#[test]
+fn drained_never_takes_you_below_zero() {
+    let mut c = keeper_fight(&[], &[LEECH]);
+    c.apply_status(Combatant::Player, Status::Energized, -9);
+    end_harmlessly(&mut c);
+    assert_eq!(c.player.energy, 0);
+}
+
+#[test]
+fn energized_reads_drained_below_zero() {
+    assert_eq!(Status::Energized.name_at(2), "Energized");
+    assert_eq!(Status::Energized.name_at(-1), "Drained");
+    assert!(Status::Energized.is_debuff_at(-1) && !Status::Energized.is_debuff_at(1));
 }
