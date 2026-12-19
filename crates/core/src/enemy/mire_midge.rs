@@ -18,13 +18,7 @@ impl EnemySpec for MireMidge {
         (6, 9)
     }
     fn art(&self) -> &'static [&'static str] {
-        &[
-            "╲╌╲ ▄▄ ╱╌╱",
-            " ╲╲▐◉◉▌╱╱",
-            "   ╰▒▒╯",
-            "    ╰╴",
-            "  ·    ·",
-        ]
+        &["╲╌╲ ▄▄ ╱╌╱", " ╲╲▐◉◉▌╱╱", "   ╰▒▒╯", "    ╰╴", "  ·    ·"]
     }
     fn moves(&self) -> &'static [EnemyMove] {
         &[EnemyMove::MidgeSting, EnemyMove::MidgeDrone]

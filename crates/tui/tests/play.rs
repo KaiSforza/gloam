@@ -164,3 +164,25 @@ fn fights_list_hands_and_enemies_and_ask_for_targets() {
         }
     }
 }
+
+#[test]
+fn the_result_follows_the_fight_it_is_in() {
+    let mut g = Game::new(seed(), Character::Keeper);
+    g.apply("choose 1").unwrap();
+    g.apply("node 1").unwrap();
+    let before = g.result();
+    assert!(before.contains(r#""outcome":"ongoing""#), "{before}");
+    // Hurt in the fight: the result reads the fight's HP, as the header does.
+    g.app.combat.as_mut().unwrap().combat.player.hp = 5;
+    let r = g.result();
+    assert!(r.contains(r#""hp":5"#), "{r}");
+    assert!(g.view().contains("HP 5/"), "{}", g.view());
+    // A lost fight is a lost run, before you press continue.
+    g.app.combat.as_mut().unwrap().combat.player.hp = 0;
+    g.app.combat.as_mut().unwrap().combat.phase = gloam_core::combat::Phase::Lost;
+    let r = g.result();
+    assert!(
+        r.contains(r#""outcome":"lost""#) && r.contains(r#""hp":0"#),
+        "{r}"
+    );
+}

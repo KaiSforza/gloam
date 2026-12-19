@@ -316,19 +316,28 @@ impl Game {
     /// How the run is going, or how it ended, on one line of JSON after `RESULT `.
     pub fn result(&self) -> String {
         let run = &self.app.run;
-        let outcome = if self.is_over() || run.dead || run.won {
+        // In a fight the HP that counts is the fight itself; the run learns it when the fight
+        // ends. A fight that is lost is a run that is lost, before you press continue.
+        let fight = self
+            .app
+            .combat
+            .as_ref()
+            .filter(|_| self.app.screen() == Screen::Combat);
+        let hp = fight.map_or(run.hp, |ui| ui.combat.player.hp.max(0));
+        let fight_lost = fight.is_some_and(|ui| ui.combat.phase == Phase::Lost);
+        let outcome = if fight_lost || self.is_over() || run.dead || run.won {
             if run.won { "won" } else { "lost" }
         } else {
             "ongoing"
         };
         // No clock runs here, so the speed bonus is left out rather than always full.
-        let score = gloam_core::score::score(&run.stats, run.won, run.hp, u64::MAX / 2);
+        let score = gloam_core::score::score(&run.stats, run.won, hp, u64::MAX / 2);
         let json = serde_json::json!({
             "outcome": outcome,
             "seed": run.seed.to_string(),
             "character": run.character.name(),
             "act": run.act,
-            "hp": run.hp,
+            "hp": hp,
             "max_hp": run.max_hp,
             "gold": run.gold,
             "deck": run.deck.len(),
@@ -361,7 +370,7 @@ fn header(app: &App) -> String {
     let relics: Vec<&str> = run.relics.iter().map(|r| r.name()).collect();
     // In a fight the HP that counts is the fight''s, which the run only learns at its end.
     let hp = match (app.screen(), app.combat.as_ref()) {
-        (Screen::Combat, Some(ui)) => ui.combat.player.hp,
+        (Screen::Combat, Some(ui)) => ui.combat.player.hp.max(0),
         _ => run.hp,
     };
     format!(

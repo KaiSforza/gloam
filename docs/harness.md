@@ -81,7 +81,8 @@ size and relics. Then the screen itself, ending with what you can do.
 When the run is over a `RESULT` line is printed: one line of JSON with the outcome
 (`won`, `lost` or `ongoing`), seed, character, act, HP, gold, deck and relic counts,
 rooms, enemies, elites and bosses beaten, the score and the number of commands. It is
-the line to collect when running many games. The score leaves out the speed bonus, since
+the line to collect when running many games. In a fight, `hp` is the fight's HP, and a
+fight you have lost already reads `lost`, before you press `continue`. The score leaves out the speed bonus, since
 no clock runs here.
 
 ## Limits
