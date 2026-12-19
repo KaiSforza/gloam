@@ -1161,7 +1161,11 @@ fn the_end_turn_button_is_big() {
     assert!(r.right() <= W && r.bottom() <= H);
     // It is drawn as a framed button.
     let rows: Vec<&str> = text.lines().collect();
-    assert!(rows[r.y as usize].contains('┏'), "{}", rows[r.y as usize]);
+    assert!(rows[r.y as usize].contains('╭'), "{}", rows[r.y as usize]);
+    assert!(
+        rows[r.y as usize].contains("Turn 1"),
+        "the turn is on the button"
+    );
 }
 
 #[test]
@@ -2494,9 +2498,10 @@ fn a_dying_cluster_is_replaced_on_screen_and_logged() {
     key(&mut app, KeyCode::Enter); // aim
     key(&mut app, KeyCode::Enter); // at the first enemy
     let text = render(&mut app);
-    assert!(text.contains("Sporeling"), "{text}");
-    assert!(text.contains("A Sporeling appears"), "{text}");
     assert!(!text.contains("Spore Cluster"), "{text}");
+    ch(&mut app, 'c');
+    let text = render(&mut app);
+    assert!(text.contains("A Sporeling appears"), "{text}");
 }
 
 #[test]
@@ -2510,8 +2515,10 @@ fn stealing_is_logged_and_the_card_comes_back() {
         c.enemies[0].intent = EnemyMove::RatSteal;
     }
     ch(&mut app, 'e');
+    ch(&mut app, 'c');
     let text = render(&mut app);
     assert!(text.contains("steals"), "{text}");
+    ch(&mut app, 'c');
     {
         let c = &mut app.combat.as_mut().unwrap().combat;
         c.enemies[0].hp = 1;
@@ -2519,6 +2526,7 @@ fn stealing_is_logged_and_the_card_comes_back() {
     set_hand(&mut app, &[CardId::Cut]);
     key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Enter);
+    ch(&mut app, 'c');
     let text = render(&mut app);
     assert!(text.contains("returned to your discard pile"), "{text}");
 }
@@ -5390,7 +5398,21 @@ fn c_opens_the_combat_log_and_it_scrolls() {
         "hidden normally
 {text}"
     );
-    assert!(text.contains("c: full log"), "{text}");
+    assert!(
+        !text.contains("Entry number"),
+        "no log lines on the combat screen\n{text}"
+    );
+    assert!(text.contains(" Log "), "the Log button, top right\n{text}");
+    assert!(
+        text.contains("c log"),
+        "and its key, along the bottom\n{text}"
+    );
+    let top = text.lines().next().unwrap();
+    assert!(top.find(" Log ") < top.find(" Map "), "{top}");
+    assert!(
+        text.contains("Turn 1") && text.contains("╭"),
+        "turn on the end turn button"
+    );
     ch(&mut app, 'c');
     assert_eq!(app.overlay, Some(gloam_tui::app::Overlay::Log));
     let text = render(&mut app);

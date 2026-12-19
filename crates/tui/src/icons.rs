@@ -26,6 +26,7 @@ pub const UPGRADE: char = ''; // arrow-up
 pub const REMOVE: char = ''; // trash
 pub const RELIC: char = ''; // star
 pub const MAP: char = ''; // map
+pub const LOG: char = ''; // file-text-o
 pub const GEAR: char = ''; // cog = '\u{f013}'; // cog
 
 /// The glyph for a kind of room.

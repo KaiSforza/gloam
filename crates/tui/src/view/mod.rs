@@ -309,6 +309,22 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
         fg(theme::TEXT)
     };
     f.render_widget(Paragraph::new(Line::styled(map, map_style)), map_rect);
+    // The combat log, in a fight, beside the map.
+    if app.combat.is_some() && app.screen() == Screen::Combat {
+        let log = format!(" {} Log ", icons::LOG);
+        let log_w = log.chars().count() as u16;
+        let log_rect = Rect::new(map_rect.x.saturating_sub(log_w + 1), area.y, log_w, 1);
+        let log_style = if app.overlay == Some(crate::app::Overlay::Log) {
+            Style::new().fg(Color::Black).bg(theme::SELECT)
+        } else {
+            fg(theme::TEXT)
+        };
+        f.render_widget(Paragraph::new(Line::styled(log, log_style)), log_rect);
+        app.hits.push(HitRegion {
+            rect: log_rect,
+            hit: Hit::Log,
+        });
+    }
     app.hits.push(HitRegion {
         rect: map_rect,
         hit: Hit::MapButton,

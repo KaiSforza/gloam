@@ -53,18 +53,26 @@ pub fn draw(
     anchors.center = stage;
 
     draw_stage(f, stage, run.character, ui, hits, anchors, anim);
-    // The log leaves the right end of its row to the End Turn button.
-    let log = Rect::new(
-        mid.x,
-        mid.y,
-        mid.width.saturating_sub(BUTTON_W + 3),
-        mid.height,
-    );
-    draw_log(f, log, ui);
-    hits.push(HitRegion {
-        rect: Rect::new(log.x, log.y, log.width, log.height.min(2)),
-        hit: Hit::Log,
-    });
+    // The combat log is hidden (the Log button, top right, or `c`); this row is for the
+    // aiming and discarding bars, to the left of the End Turn button.
+    if let Some((text, color)) = mode_bar(ui) {
+        let bar = Rect::new(
+            mid.x,
+            mid.y + mid.height / 2,
+            mid.width.saturating_sub(BUTTON_W + 3),
+            1,
+        );
+        let style = Style::new()
+            .fg(Color::Rgb(0, 0, 0))
+            .bg(color)
+            .add_modifier(Modifier::BOLD);
+        f.render_widget(
+            Paragraph::new(Line::styled(text, style))
+                .style(style)
+                .alignment(Alignment::Center),
+            bar,
+        );
+    }
     draw_end_turn(f, mid, ui, hits);
     draw_hand(f, hand, ui, hits, anchors, anim, tip_ok);
     draw_bottom(f, bottom, ui, hits, anchors, anim);
@@ -549,7 +557,7 @@ fn prompt(ui: &CombatUi) -> Line<'static> {
         );
     }
     Line::styled(
-        "←/→ or 1-9 select   Enter play   e end turn   d deck   m map   p piles   o options   q quit",
+        "←/→ 1-9 select  Enter play  e end turn  c log  d deck  m map  p piles  o options  q quit",
         fg(theme::DIM),
     )
 }
@@ -596,51 +604,6 @@ fn tint_border(f: &mut Frame, rect: Rect, color: Color) {
             if edge(buf[(x, y)].symbol()) {
                 buf[(x, y)].set_style(Style::new().fg(color).add_modifier(Modifier::BOLD));
             }
-        }
-    }
-}
-
-fn draw_log(f: &mut Frame, area: Rect, ui: &CombatUi) {
-    let n = ui.log.len();
-    let recent = &ui.log[n.saturating_sub(2)..];
-    let mut lines: Vec<Line<'static>> = Vec::new();
-    for (i, l) in recent.iter().enumerate() {
-        let newest = i + 1 == recent.len();
-        let color = if l.starts_with('!') {
-            theme::BAD
-        } else if newest {
-            theme::TEXT
-        } else {
-            theme::DIM
-        };
-        lines.push(Line::styled(format!("  {l}"), fg(color)));
-    }
-    while lines.len() < 2 {
-        lines.insert(0, Line::raw(""));
-    }
-    // Where the rest of the log is.
-    f.render_widget(
-        Paragraph::new(Line::styled("c: full log ", fg(theme::DIM))).alignment(Alignment::Right),
-        Rect::new(area.x, area.y, area.width, 1),
-    );
-    match mode_bar(ui) {
-        Some((text, color)) => {
-            f.render_widget(Paragraph::new(lines), area);
-            let bar = Rect::new(area.x, area.y + 2, area.width, 1);
-            let style = Style::new()
-                .fg(Color::Rgb(0, 0, 0))
-                .bg(color)
-                .add_modifier(Modifier::BOLD);
-            f.render_widget(
-                Paragraph::new(Line::styled(text, style))
-                    .style(style)
-                    .alignment(Alignment::Center),
-                bar,
-            );
-        }
-        None => {
-            lines.push(prompt(ui).alignment(Alignment::Left));
-            f.render_widget(Paragraph::new(lines), area);
         }
     }
 }
@@ -729,9 +692,22 @@ fn draw_end_turn(f: &mut Frame, area: Rect, ui: &CombatUi, hits: &mut Vec<HitReg
     } else {
         (fg(theme::DIM), fg(theme::DIM))
     };
+    // The turn number rides on the button's top edge, with the icon of the room.
+    let room = match ui.kind {
+        RoomKind::Normal => NodeKind::Fight,
+        RoomKind::Elite => NodeKind::Elite,
+        RoomKind::Boss => NodeKind::Boss,
+    };
     let block = Block::bordered()
-        .border_type(BorderType::Thick)
-        .style(block_style);
+        .border_type(BorderType::Rounded)
+        .style(block_style)
+        .title(
+            Line::styled(
+                format!(" {} Turn {} ", icons::room(room), c.turn),
+                text_style,
+            )
+            .centered(),
+        );
     let inner = block.inner(button);
     f.render_widget(block, button);
     f.render_widget(
@@ -856,22 +832,20 @@ fn draw_bottom(
         draw_pile_button(f, exhaust_rect, exhaust_label, hits, color);
     }
 
-    let room = match ui.kind {
-        RoomKind::Normal => NodeKind::Fight,
-        RoomKind::Elite => NodeKind::Elite,
-        RoomKind::Boss => NodeKind::Boss,
-    };
-    let turn = format!("{} Turn {}", icons::room(room), c.turn);
-    let turn_x = anchors.draw_pile.right() + 5;
-    f.render_widget(
-        Paragraph::new(Line::styled(turn.clone(), fg(theme::DIM))),
-        Rect::new(
-            turn_x,
-            area.bottom().saturating_sub(2),
-            turn.chars().count() as u16,
-            1,
-        ),
-    );
+    // The keys, along the very bottom between the piles.
+    let from = anchors.draw_pile.right() + 2;
+    let to = if c.exhaust.is_empty() {
+        discard_rect.x
+    } else {
+        exhaust_rect.x
+    }
+    .saturating_sub(1);
+    if to > from {
+        f.render_widget(
+            Paragraph::new(prompt(ui)),
+            Rect::new(from, area.bottom().saturating_sub(1), to - from, 1),
+        );
+    }
 }
 
 fn draw_banner(f: &mut Frame, stage: Rect, run: &Run, ui: &CombatUi, hits: &mut Vec<HitRegion>) {

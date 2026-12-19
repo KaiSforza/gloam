@@ -99,7 +99,7 @@ Keyboard and mouse both work everywhere.
 | Options   | `o`, then arrows and Enter             | Click the gear, top right       |
 | Map view  | `m` shows the map (to look at)         | Click Map, top right            |
 | Combat    | `p` draw, discard and exhaust piles    | Click a pile, or the deck count |
-|           | `c` the full combat log (scrolls)      | Click the log lines             |
+|           | `c` the full combat log (scrolls)      | Click Log, top right            |
 |           | `u` (in a viewer) show all upgraded    |                                 |
 | Menus     | Arrows or hjkl move, `1`-`9` jump      | Hover highlights, click chooses |
 |           | Enter or Space choose, Esc go back     | Right-click goes back           |
@@ -119,7 +119,8 @@ whatever you are doing, even in a fight: it is only for looking. Point at any ro
 the mouse, clickable or not, and the way to it from where you stand lights up.
 `p` shows what is in
 this fight's draw, discard and exhaust piles. They are different things, so they have
-different keys. `c` opens the combat log: everything said this fight (the last 1000
+different keys. `c` (or the Log button, top right) opens the combat log, which is hidden
+otherwise: everything said this fight (the last 1000
 lines), newest at the bottom. Up/Down, PgUp/PgDn or the wheel scroll back, Home goes to the
 oldest line and End to the newest. Esc, `c` or a click closes it.
 
