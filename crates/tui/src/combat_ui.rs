@@ -218,10 +218,12 @@ impl CombatUi {
             return;
         }
         if !self.combat.can_play(hand_index) {
-            self.log.push(format!(
-                "! {}",
-                action_error_text(ActionError::NotEnoughEnergy)
-            ));
+            let why = if self.combat.hand[hand_index].def().unplayable {
+                ActionError::Unplayable
+            } else {
+                ActionError::NotEnoughEnergy
+            };
+            self.log.push(format!("! {}", action_error_text(why)));
             return;
         }
         let def = self.combat.hand[hand_index].def();

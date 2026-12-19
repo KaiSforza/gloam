@@ -359,13 +359,18 @@ fn header(app: &App) -> String {
         .map(|id| format!(" floor {}", run.map.node(id).floor + 1))
         .unwrap_or_default();
     let relics: Vec<&str> = run.relics.iter().map(|r| r.name()).collect();
+    // In a fight the HP that counts is the fight''s, which the run only learns at its end.
+    let hp = match (app.screen(), app.combat.as_ref()) {
+        (Screen::Combat, Some(ui)) => ui.combat.player.hp,
+        _ => run.hp,
+    };
     format!(
         "== {:?}  {} · seed {} · act {}{floor} · HP {}/{} · {} gold · {} cards · relics: {}",
         app.screen(),
         run.character.name(),
         run.seed,
         run.act,
-        run.hp,
+        hp,
         run.max_hp,
         run.gold,
         run.deck.len(),

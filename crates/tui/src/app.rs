@@ -1335,7 +1335,7 @@ impl App {
                     v.push(
                         Entry::new(
                             Choice::RewardCard(i),
-                            format!("{}  [{}]", def.name, def.cost),
+                            format!("{}  [{}]", def.display_name(), def.cost),
                             def.description(),
                         )
                         .color(theme::kind_color(def.kind)),

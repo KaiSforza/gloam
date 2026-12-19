@@ -236,6 +236,14 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
         Some(p) => run.map.node(p).floor + 1,
         None => 0,
     };
+    // In a fight, the fight's HP (as the animation has got to it): the run only learns
+    // it when the fight is over.
+    let hp = match (app.screen(), app.combat.as_ref()) {
+        (Screen::Combat, Some(ui)) => app
+            .anim
+            .hp(gloam_core::event::Combatant::Player, ui.combat.player.hp),
+        _ => run.hp,
+    };
     let sep = || Span::styled("  │  ", fg(theme::DIM));
     let mut spans = vec![
         Span::styled(" GLOAM", bold(theme::ACCENT)),
@@ -259,7 +267,7 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
     }
     spans.extend([
         sep(),
-        Span::styled(format!("HP {}/{}", run.hp, run.max_hp), fg(theme::HP)),
+        Span::styled(format!("HP {hp}/{}", run.max_hp), fg(theme::HP)),
         sep(),
         Span::styled(format!("Gold {}", run.gold), fg(theme::GOLD)),
         sep(),

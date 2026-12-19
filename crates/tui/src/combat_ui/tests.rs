@@ -185,6 +185,19 @@ fn unaffordable_cards_explain_themselves() {
 }
 
 #[test]
+fn unplayable_cards_say_so_not_that_you_lack_energy() {
+    let mut u = ui(&[LEECH]);
+    set_hand(&mut u, &[CardId::Gnaw]);
+    u.play_selected();
+    assert_eq!(u.combat.hand.len(), 1);
+    assert!(
+        u.log.last().unwrap().contains("can't be played"),
+        "{:?}",
+        u.log.last()
+    );
+}
+
+#[test]
 fn discard_phase_discards_the_chosen_card() {
     let mut u = ui(&[LEECH]);
     set_hand(&mut u, &[CardId::Fade, CardId::Cut, CardId::Shroud]);
