@@ -320,6 +320,10 @@ pub enum Pick {
 pub enum Choice {
     Boon(usize),
     Gold,
+    /// Open the picker over the spoils to choose one of the cards on offer.
+    RewardCards,
+    /// Close that picker without choosing.
+    CloseCards,
     RewardCard(usize),
     RewardRelic,
     /// Close the rewards screen and return to the map; unclaimed rewards stay
@@ -495,6 +499,8 @@ pub struct App {
     /// Whether the rewards screen is showing. Closing it (to look at the map)
     /// doesn't forfeit anything; that only happens on entering the next room.
     pub rewards_open: bool,
+    /// The card picker is open over the spoils.
+    pub reward_cards_open: bool,
     pub notice: Option<String>,
     /// Asking whether to quit. Nothing else reacts while this is open.
     pub confirm_quit: bool,
@@ -571,6 +577,7 @@ impl App {
             pick_preview: None,
             show_upgrades: false,
             rewards_open: false,
+            reward_cards_open: false,
             notice: None,
             confirm_quit: false,
             confirm_sel: ConfirmSel::No,
@@ -1086,51 +1093,7 @@ impl App {
                     .color(color)
                 })
                 .collect(),
-            Screen::Rewards => {
-                let mut v = Vec::new();
-                if let Some(rw) = &run.rewards {
-                    if let Some(g) = rw.gold {
-                        v.push(
-                            Entry::new(Choice::Gold, format!("{g} gold"), "Take the gold.")
-                                .color(theme::GOLD),
-                        );
-                    }
-                    if let Some(cards) = &rw.cards {
-                        for (i, id) in cards.iter().enumerate() {
-                            let def = id.def();
-                            v.push(
-                                Entry::new(
-                                    Choice::RewardCard(i),
-                                    format!("{}  [{}]", def.name, def.cost),
-                                    def.description(),
-                                )
-                                .color(theme::kind_color(def.kind)),
-                            );
-                        }
-                    }
-                    if let Some(r) = rw.relic {
-                        v.push(
-                            Entry::new(
-                                Choice::RewardRelic,
-                                format!("Relic: {}", r.name()),
-                                r.description(),
-                            )
-                            .preview(Some(Preview::Relic(r)))
-                            .color(theme::ACCENT),
-                        );
-                    }
-                }
-                v.push(Entry::new(
-                    Choice::Proceed,
-                    if run.act_complete { "Continue" } else { "Continue to the map" },
-                    if run.act_complete {
-                        "Review unclaimed rewards before leaving this act."
-                    } else {
-                        "Leave the rest for now. You can come back for it until you enter the next room."
-                    },
-                ));
-                v
-            }
+            Screen::Rewards => self.reward_entries(self.cards_open()),
             Screen::Rest => {
                 let heal = (run.max_hp * REST_HEAL_PERCENT / 100)
                     .max(1)
@@ -1338,6 +1301,94 @@ impl App {
         }
     }
 
+    /// Shut the card picker and put the cursor back on the way into it.
+    fn close_card_picker(&mut self) {
+        self.reward_cards_open = false;
+        self.cursor = self
+            .entries()
+            .iter()
+            .position(|e| e.choice == Choice::RewardCards)
+            .unwrap_or(0);
+    }
+
+    /// The card picker over the spoils is open (and there are cards to pick from).
+    pub fn cards_open(&self) -> bool {
+        self.reward_cards_open && self.run.rewards.as_ref().is_some_and(|r| r.cards.is_some())
+    }
+
+    /// The spoils: the gold, a way to choose a card, the relic, and always last the way
+    /// out. With the picker open it is the cards on offer and a way back instead.
+    pub fn reward_entries(&self, picking_a_card: bool) -> Vec<Entry> {
+        let run = &self.run;
+        let mut v = Vec::new();
+        if let Some(rw) = &run.rewards {
+            if picking_a_card {
+                for (i, id) in rw.cards.iter().flatten().enumerate() {
+                    let def = id.def();
+                    v.push(
+                        Entry::new(
+                            Choice::RewardCard(i),
+                            format!("{}  [{}]", def.name, def.cost),
+                            def.description(),
+                        )
+                        .color(theme::kind_color(def.kind)),
+                    );
+                }
+                v.push(Entry::new(
+                    Choice::CloseCards,
+                    "Back",
+                    "Close this without taking a card.",
+                ));
+                return v;
+            }
+            if let Some(g) = rw.gold {
+                v.push(
+                    Entry::new(
+                        Choice::Gold,
+                        format!("{} {g} gold", icons::GOLD),
+                        "Take the gold.",
+                    )
+                    .color(theme::GOLD),
+                );
+            }
+            if let Some(cards) = &rw.cards {
+                v.push(
+                    Entry::new(
+                        Choice::RewardCards,
+                        format!("{} Add a card to your deck", icons::DECK),
+                        format!("Choose one of {} cards, or none.", cards.len()),
+                    )
+                    .color(theme::TEXT),
+                );
+            }
+            if let Some(r) = rw.relic {
+                v.push(
+                    Entry::new(
+                        Choice::RewardRelic,
+                        format!("Relic: {}", r.name()),
+                        r.description(),
+                    )
+                    .preview(Some(Preview::Relic(r)))
+                    .color(theme::ACCENT),
+                );
+            }
+        }
+        v.push(Entry::new(
+            Choice::Proceed,
+            if run.act_complete {
+                "Continue"
+            } else {
+                "Continue to the map"
+            },
+            if run.act_complete {
+                "Review unclaimed rewards before leaving this act."
+            } else {
+                "Leave the rest for now. You can come back for it until you enter the next room."
+            },
+        ));
+        v
+    }
+
     /// Show a claimed reward heading for the deck, the gold or the relics.
     fn animate_claim(
         &mut self,
@@ -1408,14 +1459,28 @@ impl App {
                 r
             }
             Choice::Gold => self.run.claim_gold(),
-            Choice::RewardCard(i) => self.run.claim_card(i),
+            Choice::RewardCards => {
+                self.reward_cards_open = true;
+                self.cursor = 0;
+                Ok(())
+            }
+            Choice::CloseCards => {
+                self.close_card_picker();
+                Ok(())
+            }
+            Choice::RewardCard(i) => {
+                self.reward_cards_open = false;
+                self.run.claim_card(i)
+            }
             Choice::RewardRelic => self.run.claim_relic(),
             Choice::Proceed => {
                 self.rewards_open = false;
+                self.reward_cards_open = false;
                 Ok(())
             }
             Choice::ReviewRewards => {
                 self.rewards_open = self.run.rewards.is_some();
+                self.reward_cards_open = false;
                 Ok(())
             }
             Choice::RestHeal => self.run.rest_heal().map(|_| ()),
@@ -2409,7 +2474,11 @@ impl App {
                 self.cursor = n.min(len.saturating_sub(1));
             }
             KeyCode::Enter | KeyCode::Char(' ') => self.activate_cursor(),
-            // Esc on the rewards screen is the same as continuing to the map.
+            // Esc closes the card picker; on the spoils themselves it is the same as
+            // continuing to the map.
+            KeyCode::Esc if self.screen() == Screen::Rewards && self.cards_open() => {
+                self.close_card_picker();
+            }
             KeyCode::Esc if self.screen() == Screen::Rewards => {
                 self.rewards_open = false;
             }
@@ -2789,7 +2858,10 @@ impl App {
             Hit::Return => self.return_to_room(),
             Hit::Options => self.open_options(),
             Hit::Relic(_) | Hit::OptRow(_) | Hit::Player | Hit::MapNode(_) => {}
-            Hit::Rewards => self.rewards_open = self.run.rewards.is_some(),
+            Hit::Rewards => {
+                self.rewards_open = self.run.rewards.is_some();
+                self.reward_cards_open = false;
+            }
             Hit::ConfirmYes
             | Hit::ConfirmMenu
             | Hit::ConfirmNo

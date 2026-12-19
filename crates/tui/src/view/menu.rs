@@ -197,7 +197,8 @@ fn score_lines(app: &App) -> Vec<Line<'static>> {
     lines
 }
 
-/// Rewards: the card choices are shown as real cards, everything else as a list.
+/// Rewards: a short list (gold, a way to choose a card, the relic) with the way out always
+/// at the bottom. Choosing a card opens a picker over it, with the cards as real cards.
 fn draw_rewards(
     f: &mut Frame,
     area: Rect,
@@ -207,8 +208,17 @@ fn draw_rewards(
     entries: &[Entry],
     cursor: usize,
 ) {
+    let picking = app.cards_open();
+    // The spoils themselves, whether or not the picker is open over them.
+    let menu: Vec<Entry> = if picking {
+        app.reward_entries(false)
+    } else {
+        entries.to_vec()
+    };
+    // Room for the list and the way out, and for the picker over it.
+    let want = (menu.len() as u16 * ROWS_PER_ENTRY + 6).max(CARD_H + 11);
     // Wide enough to leave room beside the cards for the card's tooltip.
-    let rect = centered(area, REWARDS_W, 37);
+    let rect = centered(area, REWARDS_W, want.min(area.height));
     let block = Block::bordered()
         .border_type(BorderType::Rounded)
         .border_style(fg(theme::ACCENT))
@@ -220,7 +230,51 @@ fn draw_rewards(
         Rect::new(inner.x + 2, inner.y + 1, inner.width.saturating_sub(4), 2),
     );
 
-    // Cards, side by side.
+    // The list from the top; the last entry (the way out) is pinned to the bottom.
+    let mut looked_at: Option<(usize, Rect)> = None;
+    let last = menu.len().saturating_sub(1);
+    for (i, e) in menu.iter().enumerate() {
+        let y = if i == last {
+            inner.bottom().saturating_sub(ROWS_PER_ENTRY)
+        } else {
+            inner.y + 3 + i as u16 * ROWS_PER_ENTRY
+        };
+        if y + ROWS_PER_ENTRY > inner.bottom() {
+            break;
+        }
+        let row = Rect::new(
+            inner.x + 1,
+            y,
+            inner.width.saturating_sub(2),
+            ROWS_PER_ENTRY - 1,
+        );
+        // Under the picker nothing is selected or clickable.
+        let selected = !picking && i == cursor;
+        draw_entry(f, row, e, selected, app.anim.pulse(i));
+        if !picking {
+            app.hits.push(HitRegion {
+                rect: row,
+                hit: Hit::Choice(i),
+            });
+            if selected {
+                looked_at = Some((i, row));
+            }
+        }
+    }
+    if let Some((i, row)) = looked_at
+        && let Some(p) = entries.get(i).map(|e| e.previews.as_slice())
+        && !p.is_empty()
+        && app.tip_ready(i)
+    {
+        draw_previews(f, row, p);
+    }
+    if picking {
+        draw_card_picker(f, inner, app, entries, cursor);
+    }
+}
+
+/// The card choices as real cards in a popup over the spoils, with a way back below them.
+fn draw_card_picker(f: &mut Frame, inner: Rect, app: &mut App, entries: &[Entry], cursor: usize) {
     let cards: Vec<(usize, CardRef)> = entries
         .iter()
         .enumerate()
@@ -237,8 +291,19 @@ fn draw_rewards(
         .collect();
     let step = CARD_W + 2;
     let total = (cards.len() as u16 * step).saturating_sub(2);
-    let x0 = inner.x + inner.width.saturating_sub(total) / 2;
-    let card_y = inner.y + 3;
+    let w = (total + 8).max(40);
+    let h = CARD_H + 7;
+    let pop = centered(inner, w.min(inner.width), h.min(inner.height));
+    f.render_widget(ratatui::widgets::Clear, pop);
+    let block = Block::bordered()
+        .border_type(BorderType::Thick)
+        .border_style(bold(theme::SELECT))
+        .title(Line::styled(" Choose a card ", bold(theme::TEXT)));
+    let inside = block.inner(pop);
+    f.render_widget(block, pop);
+
+    let x0 = inside.x + inside.width.saturating_sub(total) / 2;
+    let card_y = inside.y + 1;
     let mut tip: Option<CardRef> = None;
     for (slot, (i, card)) in cards.iter().enumerate() {
         let selected = *i == cursor;
@@ -268,32 +333,16 @@ fn draw_rewards(
         });
     }
 
-    // Explain the highlighted card in a popup to the right of the whole row,
-    // so it never hides the other choices.
-    if let Some(card) = tip {
-        let last = Rect::new(x0 + total.saturating_sub(CARD_W), card_y, CARD_W, CARD_H);
-        draw_card_tooltip(f, inner, last, TipSide::Beside, card);
-    }
-
-    // Everything else as rows below the cards.
-    let list_y = if cards.is_empty() {
-        card_y
-    } else {
-        card_y + CARD_H + 2
-    };
-    let mut row_y = list_y;
-    let mut looked_at: Option<Rect> = None;
-    for (i, e) in entries.iter().enumerate() {
-        if matches!(e.choice, Choice::RewardCard(_)) {
-            continue;
-        }
-        if row_y + ROWS_PER_ENTRY > inner.bottom() {
-            break;
-        }
+    // The way back, under the cards.
+    if let Some((i, e)) = entries
+        .iter()
+        .enumerate()
+        .find(|(_, e)| e.choice == Choice::CloseCards)
+    {
         let row = Rect::new(
-            inner.x + 1,
-            row_y,
-            inner.width.saturating_sub(2),
+            inside.x + 1,
+            inside.bottom().saturating_sub(ROWS_PER_ENTRY),
+            inside.width.saturating_sub(2),
             ROWS_PER_ENTRY - 1,
         );
         draw_entry(f, row, e, i == cursor, app.anim.pulse(i));
@@ -301,18 +350,12 @@ fn draw_rewards(
             rect: row,
             hit: Hit::Choice(i),
         });
-        if i == cursor {
-            looked_at = Some(row);
-        }
-        row_y += ROWS_PER_ENTRY;
     }
-    if let (Some(row), Some(p)) = (
-        looked_at,
-        entries.get(cursor).map(|e| e.previews.as_slice()),
-    ) && !p.is_empty()
-        && app.tip_ready(cursor)
-    {
-        draw_previews(f, row, p);
+
+    // Explain the highlighted card in a popup to the right of the whole row.
+    if let Some(card) = tip {
+        let last = Rect::new(x0 + total.saturating_sub(CARD_W), card_y, CARD_W, CARD_H);
+        draw_card_tooltip(f, inner, last, TipSide::Beside, card);
     }
 }
 

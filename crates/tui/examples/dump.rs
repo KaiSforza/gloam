@@ -405,6 +405,11 @@ fn main() {
     press(&mut app, KeyCode::Enter);
     if want("rewards") {
         println!("=== rewards ===\n{}", text(&mut app));
+        // The card picker over the spoils.
+        press(&mut app, KeyCode::Down);
+        press(&mut app, KeyCode::Enter);
+        println!("=== rewards: choosing a card ===\n{}", text(&mut app));
+        press(&mut app, KeyCode::Esc);
     }
     // Skip, and come back to the map with the rewards still on offer.
     press(&mut app, KeyCode::Esc);

@@ -534,6 +534,10 @@ fn a_card_choice_boon_opens_the_card_rewards_screen() {
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.screen(), Screen::Rewards);
     let text = render(&mut app);
+    assert!(text.contains("Add a card to your deck"), "{text}");
+    key(&mut app, KeyCode::Enter); // opens the picker
+    assert_eq!(app.run.deck.len(), deck, "nothing is taken yet");
+    let text = render(&mut app);
     for c in app.run.rewards.as_ref().unwrap().cards.as_ref().unwrap() {
         assert!(
             text.contains(c.def().name),
@@ -1334,6 +1338,102 @@ fn skipped_rewards_can_be_reopened_from_the_map() {
     assert!(text.contains("Unclaimed rewards"), "{text}");
     assert!(text.contains("a card"), "{text}");
     assert!(!text.contains("gold,"), "gold is already taken\n{text}");
+}
+
+#[test]
+fn the_spoils_are_a_short_list_with_icons_and_the_way_out_at_the_bottom() {
+    use gloam_tui::app::Choice;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    win_the_fight(&mut app);
+    let text = render(&mut app);
+    let titles: Vec<String> = app.entries().iter().map(|e| e.title.clone()).collect();
+    assert!(titles[0].starts_with(gloam_tui::icons::GOLD), "{titles:?}");
+    assert!(
+        titles[1].starts_with(gloam_tui::icons::DECK) && titles[1].contains("Add a card"),
+        "{titles:?}"
+    );
+    assert!(text.contains("Add a card to your deck"), "{text}");
+    // The cards themselves are not on the screen until you ask.
+    for c in app.run.rewards.as_ref().unwrap().cards.as_ref().unwrap() {
+        assert!(
+            !text.contains(c.def().name),
+            "{} showing\n{text}",
+            c.def().name
+        );
+    }
+    // Whatever is on offer, Continue is last, on the bottom row of the window.
+    let n = app.entries().len();
+    assert_eq!(app.entries()[n - 1].choice, Choice::Proceed);
+    let y = |i: usize| {
+        app.hits
+            .iter()
+            .find(|h| h.hit == Hit::Choice(i))
+            .map(|h| h.rect.y)
+            .unwrap()
+    };
+    assert!(
+        y(n - 1) > y(n - 2) + 3,
+        "pinned to the bottom, not just below the rest"
+    );
+}
+
+#[test]
+fn choosing_a_card_opens_a_picker_that_can_be_closed() {
+    use gloam_tui::app::Choice;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    win_the_fight(&mut app);
+    let deck = app.run.deck.len();
+    let names: Vec<&str> = app
+        .run
+        .rewards
+        .as_ref()
+        .unwrap()
+        .cards
+        .as_ref()
+        .unwrap()
+        .iter()
+        .map(|c| c.def().name)
+        .collect();
+    key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Enter);
+    assert!(app.cards_open());
+    let text = render(&mut app);
+    assert!(text.contains("Choose a card"), "{text}");
+    for n in &names {
+        assert!(text.contains(n), "{n} missing\n{text}");
+    }
+    let choices: Vec<Choice> = app.entries().iter().map(|e| e.choice).collect();
+    assert_eq!(choices.last(), Some(&Choice::CloseCards));
+    // Esc closes it with nothing taken, back on the way in.
+    key(&mut app, KeyCode::Esc);
+    assert!(!app.cards_open());
+    assert_eq!(app.screen(), Screen::Rewards);
+    assert_eq!(app.run.deck.len(), deck);
+    assert_eq!(app.entries()[app.cursor].choice, Choice::RewardCards);
+    assert!(!render(&mut app).contains("Choose a card"));
+    // So does its Back entry.
+    key(&mut app, KeyCode::Enter);
+    let back = app.entries().len() - 1;
+    render(&mut app);
+    click_hit(&mut app, Hit::Choice(back));
+    assert!(!app.cards_open());
+    // And taking a card closes it too, and spends the offer.
+    app.cursor = app
+        .entries()
+        .iter()
+        .position(|e| e.choice == Choice::RewardCards)
+        .unwrap();
+    key(&mut app, KeyCode::Enter);
+    assert!(app.cards_open());
+    key(&mut app, KeyCode::Enter);
+    assert!(!app.cards_open());
+    assert_eq!(app.run.deck.len(), deck + 1);
+    assert!(
+        app.run.rewards.as_ref().is_none_or(|r| r.cards.is_none()),
+        "the cards are gone"
+    );
 }
 
 #[test]
@@ -2172,7 +2272,8 @@ fn the_card_rewards_explain_the_card_you_look_at_after_a_pause() {
     app.tick(2000);
     let text = render(&mut app);
     assert!(!text.contains("Upgrade"), "{text}");
-    key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Down); // the way to the cards
+    key(&mut app, KeyCode::Enter);
     assert!(!render(&mut app).contains("Upgrade"), "not yet");
     app.tick(700);
     let text = render(&mut app);
@@ -2810,7 +2911,8 @@ fn claiming_a_reward_card_flies_it_to_the_deck() {
     win_the_fight(&mut app);
     assert_eq!(app.screen(), Screen::Rewards);
     settle(&mut app);
-    key(&mut app, KeyCode::Down); // first card
+    key(&mut app, KeyCode::Down); // the way to the cards
+    key(&mut app, KeyCode::Enter); // the picker; its first card is picked out
     render(&mut app);
     let deck = app.run.deck.len();
     key(&mut app, KeyCode::Enter);

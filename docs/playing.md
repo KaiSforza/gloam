@@ -204,8 +204,10 @@ Ctrl-C while it is open quits straight away.
    staff before the offer is taken (any key skips that).
 2. Pick a path on the map: fights, elites, rest sites, shops, then the boss. One floor
    is all treasure chests, each with a common or uncommon relic.
-3. After a win: take gold, one of 3 cards, and from elites a relic. Not
-   taking a card is just continuing to the map.
+3. After a win, the spoils are a short list: the gold, "Add a card to your deck" and,
+   from elites, a relic, with "Continue to the map" always at the bottom. The card item
+   opens a picker with the 3 cards (Esc or Back closes it); not taking a card is just
+   continuing to the map.
 4. Rest sites heal 35% of max HP or **upgrade a card** (once per card, see [cards]).
    Every path has a rest site halfway up, and one before the boss. Shops sell cards,
    relics and card removal.
