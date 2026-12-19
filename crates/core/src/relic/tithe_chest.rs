@@ -15,7 +15,7 @@ impl Relic for TitheChest {
         "Upon pickup, gain 250 gold and lose 10 max HP."
     }
     fn rarity(&self) -> Rarity {
-        Rarity::Boss
+        Rarity::Ancient
     }
     fn character(&self) -> Option<Character> {
         None
@@ -24,8 +24,10 @@ impl Relic for TitheChest {
         '\u{f1b2}' // cube
     }
 
+    fn drawback(&self) -> Option<super::Drawback> {
+        Some(super::Drawback::MaxHp(10))
+    }
     fn on_pickup(&self, run: &mut Run) {
         run.gold += 250;
-        run.lose_max_hp(10.min(run.max_hp - 1));
     }
 }

@@ -295,25 +295,18 @@ fn draw_relics(f: &mut Frame, area: Rect, app: &mut App) {
     lines.push(Line::styled(
         match rarity {
             Rarity::Starter => "You begin every run with this.".to_string(),
-            _ if relic.character().is_some() => format!(
-                "{} only. {}",
-                relic.character().map_or("", |c| c.name()),
-                if rarity == Rarity::Boss {
-                    "Dropped by bosses.".to_string()
-                } else {
-                    format!(
-                        "Dropped by elites. Costs {} gold in a shop.",
-                        relic_price(relic)
-                    )
-                }
-            ),
-            Rarity::Boss => "Dropped by bosses.".to_string(),
             Rarity::Ancient => match gloam_core::ancient::Ancient::of_relic(relic) {
-                Some(a) => format!("Only {} offers this, at the start of an act.", a.name()),
+                Some(a) => match relic.character() {
+                    Some(c) => format!("{} only. Offered by {}.", c.name(), a.name()),
+                    None => format!("Only {} offers this, at the start of an act.", a.name()),
+                },
                 None => "Not obtainable yet.".to_string(),
             },
             _ if RelicId::OFFERABLE.contains(&relic) => format!(
-                "Dropped by elites. Costs {} gold in a shop.",
+                "{}Dropped by elites. Costs {} gold in a shop.",
+                relic
+                    .character()
+                    .map_or_else(String::new, |c| format!("{} only. ", c.name())),
                 relic_price(relic)
             ),
             _ => "Not obtainable yet.".to_string(),

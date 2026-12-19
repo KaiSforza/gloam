@@ -19,7 +19,10 @@ impl Relic for OverfullSatchel {
         "Draw 2 extra cards each turn. Lose 3 HP at the start of each combat."
     }
     fn rarity(&self) -> Rarity {
-        Rarity::Boss
+        Rarity::Ancient
+    }
+    fn drawback(&self) -> Option<super::Drawback> {
+        Some(super::Drawback::Ongoing)
     }
     fn character(&self) -> Option<Character> {
         None

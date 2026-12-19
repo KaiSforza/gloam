@@ -8,12 +8,11 @@ use gloam_core::enemy::EnemyKind;
 use gloam_core::relic::{Rarity, RelicId};
 use gloam_core::rewards::RoomKind;
 
-const RARITIES: [Rarity; 6] = [
+const RARITIES: [Rarity; 5] = [
     Rarity::Starter,
     Rarity::Common,
     Rarity::Uncommon,
     Rarity::Rare,
-    Rarity::Boss,
     Rarity::Ancient,
 ];
 

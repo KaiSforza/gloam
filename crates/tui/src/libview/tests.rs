@@ -14,10 +14,11 @@ fn relics_filter_by_rarity_character_and_ancient() {
     assert_eq!(v.rarity, Some(Rarity::Common));
     assert!(v.apply().iter().all(|r| r.rarity() == Rarity::Common));
     v.rarity = Some(Rarity::Ancient);
-    assert_eq!(v.apply().len(), 18);
+    assert_eq!(v.apply().len(), 25);
     v.ancient = Some(Ancient::Gravewarden);
     let got = v.apply();
-    assert_eq!(got.len(), 6);
+    assert_eq!(got.len(), 8);
+    assert!(got.contains(&RelicId::BloodiedBanner));
     assert!(
         got.iter()
             .all(|r| Ancient::of_relic(*r) == Some(Ancient::Gravewarden))

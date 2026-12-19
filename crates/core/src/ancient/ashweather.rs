@@ -49,6 +49,9 @@ impl AncientSpec for Ashweather {
             deal(G::Relic(RelicId::AshfallHourglass), C::HpPercent(25)),
             deal(G::Relic(RelicId::Hailstone), C::HpPercent(15)),
             deal(G::Relic(RelicId::Fogbank), C::MaxHpPercent(8)),
+            Boon::intrinsic(RelicId::ChaliceOfRot),
+            Boon::intrinsic(RelicId::AshCrown),
+            Boon::intrinsic(RelicId::FurnaceDoor),
         ]
     }
 }

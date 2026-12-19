@@ -5,8 +5,8 @@
 //! serializable key a run carries; [`RelicId::def`] resolves it to the struct.
 //!
 //! To add a relic: write its file, add a [`RelicId`] variant, and list it in
-//! [`RelicId::ALL`] and [`RelicId::def`] (and in [`RelicId::OFFERABLE`] or
-//! [`RelicId::BOSS`] if it can be found). A test checks the lists against the rarities.
+//! [`RelicId::ALL`] and [`RelicId::def`]. List ordinary drops in
+//! [`RelicId::OFFERABLE`] and Ancient relics in their giver's pool.
 
 use crate::card::{Card, CardDef};
 use crate::character::Character;
@@ -71,22 +71,29 @@ pub enum Rarity {
     Common,
     Uncommon,
     Rare,
-    Boss,
     /// Only ever offered by an ancient, as a gift or a bargain.
     Ancient,
 }
 
 impl Rarity {
     /// Relative chance of this rarity when an elite drops a relic.
-    /// Starter and boss relics never drop from elites.
+    /// Starter and ancient relics never drop from elites.
     pub fn elite_weight(self) -> u32 {
         match self {
             Rarity::Common => 50,
             Rarity::Uncommon => 33,
             Rarity::Rare => 17,
-            Rarity::Starter | Rarity::Boss | Rarity::Ancient => 0,
+            Rarity::Starter | Rarity::Ancient => 0,
         }
     }
+}
+
+/// A price built into a relic instead of charged separately by an ancient.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Drawback {
+    MaxHp(i32),
+    /// Enforced by the relic's combat or resting hooks.
+    Ongoing,
 }
 
 /// Everything a relic is. Describe it with the required methods; make it do
@@ -100,6 +107,9 @@ pub trait Relic: Send + Sync {
     fn name(&self) -> &'static str;
     fn description(&self) -> &'static str;
     fn rarity(&self) -> Rarity;
+    fn drawback(&self) -> Option<Drawback> {
+        None
+    }
     /// Whose relic it is. `None` means every character can have it.
     fn character(&self) -> Option<Character>;
     /// A Nerd Font glyph, distinct from every other relic's.
@@ -275,7 +285,7 @@ impl RelicId {
         RelicId::Fogbank,
     ];
 
-    /// Relics that can drop from elites or be sold (neither starter nor boss).
+    /// Relics that can drop from elites or be sold (neither starter nor ancient).
     pub const OFFERABLE: [RelicId; 21] = [
         RelicId::RustedSpur,
         RelicId::MourningVeil,
@@ -300,28 +310,9 @@ impl RelicId {
         RelicId::SmolderingWick,
     ];
 
-    /// Relics a boss offers.
-    pub const BOSS: [RelicId; 7] = [
-        RelicId::ObsidianCrown,
-        RelicId::BloodiedBanner,
-        RelicId::OverfullSatchel,
-        RelicId::ChaliceOfRot,
-        RelicId::AshCrown,
-        RelicId::FurnaceDoor,
-        RelicId::TitheChest,
-    ];
-
     /// The relics that can drop or be sold to `character`: everyone's, and their own.
     pub fn offerable_for(character: Character) -> Vec<RelicId> {
         Self::OFFERABLE
-            .into_iter()
-            .filter(|r| r.character().is_none_or(|c| c == character))
-            .collect()
-    }
-
-    /// The boss relics `character` can be offered.
-    pub fn boss_for(character: Character) -> Vec<RelicId> {
-        Self::BOSS
             .into_iter()
             .filter(|r| r.character().is_none_or(|c| c == character))
             .collect()
@@ -427,7 +418,7 @@ pub fn pick_rarity(available: &[Rarity], rng: &mut Rng) -> Option<Rarity> {
     None
 }
 
-/// A random relic for an elite to drop: never a starter or boss relic, never
+/// A random relic for an elite to drop: never a starter or ancient relic, never
 /// one already owned. Rarity is weighted; rarities with nothing left to give
 /// are skipped. `None` if the player owns everything eligible.
 pub fn roll_elite_relic(character: Character, owned: &[RelicId], rng: &mut Rng) -> Option<RelicId> {
@@ -473,19 +464,6 @@ pub fn roll_treasure_relic(
         .collect();
     rng.pick(&of_rarity).copied()
 }
-
-/// Up to [`BOSS_RELIC_CHOICES`] distinct boss relics you don't own.
-pub fn roll_boss_relics(character: Character, owned: &[RelicId], rng: &mut Rng) -> Vec<RelicId> {
-    let mut pool: Vec<RelicId> = RelicId::boss_for(character)
-        .into_iter()
-        .filter(|r| !owned.contains(r))
-        .collect();
-    rng.shuffle(&mut pool);
-    pool.truncate(BOSS_RELIC_CHOICES);
-    pool
-}
-
-pub const BOSS_RELIC_CHOICES: usize = 3;
 
 #[cfg(test)]
 mod tests;

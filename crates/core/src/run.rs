@@ -307,14 +307,12 @@ impl Run {
                         gold: None,
                         cards: None,
                         relic: Some(relic),
-                        boss_relics: None,
                     },
                     // Nothing left to find: some gold instead.
                     None => Rewards {
                         gold: Some(TREASURE_GOLD),
                         cards: None,
                         relic: None,
-                        boss_relics: None,
                     },
                 },
             );
@@ -570,7 +568,6 @@ impl Run {
                     gold: None,
                     cards: Some(maybe_upgraded(cards, &mut rng)),
                     relic: None,
-                    boss_relics: None,
                 });
             }
         }
@@ -591,6 +588,9 @@ impl Run {
             return;
         }
         self.relics.push(relic);
+        if let Some(crate::relic::Drawback::MaxHp(loss)) = relic.def().drawback() {
+            self.lose_max_hp(loss.min(self.max_hp - 1));
+        }
         relic.def().on_pickup(self);
     }
 
@@ -735,18 +735,6 @@ impl Run {
         let r = self.rewards.as_mut().ok_or(RunError::NothingToClaim)?;
         r.cards.take().ok_or(RunError::NothingToClaim)?;
         self.log(HistoryEntry::new(HistoryKind::CardSkipped, ""));
-        self.tidy_rewards();
-        Ok(())
-    }
-
-    /// Take boss relic `index`; the other choices are lost.
-    pub fn claim_boss_relic(&mut self, index: usize) -> Result<(), RunError> {
-        let r = self.rewards.as_mut().ok_or(RunError::NothingToClaim)?;
-        let choices = r.boss_relics.as_ref().ok_or(RunError::NothingToClaim)?;
-        let relic = *choices.get(index).ok_or(RunError::BadChoice)?;
-        r.boss_relics = None;
-        self.gain_relic(relic);
-        self.log(HistoryEntry::new(HistoryKind::RelicTaken, relic.name()));
         self.tidy_rewards();
         Ok(())
     }

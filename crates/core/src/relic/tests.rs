@@ -6,9 +6,9 @@ fn rng() -> Rng {
 }
 
 #[test]
-fn offerable_is_neither_starter_nor_boss() {
+fn offerable_is_neither_starter_nor_ancient() {
     for r in RelicId::ALL {
-        let expected = !matches!(r.rarity(), Rarity::Starter | Rarity::Boss | Rarity::Ancient);
+        let expected = !matches!(r.rarity(), Rarity::Starter | Rarity::Ancient);
         assert_eq!(RelicId::OFFERABLE.contains(&r), expected, "{r:?}");
     }
 }
@@ -26,14 +26,9 @@ fn every_id_resolves_to_its_own_distinct_relic() {
 
 #[test]
 fn the_lists_agree_with_the_rarities() {
-    let boss: Vec<RelicId> = RelicId::ALL
-        .into_iter()
-        .filter(|r| r.rarity() == Rarity::Boss)
-        .collect();
-    assert_eq!(boss, RelicId::BOSS);
     let offerable: Vec<RelicId> = RelicId::ALL
         .into_iter()
-        .filter(|r| !matches!(r.rarity(), Rarity::Starter | Rarity::Boss | Rarity::Ancient))
+        .filter(|r| !matches!(r.rarity(), Rarity::Starter | Rarity::Ancient))
         .collect();
     assert_eq!(offerable, RelicId::OFFERABLE);
 }
@@ -74,14 +69,6 @@ fn each_character_is_only_offered_their_own_relics() {
     }
     assert_eq!(RelicId::offerable_for(Character::Haunter).len(), 16);
     assert_eq!(RelicId::offerable_for(Character::Keeper).len(), 21);
-    assert_eq!(RelicId::boss_for(Character::Haunter).len(), 5);
-    assert_eq!(RelicId::boss_for(Character::Keeper).len(), 7);
-    // Everything the Keeper's boss list holds can really come up.
-    let mut seen = std::collections::HashSet::new();
-    for _ in 0..200 {
-        seen.extend(roll_boss_relics(Character::Keeper, &[], &mut rng));
-    }
-    assert_eq!(seen.len(), 7);
 }
 
 #[test]
@@ -112,13 +99,13 @@ fn absent_rarities_are_never_picked() {
     }
     assert_eq!(pick_rarity(&[], &mut rng), None);
     assert_eq!(
-        pick_rarity(&[Rarity::Boss, Rarity::Starter], &mut rng),
+        pick_rarity(&[Rarity::Ancient, Rarity::Starter], &mut rng),
         None
     );
 }
 
 #[test]
-fn elite_relic_is_never_starter_boss_or_owned() {
+fn elite_relic_is_never_starter_ancient_or_owned() {
     let mut rng = rng();
     let owned = [RelicId::PaleWick, RelicId::Heartwood];
     for _ in 0..300 {
@@ -168,37 +155,10 @@ fn the_relic_set_matches_the_design() {
             count(Rarity::Common),
             count(Rarity::Uncommon),
             count(Rarity::Rare),
-            count(Rarity::Boss),
             count(Rarity::Ancient)
         ],
-        [2, 9, 8, 4, 7, 18]
+        [2, 9, 8, 4, 25]
     );
-    for r in RelicId::BOSS {
-        assert_eq!(r.rarity(), Rarity::Boss);
-    }
-    assert_eq!(RelicId::BOSS.len(), count(Rarity::Boss));
-}
-
-#[test]
-fn boss_relics_are_distinct_unowned_and_never_run_out_of_order() {
-    let mut rng = rng();
-    for _ in 0..100 {
-        let v = roll_boss_relics(Character::Haunter, &[], &mut rng);
-        assert_eq!(v.len(), BOSS_RELIC_CHOICES);
-        for (i, r) in v.iter().enumerate() {
-            assert!(RelicId::BOSS.contains(r));
-            assert!(!v[i + 1..].contains(r));
-        }
-    }
-    let owned = [
-        RelicId::ObsidianCrown,
-        RelicId::ChaliceOfRot,
-        RelicId::TitheChest,
-    ];
-    let v = roll_boss_relics(Character::Haunter, &owned, &mut rng);
-    assert_eq!(v.len(), 2, "only two left");
-    assert!(v.iter().all(|r| !owned.contains(r)));
-    assert!(roll_boss_relics(Character::Haunter, &RelicId::BOSS, &mut rng).is_empty());
 }
 
 #[test]

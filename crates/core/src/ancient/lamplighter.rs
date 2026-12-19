@@ -49,6 +49,8 @@ impl AncientSpec for Lamplighter {
             deal(G::Relic(RelicId::BurningWick), C::HpPercent(20)),
             deal(G::Relic(RelicId::BeaconLens), C::MaxHpPercent(12)),
             deal(G::Relic(RelicId::MerchantsLamp), C::MaxHpPercent(8)),
+            Boon::intrinsic(RelicId::TitheChest),
+            Boon::intrinsic(RelicId::OverfullSatchel),
         ]
     }
 }

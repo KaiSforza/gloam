@@ -20,7 +20,7 @@ fn percentages_round_down_but_never_to_zero() {
 }
 
 #[test]
-fn a_boon_is_a_gift_exactly_when_it_costs_nothing() {
+fn bargains_include_both_explicit_and_intrinsic_costs() {
     assert_eq!(Boon::gift(Gain::Gold(50)).tier(), Tier::Gift);
     assert_eq!(
         Boon::bargain(Gain::RandomRelic, Cost::HpPercent(15)).tier(),
@@ -112,7 +112,7 @@ fn each_ancient_has_its_own_relics_and_nobody_else_offers_them() {
         assert_eq!(Ancient::of_relic(*relic), Some(givers[0]));
     }
     for a in Ancient::ALL {
-        // Two to give away, four for a price.
+        let bargains = if a == Ancient::Ashweather { 7 } else { 6 };
         let relics = |t: Tier| {
             a.pool(t)
                 .into_iter()
@@ -120,10 +120,10 @@ fn each_ancient_has_its_own_relics_and_nobody_else_offers_them() {
                 .count()
         };
         assert_eq!(relics(Tier::Gift), 2, "{a:?}");
-        assert_eq!(relics(Tier::Bargain), 4, "{a:?}");
+        assert_eq!(relics(Tier::Bargain), bargains, "{a:?}");
         // And that is everything they offer.
         assert_eq!(a.pool(Tier::Gift).len(), 2, "{a:?}");
-        assert_eq!(a.pool(Tier::Bargain).len(), 4, "{a:?}");
+        assert_eq!(a.pool(Tier::Bargain).len(), bargains, "{a:?}");
         // No other pool names a relic that only an ancient gives, outside its own.
         for t in [Tier::Gift, Tier::Bargain] {
             for b in a.pool(t) {
@@ -135,7 +135,7 @@ fn each_ancient_has_its_own_relics_and_nobody_else_offers_them() {
     }
     // Ancient relics never drop from elites or go on sale.
     for r in own {
-        assert!(!RelicId::OFFERABLE.contains(&r) && !RelicId::BOSS.contains(&r));
+        assert!(!RelicId::OFFERABLE.contains(&r));
     }
 }
 
@@ -166,16 +166,11 @@ fn hp_costs_are_percentages_of_max_hp() {
 }
 
 #[test]
-fn no_hp_cost_in_any_pool_is_a_flat_number() {
+fn every_bargain_has_exactly_one_price() {
     for a in Ancient::ALL {
         for b in a.pool(Tier::Bargain) {
-            assert!(
-                matches!(
-                    b.cost,
-                    Some(Cost::Gold(_) | Cost::HpPercent(_) | Cost::MaxHpPercent(_))
-                ),
-                "{b:?}"
-            );
+            let intrinsic = matches!(b.gain, Gain::Relic(r) if r.def().drawback().is_some());
+            assert_ne!(b.cost.is_some(), intrinsic, "{b:?}");
         }
     }
 }

@@ -1,6 +1,6 @@
 # Gloam: Relics
 
-48 relics: 2 starters, 9 common, 8 uncommon, 4 rare, 7 boss and 18 ancient (only the
+48 relics: 2 starters, 9 common, 8 uncommon, 4 rare and 25 ancient (only the
 ancients offer these; see [ancients][ancients]). All are built in `gloam-core`.
 
 | Relic            | Rarity   | Effect                                                   |
@@ -17,12 +17,12 @@ ancients offer these; see [ancients][ancients]). All are built in `gloam-core`.
 | Widow's Comb     | rare     | When a poisoned enemy dies, its Poison spreads to all    |
 |                  |          | other living enemies                                     |
 | Stillwater Pearl | rare     | Keep up to 12 Block at the start of your turn            |
-| Obsidian Crown   | boss     | Gain 1 Energy each turn. Draw 1 fewer card each turn     |
-| Bloodied Banner  | boss     | Start of combat: gain 3 Strength. On pickup: lose 12 max |
+| Obsidian Crown   | ancient  | Gain 1 Energy each turn. Draw 1 fewer card each turn     |
+| Bloodied Banner  | ancient  | Start of combat: gain 3 Strength. On pickup: lose 12 max |
 |                  |          | HP                                                       |
-| Overfull Satchel | boss     | Draw 2 extra cards each turn. Lose 3 HP at the start of  |
+| Overfull Satchel | ancient  | Draw 2 extra cards each turn. Lose 3 HP at the start of  |
 |                  |          | each combat (Block doesn't help)                         |
-| Chalice of Rot   | boss     | Enemies start combat with 4 Poison. No healing at rest   |
+| Chalice of Rot   | ancient  | Enemies start combat with 4 Poison. No healing at rest   |
 |                  |          | sites                                                    |
 
 ## How they work
@@ -59,7 +59,7 @@ Everyone can be offered these, except the Keeper's Smoldering Wick.
 | Grave Salt         | uncommon | Whenever an enemy dies, gain 4 Block              |
 | Opening Spark      | uncommon | First turn of each combat: 1 extra Energy         |
 | Wayfarer's Whistle | rare     | Draw 1 extra card each turn                       |
-| Tithe Chest        | boss     | On pickup: gain 250 gold, lose 10 max HP          |
+| Tithe Chest        | ancient  | On pickup: gain 250 gold, lose 10 max HP          |
 | Smoldering Wick    | uncommon | Keeper only: playing an X-cost card gives 4 Block |
 
 - **Tin Candle** and **Opening Spark:** only the first turn of a combat.
@@ -72,15 +72,15 @@ Everyone can be offered these, except the Keeper's Smoldering Wick.
 
 These are only offered to the Keeper (the Haunter's relics are offered to both).
 
-| Relic            | Rarity   | Effect                                                |
-| ---------------- | -------- | ----------------------------------------------------- |
-| Keeper's Lantern | starter  | The first card you play each turn costs 1 less        |
-| Soot Lens        | common   | Cards that cost 3 or more cost 1 less                 |
-| Wick Clippings   | common   | When you exhaust a card, gain 1 Energy next turn      |
-| Bottomless Flask | uncommon | X is 1 higher                                         |
-| Banked Flame     | rare     | Unspent Energy (up to 2) carries into the next turn   |
-| Ash Crown        | boss     | Gain 1 Energy each turn. Cards that cost 0 cost 1     |
-| Furnace Door     | boss     | Start of combat: every card in your deck costs 1 less |
+| Relic            | Rarity   | Effect                                              |
+| ---------------- | -------- | --------------------------------------------------- |
+| Keeper's Lantern | starter  | The first card you play each turn costs 1 less      |
+| Soot Lens        | common   | Cards that cost 3 or more cost 1 less               |
+| Wick Clippings   | common   | When you exhaust a card, gain 1 Energy next turn    |
+| Bottomless Flask | uncommon | X is 1 higher                                       |
+| Banked Flame     | rare     | Unspent Energy (up to 2) carries into the next turn |
+| Ash Crown        | ancient  | Gain 1 Energy each turn. Cards that cost 0 cost 1   |
+| Furnace Door     | ancient  | Deck costs 1 less per card. Draw 1 fewer each turn  |
 
 - **Soot Lens:** goes by the printed cost, so a card cut to 3 doesn't count, and X cards
   and unplayable cards never do.
@@ -88,7 +88,6 @@ These are only offered to the Keeper (the Haunter's relics are offered to both).
 - **Banked Flame:** at the end of your turn, before the hand is discarded.
 - **Ash Crown:** the printed 0 becomes 1; X cards are unchanged.
 - **Furnace Door:** covers the deck as the fight starts; cards made mid-fight aren't cut.
-  Unlike the other boss relics it has no drawback yet.
 
 ## Where they come from
 
@@ -97,12 +96,8 @@ These are only offered to the Keeper (the Haunter's relics are offered to both).
   roll rarity 50 / 33 / 17 (common / uncommon / rare). Shop prices are 150 / 250 / 300.
 - **Treasure chests:** one floor of every map is all chests. Each holds a random common
   or uncommon relic you don't own (rarity 50 / 33, never rare).
-- **Ancients:** each of the three ancients offers their own six relics (rarity
+- **Ancients:** each of the three ancients offers their own exclusive relics (rarity
   Ancient), a gift or a bargain at the start of the act. No other source gives them. See
   [ancients][ancients].
-- **Bosses:** beating the boss offers a choice of 3 boss relics (fewer if you already own
-  some). Taking one forfeits the others. Boss relics are never dropped, sold or offered by
-  ancients. Each has a drawback. The reward screen has a "Choose a relic" option that
-  opens them side by side, like a card choice; rest on one for its details.
 
 [ancients]: ancients.md

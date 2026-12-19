@@ -9,7 +9,7 @@
 
 use crate::card::{CardId, CardRarity};
 use crate::character::Character;
-use crate::relic::{RelicId, roll_elite_relic};
+use crate::relic::{Drawback, RelicId, roll_elite_relic};
 use crate::run::Run;
 use crate::seed::Rng;
 
@@ -230,8 +230,18 @@ impl Boon {
         }
     }
 
+    /// The relic itself supplies the price, including its description.
+    fn intrinsic(relic: RelicId) -> Self {
+        Self {
+            gain: Gain::Relic(relic),
+            cost: None,
+        }
+    }
+
     pub fn tier(self) -> Tier {
-        if self.cost.is_some() {
+        if self.cost.is_some()
+            || matches!(self.gain, Gain::Relic(r) if r.def().drawback().is_some())
+        {
             Tier::Bargain
         } else {
             Tier::Gift
@@ -283,7 +293,11 @@ impl Boon {
     /// Whether the run can take this boon right now.
     pub fn available(self, run: &Run) -> bool {
         let gain_ok = match self.gain {
-            Gain::Relic(r) => !run.relics.contains(&r),
+            Gain::Relic(r) => {
+                !run.relics.contains(&r)
+                    && r.character().is_none_or(|ch| ch == run.character)
+                    && !matches!(r.def().drawback(), Some(Drawback::MaxHp(n)) if run.max_hp - n < MIN_MAX_HP)
+            }
             Gain::RandomRelic => RelicId::offerable_for(run.character)
                 .iter()
                 .any(|r| !run.relics.contains(r)),

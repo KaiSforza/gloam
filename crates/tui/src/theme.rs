@@ -86,7 +86,6 @@ pub fn relic_rarity_color(rarity: gloam_core::relic::Rarity) -> Color {
         Common => Color::Rgb(170, 170, 185),
         Uncommon => Color::Rgb(110, 190, 240),
         Rare => GOLD,
-        Boss => ATTACK,
         Ancient => Color::Rgb(190, 140, 240),
     }
 }
@@ -98,7 +97,6 @@ pub fn relic_rarity_name(rarity: gloam_core::relic::Rarity) -> &'static str {
         Common => "Common",
         Uncommon => "Uncommon",
         Rare => "Rare",
-        Boss => "Boss",
         Ancient => "Ancient",
     }
 }

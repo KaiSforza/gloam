@@ -93,7 +93,6 @@ Only 4 non-starter cards exist, so shops currently stock at most 4 cards. **(rev
 
 - Which enemy groups appear at which node. Elite and boss enemies do not exist yet;
   `Run` only tracks the room, and the caller picks the fight.
-- Boss reward (uses the elite table for now) and the boss relic choice.
 - Treasure rooms. More events (see [events]).
 
 [events]: events.md

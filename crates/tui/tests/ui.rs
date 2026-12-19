@@ -2082,51 +2082,7 @@ fn the_library_panel_follows_the_selected_card() {
 // ---- relics ---------------------------------------------------------------
 
 #[test]
-fn the_boss_reward_offers_a_choice_of_boss_relics() {
-    use gloam_core::relic::RelicId;
-    let mut app = App::new(seed());
-    app.run.offers.clear();
-    app.run.rewards = Some(gloam_core::rewards::Rewards {
-        gold: Some(80),
-        cards: None,
-        relic: None,
-        boss_relics: Some(vec![
-            RelicId::ObsidianCrown,
-            RelicId::BloodiedBanner,
-            RelicId::ChaliceOfRot,
-        ]),
-    });
-    app.run.act_complete = true;
-    key(&mut app, KeyCode::Char('r'));
-    assert_eq!(app.screen(), Screen::Rewards);
-    // The relics are behind one choice, like a card reward.
-    let text = render(&mut app);
-    assert!(text.contains("Choose a relic"), "{text}");
-    assert!(!text.contains(RelicId::BloodiedBanner.name()), "{text}");
-    key(&mut app, KeyCode::Down); // past the gold
-    key(&mut app, KeyCode::Enter);
-    assert!(app.choosing_relic);
-    let text = render(&mut app);
-    for r in [
-        RelicId::ObsidianCrown,
-        RelicId::BloodiedBanner,
-        RelicId::ChaliceOfRot,
-    ] {
-        assert!(text.contains(r.name()), "{} missing\n{text}", r.name());
-    }
-    assert!(text.contains("Boss relic"), "{text}");
-    assert!(text.contains("pickup"), "drawbacks are shown\n{text}");
-    // Take the second (Bloodied Banner): the others go.
-    key(&mut app, KeyCode::Down);
-    key(&mut app, KeyCode::Enter);
-    assert!(!app.choosing_relic);
-    assert!(app.run.relics.contains(&RelicId::BloodiedBanner));
-    assert!(!app.run.relics.contains(&RelicId::ObsidianCrown));
-    assert!(app.run.rewards.as_ref().unwrap().boss_relics.is_none());
-}
-
-#[test]
-fn the_library_lists_every_relic_including_boss_relics() {
+fn the_library_lists_every_relic_including_ancient_relics() {
     use gloam_core::relic::RelicId;
     let mut app = App::main_menu(seed());
     ch(&mut app, '2');
@@ -2139,7 +2095,7 @@ fn the_library_lists_every_relic_including_boss_relics() {
         let text = render(&mut app);
         assert!(text.contains(r.name()), "{} missing\n{text}", r.name());
     }
-    assert!(text.contains("Boss"), "{text}");
+    assert!(text.contains("Ancient"), "{text}");
     // The last one is far down the list and still on screen when it is picked.
     app.library.cursor = RelicId::ALL.len() - 1;
     let text = render(&mut app);
@@ -3958,70 +3914,6 @@ fn using_a_rest_site_leaves_nothing_to_go_back_to() {
     assert_eq!(app.screen(), Screen::Map);
 }
 
-fn boss_rewards(app: &mut App) {
-    use gloam_core::relic::RelicId;
-    app.run.offers.clear();
-    app.run.rewards = Some(gloam_core::rewards::Rewards {
-        gold: None,
-        cards: None,
-        relic: None,
-        boss_relics: Some(vec![
-            RelicId::ObsidianCrown,
-            RelicId::BloodiedBanner,
-            RelicId::ChaliceOfRot,
-        ]),
-    });
-    app.run.act_complete = true;
-    key(app, KeyCode::Char('r'));
-    assert_eq!(app.screen(), Screen::Rewards);
-}
-
-#[test]
-fn the_boss_relics_open_like_a_card_choice_with_a_hover() {
-    let mut app = App::new(seed());
-    boss_rewards(&mut app);
-    key(&mut app, KeyCode::Enter); // Choose a relic
-    assert!(app.choosing_relic);
-    let text = render(&mut app);
-    assert!(text.contains("Choose a boss relic"), "{text}");
-    assert!(text.contains("Back"), "{text}");
-    // Each relic is a region to point at.
-    let regions = app
-        .hits
-        .iter()
-        .filter(|h| matches!(h.hit, Hit::Choice(_)))
-        .count();
-    assert_eq!(regions, 4, "three relics and Back");
-    // Resting on one explains it.
-    key(&mut app, KeyCode::Right);
-    app.tick(1000);
-    let text = render(&mut app);
-    let name = gloam_core::relic::RelicId::BloodiedBanner.name();
-    assert!(
-        text.matches(name).count() >= 2,
-        "in its tile and in the hover\n{text}"
-    );
-}
-
-#[test]
-fn escape_leaves_the_relics_for_the_rewards_not_the_map() {
-    let mut app = App::new(seed());
-    boss_rewards(&mut app);
-    key(&mut app, KeyCode::Enter);
-    key(&mut app, KeyCode::Esc);
-    assert!(!app.choosing_relic);
-    assert_eq!(app.screen(), Screen::Rewards);
-    // Back does the same.
-    key(&mut app, KeyCode::Enter);
-    assert!(app.choosing_relic);
-    for _ in 0..3 {
-        key(&mut app, KeyCode::Down);
-    }
-    key(&mut app, KeyCode::Enter);
-    assert!(!app.choosing_relic);
-    assert_eq!(app.screen(), Screen::Rewards);
-}
-
 #[test]
 fn relics_you_cannot_afford_are_grayed_out_like_the_cards() {
     use gloam_tui::app::Choice;
@@ -4985,17 +4877,17 @@ fn the_relic_list_filters_by_rarity_and_ancient() {
         text.contains("Rarity: All") && text.contains("Ancient: All"),
         "{text}"
     );
-    for _ in 0..6 {
+    for _ in 0..5 {
         ch(&mut app, 'r');
     }
-    assert_eq!(app.library_len(), 18);
+    assert_eq!(app.library_len(), 25);
     let text = render(&mut app);
     assert!(text.contains("Rarity: Ancient"), "{text}");
     assert!(!text.contains("Pale Wick"), "{text}");
-    // One ancient's own six.
+    // Sethe's own relics.
     ch(&mut app, 'a');
     ch(&mut app, 'a');
-    assert_eq!(app.library_len(), 6);
+    assert_eq!(app.library_len(), 8);
     let text = render(&mut app);
     assert!(text.contains("Ancient: Sethe"), "{text}");
     assert!(
@@ -5018,8 +4910,8 @@ fn the_relic_list_filters_by_rarity_and_ancient() {
         text.contains("Soot Lens") && !text.contains("Pale Wick"),
         "{text}"
     );
-    // Something that matches nothing says so: no boss relic is an ancient's.
-    for _ in 0..5 {
+    // Something that matches nothing says so: Orrin offers no rares.
+    for _ in 0..4 {
         ch(&mut app, 'r');
     }
     ch(&mut app, 'a');

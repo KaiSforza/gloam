@@ -314,17 +314,11 @@ pub enum Choice {
     Gold,
     RewardCard(usize),
     RewardRelic,
-    /// One of the boss's relics; taking it forfeits the others.
-    BossRelic(usize),
     /// Close the rewards screen and return to the map; unclaimed rewards stay
     /// available until the next room is entered.
     Proceed,
     /// Reopen unclaimed rewards.
     ReviewRewards,
-    /// Open the boss relics to choose one.
-    ChooseRelic,
-    /// Close the boss relics, to the rewards.
-    BackFromRelics,
     RestHeal,
     RestUpgrade,
     ShopRemoval,
@@ -493,8 +487,6 @@ pub struct App {
     /// Whether the rewards screen is showing. Closing it (to look at the map)
     /// doesn't forfeit anything; that only happens on entering the next room.
     pub rewards_open: bool,
-    /// The boss relics are open to choose from.
-    pub choosing_relic: bool,
     pub notice: Option<String>,
     /// Asking whether to quit. Nothing else reacts while this is open.
     pub confirm_quit: bool,
@@ -571,7 +563,6 @@ impl App {
             pick_preview: None,
             show_upgrades: false,
             rewards_open: false,
-            choosing_relic: false,
             notice: None,
             confirm_quit: false,
             confirm_sel: ConfirmSel::No,
@@ -982,14 +973,6 @@ impl App {
         if self.run.rewards.is_none() {
             self.rewards_open = false;
         }
-        if self
-            .run
-            .rewards
-            .as_ref()
-            .is_none_or(|r| r.boss_relics.is_none())
-        {
-            self.choosing_relic = false;
-        }
         if self.combat.is_some() || self.run.dead || !self.run.offers.is_empty() {
             return;
         }
@@ -1095,30 +1078,6 @@ impl App {
                     .color(color)
                 })
                 .collect(),
-            Screen::Rewards if self.choosing_relic => {
-                let mut v: Vec<Entry> = run
-                    .rewards
-                    .as_ref()
-                    .and_then(|rw| rw.boss_relics.as_ref())
-                    .map(|relics| {
-                        relics
-                            .iter()
-                            .enumerate()
-                            .map(|(i, r)| {
-                                Entry::new(Choice::BossRelic(i), r.name(), r.description())
-                                    .preview(Some(Preview::Relic(*r)))
-                                    .color(theme::GOLD)
-                            })
-                            .collect()
-                    })
-                    .unwrap_or_default();
-                v.push(Entry::new(
-                    Choice::BackFromRelics,
-                    "Back",
-                    "Look at the other spoils.",
-                ));
-                v
-            }
             Screen::Rewards => {
                 let mut v = Vec::new();
                 if let Some(rw) = &run.rewards {
@@ -1141,16 +1100,6 @@ impl App {
                             );
                         }
                     }
-                    if let Some(relics) = &rw.boss_relics {
-                        v.push(
-                            Entry::new(
-                                Choice::ChooseRelic,
-                                format!("{} Choose a relic", icons::RELIC),
-                                format!("Take one of {} boss relics.", relics.len()),
-                            )
-                            .color(theme::GOLD),
-                        );
-                    }
                     if let Some(r) = rw.relic {
                         v.push(
                             Entry::new(
@@ -1165,8 +1114,12 @@ impl App {
                 }
                 v.push(Entry::new(
                     Choice::Proceed,
-                    "Continue to the map",
-                    "Leave the rest for now. You can come back for it until you enter the next room.",
+                    if run.act_complete { "Continue" } else { "Continue to the map" },
+                    if run.act_complete {
+                        "Review unclaimed rewards before leaving this act."
+                    } else {
+                        "Leave the rest for now. You can come back for it until you enter the next room."
+                    },
                 ));
                 v
             }
@@ -1400,7 +1353,7 @@ impl App {
                         .float_at(format!("+{g} gold"), theme::GOLD, Anchor::Gold);
                 }
             }
-            Choice::RewardRelic | Choice::BossRelic(_) => {
+            Choice::RewardRelic => {
                 self.anim
                     .float_at("New relic", theme::ACCENT, Anchor::Relics);
             }
@@ -1449,19 +1402,8 @@ impl App {
             Choice::Gold => self.run.claim_gold(),
             Choice::RewardCard(i) => self.run.claim_card(i),
             Choice::RewardRelic => self.run.claim_relic(),
-            Choice::BossRelic(i) => self.run.claim_boss_relic(i),
             Choice::Proceed => {
                 self.rewards_open = false;
-                Ok(())
-            }
-            Choice::ChooseRelic => {
-                self.choosing_relic = true;
-                self.cursor = 0;
-                Ok(())
-            }
-            Choice::BackFromRelics => {
-                self.choosing_relic = false;
-                self.cursor = 0;
                 Ok(())
             }
             Choice::ReviewRewards => {
@@ -2457,12 +2399,7 @@ impl App {
             KeyCode::Enter | KeyCode::Char(' ') => self.activate_cursor(),
             // Esc on the rewards screen is the same as continuing to the map.
             KeyCode::Esc if self.screen() == Screen::Rewards => {
-                if self.choosing_relic {
-                    self.choosing_relic = false;
-                    self.cursor = 0;
-                } else {
-                    self.rewards_open = false;
-                }
+                self.rewards_open = false;
             }
             KeyCode::Char('r')
                 if matches!(self.screen(), Screen::ActComplete | Screen::Victory) =>

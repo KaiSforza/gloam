@@ -1157,6 +1157,7 @@ fn ash_crown_adds_energy_and_makes_free_cards_cost_1() {
 #[test]
 fn furnace_door_cuts_the_whole_deck_for_the_fight() {
     let mut c = keeper_fight(&[RelicId::FurnaceDoor], &[LEECH]);
+    assert_eq!(c.hand.len(), 4);
     let before = |c: &Combat| -> Vec<(i32, i32)> {
         c.hand
             .iter()

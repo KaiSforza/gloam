@@ -39,7 +39,6 @@ for relics, a hook for powers once the hand is drawn, and exhausting the whole h
 
 ### Open questions
 
-- Furnace Door has no drawback, unlike the other boss relics.
 - Nothing in the Keeper's pool gives Block or heals beyond Shutter; he may need more.
 - Upgrades are first guesses, and none of the numbers have been balanced.
 

@@ -12,10 +12,16 @@ impl Relic for FurnaceDoor {
         "Furnace Door"
     }
     fn description(&self) -> &'static str {
-        "Start of combat: every card in your deck costs 1 less."
+        "Start of combat: every card in your deck costs 1 less. Draw 1 fewer card each turn."
     }
     fn rarity(&self) -> Rarity {
-        Rarity::Boss
+        Rarity::Ancient
+    }
+    fn drawback(&self) -> Option<super::Drawback> {
+        Some(super::Drawback::Ongoing)
+    }
+    fn bonus_draw(&self, _: &mut Combat) -> i32 {
+        -1
     }
     fn character(&self) -> Option<Character> {
         Some(Character::Keeper)

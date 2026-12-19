@@ -6,7 +6,7 @@
 
 use crate::card::{CardId, CardRarity, CardRef};
 use crate::character::Character;
-use crate::relic::{RelicId, roll_boss_relics, roll_elite_relic};
+use crate::relic::{RelicId, roll_elite_relic};
 use crate::seed::Rng;
 
 pub const CARD_CHOICES: usize = 3;
@@ -107,7 +107,7 @@ impl RoomKind {
         match self {
             RoomKind::Normal => (12, 20),
             RoomKind::Elite => (25, 38),
-            RoomKind::Boss => (75, 100),
+            RoomKind::Boss => (90, 110),
         }
     }
 }
@@ -119,8 +119,6 @@ pub struct Rewards {
     /// Pick one, or skip.
     pub cards: Option<Vec<CardRef>>,
     pub relic: Option<RelicId>,
-    /// Pick one boss relic; the rest are lost.
-    pub boss_relics: Option<Vec<RelicId>>,
 }
 
 impl Rewards {
@@ -142,24 +140,17 @@ impl Rewards {
             RoomKind::Normal | RoomKind::Boss => None,
             RoomKind::Elite => roll_elite_relic(character, owned_relics, rng),
         };
-        let boss_relics =
-            (kind == RoomKind::Boss).then(|| roll_boss_relics(character, owned_relics, rng));
-        let boss_relics = boss_relics.filter(|v| !v.is_empty());
 
         Rewards {
             gold: Some(gold),
             // A character with nothing to offer yet gets no card choice.
             cards: Some(pool).filter(|p| !p.is_empty()),
             relic,
-            boss_relics,
         }
     }
 
     pub fn is_empty(&self) -> bool {
-        self.gold.is_none()
-            && self.cards.is_none()
-            && self.relic.is_none()
-            && self.boss_relics.is_none()
+        self.gold.is_none() && self.cards.is_none() && self.relic.is_none()
     }
 }
 

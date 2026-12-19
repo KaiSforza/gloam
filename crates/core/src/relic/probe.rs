@@ -19,7 +19,7 @@ impl Relic for ProbeLantern {
         "Attacks cost 1 less."
     }
     fn rarity(&self) -> Rarity {
-        Rarity::Boss
+        Rarity::Ancient
     }
     fn character(&self) -> Option<Character> {
         None
@@ -47,7 +47,7 @@ impl Relic for ProbeCandle {
         "X is 1 higher."
     }
     fn rarity(&self) -> Rarity {
-        Rarity::Boss
+        Rarity::Ancient
     }
     fn character(&self) -> Option<Character> {
         None
@@ -75,7 +75,7 @@ impl Relic for ProbeAsh {
         "Exhausting gives energy."
     }
     fn rarity(&self) -> Rarity {
-        Rarity::Boss
+        Rarity::Ancient
     }
     fn character(&self) -> Option<Character> {
         None

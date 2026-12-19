@@ -1362,7 +1362,6 @@ fn everything_taken_or_bought_is_logged() {
             CardRef::new(CardId::Sting),
         ]),
         relic: Some(RelicId::QuietBell),
-        boss_relics: None,
     });
     r.claim_gold().unwrap();
     r.claim_card(0).unwrap();
@@ -1382,7 +1381,6 @@ fn everything_taken_or_bought_is_logged() {
         gold: None,
         cards: Some(vec![CardRef::new(CardId::Cut)]),
         relic: None,
-        boss_relics: None,
     });
     r.skip_cards().unwrap();
     assert_eq!(kinds(&r), vec![HistoryKind::CardSkipped]);
@@ -1440,35 +1438,41 @@ fn the_record_has_the_score_deck_relics_and_history() {
     assert_eq!(rec.score.total, 10, "one room, nothing else");
 }
 
-// ---- boss relics ----------------------------------------------------
+// ---- boss rewards ---------------------------------------------------
 
 #[test]
-fn beating_the_boss_offers_three_boss_relics_and_rare_cards() {
+fn beating_the_boss_offers_gold_and_three_rare_cards() {
     use crate::card::CardRarity;
     let mut r = ready();
     r.room = Some(Room::Boss);
-    let (c, kind, _) = {
-        let mut c = r.start_room_combat().unwrap();
-        c.1 = RoomKind::Boss;
-        c
-    };
+    let (mut done, kind, _) = r.start_room_combat().unwrap();
     assert_eq!(kind, RoomKind::Boss, "the boss uses its own rewards");
-    let mut done = c.clone();
+    done.player.hp = 7;
     done.phase = Phase::Won;
-    r.finish_combat(&done, RoomKind::Boss);
+    r.finish_combat(&done, kind);
     let rw = r.rewards.clone().unwrap();
     let (lo, hi) = RoomKind::Boss.gold_range();
+    assert_eq!((lo, hi), (90, 110));
     assert!((lo..=hi).contains(&rw.gold.unwrap()));
-    assert_eq!(rw.relic, None, "boss relics are a separate choice");
-    let relics = rw.boss_relics.unwrap();
-    assert_eq!(relics.len(), 3);
-    assert!(relics.iter().all(|x| RelicId::BOSS.contains(x)));
+    assert_eq!(rw.relic, None);
     let cards = rw.cards.unwrap();
+    assert_eq!(cards.len(), 3);
     assert!(
         cards.iter().all(|c| c.id.rarity() == CardRarity::Rare),
         "{cards:?}"
     );
     assert!(r.act_complete);
+    r.claim_gold().unwrap();
+    r.claim_card(0).unwrap();
+    assert!(r.rewards.is_none());
+    assert_eq!(r.hp, 7);
+    assert!(r.offers.is_empty());
+    r.next_act().unwrap();
+    assert_eq!(r.hp, r.max_hp);
+    assert_eq!(r.ancient, Ancient::Gravewarden);
+    assert_eq!(r.offers.len(), 3);
+    assert!(r.offers.iter().all(|b| matches!(b.gain, Gain::Relic(id)
+        if Ancient::of_relic(id) == Some(r.ancient))));
 }
 
 #[test]
@@ -1481,24 +1485,42 @@ fn the_boss_room_rolls_boss_rewards() {
 }
 
 #[test]
-fn taking_a_boss_relic_gives_it_and_forfeits_the_others() {
-    let mut r = ready();
-    r.rewards = Some(Rewards {
-        gold: None,
-        cards: None,
-        relic: None,
-        boss_relics: Some(vec![
-            RelicId::ObsidianCrown,
-            RelicId::ChaliceOfRot,
-            RelicId::OverfullSatchel,
-        ]),
-    });
-    assert_eq!(r.claim_boss_relic(7), Err(RunError::BadChoice));
-    r.claim_boss_relic(1).unwrap();
-    assert!(r.relics.contains(&RelicId::ChaliceOfRot));
-    assert!(!r.relics.contains(&RelicId::ObsidianCrown));
-    assert!(r.rewards.is_none(), "nothing left to claim");
-    assert_eq!(r.claim_boss_relic(0), Err(RunError::NothingToClaim));
+fn intrinsic_bargains_charge_only_the_relic_drawback() {
+    use crate::ancient::Tier;
+    for (id, loss, gold) in [
+        (RelicId::BloodiedBanner, 12, 0),
+        (RelicId::TitheChest, 10, 250),
+        (RelicId::ObsidianCrown, 0, 0),
+        (RelicId::OverfullSatchel, 0, 0),
+        (RelicId::ChaliceOfRot, 0, 0),
+        (RelicId::AshCrown, 0, 0),
+        (RelicId::FurnaceDoor, 0, 0),
+    ] {
+        let mut r = ready();
+        let a = Ancient::of_relic(id).expect("each bargain belongs to an ancient");
+        let b = a
+            .pool(Tier::Bargain)
+            .into_iter()
+            .find(|b| b.gain == Gain::Relic(id))
+            .unwrap();
+        assert_eq!(b.available(&r), id.character().is_none());
+        r.character = crate::character::Character::Keeper;
+        assert!(b.available(&r));
+        let before = (r.max_hp, r.gold);
+        offer_of(&mut r, b);
+        r.choose_boon(0).unwrap();
+        assert_eq!(
+            (r.hp, r.max_hp, r.gold),
+            (before.0 - loss, before.0 - loss, before.1 + gold)
+        );
+        assert!(r.relics.contains(&id));
+        assert!(!b.available(&r));
+        if loss > 0 {
+            let mut poor = ready();
+            poor.max_hp = loss + 9;
+            assert!(!b.available(&poor));
+        }
+    }
 }
 
 #[test]
@@ -1547,21 +1569,4 @@ fn marrow_bead_still_heals_without_the_chalice() {
     r.hp = 30;
     won_fight(&mut r, RoomKind::Normal);
     assert_eq!(r.hp, 34);
-}
-
-#[test]
-fn boss_relics_are_never_dropped_sold_or_offered_by_ancients() {
-    for n in 0..60 {
-        let r = Run::new(seed(n));
-        for b in &r.offers {
-            if let Gain::Relic(x) = b.gain {
-                assert!(!RelicId::BOSS.contains(&x), "seed {n}");
-            }
-        }
-    }
-    assert!(
-        RelicId::BOSS
-            .iter()
-            .all(|r| !RelicId::OFFERABLE.contains(r))
-    );
 }

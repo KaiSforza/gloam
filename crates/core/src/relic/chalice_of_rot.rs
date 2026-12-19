@@ -19,7 +19,10 @@ impl Relic for ChaliceOfRot {
         "Enemies start combat with 4 Poison. You can't heal at rest sites."
     }
     fn rarity(&self) -> Rarity {
-        Rarity::Boss
+        Rarity::Ancient
+    }
+    fn drawback(&self) -> Option<super::Drawback> {
+        Some(super::Drawback::Ongoing)
     }
     fn character(&self) -> Option<Character> {
         None

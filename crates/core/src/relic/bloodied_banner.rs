@@ -2,7 +2,6 @@ use super::{Rarity, Relic, RelicId};
 use crate::character::Character;
 use crate::combat::Combat;
 use crate::event::Combatant;
-use crate::run::Run;
 use crate::status::Status;
 
 const STRENGTH: i32 = 3;
@@ -21,7 +20,7 @@ impl Relic for BloodiedBanner {
         "At the start of each combat, gain 3 Strength. Upon pickup, lose 12 max HP."
     }
     fn rarity(&self) -> Rarity {
-        Rarity::Boss
+        Rarity::Ancient
     }
     fn character(&self) -> Option<Character> {
         None
@@ -30,8 +29,8 @@ impl Relic for BloodiedBanner {
         '\u{f024}' // flag
     }
 
-    fn on_pickup(&self, run: &mut Run) {
-        run.lose_max_hp(MAX_HP_LOSS.min(run.max_hp - 1));
+    fn drawback(&self) -> Option<super::Drawback> {
+        Some(super::Drawback::MaxHp(MAX_HP_LOSS))
     }
     fn on_combat_start(&self, c: &mut Combat) {
         c.relic_triggered(self.id());

@@ -15,7 +15,10 @@ impl Relic for ObsidianCrown {
         "Gain 1 Energy each turn. Draw 1 fewer card each turn."
     }
     fn rarity(&self) -> Rarity {
-        Rarity::Boss
+        Rarity::Ancient
+    }
+    fn drawback(&self) -> Option<super::Drawback> {
+        Some(super::Drawback::Ongoing)
     }
     fn character(&self) -> Option<Character> {
         None

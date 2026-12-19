@@ -62,17 +62,17 @@ Each tab has three chips along the top. Click one, or press its key, to step it;
 is narrowing the list or changing its order is lit. They combine, and the count under the
 cursor follows what is shown.
 
-| Tab     | Chip    | Key | Steps through                                       |
-| ------- | ------- | --- | --------------------------------------------------- |
-| Cards   | Sort    | s   | Default, name, cost, type, rarity                   |
-| Cards   | Type    | f   | All, Attack, Skill, Power, Status, Curse            |
-| Cards   | Rarity  | r   | All, then each card rarity                          |
-| Relics  | Rarity  | r   | All, Starter, Common, Uncommon, Rare, Boss, Ancient |
-| Relics  | For     | f   | All, Haunter, The Keeper (theirs and everyone's)    |
-| Relics  | Ancient | a   | All, Orrin, Sethe, Ashweather (what they offer)     |
-| Enemies | Place   | p   | All, The Mire, The Barrow, The Ashfall              |
-| Enemies | Tier    | t   | All, Normal, Elite, Boss                            |
-| Enemies | Sort    | s   | Default, name, HP                                   |
+| Tab     | Chip    | Key | Steps through                                    |
+| ------- | ------- | --- | ------------------------------------------------ |
+| Cards   | Sort    | s   | Default, name, cost, type, rarity                |
+| Cards   | Type    | f   | All, Attack, Skill, Power, Status, Curse         |
+| Cards   | Rarity  | r   | All, then each card rarity                       |
+| Relics  | Rarity  | r   | All, Starter, Common, Uncommon, Rare, Ancient    |
+| Relics  | For     | f   | All, Haunter, The Keeper (theirs and everyone's) |
+| Relics  | Ancient | a   | All, Orrin, Sethe, Ashweather (what they offer)  |
+| Enemies | Place   | p   | All, The Mire, The Barrow, The Ashfall           |
+| Enemies | Tier    | t   | All, Normal, Elite, Boss                         |
+| Enemies | Sort    | s   | Default, name, HP                                |
 
 ### Run history
 
@@ -222,7 +222,8 @@ back. They are only lost when you enter the next room.
 - **Animations** move cards, numbers and enemies; see [animations]. Any key skips them.
 - **All art is placeholder**, drawn with box-drawing and block characters.
 - **33 cards exist** (see [cards]); more are planned, plus curses.
-- **All 15 relics exist** (see [relics]). Beating the boss offers a choice of boss relics.
+- Bosses offer 90–110 gold and a choice of three rare cards. Enter the next act to
+  heal fully and choose one of the ancient's [relics].
 - Gold has no use outside shops. There are no random events or potions.
 - The run is won after the third boss; see [scoring]. You may keep going past it.
 - Fonts differ: if the map icons or art look uneven, it is likely your font's

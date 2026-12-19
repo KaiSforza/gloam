@@ -97,7 +97,10 @@ start directly while rewards are pending.
 | Card choice | 3 distinct, or skip | 3 distinct, or skip   |
 | Relic       | none                | 1, weighted by rarity |
 
-Elite relics are never starter, boss, or already owned. Rarity weights are common 50,
+Bosses offer 90–110 gold and a choice of three rare cards. The next act starts
+with a full heal and an ancient's relic offers.
+
+Elite relics are never starter, ancient, or already owned. Rarity weights are common 50,
 uncommon 33, rare 17. A rarity with nothing left to give is skipped, and the weights
 are renormalised over what remains.
 
@@ -105,9 +108,9 @@ are renormalised over what remains.
 
 1. Seed and RNG streams. Done.
 2. Headless combat engine, first enemies and groups. Done.
-3. Relics, ancients, run state, rewards. Done (all 15 relics).
+3. Relics, ancients, run state, rewards. Done.
 4. Map, rest sites, shops ([map][map]). Done in the engine. Elite and boss enemies
-   and boss relics are in too. Random events: five so far ([events]).
+   are in too. Random events: five so far ([events]).
 5. TUI: combat, map, menus, keyboard, mouse, colors, UI tests. Done, but static:
    no animations yet.
 6. Animation layer driven by the event log. Next.

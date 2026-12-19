@@ -254,32 +254,6 @@ fn main() {
         println!("=== deck, attacks by name ===\n{}", text(&mut app));
         press(&mut app, KeyCode::Esc);
     }
-    if args.iter().any(|a| a == "bossrelics") {
-        use gloam_core::relic::RelicId;
-        let mut b = App::new(seed);
-        b.run.offers.clear();
-        b.run.rewards = Some(gloam_core::rewards::Rewards {
-            gold: Some(80),
-            cards: None,
-            relic: None,
-            boss_relics: Some(vec![
-                RelicId::ObsidianCrown,
-                RelicId::BloodiedBanner,
-                RelicId::ChaliceOfRot,
-            ]),
-        });
-        b.run.act_complete = true;
-        press(&mut b, KeyCode::Char('r'));
-        println!("=== boss rewards ===\n{}", text(&mut b));
-        press(&mut b, KeyCode::Down);
-        press(&mut b, KeyCode::Enter);
-        press(&mut b, KeyCode::Right);
-        b.tick(1000);
-        println!(
-            "=== boss relics, looking at the second ===\n{}",
-            text(&mut b)
-        );
-    }
     if args.iter().any(|a| a == "mapoverlay") {
         press(&mut app, KeyCode::Char('m'));
         println!("=== map overlay ===\n{}", text(&mut app));
