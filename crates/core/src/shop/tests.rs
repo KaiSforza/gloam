@@ -2,6 +2,15 @@ use super::*;
 use crate::card::CardId;
 use crate::seed::{Seed, Stream};
 
+/// A price is its usual one give or take the swing, in steps of 5.
+fn within(price: i32, usual: i32) -> bool {
+    let (lo, hi) = (
+        usual * (100 - PRICE_SWING) / 100,
+        usual * (100 + PRICE_SWING) / 100,
+    );
+    (lo - 2..=hi + 2).contains(&price) && price % 5 == 0
+}
+
 fn rng(n: u64) -> Rng {
     Seed::from_bits(n).stream(Stream::Shop)
 }
@@ -15,14 +24,18 @@ fn stock_is_distinct_and_unowned() {
         for (i, c) in s.cards.iter().enumerate() {
             assert!(CardId::REWARD_POOL.contains(&c.item.id));
             assert!(s.cards[i + 1..].iter().all(|o| o.item.id != c.item.id));
-            assert_eq!(c.price, card_price(c.item));
+            assert!(
+                within(c.was.unwrap_or(c.price), card_price(c.item)),
+                "{c:?}"
+            );
         }
         assert_eq!(s.relics.len(), RELIC_SLOTS);
         for (i, r) in s.relics.iter().enumerate() {
             assert!(!owned.contains(&r.item));
             assert!(RelicId::OFFERABLE.contains(&r.item));
             assert!(s.relics[i + 1..].iter().all(|o| o.item != r.item));
-            assert_eq!(r.price, relic_price(r.item));
+            assert!(within(r.price, relic_price(r.item)), "{r:?}");
+            assert_eq!(r.was, None, "only cards are marked down");
         }
     }
 }
@@ -74,17 +87,14 @@ fn every_offered_card_has_a_real_price() {
 }
 
 #[test]
-fn upgraded_cards_cost_half_again() {
-    let id = CardId::of_rarity(CardRarity::Common, crate::character::Character::Haunter)[0];
-    assert_eq!(card_price(CardRef::upgraded(id)), 75);
-}
-
-#[test]
-fn some_shop_cards_are_upgraded_and_priced_for_it() {
+fn some_shop_cards_are_upgraded_and_cost_the_same() {
     let mut ups = 0;
     for n in 0..100 {
         for c in Shop::roll(crate::character::Character::Haunter, &[], 0, &mut rng(n)).cards {
-            assert_eq!(c.price, card_price(c.item));
+            assert!(
+                within(c.was.unwrap_or(c.price), card_price(c.item)),
+                "{c:?}"
+            );
             ups += c.item.upgraded as u32;
         }
     }
@@ -125,4 +135,39 @@ fn a_shop_never_sells_a_relic_for_more_than_it_gives_back() {
             seen.len()
         );
     }
+}
+
+#[test]
+fn prices_vary_from_shop_to_shop() {
+    let mut card_prices = std::collections::HashSet::new();
+    let mut relic_prices = std::collections::HashSet::new();
+    for n in 0..200 {
+        let s = Shop::roll(crate::character::Character::Haunter, &[], 0, &mut rng(n));
+        card_prices.extend(s.cards.iter().map(|c| c.was.unwrap_or(c.price)));
+        relic_prices.extend(s.relics.iter().map(|r| r.price));
+    }
+    assert!(card_prices.len() > 8, "{card_prices:?}");
+    assert!(relic_prices.len() > 8, "{relic_prices:?}");
+}
+
+#[test]
+fn exactly_one_card_is_marked_down_by_half() {
+    let mut which = std::collections::HashSet::new();
+    for n in 0..200 {
+        let s = Shop::roll(crate::character::Character::Keeper, &[], 0, &mut rng(n));
+        let sale: Vec<usize> = (0..s.cards.len())
+            .filter(|&i| s.cards[i].was.is_some())
+            .collect();
+        assert_eq!(sale.len(), 1, "{n}");
+        let c = &s.cards[sale[0]];
+        let was = c.was.unwrap();
+        assert!(
+            c.price < was && (c.price * 2 - was).abs() <= 5,
+            "{was} -> {}",
+            c.price
+        );
+        assert_eq!(c.price % 5, 0);
+        which.insert(sale[0]);
+    }
+    assert_eq!(which.len(), CARD_SLOTS, "any of the five can be it");
 }

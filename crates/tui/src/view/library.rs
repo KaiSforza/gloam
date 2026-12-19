@@ -303,7 +303,7 @@ fn draw_relics(f: &mut Frame, area: Rect, app: &mut App) {
                 None => "Not obtainable yet.".to_string(),
             },
             _ if RelicId::OFFERABLE.contains(&relic) => format!(
-                "{}Dropped by elites. Costs {} gold in a shop.",
+                "{}Dropped by elites. Costs about {} gold in a shop.",
                 relic
                     .character()
                     .map_or_else(String::new, |c| format!("{} only. ", c.name())),

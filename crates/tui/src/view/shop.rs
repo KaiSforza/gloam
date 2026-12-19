@@ -65,13 +65,47 @@ impl Stage {
     }
 
     /// A price, centered in `w` columns; red when it can't be paid.
-    fn price(&self, f: &mut Frame, x: u16, y: u16, w: u16, amount: i32, affordable: bool) {
+    /// A marked-down price also shows what it was, struck through, after a SALE tag.
+    fn price(&self, f: &mut Frame, x: u16, y: u16, w: u16, price: Price, affordable: bool) {
         let style = if affordable {
             bold(theme::GOLD)
         } else {
             bold(theme::BAD)
         };
-        self.centered(f, x, y, w, &format!("{} {amount}", icons::GOLD), style);
+        let mut spans = vec![Span::styled(
+            format!("{} {}", icons::GOLD, price.now),
+            style,
+        )];
+        if let Some(was) = price.was {
+            spans.insert(0, Span::styled("SALE ", bold(theme::GOOD)));
+            spans.push(Span::styled(
+                format!(" {was}"),
+                fg(theme::DIM).add_modifier(Modifier::CROSSED_OUT),
+            ));
+        }
+        f.render_widget(
+            Paragraph::new(Line::from(spans)).alignment(Alignment::Center),
+            self.rect(x, y, w, 1),
+        );
+    }
+}
+
+/// What something costs now, and what it cost before it was marked down.
+#[derive(Clone, Copy)]
+struct Price {
+    now: i32,
+    was: Option<i32>,
+}
+
+impl Price {
+    fn of<T>(item: &gloam_core::shop::ShopItem<T>) -> Price {
+        Price {
+            now: item.price,
+            was: item.was,
+        }
+    }
+    fn plain(now: i32) -> Price {
+        Price { now, was: None }
     }
 }
 
@@ -172,7 +206,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
                 },
                 &plain_segments(item.item),
             );
-            st.price(f, x, TOP + CARD_H, CARD_W, item.price, affordable);
+            st.price(f, x, TOP + CARD_H, CARD_W, Price::of(item), affordable);
         }
         regions.push((st.rect(x, TOP, CARD_W, CARD_H + 1), idx));
     }
@@ -194,7 +228,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
             };
             tile(f, rect, Some(icons::relic(item.item)), color, idx == cursor);
             st.centered(f, x, TOP + TILE_H, TILE_W, item.item.name(), name);
-            st.price(f, x, TOP + TILE_H + 1, TILE_W, item.price, affordable);
+            st.price(f, x, TOP + TILE_H + 1, TILE_W, Price::of(item), affordable);
         }
         regions.push((st.rect(x, TOP, TILE_W, SLOT_H), idx));
     }
@@ -221,7 +255,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
             REMOVAL_X,
             REMOVAL_Y + TILE_H + 1,
             TILE_W,
-            shop.removal_price,
+            Price::plain(shop.removal_price),
             gold >= shop.removal_price,
         );
     }
@@ -307,7 +341,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
                     let x = RELICS_X + j as u16 * (TILE_W + 1);
                     let mut lines = relic_tooltip_lines(item.item, (TIP_W - 4) as usize);
                     lines.push(Line::raw(""));
-                    lines.extend(price_lines(item.price, gold));
+                    lines.extend(price_lines(Price::of(item), gold));
                     draw_info_tooltip(
                         f,
                         bounds,
@@ -337,14 +371,21 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
 }
 
 /// "Price 250", and how short you are when you can't pay it.
-fn price_lines(price: i32, gold: i32) -> Vec<Line<'static>> {
-    let mut lines = vec![Line::from(vec![
+fn price_lines(price: Price, gold: i32) -> Vec<Line<'static>> {
+    let mut spans = vec![
         Span::styled("Price  ", fg(theme::DIM)),
-        Span::styled(format!("{} {price}", icons::GOLD), bold(theme::GOLD)),
-    ])];
-    if gold < price {
+        Span::styled(format!("{} {}", icons::GOLD, price.now), bold(theme::GOLD)),
+    ];
+    if let Some(was) = price.was {
+        spans.push(Span::styled(
+            format!("  {was}"),
+            fg(theme::DIM).add_modifier(Modifier::CROSSED_OUT),
+        ));
+    }
+    let mut lines = vec![Line::from(spans)];
+    if gold < price.now {
         lines.push(Line::styled(
-            format!("Short by {} gold.", price - gold),
+            format!("Short by {} gold.", price.now - gold),
             bold(theme::BAD),
         ));
     }
@@ -364,7 +405,7 @@ fn removal_lines(run: &Run, shop: &Shop) -> Vec<Line<'static>> {
             fg(theme::DIM),
         ));
     } else {
-        lines.extend(price_lines(shop.removal_price, run.gold));
+        lines.extend(price_lines(Price::plain(shop.removal_price), run.gold));
     }
     lines.push(Line::raw(""));
     let step = removal_price(1) - removal_price(0);

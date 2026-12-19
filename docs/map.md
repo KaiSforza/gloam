@@ -82,9 +82,13 @@ Choose one. **(review)**
 
 | Stock        | Count                  | Price                                       |
 | ------------ | ---------------------- | ------------------------------------------- |
-| Cards        | Up to 5, distinct      | 50 / 75 / 150 by rarity, upgraded x1.5      |
-| Relics       | 2, distinct, not owned | Common 150, uncommon 250, rare 300          |
+| Cards        | Up to 5, distinct      | 50 / 75 / 150 by rarity, 20% either way     |
+| Relics       | 2, distinct, not owned | Common 150, uncommon 250, rare 300, 20% too |
 | Card removal | 1 per shop             | 75, plus 25 for each removal earlier in run |
+
+Every card and relic price is rolled for the shop: its usual price give or take 20%, in
+steps of 5. An upgraded card costs the same as a plain one. One of the five cards, picked
+at random, is marked down by half; it shows SALE and the old price struck through.
 
 ### The shop screen
 

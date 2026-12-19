@@ -1443,7 +1443,7 @@ fn shops_and_rest_sites_are_logged() {
         ]
     );
     let bought = &r.history[1];
-    assert!(bought.n1 >= 50, "the price is logged");
+    assert!(bought.n1 >= 20, "the price is logged");
     assert_eq!(r.history[3].note, "shop");
 }
 

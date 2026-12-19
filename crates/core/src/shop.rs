@@ -8,6 +8,10 @@ use crate::seed::Rng;
 
 pub const CARD_SLOTS: usize = 5;
 pub const RELIC_SLOTS: usize = 2;
+/// Cards and relics cost their usual price give or take this many percent.
+pub const PRICE_SWING: i32 = 20;
+/// The one discounted card costs this many percent less.
+pub const DISCOUNT: i32 = 50;
 const REMOVAL_BASE: i32 = 75;
 const REMOVAL_STEP: i32 = 25;
 
@@ -15,6 +19,9 @@ const REMOVAL_STEP: i32 = 25;
 pub struct ShopItem<T> {
     pub item: T,
     pub price: i32,
+    /// What it cost before it was marked down, if it was.
+    #[serde(default)]
+    pub was: Option<i32>,
     pub sold: bool,
 }
 
@@ -26,6 +33,7 @@ pub struct Shop {
     pub removal_used: bool,
 }
 
+/// What a relic usually costs; a shop's price is this give or take [`PRICE_SWING`]%.
 pub fn relic_price(relic: RelicId) -> i32 {
     match relic.rarity() {
         Rarity::Common => 150,
@@ -41,15 +49,25 @@ pub fn sellable(relic: RelicId) -> bool {
     back == 0 || back >= relic_price(relic)
 }
 
+/// What a card usually costs; a shop's price is this give or take [`PRICE_SWING`]%.
+/// An upgraded card costs the same: it is just luck of the draw.
 pub fn card_price(card: CardRef) -> i32 {
-    let base = match card.id.rarity() {
+    match card.id.rarity() {
         CardRarity::Common => 50,
         CardRarity::Uncommon => 75,
         CardRarity::Rare => 150,
         CardRarity::Starter | CardRarity::Special | CardRarity::Status | CardRarity::Curse => 999,
-    };
-    // An upgraded card costs half again as much.
-    if card.upgraded { base * 3 / 2 } else { base }
+    }
+}
+
+/// The nearest multiple of 5 (and at least 5).
+fn round5(n: i32) -> i32 {
+    ((n + 2) / 5 * 5).max(5)
+}
+
+/// A usual price, drawn from [`PRICE_SWING`]% either side, in steps of 5.
+fn rolled(usual: i32, rng: &mut Rng) -> i32 {
+    round5(usual * rng.range(100 - PRICE_SWING, 100 + PRICE_SWING) / 100)
 }
 
 /// Card removal costs more each time it is bought during a run.
@@ -58,7 +76,8 @@ pub fn removal_price(removals_so_far: u32) -> i32 {
 }
 
 impl Shop {
-    /// Stock a shop. Draw order is fixed (cards, then relics).
+    /// Stock a shop. Draw order is fixed: the cards, their prices, which one is marked
+    /// down, then each relic and its price.
     pub fn roll(
         character: Character,
         owned_relics: &[RelicId],
@@ -66,14 +85,22 @@ impl Shop {
         rng: &mut Rng,
     ) -> Shop {
         let picked = roll_cards(RoomKind::Normal, character, CARD_SLOTS, rng);
-        let cards = maybe_upgraded(picked, rng)
+        let mut cards: Vec<ShopItem<CardRef>> = maybe_upgraded(picked, rng)
             .into_iter()
             .map(|item| ShopItem {
                 item,
-                price: card_price(item),
+                price: rolled(card_price(item), rng),
+                was: None,
                 sold: false,
             })
             .collect();
+        // One of them is marked down.
+        if !cards.is_empty() {
+            let at = rng.below(cards.len() as u32) as usize;
+            let pick = &mut cards[at];
+            pick.was = Some(pick.price);
+            pick.price = round5(pick.price * (100 - DISCOUNT) / 100);
+        }
 
         let mut taken: Vec<RelicId> = owned_relics.to_vec();
         let mut relics = Vec::new();
@@ -82,7 +109,8 @@ impl Shop {
                 taken.push(r);
                 relics.push(ShopItem {
                     item: r,
-                    price: relic_price(r),
+                    price: rolled(relic_price(r), rng),
+                    was: None,
                     sold: false,
                 });
             }

@@ -3708,6 +3708,23 @@ fn the_shop_is_a_stage_with_the_player_the_stock_and_a_register() {
 }
 
 #[test]
+fn the_marked_down_card_says_sale_and_shows_what_it_was() {
+    let mut app = at_a_shop();
+    let (now, was) = match &app.run.room {
+        Some(gloam_core::run::Room::Shop(s)) => {
+            let sale: Vec<_> = s.cards.iter().filter(|c| c.was.is_some()).collect();
+            assert_eq!(sale.len(), 1, "one card is marked down");
+            (sale[0].price, sale[0].was.unwrap())
+        }
+        _ => unreachable!(),
+    };
+    let text = render(&mut app);
+    assert_eq!(text.matches("SALE").count(), 1, "{text}");
+    assert!(text.contains(&format!(" {was}")), "{text}");
+    assert!(text.contains(&now.to_string()), "{text}");
+}
+
+#[test]
 fn what_is_bought_counts_on_the_register() {
     use gloam_tui::app::Choice;
     let mut app = at_a_shop();
