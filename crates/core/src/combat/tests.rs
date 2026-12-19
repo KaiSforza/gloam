@@ -2802,6 +2802,27 @@ fn her_ordinary_moves_do_not_drain_strength() {
 }
 
 #[test]
+fn enemies_cannot_drain_your_strength_below_the_floor() {
+    let mut c = fight(&[EnemyKind::TombWight, LEECH]);
+    for _ in 0..10 {
+        c.enemies[0].intent = EnemyMove::WightDrain;
+        c.enemies[1].intent = EnemyMove::WispFlicker;
+        c.apply(Action::EndTurn).unwrap();
+        c.player.hp = c.player.max_hp;
+    }
+    assert_eq!(
+        c.player.statuses.get(Status::Strength),
+        MIN_STRENGTH_FROM_ENEMIES
+    );
+    // Strength you lost some other way is not made worse, nor is it restored.
+    let now = c.player.statuses.get(Status::Strength);
+    c.player.statuses.add(Status::Strength, -7 - now);
+    c.enemies[0].intent = EnemyMove::WightDrain;
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.player.statuses.get(Status::Strength), -7);
+}
+
+#[test]
 fn the_marsh_crawlers_spit_poisons_you() {
     let mut c = fight(&[EnemyKind::MarshCrawler, LEECH]);
     c.enemies[0].intent = EnemyMove::CrawlerSpit;

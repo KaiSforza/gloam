@@ -13,6 +13,8 @@ use std::mem;
 
 pub const HAND_SIZE: u32 = 5;
 pub const MAX_HAND: usize = 10;
+/// Enemies' own moves (Drain, Crush) cannot take your Strength below this.
+pub const MIN_STRENGTH_FROM_ENEMIES: i32 = -3;
 pub const ENERGY_PER_TURN: i32 = 3;
 /// The most enemies that can be on the field at once.
 pub const MAX_ENEMIES: usize = 4;
@@ -794,7 +796,18 @@ impl Combat {
                 }
                 MoveAction::Block(n) => self.gain_block(Combatant::Enemy(i), n),
                 MoveAction::Debuff { status, amount } => {
-                    self.apply_status(Combatant::Player, status, amount)
+                    // Enemies can only drain your Strength so far, or a long fight
+                    // ends with attacks that do nothing.
+                    let amount = if status == Status::Strength && amount < 0 {
+                        amount
+                            .max(MIN_STRENGTH_FROM_ENEMIES - self.player.statuses.get(status))
+                            .min(0)
+                    } else {
+                        amount
+                    };
+                    if amount != 0 {
+                        self.apply_status(Combatant::Player, status, amount)
+                    }
                 }
                 MoveAction::Buff { status, amount } => {
                     self.apply_status(Combatant::Enemy(i), status, amount)
