@@ -17,6 +17,8 @@ pub const GOOD: Color = Color::Rgb(112, 204, 124);
 pub const BAD: Color = Color::Rgb(238, 104, 104);
 pub const ACCENT: Color = Color::Rgb(154, 124, 232);
 pub const SELECT: Color = Color::Rgb(255, 232, 130);
+/// Pointing at a room you cannot pick yet: a cool look-ahead, not a choice.
+pub const PEEK: Color = Color::Rgb(120, 200, 235);
 /// Status cards (Burn).
 pub const STATUS: Color = Color::Rgb(226, 138, 72);
 /// The Haunter's color: card borders.

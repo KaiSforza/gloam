@@ -233,6 +233,12 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App, interactive: bool) {
     let origin = inner;
     let hovered = app.map_hover;
     let lit = hovered.map(|h| path_to(run, h)).unwrap_or_default();
+    // A room you can pick lights up in the selection color; one further up is a peek.
+    let glow = if hovered.is_none_or(|h| available.contains(&h)) {
+        theme::SELECT
+    } else {
+        theme::PEEK
+    };
 
     // Connector rows, keyed by the y of the row they sit on.
     let mut rows: BTreeMap<u16, Row> = BTreeMap::new();
@@ -283,7 +289,7 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App, interactive: bool) {
                 continue;
             }
             let style = match priority {
-                3 => bold(theme::SELECT),
+                3 => bold(glow),
                 2 => bold(theme::ACCENT),
                 1 => fg(theme::TEXT),
                 _ => fg(Color::Rgb(78, 78, 100)),
@@ -310,13 +316,20 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App, interactive: bool) {
         } else {
             fg(kind_color(node.kind)).add_modifier(Modifier::DIM)
         };
-        if here || lit.contains(&id) {
+        if here {
             style = bold(theme::SELECT);
+        } else if lit.contains(&id) {
+            style = bold(glow);
         }
         if is_cursor || hovered == Some(id) {
+            let bg = if hovered == Some(id) && !is_avail {
+                theme::PEEK
+            } else {
+                theme::SELECT
+            };
             style = Style::new()
                 .fg(Color::Black)
-                .bg(theme::SELECT)
+                .bg(bg)
                 .add_modifier(Modifier::BOLD);
         }
         if boss {

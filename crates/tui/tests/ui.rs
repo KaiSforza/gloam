@@ -4103,6 +4103,15 @@ fn pointing_at_a_room_lights_the_way_to_it_even_when_it_is_out_of_reach() {
     assert!(app.hits.iter().all(|h| h.hit != Hit::Node(usize::MAX)));
     mouse(&mut app, MouseEventKind::Moved, x, y);
     assert_eq!(app.map_hover, Some(far));
+    // It is a peek, in its own color; a room you can pick is the usual yellow.
+    let buf = render_buf(&mut app);
+    assert_eq!(buf[(x, y)].bg, gloam_tui::theme::PEEK);
+    let near = app.run.available_nodes()[0];
+    let (nx, ny) = center_of(&app, Hit::MapNode(near));
+    mouse(&mut app, MouseEventKind::Moved, nx, ny);
+    let buf = render_buf(&mut app);
+    assert_eq!(buf[(nx, ny)].bg, gloam_tui::theme::SELECT);
+    mouse(&mut app, MouseEventKind::Moved, x, y);
     render(&mut app);
     // Clicking it does nothing.
     mouse(&mut app, MouseEventKind::Down(MouseButton::Left), x, y);
