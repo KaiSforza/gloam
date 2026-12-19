@@ -19,7 +19,14 @@ impl EnemySpec for EmberImp {
         (24, 28)
     }
     fn art(&self) -> &'static [&'static str] {
-        &[" ▲  ▲ ", "╱▒▒▒▒╲", "│◉▒▒◉│", "╰╮▒▒╭╯", " ╵╵╵╵ "]
+        &[
+            " ▲       ▲",
+            "╱▓╲─────╱▓╲",
+            "│▓◉▓▓▓▓▓◉▓│",
+            "╰╮▓▒▒▒▒▒▓╭╯",
+            " ╵╵     ╵╵",
+            "    · ·",
+        ]
     }
     fn moves(&self) -> &'static [EnemyMove] {
         &[EnemyMove::ImpSpark, EnemyMove::ImpCackle]

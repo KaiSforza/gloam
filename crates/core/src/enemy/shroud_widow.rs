@@ -19,11 +19,12 @@ impl EnemySpec for ShroudWidow {
     }
     fn art(&self) -> &'static [&'static str] {
         &[
-            "  ╭╮  ╭╮  ",
-            " ╱◉▒▒▒▒◉╲ ",
-            "╱╱▒▒▒▒▒▒╲╲",
-            "╲╲ ╰──╯ ╱╱",
-            " ╵╵    ╵╵ ",
+            "──┬─┬──┬──",
+            "  │ ╭──╮",
+            " ╱│╱◉▓◉╲╲",
+            "╱╱╰╮╰──╯╭╯╲",
+            " ╵╵╰╮╭╯╰╮╭╯",
+            "    ╵╵  ╵╵",
         ]
     }
     fn moves(&self) -> &'static [EnemyMove] {

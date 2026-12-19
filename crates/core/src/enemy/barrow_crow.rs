@@ -19,11 +19,12 @@ impl EnemySpec for BarrowCrow {
     }
     fn art(&self) -> &'static [&'static str] {
         &[
-            "╲╲  ╱╲  ╱╱",
-            " ╲╭────╮╱ ",
-            "  │◉▒▒◉│  ",
-            " ╰╮▒▒▒▒╭╯ ",
-            "  ╵╵  ╵╵  ",
+            "╲╲╲╭──╮",
+            " ╲▒│▓◉╰━━╸",
+            "  ╲╰╮▒╭╯",
+            "   ╰┬┬╯",
+            "  ╔═╧╧═╗",
+            "  ╚════╝",
         ]
     }
     fn moves(&self) -> &'static [EnemyMove] {

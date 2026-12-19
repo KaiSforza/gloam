@@ -19,12 +19,12 @@ impl EnemySpec for BonePiper {
     }
     fn art(&self) -> &'static [&'static str] {
         &[
-            "  ╭──╮  ",
-            " ╱◉▒▒◉╲ ",
-            " ╰╮◦◦╭╯ ",
+            "  ╭──╮    ♪",
+            " ╱◉▒▒◉╲",
+            " ╰╮◦◦╰┯━━╸",
             "╱▒▒▒▒▒▒╲",
             "│▒▒▒▒▒▒│",
-            " ╵╵  ╵╵ ",
+            " ╵╵  ╵╵",
         ]
     }
     fn moves(&self) -> &'static [EnemyMove] {

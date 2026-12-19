@@ -19,12 +19,12 @@ impl EnemySpec for CandleWraith {
     }
     fn art(&self) -> &'static [&'static str] {
         &[
-            "        ╱╲",
-            "       ╱╱╲╲",
-            "      ╭────╮",
-            "     ╱░◉░░◉░╲",
-            "     │░╲╱╲╱░│",
-            "    ╱╲╱╲╱╲╱╲╱╲",
+            "     ╷",
+            "    ╱█╲",
+            "   ╭───╮",
+            " ╭─╯░◉░╰─╮",
+            "╱░▒░╭─╮░▒░╲",
+            "╰╌╮░╵ ╵░╭╌╯",
         ]
     }
     fn moves(&self) -> &'static [EnemyMove] {

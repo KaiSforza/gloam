@@ -18,7 +18,14 @@ impl EnemySpec for StaticWisp {
         (22, 26)
     }
     fn art(&self) -> &'static [&'static str] {
-        &[" ▼  ▼ ", "╭────╮", "│◉▒▒◉│", "╰╮▒▒╭╯", "  ╵╵  "]
+        &[
+            "  ϟ     ϟ",
+            "  ╭─────╮",
+            "╭─╯◉   ◉╰─╮",
+            "╰╮░▒▒▒▒▒░╭╯",
+            " ╰╌╴   ╶╌╯",
+            "   ·   ·",
+        ]
     }
     fn moves(&self) -> &'static [EnemyMove] {
         &[EnemyMove::StaticCharge, EnemyMove::StaticZap]

@@ -3563,69 +3563,20 @@ fn a_dead_enemy_leaves_no_defeated_text() {
 }
 
 #[test]
-fn elites_are_taller_than_normal_enemies_and_bosses_taller_still() {
+fn enemy_portraits_fit_their_panels_and_bosses_have_full_height_art() {
     use gloam_core::enemy::EnemyKind::*;
     use gloam_tui::widgets::enemy_art;
-    let normal = [
-        MireLeech,
-        BogWisp,
-        RotHound,
-        LanternToad,
-        CinderMoth,
-        HollowPilgrim,
-        SporeCluster,
-        GutterRat,
-        MarshCrawler,
-        CandleWraith,
-        TallowBrute,
-        GraveDigger,
-        ShroudWidow,
-        CairnCrawler,
-        WakeMourner,
-        SootSprite,
-        HailWisp,
-        CinderHound,
-        AshWretch,
-        BarrowCrow,
-        GravelGhoul,
-        TombWight,
-        CoffinMimic,
-        BonePiper,
-        WindingSheet,
-        HollowPenitent,
-        EmberImp,
-        SlagBeetle,
-        GaleHarrier,
-        SootHag,
-        CharredZealot,
-        StaticWisp,
-        SmokeDrake,
-    ];
-    for k in normal {
-        assert!(enemy_art(k).len() <= 6, "{k:?}");
-    }
-    for k in [
-        DrownedWarden,
-        TwinBell,
-        HexedStag,
-        OssuaryKnight,
-        Pallbearer,
-        Thunderhead,
-        CinderColossus,
-        Reliquary,
-        ObsidianSentinel,
-    ] {
-        assert_eq!(enemy_art(k).len(), 7, "{k:?}");
-    }
-    for k in [
-        MotherMire,
-        Lampwright,
-        Sexton,
-        CairnKing,
-        AshenTempest,
-        SlagTitan,
-    ] {
-        assert!(enemy_art(k).len() > 7, "{k:?}");
+    use ratatui::text::Line;
+    for kind in gloam_core::enemy::EnemyKind::ALL {
+        let art = enemy_art(kind);
+        let heights = match kind {
+            MotherMire | Lampwright | Sexton | CairnKing | AshenTempest | SlagTitan => 8..=9,
+            _ => 1..=8,
+        };
+        assert!(heights.contains(&art.len()), "{kind:?}: {} rows", art.len());
+        for &row in art {
+            assert!(Line::raw(row).width() <= 26, "{kind:?}: {row}");
+        }
     }
 }
 

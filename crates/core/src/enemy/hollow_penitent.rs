@@ -19,12 +19,12 @@ impl EnemySpec for HollowPenitent {
     }
     fn art(&self) -> &'static [&'static str] {
         &[
-            "  ╭──╮  ",
-            " ╱▒▒▒▒╲ ",
-            " │◉▒▒◉│ ",
-            "╱▒▒▒▒▒▒╲",
-            "│▒▒▒▒▒▒│",
-            " ╵╵  ╵╵ ",
+            "    ╭───╮",
+            "   ╱▓▓▓▓▓╲",
+            "   │▓▓▓▓▓│",
+            "  ╭╯▒▓◉▓▓╰╮",
+            " ╱▒▒╲──╱▒▒▒╲",
+            "╰─╵─╵──╵─╵─╯",
         ]
     }
     fn moves(&self) -> &'static [EnemyMove] {

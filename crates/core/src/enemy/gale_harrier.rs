@@ -19,12 +19,11 @@ impl EnemySpec for GaleHarrier {
     }
     fn art(&self) -> &'static [&'static str] {
         &[
-            "╲╲╲    ╱╱╱",
-            "╲╲╲╭──╮╱╱╱",
-            " ╲╲│◉◉│╱╱ ",
-            "  ╲╰▒▒╯╱  ",
-            "    ▒▒    ",
-            "    ╵╵    ",
+            "╲╌╲╲    ╱╱╌╱",
+            " ╲▓▓╲╭──╮╱▓╱",
+            "  ╲▓▓│◉◉│▓╱",
+            "   ╲─╰▼▼╯╱  ·",
+            "     ╲╱  ╌─╴",
         ]
     }
     fn moves(&self) -> &'static [EnemyMove] {
