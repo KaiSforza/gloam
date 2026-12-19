@@ -67,11 +67,14 @@ fn every_boss_has_an_icon_of_its_own_with_a_glyph_in_the_middle() {
     for who in Ancient::ALL {
         for &boss in EncounterId::bosses(who) {
             let icon = boss.boss_icon().unwrap();
-            assert_eq!(icon.len(), 3);
-            well_formed(&icon, Some(3), &format!("{boss:?}"));
-            let mid = icon[1].0.chars().nth(1).unwrap();
+            well_formed(
+                &[icon],
+                Some(gloam_core::enemy::ICON_W),
+                &format!("{boss:?}"),
+            );
+            let mid = icon.0.chars().nth(gloam_core::enemy::ICON_W / 2).unwrap();
             assert!(('\u{f000}'..='\u{f2e0}').contains(&mid), "{boss:?}");
-            let flat: String = icon.iter().map(|(t, _)| *t).collect();
+            let flat = icon.0.to_string();
             for (other, theirs) in &seen {
                 assert_ne!(&flat, theirs, "{boss:?} looks like {other:?}");
             }
@@ -86,7 +89,7 @@ fn the_two_bosses_of_an_act_do_not_share_a_middle_glyph() {
     for who in Ancient::ALL {
         let mids: HashSet<char> = EncounterId::bosses(who)
             .iter()
-            .map(|b| b.boss_icon().unwrap()[1].0.chars().nth(1).unwrap())
+            .map(|b| b.boss_icon().unwrap().0.chars().nth(3).unwrap())
             .collect();
         assert_eq!(mids.len(), 2, "{who:?}");
     }

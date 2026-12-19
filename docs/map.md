@@ -51,13 +51,14 @@ too narrow to meet them is walked again. The counts are for the whole map, inclu
 two all-rest floors.
 
 The act's boss is fixed by the seed when the act begins, so the map shows it from the
-first step: a 3 by 3 icon at the top, specific to that boss (Mother Mire, the Lampwright,
-the Sexton, the Cairn King, the Ashen Tempest or the Slag Titan). Each boss owns its icon
-in its file under `enemy/`. Below the first floor stands an emblem of the act's ancient,
-about 10 by 5 (a hooded lamplighter, a cemetery gate under an eye, or a storm cloud over
-falling ash), with a line up to every room you may begin in; it lives in the ancient's
-file under `ancient/`. The map needs 41 rows with its frame, so the minimum terminal is
-150 by 42. The top bar shows the icon of the room you are in after the floor.
+first step: a one-row, 7-cell icon at the top, specific to that boss (Mother Mire, the
+Lampwright, the Sexton, the Cairn King, the Ashen Tempest or the Slag Titan). Each boss
+owns its icon in its file under `enemy/`. Below the first floor stands an emblem of the
+act's ancient, about 10 by 5 (a hooded lamplighter, a cemetery gate under an eye, or a
+storm cloud over falling ash), with a line up to every room you may begin in; it lives in
+the ancient's file under `ancient/`. The map needs 39 rows with its frame, so it fills the
+screen of the 150 by 40 minimum. The top bar shows the icon of the room you are in after
+the floor.
 
 ## Treasure floor
 

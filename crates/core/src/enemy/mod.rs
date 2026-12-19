@@ -296,10 +296,12 @@ pub struct AiCtx {
     pub free_slots: usize,
 }
 
-/// A 3 by 3 icon for the map: each row is its cells, one character each, and a string
-/// of the same length naming what colours them: `F` fold (thin outline), `B` body, `G`
-/// glow (lamps, fire, eyes), `M` mote (smoke, ash, sparks); a space for an empty cell.
-pub type Icon = [(&'static str, &'static str); 3];
+/// A one-row icon for the map, [`ICON_W`] cells wide: its cells, one character each, and
+/// a string of the same length naming what colours them: `F` fold (thin outline), `B`
+/// body, `G` glow (lamps, fire, eyes), `M` mote (smoke, ash, sparks); a space for an
+/// empty cell. The middle cell is a glyph of the boss's own.
+pub type Icon = (&'static str, &'static str);
+pub const ICON_W: usize = 7;
 
 /// Everything an enemy is. Describe it with the required methods; make it do something
 /// when it dies or is hurt by overriding a hook. Every enemy is a unit struct in its
@@ -320,7 +322,7 @@ pub trait EnemySpec: Send + Sync {
     /// The portrait, as box-drawing and block characters. Elites are a little taller
     /// and bosses taller still; the rest are six lines.
     fn art(&self) -> &'static [&'static str];
-    /// A 3 by 3 icon for the map, in the format of [`Icon`]; only bosses have one.
+    /// An icon for the map, in the format of [`Icon`]; only bosses have one.
     fn icon(&self) -> Option<Icon> {
         None
     }

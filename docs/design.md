@@ -17,7 +17,7 @@ other deckbuilders but not their names, text or art. For local testing only.
 - `crates/tui` (`gloam`): ratatui + crossterm front end. See [playing][playing] for
   controls. The UI keeps no game rules: it turns input into engine actions and draws
   engine state. Each frame records clickable regions, so mouse input always matches
-  what is on screen. The layout is designed for a 150x42 minimum terminal.
+  what is on screen. The layout is designed for a 150x40 minimum terminal.
 - `cargo run -p gloam --example dump` prints each screen as plain text, for checking
   layout without a terminal.
 - The engine emits an **event log** (`Event`). The UI animates from the log, so

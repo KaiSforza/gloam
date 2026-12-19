@@ -22,12 +22,8 @@ impl EnemySpec for SlagTitan {
     }
     /// The icon shown on the map for the whole act, so you know who waits at the end.
     fn icon(&self) -> Option<Icon> {
-        // An anvil.
-        Some([
-            ("▟▄▙", "BBB"),
-            ("█\u{f0ad}█", "BGB"), // wrench
-            (" ▀ ", " B "),
-        ])
+        // An anvil with a hammer.
+        Some(("▟█▙\u{f0ad}▟█▙", "BBBGBBB"))
     }
     fn art(&self) -> &'static [&'static str] {
         &[

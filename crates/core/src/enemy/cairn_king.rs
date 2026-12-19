@@ -23,11 +23,7 @@ impl EnemySpec for CairnKing {
     /// The icon shown on the map for the whole act, so you know who waits at the end.
     fn icon(&self) -> Option<Icon> {
         // A crenellated crown around a star.
-        Some([
-            ("▙▄▟", "BBB"),
-            ("█\u{f005}█", "BGB"), // star
-            ("▟█▙", "BBB"),
-        ])
+        Some(("▙▄▙\u{f005}▟▄▟", "BBBGBBB"))
     }
     fn art(&self) -> &'static [&'static str] {
         &[

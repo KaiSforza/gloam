@@ -22,12 +22,8 @@ impl EnemySpec for Lampwright {
     }
     /// The icon shown on the map for the whole act, so you know who waits at the end.
     fn icon(&self) -> Option<Icon> {
-        // A pointed lamp.
-        Some([
-            ("▗▲▖", "BGB"),
-            ("▐\u{f0eb}▌", "BGB"), // lightbulb
-            (" ▀ ", " B "),
-        ])
+        // A lamp with pointed shoulders.
+        Some(("▗▟▌\u{f0eb}▐▙▖", "BBBGBBB"))
     }
     fn art(&self) -> &'static [&'static str] {
         &[

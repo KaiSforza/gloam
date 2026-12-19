@@ -30,7 +30,7 @@ Options:
                     ~/.local/share/gloam/gloam.db.
   -h, --help        Show this help.
 
-Needs a terminal of at least 150x42.";
+Needs a terminal of at least 150x40.";
 
 struct Args {
     seed: Seed,

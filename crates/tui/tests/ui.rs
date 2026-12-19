@@ -16,7 +16,7 @@ use ratatui::crossterm::event::{
 use ratatui::style::Color;
 
 const W: u16 = 150;
-const H: u16 = 42;
+const H: u16 = 40;
 
 fn seed() -> Seed {
     "K7QM-X2PA".parse().unwrap()
@@ -97,7 +97,7 @@ fn too_small_terminals_get_a_message() {
     let mut app = App::new(seed());
     let text = render_at(&mut app, 100, 30);
     assert!(text.contains("Terminal too small"), "{text}");
-    assert!(text.contains("150x42"));
+    assert!(text.contains("150x40"));
     assert!(app.hits.is_empty());
 }
 
@@ -757,7 +757,7 @@ fn a_bot_can_play_through_fights_rewards_rests_and_shops() {
 #[test]
 fn every_screen_renders_at_the_minimum_size() {
     // Run several seeds far enough to see every kind of screen and render
-    // each one at exactly 150x42.
+    // each one at exactly 150x40.
     let mut seen = std::collections::HashSet::new();
     for n in 0..16u64 {
         let mut app = App::new(Seed::from_bits(n));
@@ -1243,15 +1243,12 @@ fn the_map_uses_box_drawing_for_its_lines() {
         "{map}"
     );
     // The act's own boss, drawn from its icon.
-    let icon = app.run.act_boss().boss_icon().unwrap();
-    for (cells, _) in icon {
-        let cells = cells.trim();
-        assert!(map.contains(cells), "boss icon row {cells:?}\n{map}");
-    }
+    let (cells, _) = app.run.act_boss().boss_icon().unwrap();
+    assert!(map.contains(cells), "boss icon {cells:?}\n{map}");
 }
 
 #[test]
-fn the_boss_is_three_by_three_and_the_ancient_stands_at_the_foot_of_the_map() {
+fn the_boss_is_a_wide_icon_and_the_ancient_stands_at_the_foot_of_the_map() {
     let mut app = App::new(seed());
     key(&mut app, KeyCode::Enter);
     let text = render(&mut app);
@@ -1262,10 +1259,10 @@ fn the_boss_is_three_by_three_and_the_ancient_stands_at_the_foot_of_the_map() {
         .find(|h| h.hit == Hit::MapNode(boss))
         .expect("the boss can be pointed at")
         .rect;
-    assert_eq!((region.width, region.height), (5, 3));
+    assert_eq!((region.width, region.height), (7, 1));
 
     // The emblem is whole, inside the frame, and linked to the first rooms.
-    let rows: Vec<&str> = text.lines().take(42).collect();
+    let rows: Vec<&str> = text.lines().take(40).collect();
     let emblem = app.run.ancient.emblem();
     let top = emblem[0].0.trim();
     let at = rows
@@ -1273,19 +1270,19 @@ fn the_boss_is_three_by_three_and_the_ancient_stands_at_the_foot_of_the_map() {
         .position(|r| r.chars().take(62).collect::<String>().contains(top))
         .unwrap_or_else(|| panic!("no emblem\n{text}"));
     // Five rows, the last just above the frame.
-    assert_eq!(at, 36, "the emblem fills the last rows");
+    assert_eq!(at, 34, "the emblem fills the last rows");
     for (i, (cells, _)) in emblem.iter().enumerate() {
         let row: String = rows[at + i].chars().take(62).collect();
         assert!(row.contains(cells.trim()), "emblem row {i}: {row}");
     }
     // A line runs up from it to the first rooms.
-    let link: String = rows[35].chars().take(62).collect();
+    let link: String = rows[33].chars().take(62).collect();
     assert!(
         link.contains('┴') || link.contains('│') || link.contains('┬'),
         "{link}"
     );
     // The map's frame closes on the last row of the screen.
-    assert!(rows[41].starts_with('╰'), "{}", rows[41]);
+    assert!(rows[39].starts_with('╰'), "{}", rows[39]);
 }
 
 #[test]

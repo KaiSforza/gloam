@@ -21,4 +21,4 @@ pub fn version_label() -> String {
 
 /// The smallest terminal the layout is designed for.
 pub const MIN_WIDTH: u16 = 150;
-pub const MIN_HEIGHT: u16 = 42;
+pub const MIN_HEIGHT: u16 = 40;

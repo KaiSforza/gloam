@@ -22,12 +22,8 @@ impl EnemySpec for AshenTempest {
     }
     /// The icon shown on the map for the whole act, so you know who waits at the end.
     fn icon(&self) -> Option<Icon> {
-        // The storm's eye: wind around a bolt.
-        Some([
-            ("·▄░", "MBB"),
-            ("░\u{f0e7}·", "BGM"), // bolt
-            (" ·▘", " MG"),
-        ])
+        // Wind around the storm's bolt.
+        Some(("░·≈\u{f0e7}≈·░", "MMBGBMM"))
     }
     fn art(&self) -> &'static [&'static str] {
         &[

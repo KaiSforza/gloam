@@ -6,6 +6,7 @@
 
 use crate::app::{App, Hit, HitRegion};
 use crate::theme::{self, bold, fg};
+use gloam_core::enemy::ICON_W;
 use gloam_core::map::{FLOORS, Map, NodeId, NodeKind, WIDTH};
 use gloam_core::run::{Room, Run};
 use ratatui::Frame;
@@ -17,12 +18,12 @@ use std::collections::BTreeMap;
 
 const COL_STEP: u16 = 8;
 const MAP_W: u16 = (WIDTH as u16 - 1) * COL_STEP + 3 + 8;
-/// The boss token is 3 cells wide and this tall; everything below it is shifted down.
-const BOSS_H: u16 = 3;
+/// The boss icon is one row tall and gloam_core::enemy::ICON_W wide.
+const BOSS_H: u16 = 1;
 /// Rows of map inside the frame: the boss, a connector, two rows a floor, a connector
 /// and the ancient's emblem.
 const MAP_ROWS: u16 = BOSS_H + FLOORS as u16 * 2 + 1 + super::emblem::H;
-/// The whole frame (it must fit the 150x42 minimum below the top bar).
+/// The whole frame (it must fit the 150x40 minimum below the top bar).
 const MAP_H: u16 = MAP_ROWS + 2;
 
 pub const UP: u8 = 1;
@@ -295,8 +296,7 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App, interactive: bool) {
     for (id, node) in map.nodes.iter().enumerate() {
         let (x, y) = node_pos(map, id, origin);
         let boss = node.kind == NodeKind::Boss;
-        let height = if boss { BOSS_H } else { 1 };
-        if y + height > inner.bottom() || x + 3 > inner.right() {
+        if y + 1 > inner.bottom() || x + 3 > inner.right() {
             continue;
         }
         let visited = run.visited.contains(&id);
@@ -331,12 +331,16 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App, interactive: bool) {
                 super::emblem::Paint::Faded
             };
             let icon = run.act_boss().boss_icon().expect("a boss has an icon");
-            super::emblem::paint(f, x, y, &icon, run.ancient, how);
+            super::emblem::paint(f, x - 2, y, &[icon], run.ancient, how);
         } else {
             f.buffer_mut()
                 .set_string(x, y, token(node.kind, visited), style);
         }
-        let rect = Rect::new(x.saturating_sub(1), y, 5, height);
+        let rect = if boss {
+            Rect::new(x - 2, y, ICON_W as u16, 1)
+        } else {
+            Rect::new(x.saturating_sub(1), y, 5, 1)
+        };
         // Every room can be pointed at; only the ones ahead can be clicked.
         app.hits.push(HitRegion {
             rect,

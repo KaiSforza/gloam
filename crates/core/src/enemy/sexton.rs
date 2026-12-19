@@ -22,12 +22,8 @@ impl EnemySpec for Sexton {
     }
     /// The icon shown on the map for the whole act, so you know who waits at the end.
     fn icon(&self) -> Option<Icon> {
-        // A tolling bell over a spade.
-        Some([
-            ("▄█▄", "BBB"),
-            ("▐\u{f0f3}▌", "BGB"), // bell
-            ("▝▌ ", "BF "),
-        ])
+        // A tolling bell between mourners.
+        Some(("·▄▐\u{f0f3}▌▄·", "MBBGBBM"))
     }
     fn art(&self) -> &'static [&'static str] {
         &[

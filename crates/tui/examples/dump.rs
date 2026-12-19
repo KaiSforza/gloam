@@ -62,6 +62,22 @@ fn main() {
             println!("=== ancient: {} ===\n{}", who.name(), text(&mut app));
         }
     }
+    // Every ancient's emblem and every boss's map icon, as plain text (run it in a
+    // terminal with a Nerd Font to see the glyphs).
+    if args.iter().any(|a| a == "art") {
+        use gloam_core::ancient::Ancient;
+        use gloam_core::encounter::EncounterId;
+        for who in Ancient::ALL {
+            println!("=== {} ===", who.name());
+            for (cells, _) in who.emblem() {
+                println!("  |{cells}|");
+            }
+            for boss in EncounterId::bosses(who) {
+                let (cells, _) = boss.boss_icon().unwrap();
+                println!("  {:<18} |{cells}|", boss.name());
+            }
+        }
+    }
     if args.iter().any(|a| a == "newrun") {
         let mut menu = App::main_menu(seed);
         press(&mut menu, KeyCode::Enter);

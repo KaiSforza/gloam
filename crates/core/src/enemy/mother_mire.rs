@@ -21,12 +21,8 @@ impl EnemySpec for MotherMire {
     }
     /// The icon shown on the map for the whole act, so you know who waits at the end.
     fn icon(&self) -> Option<Icon> {
-        // A dripping bog-bloom.
-        Some([
-            ("░▄▒", "MBM"),
-            ("▒\u{f06c}░", "BGB"), // leaf
-            ("▝▒▘", "BBB"),
-        ])
+        // A bog-bloom, dripping at the edges.
+        Some(("░▒▓\u{f06c}▓▒░", "MMBGBMM"))
     }
     fn art(&self) -> &'static [&'static str] {
         &[
