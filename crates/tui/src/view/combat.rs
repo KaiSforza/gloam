@@ -17,7 +17,7 @@ use gloam_core::event::Combatant;
 use gloam_core::map::NodeKind;
 use gloam_core::rewards::RoomKind;
 use gloam_core::run::Run;
-use gloam_core::status::Status;
+use gloam_core::status::{Status, Statuses};
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
@@ -123,6 +123,7 @@ fn draw_stage(
             hp: anim.hp(who, c.player.hp),
             block: anim.block(who, c.player.block),
             energy: anim.energy(c.player.energy),
+            statuses: anim.statuses(who, &c.player.statuses),
             lift: anim.lift(who),
             blink: anim.blink(who),
         },
@@ -162,6 +163,7 @@ fn draw_stage(
                 slot: view,
                 hp: anim.hp(who, c.enemies[i].hp),
                 block: anim.block(who, c.enemies[i].block),
+                statuses: anim.statuses(who, &c.enemies[i].statuses),
                 intent,
                 flash: anim.flash(who),
                 targeted,
@@ -289,6 +291,8 @@ struct PlayerShown {
     hp: i32,
     block: i32,
     energy: i32,
+    /// Its statuses as the animation has got to them.
+    statuses: Statuses,
     /// Rows the picture is raised.
     lift: usize,
     /// Its eyes are shut.
@@ -307,6 +311,7 @@ fn draw_player(
         hp,
         block,
         energy,
+        statuses,
         lift,
         blink,
     } = shown;
@@ -326,7 +331,7 @@ fn draw_player(
         Span::styled(orbs(energy, max), bold(theme::ENERGY)),
     ];
     lines.push(centered_line(energy_line));
-    for l in status_lines(&p.statuses, rect.width)
+    for l in status_lines(&statuses, rect.width)
         .into_iter()
         .take(STATUS_ROWS)
     {
@@ -448,6 +453,8 @@ struct EnemyView<'a> {
     hp: i32,
     /// Block as it should be shown (it builds up and wears off over time).
     block: i32,
+    /// Its statuses as the animation has got to them.
+    statuses: Statuses,
     intent: EnemyMove,
     flash: Option<Color>,
     targeted: bool,
@@ -534,7 +541,7 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
         Some((shown, printed, hits)) => preview_line(shown, printed, hits),
         None => Line::raw(""),
     });
-    for l in status_lines(&e.statuses, w).into_iter().take(STATUS_ROWS) {
+    for l in status_lines(&v.statuses, w).into_iter().take(STATUS_ROWS) {
         lines.push(l.alignment(Alignment::Center));
     }
     f.render_widget(Paragraph::new(lines), rect);

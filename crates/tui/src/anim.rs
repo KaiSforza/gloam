@@ -15,7 +15,7 @@ use crate::theme;
 use gloam_core::card::{Card, CardRef, CardTarget};
 use gloam_core::enemy::{EnemyKind, EnemyMove};
 use gloam_core::event::{Combatant, Event};
-use gloam_core::status::Status;
+use gloam_core::status::{Status, Statuses};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::Color;
@@ -362,6 +362,14 @@ fn track_value(track: &[Tween], now: Ms, real: f32) -> f32 {
     }
 }
 
+/// A status changing: when, and its stacks before and after.
+#[derive(Clone, Copy, Debug)]
+struct StatusStep {
+    at: Ms,
+    before: i32,
+    after: i32,
+}
+
 #[derive(Clone, Copy, Debug)]
 struct IntentStep {
     at: Ms,
@@ -455,6 +463,10 @@ pub struct Anim {
     block: HashMap<Combatant, Vec<Tween>>,
     /// Where each shown block was heading when last scheduled.
     last_block: HashMap<Combatant, f32>,
+    /// Status stacks as they are shown: a step at each change (when it was, what it was
+    /// before and after), so Poison that arrives as the turn ends is not on the enemy
+    /// from the moment you press End Turn.
+    statuses: HashMap<(Combatant, Status), Vec<StatusStep>>,
     energy: Vec<Tween>,
     last_energy: Option<f32>,
     intents: HashMap<usize, Vec<IntentStep>>,
@@ -557,6 +569,7 @@ impl Anim {
         self.effects.clear();
         self.hp.clear();
         self.block.clear();
+        self.statuses.clear();
         self.energy.clear();
         self.intents.clear();
         self.slots.clear();
@@ -964,6 +977,14 @@ impl Anim {
                                 | Status::Frail
                                 | Status::Stunned
                         );
+                    self.statuses
+                        .entry((*who, *status))
+                        .or_default()
+                        .push(StatusStep {
+                            at: t,
+                            before: *total - *delta,
+                            after: *total,
+                        });
                     let at = anchors.anchor_of(*who);
                     if ticking {
                         if *total <= 0 {
@@ -1203,6 +1224,34 @@ impl Anim {
             }
             _ => real,
         }
+    }
+
+    /// The statuses of one fighter as they should be shown right now: each one steps when its
+    /// event plays, not when the whole turn has been worked out.
+    pub fn statuses(&self, who: Combatant, real: &Statuses) -> Statuses {
+        if !self.enabled() {
+            return real.clone();
+        }
+        let mut shown = Statuses::default();
+        let mut seen: Vec<Status> = real.iter().map(|(s, _)| s).collect();
+        for (w, s) in self.statuses.keys() {
+            if *w == who && !seen.contains(s) {
+                seen.push(*s);
+            }
+        }
+        for s in seen {
+            let n = match self.statuses.get(&(who, s)) {
+                Some(steps) => match steps.iter().rev().find(|st| st.at <= self.now) {
+                    Some(st) => st.after,
+                    None => steps.first().map_or(real.get(s), |st| st.before),
+                },
+                None => real.get(s),
+            };
+            if n != 0 {
+                shown.add(s, n);
+            }
+        }
+        shown
     }
 
     /// Block as it should be shown right now.

@@ -1067,3 +1067,37 @@ fn set_speed_clears_whatever_was_playing() {
     assert!(!a.busy());
     assert_eq!(a.speed(), AnimSpeed::Off);
 }
+
+#[test]
+fn a_status_shows_when_its_event_plays_not_when_the_turn_is_worked_out() {
+    // Miasma poisons as your turn starts, after the enemies have had theirs.
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    let who = Combatant::Enemy(0);
+    let mut real = Statuses::default();
+    real.add(Status::Poison, 3);
+    a.schedule_combat(
+        &[
+            Event::Shuffled,
+            Event::Shuffled,
+            Event::Shuffled,
+            Event::StatusChanged {
+                who,
+                status: Status::Poison,
+                delta: 3,
+                total: 3,
+            },
+        ],
+        &ctx(&an, &[], &[]),
+    );
+    assert_eq!(a.statuses(who, &real).get(Status::Poison), 0, "not yet");
+    a.tick(2000, &an);
+    assert_eq!(
+        a.statuses(who, &real).get(Status::Poison),
+        3,
+        "once it plays"
+    );
+    // With animations off it is just what it is.
+    let off = Anim::default();
+    assert_eq!(off.statuses(who, &real).get(Status::Poison), 3);
+}
