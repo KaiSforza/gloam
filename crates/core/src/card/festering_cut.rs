@@ -35,6 +35,12 @@ impl CardSpec for FesteringCut {
         d.plus_apply(Status::Poison, 1);
     }
     fn art(&self) -> [&'static str; 5] {
-        ["     ╱╱", "  ◦ ╱╱ ◦", "  ━━╋╱", "  ◦ ╵ ◦", "   ◦"]
+        [
+            "        ╱╱  ",
+            "    ◦  ╱╱   ",
+            "   ◦  ╱╱  ◦ ",
+            "    ━╋━  ◦  ",
+            "     ╵  ◦   ",
+        ]
     }
 }

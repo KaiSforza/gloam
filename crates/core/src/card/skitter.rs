@@ -27,6 +27,12 @@ impl CardSpec for Skitter {
         d.plus_damage(1);
     }
     fn art(&self) -> [&'static str; 5] {
-        ["", " ╱╲  ╱╲", "╱╱╲╲╱╱╲╲", "╵╵ ╵╵ ╵╵", ""]
+        [
+            "      ◉     ",
+            "   ╱╲▟█▙╱╲  ",
+            "  ╱╱ ╰─╯ ╲╲ ",
+            "  ╵╵     ╵╵ ",
+            "    ╵   ╵   ",
+        ]
     }
 }

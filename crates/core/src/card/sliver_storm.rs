@@ -31,6 +31,12 @@ impl CardSpec for SliverStorm {
         d.exhaust = false;
     }
     fn art(&self) -> [&'static str; 5] {
-        ["  ╱ ╱ ╱ ╱", " ◢ ◢ ◢ ◢", "  ╱ ╱ ╱ ╱", " ◢ ◢ ◢ ◢", "  ╱ ╱ ╱"]
+        [
+            "  ╱   ╱   ╱ ",
+            " ◢   ◢   ◢  ",
+            "    ╱    ╱  ",
+            "   ◢    ◢   ",
+            "  ·   ·   · ",
+        ]
     }
 }

@@ -31,6 +31,12 @@ impl CardSpec for VenomKiss {
         d.plus_apply(Status::Poison, 2);
     }
     fn art(&self) -> [&'static str; 5] {
-        ["    ╭╮", "   ╭╯╰╮", "  ╭╯ ◦╰╮", "  ╰╮  ╭╯", "   ╰──╯"]
+        [
+            "    ╭╮ ╭╮   ",
+            "   ╭╯╰╮││   ",
+            "   │ ◦│╰╯   ",
+            "   ╰╮╭╯     ",
+            "    ╰╯      ",
+        ]
     }
 }
