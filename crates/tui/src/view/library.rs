@@ -11,7 +11,7 @@ use crate::widgets::{
 use gloam_core::ancient::{Ancient, Boon, Cost, Gain, Tier};
 use gloam_core::encounter::EncounterId;
 use gloam_core::enemy::{EnemyKind, MoveAction};
-use gloam_core::relic::{Rarity, RelicId};
+use gloam_core::relic::{Drawback, Rarity, RelicId};
 use gloam_core::rewards::RoomKind;
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
@@ -483,7 +483,7 @@ fn cost_text(cost: Cost) -> String {
 
 /// One thing an ancient offers: its icon and name, what it does, and what it takes.
 fn boon_line(boon: Boon) -> Line<'static> {
-    let (icon, name, what) = match boon.gain {
+    let (icon, name, mut what) = match boon.gain {
         Gain::Relic(r) => (
             format!("{} ", icons::relic(r)),
             r.name().to_string(),
@@ -491,6 +491,17 @@ fn boon_line(boon: Boon) -> Line<'static> {
         ),
         _ => (String::new(), boon.name(), String::new()),
     };
+    // A max HP price built into the relic reads like the ancients' own: red, in brackets,
+    // and not repeated in the text.
+    let mut built_in = None;
+    if let (Gain::Relic(r), None) = (boon.gain, boon.cost)
+        && let Some(Drawback::MaxHp(n)) = r.def().drawback()
+    {
+        what = what
+            .replace(&format!(" Upon pickup, lose {n} max HP."), "")
+            .replace(&format!(" and lose {n} max HP"), "");
+        built_in = Some(format!("{n} max HP"));
+    }
     let mut spans = vec![
         Span::styled(format!("  {icon}"), bold(theme::ACCENT)),
         Span::styled(name, bold(theme::TEXT)),
@@ -498,11 +509,8 @@ fn boon_line(boon: Boon) -> Line<'static> {
     if !what.is_empty() {
         spans.push(Span::styled(format!("  {what}"), fg(theme::DIM)));
     }
-    if let Some(cost) = boon.cost {
-        spans.push(Span::styled(
-            format!("  ({})", cost_text(cost)),
-            fg(theme::BAD),
-        ));
+    if let Some(cost) = boon.cost.map(cost_text).or(built_in) {
+        spans.push(Span::styled(format!("  ({cost})"), fg(theme::BAD)));
     }
     Line::from(spans)
 }

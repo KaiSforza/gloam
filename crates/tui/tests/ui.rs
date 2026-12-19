@@ -1748,6 +1748,24 @@ fn the_library_lists_the_ancients_with_what_they_offer() {
 }
 
 #[test]
+fn a_max_hp_price_built_into_a_relic_reads_like_the_ancients_own() {
+    let mut app = App::main_menu(seed());
+    ch(&mut app, '2');
+    key(&mut app, KeyCode::Enter);
+    ch(&mut app, '4');
+    // Orrin's Tithe Chest and Sethe's Bloodied Banner, beside Brazier Coal's (10% max HP).
+    for (who, price, gone) in [
+        (0, "(10 max HP)", "lose 10 max HP"),
+        (1, "(12 max HP)", "lose 12 max HP"),
+    ] {
+        app.library.cursor = who;
+        let text = render(&mut app);
+        assert!(text.contains(price), "{price}\n{text}");
+        assert!(!text.contains(gone), "said twice: {gone}\n{text}");
+    }
+}
+
+#[test]
 fn library_relics_show_their_icon_and_no_shop_price() {
     let mut app = App::main_menu(seed());
     ch(&mut app, '2');
