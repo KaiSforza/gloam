@@ -12,6 +12,8 @@ use crate::status::{Status, Statuses};
 use std::mem;
 
 pub const HAND_SIZE: u32 = 5;
+/// The statuses that last a number of turns and lose a stack as their side's turn ends.
+const TIMED: [Status; 3] = [Status::Weak, Status::Vulnerable, Status::Frail];
 pub const MAX_HAND: usize = 10;
 /// Enemies' own moves (Drain, Crush) cannot take your Strength below this.
 pub const MIN_STRENGTH_FROM_ENEMIES: i32 = -3;
@@ -447,7 +449,15 @@ impl Combat {
     /// so with 5 Block and two 5-damage attacks only the second gets through.
     /// Enemies that are stunned or dead don't attack.
     pub fn attacks_getting_through(&self) -> Vec<bool> {
-        let mut block = self.player.block;
+        // What you will have when they act: the Block you have, plus what Murk adds as
+        // your turn ends.
+        let murk = self.player.statuses.get(Status::Murk);
+        let mut block = self.player.block
+            + if murk > 0 {
+                calc_block(murk, &self.player.statuses)
+            } else {
+                0
+            };
         (0..self.enemies.len())
             .map(|i| {
                 let e = &self.enemies[i];
@@ -684,7 +694,6 @@ impl Combat {
                 self.events.push(Event::CardDiscarded { card });
             }
         }
-        self.decay(Combatant::Player);
         let murk = self.player.statuses.get(Status::Murk);
         if murk > 0 {
             self.events.push(Event::PowerTriggered {
@@ -694,6 +703,13 @@ impl Combat {
         }
 
         self.in_enemy_phase = true;
+        // Your own Weak, Vulnerable and Frail last through the enemies' turn, so what
+        // they say they will do is what they do. Only what you already had wears down
+        // after it: a debuff they put on you this turn starts at full length.
+        let had: Vec<Status> = TIMED
+            .into_iter()
+            .filter(|&s| self.player.statuses.get(s) > 0)
+            .collect();
         // The enemies' turn begins for all of them at once: the Poison ticks around the
         // table in order, then their old Block goes (a stunned newcomer keeps what it
         // has), and only then does anyone act.
@@ -737,6 +753,11 @@ impl Combat {
         for i in 0..self.enemies.len() {
             if self.enemies[i].is_alive() {
                 self.decay(Combatant::Enemy(i));
+            }
+        }
+        for s in had {
+            if self.player.statuses.get(s) > 0 {
+                self.apply_status(Combatant::Player, s, -1);
             }
         }
         // The stun has been served.
@@ -1273,7 +1294,7 @@ impl Combat {
 
     /// Duration statuses lose a stack at the end of their owner's turn.
     fn decay(&mut self, who: Combatant) {
-        for status in [Status::Weak, Status::Vulnerable, Status::Frail] {
+        for status in TIMED {
             if self.statuses(who).get(status) > 0 {
                 self.apply_status(who, status, -1);
             }

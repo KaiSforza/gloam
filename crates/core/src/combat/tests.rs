@@ -3146,3 +3146,52 @@ fn enemy_debuffs_wear_off_after_the_last_enemy_has_acted() {
     assert_eq!(wore_off.len(), 2);
     assert!(wore_off.iter().all(|&i| i > last_act));
 }
+
+#[test]
+fn the_damage_an_intent_shows_is_the_damage_you_take_with_vulnerable() {
+    let mut c = fight_relics(&[], &[LEECH]);
+    c.enemies[0].intent = EnemyMove::LeechBite;
+    c.player.statuses.add(Status::Vulnerable, 1);
+    c.player.block = 0;
+    let (shown, hits) = c.intent_for(0, EnemyMove::LeechBite).attack.unwrap();
+    let hp = c.player.hp;
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(
+        hp - c.player.hp,
+        shown * hits as i32,
+        "still vulnerable when it bites"
+    );
+    assert_eq!(
+        c.player.statuses.get(Status::Vulnerable),
+        0,
+        "worn off after"
+    );
+}
+
+#[test]
+fn your_debuffs_wear_down_one_stack_per_enemy_turn() {
+    let mut c = fight_relics(&[], &[LEECH]);
+    c.enemies[0].intent = EnemyMove::LeechBite;
+    c.player.statuses.add(Status::Weak, 2);
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.player.statuses.get(Status::Weak), 1);
+    c.enemies[0].intent = EnemyMove::LeechBite;
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.player.statuses.get(Status::Weak), 0);
+}
+
+#[test]
+fn murk_counts_towards_what_the_intents_say_gets_through() {
+    let mut c = fight_relics(&[RelicId::MourningVeil], &[LEECH]);
+    c.enemies[0].intent = EnemyMove::LeechBite;
+    let (dmg, hits) = c.intent_for(0, EnemyMove::LeechBite).attack.unwrap();
+    let total = dmg * hits as i32;
+    c.player.block = total - 2;
+    assert_eq!(
+        c.attacks_getting_through(),
+        vec![false],
+        "Murk adds the last 2"
+    );
+    c.player.block = total - 3;
+    assert_eq!(c.attacks_getting_through(), vec![true]);
+}
