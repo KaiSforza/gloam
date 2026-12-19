@@ -144,7 +144,7 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
   deck count is top right next to the options gear. Cards fly between them.
 - **Relics:** the top bar shows one icon per relic. Rest the mouse on one to read it.
 - **Version:** the game's version and the short hash of the commit it was built from
-  (`v0.2.0 1952aed`) sit in the top right corner of every screen, just under the top
+  (`v0.3.0 1952aed`) sit in the top right corner of every screen, just under the top
   bar buttons. Include it when you report a problem.
 - **Characters** have no frame; only cards do. Above each is its intent as solid colored
   badges: the damage of an attack (`3x2` for two hits), a shield if it will block, an up
