@@ -5375,3 +5375,72 @@ fn a_chest_opens_straight_onto_its_relic() {
     key(&mut app, KeyCode::Enter); // take it
     assert_eq!(app.run.relics.len(), relics + 1);
 }
+
+#[test]
+fn c_opens_the_combat_log_and_it_scrolls() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    {
+        let ui = app.combat.as_mut().unwrap();
+        ui.log = (1..=120).map(|i| format!("Entry number {i}.")).collect();
+    }
+    let text = render(&mut app);
+    assert!(
+        !text.contains("Combat log"),
+        "hidden normally
+{text}"
+    );
+    assert!(text.contains("c: full log"), "{text}");
+    ch(&mut app, 'c');
+    assert_eq!(app.overlay, Some(gloam_tui::app::Overlay::Log));
+    let text = render(&mut app);
+    assert!(
+        text.contains("Combat log") && text.contains("Entry number 120."),
+        "{text}"
+    );
+    assert!(
+        !text.contains("Entry number 1."),
+        "only the newest fit
+{text}"
+    );
+
+    // Scroll back: the keys and the wheel.
+    key(&mut app, KeyCode::PageUp);
+    assert_eq!(app.log_scroll, 10);
+    key(&mut app, KeyCode::Up);
+    assert_eq!(app.log_scroll, 11);
+    mouse(&mut app, MouseEventKind::ScrollUp, 40, 20);
+    assert_eq!(app.log_scroll, 14);
+    mouse(&mut app, MouseEventKind::ScrollDown, 40, 20);
+    assert_eq!(app.log_scroll, 11);
+    let text = render(&mut app);
+    assert!(
+        !text.contains("Entry number 120."),
+        "scrolled off
+{text}"
+    );
+    key(&mut app, KeyCode::Home);
+    let text = render(&mut app);
+    assert!(text.contains("Entry number 1."), "{text}");
+    assert!(app.log_scroll < 120, "clamped to the oldest line");
+    key(&mut app, KeyCode::End);
+    assert_eq!(app.log_scroll, 0);
+
+    // Esc closes it, and it starts at the newest line again.
+    key(&mut app, KeyCode::PageUp);
+    key(&mut app, KeyCode::Esc);
+    assert_eq!(app.overlay, None);
+    ch(&mut app, 'c');
+    assert_eq!(app.log_scroll, 0);
+    ch(&mut app, 'c');
+    assert_eq!(app.overlay, None, "c closes it too");
+}
+
+#[test]
+fn clicking_the_log_opens_it() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    render(&mut app);
+    click_hit(&mut app, Hit::Log);
+    assert_eq!(app.overlay, Some(gloam_tui::app::Overlay::Log));
+}

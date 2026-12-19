@@ -7,7 +7,7 @@ use gloam_core::encounter::EncounterId;
 use gloam_core::event::{Combatant, Event};
 use gloam_core::rewards::RoomKind;
 
-const LOG_LIMIT: usize = 200;
+const LOG_LIMIT: usize = 1000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Targeting {

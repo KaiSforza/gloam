@@ -61,6 +61,10 @@ pub fn draw(
         mid.height,
     );
     draw_log(f, log, ui);
+    hits.push(HitRegion {
+        rect: Rect::new(log.x, log.y, log.width, log.height.min(2)),
+        hit: Hit::Log,
+    });
     draw_end_turn(f, mid, ui, hits);
     draw_hand(f, hand, ui, hits, anchors, anim, tip_ok);
     draw_bottom(f, bottom, ui, hits, anchors, anim);
@@ -614,6 +618,11 @@ fn draw_log(f: &mut Frame, area: Rect, ui: &CombatUi) {
     while lines.len() < 2 {
         lines.insert(0, Line::raw(""));
     }
+    // Where the rest of the log is.
+    f.render_widget(
+        Paragraph::new(Line::styled("c: full log ", fg(theme::DIM))).alignment(Alignment::Right),
+        Rect::new(area.x, area.y, area.width, 1),
+    );
     match mode_bar(ui) {
         Some((text, color)) => {
             f.render_widget(Paragraph::new(lines), area);

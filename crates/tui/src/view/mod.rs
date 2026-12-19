@@ -126,6 +126,7 @@ fn draw_screen(app: &mut App, f: &mut Frame) {
     draw_notice(f, body, app);
     match app.overlay {
         Some(crate::app::Overlay::Map) => map::draw_overlay(f, body, app),
+        Some(crate::app::Overlay::Log) => overlay::draw_log(f, body, app),
         Some(which) => overlay::draw(f, body, app, which),
         None => {}
     }

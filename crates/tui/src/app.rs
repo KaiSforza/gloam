@@ -111,6 +111,8 @@ pub enum Hit {
     Anywhere,
     /// The draw / discard / exhaust counts in combat.
     Piles,
+    /// The last lines of the combat log.
+    Log,
     /// The deck count.
     Deck,
     /// "Unclaimed rewards" on the map.
@@ -278,6 +280,8 @@ pub enum Overlay {
     Piles,
     /// The act map, to look at (not to walk).
     Map,
+    /// Everything that has happened this fight (combat only).
+    Log,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -492,6 +496,8 @@ pub struct App {
     pub overlay_cursor: usize,
     /// The pile showing in the piles viewer (draw, discard, exhaust).
     pub overlay_tab: usize,
+    /// How many lines the combat log is scrolled back from the newest.
+    pub log_scroll: usize,
     /// The deck card an upgrade is being previewed for.
     pub pick_preview: Option<usize>,
     /// The deck / piles viewer shows every card upgraded.
@@ -574,6 +580,7 @@ impl App {
             overlay: None,
             overlay_cursor: 0,
             overlay_tab: 0,
+            log_scroll: 0,
             pick_preview: None,
             show_upgrades: false,
             rewards_open: false,
@@ -2151,6 +2158,7 @@ impl App {
                     | KeyCode::Char('d')
                     | KeyCode::Char('p')
                     | KeyCode::Char('m')
+                    | KeyCode::Char('c')
                     | KeyCode::Char(' ')
             ) {
                 self.overlay = None;
@@ -2179,6 +2187,11 @@ impl App {
                 self.open_overlay(Overlay::Map);
                 return;
             }
+            // c = the combat log, scrolled back from the newest line.
+            KeyCode::Char('c') if self.combat.is_some() => {
+                self.open_overlay(Overlay::Log);
+                return;
+            }
             _ => {}
         }
         match self.screen() {
@@ -2193,6 +2206,7 @@ impl App {
         self.show_upgrades = false;
         self.overlay_cursor = 0;
         self.overlay_tab = 0;
+        self.log_scroll = 0;
     }
 
     /// How many distinct cards the viewer is showing right now.
@@ -2225,7 +2239,7 @@ impl App {
                 v.sort_by_key(|(c, _)| (c.id.def().name, c.upgraded));
                 v
             }
-            Some(Overlay::Map) | None => Vec::new(),
+            Some(Overlay::Map) | Some(Overlay::Log) | None => Vec::new(),
         };
         if self.show_upgrades {
             for (c, cost) in &mut items {
@@ -2245,6 +2259,9 @@ impl App {
 
     /// Move around the deck / piles viewer. True if the key was used.
     fn on_overlay_key(&mut self, code: KeyCode) -> bool {
+        if self.overlay == Some(Overlay::Log) {
+            return self.on_log_key(code);
+        }
         let len = self.overlay_len() as i32;
         let cols = LIB_COLS as i32;
         let step = |me: &mut App, d: i32| {
@@ -2274,7 +2291,36 @@ impl App {
         true
     }
 
+    /// Scroll the combat log. True if the key was used. (The draw clamps the far end.)
+    fn on_log_key(&mut self, code: KeyCode) -> bool {
+        const PAGE: usize = 10;
+        let s = self.log_scroll;
+        self.log_scroll = match code {
+            KeyCode::Up | KeyCode::Char('k') => s + 1,
+            KeyCode::Down | KeyCode::Char('j') => s.saturating_sub(1),
+            KeyCode::PageUp => s + PAGE,
+            KeyCode::PageDown => s.saturating_sub(PAGE),
+            KeyCode::Home => usize::MAX / 2,
+            KeyCode::End => 0,
+            _ => return false,
+        };
+        true
+    }
+
     fn on_overlay_mouse(&mut self, m: MouseEvent) {
+        if self.overlay == Some(Overlay::Log)
+            && matches!(
+                m.kind,
+                MouseEventKind::ScrollUp | MouseEventKind::ScrollDown
+            )
+        {
+            self.log_scroll = if m.kind == MouseEventKind::ScrollUp {
+                self.log_scroll + 3
+            } else {
+                self.log_scroll.saturating_sub(3)
+            };
+            return;
+        }
         match m.kind {
             MouseEventKind::Moved | MouseEventKind::Drag(_) => {
                 if let Some(Hit::LibItem(i)) = self.hit_at(m.column, m.row) {
@@ -2851,6 +2897,11 @@ impl App {
             Hit::Piles => {
                 if self.combat.is_some() {
                     self.open_overlay(Overlay::Piles);
+                }
+            }
+            Hit::Log => {
+                if self.combat.is_some() {
+                    self.open_overlay(Overlay::Log);
                 }
             }
             Hit::Deck => self.open_overlay(Overlay::Deck),
