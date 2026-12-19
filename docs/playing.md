@@ -204,9 +204,9 @@ Ctrl-C while it is open quits straight away.
 2. Pick a path on the map: fights, elites, rest sites, shops, then the boss.
 3. After a win: take gold, one of 3 cards, and from elites a relic. Not
    taking a card is just continuing to the map.
-4. Rest sites heal 30% of max HP, **upgrade a card** (once per card, see [cards]), or
-   remove a card. Shops sell cards, relics and
-   card removal.
+4. Rest sites heal 35% of max HP or **upgrade a card** (once per card, see [cards]).
+   Every path has a rest site halfway up, and one before the boss. Shops sell cards,
+   relics and card removal.
 
 **Leaving a shop or rest site isn't final either.** Once you leave one without using
 it up, the map offers "[r] go back in" and you find it as you left it (a shop keeps what

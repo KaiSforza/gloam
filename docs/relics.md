@@ -43,8 +43,8 @@ ancients offer these; see [ancients][ancients]). All are built in `gloam-core`.
   It ignores Block and can kill you.
 - **Bloodied Banner:** the Strength arrives with each combat. The max HP loss happens
   once, on pickup, and never takes you below 1.
-- **Chalice of Rot:** stops the "Rest" option at rest sites (you can still upgrade or
-  remove a card there). It does not stop Marrow Bead, an ancient's full heal or an
+- **Chalice of Rot:** stops the "Rest" option at rest sites (you can still upgrade a card
+  there). It does not stop Marrow Bead, an ancient's full heal or an
   event's heal.
 
 ## More relics

@@ -1762,18 +1762,13 @@ fn at_a_rest_site() -> App {
 fn rest_sites_offer_an_upgrade() {
     let mut app = at_a_rest_site();
     let text = render(&mut app);
-    for want in ["Rest", "Upgrade a card", "Remove a card", "Leave"] {
+    for want in ["Rest", "Upgrade a card", "Leave"] {
         assert!(text.contains(want), "{want} missing\n{text}");
     }
     let titles: Vec<String> = app.entries().into_iter().map(|e| e.title).collect();
     assert_eq!(
         titles,
-        vec![
-            "\u{f004} Rest",
-            "\u{f062} Upgrade a card",
-            "\u{f1f8} Remove a card",
-            "Leave"
-        ]
+        vec!["\u{f004} Rest", "\u{f062} Upgrade a card", "Leave"]
     );
 }
 
@@ -3459,17 +3454,16 @@ fn the_upgrade_preview_can_be_backed_out_of_to_the_grid() {
 #[test]
 fn the_card_pickers_move_in_a_grid() {
     let mut app = at_a_rest_site();
-    ch(&mut app, '3'); // Remove a card
+    ch(&mut app, '2'); // Upgrade a card
     key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Down);
     assert_eq!(app.cursor, gloam_tui::app::LIB_COLS, "down is a row");
     key(&mut app, KeyCode::Right);
     assert_eq!(app.cursor, gloam_tui::app::LIB_COLS + 1);
     let text = render(&mut app);
-    assert!(text.contains("Remove which card?"), "{text}");
-    let before = app.run.deck.len();
+    assert!(text.contains("Upgrade which card?"), "{text}");
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.run.deck.len(), before - 1, "removing is immediate");
+    assert_eq!(app.pick_preview, Some(gloam_tui::app::LIB_COLS + 1));
 }
 
 #[test]
@@ -4498,10 +4492,7 @@ fn an_eternal_card_is_grayed_out_in_a_removal_picker() {
     app.run.offers.clear();
     app.run.deck = vec![CardRef::new(CardId::Brand), CardRef::new(CardId::Cut)];
     app.run.room = Some(gloam_core::run::Room::Rest);
-    let at = entry_index(&app, gloam_tui::app::Choice::RestRemove);
-    app.cursor = at;
-    key(&mut app, KeyCode::Enter);
-    assert!(app.picking.is_some());
+    app.picking = Some(gloam_tui::app::Pick::ShopRemoval);
     let text = render(&mut app);
     assert!(text.contains("Brand") && text.contains("Eternal"), "{text}");
     key(&mut app, KeyCode::Enter); // the Brand

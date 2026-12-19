@@ -193,7 +193,7 @@ The Energy line shows "+N next turn" while some is on its way.
 
 ## Upgrades
 
-At a rest site you can **upgrade a card** instead of resting (or removing a card). Each
+At a rest site you can **upgrade a card** instead of resting. Each
 card can be upgraded once, for the rest of the run. An upgrade is a modest bump: a few
 points, one more stack, or a lower cost. It never changes what the card is, and its
 keywords (Exhaust, Retain, ...) stay. Upgraded cards show a green name with a `+`.

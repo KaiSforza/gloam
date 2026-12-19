@@ -30,6 +30,22 @@ fn events_appear_after_the_first_floor_and_never_back_to_back() {
 }
 
 #[test]
+fn every_path_crosses_a_rest_site_halfway_up() {
+    for n in seeds() {
+        let m = map(n);
+        for id in m.floor_nodes(MID_REST_FLOOR) {
+            assert_eq!(m.node(id).kind, NodeKind::Rest, "seed {n}");
+        }
+        // And none of its neighbours is a rest site as well.
+        for floor in [MID_REST_FLOOR - 1, MID_REST_FLOOR + 1] {
+            for id in m.floor_nodes(floor) {
+                assert_ne!(m.node(id).kind, NodeKind::Rest, "seed {n} floor {floor}");
+            }
+        }
+    }
+}
+
+#[test]
 fn same_seed_same_map() {
     assert_eq!(map(5), map(5));
 }

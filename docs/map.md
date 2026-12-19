@@ -26,27 +26,28 @@ it; heading on forfeits them.
   real choice.
 - Seeded from the `Map` stream, keyed by act number.
 
-| Rule                   | Value                                             |
-| ---------------------- | ------------------------------------------------- |
-| Floor 1                | Always a fight                                    |
-| Last floor before boss | Always a rest site                                |
-| Elites                 | Floor 6 and up                                    |
-| Rest sites             | Floor 4 and up, never on the second-to-last floor |
-| Shops                  | Floor 3 and up                                    |
-| Events                 | Floor 2 and up                                    |
-| Back to back           | Elite, rest, shop and event never follow          |
-|                        | themselves                                        |
-| Weights                | Fight 55, event 12, rest 14, elite 10, shop 6     |
-| At least 3 elites      | Promoted from fights if fewer rolled              |
+| Rule                   | Value                                         |
+| ---------------------- | --------------------------------------------- |
+| Floor 1                | Always a fight                                |
+| Last floor before boss | Always a rest site                            |
+| Floor 8                | Always a rest site, so every path has one     |
+| Elites                 | Floor 6 and up                                |
+| Rest sites             | Floor 4 and up, not next to a guaranteed rest |
+| Shops                  | Floor 3 and up                                |
+| Events                 | Floor 2 and up                                |
+| Back to back           | Elite, rest, shop and event never follow      |
+|                        | themselves                                    |
+| Weights                | Fight 55, event 12, rest 14, elite 10, shop 6 |
+| At least 3 elites      | Promoted from fights if fewer rolled          |
 
 ## Rest site
 
 Choose one. **(review)**
 
-| Option | Effect                           |
-| ------ | -------------------------------- |
-| Rest   | Heal 30% of max HP, up to max HP |
-| Remove | Remove one card from the deck    |
+| Option  | Effect                           |
+| ------- | -------------------------------- |
+| Rest    | Heal 35% of max HP, up to max HP |
+| Upgrade | Upgrade one card, once per card  |
 
 ## Shop
 

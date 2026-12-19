@@ -24,7 +24,7 @@ use crate::seed::{Seed, Stream};
 use crate::shop::Shop;
 
 /// Share of max HP restored by resting, in percent.
-pub const REST_HEAL_PERCENT: i32 = 30;
+pub const REST_HEAL_PERCENT: i32 = 35;
 
 /// How full the ancient leaves your health, in percent of max HP: 100 is fully healed.
 /// Harder ascensions will lower it (80, 60); nothing does yet.
@@ -375,23 +375,6 @@ impl Run {
         let healed = self.hp - before;
         self.log(HistoryEntry::new(HistoryKind::Rest, "Rest").nums(healed as i64, 0));
         Ok(healed)
-    }
-
-    /// Instead of healing, remove the card at `deck_index` from the deck.
-    pub fn rest_remove(&mut self, deck_index: usize) -> Result<CardRef, RunError> {
-        if self.room != Some(Room::Rest) {
-            return Err(RunError::WrongRoom);
-        }
-        let card = self.deck.get(deck_index).ok_or(RunError::BadChoice)?;
-        if !card.removable() {
-            return Err(RunError::Eternal);
-        }
-        self.room = None;
-        let card = self.deck.remove(deck_index);
-        self.log(
-            HistoryEntry::new(HistoryKind::CardRemoved, card.def().display_name()).note("rest"),
-        );
-        Ok(card)
     }
 
     /// Instead of healing, upgrade the card at `deck_index`. Each card can be

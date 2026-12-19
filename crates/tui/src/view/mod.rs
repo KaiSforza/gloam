@@ -454,7 +454,6 @@ fn draw_options(f: &mut Frame, area: Rect, app: &mut App) {
 pub(crate) fn pick_title(pick: Pick) -> &'static str {
     match pick {
         Pick::RestUpgrade => "Upgrade which card?",
-        Pick::RestRemove => "Remove which card?",
         Pick::ShopRemoval => "Pay to remove which card?",
         Pick::Event(_) => "Choose a card",
     }

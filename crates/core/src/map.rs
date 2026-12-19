@@ -17,6 +17,8 @@ pub const ELITE_MIN_FLOOR: usize = 5;
 pub const MIN_ELITES: usize = 3;
 const SHOP_MIN_FLOOR: usize = 2;
 const REST_MIN_FLOOR: usize = 3;
+/// Every path crosses a rest site here, halfway up, as well as the one below the boss.
+const MID_REST_FLOOR: usize = FLOORS / 2;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum NodeKind {
@@ -243,16 +245,20 @@ fn pick_kind(floor: usize, parents: &[NodeKind], rng: &mut Rng) -> NodeKind {
     if floor == 0 {
         return NodeKind::Fight;
     }
-    if floor == FLOORS - 1 {
-        // A rest site before the boss.
+    if floor == FLOORS - 1 || floor == MID_REST_FLOOR {
+        // A rest site halfway, and one before the boss.
         return NodeKind::Rest;
     }
     let mut weights = vec![(NodeKind::Fight, 55)];
     if floor >= ELITE_MIN_FLOOR {
         weights.push((NodeKind::Elite, 10));
     }
-    // Not directly before the guaranteed rest site.
-    if floor >= REST_MIN_FLOOR && floor != FLOORS - 2 {
+    // Not directly before or after a guaranteed rest site.
+    if floor >= REST_MIN_FLOOR
+        && floor != FLOORS - 2
+        && floor != MID_REST_FLOOR - 1
+        && floor != MID_REST_FLOOR + 1
+    {
         weights.push((NodeKind::Rest, 14));
     }
     if floor >= SHOP_MIN_FLOOR {

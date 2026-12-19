@@ -52,8 +52,8 @@ was before it began.
 
 A curse is a card you take on by choice. It is a new kind of card (shown as "Curse" with
 a dark gray border), it never appears as a reward or in a shop, and it can't be upgraded.
-Once it is in your deck it is yours until you pay to remove it (at a rest site or a
-shop), or transform it at the Mirror Pool. The exception is **Eternal**.
+Once it is in your deck it is yours until you pay to remove it (at a shop), or
+transform it at the Mirror Pool. The exception is **Eternal**.
 
 | Card   | Cost | Effect                                                             |
 | ------ | ---- | ------------------------------------------------------------------ |
@@ -72,8 +72,8 @@ All of them are unplayable, so they are dead draws that thin your hand. The rest
 - **Haze** is Ethereal: it clogs one hand, then is exhausted for the rest of the fight.
 - **Torpor** takes 2 off your draw at the start of your next turn (more with more
   Torpors in hand). It only affects that one turn, and never draws below nothing.
-- **Brand** is **Eternal**: it can't be removed at a rest site, a shop or a shrine, and
-  can't be transformed. Rest sites and shops gray it out in the picker. It is only given
+- **Brand** is **Eternal**: it can't be removed at a shop or a shrine, and
+  can't be transformed. Shops gray it out in the picker. It is only given
   by the Faceless Smith, who is rare (weighted 2 against 10 for every other event).
 
 ## Adding an event

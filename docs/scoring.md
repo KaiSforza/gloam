@@ -61,20 +61,20 @@ Everything but `runs` points back to it with `run_id`, and `ord` or `seq` keeps 
 
 `history` is the room-by-room log, in order. What the numbers mean depends on `kind`:
 
-| kind            | name      | n1        | n2       | n3    | n4    | note         |
-| --------------- | --------- | --------- | -------- | ----- | ----- | ------------ |
-| `room`          | room kind |           |          |       |       |              |
-| `fight`         | enemies   | HP in     | HP out   | turns | kills | won or lost  |
-| `boon`          | boon      |           |          |       |       | the ancient  |
-| `gold`          | Gold      | amount    |          |       |       |              |
-| `card_taken`    | card      | upgraded  |          |       |       |              |
-| `card_skipped`  |           |           |          |       |       |              |
-| `relic_taken`   | relic     |           |          |       |       |              |
-| `card_bought`   | card      | price     | upgraded |       |       |              |
-| `relic_bought`  | relic     | price     |          |       |       |              |
-| `card_removed`  | card      | price     |          |       |       | rest or shop |
-| `card_upgraded` | card      |           |          |       |       |              |
-| `rest`          | Rest      | HP healed |          |       |       |              |
+| kind            | name      | n1        | n2       | n3    | n4    | note        |
+| --------------- | --------- | --------- | -------- | ----- | ----- | ----------- |
+| `room`          | room kind |           |          |       |       |             |
+| `fight`         | enemies   | HP in     | HP out   | turns | kills | won or lost |
+| `boon`          | boon      |           |          |       |       | the ancient |
+| `gold`          | Gold      | amount    |          |       |       |             |
+| `card_taken`    | card      | upgraded  |          |       |       |             |
+| `card_skipped`  |           |           |          |       |       |             |
+| `relic_taken`   | relic     |           |          |       |       |             |
+| `card_bought`   | card      | price     | upgraded |       |       |             |
+| `relic_bought`  | relic     | price     |          |       |       |             |
+| `card_removed`  | card      | price     |          |       |       | shop        |
+| `card_upgraded` | card      |           |          |       |       |             |
+| `rest`          | Rest      | HP healed |          |       |       |             |
 
 For example, the fights where you lost the most HP:
 

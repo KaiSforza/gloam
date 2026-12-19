@@ -782,8 +782,8 @@ fn resting_heals_a_share_of_max_hp() {
     let (mut r, rest) = run_before(NodeKind::Rest);
     assert_eq!(r.enter_node(rest), Ok(NodeKind::Rest));
     r.hp = 30;
-    assert_eq!(r.rest_heal(), Ok(21)); // 30% of 70
-    assert_eq!(r.hp, 51);
+    assert_eq!(r.rest_heal(), Ok(24)); // 35% of 70
+    assert_eq!(r.hp, 54);
     assert_eq!(r.room, None);
 }
 
@@ -794,18 +794,6 @@ fn resting_never_overheals() {
     r.hp = 65;
     assert_eq!(r.rest_heal(), Ok(5));
     assert_eq!(r.hp, r.max_hp);
-}
-
-#[test]
-fn resting_can_remove_a_card_instead() {
-    let (mut r, rest) = run_before(NodeKind::Rest);
-    r.enter_node(rest).unwrap();
-    let first = r.deck[0];
-    assert_eq!(r.rest_remove(99), Err(RunError::BadChoice));
-    assert!(r.room.is_some(), "a bad choice keeps the room");
-    assert_eq!(r.rest_remove(0), Ok(first));
-    assert_eq!(r.deck.len(), 11);
-    assert_eq!(r.room, None);
 }
 
 #[test]
@@ -895,7 +883,6 @@ fn removing_a_card_prefers_a_plain_copy_over_an_upgraded_one() {
 fn rest_actions_need_a_rest_site() {
     let mut r = ready();
     assert_eq!(r.rest_heal(), Err(RunError::WrongRoom));
-    assert_eq!(r.rest_remove(0), Err(RunError::WrongRoom));
     assert_eq!(r.rest_upgrade(0), Err(RunError::WrongRoom));
     let start = r.map.start_nodes()[0];
     r.enter_node(start).unwrap();
@@ -937,10 +924,11 @@ fn shop(r: &Run) -> &Shop {
 #[test]
 fn buying_a_card() {
     let mut r = in_shop();
+    r.gold = 1000;
     let first = shop(&r).cards[0];
     let second_price = shop(&r).cards[1].price;
     r.buy_card(0).unwrap();
-    assert_eq!(r.gold, STARTING_GOLD - first.price);
+    assert_eq!(r.gold, 1000 - first.price);
     assert_eq!(*r.deck.last().unwrap(), first.item);
     assert!(shop(&r).cards[0].sold);
     assert_eq!(r.buy_card(0), Err(RunError::AlreadySold));

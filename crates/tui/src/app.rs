@@ -303,7 +303,6 @@ pub enum Screen {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Pick {
     RestUpgrade,
-    RestRemove,
     ShopRemoval,
     /// A card for an event option (index into the event's options).
     Event(usize),
@@ -328,7 +327,6 @@ pub enum Choice {
     BackFromRelics,
     RestHeal,
     RestUpgrade,
-    RestRemove,
     ShopRemoval,
     /// An option of an event room.
     EventOption(usize),
@@ -1200,11 +1198,6 @@ impl App {
                     )
                     .color(theme::KEYWORD)
                     .enabled(run.has_upgradable_card()),
-                    Entry::new(
-                        Choice::RestRemove,
-                        format!("{} Remove a card", icons::REMOVE),
-                        "Choose a card to remove from your deck.",
-                    ),
                     Entry::new(Choice::Leave, "Leave", "Move on without doing anything."),
                 ]
             }
@@ -1480,10 +1473,6 @@ impl App {
                 self.picking = Some(Pick::RestUpgrade);
                 Ok(())
             }
-            Choice::RestRemove => {
-                self.picking = Some(Pick::RestRemove);
-                Ok(())
-            }
             Choice::ShopRemoval => {
                 self.picking = Some(Pick::ShopRemoval);
                 Ok(())
@@ -1506,7 +1495,6 @@ impl App {
                 let pick = self.picking.take();
                 match pick {
                     Some(Pick::RestUpgrade) => self.run.rest_upgrade(i).map(|_| ()),
-                    Some(Pick::RestRemove) => self.run.rest_remove(i).map(|_| ()),
                     Some(Pick::ShopRemoval) => self.run.buy_removal(i).map(|_| ()),
                     Some(Pick::Event(option)) => self.run.event_pick(option, i),
                     None => Ok(()),
@@ -1997,7 +1985,7 @@ impl App {
     pub fn pick_kind(&self) -> Option<PickKind> {
         match self.picking? {
             Pick::RestUpgrade => Some(PickKind::Upgrade),
-            Pick::RestRemove | Pick::ShopRemoval => Some(PickKind::Remove),
+            Pick::ShopRemoval => Some(PickKind::Remove),
             Pick::Event(option) => self
                 .run
                 .event_options()

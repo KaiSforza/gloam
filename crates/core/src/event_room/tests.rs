@@ -203,7 +203,7 @@ fn the_smith_gives_two_relics_and_a_brand_that_never_leaves() {
     assert_eq!(r.relics.len(), 3, "the starter and two more");
     assert_eq!(r.deck.last().unwrap().id, CardId::Brand);
 
-    // Nothing can take it out: not a shrine, a pool, a rest site or a shop.
+    // Nothing can take it out: not a shrine, a pool or a shop.
     r.deck = vec![CardRef::new(CardId::Brand), CardRef::new(CardId::Cut)];
     r.room = Some(Room::Event(EventRoom {
         id: EventId::WickShrine,
@@ -216,8 +216,6 @@ fn the_smith_gives_two_relics_and_a_brand_that_never_leaves() {
         result: None,
     }));
     assert_eq!(r.event_pick(0, 0), Err(RunError::Eternal));
-    r.room = Some(Room::Rest);
-    assert_eq!(r.rest_remove(0), Err(RunError::Eternal));
     assert_eq!(r.deck.len(), 2);
     // With only the Brand left, the options that need a card are grayed out.
     r.deck.truncate(1);
