@@ -194,7 +194,7 @@ fn a_full_hand_of_ten_fits_without_overlap() {
     assert_eq!(rects.len(), 10);
     rects.sort_by_key(|r| r.x);
     for pair in rects.windows(2) {
-        assert!(pair[0].right() <= pair[1].x, "cards overlap");
+        assert!(pair[0].x < pair[1].x, "in order");
     }
     assert!(rects.last().unwrap().right() <= W);
 }
@@ -256,14 +256,22 @@ fn a_lifted_end_card_lets_go_of_the_controls_when_the_pointer_leaves() {
         .find(|h| h.hit == Hit::Card(9))
         .unwrap()
         .rect;
-    mouse(&mut app, MouseEventKind::Moved, r.x + 3, r.y + 1);
+    mouse(&mut app, MouseEventKind::Moved, r.x + 10, r.y + 1);
     render(&mut app);
+    // The last card reaches over the Discard pile, next to End Turn.
     let end = app
         .hits
         .iter()
-        .find(|h| h.hit == Hit::EndTurn)
+        .find(|h| h.hit == Hit::Pile(PileKind::Discard))
         .unwrap()
         .rect;
+    let lifted = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::Card(9))
+        .unwrap()
+        .rect;
+    let px = lifted.x.max(end.x);
     let at = |app: &App, x: u16, y: u16| {
         app.hits
             .iter()
@@ -272,15 +280,15 @@ fn a_lifted_end_card_lets_go_of_the_controls_when_the_pointer_leaves() {
             .map(|h| h.hit)
     };
     assert_eq!(
-        at(&app, r.x + 1, end.y + 1),
+        at(&app, px, end.y + 1),
         Some(Hit::Card(9)),
         "covered while pointed at"
     );
     mouse(&mut app, MouseEventKind::Moved, 5, 5);
     render(&mut app);
     assert_eq!(
-        at(&app, r.x + 1, end.y + 1),
-        Some(Hit::EndTurn),
+        at(&app, px, end.y + 1),
+        Some(Hit::Pile(PileKind::Discard)),
         "free again"
     );
 }
@@ -379,7 +387,8 @@ fn a_resting_card_shows_its_name_and_the_top_of_its_picture() {
         .find(|h| h.hit == Hit::Card(5))
         .unwrap()
         .rect;
-    assert!(rows[r.y as usize].contains('╭'), "{}", rows[r.y as usize]);
+    // (The left of a resting card is under its neighbour.)
+    assert!(rows[r.y as usize].contains('╮'), "{}", rows[r.y as usize]);
     assert!(
         rows[r.y as usize + 1].contains("Cut"),
         "{}",
@@ -413,7 +422,8 @@ fn hovering_a_card_selects_and_lifts_it_and_it_stays_under_the_pointer() {
         .find(|h| h.hit == Hit::Card(5))
         .unwrap()
         .rect;
-    mouse(&mut app, MouseEventKind::Moved, r.x + 3, r.y + 1);
+    // (Where card 4 is in front of it, the pointer would be on card 4.)
+    mouse(&mut app, MouseEventKind::Moved, r.x + 10, r.y + 1);
     assert_eq!(app.combat.as_ref().unwrap().selected, 5);
     render(&mut app);
     let lifted = app
@@ -425,31 +435,47 @@ fn hovering_a_card_selects_and_lifts_it_and_it_stays_under_the_pointer() {
     assert_eq!(lifted.height, 15);
     assert!(lifted.y < r.y);
     // Move up the lifted card, where only it is: still the same card.
-    mouse(&mut app, MouseEventKind::Moved, r.x + 3, lifted.y + 1);
+    mouse(&mut app, MouseEventKind::Moved, lifted.x + 5, lifted.y + 1);
     assert_eq!(app.combat.as_ref().unwrap().selected, 5);
 }
 
 #[test]
-fn cards_never_overlap_sideways() {
+fn a_small_hand_does_not_overlap_and_a_big_one_overlaps_less_around_the_pointer() {
     use gloam_core::card::CardId;
     let mut app = App::new(seed());
     into_fight(&mut app);
-    set_hand(&mut app, &[CardId::Cut; 10]);
-    app.combat.as_mut().unwrap().select(4);
-    render(&mut app);
-    let rects: Vec<_> = (0..10)
-        .map(|i| {
-            app.hits
-                .iter()
-                .find(|h| h.hit == Hit::Card(i))
-                .unwrap()
-                .rect
-        })
-        .collect();
-    for pair in rects.windows(2) {
-        assert!(pair[0].right() < pair[1].x, "{pair:?}");
+    let rects = |app: &mut App, n: usize| -> Vec<ratatui::layout::Rect> {
+        render(app);
+        (0..n)
+            .map(|i| {
+                app.hits
+                    .iter()
+                    .find(|h| h.hit == Hit::Card(i))
+                    .unwrap()
+                    .rect
+            })
+            .collect()
+    };
+    // Four cards: side by side, one column apart.
+    set_hand(&mut app, &[CardId::Cut; 4]);
+    let four = rects(&mut app, 4);
+    for pair in four.windows(2) {
+        assert!(pair[0].right() <= pair[1].x + 1, "{pair:?}");
     }
-    assert!(rects[9].right() <= W);
+    // Ten at rest: a few columns shared.
+    set_hand(&mut app, &[CardId::Cut; 10]);
+    app.combat.as_mut().unwrap().focused = false;
+    let rest = rects(&mut app, 10);
+    assert_eq!(rest[1].x - rest[0].x, 11);
+    // Pointing at card 5 opens its neighbours up.
+    let r = rest[5];
+    mouse(&mut app, MouseEventKind::Moved, r.x + 2, r.y + 1);
+    let near = rects(&mut app, 10);
+    assert_eq!(near[5].x, rest[5].x, "the card you point at stays put");
+    assert_eq!(near[5].x - near[4].x, 15);
+    assert_eq!(near[6].x - near[5].x, 15);
+    assert_eq!(near[9].x - near[8].x, 11);
+    assert!(near[9].right() <= W);
 }
 
 #[test]
@@ -466,14 +492,18 @@ fn a_lifted_end_card_covers_the_controls_and_a_click_goes_to_the_card() {
         .find(|h| h.hit == Hit::Card(9))
         .unwrap()
         .rect;
+    // At ten cards the last one reaches over the Discard pile, next to End Turn.
     let end = app
         .hits
         .iter()
-        .find(|h| h.hit == Hit::EndTurn)
+        .find(|h| h.hit == Hit::Pile(PileKind::Discard))
         .unwrap()
         .rect;
-    let (x, y) = (card.x + 1, end.y + 1);
-    assert!(card.y < end.y && x >= end.x, "{card:?} {end:?}");
+    let (x, y) = (card.x.max(end.x), end.y + 1);
+    assert!(
+        card.y < end.y && x < card.right() && x < end.right(),
+        "{card:?} {end:?}"
+    );
     let top = app
         .hits
         .iter()

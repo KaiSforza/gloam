@@ -831,8 +831,11 @@ fn draw_hand(
                 tint_border(f, visible, theme::BAD);
             }
             // Only a card that is there can be pointed at.
+            // One column wider than the card, so the column between two cards is on the
+            // card to its left and the pointer never falls into a gap and lets the hand go.
+            let reach = (visible.width + 1).min(area.right().saturating_sub(visible.x));
             hits.push(HitRegion {
-                rect: visible,
+                rect: Rect::new(visible.x, visible.y, reach, visible.height),
                 hit: Hit::Card(i),
             });
         }

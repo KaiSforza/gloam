@@ -78,6 +78,57 @@ pub struct HandLayout {
     pub back_to_front: Vec<usize>,
 }
 
+/// Columns a gap between two cards loses at rest, so that cards overlap: none up to four
+/// cards, then more and more, to four at ten (cards 14 wide, 11 apart, share three).
+fn squeeze(n: usize) -> u16 {
+    if n <= 4 {
+        0
+    } else {
+        ((n as u16 - 4) * 4 + 3) / 6
+    }
+}
+
+/// The left edge of every card. A card normally leaves a column between it and the next; a
+/// big hand squeezes that away and overlaps. Around the focus the cards open up, so they
+/// overlap less there: the two gaps beside it fully, the next two halfway. The focus card
+/// itself stays where it would be at rest, so it does not move when it takes the focus.
+fn positions(n: usize, focus: Option<usize>, width: u16) -> Vec<u16> {
+    let gaps = n as u16 - 1;
+    let squeeze = squeeze(n);
+    let mut rest = CARD_W + 1 - squeeze;
+    // A hand still too wide for the area squeezes together further.
+    if n > 1 && gaps * rest + CARD_W > width {
+        rest = (width.saturating_sub(CARD_W) / gaps).max(1);
+    }
+    // What the gaps actually lost, which is more if the hand had to squeeze to fit.
+    let squeeze = CARD_W + 1 - rest;
+    let x0 = width.saturating_sub(gaps * rest + CARD_W) / 2;
+    let at_rest = |i: usize| x0 + i as u16 * rest;
+    let Some(focus) = focus else {
+        return (0..n).map(at_rest).collect();
+    };
+    // The step across gap `i` (between cards i and i + 1).
+    let step = |i: usize| {
+        let nearest = i.abs_diff(focus).min((i + 1).abs_diff(focus));
+        rest + match nearest {
+            0 => squeeze,
+            1 => squeeze / 2,
+            _ => 0,
+        }
+    };
+    let mut xs = vec![0u16; n];
+    xs[focus] = at_rest(focus);
+    for i in focus + 1..n {
+        xs[i] = xs[i - 1] + step(i - 1);
+    }
+    for i in (0..focus).rev() {
+        xs[i] = xs[i + 1].saturating_sub(step(i));
+    }
+    // Never off the edge of the area.
+    let last = width.saturating_sub(CARD_W);
+    xs.iter().map(|x| (*x).min(last)).collect()
+}
+
 /// Lay out the hand. `rows` has one entry per card, `focus` is the card pointed at (or
 /// the selected one; none when no card is pointed at, and then every card rests) and `width` the width of the area the hand is centered in. While
 /// `aiming`, everything is one level lower so that the enemies stay in view.
@@ -91,13 +142,7 @@ pub fn layout(rows: &[CardRows], focus: Option<usize>, aiming: bool, width: u16)
     }
     let focus = focus.map(|f| f.min(n - 1));
 
-    // A column between cards. A hand too wide for the area squeezes together instead.
-    let mut step = CARD_W + 1;
-    let span = |step: u16| (n as u16 - 1) * step + CARD_W;
-    if n > 1 && span(step) > width {
-        step = (width.saturating_sub(CARD_W) / (n as u16 - 1)).max(1);
-    }
-    let x0 = width.saturating_sub(span(step)) / 2;
+    let xs = positions(n, focus, width);
 
     let slots: Vec<Slot> = rows
         .iter()
@@ -110,7 +155,7 @@ pub fn layout(rows: &[CardRows], focus: Option<usize>, aiming: bool, width: u16)
             }
             Slot {
                 index,
-                x: x0 + index as u16 * step,
+                x: xs[index],
                 level,
                 shown: level.rows(*card),
             }

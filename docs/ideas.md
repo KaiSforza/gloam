@@ -12,14 +12,12 @@ Built: see [incense]. Still open:
 
 ## The combat screen
 
-The hand now hangs low and the stage has about 15 rows more (see [playing]). Next:
+The hand now hangs low, its cards overlap, and the stage has about 15 rows more (see
+[playing]). Next:
 
 - **Larger character art.** The stage is 31 rows at 150x40 and a panel is 16, so the
   player can be about ten rows taller. The panel height should become a function of the
   stage's height.
-- **Cards overlapping each other** (none for four cards or fewer, about three cells at
-  ten, more for cards further from the focus, the focus card never narrowed). It gives
-  the hand more width, and the layout function already returns each card's x.
 
 ## The Keeper
 

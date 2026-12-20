@@ -149,7 +149,9 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
   card, then the picture and a line of text, then less. Move the mouse off the cards
   and the whole hand rests again; a key brings the selected card back up. While you aim, the hand
   lowers a level so the enemies stay in view. Rest the mouse on a card and its
-  explanation appears beside it. Nothing in the hand overlaps yet.
+  explanation appears beside it. A hand of four or fewer cards does not overlap; more cards
+  overlap more, to three columns at ten, and the cards open up around the one you point at
+  so they overlap least there.
 - **The controls row** is the row above the hand: Draw and Energy at the left, Exhaust,
   Discard and End Turn at the right. They are small boxes with round corners and no
   words, just an icon and a count (energy is `2/3`, and dims when none is left); rest
