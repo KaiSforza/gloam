@@ -34,12 +34,6 @@ impl CardSpec for BarbedWick {
         d.plus_block(2);
     }
     fn art(&self) -> [&'static str; 5] {
-        [
-            "   ╲ ╱ ",
-            "  ─ ▲ ─",
-            "  ╱ │ ╲",
-            "  ─ ┃ ─",
-            "   ╱┃╲ ",
-        ]
+        ["   ╲ ╱ ", "  ─ ▲ ─", "  ╱ │ ╲", "  ─ ┃ ─", "   ╱┃╲ "]
     }
 }
