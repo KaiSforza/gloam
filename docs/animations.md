@@ -69,8 +69,9 @@ Fast plays everything at half the duration. The setting is not saved between run
 | Into a run            | Start or Continue plays the bog (about 8 seconds at Normal): |
 |                       | the GLOAM logo crumbles while the camera zooms in on the     |
 |                       | reeds (parallax layers), a Lantern Toad rises and peeks, and |
-|                       | the camera pans down through the water, mud and dirt, where  |
-|                       | the first screen rises into view. Any key skips it, and that |
+|                       | the camera pans down through the water, mud and deep dirt,   |
+|                       | darkening to black, and the first screen fades in out of it. |
+|                       | Any key skips it, and that                                   |
 |                       | key does nothing else. Off skips it. See `view/intro.rs`.    |
 | Menus                 | The entry the cursor lands on flashes bright for a moment.   |
 | Rewards               | A claimed card flies to the Deck count in the top bar; gold  |
