@@ -77,6 +77,11 @@ pub fn draw(
                 .alignment(Alignment::Center),
             bar,
         );
+        // What it lies over cannot be clicked through it.
+        hits.push(HitRegion {
+            rect: bar,
+            hit: Hit::Message,
+        });
     }
 
     // The result banner waits until the fight has finished playing out.
@@ -766,6 +771,7 @@ fn draw_hand(
 ) {
     let c = &ui.combat;
     anchors.hand.clear();
+    anchors.hand_drawn.clear();
     if c.hand.is_empty() {
         return;
     }
@@ -781,7 +787,8 @@ fn draw_hand(
         .targeting
         .filter(|t| t.incense.is_none())
         .map(|t| t.hand_index);
-    let focus = aimed.unwrap_or(ui.selected);
+    // A card is lifted when it is pointed at (or aimed); with none pointed at, they rest.
+    let focus = aimed.or(ui.focused.then_some(ui.selected));
     let laid = layout(&rows, focus, ui.targeting.is_some(), area.width);
     let discarding = matches!(c.phase, Phase::Discarding { .. });
     let mut tip: Option<(Rect, CardRef)> = None;
@@ -789,7 +796,7 @@ fn draw_hand(
     // pushed is the first found).
     for &i in &laid.back_to_front {
         let (card, slot) = (&c.hand[i], laid.slots[i]);
-        let selected = i == focus && !ui.is_over();
+        let selected = Some(i) == focus && !ui.is_over();
         // Cards slide sideways to close a gap.
         let home = area.x + slot.x;
         let x = anim.hand_x(card.uid, home);
@@ -822,11 +829,12 @@ fn draw_hand(
             if discarding {
                 tint_border(f, visible, theme::BAD);
             }
+            // Only a card that is there can be pointed at.
+            hits.push(HitRegion {
+                rect: visible,
+                hit: Hit::Card(i),
+            });
         }
-        hits.push(HitRegion {
-            rect: visible,
-            hit: Hit::Card(i),
-        });
         if selected && arrived && tip_ok {
             tip = Some((Rect::new(x, top, CARD_W, slot.shown), card.card_ref()));
         }

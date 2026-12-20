@@ -200,6 +200,139 @@ fn a_full_hand_of_ten_fits_without_overlap() {
 }
 
 #[test]
+fn a_hand_nobody_points_at_rests_low_and_pointing_or_a_key_lifts_a_card() {
+    use gloam_core::card::CardId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::Cut; 10]);
+    app.combat.as_mut().unwrap().focused = false; // (set_hand selects the first card)
+    let heights = |app: &mut App| -> Vec<u16> {
+        render(app);
+        (0..10)
+            .map(|i| {
+                app.hits
+                    .iter()
+                    .find(|h| h.hit == Hit::Card(i))
+                    .unwrap()
+                    .rect
+                    .height
+            })
+            .collect()
+    };
+    // Nothing is pointed at: every card rests.
+    assert_eq!(heights(&mut app), vec![4; 10]);
+    // Pointing at one lifts it, and its neighbours step down.
+    let r = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::Card(5))
+        .unwrap()
+        .rect;
+    mouse(&mut app, MouseEventKind::Moved, r.x + 3, r.y + 1);
+    let lifted = heights(&mut app);
+    assert_eq!(
+        (lifted[5], lifted[4], lifted[6], lifted[3]),
+        (15, 13, 13, 8)
+    );
+    // Moving off the cards lets go.
+    mouse(&mut app, MouseEventKind::Moved, 5, 5);
+    assert_eq!(heights(&mut app), vec![4; 10]);
+    // A key brings the selected card up again.
+    key(&mut app, KeyCode::Right);
+    let by_key = heights(&mut app);
+    assert_eq!(by_key.iter().filter(|h| **h == 15).count(), 1, "{by_key:?}");
+}
+
+#[test]
+fn a_lifted_end_card_lets_go_of_the_controls_when_the_pointer_leaves() {
+    use gloam_core::card::CardId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::Cut; 10]);
+    render(&mut app);
+    let r = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::Card(9))
+        .unwrap()
+        .rect;
+    mouse(&mut app, MouseEventKind::Moved, r.x + 3, r.y + 1);
+    render(&mut app);
+    let end = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::EndTurn)
+        .unwrap()
+        .rect;
+    let at = |app: &App, x: u16, y: u16| {
+        app.hits
+            .iter()
+            .rev()
+            .find(|h| h.rect.contains(ratatui::layout::Position::new(x, y)))
+            .map(|h| h.hit)
+    };
+    assert_eq!(
+        at(&app, r.x + 1, end.y + 1),
+        Some(Hit::Card(9)),
+        "covered while pointed at"
+    );
+    mouse(&mut app, MouseEventKind::Moved, 5, 5);
+    render(&mut app);
+    assert_eq!(
+        at(&app, r.x + 1, end.y + 1),
+        Some(Hit::EndTurn),
+        "free again"
+    );
+}
+
+#[test]
+fn a_card_still_flying_in_has_no_mouse_area() {
+    let mut app = animated_fight(&[gloam_core::enemy::EnemyKind::MireLeech]);
+    render(&mut app);
+    assert!(
+        app.hits.iter().all(|h| !matches!(h.hit, Hit::Card(_))),
+        "nothing to point at yet"
+    );
+    settle(&mut app);
+    assert!(app.hits.iter().any(|h| matches!(h.hit, Hit::Card(_))));
+}
+
+#[test]
+fn the_aiming_message_blocks_clicks_to_the_cards_under_it() {
+    use gloam_core::card::CardId;
+    use gloam_core::enemy::EnemyKind;
+    let mut app = fight_against(&[EnemyKind::MireLeech, EnemyKind::MireLeech]);
+    set_hand(&mut app, &[CardId::Cut; 10]);
+    app.combat.as_mut().unwrap().select(4);
+    render(&mut app);
+    key(&mut app, KeyCode::Enter); // aim card 4
+    let text = render(&mut app);
+    let energy = app.hits.iter().find(|h| h.hit == Hit::Energy).unwrap().rect;
+    let row = energy.y + 1;
+    let line = text.lines().nth(row as usize).unwrap();
+    let at = line.find("AIMING").expect("the message");
+    let column = line[..at].chars().count() as u16;
+    let card = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::Card(4))
+        .unwrap()
+        .rect;
+    assert!(
+        card.y <= row,
+        "the aimed card reaches the message row: {card:?} {row}"
+    );
+    let x = card.x.max(column);
+    let top = app
+        .hits
+        .iter()
+        .rev()
+        .find(|h| h.rect.contains(ratatui::layout::Position::new(x, row)))
+        .unwrap();
+    assert_eq!(top.hit, Hit::Message);
+}
+
+#[test]
 fn the_hand_shows_less_of_a_card_the_further_it_is_from_the_selected_one() {
     use gloam_core::card::CardId;
     let mut app = App::new(seed());
@@ -3492,7 +3625,7 @@ fn the_end_turn_plays_the_enemy_moves_one_after_another() {
     assert!(hand.iter().all(|c| app.anim.hidden(c.uid)), "not dealt yet");
     settle(&mut app);
     let text = render(&mut app);
-    assert!(text.contains("Cost "), "the new hand has arrived\n{text}");
+    assert!(has_card_cost(&text), "the new hand has arrived\n{text}");
     assert!(hand.iter().all(|c| !app.anim.hidden(c.uid)));
     assert_eq!(
         app.anim.hp(gloam_core::event::Combatant::Player, real),

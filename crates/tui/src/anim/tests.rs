@@ -18,6 +18,11 @@ fn anchors() -> Anchors {
             (2, Rect::new(45, 24, 14, 15)),
             (3, Rect::new(60, 24, 14, 15)),
         ],
+        hand_drawn: vec![
+            (1, Rect::new(30, 24, 14, 15)),
+            (2, Rect::new(45, 24, 14, 15)),
+            (3, Rect::new(60, 24, 14, 15)),
+        ],
         enemies: vec![
             EnemySnap {
                 rect: Rect::new(40, 2, 30, 17),
@@ -694,6 +699,20 @@ fn new_actions_queue_after_the_current_ones() {
         a.flights[2].start,
         first_end
     );
+}
+
+#[test]
+fn the_hand_slides_toward_home_not_toward_where_it_is_drawn() {
+    let mut a = live(AnimSpeed::Normal);
+    let mut an = anchors();
+    an.hand = vec![(1, Rect::new(30, 24, 14, 15))];
+    an.hand_drawn = vec![(1, Rect::new(50, 24, 14, 15))];
+    // Flights find the card where it is drawn...
+    assert_eq!(an.hand_rect(1).unwrap().x, 50);
+    // ... but its slide ends at home.
+    a.hand_x.insert(1, 50.0);
+    a.tick(2000, &an);
+    assert_eq!(a.hand_x(1, 30), 30);
 }
 
 // ---- the bog intro -------------------------------------------------------------

@@ -164,8 +164,11 @@ pub struct EnemySnap {
 pub struct Anchors {
     pub bounds: Rect,
     pub hand_area: Rect,
-    /// Every card in the hand, in order, with its (unshifted) rectangle.
+    /// Every card in the hand, in order, with the rectangle it slides toward (its home).
     pub hand: Vec<(u32, Rect)>,
+    /// The same cards where they are drawn now: a lifted card is higher and a card may be
+    /// mid-slide. A card that flies to or from the hand uses this.
+    pub hand_drawn: Vec<(u32, Rect)>,
     pub enemies: Vec<EnemySnap>,
     pub player: Rect,
     pub draw_pile: Rect,
@@ -185,7 +188,10 @@ const SHOW_SHIFT: i16 = 16;
 
 impl Anchors {
     pub fn hand_rect(&self, uid: u32) -> Option<Rect> {
-        self.hand.iter().find(|(u, _)| *u == uid).map(|(_, r)| *r)
+        self.hand_drawn
+            .iter()
+            .find(|(u, _)| *u == uid)
+            .map(|(_, r)| *r)
     }
 
     /// The rectangle a card should occupy when it arrives at `anchor`.

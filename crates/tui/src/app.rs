@@ -144,6 +144,8 @@ pub enum Hit {
     Pile(PileKind),
     /// Your energy in combat.
     Energy,
+    /// The aiming or discarding message in combat: it blocks what is under it.
+    Message,
     /// The last lines of the combat log.
     Log,
     /// The deck count.
@@ -3106,7 +3108,16 @@ impl App {
         if self.overlay.is_some() {
             return;
         }
-        match self.hit_at(x, y) {
+        let hit = self.hit_at(x, y);
+        // Off the cards nothing is pointed at, so the hand rests. (While aiming, the aimed
+        // card stays up.)
+        if !matches!(hit, Some(Hit::Card(_)))
+            && let Some(ui) = self.combat.as_mut()
+            && ui.targeting.is_none()
+        {
+            ui.focused = false;
+        }
+        match hit {
             Some(Hit::Card(i)) => {
                 if let Some(ui) = self.combat.as_mut()
                     && ui.targeting.is_none()
@@ -3158,7 +3169,7 @@ impl App {
                     self.open_overlay(Overlay::Piles);
                 }
             }
-            Hit::Energy => {}
+            Hit::Energy | Hit::Message => {}
             Hit::Log => {
                 if self.combat.is_some() {
                     self.open_overlay(Overlay::Log);

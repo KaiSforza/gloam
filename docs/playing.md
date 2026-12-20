@@ -144,9 +144,10 @@ each card's explanation outside; Enter again upgrades, Esc goes back to the grid
 Icons are Nerd Font glyphs and assume a patched *Mono* font.
 
 - **The hand** hangs from the bottom edge of the window, so you see only the top of
-  each card: its name and the top of its picture. The card you point at (or have
-  selected) is lifted out whole, in front of the others; its neighbours show most of
-  the card, then the picture and a line of text, then less. While you aim, the hand
+  each card: its name and the top of its picture. The card you point at (or pick with a
+  key) is lifted out whole, in front of the others; its neighbours show most of the
+  card, then the picture and a line of text, then less. Move the mouse off the cards
+  and the whole hand rests again; a key brings the selected card back up. While you aim, the hand
   lowers a level so the enemies stay in view. Rest the mouse on a card and its
   explanation appears beside it. Nothing in the hand overlaps yet.
 - **The controls row** is the row above the hand: Draw and Energy at the left, Exhaust,

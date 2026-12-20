@@ -26,6 +26,9 @@ pub struct CombatUi {
     pub kind: RoomKind,
     pub encounter: EncounterId,
     pub selected: usize,
+    /// Whether the selected card is being pointed at, by the mouse or a key. When it is not,
+    /// no card is lifted and the whole hand rests.
+    pub focused: bool,
     pub targeting: Option<Targeting>,
     pub log: Vec<String>,
     /// The kind in each enemy slot as the log last left it, so a line about a hit is
@@ -186,6 +189,7 @@ impl CombatUi {
             kind,
             encounter,
             selected: 0,
+            focused: false,
             targeting: None,
             log: vec![format!("{} bars the way.", encounter.name())],
             slot_kinds: Vec::new(),
@@ -235,6 +239,7 @@ impl CombatUi {
 
     pub fn select(&mut self, index: usize) {
         self.selected = index.min(self.combat.hand.len().saturating_sub(1));
+        self.focused = true;
     }
 
     pub fn move_selection(&mut self, delta: i32) {
@@ -244,6 +249,7 @@ impl CombatUi {
         }
         let next = (self.selected as i32 + delta).clamp(0, len as i32 - 1);
         self.selected = next as usize;
+        self.focused = true;
     }
 
     pub fn play_selected(&mut self) {
@@ -257,6 +263,7 @@ impl CombatUi {
             return;
         }
         self.selected = hand_index;
+        self.focused = true;
         if matches!(self.combat.phase, Phase::Discarding { .. }) {
             self.run(Action::Discard { hand_index });
             return;

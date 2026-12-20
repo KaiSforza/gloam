@@ -79,9 +79,9 @@ pub struct HandLayout {
 }
 
 /// Lay out the hand. `rows` has one entry per card, `focus` is the card pointed at (or
-/// the selected one) and `width` the width of the area the hand is centered in. While
+/// the selected one; none when no card is pointed at, and then every card rests) and `width` the width of the area the hand is centered in. While
 /// `aiming`, everything is one level lower so that the enemies stay in view.
-pub fn layout(rows: &[CardRows], focus: usize, aiming: bool, width: u16) -> HandLayout {
+pub fn layout(rows: &[CardRows], focus: Option<usize>, aiming: bool, width: u16) -> HandLayout {
     let n = rows.len();
     if n == 0 {
         return HandLayout {
@@ -89,7 +89,7 @@ pub fn layout(rows: &[CardRows], focus: usize, aiming: bool, width: u16) -> Hand
             back_to_front: Vec::new(),
         };
     }
-    let focus = focus.min(n - 1);
+    let focus = focus.map(|f| f.min(n - 1));
 
     // A column between cards. A hand too wide for the area squeezes together instead.
     let mut step = CARD_W + 1;
@@ -103,7 +103,8 @@ pub fn layout(rows: &[CardRows], focus: usize, aiming: bool, width: u16) -> Hand
         .iter()
         .enumerate()
         .map(|(index, card)| {
-            let mut level = Level::at_distance(index.abs_diff(focus));
+            // With no focus every card rests.
+            let mut level = focus.map_or(Level::Low, |f| Level::at_distance(index.abs_diff(f)));
             if aiming {
                 level = level.lower();
             }
@@ -117,7 +118,9 @@ pub fn layout(rows: &[CardRows], focus: usize, aiming: bool, width: u16) -> Hand
         .collect();
 
     let mut back_to_front: Vec<usize> = (0..n).collect();
-    back_to_front.sort_by_key(|&i| std::cmp::Reverse(i.abs_diff(focus)));
+    if let Some(focus) = focus {
+        back_to_front.sort_by_key(|&i| std::cmp::Reverse(i.abs_diff(focus)));
+    }
     HandLayout {
         slots,
         back_to_front,
