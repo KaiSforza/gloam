@@ -1443,6 +1443,34 @@ fn choosing_a_card_opens_a_picker_that_can_be_closed() {
 }
 
 #[test]
+fn the_scribe_adds_a_gold_choice_beside_the_card_choice() {
+    use gloam_core::relic::RelicId;
+    use gloam_tui::app::Choice;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    win_the_fight(&mut app);
+    let plain: Vec<Choice> = app.entries().iter().map(|e| e.choice).collect();
+    assert!(!plain.contains(&Choice::RewardGoldInstead));
+    app.run.gain_relic(RelicId::ThriftyScribe);
+    let with: Vec<Choice> = app.entries().iter().map(|e| e.choice).collect();
+    assert!(with.contains(&Choice::RewardGoldInstead));
+    let text = render(&mut app);
+    assert!(text.contains("25 gold instead of a card"), "{text}");
+    let (gold, deck) = (app.run.gold, app.run.deck.len());
+    app.cursor = with
+        .iter()
+        .position(|c| *c == Choice::RewardGoldInstead)
+        .unwrap();
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.run.gold, gold + 25);
+    assert_eq!(app.run.deck.len(), deck);
+    assert!(
+        app.run.rewards.as_ref().is_none_or(|r| r.cards.is_none()),
+        "the cards are gone"
+    );
+}
+
+#[test]
 fn rewards_have_no_separate_skip_button() {
     let mut app = App::new(seed());
     into_fight(&mut app);

@@ -36,7 +36,9 @@ mod sagging_plate;
 mod smiths_anvil;
 mod spore_sieve;
 mod tally_stick;
+mod thrifty_scribe;
 mod tin_terrarium;
+mod wide_loom;
 use crate::run::Run;
 use crate::seed::Rng;
 
@@ -274,6 +276,14 @@ pub trait Relic: Send + Sync {
     fn rare_card_boost(&self) -> u32 {
         1
     }
+    /// Gold you may take instead of a card from a card reward (Thrifty Scribe).
+    fn gold_for_skipped_card_reward(&self) -> i32 {
+        0
+    }
+    /// A second card reward follows every this many fights, if more than 0 (Wide Loom).
+    fn extra_card_reward_every(&self) -> u32 {
+        0
+    }
     /// After you choose to rest at a rest site (Hearth Tongs).
     fn on_rest(&self, _run: &mut Run) {}
 
@@ -378,6 +388,8 @@ pub enum RelicId {
     MasonsChisel,
     SmithsAnvil,
     HearthTongs,
+    ThriftyScribe,
+    WideLoom,
     /// A test relic: not in any list.
     #[cfg(test)]
     ProbeLantern,
@@ -388,7 +400,7 @@ pub enum RelicId {
 }
 
 impl RelicId {
-    pub const ALL: [RelicId; 73] = [
+    pub const ALL: [RelicId; 75] = [
         RelicId::PaleWick,
         RelicId::KeepersLantern,
         RelicId::RustedSpur,
@@ -462,10 +474,12 @@ impl RelicId {
         RelicId::MasonsChisel,
         RelicId::SmithsAnvil,
         RelicId::HearthTongs,
+        RelicId::ThriftyScribe,
+        RelicId::WideLoom,
     ];
 
     /// Relics that can drop from elites or be sold (neither starter nor ancient).
-    pub const OFFERABLE: [RelicId; 45] = [
+    pub const OFFERABLE: [RelicId; 47] = [
         RelicId::RustedSpur,
         RelicId::MourningVeil,
         RelicId::AdderFang,
@@ -511,6 +525,8 @@ impl RelicId {
         RelicId::MasonsChisel,
         RelicId::SmithsAnvil,
         RelicId::HearthTongs,
+        RelicId::ThriftyScribe,
+        RelicId::WideLoom,
     ];
 
     /// The relics that can drop or be sold to `character`: everyone's, and their own.
@@ -597,6 +613,8 @@ impl RelicId {
             RelicId::MasonsChisel => &masons_chisel::MasonsChisel,
             RelicId::SmithsAnvil => &smiths_anvil::SmithsAnvil,
             RelicId::HearthTongs => &hearth_tongs::HearthTongs,
+            RelicId::ThriftyScribe => &thrifty_scribe::ThriftyScribe,
+            RelicId::WideLoom => &wide_loom::WideLoom,
             #[cfg(test)]
             RelicId::ProbeLantern => &probe::ProbeLantern,
             #[cfg(test)]

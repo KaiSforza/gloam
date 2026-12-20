@@ -328,6 +328,8 @@ pub enum Choice {
     RewardCards,
     /// Close that picker without choosing.
     CloseCards,
+    /// Take the gold a relic offers instead of any of the cards.
+    RewardGoldInstead,
     RewardCard(usize),
     RewardRelic,
     /// Close the rewards screen and return to the map; unclaimed rewards stay
@@ -1352,14 +1354,30 @@ impl App {
                 );
             }
             if let Some(cards) = &rw.cards {
+                let more = if rw.extra_cards.is_some() {
+                    " Another choice follows."
+                } else {
+                    ""
+                };
                 v.push(
                     Entry::new(
                         Choice::RewardCards,
                         format!("{} Add a card to your deck", icons::DECK),
-                        format!("Choose one of {} cards, or none.", cards.len()),
+                        format!("Choose one of {} cards, or none.{more}", cards.len()),
                     )
                     .color(theme::TEXT),
                 );
+                let instead = run.gold_for_skipping_cards();
+                if instead > 0 {
+                    v.push(
+                        Entry::new(
+                            Choice::RewardGoldInstead,
+                            format!("{} {instead} gold instead of a card", icons::GOLD),
+                            "Take the gold and leave the cards.",
+                        )
+                        .color(theme::GOLD),
+                    );
+                }
             }
             if let Some(r) = rw.relic {
                 v.push(
@@ -1406,7 +1424,7 @@ impl App {
                     self.anim.fly_to_deck(card, rect);
                 }
             }
-            Choice::Gold => {
+            Choice::Gold | Choice::RewardGoldInstead => {
                 if let Some(g) = gold {
                     self.anim
                         .float_at(format!("+{g} gold"), theme::GOLD, Anchor::Gold);
@@ -1449,6 +1467,9 @@ impl App {
                 (rw.cards.as_ref().and_then(|c| c.get(i)).copied(), None)
             }
             (Choice::Gold, Some(rw)) => (None, rw.gold),
+            (Choice::RewardGoldInstead, Some(_)) => {
+                (None, Some(self.run.gold_for_skipping_cards()))
+            }
             _ => (None, None),
         };
         let result: Result<(), RunError> = match choice {
@@ -1459,6 +1480,7 @@ impl App {
                 r
             }
             Choice::Gold => self.run.claim_gold(),
+            Choice::RewardGoldInstead => self.run.claim_gold_instead_of_card(),
             Choice::RewardCards => {
                 self.reward_cards_open = true;
                 self.cursor = 0;

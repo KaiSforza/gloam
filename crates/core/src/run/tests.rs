@@ -1388,6 +1388,7 @@ fn everything_taken_or_bought_is_logged() {
             CardRef::upgraded(CardId::Cut),
             CardRef::new(CardId::Sting),
         ]),
+        extra_cards: None,
         relic: Some(RelicId::QuietBell),
     });
     r.claim_gold().unwrap();
@@ -1407,6 +1408,7 @@ fn everything_taken_or_bought_is_logged() {
     r.rewards = Some(Rewards {
         gold: None,
         cards: Some(vec![CardRef::new(CardId::Cut)]),
+        extra_cards: None,
         relic: None,
     });
     r.skip_cards().unwrap();

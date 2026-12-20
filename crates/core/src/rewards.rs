@@ -176,6 +176,10 @@ pub struct Rewards {
     pub gold: Option<i32>,
     /// Pick one, or skip.
     pub cards: Option<Vec<CardRef>>,
+    /// A second card choice that waits behind the first (Wide Loom): it takes the first
+    /// one's place as soon as that is taken or skipped.
+    #[serde(default)]
+    pub extra_cards: Option<Vec<CardRef>>,
     pub relic: Option<RelicId>,
 }
 
@@ -204,12 +208,22 @@ impl Rewards {
             gold: Some(gold),
             // A character with nothing to offer yet gets no card choice.
             cards: Some(pool).filter(|p| !p.is_empty()),
+            extra_cards: None,
             relic,
         }
     }
 
+    /// The card choice has been dealt with (taken, skipped or swapped for gold): the second
+    /// one, if there is one, comes forward.
+    pub(crate) fn next_card_choice(&mut self) {
+        self.cards = self.extra_cards.take();
+    }
+
     pub fn is_empty(&self) -> bool {
-        self.gold.is_none() && self.cards.is_none() && self.relic.is_none()
+        self.gold.is_none()
+            && self.cards.is_none()
+            && self.extra_cards.is_none()
+            && self.relic.is_none()
     }
 }
 

@@ -129,3 +129,95 @@ fn a_boss_still_offers_only_rares_with_the_lens() {
     let cards = roll_cards_boosted(RoomKind::Boss, Character::Haunter, 3, 2, &mut rng);
     assert!(cards.iter().all(|c| c.rarity() == CardRarity::Rare));
 }
+
+// ---- Thrifty Scribe and Wide Loom -------------------------------------
+
+fn won_fight(r: &mut Run) {
+    let mut c = r.start_combat(&[EnemyKind::MireLeech]).unwrap();
+    c.phase = Phase::Won;
+    r.finish_combat(&c, RoomKind::Normal);
+}
+
+fn card_choice(r: &mut Run) {
+    r.rewards = Some(Rewards {
+        gold: None,
+        cards: Some(vec![CardRef::new(CardId::Cut)]),
+        extra_cards: None,
+        relic: None,
+    });
+}
+
+#[test]
+fn thrifty_scribe_trades_a_card_choice_for_gold() {
+    let mut r = run();
+    r.gain_relic(RelicId::ThriftyScribe);
+    card_choice(&mut r);
+    let (gold, deck) = (r.gold, r.deck.len());
+    r.claim_gold_instead_of_card().unwrap();
+    assert_eq!((r.gold, r.deck.len()), (gold + 25, deck));
+    assert!(r.rewards.is_none());
+}
+
+#[test]
+fn without_the_scribe_there_is_no_gold_instead_of_a_card() {
+    let mut r = run();
+    card_choice(&mut r);
+    assert_eq!(r.gold_for_skipping_cards(), 0);
+    assert_eq!(r.claim_gold_instead_of_card(), Err(RunError::BadChoice));
+    assert!(r.rewards.as_ref().unwrap().cards.is_some());
+}
+
+#[test]
+fn the_scribe_needs_a_card_choice_to_trade() {
+    let mut r = run();
+    r.gain_relic(RelicId::ThriftyScribe);
+    assert_eq!(
+        r.claim_gold_instead_of_card(),
+        Err(RunError::NothingToClaim)
+    );
+}
+
+#[test]
+fn wide_loom_follows_every_other_fight_with_a_second_card_choice() {
+    let mut r = run();
+    r.gain_relic(RelicId::WideLoom);
+    won_fight(&mut r);
+    assert!(r.rewards.as_ref().unwrap().extra_cards.is_none());
+    r.leave_rewards();
+    won_fight(&mut r);
+    let second = r.rewards.as_ref().unwrap().extra_cards.clone();
+    assert_eq!(second.as_ref().map(Vec::len), Some(CARD_CHOICES));
+    // Taking a card brings the second choice forward; skipping it ends the cards.
+    r.claim_card(0).unwrap();
+    assert_eq!(r.rewards.as_ref().unwrap().cards, second);
+    assert!(r.rewards.as_ref().unwrap().extra_cards.is_none());
+    r.skip_cards().unwrap();
+    assert!(r.rewards.as_ref().unwrap().cards.is_none());
+}
+
+#[test]
+fn without_the_loom_there_is_never_a_second_card_choice() {
+    let mut r = run();
+    for _ in 0..4 {
+        won_fight(&mut r);
+        assert!(r.rewards.as_ref().unwrap().extra_cards.is_none());
+        r.leave_rewards();
+    }
+}
+
+#[test]
+fn the_scribe_also_moves_a_second_choice_forward() {
+    let mut r = run();
+    r.gain_relic(RelicId::ThriftyScribe);
+    r.rewards = Some(Rewards {
+        gold: None,
+        cards: Some(vec![CardRef::new(CardId::Cut)]),
+        extra_cards: Some(vec![CardRef::new(CardId::Sting)]),
+        relic: None,
+    });
+    r.claim_gold_instead_of_card().unwrap();
+    assert_eq!(
+        r.rewards.as_ref().unwrap().cards,
+        Some(vec![CardRef::new(CardId::Sting)])
+    );
+}

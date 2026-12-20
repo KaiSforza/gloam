@@ -298,12 +298,14 @@ impl Run {
                     Some(relic) => Rewards {
                         gold: None,
                         cards: None,
+                        extra_cards: None,
                         relic: Some(relic),
                     },
                     // Nothing left to find: some gold instead.
                     None => Rewards {
                         gold: Some(TREASURE_GOLD),
                         cards: None,
+                        extra_cards: None,
                         relic: None,
                     },
                 },
@@ -594,6 +596,7 @@ impl Run {
                 self.rewards = Some(Rewards {
                     gold: None,
                     cards: Some(maybe_upgraded_at(cards, odds.upgraded_percent, &mut rng)),
+                    extra_cards: None,
                     relic: None,
                 });
             }
@@ -705,7 +708,32 @@ impl Run {
                 // Rewards use the stream of the fight just finished.
                 let fight = self.fights.saturating_sub(1);
                 let mut rng = self.seed.stream_n(Stream::Rewards, fight);
-                self.rewards = Some(Rewards::roll(kind, self.character, &self.relics, &mut rng));
+                let mut rewards = Rewards::roll(kind, self.character, &self.relics, &mut rng);
+                // Wide Loom: every so often a second card choice follows the first.
+                let every = self
+                    .relics
+                    .iter()
+                    .map(|r| r.def().extra_card_reward_every())
+                    .filter(|&n| n > 0)
+                    .min();
+                if let Some(n) = every
+                    && (fight + 1).is_multiple_of(n)
+                    && rewards.cards.is_some()
+                {
+                    let mut rng = self.seed.stream_n(Stream::Rewards, 40_000 + fight);
+                    let odds = CardOdds::for_relics(&self.relics);
+                    let pool = roll_cards_boosted(
+                        kind,
+                        self.character,
+                        CARD_CHOICES,
+                        odds.rare_boost,
+                        &mut rng,
+                    );
+                    rewards.extra_cards =
+                        Some(maybe_upgraded_at(pool, odds.upgraded_percent, &mut rng))
+                            .filter(|p| !p.is_empty());
+                }
+                self.rewards = Some(rewards);
                 // The run is won with the last boss, and (for now) there is nothing
                 // past it to spend rewards on.
                 if self.won {
@@ -757,7 +785,7 @@ impl Run {
         let r = self.rewards.as_mut().ok_or(RunError::NothingToClaim)?;
         let choices = r.cards.as_ref().ok_or(RunError::NothingToClaim)?;
         let card = *choices.get(index).ok_or(RunError::BadChoice)?;
-        r.cards = None;
+        r.next_card_choice();
         self.deck.push(card);
         self.log(
             HistoryEntry::new(HistoryKind::CardTaken, card.def().display_name())
@@ -769,8 +797,36 @@ impl Run {
 
     pub fn skip_cards(&mut self) -> Result<(), RunError> {
         let r = self.rewards.as_mut().ok_or(RunError::NothingToClaim)?;
-        r.cards.take().ok_or(RunError::NothingToClaim)?;
+        if r.cards.is_none() {
+            return Err(RunError::NothingToClaim);
+        }
+        r.next_card_choice();
         self.log(HistoryEntry::new(HistoryKind::CardSkipped, ""));
+        self.tidy_rewards();
+        Ok(())
+    }
+
+    /// The gold a relic (Thrifty Scribe) gives for taking no card from a card choice.
+    pub fn gold_for_skipping_cards(&self) -> i32 {
+        self.relics
+            .iter()
+            .map(|r| r.def().gold_for_skipped_card_reward())
+            .sum()
+    }
+
+    /// Take the gold a relic offers instead of a card from the card choice.
+    pub fn claim_gold_instead_of_card(&mut self) -> Result<(), RunError> {
+        let gold = self.gold_for_skipping_cards();
+        let r = self.rewards.as_mut().ok_or(RunError::NothingToClaim)?;
+        if r.cards.is_none() {
+            return Err(RunError::NothingToClaim);
+        }
+        if gold <= 0 {
+            return Err(RunError::BadChoice);
+        }
+        r.next_card_choice();
+        self.gold += gold;
+        self.log(HistoryEntry::new(HistoryKind::Gold, "Gold").nums(gold as i64, 0));
         self.tidy_rewards();
         Ok(())
     }
