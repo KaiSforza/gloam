@@ -10,7 +10,7 @@ use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Clear, Paragraph};
 
-const TITLE_ART: [&str; 9] = [
+pub(super) const TITLE_ART: [&str; 9] = [
     "       ·                                                  ╷",
     "                                                         ╭┴╮",
     "   ╷         ██████  ██       ██████   █████  ███    ███ │✦│",
@@ -21,10 +21,10 @@ const TITLE_ART: [&str; 9] = [
     "~──┴─────╌╌───────────────────────────────╌╌──────────────┴─────┴──~",
     "                                                          ·",
 ];
-const LANTERN_X: usize = 58;
-const REEDS: Color = Color::Rgb(90, 70, 124);
-const LANTERN: Color = Color::Rgb(187, 132, 64);
-const REFLECTION: Color = Color::Rgb(115, 80, 47);
+pub(super) const LANTERN_X: usize = 58;
+pub(super) const REEDS: Color = Color::Rgb(90, 70, 124);
+pub(super) const LANTERN: Color = Color::Rgb(187, 132, 64);
+pub(super) const REFLECTION: Color = Color::Rgb(115, 80, 47);
 const LANTERN_PERIOD_MS: u64 = 3_200;
 const REFLECTION_LAG_MS: u64 = 180;
 

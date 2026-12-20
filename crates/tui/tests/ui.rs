@@ -1848,6 +1848,52 @@ fn starting_a_run_uses_the_seed_in_the_field() {
 }
 
 #[test]
+fn starting_a_run_plays_the_bog_and_any_key_skips_it_without_acting() {
+    let mut app = menu_app();
+    app.set_anim_speed(AnimSpeed::Normal);
+    render(&mut app);
+    key(&mut app, KeyCode::Enter); // Start run
+    render(&mut app);
+    key(&mut app, KeyCode::Enter); // Begin
+    assert_eq!(app.mode, Mode::Run);
+    render(&mut app);
+    assert!(app.anim.in_intro(), "the bog plays");
+    assert!(app.animating());
+    let cursor = app.cursor;
+    key(&mut app, KeyCode::Down);
+    assert!(!app.anim.in_intro(), "any key skips it");
+    assert_eq!(app.cursor, cursor, "and that key does nothing else");
+    render(&mut app);
+    assert!(!app.anim.in_intro());
+    // The next key is for the game.
+    key(&mut app, KeyCode::Down);
+    assert_ne!(app.cursor, cursor);
+}
+
+#[test]
+fn the_bog_is_skipped_when_animations_are_off() {
+    let mut app = menu_app();
+    render(&mut app);
+    key(&mut app, KeyCode::Enter);
+    render(&mut app);
+    key(&mut app, KeyCode::Enter);
+    render(&mut app);
+    assert!(!app.anim.in_intro());
+    assert!(!app.animating());
+}
+
+#[test]
+fn only_going_into_a_run_plays_the_bog() {
+    let mut app = menu_app();
+    app.set_anim_speed(AnimSpeed::Normal);
+    render(&mut app);
+    key(&mut app, KeyCode::Enter); // the new-run dialog: a wipe, not the bog
+    render(&mut app);
+    assert!(!app.anim.in_intro());
+    assert!(app.anim.in_transition());
+}
+
+#[test]
 fn r_picks_a_new_random_seed() {
     let mut app = new_run_app();
     ch(&mut app, 'r');

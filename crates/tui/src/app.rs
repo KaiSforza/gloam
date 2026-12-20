@@ -2323,7 +2323,12 @@ impl App {
                 ..
             })
         ) {
+            let in_intro = self.anim.in_intro();
             self.anim.finish_all();
+            // The press that cuts the bog short only does that.
+            if in_intro {
+                return;
+            }
             // The press that cuts the ancient short only does that.
             if self.flourish.is_some() {
                 self.finish_flourish();

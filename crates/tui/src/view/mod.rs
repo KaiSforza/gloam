@@ -8,6 +8,7 @@ mod combat;
 mod emblem;
 mod grid;
 mod history;
+pub mod intro;
 mod library;
 pub mod map;
 mod menu;
@@ -18,7 +19,7 @@ mod shop;
 mod title;
 
 use crate::anim::{Anchor, Anchors, Anim, lerp, lerp_rect, mix};
-use crate::app::{App, ConfirmSel, Hit, HitRegion, HoverTarget, OPTION_ROWS, Pick, Screen};
+use crate::app::{App, ConfirmSel, Hit, HitRegion, HoverTarget, Mode, OPTION_ROWS, Pick, Screen};
 use crate::combat_ui::enemy_label;
 use crate::icons;
 use crate::theme::{self, bold, fg};
@@ -621,9 +622,16 @@ fn finish_frame(app: &mut App, f: &mut Frame) {
     if app.last_key.is_some_and(|k| k != key)
         && let Some(prev) = app.prev_frame.take()
     {
-        app.anim.begin_transition(prev);
+        // Going into a run from the menus plays the bog; any other change of screen wipes.
+        let into_run = key.0 == Mode::Run as u8 && app.last_key.is_some_and(|k| k.0 != key.0);
+        if into_run {
+            app.anim.begin_intro(prev);
+        } else {
+            app.anim.begin_transition(prev);
+        }
     }
     app.last_key = Some(key);
+    app.anim.apply_intro(f.buffer_mut(), app.clock);
     app.anim.apply_transition(f.buffer_mut());
     app.prev_frame = Some(clean);
 }

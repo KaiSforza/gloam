@@ -696,6 +696,39 @@ fn new_actions_queue_after_the_current_ones() {
     );
 }
 
+// ---- the bog intro -------------------------------------------------------------
+
+#[test]
+fn the_intro_takes_the_animation_speed_and_is_skipped_with_everything_else() {
+    let area = Rect::new(0, 0, 150, 40);
+    let mut lengths = Vec::new();
+    for speed in [AnimSpeed::Fast, AnimSpeed::Normal] {
+        let mut a = live(speed);
+        a.begin_intro(Buffer::empty(area));
+        assert!(a.in_intro() && a.busy());
+        lengths.push(a.intro.as_ref().unwrap().dur);
+        a.finish_all();
+        assert!(!a.in_intro() && !a.busy());
+    }
+    assert!(lengths[0] < lengths[1], "{lengths:?}");
+    assert_eq!(lengths[1], crate::view::intro::INTRO_MS);
+    let mut off = live(AnimSpeed::Off);
+    off.begin_intro(Buffer::empty(area));
+    assert!(!off.in_intro());
+}
+
+#[test]
+fn the_intro_ends_when_its_time_is_up() {
+    let area = Rect::new(0, 0, 150, 40);
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    a.begin_intro(Buffer::empty(area));
+    a.tick(crate::view::intro::INTRO_MS - 1, &an);
+    assert!(a.in_intro());
+    a.tick(2, &an);
+    assert!(!a.in_intro(), "finished scripts are cleared");
+}
+
 // ---- exhausted cards are shown before they go --------------------------------
 
 #[test]

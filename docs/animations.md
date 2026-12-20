@@ -66,6 +66,12 @@ Fast plays everything at half the duration. The setting is not saved between run
 | Relics and powers     | A label over you when they trigger.                          |
 | Turn start            | "Turn N" in the middle of the stage.                         |
 | Screens               | A diagonal wipe from the old picture to the new one.         |
+| Into a run            | Start or Continue plays the bog (about 8 seconds at Normal): |
+|                       | the GLOAM logo crumbles while the camera zooms in on the     |
+|                       | reeds (parallax layers), a Lantern Toad rises and peeks, and |
+|                       | the camera pans down through the water, mud and dirt, where  |
+|                       | the first screen rises into view. Any key skips it, and that |
+|                       | key does nothing else. Off skips it. See `view/intro.rs`.    |
 | Menus                 | The entry the cursor lands on flashes bright for a moment.   |
 | Rewards               | A claimed card flies to the Deck count in the top bar; gold  |
 |                       | and relics float a label.                                    |

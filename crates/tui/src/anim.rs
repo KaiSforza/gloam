@@ -439,6 +439,14 @@ pub enum SlotView {
     Appearing { dissolve: f32 },
 }
 
+/// The intro that plays on the way into a run.
+#[derive(Clone, Debug)]
+struct IntroPlay {
+    start: Ms,
+    dur: Ms,
+    from: Buffer,
+}
+
 #[derive(Clone, Debug)]
 struct Transition {
     start: Ms,
@@ -490,6 +498,7 @@ pub struct Anim {
     hand_x: HashMap<u32, f32>,
     sliding: bool,
     transition: Option<Transition>,
+    intro: Option<IntroPlay>,
     pulses: Vec<(usize, Ms)>,
     last_cursor: Option<(u8, usize)>,
     /// Runs on whenever animations are on, so idle motion never restarts or counts as
@@ -624,6 +633,7 @@ impl Anim {
         self.intents.clear();
         self.slots.clear();
         self.transition = None;
+        self.intro = None;
         self.pulses.clear();
     }
 
@@ -1707,6 +1717,36 @@ impl Anim {
 
     pub fn in_transition(&self) -> bool {
         self.transition.is_some()
+    }
+
+    /// Start the way into a run: the bog intro, from the picture of the screen the player
+    /// came from. It takes the place of the wipe.
+    pub fn begin_intro(&mut self, from: Buffer) {
+        if !self.enabled() {
+            return;
+        }
+        let dur = self.s(crate::view::intro::INTRO_MS);
+        self.intro = Some(IntroPlay {
+            start: self.now,
+            dur,
+            from,
+        });
+        self.end = self.end.max(self.now + dur);
+    }
+
+    pub fn in_intro(&self) -> bool {
+        self.intro.is_some()
+    }
+
+    /// Replace `buf` (the finished screen) with the intro's picture for this moment.
+    /// `clock_ms` keeps running, for the flicker of the lantern.
+    pub fn apply_intro(&self, buf: &mut Buffer, clock_ms: u64) {
+        let Some(intro) = &self.intro else {
+            return;
+        };
+        let elapsed = self.now.saturating_sub(intro.start).min(intro.dur);
+        let to = buf.clone();
+        crate::view::intro::draw(buf, &intro.from, &to, elapsed, intro.dur, clock_ms);
     }
 
     /// Blend the old picture over `buf` where the wipe has not reached yet.
