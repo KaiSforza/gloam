@@ -2426,7 +2426,7 @@ impl App {
                 self.open_incense_menu(n as usize - 1);
                 return;
             }
-            KeyCode::Char('o') => {
+            KeyCode::Char('o' | '?') => {
                 self.open_options();
                 return;
             }
@@ -2665,7 +2665,7 @@ impl App {
     fn on_options_key(&mut self, code: KeyCode) {
         let sel = self.options.unwrap_or(0);
         match code {
-            KeyCode::Esc | KeyCode::Char('o') => self.options = None,
+            KeyCode::Esc | KeyCode::Char('o' | '?') => self.options = None,
             KeyCode::Char('q') if self.mode == Mode::Run => {
                 self.options = None;
                 self.ask_to_quit();

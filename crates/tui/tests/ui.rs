@@ -3525,6 +3525,62 @@ fn resting_the_mouse_on_energy_the_piles_and_end_turn_explains_them() {
 }
 
 #[test]
+fn the_aiming_message_overlays_the_controls_row_but_never_energy() {
+    use gloam_core::card::CardId;
+    use gloam_core::enemy::EnemyKind;
+    let mut app = fight_against(&[EnemyKind::MireLeech, EnemyKind::MireLeech]);
+    set_hand(&mut app, &[CardId::Cut]);
+    render(&mut app);
+    key(&mut app, KeyCode::Enter); // aim
+    assert!(app.combat.as_ref().unwrap().targeting.is_some());
+    let text = render(&mut app);
+    let energy = app.hits.iter().find(|h| h.hit == Hit::Energy).unwrap().rect;
+    let row: Vec<char> = text
+        .lines()
+        .nth(energy.y as usize + 1)
+        .unwrap()
+        .chars()
+        .collect();
+    let line: String = row.iter().collect();
+    assert!(line.contains("AIMING"), "{line}");
+    assert!(line.contains("▐3/3▌"), "the energy is still there: {line}");
+    let at = line.find("AIMING").unwrap();
+    assert!(
+        line[..at].chars().count() > energy.right() as usize,
+        "{line}"
+    );
+}
+
+#[test]
+fn the_keys_are_not_written_on_the_combat_screen() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    let text = render(&mut app);
+    assert!(
+        !text.contains("Enter play") && !text.contains("e end turn"),
+        "{text}"
+    );
+}
+
+#[test]
+fn the_settings_menu_lists_the_keys_in_a_fight_and_question_mark_opens_it() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    ch(&mut app, '?');
+    assert!(app.options.is_some());
+    let text = render(&mut app);
+    for want in ["Keys", "end your turn", "F1-F3", "select a card"] {
+        assert!(text.contains(want), "{want}\n{text}");
+    }
+    ch(&mut app, '?');
+    assert!(app.options.is_none(), "the same key closes it");
+    ch(&mut app, 'o');
+    assert!(app.options.is_some());
+    key(&mut app, KeyCode::Esc);
+    assert!(app.options.is_none());
+}
+
+#[test]
 fn the_top_bar_shows_the_turn_in_a_fight() {
     let mut app = App::new(seed());
     into_fight(&mut app);

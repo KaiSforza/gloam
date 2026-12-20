@@ -586,7 +586,18 @@ fn draw_options(f: &mut Frame, area: Rect, app: &mut App) {
     let sel = app.options.unwrap_or(0);
     // The main menu has just the settings; a run adds abandoning and quitting.
     let shown = app.option_rows();
-    let r = centered(area, 46, shown as u16 * 2 + 5);
+    // In a fight the menu also lists the keys, which are no longer written on the screen.
+    let keys = if app.combat.is_some() {
+        combat::key_lines()
+    } else {
+        Vec::new()
+    };
+    let key_rows = if keys.is_empty() {
+        0
+    } else {
+        keys.len() as u16 + 2
+    };
+    let r = centered(area, 46, shown as u16 * 2 + 5 + key_rows);
     f.render_widget(Clear, r);
     let block = Block::bordered()
         .border_type(BorderType::Double)
@@ -634,6 +645,27 @@ fn draw_options(f: &mut Frame, area: Rect, app: &mut App) {
             rect,
             hit: Hit::OptRow(i),
         });
+    }
+    if !keys.is_empty() {
+        let top = inner.y + 1 + shown as u16 * 2;
+        f.render_widget(
+            Paragraph::new(Line::styled("Keys", bold(theme::TEXT))),
+            Rect::new(inner.x + 2, top, inner.width.saturating_sub(4), 1),
+        );
+        for (i, (key, does)) in keys.iter().enumerate() {
+            f.render_widget(
+                Paragraph::new(Line::from(vec![
+                    Span::styled(format!("{key:<10}"), bold(theme::KEYWORD)),
+                    Span::styled(*does, fg(theme::DIM)),
+                ])),
+                Rect::new(
+                    inner.x + 2,
+                    top + 1 + i as u16,
+                    inner.width.saturating_sub(4),
+                    1,
+                ),
+            );
+        }
     }
     f.render_widget(
         Paragraph::new(Line::styled(

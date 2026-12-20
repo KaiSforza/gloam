@@ -683,6 +683,22 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
 
 // ---- log, hand, bottom bar ----------------------------------------------
 
+/// The keys of a fight, one line each, for the settings menu.
+pub(super) fn key_lines() -> Vec<(&'static str, &'static str)> {
+    vec![
+        ("←/→  1-9", "select a card"),
+        ("Enter", "play it, or aim it"),
+        ("e", "end your turn"),
+        ("F1-F3", "use an incense"),
+        ("c", "the combat log"),
+        ("d", "your deck"),
+        ("m", "the map"),
+        ("p", "the piles"),
+        ("o  ?", "this menu"),
+        ("q", "quit"),
+    ]
+}
+
 /// A bar across the screen for the states where a click does something other
 /// than play a card, so a stray one can't be mistaken for a play.
 fn mode_bar(ui: &CombatUi) -> Option<(String, Color)> {
