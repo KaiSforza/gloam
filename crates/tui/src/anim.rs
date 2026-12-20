@@ -142,6 +142,9 @@ pub enum Anchor {
     ExhaustPile,
     /// The middle of the stage.
     Center,
+    /// The middle of the whole screen, `dx` columns to the right (or left, if negative):
+    /// where a created card is shown before it goes to its pile or hand.
+    Display(i16),
     /// The deck count in the top bar.
     Deck,
     Gold,
@@ -177,6 +180,8 @@ pub struct Anchors {
 pub const CARD_SIZE: (u16, u16) = (crate::widgets::CARD_W, crate::widgets::CARD_H);
 const PILE_SIZE: (u16, u16) = (8, 3);
 const EXHAUST_PULSE_MS: Ms = 110;
+/// How far left (draw pile) or right (discard pile) of the middle a new card is shown.
+const SHOW_SHIFT: i16 = 16;
 
 impl Anchors {
     pub fn hand_rect(&self, uid: u32) -> Option<Rect> {
@@ -203,6 +208,15 @@ impl Anchors {
             Anchor::DiscardPile => pile(self.discard_pile),
             Anchor::ExhaustPile => pile(self.exhaust_pile),
             Anchor::Center => card_at(self.center),
+            Anchor::Display(dx) => {
+                let mid = card_at(self.bounds);
+                let right = self.bounds.right().saturating_sub(cw);
+                let x = (i32::from(mid.x) + i32::from(dx)).clamp(
+                    i32::from(self.bounds.x),
+                    i32::from(right.max(self.bounds.x)),
+                );
+                Rect::new(x as u16, mid.y, mid.width, mid.height)
+            }
             Anchor::Deck => pile(self.deck),
             Anchor::Gold => pile(self.gold),
             Anchor::Relics => pile(self.relics),
@@ -220,6 +234,7 @@ impl Anchors {
             Anchor::DiscardPile => self.discard_pile,
             Anchor::ExhaustPile => self.exhaust_pile,
             Anchor::Center => self.center,
+            Anchor::Display(_) => self.resolve(anchor),
             Anchor::Deck => self.deck,
             Anchor::Gold => self.gold,
             Anchor::Relics => self.relics,
@@ -497,6 +512,8 @@ pub struct SchedCtx<'a> {
     pub anchors: &'a Anchors,
     /// The hand as it is now (after the events).
     pub hand: &'a [Card],
+    /// The draw pile as it is now.
+    pub draw: &'a [Card],
     /// The enemy kinds as they are now.
     pub kinds: &'a [EnemyKind],
     /// The player's Block as it is now (after the events).
@@ -686,6 +703,14 @@ impl Anim {
         let mut exhausted_by_play: HashSet<u32> = HashSet::new();
         let mut enemy_acted = false;
         let anchors = ctx.anchors;
+        // The cards made in this batch, in order, to be shown together.
+        let added: Vec<u32> = events
+            .iter()
+            .filter_map(|e| match e {
+                Event::CardAdded { card } => Some(card.uid),
+                _ => None,
+            })
+            .collect();
         let hand_spot = |uid: u32| -> Anchor {
             match anchors.hand_rect(uid) {
                 Some(r) => Anchor::Rect(r),
@@ -855,23 +880,57 @@ impl Anim {
                     }
                 }
                 Event::CardAdded { card } => {
+                    // A new card is shown in the middle of the screen first, the ones made
+                    // together side by side, and only then goes where it belongs: into
+                    // the hand (shown in the middle), or into the draw pile (shown a bit
+                    // to the left) or the discard pile (a bit to the right).
                     let in_hand = ctx.hand.iter().any(|c| c.uid == card.uid);
-                    let move_dur = self.s(280);
+                    let in_draw = ctx.draw.iter().any(|c| c.uid == card.uid);
+                    let (dest, side) = if in_hand {
+                        (Anchor::HandCard(card.uid), 0)
+                    } else if in_draw {
+                        (Anchor::DrawPile, -SHOW_SHIFT)
+                    } else {
+                        (Anchor::DiscardPile, SHOW_SHIFT)
+                    };
+                    let n = added.len() as i16;
+                    let k = added.iter().position(|u| *u == card.uid).unwrap_or(0) as i16;
+                    let step = CARD_SIZE.0 as i16 + 1;
+                    let spot = Anchor::Display((2 * k - (n - 1)) * step / 2 + side);
+                    let enter = self.s(240);
+                    let stagger = self.s(110);
+                    let leave = self.s(280);
+                    // Everyone made together leaves one after another, after the last
+                    // one has been looked at for a moment.
+                    let hold = self.s(650) + (n - 1 - k) as Ms * stagger + k as Ms * self.s(60);
+                    let hides = in_hand.then_some(card.uid);
                     self.push_flight(Flight {
                         card: card.card_ref(),
                         from: Anchor::Player,
-                        to: if in_hand {
-                            Anchor::HandCard(card.uid)
-                        } else {
-                            Anchor::DiscardPile
-                        },
+                        to: spot,
                         start: t,
-                        move_dur,
-                        dur: move_dur,
-                        hides: in_hand.then_some(card.uid),
+                        move_dur: enter,
+                        dur: enter + hold,
+                        hides,
                         tint: Some(theme::STATUS),
                     });
-                    t += self.s(80);
+                    let go = t + enter + hold;
+                    self.push_flight(Flight {
+                        card: card.card_ref(),
+                        from: spot,
+                        to: dest,
+                        start: go,
+                        move_dur: leave,
+                        dur: leave,
+                        hides,
+                        tint: Some(theme::STATUS),
+                    });
+                    // The rest of the turn waits while the last of them is shown.
+                    t = if k == n - 1 {
+                        go + self.s(120)
+                    } else {
+                        t + stagger
+                    };
                 }
                 Event::CardStolen { enemy, card } => {
                     let move_dur = self.s(320);

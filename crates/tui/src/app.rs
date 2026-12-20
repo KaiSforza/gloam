@@ -997,6 +997,7 @@ impl App {
         let ctx = SchedCtx {
             anchors: &self.anchors,
             hand: &ui.combat.hand,
+            draw: &ui.combat.draw,
             kinds: &kinds,
             player_block: ui.combat.player.block,
             enemy_blocks: &blocks,

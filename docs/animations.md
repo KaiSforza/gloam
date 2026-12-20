@@ -32,7 +32,11 @@ Fast plays everything at half the duration. The setting is not saved between run
 | Exhaust, Power        | Exhausted cards fly, tinted, to the Exhaust pile; Powers     |
 |                       | vanish into you.                                             |
 | Discarding            | Cards fly to the discard pile, one after another.            |
-| Created cards         | Fly into your hand (or discard pile), tinted.                |
+| Created cards         | Shown first in the middle of the screen, tinted, for a       |
+|                       | moment. Several made together are side by side. A card for   |
+|                       | your hand then flies into it; one for the draw pile is shown |
+|                       | a bit left and goes there; one for the discard pile, a bit   |
+|                       | right. The rest of the turn waits while they are shown.      |
 | Stolen / returned     | A stolen card flies to the thief, and back when it dies.     |
 | The rest of your hand | Slides sideways to close the gap when a card leaves.         |
 | Damage                | A floating number, a flash and a shake on whoever was hit.   |

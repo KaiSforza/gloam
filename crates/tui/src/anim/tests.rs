@@ -45,6 +45,7 @@ fn ctx<'a>(a: &'a Anchors, hand: &'a [Card], kinds: &'a [EnemyKind]) -> SchedCtx
     SchedCtx {
         anchors: a,
         hand,
+        draw: &[],
         kinds,
         player_block: 0,
         enemy_blocks: &[],
@@ -685,6 +686,140 @@ fn new_actions_queue_after_the_current_ones() {
         "{} {}",
         a.flights[2].start,
         first_end
+    );
+}
+
+// ---- created cards are shown before they go --------------------------------
+
+fn added(uid: u32) -> Event {
+    Event::CardAdded {
+        card: card(uid, CardId::Burn),
+    }
+}
+
+/// The two flights of the one created card the test made: where it is shown, and where
+/// it goes. (Flights know a card by what it is, not by its uid.)
+fn shown_then_sent(a: &Anim, _uid: u32) -> (Flight, Flight) {
+    assert_eq!(a.flights.len(), 2, "one card, two flights");
+    (a.flights[0].clone(), a.flights[1].clone())
+}
+
+#[test]
+fn a_card_made_into_the_hand_is_shown_in_the_middle_then_flies_to_the_hand() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    let hand = [card(2, CardId::Burn)];
+    a.schedule_combat(&[added(2)], &ctx(&an, &hand, &[]));
+    assert_eq!(a.flights.len(), 2);
+    let (show, go) = shown_then_sent(&a, 2);
+    assert_eq!(show.to, Anchor::Display(0));
+    assert_eq!(go.from, Anchor::Display(0));
+    assert_eq!(go.to, Anchor::HandCard(2));
+    assert!(go.start >= show.start + show.move_dur, "it rests first");
+    assert!(
+        go.start - (show.start + show.move_dur) >= 300,
+        "long enough to read"
+    );
+    // The middle of the screen, both ways.
+    let at = an.resolve(Anchor::Display(0));
+    assert_eq!(at.x + at.width / 2, 75);
+    assert_eq!(at.y + at.height / 2, 20);
+    // The slot in the hand stays empty until it has arrived.
+    assert!(a.hidden(2));
+    a.tick(go.end() - a.now() - 1, &an);
+    assert!(a.hidden(2));
+    a.tick(2, &an);
+    assert!(!a.hidden(2));
+}
+
+#[test]
+fn a_card_made_into_the_discard_pile_is_shown_to_the_right() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    a.schedule_combat(&[added(7)], &ctx(&an, &[], &[]));
+    let (show, go) = shown_then_sent(&a, 7);
+    assert!(
+        matches!(show.to, Anchor::Display(dx) if dx > 0),
+        "{:?}",
+        show.to
+    );
+    assert_eq!(go.to, Anchor::DiscardPile);
+    assert!(an.resolve(show.to).x > an.resolve(Anchor::Display(0)).x);
+}
+
+#[test]
+fn a_card_made_into_the_draw_pile_is_shown_to_the_left() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    let draw = [card(7, CardId::Burn)];
+    let c = SchedCtx {
+        draw: &draw,
+        ..ctx(&an, &[], &[])
+    };
+    a.schedule_combat(&[added(7)], &c);
+    let (show, go) = shown_then_sent(&a, 7);
+    assert!(
+        matches!(show.to, Anchor::Display(dx) if dx < 0),
+        "{:?}",
+        show.to
+    );
+    assert_eq!(go.to, Anchor::DrawPile);
+    assert!(an.resolve(show.to).x < an.resolve(Anchor::Display(0)).x);
+}
+
+#[test]
+fn several_made_together_are_shown_side_by_side_and_leave_after_the_last_arrives() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    a.schedule_combat(&[added(7), added(8), added(9)], &ctx(&an, &[], &[]));
+    assert_eq!(a.flights.len(), 6);
+    let spots: Vec<Anchor> = a
+        .flights
+        .iter()
+        .filter(|f| f.from == Anchor::Player)
+        .map(|f| f.to)
+        .collect();
+    let xs: Vec<u16> = spots.iter().map(|s| an.resolve(*s).x).collect();
+    assert_eq!(xs.len(), 3);
+    // One card's width and a gap apart, in a row at the same height.
+    assert_eq!(xs[1] - xs[0], CARD_SIZE.0 + 1);
+    assert_eq!(xs[2] - xs[1], CARD_SIZE.0 + 1);
+    let ys: Vec<u16> = spots.iter().map(|s| an.resolve(*s).y).collect();
+    assert!(ys.iter().all(|y| *y == ys[0]));
+    // Nobody leaves before the last one has arrived.
+    let last_arrived = a
+        .flights
+        .iter()
+        .filter(|f| f.from == Anchor::Player)
+        .map(|f| f.start + f.move_dur)
+        .max()
+        .unwrap();
+    for f in a.flights.iter().filter(|f| f.to == Anchor::DiscardPile) {
+        assert!(f.start >= last_arrived, "{} < {last_arrived}", f.start);
+    }
+}
+
+#[test]
+fn what_comes_after_waits_while_created_cards_are_shown() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    let evs = [added(7), Event::HandFull];
+    a.schedule_combat(&evs, &ctx(&an, &[], &[]));
+    let leave = a
+        .flights
+        .iter()
+        .find(|f| f.to == Anchor::DiscardPile)
+        .unwrap();
+    let label = a
+        .floaters
+        .iter()
+        .find(|f| f.text == "Hand is full...")
+        .unwrap();
+    assert!(
+        label.start >= leave.start,
+        "{} < {}",
+        label.start,
+        leave.start
     );
 }
 
