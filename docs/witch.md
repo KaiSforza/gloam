@@ -67,8 +67,11 @@ THE WITCH  52/64 HP  [3 Block]     MUSHROOM  7/11 HP
 Card faces have **12 columns × 6 rows** for rules text. “All” means all
 enemies and “½” means half, rounded up.
 
-**Grow** hover tooltip: “Add the stated amount to Mush’s current and max HP.
-If he’s absent, he appears with that much current and max HP.”
+Cards say just **Grow 2**, not “Grow Mush 2”; the **Grow** hover tooltip says who:
+“Mush grows: add the stated amount to his current and max HP. If he’s absent, he
+appears with that much current and max HP.” **Mush**, **Heal**, **Draw**, **Thorns**
+and **Energized** are highlighted card words with a tooltip too. Relics and incense
+still say “Grow Mush”, because they have no tooltip.
 
 ### Starters (5)
 
@@ -76,30 +79,30 @@ If he’s absent, he appears with that much current and max HP.”
 | ---------- | ------ | ---- | ----------------------------- |
 | Stem       | Attack | 1    | Deal 6 damage.                |
 | Cap        | Skill  | 1    | Gain 5 Block.                 |
-| Seed Bed   | Skill  | 1    | Grow Mush 2.                  |
+| Seed Bed   | Skill  | 1    | Grow 2.                       |
 | Spore Shot | Attack | 1    | Deal 4 damage. Apply 2 Spore. |
 | Mush Jab   | Attack | 1    | Mush attacks for 1 + his HP.  |
 
 ### Common (9)
 
-| Card         | Type   | Cost | Card face                                        |
-| ------------ | ------ | ---- | ------------------------------------------------ |
-| Bark Tea     | Skill  | 1    | Grow Mush 2. Gain 4 Block.                       |
-| Mulch        | Skill  | 0    | Grow Mush 2. Exhaust.                            |
-| Gill Volley  | Attack | 1    | Mush deals 2 + his HP damage.                    |
-| Puffball     | Attack | 1    | Deal 3 damage and 1 Spore to all.                |
-| Rain Jar     | Skill  | 1    | Grow Mush 3. Draw 1.                             |
-| Understory   | Skill  | 1    | Gain 3 + Mush HP Block.                          |
-| Compost Dart | Attack | 0    | Deal 3 damage. If target has Spore, grow Mush 1. |
-| Root Stitch  | Skill  | 1    | Grow Mush 5. Gain 4 Block.                       |
-| Crooked Stem | Attack | 1    | Deal 5 damage. Apply 1 Weak.                     |
+| Card         | Type   | Cost | Card face                                   |
+| ------------ | ------ | ---- | ------------------------------------------- |
+| Bark Tea     | Skill  | 1    | Grow 2. Gain 4 Block.                       |
+| Mulch        | Skill  | 0    | Grow 2. Exhaust.                            |
+| Gill Volley  | Attack | 1    | Mush deals 2 + his HP damage.               |
+| Puffball     | Attack | 1    | Deal 3 damage and 1 Spore to all.           |
+| Rain Jar     | Skill  | 1    | Grow 3. Draw 1.                             |
+| Understory   | Skill  | 1    | Gain 3 + Mush HP Block.                     |
+| Compost Dart | Attack | 0    | Deal 3 damage. If target has Spore, grow 1. |
+| Root Stitch  | Skill  | 1    | Grow 5. Gain 4 Block.                       |
+| Crooked Stem | Attack | 1    | Deal 5 damage. Apply 1 Weak.                |
 
 ### Uncommon (8)
 
 | Card           | Type   | Cost | Card face                                       |
 | -------------- | ------ | ---- | ----------------------------------------------- |
 | Sporeglass     | Attack | 1    | Mush deals 5 damage. Apply ½ his HP as Spore.   |
-| Root Cellar    | Skill  | 2    | Grow Mush 5.                                    |
+| Root Cellar    | Skill  | 2    | Grow 5.                                         |
 | Nightcap       | Skill  | 1    | Apply 3 Spore. Gain 5 Block.                    |
 | Capstone       | Skill  | 1    | Gain Block equal to Mush HP.                    |
 | Fairy Ring     | Power  | 1    | Your turn end: with Mush, apply 1 Spore to all. |
@@ -115,7 +118,7 @@ If he’s absent, he appears with that much current and max HP.”
 | Black Morel   | Attack | 2    | Mush deals 8 + 2× his HP damage. Remove him. Exhaust. |
 | Ring of Rot   | Power  | 2    | Card heals Mush: apply 2 Spore to all.                |
 | Last Spore    | Skill  | 1    | Retain. Grow 5. Full heal, +8 Block. Exhaust.         |
-| Nettle Cap    | Power  | 1    | Gain 2 Thorns. Grow Mush 1.                           |
+| Nettle Cap    | Power  | 1    | Gain 2 Thorns. Grow 1.                                |
 
 - **Requires Mush:** Understory, Capstone, Mushroom Milk, Giant Parasol,
   and mushroom attacks. Unmarked attacks come from the Witch.

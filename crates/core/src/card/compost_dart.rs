@@ -8,7 +8,7 @@ pub struct CompostDart;
 /// Compost Dart's own effect: grow Mush if the target has Spore.
 const GROW_IF_SPORE: Custom = Custom {
     name: "compost_dart",
-    text: |n| format!("If target has Spore, grow Mush {n}."),
+    text: |n| format!("If target has Spore, grow {n}."),
     needs_mush: false,
     needs_enemies: false,
     intent: CustomIntent::Nothing,

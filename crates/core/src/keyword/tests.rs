@@ -54,6 +54,20 @@ fn status_keywords_match_status_names() {
 }
 
 #[test]
+fn the_game_words_cards_use_are_all_keywords() {
+    use crate::card::{CardId, CardRef};
+    let words = |id: CardId| -> Vec<Keyword> { CardRef::new(id).def().keywords() };
+    assert!(words(CardId::Kindling).contains(&Keyword::Energized));
+    assert!(words(CardId::Kindling).contains(&Keyword::Draw));
+    assert!(words(CardId::BrambleVeil).contains(&Keyword::Thorns));
+    assert!(words(CardId::SeedBed).contains(&Keyword::Grow));
+    assert!(words(CardId::MushJab).contains(&Keyword::Mush));
+    assert!(words(CardId::MushroomMilk).contains(&Keyword::Heal));
+    // A grown Mush is just "Grow 2": the word explains itself.
+    assert_eq!(CardRef::new(CardId::SeedBed).def().description(), "Grow 2.");
+}
+
+#[test]
 fn debuffs_are_marked() {
     assert!(Keyword::Weak.is_debuff() && Keyword::Poison.is_debuff());
     assert!(!Keyword::Block.is_debuff() && !Keyword::Exhaust.is_debuff());

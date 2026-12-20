@@ -14,9 +14,15 @@ pub enum Keyword {
     Dexterity,
     Poison,
     Spore,
+    Thorns,
+    Energized,
+    /// The Witch's mushroom ally.
+    Mush,
     Grow,
+    Heal,
     Block,
     Energy,
+    Draw,
     Exhaust,
     Retain,
     Ethereal,
@@ -31,7 +37,7 @@ pub enum Keyword {
 }
 
 impl Keyword {
-    pub const ALL: [Keyword; 19] = [
+    pub const ALL: [Keyword; 24] = [
         Keyword::Weak,
         Keyword::Vulnerable,
         Keyword::Frail,
@@ -39,9 +45,14 @@ impl Keyword {
         Keyword::Dexterity,
         Keyword::Poison,
         Keyword::Spore,
+        Keyword::Thorns,
+        Keyword::Energized,
+        Keyword::Mush,
         Keyword::Grow,
+        Keyword::Heal,
         Keyword::Block,
         Keyword::Energy,
+        Keyword::Draw,
         Keyword::Exhaust,
         Keyword::Retain,
         Keyword::Ethereal,
@@ -62,9 +73,14 @@ impl Keyword {
             Keyword::Dexterity => "Dexterity",
             Keyword::Poison => "Poison",
             Keyword::Spore => "Spore",
+            Keyword::Thorns => "Thorns",
+            Keyword::Energized => "Energized",
+            Keyword::Mush => "Mush",
             Keyword::Grow => "Grow",
+            Keyword::Heal => "Heal",
             Keyword::Block => "Block",
             Keyword::Energy => "Energy",
+            Keyword::Draw => "Draw",
             Keyword::Exhaust => "Exhaust",
             Keyword::Retain => "Retain",
             Keyword::Ethereal => "Ethereal",
@@ -87,8 +103,20 @@ impl Keyword {
             Keyword::Dexterity => Status::Dexterity.explain(),
             Keyword::Poison => Status::Poison.explain(),
             Keyword::Spore => Status::Spore.explain(),
+            Keyword::Thorns => Status::Thorns.explain(),
+            Keyword::Energized => Status::Energized.explain(),
+            Keyword::Mush => {
+                "The Witch’s mushroom ally. Enemy attacks hit your Block first, then \
+                 Mush’s HP, then yours. He is gone at 0 HP until something grows him again."
+            }
             Keyword::Grow => {
-                "Add the stated amount to Mush’s current and max HP. If he’s absent, he appears with that much current and max HP."
+                "Mush grows: add the stated amount to his current and max HP. If he’s \
+                 absent, he appears with that much current and max HP."
+            }
+            Keyword::Heal => "Restores HP, never above the maximum.",
+            Keyword::Draw => {
+                "Take cards from the top of your draw pile into your hand. If it runs \
+                 out, your discard pile is shuffled into it. A hand holds at most 10 cards."
             }
             Keyword::Block => {
                 "Absorbs damage before HP does. It is lost at the \
@@ -146,6 +174,8 @@ impl Keyword {
             Status::Dexterity => Keyword::Dexterity,
             Status::Poison => Keyword::Poison,
             Status::Spore => Keyword::Spore,
+            Status::Thorns => Keyword::Thorns,
+            Status::Energized => Keyword::Energized,
             _ => return None,
         })
     }
@@ -160,9 +190,14 @@ impl Keyword {
             "Dexterity" => Keyword::Dexterity,
             "Poison" => Keyword::Poison,
             "Spore" => Keyword::Spore,
+            "Thorns" => Keyword::Thorns,
+            "Energized" => Keyword::Energized,
+            "Mush" => Keyword::Mush,
             "Grow" | "grow" => Keyword::Grow,
+            "Heal" | "heal" | "heals" => Keyword::Heal,
             "Block" => Keyword::Block,
             "Energy" => Keyword::Energy,
+            "Draw" => Keyword::Draw,
             "Exhaust" => Keyword::Exhaust,
             "Retain" => Keyword::Retain,
             "Ethereal" => Keyword::Ethereal,

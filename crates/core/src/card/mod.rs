@@ -319,7 +319,7 @@ impl CardDef {
                 ]
             }
             Effect::Custom(custom, arg) => vec![text((custom.text)(arg))],
-            Effect::GrowMush(n) => vec![text(format!("Grow Mush {n}."))],
+            Effect::GrowMush(n) => vec![text(format!("Grow {n}."))],
             Effect::HealMush(n) => vec![text(format!("Heal Mush {n}."))],
             Effect::HealMushFully => vec![text("Full heal,")],
             Effect::RemoveMush => vec![text("Remove him.")],
@@ -456,7 +456,7 @@ impl CardDef {
                     ..,
                 ] => {
                     sentences.push(vec![
-                        text(format!("Grow Mush {n}. Full heal, +")),
+                        text(format!("Grow {n}. Full heal, +")),
                         Segment::Number {
                             shown: calc_block(block, player),
                             base: block,
