@@ -153,7 +153,6 @@ pub struct Combat {
     pub next_card_cut: i32,
     /// Cards played this turn, counting the one being played once it is paid for.
     pub cards_played: u32,
-    /// How many cards the last card that exhausted the hand took.
     /// What the card being played cost.
     pub(crate) cost_paid: i32,
     /// uid for the next card created during the fight.

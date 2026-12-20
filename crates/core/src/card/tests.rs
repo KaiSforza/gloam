@@ -802,3 +802,25 @@ fn descriptions() {
         "Deal 3 damage. Apply 1 Weak."
     );
 }
+
+#[test]
+fn every_custom_effect_has_its_own_name() {
+    let mut seen: Vec<&Custom> = Vec::new();
+    for id in CardId::ALL {
+        for def in [id.def(), id.upgraded_def()] {
+            for effect in &def.effects {
+                if let Effect::Custom(custom, _) = effect
+                    && !seen.iter().any(|c| std::ptr::eq(*c, *custom))
+                {
+                    assert!(
+                        seen.iter().all(|c| c.name != custom.name),
+                        "two customs are both called {}",
+                        custom.name
+                    );
+                    seen.push(custom);
+                }
+            }
+        }
+    }
+    assert!(!seen.is_empty());
+}

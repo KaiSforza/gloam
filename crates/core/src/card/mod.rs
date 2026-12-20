@@ -913,7 +913,7 @@ pub trait CardSpec: Send + Sync {
     /// [`CardSpec::script`] leaves its effects empty here.
     fn def(&self) -> CardDef;
     /// What the card does, once, for the card at upgrade level `up` (0 is the printed
-    /// card, 1 the first upgrade; a card could one day have more). Its
+    /// card, 1 the first upgrade; today nothing goes past 1, so `up > 0` means upgraded). Its
     /// numbers, base and upgraded, live here. Cards that do not write one list their
     /// effects in [`CardSpec::def`] and change them in [`CardSpec::upgrade`].
     fn script(&self, _up: u32, _s: &mut Script) {}
@@ -1423,6 +1423,11 @@ impl CardId {
 fn scripted(spec: &dyn CardSpec, up: u32, d: &mut CardDef) {
     let mut script = Script::default();
     spec.script(up, &mut script);
+    debug_assert!(
+        up > 0 || script.effects.is_empty() || d.effects.is_empty(),
+        "{:?} lists effects in def() and in script()",
+        spec.id()
+    );
     if !script.effects.is_empty() {
         d.effects = script.effects;
     }
