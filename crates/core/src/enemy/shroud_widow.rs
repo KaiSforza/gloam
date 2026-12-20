@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct ShroudWidow;
+
+pub const WEB: EnemyMove = EnemyMove::new(EnemyKind::ShroudWidow, 0);
+pub const BITE: EnemyMove = EnemyMove::new(EnemyKind::ShroudWidow, 1);
 
 impl EnemySpec for ShroudWidow {
     fn kind(&self) -> EnemyKind {
@@ -28,39 +30,28 @@ impl EnemySpec for ShroudWidow {
             "    ╵╵  ╵╵",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::WidowWeb, EnemyMove::WidowBite]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::WidowWeb => "Spin Web",
-            EnemyMove::WidowBite => "Bite",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::WidowWeb => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Spin Web", |s| {
                 s.apply(Status::Weak, 2).apply(Status::Frail, 1);
-            }
-            EnemyMove::WidowBite => {
+            }),
+            MoveDef::new("Bite", |s| {
                 s.damage(6, 2);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::WidowWeb
+        WEB
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            WidowWeb => WidowBite,
+            WEB => BITE,
             _ => {
                 if rng.chance(50) {
-                    WidowWeb
+                    WEB
                 } else {
-                    WidowBite
+                    BITE
                 }
             }
         }

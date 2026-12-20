@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct HollowPenitent;
+
+pub const VOW: EnemyMove = EnemyMove::new(EnemyKind::HollowPenitent, 0);
+pub const STRIKE: EnemyMove = EnemyMove::new(EnemyKind::HollowPenitent, 1);
 
 impl EnemySpec for HollowPenitent {
     fn kind(&self) -> EnemyKind {
@@ -28,32 +30,21 @@ impl EnemySpec for HollowPenitent {
             "╰─╵─╵──╵─╵─╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::PenitentVow, EnemyMove::PenitentStrike]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::PenitentVow => "Vow",
-            EnemyMove::PenitentStrike => "Strike",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::PenitentVow => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Vow", |s| {
                 s.apply_self(Status::Ritual, 1);
-            }
-            EnemyMove::PenitentStrike => {
+            }),
+            MoveDef::new("Strike", |s| {
                 s.damage(8, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::PenitentVow
+        VOW
     }
     fn next_move(&self, _prev: EnemyMove, _ctx: &AiCtx, _rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-        PenitentStrike
+        STRIKE
     }
 }

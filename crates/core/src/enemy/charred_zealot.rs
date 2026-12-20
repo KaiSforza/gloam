@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct CharredZealot;
+
+pub const FERVOR: EnemyMove = EnemyMove::new(EnemyKind::CharredZealot, 0);
+pub const SMITE: EnemyMove = EnemyMove::new(EnemyKind::CharredZealot, 1);
 
 impl EnemySpec for CharredZealot {
     fn kind(&self) -> EnemyKind {
@@ -29,32 +31,21 @@ impl EnemySpec for CharredZealot {
             "  ·   ˙",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::ZealotFervor, EnemyMove::ZealotSmite]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::ZealotFervor => "Fervor",
-            EnemyMove::ZealotSmite => "Smite",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::ZealotFervor => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Fervor", |s| {
                 s.apply_self(Status::Ritual, 2);
-            }
-            EnemyMove::ZealotSmite => {
+            }),
+            MoveDef::new("Smite", |s| {
                 s.damage(9, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::ZealotFervor
+        FERVOR
     }
     fn next_move(&self, _prev: EnemyMove, _ctx: &AiCtx, _rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-        ZealotSmite
+        SMITE
     }
 }

@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct BonePiper;
+
+pub const TUNE: EnemyMove = EnemyMove::new(EnemyKind::BonePiper, 0);
+pub const SHRIEK: EnemyMove = EnemyMove::new(EnemyKind::BonePiper, 1);
 
 impl EnemySpec for BonePiper {
     fn kind(&self) -> EnemyKind {
@@ -28,39 +30,28 @@ impl EnemySpec for BonePiper {
             " ╵╵  ╵╵",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::PiperTune, EnemyMove::PiperShriek]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::PiperTune => "Tune",
-            EnemyMove::PiperShriek => "Shriek",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::PiperTune => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Tune", |s| {
                 s.apply_allies(Status::Strength, 1).block(6);
-            }
-            EnemyMove::PiperShriek => {
+            }),
+            MoveDef::new("Shriek", |s| {
                 s.damage(5, 1).apply(Status::Frail, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::PiperTune
+        TUNE
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            PiperTune => PiperShriek,
+            TUNE => SHRIEK,
             _ => {
                 if rng.chance(35) {
-                    PiperTune
+                    TUNE
                 } else {
-                    PiperShriek
+                    SHRIEK
                 }
             }
         }

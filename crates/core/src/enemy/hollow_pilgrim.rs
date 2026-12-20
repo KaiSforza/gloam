@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct HollowPilgrim;
+
+pub const CHANT: EnemyMove = EnemyMove::new(EnemyKind::HollowPilgrim, 0);
+pub const STRIKE: EnemyMove = EnemyMove::new(EnemyKind::HollowPilgrim, 1);
 
 impl EnemySpec for HollowPilgrim {
     fn kind(&self) -> EnemyKind {
@@ -28,33 +30,21 @@ impl EnemySpec for HollowPilgrim {
             "╰╲╱╲╱╲╱╲╱╯  ╵",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::PilgrimChant, EnemyMove::PilgrimStrike]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::PilgrimChant => "Chant",
-            EnemyMove::PilgrimStrike => "Strike",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::PilgrimChant => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Chant", |s| {
                 s.apply_self(Status::Ritual, 1);
-            }
-            EnemyMove::PilgrimStrike => {
+            }),
+            MoveDef::new("Strike", |s| {
                 s.damage(4, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-        PilgrimChant
+        CHANT
     }
     fn next_move(&self, _prev: EnemyMove, _ctx: &AiCtx, _rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-        PilgrimStrike
+        STRIKE
     }
 }

@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct CairnCrawler;
+
+pub const HARDEN: EnemyMove = EnemyMove::new(EnemyKind::CairnCrawler, 0);
+pub const HEAVE: EnemyMove = EnemyMove::new(EnemyKind::CairnCrawler, 1);
 
 impl EnemySpec for CairnCrawler {
     fn kind(&self) -> EnemyKind {
@@ -29,44 +31,33 @@ impl EnemySpec for CairnCrawler {
             "   ╵ ╵    ╵ ╵",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::CairnHarden, EnemyMove::CairnHeave]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::CairnHarden => "Harden",
-            EnemyMove::CairnHeave => "Heave",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::CairnHarden => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Harden", |s| {
                 s.block(10).apply_self(Status::Thorns, 1);
-            }
-            EnemyMove::CairnHeave => {
+            }),
+            MoveDef::new("Heave", |s| {
                 s.damage(13, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::CairnHarden
+        HARDEN
     }
     /// With the King, the last Crawler opens with Heave so the two do not harden together.
     fn opening_move(&self, lineup: &[EnemyKind], slot: usize, rng: &mut Rng) -> EnemyMove {
         let last = lineup.iter().rposition(|&k| k == EnemyKind::CairnCrawler);
         if lineup.contains(&EnemyKind::CairnKing) && last == Some(slot) {
-            EnemyMove::CairnHeave
+            HEAVE
         } else {
             self.first_move(rng)
         }
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, _rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            CairnHarden => CairnHeave,
-            _ => CairnHarden,
+            HARDEN => HEAVE,
+            _ => HARDEN,
         }
     }
 }

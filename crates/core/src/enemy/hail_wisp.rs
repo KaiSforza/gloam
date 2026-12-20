@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct HailWisp;
+
+pub const CHILL: EnemyMove = EnemyMove::new(EnemyKind::HailWisp, 0);
+pub const PELT: EnemyMove = EnemyMove::new(EnemyKind::HailWisp, 1);
 
 impl EnemySpec for HailWisp {
     fn kind(&self) -> EnemyKind {
@@ -28,39 +30,28 @@ impl EnemySpec for HailWisp {
             "   ╵   ╵",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::HailChill, EnemyMove::HailPelt]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::HailChill => "Chill",
-            EnemyMove::HailPelt => "Pelt",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::HailChill => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Chill", |s| {
                 s.block(8).apply(Status::Frail, 2);
-            }
-            EnemyMove::HailPelt => {
+            }),
+            MoveDef::new("Pelt", |s| {
                 s.damage(4, 3);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::HailChill
+        CHILL
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            HailChill => HailPelt,
+            CHILL => PELT,
             _ => {
                 if rng.chance(35) {
-                    HailChill
+                    CHILL
                 } else {
-                    HailPelt
+                    PELT
                 }
             }
         }

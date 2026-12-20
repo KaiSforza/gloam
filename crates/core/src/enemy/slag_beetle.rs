@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct SlagBeetle;
+
+pub const ARMOR: EnemyMove = EnemyMove::new(EnemyKind::SlagBeetle, 0);
+pub const RAM: EnemyMove = EnemyMove::new(EnemyKind::SlagBeetle, 1);
 
 impl EnemySpec for SlagBeetle {
     fn kind(&self) -> EnemyKind {
@@ -28,39 +30,28 @@ impl EnemySpec for SlagBeetle {
             " ╰╯╰╯╰╯╰╯╰╯╰╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::BeetleArmor, EnemyMove::BeetleRam]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::BeetleArmor => "Armor",
-            EnemyMove::BeetleRam => "Ram",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::BeetleArmor => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Armor", |s| {
                 s.block(14).apply_self(Status::Thorns, 2);
-            }
-            EnemyMove::BeetleRam => {
+            }),
+            MoveDef::new("Ram", |s| {
                 s.damage(16, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::BeetleArmor
+        ARMOR
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            BeetleArmor => BeetleRam,
+            ARMOR => RAM,
             _ => {
                 if rng.chance(35) {
-                    BeetleArmor
+                    ARMOR
                 } else {
-                    BeetleRam
+                    RAM
                 }
             }
         }

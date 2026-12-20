@@ -1,12 +1,16 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, phase_for};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, MoveDef, phase_for};
 use crate::card::CardId;
 use crate::combat::Combat;
-use crate::effect::Script;
 use crate::event::{Combatant, Event};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct AshenTempest;
+
+pub const GUST: EnemyMove = EnemyMove::new(EnemyKind::AshenTempest, 0);
+pub const HAIL: EnemyMove = EnemyMove::new(EnemyKind::AshenTempest, 1);
+pub const SURGE: EnemyMove = EnemyMove::new(EnemyKind::AshenTempest, 2);
+pub const EYE: EnemyMove = EnemyMove::new(EnemyKind::AshenTempest, 3);
 
 impl EnemySpec for AshenTempest {
     fn kind(&self) -> EnemyKind {
@@ -38,70 +42,52 @@ impl EnemySpec for AshenTempest {
             "      ╵           ╵",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[
-            EnemyMove::TempestGust,
-            EnemyMove::TempestHail,
-            EnemyMove::TempestSurge,
-            EnemyMove::TempestEye,
-        ]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::TempestGust => "Gust",
-            EnemyMove::TempestHail => "Hail",
-            EnemyMove::TempestSurge => "Surge",
-            EnemyMove::TempestEye => "Eye of the Storm",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::TempestGust => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Gust", |s| {
                 s.damage(7, 3);
-            }
-            EnemyMove::TempestHail => {
+            }),
+            MoveDef::new("Hail", |s| {
                 s.damage(5, 4).apply(Status::Frail, 1);
-            }
-            EnemyMove::TempestSurge => {
+            }),
+            MoveDef::new("Surge", |s| {
                 s.block(18)
                     .apply_self(Status::Strength, 2)
                     .apply(Status::Weak, 1);
-            }
-            EnemyMove::TempestEye => {
+            }),
+            MoveDef::new("Eye of the Storm", |s| {
                 s.damage(32, 1).add_to_discard(CardId::Burn, 2);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::TempestGust
+        GUST
     }
     fn next_move(&self, prev: EnemyMove, ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         if ctx.turns % 4 == 3 {
-            return TempestEye;
+            return EYE;
         }
         match ctx.phase() {
             1 => {
-                if prev == TempestGust {
-                    TempestSurge
+                if prev == GUST {
+                    SURGE
                 } else {
-                    TempestGust
+                    GUST
                 }
             }
             2 => {
-                if prev == TempestGust {
-                    TempestHail
+                if prev == GUST {
+                    HAIL
                 } else {
-                    TempestGust
+                    GUST
                 }
             }
             _ => {
-                if prev == TempestHail && rng.chance(40) {
-                    TempestGust
+                if prev == HAIL && rng.chance(40) {
+                    GUST
                 } else {
-                    TempestHail
+                    HAIL
                 }
             }
         }

@@ -1,12 +1,17 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, phase_for};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, MoveDef, phase_for};
 use crate::card::CardId;
 use crate::combat::Combat;
-use crate::effect::Script;
 use crate::event::{Combatant, Event};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct Sexton;
+
+pub const TITHE: EnemyMove = EnemyMove::new(EnemyKind::Sexton, 0);
+pub const KNELL: EnemyMove = EnemyMove::new(EnemyKind::Sexton, 1);
+pub const DIG: EnemyMove = EnemyMove::new(EnemyKind::Sexton, 2);
+pub const SCYTHE: EnemyMove = EnemyMove::new(EnemyKind::Sexton, 3);
+pub const INTERMENT: EnemyMove = EnemyMove::new(EnemyKind::Sexton, 4);
 
 impl EnemySpec for Sexton {
     fn kind(&self) -> EnemyKind {
@@ -38,75 +43,55 @@ impl EnemySpec for Sexton {
             "╰──╵───╵───╵───╵──╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[
-            EnemyMove::SextonTithe,
-            EnemyMove::SextonKnell,
-            EnemyMove::SextonDig,
-            EnemyMove::SextonScythe,
-            EnemyMove::SextonInterment,
-        ]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::SextonTithe => "Tithe",
-            EnemyMove::SextonKnell => "Knell",
-            EnemyMove::SextonDig => "Dig",
-            EnemyMove::SextonScythe => "Scythe",
-            EnemyMove::SextonInterment => "Interment",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::SextonTithe => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Tithe", |s| {
                 s.damage(7, 1).add_to_discard(CardId::Gnaw, 1);
-            }
-            EnemyMove::SextonKnell => {
+            }),
+            MoveDef::new("Knell", |s| {
                 s.block(14).apply(Status::Weak, 1);
-            }
-            EnemyMove::SextonDig => {
+            }),
+            MoveDef::new("Dig", |s| {
                 s.block(14).apply_self(Status::Strength, 2);
-            }
-            EnemyMove::SextonScythe => {
+            }),
+            MoveDef::new("Scythe", |s| {
                 s.damage(4, 3);
-            }
-            EnemyMove::SextonInterment => {
+            }),
+            MoveDef::new("Interment", |s| {
                 s.damage(24, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::SextonTithe
+        TITHE
     }
     fn next_move(&self, prev: EnemyMove, ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match ctx.turns % 4 {
-            2 => return SextonDig,
-            3 => return SextonInterment,
+            2 => return DIG,
+            3 => return INTERMENT,
             _ => {}
         }
         match ctx.phase() {
             1 => {
-                if prev == SextonTithe {
-                    SextonKnell
+                if prev == TITHE {
+                    KNELL
                 } else {
-                    SextonTithe
+                    TITHE
                 }
             }
             2 => {
-                if prev == SextonScythe {
-                    SextonTithe
+                if prev == SCYTHE {
+                    TITHE
                 } else {
-                    SextonScythe
+                    SCYTHE
                 }
             }
             _ => {
-                if prev == SextonScythe && rng.chance(40) {
-                    SextonTithe
+                if prev == SCYTHE && rng.chance(40) {
+                    TITHE
                 } else {
-                    SextonScythe
+                    SCYTHE
                 }
             }
         }

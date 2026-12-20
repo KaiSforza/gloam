@@ -1,9 +1,12 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct HexedStag;
+
+pub const BELLOW: EnemyMove = EnemyMove::new(EnemyKind::HexedStag, 0);
+pub const GORE: EnemyMove = EnemyMove::new(EnemyKind::HexedStag, 1);
+pub const CHARGE: EnemyMove = EnemyMove::new(EnemyKind::HexedStag, 2);
 
 impl EnemySpec for HexedStag {
     fn kind(&self) -> EnemyKind {
@@ -28,46 +31,29 @@ impl EnemySpec for HexedStag {
             "    ░╱▒╲╱▒╲░",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[
-            EnemyMove::StagBellow,
-            EnemyMove::StagGore,
-            EnemyMove::StagCharge,
-        ]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::StagBellow => "Bellow",
-            EnemyMove::StagGore => "Gore",
-            EnemyMove::StagCharge => "Charge",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::StagBellow => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Bellow", |s| {
                 s.apply_self(Status::Strength, 2)
                     .apply(Status::Vulnerable, 1);
-            }
-            EnemyMove::StagGore => {
+            }),
+            MoveDef::new("Gore", |s| {
                 s.damage(15, 1);
-            }
-            EnemyMove::StagCharge => {
+            }),
+            MoveDef::new("Charge", |s| {
                 s.damage(8, 2).block(8);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-        StagBellow
+        BELLOW
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, _rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            StagBellow => StagGore,
-            StagGore => StagCharge,
-            _ => StagBellow,
+            BELLOW => GORE,
+            GORE => CHARGE,
+            _ => BELLOW,
         }
     }
 }

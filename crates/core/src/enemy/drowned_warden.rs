@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct DrownedWarden;
+
+pub const GUARD: EnemyMove = EnemyMove::new(EnemyKind::DrownedWarden, 0);
+pub const SMASH: EnemyMove = EnemyMove::new(EnemyKind::DrownedWarden, 1);
 
 impl EnemySpec for DrownedWarden {
     fn kind(&self) -> EnemyKind {
@@ -29,38 +31,21 @@ impl EnemySpec for DrownedWarden {
             "  ╰╴ ╵ ╰─────╯ ╵ ╶╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::WardenGuard, EnemyMove::WardenSmash]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::WardenGuard => "Guard",
-            EnemyMove::WardenSmash => "Smash",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::WardenGuard => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Guard", |s| {
                 s.block(10).apply_self(Status::Thorns, 1);
-            }
-            EnemyMove::WardenSmash => {
+            }),
+            MoveDef::new("Smash", |s| {
                 s.damage(15, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-        WardenGuard
+        GUARD
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, _rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-
-        if prev == WardenGuard {
-            WardenSmash
-        } else {
-            WardenGuard
-        }
+        if prev == GUARD { SMASH } else { GUARD }
     }
 }

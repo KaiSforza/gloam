@@ -22,12 +22,12 @@ fn anchors() -> Anchors {
             EnemySnap {
                 rect: Rect::new(40, 2, 30, 17),
                 kind: EnemyKind::MireLeech,
-                intent: EnemyMove::LeechBite,
+                intent: gloam_core::enemy::mire_leech::BITE,
             },
             EnemySnap {
                 rect: Rect::new(75, 2, 30, 17),
                 kind: EnemyKind::SporeCluster,
-                intent: EnemyMove::SporeBurst,
+                intent: gloam_core::enemy::spore_cluster::BURST,
             },
         ],
         player: Rect::new(2, 2, 30, 17),
@@ -311,7 +311,7 @@ fn events_are_sequenced_not_simultaneous() {
         &[
             Event::EnemyActed {
                 enemy: 0,
-                mv: EnemyMove::LeechBite,
+                mv: gloam_core::enemy::mire_leech::BITE,
             },
             Event::Damage {
                 target: Combatant::Player,
@@ -322,7 +322,7 @@ fn events_are_sequenced_not_simultaneous() {
             },
             Event::EnemyActed {
                 enemy: 1,
-                mv: EnemyMove::SporeBurst,
+                mv: gloam_core::enemy::spore_cluster::BURST,
             },
         ],
         &ctx(&an, &[], &[]),
@@ -353,7 +353,7 @@ fn a_lunge_moves_the_enemy_left_and_back() {
     a.schedule_combat(
         &[Event::EnemyActed {
             enemy: 0,
-            mv: EnemyMove::LeechBite,
+            mv: gloam_core::enemy::mire_leech::BITE,
         }],
         &ctx(&an, &[], &[]),
     );
@@ -372,7 +372,7 @@ fn acts(enemy: usize) -> [Event; 2] {
     [
         Event::EnemyActed {
             enemy,
-            mv: EnemyMove::LeechBite,
+            mv: gloam_core::enemy::mire_leech::BITE,
         },
         Event::Damage {
             target: Combatant::Player,
@@ -536,21 +536,27 @@ fn intents_change_when_the_enemy_has_acted() {
         &[
             Event::EnemyActed {
                 enemy: 0,
-                mv: EnemyMove::LeechBite,
+                mv: gloam_core::enemy::mire_leech::BITE,
             },
             Event::EnemyIntent {
                 enemy: 0,
-                mv: EnemyMove::LeechLatch,
+                mv: gloam_core::enemy::mire_leech::LATCH,
             },
         ],
         &ctx(&an, &[], &[]),
     );
-    assert_eq!(a.intent(0, EnemyMove::LeechLatch), EnemyMove::LeechBite);
-    a.tick(300, &an);
-    assert_eq!(a.intent(0, EnemyMove::LeechLatch), EnemyMove::LeechLatch);
     assert_eq!(
-        a.intent(1, EnemyMove::WispZap),
-        EnemyMove::WispZap,
+        a.intent(0, gloam_core::enemy::mire_leech::LATCH),
+        gloam_core::enemy::mire_leech::BITE
+    );
+    a.tick(300, &an);
+    assert_eq!(
+        a.intent(0, gloam_core::enemy::mire_leech::LATCH),
+        gloam_core::enemy::mire_leech::LATCH
+    );
+    assert_eq!(
+        a.intent(1, gloam_core::enemy::bog_wisp::ZAP),
+        gloam_core::enemy::bog_wisp::ZAP,
         "others untouched"
     );
 }
@@ -722,7 +728,7 @@ fn block_stays_until_the_hit_lands_then_wears_off_with_the_turn() {
         &[
             Event::EnemyActed {
                 enemy: 0,
-                mv: EnemyMove::WispFlicker,
+                mv: gloam_core::enemy::bog_wisp::FLICKER,
             },
             Event::Damage {
                 target: Combatant::Player,
@@ -766,7 +772,7 @@ fn block_you_keep_stays_and_an_enemys_wears_off_before_it_acts() {
         &[
             Event::EnemyActed {
                 enemy: 0,
-                mv: EnemyMove::WispFlicker,
+                mv: gloam_core::enemy::bog_wisp::FLICKER,
             },
             Event::TurnStarted { turn: 2 },
         ],

@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct RotHound;
+
+pub const LUNGE: EnemyMove = EnemyMove::new(EnemyKind::RotHound, 0);
+pub const HOWL: EnemyMove = EnemyMove::new(EnemyKind::RotHound, 1);
 
 impl EnemySpec for RotHound {
     fn kind(&self) -> EnemyKind {
@@ -28,44 +30,26 @@ impl EnemySpec for RotHound {
             " ╰─╯╰──╯╰──╯╰─╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::HoundLunge, EnemyMove::HoundHowl]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::HoundLunge => "Lunge",
-            EnemyMove::HoundHowl => "Howl",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::HoundLunge => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Lunge", |s| {
                 s.damage(3, 2);
-            }
-            EnemyMove::HoundHowl => {
+            }),
+            MoveDef::new("Howl", |s| {
                 s.apply(Status::Vulnerable, 1)
                     .apply_self(Status::Strength, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-
-        if rng.chance(70) {
-            HoundLunge
-        } else {
-            HoundHowl
-        }
+        if rng.chance(70) { LUNGE } else { HOWL }
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-
-        if prev == HoundHowl || !rng.chance(40) {
-            HoundLunge
+        if prev == HOWL || !rng.chance(40) {
+            LUNGE
         } else {
-            HoundHowl
+            HOWL
         }
     }
 }

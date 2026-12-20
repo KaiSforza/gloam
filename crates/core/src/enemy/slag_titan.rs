@@ -1,12 +1,16 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, phase_for};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, MoveDef, phase_for};
 use crate::card::CardId;
 use crate::combat::Combat;
-use crate::effect::Script;
 use crate::event::{Combatant, Event};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct SlagTitan;
+
+pub const FIST: EnemyMove = EnemyMove::new(EnemyKind::SlagTitan, 0);
+pub const FORGE: EnemyMove = EnemyMove::new(EnemyKind::SlagTitan, 1);
+pub const QUAKE: EnemyMove = EnemyMove::new(EnemyKind::SlagTitan, 2);
+pub const MELTDOWN: EnemyMove = EnemyMove::new(EnemyKind::SlagTitan, 3);
 
 impl EnemySpec for SlagTitan {
     fn kind(&self) -> EnemyKind {
@@ -39,68 +43,50 @@ impl EnemySpec for SlagTitan {
             " ╰──╯ ╰╵───╵──╰┬┬╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[
-            EnemyMove::TitanFist,
-            EnemyMove::TitanForge,
-            EnemyMove::TitanQuake,
-            EnemyMove::TitanMeltdown,
-        ]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::TitanFist => "Molten Fist",
-            EnemyMove::TitanForge => "Forge Armor",
-            EnemyMove::TitanQuake => "Quake",
-            EnemyMove::TitanMeltdown => "Meltdown",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::TitanFist => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Molten Fist", |s| {
                 s.damage(18, 1).add_to_discard(CardId::Burn, 1);
-            }
-            EnemyMove::TitanForge => {
+            }),
+            MoveDef::new("Forge Armor", |s| {
                 s.block(22).apply_self(Status::Strength, 3);
-            }
-            EnemyMove::TitanQuake => {
+            }),
+            MoveDef::new("Quake", |s| {
                 s.damage(9, 3).apply(Status::Vulnerable, 1);
-            }
-            EnemyMove::TitanMeltdown => {
+            }),
+            MoveDef::new("Meltdown", |s| {
                 s.damage(36, 1).add_to_discard(CardId::Burn, 3);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::TitanFist
+        FIST
     }
     fn next_move(&self, prev: EnemyMove, ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         if ctx.turns % 4 == 3 {
-            return TitanMeltdown;
+            return MELTDOWN;
         }
         match ctx.phase() {
             1 => {
-                if prev == TitanFist {
-                    TitanForge
+                if prev == FIST {
+                    FORGE
                 } else {
-                    TitanFist
+                    FIST
                 }
             }
             2 => {
-                if prev == TitanQuake {
-                    TitanFist
+                if prev == QUAKE {
+                    FIST
                 } else {
-                    TitanQuake
+                    QUAKE
                 }
             }
             _ => {
-                if prev == TitanQuake && rng.chance(40) {
-                    TitanFist
+                if prev == QUAKE && rng.chance(40) {
+                    FIST
                 } else {
-                    TitanQuake
+                    QUAKE
                 }
             }
         }

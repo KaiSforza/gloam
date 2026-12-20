@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::card::CardId;
-use crate::effect::Script;
 use crate::seed::Rng;
 
 pub struct CinderMoth;
+
+pub const DUST: EnemyMove = EnemyMove::new(EnemyKind::CinderMoth, 0);
+pub const SWOOP: EnemyMove = EnemyMove::new(EnemyKind::CinderMoth, 1);
 
 impl EnemySpec for CinderMoth {
     fn kind(&self) -> EnemyKind {
@@ -28,39 +30,25 @@ impl EnemySpec for CinderMoth {
             "    ╵   ╵",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::MothDust, EnemyMove::MothSwoop]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::MothDust => "Dust",
-            EnemyMove::MothSwoop => "Swoop",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::MothDust => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Dust", |s| {
                 s.add_to_discard(CardId::Burn, 1);
-            }
-            EnemyMove::MothSwoop => {
+            }),
+            MoveDef::new("Swoop", |s| {
                 s.damage(6, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-
-        if rng.chance(60) { MothDust } else { MothSwoop }
+        if rng.chance(60) { DUST } else { SWOOP }
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-
-        if prev == MothDust || !rng.chance(60) {
-            MothSwoop
+        if prev == DUST || !rng.chance(60) {
+            SWOOP
         } else {
-            MothDust
+            DUST
         }
     }
 }

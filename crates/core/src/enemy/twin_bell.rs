@@ -1,11 +1,13 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::combat::Combat;
-use crate::effect::Script;
 use crate::event::{Combatant, Event};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct TwinBell;
+
+pub const TOLL: EnemyMove = EnemyMove::new(EnemyKind::TwinBell, 0);
+pub const CLANG: EnemyMove = EnemyMove::new(EnemyKind::TwinBell, 1);
 
 impl EnemySpec for TwinBell {
     fn kind(&self) -> EnemyKind {
@@ -31,39 +33,25 @@ impl EnemySpec for TwinBell {
             "     ╰────┬┬────╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::BellToll, EnemyMove::BellClang]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::BellToll => "Toll",
-            EnemyMove::BellClang => "Clang",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::BellToll => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Toll", |s| {
                 s.damage(6, 1);
-            }
-            EnemyMove::BellClang => {
+            }),
+            MoveDef::new("Clang", |s| {
                 s.block(8).apply(Status::Frail, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-
-        if rng.chance(50) { BellToll } else { BellClang }
+        if rng.chance(50) { TOLL } else { CLANG }
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-
-        if prev == BellClang || rng.chance(55) {
-            BellToll
+        if prev == CLANG || rng.chance(55) {
+            TOLL
         } else {
-            BellClang
+            CLANG
         }
     }
     fn on_death(&self, c: &mut Combat, _dead: usize) {

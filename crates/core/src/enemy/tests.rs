@@ -25,7 +25,7 @@ fn every_kind_resolves_to_its_own_enemy_with_art() {
 
 #[test]
 fn every_move_is_listed_for_exactly_one_kind() {
-    for mv in EnemyMove::ALL {
+    for mv in EnemyMove::all() {
         let owners = EnemyKind::ALL
             .iter()
             .filter(|k| k.moves().contains(&mv))
@@ -33,7 +33,7 @@ fn every_move_is_listed_for_exactly_one_kind() {
         assert_eq!(owners, 1, "{mv:?}");
     }
     let listed: usize = EnemyKind::ALL.iter().map(|k| k.moves().len()).sum();
-    assert_eq!(listed, EnemyMove::ALL.len());
+    assert_eq!(listed, EnemyMove::all().count());
 }
 
 #[test]
@@ -43,7 +43,7 @@ fn everything_has_a_name_text_and_sane_hp() {
         assert!(0 < lo && lo <= hi, "{k:?}");
         assert!(!k.name().is_empty() && !k.blurb().is_empty(), "{k:?}");
     }
-    for mv in EnemyMove::ALL {
+    for mv in EnemyMove::all() {
         assert!(!mv.name().is_empty() && !mv.effects().is_empty(), "{mv:?}");
     }
 }
@@ -70,7 +70,9 @@ fn leech_never_latches_twice_in_a_row() {
     let mut prev = EnemyKind::MireLeech.first_move(&mut rng);
     for _ in 0..500 {
         let next = EnemyKind::MireLeech.next_move(prev, &ctx(), &mut rng);
-        assert!(!(prev == EnemyMove::LeechLatch && next == EnemyMove::LeechLatch));
+        assert!(
+            !(prev == crate::enemy::mire_leech::LATCH && next == crate::enemy::mire_leech::LATCH)
+        );
         prev = next;
     }
 }
@@ -78,10 +80,13 @@ fn leech_never_latches_twice_in_a_row() {
 #[test]
 fn the_toad_never_croaks_twice_in_a_row() {
     let mut rng = rng(4);
-    let mut prev = EnemyMove::ToadCroak;
+    let mut prev = crate::enemy::lantern_toad::CROAK;
     for _ in 0..300 {
         let next = EnemyKind::LanternToad.next_move(prev, &ctx(), &mut rng);
-        assert!(!(prev == EnemyMove::ToadCroak && next == EnemyMove::ToadCroak));
+        assert!(
+            !(prev == crate::enemy::lantern_toad::CROAK
+                && next == crate::enemy::lantern_toad::CROAK)
+        );
         prev = next;
     }
 }
@@ -89,10 +94,12 @@ fn the_toad_never_croaks_twice_in_a_row() {
 #[test]
 fn the_moth_never_dusts_twice_in_a_row() {
     let mut rng = rng(5);
-    let mut prev = EnemyMove::MothDust;
+    let mut prev = crate::enemy::cinder_moth::DUST;
     for _ in 0..300 {
         let next = EnemyKind::CinderMoth.next_move(prev, &ctx(), &mut rng);
-        assert!(!(prev == EnemyMove::MothDust && next == EnemyMove::MothDust));
+        assert!(
+            !(prev == crate::enemy::cinder_moth::DUST && next == crate::enemy::cinder_moth::DUST)
+        );
         prev = next;
     }
 }
@@ -101,10 +108,10 @@ fn the_moth_never_dusts_twice_in_a_row() {
 fn the_pilgrim_chants_once_then_strikes() {
     let mut rng = rng(1);
     let first = EnemyKind::HollowPilgrim.first_move(&mut rng);
-    assert_eq!(first, EnemyMove::PilgrimChant);
+    assert_eq!(first, crate::enemy::hollow_pilgrim::CHANT);
     for _ in 0..20 {
         let next = EnemyKind::HollowPilgrim.next_move(first, &ctx(), &mut rng);
-        assert_eq!(next, EnemyMove::PilgrimStrike);
+        assert_eq!(next, crate::enemy::hollow_pilgrim::STRIKE);
     }
 }
 
@@ -116,14 +123,15 @@ fn a_rat_that_already_holds_a_card_does_not_steal_again() {
         ..ctx()
     };
     for _ in 0..200 {
-        let mv = EnemyKind::GutterRat.next_move(EnemyMove::RatNibble, &holding, &mut rng);
-        assert_eq!(mv, EnemyMove::RatNibble);
+        let mv =
+            EnemyKind::GutterRat.next_move(crate::enemy::gutter_rat::NIBBLE, &holding, &mut rng);
+        assert_eq!(mv, crate::enemy::gutter_rat::NIBBLE);
     }
     // Empty-handed, it does steal sometimes.
     let steals = (0..200)
         .filter(|_| {
-            EnemyKind::GutterRat.next_move(EnemyMove::RatNibble, &ctx(), &mut rng)
-                == EnemyMove::RatSteal
+            EnemyKind::GutterRat.next_move(crate::enemy::gutter_rat::NIBBLE, &ctx(), &mut rng)
+                == crate::enemy::gutter_rat::STEAL_MOVE
         })
         .count();
     assert!(steals > 30, "{steals}");
@@ -133,13 +141,13 @@ fn a_rat_that_already_holds_a_card_does_not_steal_again() {
 fn the_warden_alternates_guard_and_smash() {
     let mut rng = rng(1);
     let mut mv = EnemyKind::DrownedWarden.first_move(&mut rng);
-    assert_eq!(mv, EnemyMove::WardenGuard);
+    assert_eq!(mv, crate::enemy::drowned_warden::GUARD);
     for i in 0..10 {
         mv = EnemyKind::DrownedWarden.next_move(mv, &ctx(), &mut rng);
         let expected = if i % 2 == 0 {
-            EnemyMove::WardenSmash
+            crate::enemy::drowned_warden::SMASH
         } else {
-            EnemyMove::WardenGuard
+            crate::enemy::drowned_warden::GUARD
         };
         assert_eq!(mv, expected);
     }
@@ -157,7 +165,7 @@ fn mother_mire_crushes_on_every_fourth_turn() {
         mv = EnemyKind::MotherMire.next_move(was, &c, &mut rng);
         let move_number = turn + 1;
         assert_eq!(
-            mv == EnemyMove::MireCrush,
+            mv == crate::enemy::mother_mire::CRUSH,
             move_number % 4 == 0,
             "move {move_number} was {mv:?}"
         );
@@ -174,8 +182,9 @@ fn mother_mire_only_summons_when_there_is_room() {
             ..ctx()
         };
         for _ in 0..50 {
-            let mv = EnemyKind::MotherMire.next_move(EnemyMove::MireLash, &full, &mut rng);
-            assert_ne!(mv, EnemyMove::MireSummon);
+            let mv =
+                EnemyKind::MotherMire.next_move(crate::enemy::mother_mire::LASH, &full, &mut rng);
+            assert_ne!(mv, crate::enemy::mother_mire::SUMMON);
         }
     }
     // With room and in phase 1 she does.
@@ -185,8 +194,8 @@ fn mother_mire_only_summons_when_there_is_room() {
         ..ctx()
     };
     assert_eq!(
-        EnemyKind::MotherMire.next_move(EnemyMove::MireLash, &room, &mut rng),
-        EnemyMove::MireSummon
+        EnemyKind::MotherMire.next_move(crate::enemy::mother_mire::LASH, &room, &mut rng),
+        crate::enemy::mother_mire::SUMMON
     );
 }
 
@@ -201,7 +210,7 @@ fn mother_mire_changes_her_pattern_as_she_is_worn_down() {
             free_slots: 0,
             ..ctx()
         };
-        let mut mv = EnemyMove::MireLash;
+        let mut mv = crate::enemy::mother_mire::LASH;
         let mut seen = Vec::new();
         for _ in 0..12 {
             mv = EnemyKind::MotherMire.next_move(mv, &c, &mut rng);
@@ -209,9 +218,18 @@ fn mother_mire_changes_her_pattern_as_she_is_worn_down() {
         }
         seen
     };
-    assert!(!hits(110).contains(&EnemyMove::MireFrenzy), "phase 1");
-    assert!(hits(70).contains(&EnemyMove::MireFrenzy), "phase 2");
-    assert!(hits(20).contains(&EnemyMove::MireFrenzy), "phase 3");
+    assert!(
+        !hits(110).contains(&crate::enemy::mother_mire::FRENZY),
+        "phase 1"
+    );
+    assert!(
+        hits(70).contains(&crate::enemy::mother_mire::FRENZY),
+        "phase 2"
+    );
+    assert!(
+        hits(20).contains(&crate::enemy::mother_mire::FRENZY),
+        "phase 3"
+    );
 }
 
 #[test]

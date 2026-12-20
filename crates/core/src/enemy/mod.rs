@@ -126,129 +126,31 @@ pub enum EnemyKind {
     SlagTitan,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum EnemyMove {
-    LeechBite,
-    LeechLatch,
-    WispFlicker,
-    WispZap,
-    HoundLunge,
-    HoundHowl,
-    ToadCroak,
-    ToadSlam,
-    MothDust,
-    MothSwoop,
-    PilgrimChant,
-    PilgrimStrike,
-    SporePuff,
-    SporeBurst,
-    SporelingNibble,
-    RatNibble,
-    RatSteal,
-    WardenGuard,
-    WardenSmash,
-    BellToll,
-    BellClang,
-    MireLash,
-    MireSummon,
-    MireFrenzy,
-    MireCrush,
-    CrawlerGnaw,
-    CrawlerSpit,
-    WraithHex,
-    WraithRake,
-    BruteCleave,
-    BruteRoar,
-    MidgeSting,
-    MidgeDrone,
-    StagBellow,
-    StagGore,
-    StagCharge,
-    DiggerChop,
-    DiggerBury,
-    DiggerHeave,
-    WidowWeb,
-    WidowBite,
-    CairnHarden,
-    CairnHeave,
-    MournerWail,
-    MournerStrike,
-    KnightGuard,
-    KnightCleave,
-    KnightFlurry,
-    PallbearerDirge,
-    PallbearerHeave,
-    SextonTithe,
-    SextonKnell,
-    SextonDig,
-    SextonScythe,
-    SextonInterment,
-    SpriteFlit,
-    SpriteSmudge,
-    HailChill,
-    HailPelt,
-    CinderHowl,
-    CinderBite,
-    WretchCough,
-    WretchLash,
-    WretchSmother,
-    ThunderGather,
-    ThunderDownpour,
-    ThunderBolt,
-    ColossusStoke,
-    ColossusEmbers,
-    ColossusStomp,
-    TempestGust,
-    TempestHail,
-    TempestSurge,
-    TempestEye,
-    LampSnuff,
-    LampSlick,
-    LampFlare,
-    LampBlaze,
-    CrowPeck,
-    CrowCaw,
-    GhoulClaw,
-    GhoulGorge,
-    WightDrain,
-    WightChill,
-    MimicSnap,
-    MimicLid,
-    PiperTune,
-    PiperShriek,
-    SheetWrap,
-    SheetSmother,
-    PenitentVow,
-    PenitentStrike,
-    ReliquaryOpen,
-    ReliquaryBlast,
-    ReliquaryCurse,
-    KingGuard,
-    KingDecree,
-    KingLandslide,
-    KingEntomb,
-    ImpSpark,
-    ImpCackle,
-    BeetleArmor,
-    BeetleRam,
-    HarrierScreech,
-    HarrierDive,
-    HagHex,
-    HagClaw,
-    ZealotFervor,
-    ZealotSmite,
-    StaticCharge,
-    StaticZap,
-    DrakeSmog,
-    DrakeTail,
-    DrakeBreath,
-    SentinelGuard,
-    SentinelSlash,
-    SentinelShatter,
-    TitanFist,
-    TitanForge,
-    TitanQuake,
-    TitanMeltdown,
+/// One thing an enemy can do on its turn: whose it is and which of its moves. Each enemy
+/// file names its own moves as constants (`soot_hag::HEX`), in the order of its
+/// [`EnemySpec::moves`].
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+pub struct EnemyMove {
+    owner: EnemyKind,
+    index: u8,
+}
+
+impl std::fmt::Debug for EnemyMove {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{:?}/{}", self.owner, self.name())
+    }
+}
+
+/// A move as its enemy's file writes it: what it is called on the intent, and what it does.
+pub struct MoveDef {
+    pub name: &'static str,
+    pub script: fn(&mut Script),
+}
+
+impl MoveDef {
+    pub const fn new(name: &'static str, script: fn(&mut Script)) -> MoveDef {
+        MoveDef { name, script }
+    }
 }
 
 /// What an enemy knows when it picks its next move.
@@ -278,8 +180,7 @@ pub const ICON_W: usize = 7;
 /// struct.
 ///
 /// To add an enemy: write its file, add an [`EnemyKind`] variant and its
-/// [`EnemyMove`]s, and list them in [`EnemyKind::ALL`], [`EnemyMove::ALL`] and
-/// [`EnemyKind::spec`]. A test checks that every move has exactly one owner.
+/// moves, and list the kind in [`EnemyKind::ALL`] and [`EnemyKind::spec`].
 pub trait EnemySpec: Send + Sync {
     fn kind(&self) -> EnemyKind;
     fn name(&self) -> &'static str;
@@ -294,12 +195,9 @@ pub trait EnemySpec: Send + Sync {
     fn icon(&self) -> Option<Icon> {
         None
     }
-    /// Every move this enemy can use.
-    fn moves(&self) -> &'static [EnemyMove];
-    /// What the move is called on its intent.
-    fn move_name(&self, mv: EnemyMove) -> &'static str;
-    /// What the move does, in order.
-    fn script(&self, mv: EnemyMove, s: &mut Script);
+    /// Every move this enemy can use: its name on the intent and what it does. The
+    /// constants the file names its moves with count from the first of these.
+    fn moves(&self) -> &'static [MoveDef];
     fn first_move(&self, rng: &mut Rng) -> EnemyMove;
     /// The move at the start of a fight, when the whole `lineup` is known.
     fn opening_move(&self, _lineup: &[EnemyKind], _slot: usize, rng: &mut Rng) -> EnemyMove {
@@ -445,8 +343,10 @@ impl EnemyKind {
     }
 
     /// Every move this enemy can use.
-    pub fn moves(self) -> &'static [EnemyMove] {
-        self.spec().moves()
+    pub fn moves(self) -> Vec<EnemyMove> {
+        (0..self.spec().moves().len())
+            .map(|i| EnemyMove::new(self, i as u8))
+            .collect()
     }
 
     pub fn name(self) -> &'static str {
@@ -487,146 +387,32 @@ impl EnemyKind {
 }
 
 impl EnemyMove {
-    pub const ALL: [EnemyMove; 121] = [
-        EnemyMove::LeechBite,
-        EnemyMove::LeechLatch,
-        EnemyMove::WispFlicker,
-        EnemyMove::WispZap,
-        EnemyMove::HoundLunge,
-        EnemyMove::HoundHowl,
-        EnemyMove::ToadCroak,
-        EnemyMove::ToadSlam,
-        EnemyMove::MothDust,
-        EnemyMove::MothSwoop,
-        EnemyMove::PilgrimChant,
-        EnemyMove::PilgrimStrike,
-        EnemyMove::SporePuff,
-        EnemyMove::SporeBurst,
-        EnemyMove::SporelingNibble,
-        EnemyMove::RatNibble,
-        EnemyMove::RatSteal,
-        EnemyMove::WardenGuard,
-        EnemyMove::WardenSmash,
-        EnemyMove::BellToll,
-        EnemyMove::BellClang,
-        EnemyMove::MireLash,
-        EnemyMove::MireSummon,
-        EnemyMove::MireFrenzy,
-        EnemyMove::MireCrush,
-        EnemyMove::CrawlerGnaw,
-        EnemyMove::CrawlerSpit,
-        EnemyMove::WraithHex,
-        EnemyMove::WraithRake,
-        EnemyMove::BruteCleave,
-        EnemyMove::BruteRoar,
-        EnemyMove::MidgeSting,
-        EnemyMove::MidgeDrone,
-        EnemyMove::StagBellow,
-        EnemyMove::StagGore,
-        EnemyMove::StagCharge,
-        EnemyMove::DiggerChop,
-        EnemyMove::DiggerBury,
-        EnemyMove::DiggerHeave,
-        EnemyMove::WidowWeb,
-        EnemyMove::WidowBite,
-        EnemyMove::CairnHarden,
-        EnemyMove::CairnHeave,
-        EnemyMove::MournerWail,
-        EnemyMove::MournerStrike,
-        EnemyMove::KnightGuard,
-        EnemyMove::KnightCleave,
-        EnemyMove::KnightFlurry,
-        EnemyMove::PallbearerDirge,
-        EnemyMove::PallbearerHeave,
-        EnemyMove::SextonTithe,
-        EnemyMove::SextonKnell,
-        EnemyMove::SextonDig,
-        EnemyMove::SextonScythe,
-        EnemyMove::SextonInterment,
-        EnemyMove::SpriteFlit,
-        EnemyMove::SpriteSmudge,
-        EnemyMove::HailChill,
-        EnemyMove::HailPelt,
-        EnemyMove::CinderHowl,
-        EnemyMove::CinderBite,
-        EnemyMove::WretchCough,
-        EnemyMove::WretchLash,
-        EnemyMove::WretchSmother,
-        EnemyMove::ThunderGather,
-        EnemyMove::ThunderDownpour,
-        EnemyMove::ThunderBolt,
-        EnemyMove::ColossusStoke,
-        EnemyMove::ColossusEmbers,
-        EnemyMove::ColossusStomp,
-        EnemyMove::TempestGust,
-        EnemyMove::TempestHail,
-        EnemyMove::TempestSurge,
-        EnemyMove::TempestEye,
-        EnemyMove::LampSnuff,
-        EnemyMove::LampSlick,
-        EnemyMove::LampFlare,
-        EnemyMove::LampBlaze,
-        EnemyMove::CrowPeck,
-        EnemyMove::CrowCaw,
-        EnemyMove::GhoulClaw,
-        EnemyMove::GhoulGorge,
-        EnemyMove::WightDrain,
-        EnemyMove::WightChill,
-        EnemyMove::MimicSnap,
-        EnemyMove::MimicLid,
-        EnemyMove::PiperTune,
-        EnemyMove::PiperShriek,
-        EnemyMove::SheetWrap,
-        EnemyMove::SheetSmother,
-        EnemyMove::PenitentVow,
-        EnemyMove::PenitentStrike,
-        EnemyMove::ReliquaryOpen,
-        EnemyMove::ReliquaryBlast,
-        EnemyMove::ReliquaryCurse,
-        EnemyMove::KingGuard,
-        EnemyMove::KingDecree,
-        EnemyMove::KingLandslide,
-        EnemyMove::KingEntomb,
-        EnemyMove::ImpSpark,
-        EnemyMove::ImpCackle,
-        EnemyMove::BeetleArmor,
-        EnemyMove::BeetleRam,
-        EnemyMove::HarrierScreech,
-        EnemyMove::HarrierDive,
-        EnemyMove::HagHex,
-        EnemyMove::HagClaw,
-        EnemyMove::ZealotFervor,
-        EnemyMove::ZealotSmite,
-        EnemyMove::StaticCharge,
-        EnemyMove::StaticZap,
-        EnemyMove::DrakeSmog,
-        EnemyMove::DrakeTail,
-        EnemyMove::DrakeBreath,
-        EnemyMove::SentinelGuard,
-        EnemyMove::SentinelSlash,
-        EnemyMove::SentinelShatter,
-        EnemyMove::TitanFist,
-        EnemyMove::TitanForge,
-        EnemyMove::TitanQuake,
-        EnemyMove::TitanMeltdown,
-    ];
+    pub const fn new(owner: EnemyKind, index: u8) -> EnemyMove {
+        EnemyMove { owner, index }
+    }
+
+    /// Every move of every enemy.
+    pub fn all() -> impl Iterator<Item = EnemyMove> {
+        EnemyKind::ALL.into_iter().flat_map(EnemyKind::moves)
+    }
 
     /// The enemy that makes this move.
     pub fn owner(self) -> EnemyKind {
-        EnemyKind::ALL
-            .into_iter()
-            .find(|k| k.moves().contains(&self))
-            .expect("every move belongs to an enemy")
+        self.owner
+    }
+
+    fn def(self) -> &'static MoveDef {
+        &self.owner.spec().moves()[self.index as usize]
     }
 
     pub fn name(self) -> &'static str {
-        self.owner().spec().move_name(self)
+        self.def().name
     }
 
     /// What the move does, in order.
     pub fn effects(self) -> Vec<Effect> {
         let mut script = Script::default();
-        self.owner().spec().script(self, &mut script);
+        (self.def().script)(&mut script);
         script.into_effects()
     }
 }

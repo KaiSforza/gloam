@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct StaticWisp;
+
+pub const CHARGE: EnemyMove = EnemyMove::new(EnemyKind::StaticWisp, 0);
+pub const ZAP: EnemyMove = EnemyMove::new(EnemyKind::StaticWisp, 1);
 
 impl EnemySpec for StaticWisp {
     fn kind(&self) -> EnemyKind {
@@ -28,39 +30,28 @@ impl EnemySpec for StaticWisp {
             "   ·   ·",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::StaticCharge, EnemyMove::StaticZap]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::StaticCharge => "Charge",
-            EnemyMove::StaticZap => "Zap",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::StaticCharge => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Charge", |s| {
                 s.block(6).apply_allies(Status::Strength, 2);
-            }
-            EnemyMove::StaticZap => {
+            }),
+            MoveDef::new("Zap", |s| {
                 s.damage(5, 2);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::StaticCharge
+        CHARGE
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            StaticCharge => StaticZap,
+            CHARGE => ZAP,
             _ => {
                 if rng.chance(35) {
-                    StaticCharge
+                    CHARGE
                 } else {
-                    StaticZap
+                    ZAP
                 }
             }
         }

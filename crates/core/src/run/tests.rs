@@ -404,7 +404,7 @@ fn mourning_veil_gives_block_at_the_end_of_every_turn() {
     let mut c = fight_with(&[RelicId::MourningVeil]);
     assert_eq!(c.player.block, 0);
     assert_eq!(c.player.statuses.get(crate::status::Status::Murk), 2);
-    c.enemies[0].intent = crate::enemy::EnemyMove::LeechBite;
+    c.enemies[0].intent = crate::enemy::mire_leech::BITE;
     let events = c.apply(Action::EndTurn).unwrap();
     assert!(events.contains(&crate::event::Event::BlockGained {
         who: crate::event::Combatant::Player,

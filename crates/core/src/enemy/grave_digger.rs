@@ -1,9 +1,12 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::card::CardId;
-use crate::effect::Script;
 use crate::seed::Rng;
 
 pub struct GraveDigger;
+
+pub const CHOP: EnemyMove = EnemyMove::new(EnemyKind::GraveDigger, 0);
+pub const BURY: EnemyMove = EnemyMove::new(EnemyKind::GraveDigger, 1);
+pub const HEAVE: EnemyMove = EnemyMove::new(EnemyKind::GraveDigger, 2);
 
 impl EnemySpec for GraveDigger {
     fn kind(&self) -> EnemyKind {
@@ -28,44 +31,28 @@ impl EnemySpec for GraveDigger {
             "╰─╯ ╰╵───╵╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[
-            EnemyMove::DiggerChop,
-            EnemyMove::DiggerBury,
-            EnemyMove::DiggerHeave,
-        ]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::DiggerChop => "Chop",
-            EnemyMove::DiggerBury => "Bury",
-            EnemyMove::DiggerHeave => "Heave",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::DiggerChop => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Chop", |s| {
                 s.damage(9, 1);
-            }
-            EnemyMove::DiggerBury => {
+            }),
+            MoveDef::new("Bury", |s| {
                 s.block(8).add_to_discard(CardId::Gnaw, 1);
-            }
-            EnemyMove::DiggerHeave => {
+            }),
+            MoveDef::new("Heave", |s| {
                 s.damage(14, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::DiggerChop
+        CHOP
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, _rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            DiggerChop => DiggerBury,
-            DiggerBury => DiggerHeave,
-            _ => DiggerChop,
+            CHOP => BURY,
+            BURY => HEAVE,
+            _ => CHOP,
         }
     }
 }

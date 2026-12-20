@@ -1,6 +1,6 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, phase_for};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, MoveDef, phase_for};
 use crate::combat::Combat;
-use crate::effect::{Custom, CustomIntent, Script};
+use crate::effect::{Custom, CustomIntent};
 use crate::event::{Combatant, Event};
 use crate::seed::Rng;
 use crate::status::Status;
@@ -20,6 +20,11 @@ const SUMMON_LEECH: Custom = Custom {
         }
     },
 };
+
+pub const LASH: EnemyMove = EnemyMove::new(EnemyKind::MotherMire, 0);
+pub const SUMMON: EnemyMove = EnemyMove::new(EnemyKind::MotherMire, 1);
+pub const FRENZY: EnemyMove = EnemyMove::new(EnemyKind::MotherMire, 2);
+pub const CRUSH: EnemyMove = EnemyMove::new(EnemyKind::MotherMire, 3);
 
 impl EnemySpec for MotherMire {
     fn kind(&self) -> EnemyKind {
@@ -51,71 +56,51 @@ impl EnemySpec for MotherMire {
             "  ╰─╯       ╰─╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[
-            EnemyMove::MireLash,
-            EnemyMove::MireSummon,
-            EnemyMove::MireFrenzy,
-            EnemyMove::MireCrush,
-        ]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::MireLash => "Lash",
-            EnemyMove::MireSummon => "Summon",
-            EnemyMove::MireFrenzy => "Frenzy",
-            EnemyMove::MireCrush => "Crush",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::MireLash => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Lash", |s| {
                 s.damage(7, 1);
-            }
-            EnemyMove::MireSummon => {
+            }),
+            MoveDef::new("Summon", |s| {
                 s.block(6).custom(&SUMMON_LEECH, 0);
-            }
-            EnemyMove::MireFrenzy => {
+            }),
+            MoveDef::new("Frenzy", |s| {
                 s.damage(5, 3);
-            }
-            EnemyMove::MireCrush => {
+            }),
+            MoveDef::new("Crush", |s| {
                 s.damage(20, 1).apply(Status::Strength, -1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-        MireLash
+        LASH
     }
     fn next_move(&self, prev: EnemyMove, ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-
         // The big blow lands on every fourth turn.
         if ctx.turns % 4 == 3 {
-            return MireCrush;
+            return CRUSH;
         }
         match ctx.phase() {
             1 => {
-                if prev != MireSummon && ctx.free_slots > 0 {
-                    MireSummon
+                if prev != SUMMON && ctx.free_slots > 0 {
+                    SUMMON
                 } else {
-                    MireLash
+                    LASH
                 }
             }
             2 => {
-                if prev == MireLash {
-                    MireFrenzy
+                if prev == LASH {
+                    FRENZY
                 } else {
-                    MireLash
+                    LASH
                 }
             }
             _ => {
-                if prev == MireFrenzy && rng.chance(40) {
-                    MireLash
+                if prev == FRENZY && rng.chance(40) {
+                    LASH
                 } else {
-                    MireFrenzy
+                    FRENZY
                 }
             }
         }

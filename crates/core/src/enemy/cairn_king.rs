@@ -1,12 +1,16 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, phase_for};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, MoveDef, phase_for};
 use crate::card::CardId;
 use crate::combat::Combat;
-use crate::effect::Script;
 use crate::event::{Combatant, Event};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct CairnKing;
+
+pub const GUARD: EnemyMove = EnemyMove::new(EnemyKind::CairnKing, 0);
+pub const DECREE: EnemyMove = EnemyMove::new(EnemyKind::CairnKing, 1);
+pub const LANDSLIDE: EnemyMove = EnemyMove::new(EnemyKind::CairnKing, 2);
+pub const ENTOMB: EnemyMove = EnemyMove::new(EnemyKind::CairnKing, 3);
 
 impl EnemySpec for CairnKing {
     fn kind(&self) -> EnemyKind {
@@ -39,68 +43,50 @@ impl EnemySpec for CairnKing {
             "╚═══╧═══╛╘════╧═══╝",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[
-            EnemyMove::KingGuard,
-            EnemyMove::KingDecree,
-            EnemyMove::KingLandslide,
-            EnemyMove::KingEntomb,
-        ]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::KingGuard => "Crown Guard",
-            EnemyMove::KingDecree => "Decree",
-            EnemyMove::KingLandslide => "Landslide",
-            EnemyMove::KingEntomb => "Entomb",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::KingGuard => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Crown Guard", |s| {
                 s.block(20).apply_self(Status::Thorns, 1);
-            }
-            EnemyMove::KingDecree => {
+            }),
+            MoveDef::new("Decree", |s| {
                 s.damage(14, 1).apply(Status::Weak, 1);
-            }
-            EnemyMove::KingLandslide => {
+            }),
+            MoveDef::new("Landslide", |s| {
                 s.damage(8, 3);
-            }
-            EnemyMove::KingEntomb => {
+            }),
+            MoveDef::new("Entomb", |s| {
                 s.damage(26, 1).add_to_discard(CardId::Gnaw, 2);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::KingGuard
+        GUARD
     }
     fn next_move(&self, prev: EnemyMove, ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         if ctx.turns % 4 == 3 {
-            return KingEntomb;
+            return ENTOMB;
         }
         match ctx.phase() {
             1 => {
-                if prev == KingGuard {
-                    KingDecree
+                if prev == GUARD {
+                    DECREE
                 } else {
-                    KingGuard
+                    GUARD
                 }
             }
             2 => {
-                if prev == KingDecree {
-                    KingLandslide
+                if prev == DECREE {
+                    LANDSLIDE
                 } else {
-                    KingDecree
+                    DECREE
                 }
             }
             _ => {
-                if prev == KingLandslide && rng.chance(40) {
-                    KingDecree
+                if prev == LANDSLIDE && rng.chance(40) {
+                    DECREE
                 } else {
-                    KingLandslide
+                    LANDSLIDE
                 }
             }
         }

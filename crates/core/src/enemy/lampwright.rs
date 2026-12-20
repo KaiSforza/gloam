@@ -1,12 +1,16 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, phase_for};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, MoveDef, phase_for};
 use crate::card::CardId;
 use crate::combat::Combat;
-use crate::effect::Script;
 use crate::event::{Combatant, Event};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct Lampwright;
+
+pub const SNUFF: EnemyMove = EnemyMove::new(EnemyKind::Lampwright, 0);
+pub const SLICK: EnemyMove = EnemyMove::new(EnemyKind::Lampwright, 1);
+pub const FLARE: EnemyMove = EnemyMove::new(EnemyKind::Lampwright, 2);
+pub const BLAZE: EnemyMove = EnemyMove::new(EnemyKind::Lampwright, 3);
 
 impl EnemySpec for Lampwright {
     fn kind(&self) -> EnemyKind {
@@ -39,68 +43,50 @@ impl EnemySpec for Lampwright {
             " ╰╴      ╶╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[
-            EnemyMove::LampSnuff,
-            EnemyMove::LampSlick,
-            EnemyMove::LampFlare,
-            EnemyMove::LampBlaze,
-        ]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::LampSnuff => "Snuff",
-            EnemyMove::LampSlick => "Oil Slick",
-            EnemyMove::LampFlare => "Flare",
-            EnemyMove::LampBlaze => "Blaze",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::LampSnuff => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Snuff", |s| {
                 s.damage(8, 1).apply(Status::Weak, 1);
-            }
-            EnemyMove::LampSlick => {
+            }),
+            MoveDef::new("Oil Slick", |s| {
                 s.block(8).apply(Status::Frail, 1);
-            }
-            EnemyMove::LampFlare => {
+            }),
+            MoveDef::new("Flare", |s| {
                 s.damage(6, 3);
-            }
-            EnemyMove::LampBlaze => {
+            }),
+            MoveDef::new("Blaze", |s| {
                 s.damage(16, 1).add_to_discard(CardId::Burn, 2);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::LampSnuff
+        SNUFF
     }
     fn next_move(&self, prev: EnemyMove, ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         if ctx.turns % 4 == 3 {
-            return LampBlaze;
+            return BLAZE;
         }
         match ctx.phase() {
             1 => {
-                if prev == LampSnuff {
-                    LampSlick
+                if prev == SNUFF {
+                    SLICK
                 } else {
-                    LampSnuff
+                    SNUFF
                 }
             }
             2 => {
-                if prev == LampFlare {
-                    LampSnuff
+                if prev == FLARE {
+                    SNUFF
                 } else {
-                    LampFlare
+                    FLARE
                 }
             }
             _ => {
-                if prev == LampFlare && rng.chance(40) {
-                    LampSnuff
+                if prev == FLARE && rng.chance(40) {
+                    SNUFF
                 } else {
-                    LampFlare
+                    FLARE
                 }
             }
         }

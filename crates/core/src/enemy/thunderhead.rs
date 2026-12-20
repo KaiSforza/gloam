@@ -1,9 +1,12 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct Thunderhead;
+
+pub const GATHER: EnemyMove = EnemyMove::new(EnemyKind::Thunderhead, 0);
+pub const DOWNPOUR: EnemyMove = EnemyMove::new(EnemyKind::Thunderhead, 1);
+pub const BOLT: EnemyMove = EnemyMove::new(EnemyKind::Thunderhead, 2);
 
 impl EnemySpec for Thunderhead {
     fn kind(&self) -> EnemyKind {
@@ -30,44 +33,28 @@ impl EnemySpec for Thunderhead {
             "        ╵",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[
-            EnemyMove::ThunderGather,
-            EnemyMove::ThunderDownpour,
-            EnemyMove::ThunderBolt,
-        ]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::ThunderGather => "Gather Storm",
-            EnemyMove::ThunderDownpour => "Downpour",
-            EnemyMove::ThunderBolt => "Lightning",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::ThunderGather => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Gather Storm", |s| {
                 s.block(14).apply_self(Status::Strength, 2);
-            }
-            EnemyMove::ThunderDownpour => {
+            }),
+            MoveDef::new("Downpour", |s| {
                 s.damage(5, 4).apply(Status::Weak, 1);
-            }
-            EnemyMove::ThunderBolt => {
+            }),
+            MoveDef::new("Lightning", |s| {
                 s.damage(28, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::ThunderGather
+        GATHER
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, _rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            ThunderGather => ThunderDownpour,
-            ThunderDownpour => ThunderBolt,
-            _ => ThunderGather,
+            GATHER => DOWNPOUR,
+            DOWNPOUR => BOLT,
+            _ => GATHER,
         }
     }
 }

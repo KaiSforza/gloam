@@ -1,10 +1,12 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::combat::Combat;
-use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct SporeCluster;
+
+pub const PUFF: EnemyMove = EnemyMove::new(EnemyKind::SporeCluster, 0);
+pub const BURST: EnemyMove = EnemyMove::new(EnemyKind::SporeCluster, 1);
 
 impl EnemySpec for SporeCluster {
     fn kind(&self) -> EnemyKind {
@@ -29,43 +31,25 @@ impl EnemySpec for SporeCluster {
             "   ╰───────╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::SporePuff, EnemyMove::SporeBurst]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::SporePuff => "Puff",
-            EnemyMove::SporeBurst => "Burst",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::SporePuff => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Puff", |s| {
                 s.apply(Status::Weak, 1);
-            }
-            EnemyMove::SporeBurst => {
+            }),
+            MoveDef::new("Burst", |s| {
                 s.damage(5, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-
-        if rng.chance(50) {
-            SporePuff
-        } else {
-            SporeBurst
-        }
+        if rng.chance(50) { PUFF } else { BURST }
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-
-        if prev == SporePuff || rng.chance(50) {
-            SporeBurst
+        if prev == PUFF || rng.chance(50) {
+            BURST
         } else {
-            SporePuff
+            PUFF
         }
     }
     fn on_death(&self, c: &mut Combat, dead: usize) {

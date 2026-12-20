@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::card::CardId;
-use crate::effect::Script;
 use crate::seed::Rng;
 
 pub struct SootSprite;
+
+pub const FLIT: EnemyMove = EnemyMove::new(EnemyKind::SootSprite, 0);
+pub const SMUDGE: EnemyMove = EnemyMove::new(EnemyKind::SootSprite, 1);
 
 impl EnemySpec for SootSprite {
     fn kind(&self) -> EnemyKind {
@@ -21,39 +23,28 @@ impl EnemySpec for SootSprite {
     fn art(&self) -> &'static [&'static str] {
         &["  ·   ·", " ╭╮░", "╱░◉▒◉╲ ·", "╲░░▒╱╌·", "  · ·"]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::SpriteFlit, EnemyMove::SpriteSmudge]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::SpriteFlit => "Flit",
-            EnemyMove::SpriteSmudge => "Smudge",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::SpriteFlit => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Flit", |s| {
                 s.damage(5, 2);
-            }
-            EnemyMove::SpriteSmudge => {
+            }),
+            MoveDef::new("Smudge", |s| {
                 s.add_to_discard(CardId::Haze, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::SpriteFlit
+        FLIT
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            SpriteSmudge => SpriteFlit,
+            SMUDGE => FLIT,
             _ => {
                 if rng.chance(40) {
-                    SpriteSmudge
+                    SMUDGE
                 } else {
-                    SpriteFlit
+                    FLIT
                 }
             }
         }

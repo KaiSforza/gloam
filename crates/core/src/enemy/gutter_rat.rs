@@ -1,5 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::{Custom, CustomIntent, Script};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
+use crate::effect::{Custom, CustomIntent};
 use crate::event::{Combatant, Event};
 use crate::seed::Rng;
 
@@ -33,6 +33,9 @@ const STEAL: Custom = Custom {
     },
 };
 
+pub const NIBBLE: EnemyMove = EnemyMove::new(EnemyKind::GutterRat, 0);
+pub const STEAL_MOVE: EnemyMove = EnemyMove::new(EnemyKind::GutterRat, 1);
+
 impl EnemySpec for GutterRat {
     fn kind(&self) -> EnemyKind {
         EnemyKind::GutterRat
@@ -56,39 +59,25 @@ impl EnemySpec for GutterRat {
             "    ╰╯╰╯╰╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::RatNibble, EnemyMove::RatSteal]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::RatNibble => "Nibble",
-            EnemyMove::RatSteal => "Steal",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::RatNibble => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Nibble", |s| {
                 s.damage(3, 1);
-            }
-            EnemyMove::RatSteal => {
+            }),
+            MoveDef::new("Steal", |s| {
                 s.damage(1, 1).custom(&STEAL, 0);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-
-        if rng.chance(60) { RatSteal } else { RatNibble }
+        if rng.chance(60) { STEAL_MOVE } else { NIBBLE }
     }
     fn next_move(&self, _prev: EnemyMove, ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-
         if ctx.holding || !rng.chance(40) {
-            RatNibble
+            NIBBLE
         } else {
-            RatSteal
+            STEAL_MOVE
         }
     }
 }

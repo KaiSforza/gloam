@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct Pallbearer;
+
+pub const DIRGE: EnemyMove = EnemyMove::new(EnemyKind::Pallbearer, 0);
+pub const HEAVE: EnemyMove = EnemyMove::new(EnemyKind::Pallbearer, 1);
 
 impl EnemySpec for Pallbearer {
     fn kind(&self) -> EnemyKind {
@@ -29,39 +31,28 @@ impl EnemySpec for Pallbearer {
             "    ╰─╵─────╵─╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::PallbearerDirge, EnemyMove::PallbearerHeave]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::PallbearerDirge => "Dirge",
-            EnemyMove::PallbearerHeave => "Heave",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::PallbearerDirge => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Dirge", |s| {
                 s.block(8).apply_allies(Status::Strength, 1);
-            }
-            EnemyMove::PallbearerHeave => {
+            }),
+            MoveDef::new("Heave", |s| {
                 s.damage(14, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::PallbearerDirge
+        DIRGE
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            PallbearerDirge => PallbearerHeave,
+            DIRGE => HEAVE,
             _ => {
                 if rng.chance(40) {
-                    PallbearerDirge
+                    DIRGE
                 } else {
-                    PallbearerHeave
+                    HEAVE
                 }
             }
         }

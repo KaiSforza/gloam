@@ -1,10 +1,13 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::card::CardId;
-use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct AshWretch;
+
+pub const COUGH: EnemyMove = EnemyMove::new(EnemyKind::AshWretch, 0);
+pub const LASH: EnemyMove = EnemyMove::new(EnemyKind::AshWretch, 1);
+pub const SMOTHER: EnemyMove = EnemyMove::new(EnemyKind::AshWretch, 2);
 
 impl EnemySpec for AshWretch {
     fn kind(&self) -> EnemyKind {
@@ -30,44 +33,28 @@ impl EnemySpec for AshWretch {
             "╰╌╴ ·  ╶╌╌╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[
-            EnemyMove::WretchCough,
-            EnemyMove::WretchLash,
-            EnemyMove::WretchSmother,
-        ]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::WretchCough => "Cough",
-            EnemyMove::WretchLash => "Lash",
-            EnemyMove::WretchSmother => "Smother",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::WretchCough => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Cough", |s| {
                 s.apply(Status::Frail, 2);
-            }
-            EnemyMove::WretchLash => {
+            }),
+            MoveDef::new("Lash", |s| {
                 s.damage(16, 1);
-            }
-            EnemyMove::WretchSmother => {
+            }),
+            MoveDef::new("Smother", |s| {
                 s.block(10).add_to_discard(CardId::Haze, 2);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::WretchCough
+        COUGH
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, _rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            WretchCough => WretchLash,
-            WretchLash => WretchSmother,
-            _ => WretchCough,
+            COUGH => LASH,
+            LASH => SMOTHER,
+            _ => COUGH,
         }
     }
 }

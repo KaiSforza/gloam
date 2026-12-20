@@ -2475,7 +2475,7 @@ fn burn_shows_as_an_unplayable_status_card_and_refuses_to_play() {
 
 #[test]
 fn new_intents_have_labels() {
-    use gloam_core::enemy::{EnemyKind, EnemyMove};
+    use gloam_core::enemy::EnemyKind;
     let mut app = fight_against(&[
         EnemyKind::GutterRat,
         EnemyKind::MotherMire,
@@ -2483,9 +2483,9 @@ fn new_intents_have_labels() {
     ]);
     {
         let c = &mut app.combat.as_mut().unwrap().combat;
-        c.enemies[0].intent = EnemyMove::RatSteal;
-        c.enemies[1].intent = EnemyMove::MireSummon;
-        c.enemies[2].intent = EnemyMove::ToadCroak;
+        c.enemies[0].intent = gloam_core::enemy::gutter_rat::STEAL_MOVE;
+        c.enemies[1].intent = gloam_core::enemy::mother_mire::SUMMON;
+        c.enemies[2].intent = gloam_core::enemy::lantern_toad::CROAK;
     }
     let text = render(&mut app);
     use gloam_tui::icons::{INTENT_ATTACK, INTENT_BLOCK, INTENT_BUFF, INTENT_DEBUFF};
@@ -2517,12 +2517,12 @@ fn a_dying_cluster_is_replaced_on_screen_and_logged() {
 #[test]
 fn stealing_is_logged_and_the_card_comes_back() {
     use gloam_core::card::CardId;
-    use gloam_core::enemy::{EnemyKind, EnemyMove};
+    use gloam_core::enemy::EnemyKind;
     let mut app = fight_against(&[EnemyKind::GutterRat]);
     {
         let c = &mut app.combat.as_mut().unwrap().combat;
         c.enemies[0].hp = 40;
-        c.enemies[0].intent = EnemyMove::RatSteal;
+        c.enemies[0].intent = gloam_core::enemy::gutter_rat::STEAL_MOVE;
     }
     ch(&mut app, 'e');
     ch(&mut app, 'c');
@@ -2813,13 +2813,13 @@ fn skipping_never_changes_the_outcome() {
 
 #[test]
 fn the_end_turn_plays_the_enemy_moves_one_after_another() {
-    use gloam_core::enemy::{EnemyKind, EnemyMove};
+    use gloam_core::enemy::EnemyKind;
     let mut app = animated_fight(&[EnemyKind::MireLeech, EnemyKind::MireLeech]);
     settle(&mut app);
     {
         let c = &mut app.combat.as_mut().unwrap().combat;
-        c.enemies[0].intent = EnemyMove::LeechBite;
-        c.enemies[1].intent = EnemyMove::LeechBite;
+        c.enemies[0].intent = gloam_core::enemy::mire_leech::BITE;
+        c.enemies[1].intent = gloam_core::enemy::mire_leech::BITE;
     }
     render(&mut app);
     ch(&mut app, 'e');
@@ -3471,13 +3471,13 @@ fn block_turns_the_whole_health_bar_blue_with_the_amount_inside() {
 
 #[test]
 fn intents_show_the_damage_number_and_nothing_more() {
-    use gloam_core::enemy::{EnemyKind, EnemyMove};
+    use gloam_core::enemy::EnemyKind;
     use gloam_tui::icons::INTENT_ATTACK;
     let mut app = fight_against(&[EnemyKind::HollowPilgrim, EnemyKind::RotHound]);
     {
         let c = &mut app.combat.as_mut().unwrap().combat;
-        c.enemies[0].intent = EnemyMove::PilgrimStrike; // 4
-        c.enemies[1].intent = EnemyMove::HoundLunge; // 3 x2
+        c.enemies[0].intent = gloam_core::enemy::hollow_pilgrim::STRIKE; // 4
+        c.enemies[1].intent = gloam_core::enemy::rot_hound::LUNGE; // 3 x2
     }
     let text = render(&mut app);
     assert!(text.contains(&format!("{INTENT_ATTACK} 4")), "{text}");
@@ -3522,9 +3522,9 @@ fn a_card_that_creates_cards_shows_a_ghost_of_them_in_its_hover() {
 
 #[test]
 fn hovering_an_enemy_says_what_it_intends_in_words() {
-    use gloam_core::enemy::{EnemyKind, EnemyMove};
+    use gloam_core::enemy::EnemyKind;
     let mut app = fight_against(&[EnemyKind::RotHound]);
-    app.combat.as_mut().unwrap().combat.enemies[0].intent = EnemyMove::HoundLunge; // 3 x2
+    app.combat.as_mut().unwrap().combat.enemies[0].intent = gloam_core::enemy::rot_hound::LUNGE; // 3 x2
     hover(&mut app, Hit::Enemy(0));
     app.tick(700);
     let text = render(&mut app);
@@ -3577,9 +3577,9 @@ fn enemy_portraits_fit_their_panels_and_bosses_have_full_height_art() {
 
 #[test]
 fn key_words_in_the_intent_hover_are_colored() {
-    use gloam_core::enemy::{EnemyKind, EnemyMove};
+    use gloam_core::enemy::EnemyKind;
     let mut app = fight_against(&[EnemyKind::RotHound]);
-    app.combat.as_mut().unwrap().combat.enemies[0].intent = EnemyMove::HoundLunge;
+    app.combat.as_mut().unwrap().combat.enemies[0].intent = gloam_core::enemy::rot_hound::LUNGE;
     hover(&mut app, Hit::Enemy(0));
     app.tick(700);
     let buf = render_buf(&mut app);
@@ -3587,7 +3587,7 @@ fn key_words_in_the_intent_hover_are_colored() {
     assert!(count_fg(&buf, "m", theme::ATTACK) >= 1);
 
     let mut app = fight_against(&[EnemyKind::BogWisp]);
-    app.combat.as_mut().unwrap().combat.enemies[0].intent = EnemyMove::WispFlicker;
+    app.combat.as_mut().unwrap().combat.enemies[0].intent = gloam_core::enemy::bog_wisp::FLICKER;
     hover(&mut app, Hit::Enemy(0));
     app.tick(700);
     let text = render(&mut app);
@@ -3692,11 +3692,11 @@ fn the_piles_viewer_has_a_tab_for_each_pile() {
 
 #[test]
 fn intents_are_solid_badges_that_dim_when_your_block_soaks_them_up() {
-    use gloam_core::enemy::{EnemyKind, EnemyMove};
+    use gloam_core::enemy::EnemyKind;
     use gloam_tui::icons::INTENT_ATTACK;
     use ratatui::style::Color;
     let mut app = fight_against(&[EnemyKind::RotHound]);
-    app.combat.as_mut().unwrap().combat.enemies[0].intent = EnemyMove::HoundLunge; // 3 x2
+    app.combat.as_mut().unwrap().combat.enemies[0].intent = gloam_core::enemy::rot_hound::LUNGE; // 3 x2
     let badge_bg = |app: &mut App| -> Color {
         let buf = render_buf(app);
         let icon = INTENT_ATTACK.to_string();
@@ -3725,14 +3725,14 @@ fn intents_are_solid_badges_that_dim_when_your_block_soaks_them_up() {
 
 #[test]
 fn block_dims_only_the_attacks_it_actually_soaks_up() {
-    use gloam_core::enemy::{EnemyKind, EnemyMove};
+    use gloam_core::enemy::EnemyKind;
     use gloam_tui::icons::INTENT_ATTACK;
     use ratatui::style::Color;
     let mut app = fight_against(&[EnemyKind::RotHound, EnemyKind::RotHound]);
     {
         let c = &mut app.combat.as_mut().unwrap().combat;
-        c.enemies[0].intent = EnemyMove::HoundLunge; // 3 x 2 = 6
-        c.enemies[1].intent = EnemyMove::HoundLunge;
+        c.enemies[0].intent = gloam_core::enemy::rot_hound::LUNGE; // 3 x 2 = 6
+        c.enemies[1].intent = gloam_core::enemy::rot_hound::LUNGE;
         c.player.block = 6; // exactly the first one
     }
     let buf = render_buf(&mut app);
@@ -3757,13 +3757,13 @@ fn block_dims_only_the_attacks_it_actually_soaks_up() {
 
 #[test]
 fn a_stunned_enemy_shows_that_as_its_intent_not_its_next_move() {
-    use gloam_core::enemy::{EnemyKind, EnemyMove};
+    use gloam_core::enemy::EnemyKind;
     use gloam_core::status::Status;
     use gloam_tui::icons::INTENT_ATTACK;
     let mut app = fight_against(&[EnemyKind::RotHound]);
     {
         let e = &mut app.combat.as_mut().unwrap().combat.enemies[0];
-        e.intent = EnemyMove::HoundLunge;
+        e.intent = gloam_core::enemy::rot_hound::LUNGE;
         e.statuses.add(Status::Stunned, 1);
     }
     let text = render(&mut app);

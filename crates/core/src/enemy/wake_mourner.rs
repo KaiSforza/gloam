@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct WakeMourner;
+
+pub const WAIL: EnemyMove = EnemyMove::new(EnemyKind::WakeMourner, 0);
+pub const STRIKE: EnemyMove = EnemyMove::new(EnemyKind::WakeMourner, 1);
 
 impl EnemySpec for WakeMourner {
     fn kind(&self) -> EnemyKind {
@@ -28,39 +30,28 @@ impl EnemySpec for WakeMourner {
             "╰╵╵ ╵ ╵ ╵ ╵╵╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::MournerWail, EnemyMove::MournerStrike]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::MournerWail => "Wail",
-            EnemyMove::MournerStrike => "Strike",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::MournerWail => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Wail", |s| {
                 s.apply_allies(Status::Strength, 1).apply(Status::Weak, 1);
-            }
-            EnemyMove::MournerStrike => {
+            }),
+            MoveDef::new("Strike", |s| {
                 s.damage(8, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::MournerWail
+        WAIL
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            MournerWail => MournerStrike,
+            WAIL => STRIKE,
             _ => {
                 if rng.chance(35) {
-                    MournerWail
+                    WAIL
                 } else {
-                    MournerStrike
+                    STRIKE
                 }
             }
         }

@@ -1,10 +1,12 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::card::CardId;
-use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct CinderHound;
+
+pub const HOWL: EnemyMove = EnemyMove::new(EnemyKind::CinderHound, 0);
+pub const BITE: EnemyMove = EnemyMove::new(EnemyKind::CinderHound, 1);
 
 impl EnemySpec for CinderHound {
     fn kind(&self) -> EnemyKind {
@@ -29,40 +31,29 @@ impl EnemySpec for CinderHound {
             " ╰┬╯ ·   · ╰┬╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::CinderHowl, EnemyMove::CinderBite]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::CinderHowl => "Howl",
-            EnemyMove::CinderBite => "Bite",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::CinderHowl => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Howl", |s| {
                 s.apply_self(Status::Strength, 3)
                     .add_to_discard(CardId::Burn, 1);
-            }
-            EnemyMove::CinderBite => {
+            }),
+            MoveDef::new("Bite", |s| {
                 s.damage(9, 2);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::CinderHowl
+        HOWL
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            CinderHowl => CinderBite,
+            HOWL => BITE,
             _ => {
                 if rng.chance(30) {
-                    CinderHowl
+                    HOWL
                 } else {
-                    CinderBite
+                    BITE
                 }
             }
         }

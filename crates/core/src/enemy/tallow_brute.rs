@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct TallowBrute;
+
+pub const CLEAVE: EnemyMove = EnemyMove::new(EnemyKind::TallowBrute, 0);
+pub const ROAR: EnemyMove = EnemyMove::new(EnemyKind::TallowBrute, 1);
 
 impl EnemySpec for TallowBrute {
     fn kind(&self) -> EnemyKind {
@@ -28,43 +30,21 @@ impl EnemySpec for TallowBrute {
             "╰╯ ╰╯ ╰─────╯ ╰╯ ╰╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::BruteCleave, EnemyMove::BruteRoar]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::BruteCleave => "Cleave",
-            EnemyMove::BruteRoar => "Roar",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::BruteCleave => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Cleave", |s| {
                 s.damage(11, 1);
-            }
-            EnemyMove::BruteRoar => {
+            }),
+            MoveDef::new("Roar", |s| {
                 s.block(8).apply_self(Status::Strength, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-
-        if rng.chance(40) {
-            BruteRoar
-        } else {
-            BruteCleave
-        }
+        if rng.chance(40) { ROAR } else { CLEAVE }
     }
     fn next_move(&self, _prev: EnemyMove, ctx: &AiCtx, _rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-
-        if ctx.turns % 3 == 2 {
-            BruteRoar
-        } else {
-            BruteCleave
-        }
+        if ctx.turns % 3 == 2 { ROAR } else { CLEAVE }
     }
 }

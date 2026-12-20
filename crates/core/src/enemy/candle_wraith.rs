@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct CandleWraith;
+
+pub const HEX: EnemyMove = EnemyMove::new(EnemyKind::CandleWraith, 0);
+pub const RAKE: EnemyMove = EnemyMove::new(EnemyKind::CandleWraith, 1);
 
 impl EnemySpec for CandleWraith {
     fn kind(&self) -> EnemyKind {
@@ -28,43 +30,25 @@ impl EnemySpec for CandleWraith {
             "╰╌╮░╵ ╵░╭╌╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::WraithHex, EnemyMove::WraithRake]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::WraithHex => "Hex",
-            EnemyMove::WraithRake => "Rake",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::WraithHex => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Hex", |s| {
                 s.block(4).apply(Status::Frail, 1);
-            }
-            EnemyMove::WraithRake => {
+            }),
+            MoveDef::new("Rake", |s| {
                 s.damage(3, 2);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-
-        if rng.chance(50) {
-            WraithHex
-        } else {
-            WraithRake
-        }
+        if rng.chance(50) { HEX } else { RAKE }
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-
-        if prev == WraithHex || rng.chance(45) {
-            WraithRake
+        if prev == HEX || rng.chance(45) {
+            RAKE
         } else {
-            WraithHex
+            HEX
         }
     }
 }

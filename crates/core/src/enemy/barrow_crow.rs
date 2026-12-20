@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct BarrowCrow;
+
+pub const PECK: EnemyMove = EnemyMove::new(EnemyKind::BarrowCrow, 0);
+pub const CAW: EnemyMove = EnemyMove::new(EnemyKind::BarrowCrow, 1);
 
 impl EnemySpec for BarrowCrow {
     fn kind(&self) -> EnemyKind {
@@ -28,39 +30,28 @@ impl EnemySpec for BarrowCrow {
             "  ╚════╝",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::CrowPeck, EnemyMove::CrowCaw]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::CrowPeck => "Peck",
-            EnemyMove::CrowCaw => "Caw",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::CrowPeck => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Peck", |s| {
                 s.damage(4, 2);
-            }
-            EnemyMove::CrowCaw => {
+            }),
+            MoveDef::new("Caw", |s| {
                 s.apply_allies(Status::Strength, 1).apply(Status::Weak, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::CrowPeck
+        PECK
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            CrowCaw => CrowPeck,
+            CAW => PECK,
             _ => {
                 if rng.chance(35) {
-                    CrowCaw
+                    CAW
                 } else {
-                    CrowPeck
+                    PECK
                 }
             }
         }

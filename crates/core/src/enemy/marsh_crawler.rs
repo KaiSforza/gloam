@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct MarshCrawler;
+
+pub const GNAW: EnemyMove = EnemyMove::new(EnemyKind::MarshCrawler, 0);
+pub const SPIT: EnemyMove = EnemyMove::new(EnemyKind::MarshCrawler, 1);
 
 impl EnemySpec for MarshCrawler {
     fn kind(&self) -> EnemyKind {
@@ -27,43 +29,25 @@ impl EnemySpec for MarshCrawler {
             " ╵   ╰╴     ╶╯   ╵",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::CrawlerGnaw, EnemyMove::CrawlerSpit]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::CrawlerGnaw => "Gnaw",
-            EnemyMove::CrawlerSpit => "Spit",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::CrawlerGnaw => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Gnaw", |s| {
                 s.damage(7, 1);
-            }
-            EnemyMove::CrawlerSpit => {
+            }),
+            MoveDef::new("Spit", |s| {
                 s.damage(2, 1).apply(Status::Vulnerable, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-
-        if rng.chance(50) {
-            CrawlerSpit
-        } else {
-            CrawlerGnaw
-        }
+        if rng.chance(50) { SPIT } else { GNAW }
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-
-        if prev == CrawlerSpit || rng.chance(40) {
-            CrawlerGnaw
+        if prev == SPIT || rng.chance(40) {
+            GNAW
         } else {
-            CrawlerSpit
+            SPIT
         }
     }
 }

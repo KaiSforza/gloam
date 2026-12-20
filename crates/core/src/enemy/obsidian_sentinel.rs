@@ -1,9 +1,12 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct ObsidianSentinel;
+
+pub const GUARD: EnemyMove = EnemyMove::new(EnemyKind::ObsidianSentinel, 0);
+pub const SLASH: EnemyMove = EnemyMove::new(EnemyKind::ObsidianSentinel, 1);
+pub const SHATTER: EnemyMove = EnemyMove::new(EnemyKind::ObsidianSentinel, 2);
 
 impl EnemySpec for ObsidianSentinel {
     fn kind(&self) -> EnemyKind {
@@ -29,44 +32,28 @@ impl EnemySpec for ObsidianSentinel {
             " ╰┬┬┬╯    ╰┬┬┬╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[
-            EnemyMove::SentinelGuard,
-            EnemyMove::SentinelSlash,
-            EnemyMove::SentinelShatter,
-        ]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::SentinelGuard => "Guard",
-            EnemyMove::SentinelSlash => "Slash",
-            EnemyMove::SentinelShatter => "Shatter",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::SentinelGuard => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Guard", |s| {
                 s.block(18).apply_self(Status::Thorns, 4);
-            }
-            EnemyMove::SentinelSlash => {
+            }),
+            MoveDef::new("Slash", |s| {
                 s.damage(22, 1);
-            }
-            EnemyMove::SentinelShatter => {
+            }),
+            MoveDef::new("Shatter", |s| {
                 s.damage(10, 2).apply(Status::Vulnerable, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::SentinelGuard
+        GUARD
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, _rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            SentinelGuard => SentinelSlash,
-            SentinelSlash => SentinelShatter,
-            _ => SentinelGuard,
+            GUARD => SLASH,
+            SLASH => SHATTER,
+            _ => GUARD,
         }
     }
 }

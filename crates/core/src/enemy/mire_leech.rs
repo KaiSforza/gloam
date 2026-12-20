@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct MireLeech;
+
+pub const BITE: EnemyMove = EnemyMove::new(EnemyKind::MireLeech, 0);
+pub const LATCH: EnemyMove = EnemyMove::new(EnemyKind::MireLeech, 1);
 
 impl EnemySpec for MireLeech {
     fn kind(&self) -> EnemyKind {
@@ -26,43 +28,25 @@ impl EnemySpec for MireLeech {
             "╰─╯   ╰─╯  ╰─╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::LeechBite, EnemyMove::LeechLatch]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::LeechBite => "Bite",
-            EnemyMove::LeechLatch => "Latch",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::LeechBite => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Bite", |s| {
                 s.damage(5, 1);
-            }
-            EnemyMove::LeechLatch => {
+            }),
+            MoveDef::new("Latch", |s| {
                 s.damage(2, 1).apply(Status::Weak, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-
-        if rng.chance(65) {
-            LeechBite
-        } else {
-            LeechLatch
-        }
+        if rng.chance(65) { BITE } else { LATCH }
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
-
-        if prev == LeechLatch || rng.chance(65) {
-            LeechBite
+        if prev == LATCH || rng.chance(65) {
+            BITE
         } else {
-            LeechLatch
+            LATCH
         }
     }
 }

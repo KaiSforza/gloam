@@ -1,9 +1,12 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct OssuaryKnight;
+
+pub const GUARD: EnemyMove = EnemyMove::new(EnemyKind::OssuaryKnight, 0);
+pub const CLEAVE: EnemyMove = EnemyMove::new(EnemyKind::OssuaryKnight, 1);
+pub const FLURRY: EnemyMove = EnemyMove::new(EnemyKind::OssuaryKnight, 2);
 
 impl EnemySpec for OssuaryKnight {
     fn kind(&self) -> EnemyKind {
@@ -29,44 +32,28 @@ impl EnemySpec for OssuaryKnight {
             "╰┴──┴┴──┴──╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[
-            EnemyMove::KnightGuard,
-            EnemyMove::KnightCleave,
-            EnemyMove::KnightFlurry,
-        ]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::KnightGuard => "Raise Shield",
-            EnemyMove::KnightCleave => "Cleave",
-            EnemyMove::KnightFlurry => "Flurry",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::KnightGuard => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Raise Shield", |s| {
                 s.block(16).apply_self(Status::Strength, 2);
-            }
-            EnemyMove::KnightCleave => {
+            }),
+            MoveDef::new("Cleave", |s| {
                 s.damage(18, 1);
-            }
-            EnemyMove::KnightFlurry => {
+            }),
+            MoveDef::new("Flurry", |s| {
                 s.damage(6, 3);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::KnightGuard
+        GUARD
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, _rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            KnightGuard => KnightCleave,
-            KnightCleave => KnightFlurry,
-            _ => KnightGuard,
+            GUARD => CLEAVE,
+            CLEAVE => FLURRY,
+            _ => GUARD,
         }
     }
 }

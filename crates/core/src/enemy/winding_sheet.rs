@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct WindingSheet;
+
+pub const WRAP: EnemyMove = EnemyMove::new(EnemyKind::WindingSheet, 0);
+pub const SMOTHER: EnemyMove = EnemyMove::new(EnemyKind::WindingSheet, 1);
 
 impl EnemySpec for WindingSheet {
     fn kind(&self) -> EnemyKind {
@@ -28,39 +30,28 @@ impl EnemySpec for WindingSheet {
             "╰╵─╵─╵─╵─╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::SheetWrap, EnemyMove::SheetSmother]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::SheetWrap => "Wrap",
-            EnemyMove::SheetSmother => "Smother",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::SheetWrap => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Wrap", |s| {
                 s.apply(Status::Frail, 2).apply(Status::Weak, 1);
-            }
-            EnemyMove::SheetSmother => {
+            }),
+            MoveDef::new("Smother", |s| {
                 s.damage(9, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::SheetWrap
+        WRAP
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            SheetWrap => SheetSmother,
+            WRAP => SMOTHER,
             _ => {
                 if rng.chance(30) {
-                    SheetWrap
+                    WRAP
                 } else {
-                    SheetSmother
+                    SMOTHER
                 }
             }
         }

@@ -1,10 +1,12 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::card::CardId;
-use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct EmberImp;
+
+pub const SPARK: EnemyMove = EnemyMove::new(EnemyKind::EmberImp, 0);
+pub const CACKLE: EnemyMove = EnemyMove::new(EnemyKind::EmberImp, 1);
 
 impl EnemySpec for EmberImp {
     fn kind(&self) -> EnemyKind {
@@ -29,40 +31,29 @@ impl EnemySpec for EmberImp {
             "    · ·",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::ImpSpark, EnemyMove::ImpCackle]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::ImpSpark => "Spark",
-            EnemyMove::ImpCackle => "Cackle",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::ImpSpark => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Spark", |s| {
                 s.damage(6, 1);
-            }
-            EnemyMove::ImpCackle => {
+            }),
+            MoveDef::new("Cackle", |s| {
                 s.apply_self(Status::Strength, 1)
                     .add_to_discard(CardId::Burn, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::ImpSpark
+        SPARK
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            ImpCackle => ImpSpark,
+            CACKLE => SPARK,
             _ => {
                 if rng.chance(40) {
-                    ImpCackle
+                    CACKLE
                 } else {
-                    ImpSpark
+                    SPARK
                 }
             }
         }

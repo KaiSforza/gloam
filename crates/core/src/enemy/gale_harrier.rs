@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct GaleHarrier;
+
+pub const SCREECH: EnemyMove = EnemyMove::new(EnemyKind::GaleHarrier, 0);
+pub const DIVE: EnemyMove = EnemyMove::new(EnemyKind::GaleHarrier, 1);
 
 impl EnemySpec for GaleHarrier {
     fn kind(&self) -> EnemyKind {
@@ -27,39 +29,28 @@ impl EnemySpec for GaleHarrier {
             "     ╲╱  ╌─╴",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::HarrierScreech, EnemyMove::HarrierDive]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::HarrierScreech => "Screech",
-            EnemyMove::HarrierDive => "Dive",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::HarrierScreech => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Screech", |s| {
                 s.apply(Status::Frail, 2).apply(Status::Vulnerable, 1);
-            }
-            EnemyMove::HarrierDive => {
+            }),
+            MoveDef::new("Dive", |s| {
                 s.damage(6, 3);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::HarrierScreech
+        SCREECH
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            HarrierScreech => HarrierDive,
+            SCREECH => DIVE,
             _ => {
                 if rng.chance(30) {
-                    HarrierScreech
+                    SCREECH
                 } else {
-                    HarrierDive
+                    DIVE
                 }
             }
         }

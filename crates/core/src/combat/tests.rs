@@ -299,7 +299,7 @@ fn cut_deals_damage_and_spends_energy() {
 #[test]
 fn block_absorbs_damage() {
     let mut c = fight(&[LEECH]);
-    c.enemies[0].intent = EnemyMove::LeechBite; // 5 damage
+    c.enemies[0].intent = crate::enemy::mire_leech::BITE; // 5 damage
     set_hand(&mut c, &[CardId::Shroud]);
     play(&mut c, 0, None);
     assert_eq!(c.player.block, 5);
@@ -310,7 +310,7 @@ fn block_absorbs_damage() {
 #[test]
 fn partial_block_lets_rest_through() {
     let mut c = fight(&[LEECH]);
-    c.enemies[0].intent = EnemyMove::LeechBite;
+    c.enemies[0].intent = crate::enemy::mire_leech::BITE;
     c.player.block = 2;
     c.apply(Action::EndTurn).unwrap();
     // Block clears at the start of the player's turn, after the attack.
@@ -356,7 +356,7 @@ fn sting_is_free_and_applies_weak() {
 #[test]
 fn weak_enemy_hits_softer_then_decays() {
     let mut c = fight(&[LEECH]);
-    c.enemies[0].intent = EnemyMove::LeechBite;
+    c.enemies[0].intent = crate::enemy::mire_leech::BITE;
     set_hand(&mut c, &[CardId::Sting]);
     play(&mut c, 0, Some(0));
     c.apply(Action::EndTurn).unwrap();
@@ -622,7 +622,7 @@ fn victory_ends_the_fight() {
 fn defeat_when_player_hp_hits_zero() {
     let mut c = fight(&[EnemyKind::RotHound]);
     c.player.hp = 4;
-    c.enemies[0].intent = EnemyMove::HoundLunge; // 3 x 2
+    c.enemies[0].intent = crate::enemy::rot_hound::LUNGE; // 3 x 2
     let events = c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.phase, Phase::Lost);
     assert_eq!(c.player.hp, 0);
@@ -632,7 +632,7 @@ fn defeat_when_player_hp_hits_zero() {
 #[test]
 fn howl_buffs_the_hound_and_weakens_the_player() {
     let mut c = fight(&[EnemyKind::RotHound]);
-    c.enemies[0].intent = EnemyMove::HoundHowl;
+    c.enemies[0].intent = crate::enemy::rot_hound::HOWL;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.enemies[0].statuses.get(Status::Strength), 1);
     // Vulnerable applied during the enemy turn lasts through the player's.
@@ -642,7 +642,7 @@ fn howl_buffs_the_hound_and_weakens_the_player() {
 #[test]
 fn wisp_block_protects_it_through_the_players_turn() {
     let mut c = fight(&[EnemyKind::BogWisp]);
-    c.enemies[0].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.enemies[0].block, 6);
     let hp = c.enemies[0].hp;
@@ -655,11 +655,11 @@ fn wisp_block_protects_it_through_the_players_turn() {
 #[test]
 fn intent_reflects_current_statuses() {
     let mut c = fight(&[LEECH]);
-    c.enemies[0].intent = EnemyMove::LeechBite;
+    c.enemies[0].intent = crate::enemy::mire_leech::BITE;
     assert_eq!(c.intent(0).attack, Some((5, 1)));
     c.player.statuses.add(Status::Vulnerable, 1);
     assert_eq!(c.intent(0).attack, Some((7, 1)));
-    c.enemies[0].intent = EnemyMove::LeechLatch;
+    c.enemies[0].intent = crate::enemy::mire_leech::LATCH;
     assert!(c.intent(0).debuff);
 }
 
@@ -1083,7 +1083,7 @@ fn miasma_stacks() {
 #[test]
 fn dusk_cloak_blocks_before_the_enemies_act() {
     let mut c = fight(&[LEECH]);
-    c.enemies[0].intent = EnemyMove::LeechBite; // 5 damage
+    c.enemies[0].intent = crate::enemy::mire_leech::BITE; // 5 damage
     set_hand(&mut c, &[CardId::DuskCloak]);
     play(&mut c, 0, None);
     let events = c.apply(Action::EndTurn).unwrap();
@@ -1149,7 +1149,7 @@ fn fangs_only_react_to_your_attacks() {
     c.enemies[0].hp = 99;
     c.enemies[0].statuses.add(Status::Poison, 3);
     // Poison ticking is not a hit of yours, and neither is Thorns.
-    c.enemies[0].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(poison_of(&c, 0), 2, "just the normal tick down");
 }
@@ -1774,7 +1774,7 @@ fn the_keeper_gets_2_energy_every_turn() {
     let mut c = keeper_fight(&[], &[LEECH]);
     assert_eq!(c.player.energy, 2);
     assert_eq!(c.energy_per_turn(), 2);
-    c.enemies[0].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.player.energy, 2);
 }
@@ -1793,11 +1793,11 @@ fn energy_next_turn_arrives_once() {
     play(&mut c, 0, None);
     assert_eq!(c.player.energy, 1);
     assert_eq!(c.player.statuses.get(Status::Energized), 2);
-    c.enemies[0].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.player.energy, 4);
     assert_eq!(c.player.statuses.get(Status::Energized), 0);
-    c.enemies[0].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.player.energy, 2, "only once");
 }
@@ -1830,7 +1830,7 @@ fn keeper_with(hand: &[CardId]) -> Combat {
 }
 
 fn end_harmlessly(c: &mut Combat) {
-    c.enemies[0].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER;
     c.apply(Action::EndTurn).unwrap();
 }
 
@@ -2273,7 +2273,7 @@ fn widows_comb_has_nothing_to_spread_to_for_the_last_enemy() {
 #[test]
 fn stillwater_pearl_keeps_block_across_turns() {
     let mut c = fight_relics(&[RelicId::StillwaterPearl], &[LEECH]);
-    c.enemies[0].intent = EnemyMove::WispFlicker; // not an attack
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER; // not an attack
     set_hand(&mut c, &[CardId::Shroud]);
     play(&mut c, 0, None);
     assert_eq!(c.player.block, 5);
@@ -2287,13 +2287,13 @@ fn stillwater_pearl_keeps_block_across_turns() {
 #[test]
 fn the_pearl_keeps_at_most_12_block() {
     let mut c = fight_relics(&[RelicId::StillwaterPearl], &[LEECH]);
-    c.enemies[0].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER;
     c.player.block = 30;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.player.block, KEPT_BLOCK);
     assert_eq!(KEPT_BLOCK, 12);
     c.player.block = 7;
-    c.enemies[0].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.player.block, 7, "less than the cap is all kept");
 }
@@ -2301,7 +2301,7 @@ fn the_pearl_keeps_at_most_12_block() {
 #[test]
 fn block_expires_normally_without_the_pearl() {
     let mut c = fight(&[LEECH]);
-    c.enemies[0].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER;
     set_hand(&mut c, &[CardId::Shroud]);
     play(&mut c, 0, None);
     c.apply(Action::EndTurn).unwrap();
@@ -2329,7 +2329,7 @@ fn overfull_satchel_draws_more_every_turn_but_hurts_once_per_combat() {
     let mut c = fight_relics(&[RelicId::OverfullSatchel], &[LEECH]);
     assert_eq!(c.hand.len(), 7);
     assert_eq!(c.player.hp, 77);
-    c.enemies[0].intent = EnemyMove::WispFlicker; // harmless
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER; // harmless
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.player.hp, 77, "not again at the next turn");
     assert_eq!(c.hand.len(), 7);
@@ -2354,7 +2354,7 @@ fn overfull_satchel_can_be_the_death_of_you() {
 #[test]
 fn gnaw_damage_is_soaked_by_block() {
     let mut c = fight(&[LEECH]);
-    c.enemies[0].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER;
     set_hand(&mut c, &[CardId::Gnaw, CardId::Gnaw]);
     c.player.block = 20;
     // Steadfast keeps Block across the turn change so the soak can be read off.
@@ -2368,7 +2368,7 @@ fn gnaw_damage_is_soaked_by_block() {
 #[test]
 fn gnaw_hurts_when_there_is_no_block() {
     let mut c = fight(&[LEECH]);
-    c.enemies[0].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER;
     set_hand(&mut c, &[CardId::Gnaw, CardId::Gnaw]);
     c.player.block = 0;
     let hp = c.player.hp;
@@ -2379,7 +2379,7 @@ fn gnaw_hurts_when_there_is_no_block() {
 #[test]
 fn haze_is_exhausted_at_end_of_turn_and_costs_nothing() {
     let mut c = fight(&[LEECH]);
-    c.enemies[0].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER;
     set_hand(&mut c, &[CardId::Haze]);
     let hp = c.player.hp;
     c.apply(Action::EndTurn).unwrap();
@@ -2391,11 +2391,11 @@ fn haze_is_exhausted_at_end_of_turn_and_costs_nothing() {
 #[test]
 fn torpor_slows_only_the_next_draw() {
     let mut c = fight(&[LEECH]);
-    c.enemies[0].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER;
     set_hand(&mut c, &[CardId::Torpor, CardId::Torpor]);
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.hand.len(), 1, "5 drawn, less 2 for each Torpor");
-    c.enemies[0].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.hand.len(), 5, "back to normal");
 }
@@ -2473,7 +2473,7 @@ fn acted(events: &[Event], enemy: usize) -> bool {
 #[test]
 fn burn_cannot_be_played_and_bites_at_the_end_of_your_turn() {
     let mut c = fight(&[LEECH]);
-    c.enemies[0].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER;
     set_hand(&mut c, &[CardId::Burn, CardId::Burn, CardId::Cut]);
     assert!(!c.can_play(0));
     assert_eq!(
@@ -2495,7 +2495,7 @@ fn burn_cannot_be_played_and_bites_at_the_end_of_your_turn() {
 #[test]
 fn burn_is_soaked_up_by_block() {
     let mut c = fight(&[LEECH]);
-    c.enemies[0].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER;
     set_hand(&mut c, &[CardId::Burn, CardId::Burn]);
     c.player.block = 3;
     c.apply(Action::EndTurn).unwrap();
@@ -2515,7 +2515,7 @@ fn burn_can_kill_and_can_be_discarded_away() {
     play(&mut c, 0, None);
     assert!(c.hand.is_empty(), "the only card left was discarded");
     assert!(c.discard.iter().any(|x| x.id == CardId::Burn));
-    c.enemies[0].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.player.hp, 80, "discarded in time, so it never bites");
 }
@@ -2523,7 +2523,7 @@ fn burn_can_kill_and_can_be_discarded_away() {
 #[test]
 fn dust_shuffles_a_burn_into_your_discard_pile() {
     let mut c = fight(&[EnemyKind::CinderMoth]);
-    c.enemies[0].intent = EnemyMove::MothDust;
+    c.enemies[0].intent = crate::enemy::cinder_moth::DUST;
     let events = c.apply(Action::EndTurn).unwrap();
     let burns = |c: &Combat| {
         c.hand
@@ -2545,7 +2545,7 @@ fn dust_shuffles_a_burn_into_your_discard_pile() {
 fn a_rat_steals_a_card_and_the_thief_gives_it_back_when_killed() {
     let mut c = fight(&[EnemyKind::GutterRat]);
     c.enemies[0].hp = 99;
-    c.enemies[0].intent = EnemyMove::RatSteal;
+    c.enemies[0].intent = crate::enemy::gutter_rat::STEAL_MOVE;
     let total = |c: &Combat| {
         c.hand.len()
             + c.draw.len()
@@ -2580,10 +2580,10 @@ fn a_rat_steals_a_card_and_the_thief_gives_it_back_when_killed() {
 fn a_rat_holding_a_card_does_not_steal_a_second_one() {
     let mut c = fight(&[EnemyKind::GutterRat]);
     c.enemies[0].hp = 99;
-    c.enemies[0].intent = EnemyMove::RatSteal;
+    c.enemies[0].intent = crate::enemy::gutter_rat::STEAL_MOVE;
     c.apply(Action::EndTurn).unwrap();
     let first = c.enemies[0].stolen;
-    c.enemies[0].intent = EnemyMove::RatSteal;
+    c.enemies[0].intent = crate::enemy::gutter_rat::STEAL_MOVE;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.enemies[0].stolen, first);
 }
@@ -2591,7 +2591,7 @@ fn a_rat_holding_a_card_does_not_steal_a_second_one() {
 #[test]
 fn stealing_from_empty_piles_does_nothing() {
     let mut c = fight(&[EnemyKind::GutterRat]);
-    c.enemies[0].intent = EnemyMove::RatSteal;
+    c.enemies[0].intent = crate::enemy::gutter_rat::STEAL_MOVE;
     c.draw.clear();
     c.discard.clear();
     c.hand.clear();
@@ -2627,7 +2627,7 @@ fn thorns_still_bite_when_the_blow_kills_and_poison_never_triggers_them() {
     c.enemies[0].hp = 50;
     c.enemies[0].statuses.add(Status::Thorns, 3);
     c.enemies[0].statuses.add(Status::Poison, 5);
-    c.enemies[0].intent = EnemyMove::WardenGuard;
+    c.enemies[0].intent = crate::enemy::drowned_warden::GUARD;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.player.hp, 80, "poison ticks don't count as attacks");
 }
@@ -2642,7 +2642,7 @@ fn thorny_fight(intent: EnemyMove) -> Combat {
 
 #[test]
 fn an_enemy_that_hits_you_takes_your_thorns() {
-    let mut c = thorny_fight(EnemyMove::LeechBite);
+    let mut c = thorny_fight(crate::enemy::mire_leech::BITE);
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.enemies[0].hp, 47);
     assert_eq!(c.player.hp, 75);
@@ -2650,7 +2650,7 @@ fn an_enemy_that_hits_you_takes_your_thorns() {
 
 #[test]
 fn thorns_reflect_when_block_stops_the_whole_hit() {
-    let mut c = thorny_fight(EnemyMove::LeechBite);
+    let mut c = thorny_fight(crate::enemy::mire_leech::BITE);
     c.apply_status(Combatant::Player, Status::Steadfast, 50);
     c.player.block = 50;
     c.apply(Action::EndTurn).unwrap();
@@ -2660,7 +2660,7 @@ fn thorns_reflect_when_block_stops_the_whole_hit() {
 
 #[test]
 fn thorns_reflect_per_hit_of_a_multi_hit_attack() {
-    let mut c = thorny_fight(EnemyMove::HarrierDive);
+    let mut c = thorny_fight(crate::enemy::gale_harrier::DIVE);
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.enemies[0].hp, 41);
 }
@@ -2669,7 +2669,7 @@ fn thorns_reflect_per_hit_of_a_multi_hit_attack() {
 fn thorns_reflect_when_the_mushroom_takes_the_hit() {
     let mut c = fight(&[LEECH]);
     c.enemies[0].hp = 50;
-    c.enemies[0].intent = EnemyMove::LeechBite;
+    c.enemies[0].intent = crate::enemy::mire_leech::BITE;
     c.player.statuses.add(Status::Thorns, 2);
     c.plant_mush(10);
     c.player.block = 2;
@@ -2682,7 +2682,7 @@ fn thorns_reflect_when_the_mushroom_takes_the_hit() {
 
 #[test]
 fn poison_burn_and_gnaw_do_not_trigger_your_thorns() {
-    let mut c = thorny_fight(EnemyMove::WispFlicker);
+    let mut c = thorny_fight(crate::enemy::bog_wisp::FLICKER);
     c.player.statuses.add(Status::Poison, 2);
     set_hand(&mut c, &[CardId::Burn, CardId::Gnaw]);
     c.apply(Action::EndTurn).unwrap();
@@ -2692,7 +2692,7 @@ fn poison_burn_and_gnaw_do_not_trigger_your_thorns() {
 
 #[test]
 fn the_attackers_block_soaks_your_thorns() {
-    let mut c = thorny_fight(EnemyMove::LeechBite);
+    let mut c = thorny_fight(crate::enemy::mire_leech::BITE);
     // Enemy Block is cleared as its turn starts, so act directly.
     c.enemies[0].block = 2;
     c.enemy_act(0);
@@ -2703,8 +2703,8 @@ fn the_attackers_block_soaks_your_thorns() {
 fn thorns_can_kill_the_attacker_and_stop_its_remaining_hits() {
     let mut c = fight(&[LEECH, EnemyKind::GutterRat]);
     c.enemies[0].hp = 3;
-    c.enemies[0].intent = EnemyMove::HarrierDive; // 6 x 3
-    c.enemies[1].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::gale_harrier::DIVE; // 6 x 3
+    c.enemies[1].intent = crate::enemy::bog_wisp::FLICKER;
     c.player.statuses.add(Status::Thorns, 3);
     c.apply(Action::EndTurn).unwrap();
     assert!(!c.enemies[0].is_alive());
@@ -2715,8 +2715,8 @@ fn thorns_can_kill_the_attacker_and_stop_its_remaining_hits() {
 fn an_attacker_killed_by_thorns_does_not_finish_its_move() {
     let mut c = fight(&[EnemyKind::Sexton, EnemyKind::GutterRat]);
     c.enemies[0].hp = 3;
-    c.enemies[0].intent = EnemyMove::SextonTithe; // Attack 7, then add Gnaw
-    c.enemies[1].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::sexton::TITHE; // Attack 7, then add Gnaw
+    c.enemies[1].intent = crate::enemy::bog_wisp::FLICKER;
     c.player.statuses.add(Status::Thorns, 3);
     set_hand(&mut c, &[]);
     c.apply(Action::EndTurn).unwrap();
@@ -2727,7 +2727,7 @@ fn an_attacker_killed_by_thorns_does_not_finish_its_move() {
 
 #[test]
 fn thorns_that_kill_the_last_enemy_win_the_fight() {
-    let mut c = thorny_fight(EnemyMove::LeechBite);
+    let mut c = thorny_fight(crate::enemy::mire_leech::BITE);
     c.enemies[0].hp = 3;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.phase, Phase::Won);
@@ -2735,7 +2735,7 @@ fn thorns_that_kill_the_last_enemy_win_the_fight() {
 
 #[test]
 fn the_intent_preview_does_not_change_the_fight() {
-    let c = thorny_fight(EnemyMove::HarrierDive);
+    let c = thorny_fight(crate::enemy::gale_harrier::DIVE);
     let (hp, enemy_hp) = (c.player.hp, c.enemies[0].hp);
     let _ = c.enemy_turn_preview();
     let _ = c.intent(0);
@@ -2745,12 +2745,12 @@ fn the_intent_preview_does_not_change_the_fight() {
 #[test]
 fn the_warden_gains_thorns_when_it_guards() {
     let mut c = fight(&[EnemyKind::DrownedWarden]);
-    assert_eq!(c.enemies[0].intent, EnemyMove::WardenGuard);
+    assert_eq!(c.enemies[0].intent, crate::enemy::drowned_warden::GUARD);
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.enemies[0].statuses.get(Status::Thorns), 1);
-    assert_eq!(c.enemies[0].intent, EnemyMove::WardenSmash);
+    assert_eq!(c.enemies[0].intent, crate::enemy::drowned_warden::SMASH);
     c.apply(Action::EndTurn).unwrap();
-    assert_eq!(c.enemies[0].intent, EnemyMove::WardenGuard);
+    assert_eq!(c.enemies[0].intent, crate::enemy::drowned_warden::GUARD);
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.enemies[0].statuses.get(Status::Thorns), 2, "it stacks");
 }
@@ -2765,7 +2765,7 @@ fn the_pilgrim_grows_stronger_every_turn() {
         200,
         &[EnemyKind::HollowPilgrim],
     );
-    assert_eq!(c.enemies[0].intent, EnemyMove::PilgrimChant);
+    assert_eq!(c.enemies[0].intent, crate::enemy::hollow_pilgrim::CHANT);
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.enemies[0].statuses.get(Status::Ritual), 1);
     assert_eq!(c.enemies[0].statuses.get(Status::Strength), 1);
@@ -2780,9 +2780,9 @@ fn the_pilgrim_grows_stronger_every_turn() {
 #[test]
 fn croak_strengthens_the_toads_allies_but_not_the_toad() {
     let mut c = fight(&[EnemyKind::LanternToad, LEECH, EnemyKind::RotHound]);
-    c.enemies[0].intent = EnemyMove::ToadCroak;
-    c.enemies[1].intent = EnemyMove::WispFlicker;
-    c.enemies[2].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::lantern_toad::CROAK;
+    c.enemies[1].intent = crate::enemy::bog_wisp::FLICKER;
+    c.enemies[2].intent = crate::enemy::bog_wisp::FLICKER;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.enemies[0].statuses.get(Status::Strength), 0);
     assert_eq!(c.enemies[1].statuses.get(Status::Strength), 1);
@@ -2794,7 +2794,7 @@ fn croak_strengthens_the_toads_allies_but_not_the_toad() {
 fn croak_skips_the_dead() {
     let mut c = fight(&[EnemyKind::LanternToad, LEECH]);
     c.enemies[1].hp = 0;
-    c.enemies[0].intent = EnemyMove::ToadCroak;
+    c.enemies[0].intent = crate::enemy::lantern_toad::CROAK;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.enemies[1].statuses.get(Status::Strength), 0);
 }
@@ -2857,7 +2857,7 @@ fn the_field_never_grows_past_the_limit() {
 fn spawned_enemies_are_stunned_and_skip_their_first_turn() {
     let mut c = fight(&[EnemyKind::SporeCluster, LEECH]);
     c.enemies[0].hp = 3;
-    c.enemies[1].intent = EnemyMove::WispFlicker;
+    c.enemies[1].intent = crate::enemy::bog_wisp::FLICKER;
     set_hand(&mut c, &[CardId::Cut]);
     play(&mut c, 0, Some(0));
     for slot in [0, 2] {
@@ -2876,8 +2876,8 @@ fn spawned_enemies_are_stunned_and_skip_their_first_turn() {
 #[test]
 fn poison_still_hurts_a_stunned_enemy() {
     let mut c = fight(&[LEECH, LEECH]);
-    c.enemies[0].intent = EnemyMove::WispFlicker;
-    c.enemies[1].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER;
+    c.enemies[1].intent = crate::enemy::bog_wisp::FLICKER;
     c.enemies[0].statuses.add(Status::Stunned, 1);
     c.enemies[0].statuses.add(Status::Poison, 3);
     let hp = c.enemies[0].hp;
@@ -2891,7 +2891,7 @@ fn poison_still_hurts_a_stunned_enemy() {
 #[test]
 fn poison_can_kill_a_stunned_enemy() {
     let mut c = fight(&[LEECH]);
-    c.enemies[0].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER;
     c.enemies[0].statuses.add(Status::Stunned, 1);
     c.enemies[0].statuses.add(Status::Poison, 99);
     c.apply(Action::EndTurn).unwrap();
@@ -2931,7 +2931,7 @@ fn a_cluster_killed_by_poison_on_its_turn_spawns_a_sporeling_that_waits() {
     let mut c = fight(&[EnemyKind::SporeCluster, LEECH]);
     c.enemies[0].hp = 1;
     c.enemies[0].statuses.add(Status::Poison, 5);
-    c.enemies[1].intent = EnemyMove::WispFlicker;
+    c.enemies[1].intent = crate::enemy::bog_wisp::FLICKER;
     let events = c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.enemies[0].kind, EnemyKind::Sporeling);
     assert!(!acted(&events, 0), "a newcomer sits out its first phase");
@@ -3028,8 +3028,8 @@ fn mother_mire_raises_a_fallen_leech_and_it_waits_a_turn() {
     play(&mut c, 0, Some(0));
     assert!(!c.enemies[0].is_alive());
     c.enemies[1].hp = 999;
-    c.enemies[1].intent = EnemyMove::MireSummon;
-    c.enemies[2].intent = EnemyMove::WispFlicker;
+    c.enemies[1].intent = crate::enemy::mother_mire::SUMMON;
+    c.enemies[2].intent = crate::enemy::bog_wisp::FLICKER;
     let events = c.apply(Action::EndTurn).unwrap();
     assert!(events.contains(&Event::EnemySpawned {
         enemy: 0,
@@ -3051,7 +3051,7 @@ fn summoned_enemies_are_minions_and_flee_when_the_last_other_enemy_falls() {
     set_hand(&mut c, &[CardId::Cut, CardId::Cut]);
     play(&mut c, 0, Some(0));
     play(&mut c, 0, Some(2));
-    c.enemies[1].intent = EnemyMove::MireSummon;
+    c.enemies[1].intent = crate::enemy::mother_mire::SUMMON;
     c.apply(Action::EndTurn).unwrap();
     assert!(c.enemies[0].is_alive() && c.enemies[0].minion);
     assert!(!c.enemies[1].minion);
@@ -3086,9 +3086,9 @@ fn block_is_used_up_by_the_enemies_in_order() {
         EnemyKind::RotHound,
         EnemyKind::HollowPilgrim,
     ]);
-    c.enemies[0].intent = EnemyMove::HoundLunge; // 3 x 2 = 6
-    c.enemies[1].intent = EnemyMove::HoundLunge;
-    c.enemies[2].intent = EnemyMove::PilgrimChant; // no attack
+    c.enemies[0].intent = crate::enemy::rot_hound::LUNGE; // 3 x 2 = 6
+    c.enemies[1].intent = crate::enemy::rot_hound::LUNGE;
+    c.enemies[2].intent = crate::enemy::hollow_pilgrim::CHANT; // no attack
     c.player.block = 0;
     assert_eq!(c.attacks_getting_through(), vec![true, true, false]);
     c.player.block = 6;
@@ -3109,8 +3109,8 @@ fn a_summon_into_a_slot_she_has_not_reached_yet_also_waits() {
     c.enemies[2].hp = 1;
     set_hand(&mut c, &[CardId::Cut]);
     play(&mut c, 0, Some(2));
-    c.enemies[0].intent = EnemyMove::WispFlicker;
-    c.enemies[1].intent = EnemyMove::MireSummon;
+    c.enemies[0].intent = crate::enemy::bog_wisp::FLICKER;
+    c.enemies[1].intent = crate::enemy::mother_mire::SUMMON;
     let events = c.apply(Action::EndTurn).unwrap();
     assert!(c.enemies[2].is_alive());
     assert!(!acted(&events, 2), "slot 2 comes after hers but is new");
@@ -3119,7 +3119,7 @@ fn a_summon_into_a_slot_she_has_not_reached_yet_also_waits() {
 #[test]
 fn mother_mire_cannot_summon_without_a_free_slot() {
     let mut c = boss_fight();
-    c.enemies[1].intent = EnemyMove::MireSummon;
+    c.enemies[1].intent = crate::enemy::mother_mire::SUMMON;
     let before = kinds_alive(&c);
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(kinds_alive(&c), before);
@@ -3129,10 +3129,18 @@ fn mother_mire_cannot_summon_without_a_free_slot() {
 fn mother_mire_lands_her_big_blow_on_the_fourth_turn() {
     let mut c = boss_fight();
     for turn in 1..=3 {
-        assert_ne!(c.enemies[1].intent, EnemyMove::MireCrush, "turn {turn}");
+        assert_ne!(
+            c.enemies[1].intent,
+            crate::enemy::mother_mire::CRUSH,
+            "turn {turn}"
+        );
         c.apply(Action::EndTurn).unwrap();
     }
-    assert_eq!(c.enemies[1].intent, EnemyMove::MireCrush, "telegraphed");
+    assert_eq!(
+        c.enemies[1].intent,
+        crate::enemy::mother_mire::CRUSH,
+        "telegraphed"
+    );
     let intent = c.intent(1);
     let (dmg, hits) = intent.attack.unwrap();
     assert_eq!(hits, 1);
@@ -3141,17 +3149,17 @@ fn mother_mire_lands_her_big_blow_on_the_fourth_turn() {
     let events = c.apply(Action::EndTurn).unwrap();
     assert!(events.contains(&Event::EnemyActed {
         enemy: 1,
-        mv: EnemyMove::MireCrush
+        mv: crate::enemy::mother_mire::CRUSH
     }));
     assert!(hp - c.player.hp >= 24);
     // And it is not the next turn's move.
-    assert_ne!(c.enemies[1].intent, EnemyMove::MireCrush);
+    assert_ne!(c.enemies[1].intent, crate::enemy::mother_mire::CRUSH);
 }
 
 #[test]
 fn the_crush_drains_strength_and_you_can_end_up_below_zero() {
     let mut c = boss_fight();
-    c.enemies[1].intent = EnemyMove::MireCrush;
+    c.enemies[1].intent = crate::enemy::mother_mire::CRUSH;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.player.statuses.get(Status::Strength), -1);
     set_hand(&mut c, &[CardId::Cut]);
@@ -3163,9 +3171,9 @@ fn the_crush_drains_strength_and_you_can_end_up_below_zero() {
 #[test]
 fn her_ordinary_moves_do_not_drain_strength() {
     for mv in [
-        EnemyMove::MireLash,
-        EnemyMove::MireFrenzy,
-        EnemyMove::MireSummon,
+        crate::enemy::mother_mire::LASH,
+        crate::enemy::mother_mire::FRENZY,
+        crate::enemy::mother_mire::SUMMON,
     ] {
         let mut c = boss_fight();
         c.enemies[1].intent = mv;
@@ -3178,8 +3186,8 @@ fn her_ordinary_moves_do_not_drain_strength() {
 fn enemies_cannot_drain_your_strength_below_the_floor() {
     let mut c = fight(&[EnemyKind::TombWight, LEECH]);
     for _ in 0..10 {
-        c.enemies[0].intent = EnemyMove::WightDrain;
-        c.enemies[1].intent = EnemyMove::WispFlicker;
+        c.enemies[0].intent = crate::enemy::tomb_wight::DRAIN;
+        c.enemies[1].intent = crate::enemy::bog_wisp::FLICKER;
         c.apply(Action::EndTurn).unwrap();
         c.player.hp = c.player.max_hp;
     }
@@ -3190,7 +3198,7 @@ fn enemies_cannot_drain_your_strength_below_the_floor() {
     // Strength you lost some other way is not made worse, nor is it restored.
     let now = c.player.statuses.get(Status::Strength);
     c.player.statuses.add(Status::Strength, -7 - now);
-    c.enemies[0].intent = EnemyMove::WightDrain;
+    c.enemies[0].intent = crate::enemy::tomb_wight::DRAIN;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.player.statuses.get(Status::Strength), -7);
 }
@@ -3198,8 +3206,8 @@ fn enemies_cannot_drain_your_strength_below_the_floor() {
 #[test]
 fn the_marsh_crawlers_spit_leaves_you_vulnerable_but_never_poisons() {
     let mut c = fight(&[EnemyKind::MarshCrawler, LEECH]);
-    c.enemies[0].intent = EnemyMove::CrawlerSpit;
-    c.enemies[1].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::marsh_crawler::SPIT;
+    c.enemies[1].intent = crate::enemy::bog_wisp::FLICKER;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.player.statuses.get(Status::Vulnerable), 1);
     assert_eq!(c.player.statuses.get(Status::Poison), 0);
@@ -3209,8 +3217,8 @@ fn the_marsh_crawlers_spit_leaves_you_vulnerable_but_never_poisons() {
 #[test]
 fn the_ash_wretchs_cough_frails_you_but_never_poisons() {
     let mut c = fight(&[EnemyKind::AshWretch, LEECH]);
-    c.enemies[0].intent = EnemyMove::WretchCough;
-    c.enemies[1].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::ash_wretch::COUGH;
+    c.enemies[1].intent = crate::enemy::bog_wisp::FLICKER;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.player.statuses.get(Status::Frail), 2);
     assert_eq!(c.player.statuses.get(Status::Poison), 0);
@@ -3220,19 +3228,19 @@ fn the_ash_wretchs_cough_frails_you_but_never_poisons() {
 #[test]
 fn the_candle_wraith_shields_and_frails_you() {
     let mut c = fight(&[EnemyKind::CandleWraith, LEECH]);
-    c.enemies[0].intent = EnemyMove::WraithHex;
+    c.enemies[0].intent = crate::enemy::candle_wraith::HEX;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.player.statuses.get(Status::Frail), 1);
     assert_eq!(c.enemies[0].block, 4);
-    let i = c.intent_for(0, EnemyMove::WraithRake);
+    let i = c.intent_for(0, crate::enemy::candle_wraith::RAKE);
     assert_eq!(i.attack, Some((3, 2)));
 }
 
 #[test]
 fn the_soot_hags_hex_weakens_and_frails_but_never_poisons() {
     let mut c = fight(&[EnemyKind::SootHag, LEECH]);
-    c.enemies[0].intent = EnemyMove::HagHex;
-    c.enemies[1].intent = EnemyMove::WispFlicker;
+    c.enemies[0].intent = crate::enemy::soot_hag::HEX;
+    c.enemies[1].intent = crate::enemy::bog_wisp::FLICKER;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.player.statuses.get(Status::Weak), 1);
     assert_eq!(c.player.statuses.get(Status::Frail), 1);
@@ -3248,18 +3256,19 @@ fn the_tallow_brute_cleaves_twice_then_roars() {
         ..AiCtx::default()
     };
     let moves: Vec<EnemyMove> = (1..=6)
-        .map(|t| EnemyKind::TallowBrute.next_move(EnemyMove::BruteCleave, &ctx(t), &mut rng))
+        .map(|t| {
+            EnemyKind::TallowBrute.next_move(crate::enemy::tallow_brute::CLEAVE, &ctx(t), &mut rng)
+        })
         .collect();
-    use EnemyMove::*;
     assert_eq!(
         moves,
         vec![
-            BruteCleave,
-            BruteRoar,
-            BruteCleave,
-            BruteCleave,
-            BruteRoar,
-            BruteCleave
+            crate::enemy::tallow_brute::CLEAVE,
+            crate::enemy::tallow_brute::ROAR,
+            crate::enemy::tallow_brute::CLEAVE,
+            crate::enemy::tallow_brute::CLEAVE,
+            crate::enemy::tallow_brute::ROAR,
+            crate::enemy::tallow_brute::CLEAVE
         ]
     );
 }
@@ -3267,9 +3276,11 @@ fn the_tallow_brute_cleaves_twice_then_roars() {
 #[test]
 fn the_hexed_stag_follows_its_telegraphed_cycle() {
     let mut rng = Seed::from_bits(1).stream(Stream::Encounters);
-    use EnemyMove::*;
-    assert_eq!(EnemyKind::HexedStag.first_move(&mut rng), StagBellow);
-    let mut prev = StagBellow;
+    assert_eq!(
+        EnemyKind::HexedStag.first_move(&mut rng),
+        crate::enemy::hexed_stag::BELLOW
+    );
+    let mut prev = crate::enemy::hexed_stag::BELLOW;
     let mut seen = vec![prev];
     for turns in 1..=6u32 {
         let ctx = AiCtx {
@@ -3282,7 +3293,13 @@ fn the_hexed_stag_follows_its_telegraphed_cycle() {
     assert_eq!(
         seen,
         vec![
-            StagBellow, StagGore, StagCharge, StagBellow, StagGore, StagCharge, StagBellow
+            crate::enemy::hexed_stag::BELLOW,
+            crate::enemy::hexed_stag::GORE,
+            crate::enemy::hexed_stag::CHARGE,
+            crate::enemy::hexed_stag::BELLOW,
+            crate::enemy::hexed_stag::GORE,
+            crate::enemy::hexed_stag::CHARGE,
+            crate::enemy::hexed_stag::BELLOW
         ]
     );
 }
@@ -3290,14 +3307,14 @@ fn the_hexed_stag_follows_its_telegraphed_cycle() {
 #[test]
 fn intents_describe_the_new_moves() {
     let mut c = fight(&[EnemyKind::GutterRat]);
-    c.enemies[0].intent = EnemyMove::RatSteal;
+    c.enemies[0].intent = crate::enemy::gutter_rat::STEAL_MOVE;
     let i = c.intent(0);
     assert!(i.steal && i.attack.is_some());
     let mut c = fight(&[EnemyKind::CinderMoth]);
-    c.enemies[0].intent = EnemyMove::MothDust;
+    c.enemies[0].intent = crate::enemy::cinder_moth::DUST;
     assert!(c.intent(0).debuff);
     let mut c = boss_fight();
-    c.enemies[1].intent = EnemyMove::MireSummon;
+    c.enemies[1].intent = crate::enemy::mother_mire::SUMMON;
     let i = c.intent(1);
     assert!(i.summon && i.block);
 }
@@ -3527,10 +3544,13 @@ fn enemy_debuffs_wear_off_after_the_last_enemy_has_acted() {
 #[test]
 fn the_damage_an_intent_shows_is_the_damage_you_take_with_vulnerable() {
     let mut c = fight_relics(&[], &[LEECH]);
-    c.enemies[0].intent = EnemyMove::LeechBite;
+    c.enemies[0].intent = crate::enemy::mire_leech::BITE;
     c.player.statuses.add(Status::Vulnerable, 1);
     c.player.block = 0;
-    let (shown, hits) = c.intent_for(0, EnemyMove::LeechBite).attack.unwrap();
+    let (shown, hits) = c
+        .intent_for(0, crate::enemy::mire_leech::BITE)
+        .attack
+        .unwrap();
     let hp = c.player.hp;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(
@@ -3548,11 +3568,11 @@ fn the_damage_an_intent_shows_is_the_damage_you_take_with_vulnerable() {
 #[test]
 fn your_debuffs_wear_down_one_stack_per_enemy_turn() {
     let mut c = fight_relics(&[], &[LEECH]);
-    c.enemies[0].intent = EnemyMove::LeechBite;
+    c.enemies[0].intent = crate::enemy::mire_leech::BITE;
     c.player.statuses.add(Status::Weak, 2);
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.player.statuses.get(Status::Weak), 1);
-    c.enemies[0].intent = EnemyMove::LeechBite;
+    c.enemies[0].intent = crate::enemy::mire_leech::BITE;
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.player.statuses.get(Status::Weak), 0);
 }
@@ -3560,8 +3580,11 @@ fn your_debuffs_wear_down_one_stack_per_enemy_turn() {
 #[test]
 fn murk_counts_towards_what_the_intents_say_gets_through() {
     let mut c = fight_relics(&[RelicId::MourningVeil], &[LEECH]);
-    c.enemies[0].intent = EnemyMove::LeechBite;
-    let (dmg, hits) = c.intent_for(0, EnemyMove::LeechBite).attack.unwrap();
+    c.enemies[0].intent = crate::enemy::mire_leech::BITE;
+    let (dmg, hits) = c
+        .intent_for(0, crate::enemy::mire_leech::BITE)
+        .attack
+        .unwrap();
     let total = dmg * hits as i32;
     c.player.block = total - 2;
     assert_eq!(
@@ -3577,7 +3600,7 @@ fn murk_counts_towards_what_the_intents_say_gets_through() {
 fn intents_include_what_a_poison_tick_sets_off_before_the_enemy_acts() {
     use crate::enemy::phase_for;
     let mut c = fight_relics(&[], &[EnemyKind::CairnKing]);
-    c.enemies[0].intent = EnemyMove::KingDecree;
+    c.enemies[0].intent = crate::enemy::cairn_king::DECREE;
     c.enemies[0].statuses.add(Status::Poison, 5);
     let max = c.enemies[0].max_hp;
     // Just above the line where the next phase begins, so the tick crosses it.
@@ -3586,7 +3609,10 @@ fn intents_include_what_a_poison_tick_sets_off_before_the_enemy_acts() {
         .find(|&h| phase_for(h, max) == 1 && phase_for(h - 5, max) == 2)
         .expect("some hp where five Poison crosses a phase");
     c.enemies[0].hp = hp;
-    let plain = c.intent_for(0, EnemyMove::KingDecree).attack.unwrap();
+    let plain = c
+        .intent_for(0, crate::enemy::cairn_king::DECREE)
+        .attack
+        .unwrap();
     let shown = c.intent(0).attack.unwrap();
     assert_eq!(
         shown.0,
@@ -3616,7 +3642,6 @@ fn end_turn_bare(c: &mut Combat) {
 
 #[test]
 fn the_sexton_digs_before_every_interment() {
-    use EnemyMove::*;
     let mut c = sexton_fight();
     let mut seen = vec![c.enemies[0].intent];
     (0..7).for_each(|_| {
@@ -3626,14 +3651,14 @@ fn the_sexton_digs_before_every_interment() {
     assert_eq!(
         seen,
         vec![
-            SextonTithe,
-            SextonKnell,
-            SextonDig,
-            SextonInterment,
-            SextonTithe,
-            SextonKnell,
-            SextonDig,
-            SextonInterment
+            crate::enemy::sexton::TITHE,
+            crate::enemy::sexton::KNELL,
+            crate::enemy::sexton::DIG,
+            crate::enemy::sexton::INTERMENT,
+            crate::enemy::sexton::TITHE,
+            crate::enemy::sexton::KNELL,
+            crate::enemy::sexton::DIG,
+            crate::enemy::sexton::INTERMENT
         ]
     );
 }
@@ -3655,7 +3680,7 @@ fn sexton_dig_cycle(phase: u8, hp_fraction_num: i32) -> (EnemyMove, EnemyMove) {
 fn the_sexton_digs_before_every_interment_in_phase_two() {
     assert_eq!(
         sexton_dig_cycle(2, 50),
-        (EnemyMove::SextonDig, EnemyMove::SextonInterment)
+        (crate::enemy::sexton::DIG, crate::enemy::sexton::INTERMENT)
     );
 }
 
@@ -3663,7 +3688,7 @@ fn the_sexton_digs_before_every_interment_in_phase_two() {
 fn the_sexton_digs_before_every_interment_in_phase_three() {
     assert_eq!(
         sexton_dig_cycle(3, 20),
-        (EnemyMove::SextonDig, EnemyMove::SextonInterment)
+        (crate::enemy::sexton::DIG, crate::enemy::sexton::INTERMENT)
     );
 }
 
@@ -3689,7 +3714,7 @@ fn interment_has_no_frail_and_hits_for_24_plus_strength() {
 #[test]
 fn the_sexton_tithe_scythe_and_knell_have_the_new_numbers() {
     assert_eq!(
-        EnemyMove::SextonTithe.effects(),
+        crate::enemy::sexton::TITHE.effects(),
         vec![
             Effect::Damage { amount: 7, hits: 1 },
             Effect::AddToDiscard {
@@ -3699,11 +3724,11 @@ fn the_sexton_tithe_scythe_and_knell_have_the_new_numbers() {
         ]
     );
     assert_eq!(
-        EnemyMove::SextonScythe.effects(),
+        crate::enemy::sexton::SCYTHE.effects(),
         vec![Effect::Damage { amount: 4, hits: 3 }]
     );
     assert_eq!(
-        EnemyMove::SextonKnell.effects(),
+        crate::enemy::sexton::KNELL.effects(),
         vec![
             Effect::Block(14),
             Effect::Apply {
@@ -3713,7 +3738,7 @@ fn the_sexton_tithe_scythe_and_knell_have_the_new_numbers() {
         ]
     );
     assert_eq!(
-        EnemyMove::SextonDig.effects(),
+        crate::enemy::sexton::DIG.effects(),
         vec![
             Effect::Block(14),
             Effect::ApplySelf {
@@ -3733,7 +3758,7 @@ fn three_cycles_of_digs_give_six_strength() {
 
 #[test]
 fn the_cairn_king_entombs_for_26() {
-    let attack = EnemyMove::KingEntomb
+    let attack = crate::enemy::cairn_king::ENTOMB
         .effects()
         .into_iter()
         .find_map(|a| match a {
@@ -3746,17 +3771,30 @@ fn the_cairn_king_entombs_for_26() {
 #[test]
 fn only_one_crawler_heaves_on_the_entomb_turn() {
     use EnemyKind::*;
-    use EnemyMove::*;
     let mut c = fight(&[CairnCrawler, CairnKing, CairnCrawler]);
     c.player.hp = 99999;
     c.player.max_hp = 99999;
     let intents = |c: &Combat| c.enemies.iter().map(|e| e.intent).collect::<Vec<_>>();
-    assert_eq!(intents(&c), vec![CairnHarden, KingGuard, CairnHeave]);
+    assert_eq!(
+        intents(&c),
+        vec![
+            crate::enemy::cairn_crawler::HARDEN,
+            crate::enemy::cairn_king::GUARD,
+            crate::enemy::cairn_crawler::HEAVE
+        ]
+    );
     (0..3).for_each(|_| {
         c.player.block = 99999;
         end_turn_bare(&mut c);
     });
-    assert_eq!(intents(&c), vec![CairnHeave, KingEntomb, CairnHarden]);
+    assert_eq!(
+        intents(&c),
+        vec![
+            crate::enemy::cairn_crawler::HEAVE,
+            crate::enemy::cairn_king::ENTOMB,
+            crate::enemy::cairn_crawler::HARDEN
+        ]
+    );
 }
 
 #[test]
@@ -3770,6 +3808,9 @@ fn other_crawler_fights_still_open_with_harden() {
     .for_each(|lineup| {
         let c = fight(lineup);
         let crawler = lineup.iter().position(|&k| k == CairnCrawler).unwrap();
-        assert_eq!(c.enemies[crawler].intent, EnemyMove::CairnHarden);
+        assert_eq!(
+            c.enemies[crawler].intent,
+            crate::enemy::cairn_crawler::HARDEN
+        );
     });
 }

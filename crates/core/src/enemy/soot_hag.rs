@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct SootHag;
+
+pub const HEX: EnemyMove = EnemyMove::new(EnemyKind::SootHag, 0);
+pub const CLAW: EnemyMove = EnemyMove::new(EnemyKind::SootHag, 1);
 
 impl EnemySpec for SootHag {
     fn kind(&self) -> EnemyKind {
@@ -29,39 +31,28 @@ impl EnemySpec for SootHag {
             "  ·   ·",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::HagHex, EnemyMove::HagClaw]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::HagHex => "Hex",
-            EnemyMove::HagClaw => "Claw",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::HagHex => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Hex", |s| {
                 s.apply(Status::Frail, 1).apply(Status::Weak, 1);
-            }
-            EnemyMove::HagClaw => {
+            }),
+            MoveDef::new("Claw", |s| {
                 s.damage(12, 1);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::HagHex
+        HEX
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            HagHex => HagClaw,
+            HEX => CLAW,
             _ => {
                 if rng.chance(35) {
-                    HagHex
+                    HEX
                 } else {
-                    HagClaw
+                    CLAW
                 }
             }
         }

@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct GravelGhoul;
+
+pub const CLAW: EnemyMove = EnemyMove::new(EnemyKind::GravelGhoul, 0);
+pub const GORGE: EnemyMove = EnemyMove::new(EnemyKind::GravelGhoul, 1);
 
 impl EnemySpec for GravelGhoul {
     fn kind(&self) -> EnemyKind {
@@ -29,39 +31,28 @@ impl EnemySpec for GravelGhoul {
             "╰┬┬╯    ╰┬┬╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::GhoulClaw, EnemyMove::GhoulGorge]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::GhoulClaw => "Claw",
-            EnemyMove::GhoulGorge => "Gorge",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::GhoulClaw => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Claw", |s| {
                 s.damage(10, 1);
-            }
-            EnemyMove::GhoulGorge => {
+            }),
+            MoveDef::new("Gorge", |s| {
                 s.apply_self(Status::Strength, 1).block(6);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::GhoulClaw
+        CLAW
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            GhoulGorge => GhoulClaw,
+            GORGE => CLAW,
             _ => {
                 if rng.chance(35) {
-                    GhoulGorge
+                    GORGE
                 } else {
-                    GhoulClaw
+                    CLAW
                 }
             }
         }

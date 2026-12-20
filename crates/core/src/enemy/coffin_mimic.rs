@@ -1,9 +1,11 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
-use crate::effect::Script;
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct CoffinMimic;
+
+pub const SNAP: EnemyMove = EnemyMove::new(EnemyKind::CoffinMimic, 0);
+pub const LID: EnemyMove = EnemyMove::new(EnemyKind::CoffinMimic, 1);
 
 impl EnemySpec for CoffinMimic {
     fn kind(&self) -> EnemyKind {
@@ -28,39 +30,28 @@ impl EnemySpec for CoffinMimic {
             "╰╵──────╵╯",
         ]
     }
-    fn moves(&self) -> &'static [EnemyMove] {
-        &[EnemyMove::MimicSnap, EnemyMove::MimicLid]
-    }
-    fn move_name(&self, mv: EnemyMove) -> &'static str {
-        match mv {
-            EnemyMove::MimicSnap => "Snap",
-            EnemyMove::MimicLid => "Lid Shut",
-            _ => "",
-        }
-    }
-    fn script(&self, mv: EnemyMove, s: &mut Script) {
-        match mv {
-            EnemyMove::MimicSnap => {
+    fn moves(&self) -> &'static [MoveDef] {
+        const MOVES: &[MoveDef] = &[
+            MoveDef::new("Snap", |s| {
                 s.damage(14, 1);
-            }
-            EnemyMove::MimicLid => {
+            }),
+            MoveDef::new("Lid Shut", |s| {
                 s.block(12).apply_self(Status::Thorns, 2);
-            }
-            _ => {}
-        }
+            }),
+        ];
+        MOVES
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
-        EnemyMove::MimicLid
+        LID
     }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
-        use EnemyMove::*;
         match prev {
-            MimicLid => MimicSnap,
+            LID => SNAP,
             _ => {
                 if rng.chance(40) {
-                    MimicLid
+                    LID
                 } else {
-                    MimicSnap
+                    SNAP
                 }
             }
         }
