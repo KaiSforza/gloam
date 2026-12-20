@@ -1,5 +1,9 @@
 //! Reusable drawing pieces: bars, cards, placeholder art.
 
+mod button;
+
+pub use button::{button_width, draw_solid_button};
+
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use gloam_core::card::{CardDef, CardId, CardKind, CardRef, Segment};

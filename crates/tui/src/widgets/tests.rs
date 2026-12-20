@@ -11,6 +11,73 @@ fn bars() {
     assert_eq!(bar(5, 0, 4), "░░░░");
 }
 
+// ---- the edged button -------------------------------------------------------
+
+fn button_buffer(text: &str, lit: bool) -> ratatui::buffer::Buffer {
+    use ratatui::Terminal;
+    use ratatui::backend::TestBackend;
+    let w = button_width(text);
+    let mut t = Terminal::new(TestBackend::new(w, 3)).unwrap();
+    t.draw(|f| draw_solid_button(f, Rect::new(0, 0, w, 3), text, theme::ENERGY, lit))
+        .unwrap();
+    t.backend().buffer().clone()
+}
+
+fn button_row(buf: &ratatui::buffer::Buffer, y: u16) -> String {
+    (0..buf.area.width).map(|x| buf[(x, y)].symbol()).collect()
+}
+
+#[test]
+fn button_edges_use_the_legacy_glyphs() {
+    let buf = button_buffer("2/3", true);
+    assert_eq!(button_row(&buf, 0), "🯮▂▂▂🯭");
+    assert_eq!(button_row(&buf, 2), "🯬🮂🮂🮂🯯");
+    let mid = button_row(&buf, 1);
+    assert!(mid.starts_with('▐') && mid.ends_with('▌'), "{mid}");
+}
+
+#[test]
+fn button_edge_cells_have_no_background() {
+    let buf = button_buffer("2/3", true);
+    for (x, y) in [
+        (0, 0),
+        (2, 0),
+        (4, 0),
+        (0, 1),
+        (4, 1),
+        (0, 2),
+        (2, 2),
+        (4, 2),
+    ] {
+        assert_eq!(buf[(x, y)].bg, Color::Reset, "({x}, {y})");
+        assert_eq!(buf[(x, y)].fg, theme::ENERGY, "({x}, {y})");
+    }
+}
+
+#[test]
+fn button_text_is_dark_on_the_color() {
+    let buf = button_buffer("2/3", true);
+    assert_eq!(button_row(&buf, 1), "▐2/3▌");
+    for x in 1..4 {
+        assert_eq!(buf[(x, 1)].bg, theme::ENERGY);
+        assert_eq!(buf[(x, 1)].fg, Color::Black);
+    }
+}
+
+#[test]
+fn a_spent_button_is_dim() {
+    let buf = button_buffer("0/3", false);
+    assert_eq!(buf[(0, 0)].fg, theme::DIM);
+    assert_eq!(buf[(2, 1)].bg, theme::DIM);
+}
+
+#[test]
+fn wider_text_widens_the_button() {
+    assert_eq!(button_width("2/3"), 5);
+    assert_eq!(button_width("10/10"), 7);
+    assert_eq!(button_row(&button_buffer("10/10", true), 1), "▐10/10▌");
+}
+
 // ---- the card face ----------------------------------------------------------
 
 fn card_buffer(card: CardRef) -> ratatui::buffer::Buffer {
