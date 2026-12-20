@@ -106,7 +106,7 @@ If he’s absent, plant him with that much current and max HP.”
 | Rot Sling      | Attack | 2    | Deal 9 damage and 2 Spore to all.               |
 | Hedge of Gills | Power  | 1    | Attack hurts Mush: give attacker 2 Spore.       |
 
-### Rare (4)
+### Rare (5)
 
 | Card          | Type   | Cost | Card face                                             |
 | ------------- | ------ | ---- | ----------------------------------------------------- |
@@ -114,6 +114,7 @@ If he’s absent, plant him with that much current and max HP.”
 | Black Morel   | Attack | 2    | Mush deals 8 + 2× his HP damage. Remove him. Exhaust. |
 | Ring of Rot   | Power  | 2    | Card heals Mush: apply 2 Spore to all.                |
 | Last Spore    | Skill  | 1    | Retain. Plant if gone. Full heal, +8 Block. Exhaust.  |
+| Nettle Cap    | Power  | 1    | Gain 2 Thorns. Grow Mush 1.                           |
 
 - **Requires Mush:** Understory, Capstone, Mushroom Milk, Giant Parasol,
   and mushroom attacks. Unmarked attacks come from the Witch.
@@ -124,6 +125,7 @@ If he’s absent, plant him with that much current and max HP.”
 - Nightcap is playable without Mush. Its Block does nothing if he is absent.
 - Hedge of Gills triggers only when an attack hit costs Mush HP.
   Ring of Rot triggers on each card heal that restores any HP.
+- Thorns trigger on every enemy attack hit, including hits Mush absorbs.
 - Black Morel removes Mush without counting as an enemy killing him.
 
 ### Draft upgrades
@@ -162,6 +164,7 @@ and sacrifice cards that already have it.
 | Black Morel    | Flat damage: 8 → 14. Still adds twice Mush's HP.     |
 | Ring of Rot    | Spore per trigger: 2 → 3.                            |
 | Last Spore     | Mush Block: 8 → 12.                                  |
+| Nettle Cap     | Thorns: 2 → 3.                                       |
 
 ## Witch-only relics (10)
 

@@ -2632,6 +2632,21 @@ fn thorns_reflect_per_hit_of_a_multi_hit_attack() {
 }
 
 #[test]
+fn thorns_reflect_when_the_mushroom_takes_the_hit() {
+    let mut c = fight(&[LEECH]);
+    c.enemies[0].hp = 50;
+    c.enemies[0].intent = EnemyMove::LeechBite;
+    c.player.statuses.add(Status::Thorns, 2);
+    c.plant_mush(10);
+    c.give_mush_block(2);
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.player.hp, 80, "the Mush absorbed the whole hit");
+    let mush = c.mush().expect("the Mush survives");
+    assert_eq!((mush.hp, mush.block), (10 - 3, 0), "Block gone, HP lost");
+    assert_eq!(c.enemies[0].hp, 48, "attacker lost the 2 Thorns");
+}
+
+#[test]
 fn poison_burn_and_gnaw_do_not_trigger_your_thorns() {
     let mut c = thorny_fight(EnemyMove::WispFlicker);
     c.player.statuses.add(Status::Poison, 2);

@@ -105,7 +105,7 @@ fn all_lists_every_card_exactly_once() {
     for id in CardId::ALL {
         assert!(seen.insert(id), "{id:?} listed twice");
     }
-    assert_eq!(seen.len(), 93);
+    assert_eq!(seen.len(), 94);
 }
 
 #[test]
@@ -195,7 +195,7 @@ fn every_offered_rarity_has_cards() {
         .iter()
         .map(|&r| CardId::of_rarity(r, Character::Witch).len())
         .collect();
-    assert_eq!(witch, vec![9, 8, 4]);
+    assert_eq!(witch, vec![9, 8, 5]);
     assert_eq!(
         counts.iter().chain(&keeper).chain(&witch).sum::<usize>(),
         CardId::REWARD_POOL.len()
@@ -240,6 +240,25 @@ fn thorns_cards_give_block_and_thorns() {
     assert_eq!(
         CardId::BarbedWick.upgraded_def().effects,
         vec![Effect::Block(6), thorns(2)]
+    );
+}
+
+#[test]
+fn nettle_cap_gives_thorns() {
+    let thorns = |n| Effect::ApplySelf {
+        status: Status::Thorns,
+        amount: n,
+    };
+    let cap = CardId::NettleCap.def();
+    assert_eq!(cap.name, "Nettle Cap");
+    assert_eq!(cap.cost, 1);
+    assert_eq!(cap.kind, CardKind::Power);
+    assert_eq!(cap.effects, vec![thorns(2), Effect::GrowMush(1)]);
+    assert_eq!(CardId::NettleCap.character(), Some(Character::Witch));
+    assert_eq!(CardId::NettleCap.rarity(), CardRarity::Rare);
+    assert_eq!(
+        CardId::NettleCap.upgraded_def().effects,
+        vec![thorns(3), Effect::GrowMush(1)]
     );
 }
 

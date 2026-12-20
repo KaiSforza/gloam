@@ -62,6 +62,7 @@ pub mod miasma;
 pub mod mulch;
 pub mod mushroom_milk;
 pub mod needle_storm;
+pub mod nettle_cap;
 pub mod nightcap;
 pub mod open_the_flue;
 pub mod plague_cloud;
@@ -986,6 +987,7 @@ pub enum CardId {
     BrambleVeil,
     BriarHide,
     BarbedWick,
+    NettleCap,
     AcornSeedBed,
     /// Test cards: not in any list.
     #[cfg(test)]
@@ -1009,7 +1011,7 @@ pub enum CardId {
 }
 
 impl CardId {
-    pub const ALL: [CardId; 93] = [
+    pub const ALL: [CardId; 94] = [
         CardId::Cut,
         CardId::Shroud,
         CardId::Fade,
@@ -1102,12 +1104,13 @@ impl CardId {
         CardId::BrambleVeil,
         CardId::BriarHide,
         CardId::BarbedWick,
+        CardId::NettleCap,
         CardId::AcornSeedBed,
     ];
 
     /// Cards that can appear as combat rewards and in shops: everything but
     /// the starters and cards that only exist by being created.
-    pub const REWARD_POOL: [CardId; 72] = [
+    pub const REWARD_POOL: [CardId; 73] = [
         CardId::VenomKiss,
         CardId::Flurry,
         CardId::Gale,
@@ -1180,6 +1183,7 @@ impl CardId {
         CardId::BrambleVeil,
         CardId::BriarHide,
         CardId::BarbedWick,
+        CardId::NettleCap,
     ];
 
     /// The card itself.
@@ -1277,6 +1281,7 @@ impl CardId {
             CardId::BrambleVeil => &bramble_veil::BrambleVeil,
             CardId::BriarHide => &briar_hide::BriarHide,
             CardId::BarbedWick => &barbed_wick::BarbedWick,
+            CardId::NettleCap => &nettle_cap::NettleCap,
             CardId::AcornSeedBed => &acorn_seed_bed::AcornSeedBed,
             #[cfg(test)]
             CardId::ProbeEnergyNext => &probe::ENERGY_NEXT,
