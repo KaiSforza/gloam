@@ -192,7 +192,7 @@ pub fn incense_chance(kind: RoomKind) -> u32 {
     match kind {
         RoomKind::Normal => 35,
         RoomKind::Elite => 50,
-        RoomKind::Boss => 0,
+        RoomKind::Boss => 50,
     }
 }
 

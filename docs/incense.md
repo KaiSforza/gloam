@@ -35,8 +35,10 @@ are for that combat only.
 
 ## Where they come from
 
-- **Rewards**: a normal fight drops one 35% of the time, an elite 50%, a boss never. It
-  is rolled after everything else on the screen, so it changes none of the other rolls.
+- **Rewards**: a normal fight drops one 35% of the time, an elite or a boss 50%. It is
+  rolled after everything else on the screen, so it changes none of the other rolls. On
+  the rewards screen the icon has its own color for each incense and the name is the
+  same warm color for all of them, so it doesn't read as a relic.
 - **Shops**: two different ones for sale, at their price give or take 20%.
 - **Events**: none yet.
 

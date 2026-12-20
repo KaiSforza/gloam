@@ -34,6 +34,27 @@ pub const CURSE: Color = Color::Rgb(150, 110, 170);
 /// Game words in card text (Weak, Exhaust, ...).
 pub const KEYWORD: Color = Color::Rgb(120, 214, 232);
 
+/// The name of an incense on a reward line: warm, so it doesn't read as a relic's violet.
+pub const INCENSE: Color = Color::Rgb(240, 196, 150);
+
+/// An incense's own color, for its icon: no two are alike.
+pub fn incense_color(id: gloam_core::incense::IncenseId) -> Color {
+    use gloam_core::incense::IncenseId::*;
+    match id {
+        Stone => Color::Rgb(150, 172, 196),
+        Fervor => Color::Rgb(244, 150, 64),
+        Life => Color::Rgb(238, 112, 150),
+        Bloody => Color::Rgb(214, 52, 62),
+        Crate => Color::Rgb(176, 132, 88),
+        Kindred => Color::Rgb(112, 214, 178),
+        Wildfire => Color::Rgb(255, 104, 36),
+        Needle => Color::Rgb(206, 216, 236),
+        Venom => Color::Rgb(184, 232, 56),
+        Hex => Color::Rgb(232, 88, 206),
+        Seedling => Color::Rgb(84, 176, 98),
+    }
+}
+
 pub use crate::anim::mix;
 
 /// A character's color: their card borders.

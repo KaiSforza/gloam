@@ -433,6 +433,8 @@ pub struct Entry {
     pub price: Option<i32>,
     pub enabled: bool,
     pub color: Color,
+    /// A color for the title's first character (an icon), when it has its own.
+    pub icon_color: Option<Color>,
 }
 
 impl Entry {
@@ -453,7 +455,13 @@ impl Entry {
             price: None,
             enabled: true,
             color: theme::TEXT,
+            icon_color: None,
         }
+    }
+
+    fn icon_color(mut self, color: Color) -> Entry {
+        self.icon_color = Some(color);
+        self
     }
 
     fn preview(mut self, preview: Option<Preview>) -> Entry {
@@ -1576,7 +1584,8 @@ impl App {
                         format!("{} {}", id.icon(), id.name()),
                         format!("{}{full}", id.description()),
                     )
-                    .color(theme::ACCENT),
+                    .color(theme::INCENSE)
+                    .icon_color(theme::incense_color(id)),
                 );
             }
             if let Some(r) = rw.relic {

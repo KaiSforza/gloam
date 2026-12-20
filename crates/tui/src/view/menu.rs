@@ -708,18 +708,29 @@ pub(super) fn draw_entry(f: &mut Frame, row: Rect, e: &Entry, selected: bool, pu
     let price = e.price.map(|p| format!("{p} gold")).unwrap_or_default();
     let title_len = marker.len() + e.title.chars().count();
     let pad = width.saturating_sub(title_len + price.chars().count() + 1);
-    let title = Line::from(vec![
-        Span::styled(format!("{marker}{}", e.title), title_style),
-        Span::styled(" ".repeat(pad), title_style),
-        Span::styled(
-            price,
-            if e.enabled {
-                bold(theme::GOLD)
-            } else {
-                fg(theme::DIM)
-            },
-        ),
-    ]);
+    // An icon with a color of its own keeps it, unless the row is highlighted or dimmed.
+    let lead = match e.icon_color {
+        Some(color) if e.enabled && !selected => e.title.chars().next().map(|c| (c, color)),
+        _ => None,
+    };
+    let mut title_spans = match lead {
+        Some((icon, color)) => vec![
+            Span::styled(marker, title_style),
+            Span::styled(icon.to_string(), bold(color)),
+            Span::styled(e.title[icon.len_utf8()..].to_string(), title_style),
+        ],
+        None => vec![Span::styled(format!("{marker}{}", e.title), title_style)],
+    };
+    title_spans.push(Span::styled(" ".repeat(pad), title_style));
+    title_spans.push(Span::styled(
+        price,
+        if e.enabled {
+            bold(theme::GOLD)
+        } else {
+            fg(theme::DIM)
+        },
+    ));
+    let title = Line::from(title_spans);
     let detail = Line::styled(format!("    {}", e.detail), detail_style);
     f.render_widget(Paragraph::new(vec![title, detail]), row);
 }

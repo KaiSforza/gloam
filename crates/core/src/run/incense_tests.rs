@@ -123,7 +123,7 @@ fn claiming_with_no_drop_is_nothing_to_claim() {
 }
 
 #[test]
-fn fights_drop_incense_now_and_then_and_a_boss_never_does() {
+fn fights_drop_incense_now_and_then_and_elites_and_bosses_more_often() {
     let mut drops = [0u32; 3];
     for n in 0..600u64 {
         for (i, kind) in [RoomKind::Normal, RoomKind::Elite, RoomKind::Boss]
@@ -135,10 +135,11 @@ fn fights_drop_incense_now_and_then_and_a_boss_never_does() {
             drops[i] += u32::from(rw.incense.is_some());
         }
     }
-    assert_eq!(drops[2], 0);
     assert!(drops[0] > 120 && drops[0] < 300, "{drops:?}");
     assert!(drops[1] > drops[0], "{drops:?}");
-    assert_eq!(incense_chance(RoomKind::Boss), 0);
+    assert!(drops[2] > drops[0], "{drops:?}");
+    assert_eq!(incense_chance(RoomKind::Boss), 50);
+    assert_eq!(incense_chance(RoomKind::Elite), 50);
 }
 
 #[test]

@@ -1573,6 +1573,51 @@ fn escape_stops_aiming_an_incense_and_keeps_it() {
 }
 
 #[test]
+fn each_incense_has_its_own_icon_color_and_none_is_the_names() {
+    use gloam_core::incense::IncenseId;
+    let mut seen = Vec::new();
+    for id in IncenseId::ALL {
+        let color = theme::incense_color(id);
+        assert!(!seen.contains(&color), "{id:?} shares a color");
+        assert_ne!(color, theme::INCENSE);
+        seen.push(color);
+    }
+    assert_ne!(theme::INCENSE, theme::ACCENT, "not a relic's color");
+}
+
+#[test]
+fn a_reward_incense_has_a_colored_icon_and_a_name_in_the_incense_color() {
+    use gloam_core::incense::IncenseId;
+    use gloam_tui::app::Choice;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    win_the_fight(&mut app);
+    app.run.rewards.as_mut().unwrap().incense = Some(IncenseId::Venom);
+    // Park the cursor elsewhere so the incense row is not highlighted.
+    app.cursor = 0;
+    let text = render(&mut app);
+    let (x, y) = text
+        .lines()
+        .enumerate()
+        .find_map(|(y, l)| {
+            l.find(IncenseId::Venom.icon())
+                .map(|b| (l[..b].chars().count() as u16, y as u16))
+        })
+        .unwrap();
+    let at = app
+        .entries()
+        .iter()
+        .position(|e| e.choice == Choice::RewardIncense)
+        .unwrap();
+    assert_ne!(app.cursor, at);
+    assert_eq!(
+        fg_at(&mut app, x, y),
+        theme::incense_color(IncenseId::Venom)
+    );
+    assert_eq!(fg_at(&mut app, x + 2, y), theme::INCENSE);
+}
+
+#[test]
 fn an_empty_slot_has_no_menu() {
     let mut app = App::new(seed());
     into_fight(&mut app);

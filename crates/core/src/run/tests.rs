@@ -1495,6 +1495,10 @@ fn beating_the_boss_offers_gold_and_three_rare_cards() {
     assert!(r.act_complete);
     r.claim_gold().unwrap();
     r.claim_card(0).unwrap();
+    // A boss may drop incense too; take it so nothing is left.
+    if r.rewards.as_ref().is_some_and(|rw| rw.incense.is_some()) {
+        r.claim_incense().unwrap();
+    }
     assert!(r.rewards.is_none());
     assert_eq!(r.hp, 7);
     assert!(r.offers.is_empty());
