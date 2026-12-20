@@ -23,8 +23,8 @@ use crate::combat_ui::enemy_label;
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
-    TIP_W, TipSide, centered, draw_info_tooltip, enemy_tooltip_lines, player_tooltip_lines,
-    relic_tooltip_lines,
+    TIP_W, TipSide, centered, draw_info_tooltip, enemy_tooltip_lines, incense_tooltip_lines,
+    player_tooltip_lines, relic_tooltip_lines, wrap_text,
 };
 use crate::{MIN_HEIGHT, MIN_WIDTH};
 use gloam_core::card::CardRef;
@@ -37,13 +37,14 @@ use ratatui::widgets::{Block, BorderType, Clear, Paragraph};
 
 pub fn draw(app: &mut App, f: &mut Frame) {
     draw_screen(app, f);
-    draw_version(f, app.screen());
+    draw_version(f, app.screen(), &app.run.seed.to_string());
     finish_frame(app, f);
 }
 
 /// The version and commit, small and dim, in the top right just under the top bar
-/// buttons, on every screen.
-fn draw_version(f: &mut Frame, screen: Screen) {
+/// buttons, on every screen. Under it, grayed out, the run's seed (on the screens that
+/// have a top bar, that is, in a run).
+fn draw_version(f: &mut Frame, screen: Screen, seed: &str) {
     let area = f.area();
     if area.width < MIN_WIDTH || area.height < MIN_HEIGHT {
         return;
@@ -64,6 +65,15 @@ fn draw_version(f: &mut Frame, screen: Screen) {
     );
     f.render_widget(Clear, r);
     f.render_widget(Paragraph::new(Line::styled(label, fg(theme::DIM))), r);
+    if bar {
+        let sw = seed.chars().count() as u16;
+        let sr = Rect::new(area.right().saturating_sub(sw + 1), r.y + 1, sw, 1);
+        f.render_widget(Clear, sr);
+        f.render_widget(
+            Paragraph::new(Line::styled(seed.to_string(), fg(theme::DIM))),
+            sr,
+        );
+    }
 }
 
 fn draw_screen(app: &mut App, f: &mut Frame) {
@@ -131,6 +141,9 @@ fn draw_screen(app: &mut App, f: &mut Frame) {
         None => {}
     }
     draw_hover(f, app);
+    if app.incense_menu.is_some() {
+        draw_incense_menu(f, area, app);
+    }
     if app.options.is_some() {
         draw_options(f, area, app);
     }
@@ -231,6 +244,8 @@ fn draw_too_small(f: &mut Frame, area: Rect) {
 }
 
 fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
+    let held = app.incense_held();
+    let mut hits: Vec<HitRegion> = Vec::new();
     let run: &Run = &app.run;
     let floor = match run.position {
         Some(p) => run.map.node(p).floor + 1,
@@ -245,18 +260,34 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
         _ => run.hp,
     };
     let sep = || Span::styled("  │  ", fg(theme::DIM));
-    let mut spans = vec![
-        Span::styled(" GLOAM", bold(theme::ACCENT)),
-        sep(),
-        Span::styled("Seed ", fg(theme::DIM)),
-        Span::styled(run.seed.to_string(), bold(theme::SELECT)),
+    let mut spans = vec![Span::styled(" GLOAM", bold(theme::ACCENT)), sep()];
+    // The incense slots: the icon of what is held, or a gray dashed circle for a free one.
+    let mut slot_x = area.x
+        + spans
+            .iter()
+            .map(|s| s.content.chars().count() as u16)
+            .sum::<u16>();
+    for (slot, held) in held.iter().enumerate() {
+        match held {
+            Some(id) => {
+                spans.push(Span::styled(format!("{} ", id.icon()), bold(theme::ACCENT)));
+                hits.push(HitRegion {
+                    rect: Rect::new(slot_x, area.y, 2, 1),
+                    hit: Hit::Incense(slot),
+                });
+            }
+            None => spans.push(Span::styled("◌ ", fg(theme::DIM))),
+        }
+        slot_x += 2;
+    }
+    spans.extend([
         sep(),
         Span::raw(format!(
             "Act {}  Floor {floor}/{}",
             run.act,
             gloam_core::map::FLOORS
         )),
-    ];
+    ]);
     // What kind of room you are in, as its map icon.
     if let Some(p) = run.position {
         let kind = run.map.node(p).kind;
@@ -300,6 +331,7 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
         relic_x += 2;
     }
     f.render_widget(Paragraph::new(Line::from(spans)), area);
+    app.hits.extend(hits);
 
     // The deck count and the options gear, at the right edge.
     let gear = format!(" {} ", icons::GEAR);
@@ -397,6 +429,28 @@ fn draw_hover(f: &mut Frame, app: &App) {
                 enemy_tooltip_lines(&ui.combat, i, width),
             );
         }
+        HoverTarget::Incense(i) => {
+            let Some(id) = app.incense_held().get(i).copied().flatten() else {
+                return;
+            };
+            let Some(anchor) = app
+                .hits
+                .iter()
+                .find(|h| h.hit == Hit::Incense(i))
+                .map(|h| h.rect)
+            else {
+                return;
+            };
+            draw_info_tooltip(
+                f,
+                bounds,
+                anchor,
+                TipSide::Below,
+                &format!("{} {}", id.icon(), id.name()),
+                theme::ACCENT,
+                incense_tooltip_lines(id, width),
+            );
+        }
         HoverTarget::Relic(i) => {
             let Some(relic) = app.run.relics.get(i).copied() else {
                 return;
@@ -419,6 +473,61 @@ fn draw_hover(f: &mut Frame, app: &App) {
                 relic_tooltip_lines(relic, width),
             );
         }
+    }
+}
+
+/// The menu over one incense: what it does, then burn or throw it, discard it, or go back.
+fn draw_incense_menu(f: &mut Frame, area: Rect, app: &mut App) {
+    let Some(menu) = app.incense_menu else {
+        return;
+    };
+    let Some(id) = app.incense_held().get(menu.slot).copied().flatten() else {
+        return;
+    };
+    let rows = app.incense_rows(menu.slot);
+    let text = wrap_text(id.description(), 40);
+    let h = (text.len() + rows.len() + 5) as u16;
+    let r = centered(area, 46, h);
+    f.render_widget(Clear, r);
+    let block = Block::bordered()
+        .border_type(BorderType::Double)
+        .border_style(bold(theme::SELECT))
+        .title(Line::styled(
+            format!(" {} {} ", id.icon(), id.name()),
+            bold(theme::TEXT),
+        ));
+    let inner = block.inner(r);
+    f.render_widget(block, r);
+    let mut y = inner.y + 1;
+    for line in &text {
+        f.render_widget(
+            Paragraph::new(Line::styled(line.clone(), fg(theme::TEXT))),
+            Rect::new(inner.x + 2, y, inner.width.saturating_sub(4), 1),
+        );
+        y += 1;
+    }
+    y += 1;
+    for (i, (_, label, enabled)) in rows.iter().enumerate() {
+        let rect = Rect::new(inner.x + 1, y, inner.width.saturating_sub(2), 1);
+        let style = if i == menu.sel {
+            Style::new()
+                .fg(Color::Black)
+                .bg(if *enabled { theme::SELECT } else { theme::DIM })
+                .add_modifier(Modifier::BOLD)
+        } else if *enabled {
+            fg(theme::TEXT)
+        } else {
+            fg(theme::DIM)
+        };
+        f.render_widget(
+            Paragraph::new(Line::styled(format!(" {label}"), style)),
+            rect,
+        );
+        app.hits.push(HitRegion {
+            rect,
+            hit: Hit::IncenseRow(i),
+        });
+        y += 1;
     }
 }
 

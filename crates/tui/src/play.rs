@@ -7,10 +7,12 @@
 //! "loaded" by playing them again. That keeps this free of any new save format.
 //!
 //! Commands (numbers start at 1, as they are listed):
-//! - in a fight: `play H [T]`, `discard H`, `end`, `continue` (once it is over);
+//! - in a fight: `play H [T]`, `discard H`, `burn S`, `throw S [T]`, `end`, `continue`
+//!   (once it is over);
 //! - on the map: `node N`;
 //! - everywhere else: `choose N`;
-//! - looking only: `deck`, `relics`, `piles`, `map`, `log [N]`, `help`.
+//! - incense, any time but the enemies' turn: `drop S`;
+//! - looking only: `deck`, `relics`, `incense`, `piles`, `map`, `log [N]`, `help`.
 
 use crate::app::{App, Entry, Mode, Preview, Screen};
 use crate::combat_ui::{CombatUi, enemy_label};
@@ -18,6 +20,7 @@ use gloam_core::card::{CardKind, CardRef, CardTarget, Segment};
 use gloam_core::character::Character;
 use gloam_core::combat::Phase;
 use gloam_core::enemy::Enemy;
+use gloam_core::incense::{IncenseId, SLOTS};
 use gloam_core::map::NodeId;
 use gloam_core::seed::Seed;
 use gloam_core::status::Statuses;
@@ -48,8 +51,14 @@ seed and commands):
   node N       go to map node N
   choose N     pick option N on any other screen (rewards, shops, rests, events,
                the ancient, choosing a card, ...)
+  burn S       burn the incense in slot S (it works on you, or on everyone it
+               reaches), in a fight on your turn
+  throw S [T]  throw the incense in slot S at enemy T (or at Mush, if it is aimed
+               at him), in a fight on your turn
+  drop S       discard the incense in slot S, unused: in a fight on your turn, or
+               anywhere between fights (the map, a shop, over the rewards)
 Looking only:
-  deck  relics  piles  map  log [N]  help";
+  deck  relics  incense  piles  map  log [N]  help";
 
 /// The character named by `name` ("haunter", "keeper", or "witch"; partial names work).
 pub fn parse_character(name: &str) -> Option<Character> {
@@ -156,6 +165,13 @@ impl Game {
                 key(&mut self.app, KeyCode::Enter);
             }
             (Some("choose"), [n]) => self.choose(*n)?,
+            (Some("burn"), [s]) => self.use_incense(*s, None, false)?,
+            (Some("throw"), [s]) => self.use_incense(*s, None, true)?,
+            (Some("throw"), [s, t]) => self.use_incense(*s, Some(*t), true)?,
+            (Some("drop"), [s]) => self.drop_incense(*s)?,
+            (Some("burn" | "throw" | "drop"), _) => {
+                return Err("use: burn S, throw S [T], drop S".into());
+            }
             _ => return Err(format!("unknown command {command:?}; try help")),
         }
         let mut said = Vec::new();
@@ -227,6 +243,77 @@ impl Game {
         Ok(())
     }
 
+    /// The incense in slot `slot` (1 to 3).
+    fn held_incense(&self, slot: usize) -> Result<IncenseId, String> {
+        if slot == 0 || slot > SLOTS {
+            return Err(format!("incense slot 1 to {SLOTS}"));
+        }
+        self.app.incense_held()[slot - 1].ok_or(format!("incense slot {slot} is empty"))
+    }
+
+    /// Burn or throw the incense in `slot`, the way the menu on its icon does.
+    fn use_incense(
+        &mut self,
+        slot: usize,
+        target: Option<usize>,
+        throw: bool,
+    ) -> Result<(), String> {
+        let id = self.held_incense(slot)?;
+        if self.combat()?.is_over() {
+            return Err("the fight is over; use continue".into());
+        }
+        match (id.reach().is_thrown(), throw) {
+            (true, false) => return Err(format!("{} is thrown: throw {slot} [T]", id.name())),
+            (false, true) => return Err(format!("{} is burned: burn {slot}", id.name())),
+            _ => {}
+        }
+        self.app.open_incense_menu(slot - 1);
+        // The first row of the menu is the burning or the throwing.
+        key(&mut self.app, KeyCode::Enter);
+        if self.app.incense_menu.take().is_some() {
+            return Err(
+                "you can't do that right now (Mush has to be out, and it is your turn)".into(),
+            );
+        }
+        let ui = self.app.combat.as_mut().expect("in the fight");
+        let Some(t) = ui.targeting.as_mut() else {
+            return Ok(());
+        };
+        let living = ui.combat.living_enemies();
+        let pick = match (target, living.as_slice()) {
+            (Some(t), _) if t >= 1 && living.contains(&(t - 1)) => t - 1,
+            (None, [only]) => *only,
+            (Some(t), _) => {
+                ui.cancel_targeting();
+                return Err(format!(
+                    "enemy {t} isn't there (living: {})",
+                    numbers(&living)
+                ));
+            }
+            (None, _) => {
+                ui.cancel_targeting();
+                return Err(format!(
+                    "that incense needs a target: throw {slot} T, T one of {}",
+                    numbers(&living)
+                ));
+            }
+        };
+        t.cursor = pick;
+        key(&mut self.app, KeyCode::Enter);
+        Ok(())
+    }
+
+    /// Throw the incense in `slot` away unused: in a fight on your turn, or between fights.
+    fn drop_incense(&mut self, slot: usize) -> Result<(), String> {
+        self.held_incense(slot)?;
+        self.app.open_incense_menu(slot - 1);
+        key(&mut self.app, KeyCode::Char('d'));
+        if self.app.incense_menu.take().is_some() {
+            return Err("you can't discard it right now".into());
+        }
+        Ok(())
+    }
+
     fn choose(&mut self, n: usize) -> Result<(), String> {
         let screen = self.app.screen();
         if matches!(screen, Screen::Combat | Screen::Map) {
@@ -284,6 +371,7 @@ impl Game {
                 .join("\n")
             }
             "map" => map_text(app),
+            "incense" => incense_text(app),
             "log" => {
                 let n = words.next().and_then(|w| w.parse().ok()).unwrap_or(20);
                 match app.combat.as_ref() {
@@ -353,6 +441,20 @@ impl Game {
     }
 }
 
+/// The three incense slots, as they are numbered for `burn`, `throw` and `drop`.
+fn incense_text(app: &App) -> String {
+    let lines: Vec<String> = app
+        .incense_held()
+        .iter()
+        .enumerate()
+        .map(|(i, slot)| match slot {
+            Some(id) => format!(" {}. {}: {}", i + 1, id.name(), id.description()),
+            None => format!(" {}. (empty)", i + 1),
+        })
+        .collect();
+    format!("Incense:\n{}", lines.join("\n"))
+}
+
 fn numbers(living: &[usize]) -> String {
     living
         .iter()
@@ -373,8 +475,13 @@ fn header(app: &App) -> String {
         (Screen::Combat, Some(ui)) => ui.combat.player.hp.max(0),
         _ => run.hp,
     };
+    let incense: Vec<String> = app
+        .incense_held()
+        .iter()
+        .map(|slot| slot.map_or("-".to_string(), |id| id.name().to_string()))
+        .collect();
     format!(
-        "== {:?}  {} · seed {} · act {}{floor} · HP {}/{} · {} gold · {} cards · relics: {}",
+        "== {:?}  {} · seed {} · act {}{floor} · HP {}/{} · {} gold · {} cards · relics: {} · incense: [{}]",
         app.screen(),
         run.character.name(),
         run.seed,
@@ -387,7 +494,8 @@ fn header(app: &App) -> String {
             "none".to_string()
         } else {
             relics.join(", ")
-        }
+        },
+        incense.join(" | ")
     )
 }
 
@@ -520,6 +628,20 @@ fn combat_text(ui: &CombatUi) -> Vec<String> {
             }
         ));
     }
+    if c.incense.iter().any(Option::is_some) {
+        out.push("Incense:".into());
+        for (i, slot) in c.incense.iter().enumerate() {
+            if let Some(id) = slot {
+                out.push(format!(
+                    " {}. {} ({}): {}",
+                    i + 1,
+                    id.name(),
+                    id.verb().to_lowercase(),
+                    id.description()
+                ));
+            }
+        }
+    }
     out.push(format!(
         "Piles: draw {}, discard {}, exhausted {}",
         c.draw.len(),
@@ -527,6 +649,9 @@ fn combat_text(ui: &CombatUi) -> Vec<String> {
         c.exhaust.len()
     ));
     out.push(match c.phase {
+        Phase::PlayerTurn if c.incense.iter().any(Option::is_some) => {
+            "Do: play H [T], burn S, throw S [T], drop S, end".into()
+        }
         Phase::PlayerTurn => "Do: play H [T], end".into(),
         Phase::Discarding { count } => {
             format!("Discard {count} more card(s): discard H")

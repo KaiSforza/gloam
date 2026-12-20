@@ -1390,6 +1390,7 @@ fn everything_taken_or_bought_is_logged() {
         ]),
         extra_cards: None,
         relic: Some(RelicId::QuietBell),
+        incense: None,
     });
     r.claim_gold().unwrap();
     r.claim_card(0).unwrap();
@@ -1410,6 +1411,7 @@ fn everything_taken_or_bought_is_logged() {
         cards: Some(vec![CardRef::new(CardId::Cut)]),
         extra_cards: None,
         relic: None,
+        incense: None,
     });
     r.skip_cards().unwrap();
     assert_eq!(kinds(&r), vec![HistoryKind::CardSkipped]);

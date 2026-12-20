@@ -6,7 +6,8 @@ use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
     CARD_H, CARD_W, CardLook, TIP_W, TipSide, Tone, centered, draw_card, draw_card_tooltip,
-    draw_info_tooltip, plain_segments, player_lines, relic_tooltip_lines, wrap_text,
+    draw_info_tooltip, incense_tooltip_lines, plain_segments, player_lines, relic_tooltip_lines,
+    wrap_text,
 };
 use gloam_core::map::NodeKind;
 use gloam_core::run::{Room, Run};
@@ -28,6 +29,8 @@ const TILE_H: u16 = 5;
 /// A tile with its name and price under it.
 const SLOT_H: u16 = TILE_H + 2;
 const RELICS_X: u16 = 110;
+const INCENSE_X: u16 = 27;
+const INCENSE_Y: u16 = 20;
 const REMOVAL_X: u16 = 119;
 const REMOVAL_Y: u16 = 11;
 const REGISTER_X: u16 = 110;
@@ -234,6 +237,34 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         regions.push((st.rect(x, TOP, TILE_W, SLOT_H), idx));
     }
 
+    // The incense, under the cards: the same sort of tile.
+    for (j, item) in shop.incense.iter().enumerate() {
+        let x = INCENSE_X + j as u16 * (TILE_W + 1);
+        let idx = index_of(&entries, Choice::BuyIncense(j));
+        let rect = st.rect(x, INCENSE_Y, TILE_W, TILE_H);
+        if item.sold {
+            sold_slot(f, rect, idx == cursor);
+        } else {
+            let affordable = gold >= item.price;
+            let (color, name) = if affordable {
+                (theme::ACCENT, bold(theme::TEXT))
+            } else {
+                (theme::DIM, fg(theme::DIM))
+            };
+            tile(f, rect, Some(item.item.icon()), color, idx == cursor);
+            st.centered(f, x, INCENSE_Y + TILE_H, TILE_W, item.item.name(), name);
+            st.price(
+                f,
+                x,
+                INCENSE_Y + TILE_H + 1,
+                TILE_W,
+                Price::of(item),
+                affordable,
+            );
+        }
+        regions.push((st.rect(x, INCENSE_Y, TILE_W, SLOT_H), idx));
+    }
+
     // Card removal: a box with a cross through it.
     let idx = index_of(&entries, Choice::ShopRemoval);
     let can = !shop.removal_used && gold >= shop.removal_price;
@@ -349,6 +380,24 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
                         st.rect(x, TOP, TILE_W, SLOT_H),
                         TipSide::Beside,
                         &format!("{} {}", icons::relic(item.item), item.item.name()),
+                        theme::ACCENT,
+                        lines,
+                    );
+                }
+            }
+            Choice::BuyIncense(j) => {
+                if let Some(item) = shop.incense.get(j).filter(|it| !it.sold) {
+                    let x = INCENSE_X + j as u16 * (TILE_W + 1);
+                    let mut lines = incense_tooltip_lines(item.item, (TIP_W - 4) as usize);
+                    lines.pop();
+                    lines.push(Line::raw(""));
+                    lines.extend(price_lines(Price::of(item), gold));
+                    draw_info_tooltip(
+                        f,
+                        bounds,
+                        st.rect(x, INCENSE_Y, TILE_W, SLOT_H),
+                        TipSide::Beside,
+                        &format!("{} {}", item.item.icon(), item.item.name()),
                         theme::ACCENT,
                         lines,
                     );

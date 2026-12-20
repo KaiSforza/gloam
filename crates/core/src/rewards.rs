@@ -6,6 +6,7 @@
 
 use crate::card::{CardId, CardRarity, CardRef};
 use crate::character::Character;
+use crate::incense::IncenseId;
 use crate::relic::{RelicId, roll_elite_relic};
 use crate::seed::Rng;
 
@@ -181,6 +182,18 @@ pub struct Rewards {
     #[serde(default)]
     pub extra_cards: Option<Vec<CardRef>>,
     pub relic: Option<RelicId>,
+    /// An incense, if the fight dropped one. It needs a free slot to be taken.
+    #[serde(default)]
+    pub incense: Option<IncenseId>,
+}
+
+/// Chance, in percent, that a won fight of this kind drops an incense.
+pub fn incense_chance(kind: RoomKind) -> u32 {
+    match kind {
+        RoomKind::Normal => 35,
+        RoomKind::Elite => 50,
+        RoomKind::Boss => 0,
+    }
 }
 
 impl Rewards {
@@ -204,12 +217,17 @@ impl Rewards {
             RoomKind::Elite => roll_elite_relic(character, owned_relics, rng),
         };
 
+        // Last, so what the earlier rolls give is the same as before incense existed.
+        let incense =
+            (rng.below(100) < incense_chance(kind)).then(|| IncenseId::roll(character, rng));
+
         Rewards {
             gold: Some(gold),
             // A character with nothing to offer yet gets no card choice.
             cards: Some(pool).filter(|p| !p.is_empty()),
             extra_cards: None,
             relic,
+            incense,
         }
     }
 
@@ -224,6 +242,7 @@ impl Rewards {
             && self.cards.is_none()
             && self.extra_cards.is_none()
             && self.relic.is_none()
+            && self.incense.is_none()
     }
 }
 

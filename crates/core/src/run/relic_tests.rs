@@ -188,6 +188,7 @@ fn card_choice(r: &mut Run) {
         cards: Some(vec![CardRef::new(CardId::Cut)]),
         extra_cards: None,
         relic: None,
+        incense: None,
     });
 }
 
@@ -258,6 +259,7 @@ fn the_scribe_also_moves_a_second_choice_forward() {
         cards: Some(vec![CardRef::new(CardId::Cut)]),
         extra_cards: Some(vec![CardRef::new(CardId::Sting)]),
         relic: None,
+        incense: None,
     });
     r.claim_gold_instead_of_card().unwrap();
     assert_eq!(

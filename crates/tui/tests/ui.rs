@@ -1470,6 +1470,188 @@ fn the_scribe_adds_a_gold_choice_beside_the_card_choice() {
     );
 }
 
+// ---- incense ----------------------------------------------------------
+
+#[test]
+fn the_top_bar_has_three_empty_incense_slots_and_the_seed_sits_under_the_version() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    let text = render(&mut app);
+    let mut rows = text.lines();
+    let bar = rows.next().unwrap();
+    assert!(bar.contains("◌ ◌ ◌"), "{bar}");
+    assert!(!bar.contains("Seed"), "the seed has left the bar: {bar}");
+    // The seed is two rows down at the right, under the version.
+    let seed_row = text.lines().nth(2).unwrap();
+    assert!(
+        seed_row.trim_end().ends_with(&seed().to_string()),
+        "{seed_row}"
+    );
+}
+
+#[test]
+fn a_held_incense_shows_its_icon_and_a_free_slot_stays_dashed() {
+    use gloam_core::incense::IncenseId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    app.combat.as_mut().unwrap().combat.incense[1] = Some(IncenseId::Needle);
+    let text = render(&mut app);
+    let bar = text.lines().next().unwrap();
+    assert!(bar.contains(IncenseId::Needle.icon()), "{bar}");
+    assert_eq!(bar.matches('◌').count(), 2, "{bar}");
+}
+
+#[test]
+fn clicking_an_incense_opens_its_menu_and_burning_it_uses_it_up() {
+    use gloam_core::incense::IncenseId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    app.combat.as_mut().unwrap().combat.incense[0] = Some(IncenseId::Stone);
+    render(&mut app);
+    click_hit(&mut app, Hit::Incense(0));
+    assert!(app.incense_menu.is_some());
+    let text = render(&mut app);
+    assert!(text.contains("Stone Incense") && text.contains("Burn: gain 14 Block."));
+    assert!(text.contains("Burn") && text.contains("Discard") && text.contains("Back"));
+    // Burn is the first row.
+    key(&mut app, KeyCode::Enter);
+    assert!(app.incense_menu.is_none());
+    let ui = app.combat.as_ref().unwrap();
+    assert_eq!(ui.combat.player.block, 14);
+    assert_eq!(ui.combat.incense[0], None);
+    assert!(
+        render(&mut app)
+            .lines()
+            .next()
+            .unwrap()
+            .matches('◌')
+            .count()
+            == 3
+    );
+}
+
+#[test]
+fn throwing_an_incense_asks_for_a_target_first() {
+    use gloam_core::incense::IncenseId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    app.combat.as_mut().unwrap().combat.incense[2] = Some(IncenseId::Needle);
+    let hp = app.combat.as_ref().unwrap().combat.enemies[0].hp;
+    key(&mut app, KeyCode::F(3));
+    assert!(app.incense_menu.is_some());
+    let rows: Vec<String> = app
+        .incense_rows(2)
+        .into_iter()
+        .map(|(_, label, _)| label)
+        .collect();
+    assert_eq!(rows, vec!["Throw", "Discard", "Back"]);
+    key(&mut app, KeyCode::Enter);
+    let ui = app.combat.as_ref().unwrap();
+    assert_eq!(ui.targeting.map(|t| t.incense), Some(Some(2)));
+    assert_eq!(ui.combat.enemies[0].hp, hp, "nothing is spent until aimed");
+    assert!(render(&mut app).contains("THROWING"));
+    key(&mut app, KeyCode::Enter);
+    let ui = app.combat.as_ref().unwrap();
+    assert!(ui.targeting.is_none());
+    assert_eq!(ui.combat.incense[2], None);
+    assert!(ui.combat.enemies[0].hp < hp || ui.combat.is_over());
+}
+
+#[test]
+fn escape_stops_aiming_an_incense_and_keeps_it() {
+    use gloam_core::incense::IncenseId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    app.combat.as_mut().unwrap().combat.incense[0] = Some(IncenseId::Needle);
+    key(&mut app, KeyCode::F(1));
+    key(&mut app, KeyCode::Enter);
+    assert!(app.combat.as_ref().unwrap().targeting.is_some());
+    key(&mut app, KeyCode::Esc);
+    let ui = app.combat.as_ref().unwrap();
+    assert!(ui.targeting.is_none());
+    assert_eq!(ui.combat.incense[0], Some(IncenseId::Needle));
+}
+
+#[test]
+fn an_empty_slot_has_no_menu() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    key(&mut app, KeyCode::F(1));
+    assert!(app.incense_menu.is_none());
+}
+
+#[test]
+fn discarding_in_a_fight_goes_through_the_fight() {
+    use gloam_core::incense::IncenseId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    app.combat.as_mut().unwrap().combat.incense[1] = Some(IncenseId::Venom);
+    key(&mut app, KeyCode::F(2));
+    key(&mut app, KeyCode::Char('d'));
+    assert!(app.incense_menu.is_none());
+    assert_eq!(app.combat.as_ref().unwrap().combat.incense[1], None);
+}
+
+#[test]
+fn between_fights_an_incense_can_only_be_discarded() {
+    use gloam_core::incense::IncenseId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    win_the_fight(&mut app);
+    key(&mut app, KeyCode::Esc);
+    app.run.gain_incense(IncenseId::Stone).unwrap();
+    // The map, no fight: Burn is not on offer.
+    assert!(app.combat.is_none());
+    let rows: Vec<String> = app
+        .incense_rows(0)
+        .into_iter()
+        .map(|(_, label, _)| label)
+        .collect();
+    assert_eq!(rows, vec!["Discard", "Back"]);
+    key(&mut app, KeyCode::F(1));
+    assert!(app.incense_menu.is_some());
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.run.incense[0], None);
+}
+
+#[test]
+fn a_dropped_incense_is_a_reward_and_needs_a_free_slot() {
+    use gloam_core::incense::IncenseId;
+    use gloam_tui::app::Choice;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    win_the_fight(&mut app);
+    for id in [IncenseId::Stone, IncenseId::Life, IncenseId::Hex] {
+        app.run.gain_incense(id).unwrap();
+    }
+    app.run.rewards.as_mut().unwrap().incense = Some(IncenseId::Venom);
+    let text = render(&mut app);
+    assert!(text.contains("Venom Incense"), "{text}");
+    assert!(text.contains("Your incense is full"), "{text}");
+    let at = app
+        .entries()
+        .iter()
+        .position(|e| e.choice == Choice::RewardIncense)
+        .unwrap();
+    app.cursor = at;
+    key(&mut app, KeyCode::Enter);
+    assert!(app.notice.as_deref().unwrap().contains("incense is full"));
+    assert_eq!(
+        app.run.rewards.as_ref().unwrap().incense,
+        Some(IncenseId::Venom)
+    );
+    // Discard one (the first slot), then take it.
+    app.run.discard_incense(0).unwrap();
+    assert_eq!(app.screen(), Screen::Rewards);
+    app.cursor = app
+        .entries()
+        .iter()
+        .position(|e| e.choice == Choice::RewardIncense)
+        .unwrap();
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.run.incense[0], Some(IncenseId::Venom));
+}
+
 #[test]
 fn rewards_have_no_separate_skip_button() {
     let mut app = App::new(seed());
@@ -1559,6 +1741,45 @@ fn the_main_menu_shows_the_logo_the_entries_and_the_seed() {
         !text.contains("Seed ") && !text.contains("Animations "),
         "{text}"
     );
+}
+
+#[test]
+fn the_title_lantern_and_reflection_glow_only_with_animations_on() {
+    use gloam_tui::anim::AnimSpeed;
+
+    let mut app = menu_app();
+    let still = render_buf(&mut app);
+    let (lantern, reflection) = {
+        let cells = (0..H).flat_map(|y| (0..W).map(move |x| (x, y)));
+        let lantern = cells
+            .clone()
+            .find(|&pos| still[pos].symbol() == "✦")
+            .unwrap();
+        let reflection = cells
+            .filter(|&(_, y)| y > lantern.1)
+            .find(|&pos| still[pos].symbol() == "·")
+            .unwrap();
+        (lantern, reflection)
+    };
+
+    app.tick(950);
+    let off = render_buf(&mut app);
+    assert_eq!(off[lantern], still[lantern]);
+    assert_eq!(off[reflection], still[reflection]);
+
+    app.set_anim_speed(AnimSpeed::Normal);
+    let before = render_buf(&mut app);
+    app.tick(950);
+    let after = render_buf(&mut app);
+    for pos in [lantern, reflection] {
+        assert_eq!(before[pos].symbol(), after[pos].symbol());
+        assert_ne!(before[pos].fg, after[pos].fg);
+    }
+
+    app.set_anim_speed(AnimSpeed::Off);
+    let off_again = render_buf(&mut app);
+    assert_eq!(off_again[lantern], still[lantern]);
+    assert_eq!(off_again[reflection], still[reflection]);
 }
 
 /// The start-run dialog, where the seed lives.
@@ -3964,6 +4185,50 @@ fn what_is_bought_counts_on_the_register() {
     let text = render(&mut app);
     assert!(text.contains(&price.to_string()), "{text}");
     assert!(text.contains("SOLD"), "{text}");
+}
+
+#[test]
+fn the_shop_sells_incense_beside_the_rest_and_it_goes_in_a_slot() {
+    use gloam_tui::app::Choice;
+    let mut app = at_a_shop();
+    let (name, price) = match &app.run.room {
+        Some(gloam_core::run::Room::Shop(s)) => (s.incense[0].item.name(), s.incense[0].price),
+        _ => unreachable!(),
+    };
+    let text = render(&mut app);
+    assert!(text.contains(name), "{name} missing\n{text}");
+    let at = entry_index(&app, Choice::BuyIncense(0));
+    app.cursor = at;
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.run.gold, 400 - price);
+    assert!(app.run.incense[0].is_some());
+    assert!(render(&mut app).contains("SOLD"));
+    // A bought incense is in the top bar: one slot is no longer dashed.
+    let bar = render(&mut app).lines().next().unwrap().to_string();
+    assert_eq!(bar.matches('◌').count(), 2, "{bar}");
+}
+
+#[test]
+fn a_shop_will_not_sell_incense_to_a_full_belt() {
+    use gloam_core::incense::IncenseId;
+    use gloam_tui::app::Choice;
+    let mut app = at_a_shop();
+    for id in [IncenseId::Stone, IncenseId::Life, IncenseId::Hex] {
+        app.run.gain_incense(id).unwrap();
+    }
+    let at = entry_index(&app, Choice::BuyIncense(0));
+    app.cursor = at;
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.run.gold, 400);
+    assert!(app.notice.as_deref().unwrap().contains("incense is full"));
+    // Discard from the shop screen, then it sells.
+    key(&mut app, KeyCode::F(3));
+    assert!(app.incense_menu.is_some());
+    key(&mut app, KeyCode::Char('d'));
+    assert_eq!(app.run.incense[2], None);
+    app.cursor = entry_index(&app, Choice::BuyIncense(0));
+    key(&mut app, KeyCode::Enter);
+    assert!(app.run.incense[2].is_some());
 }
 
 #[test]

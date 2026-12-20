@@ -16,6 +16,7 @@ use crate::encounter::{EASY_FLOORS, EncounterId};
 use crate::enemy::EnemyKind;
 use crate::event_room::{EventId, EventRoom};
 use crate::history::{HistoryEntry, HistoryKind};
+use crate::incense::{IncenseId, SLOTS};
 use crate::map::{Map, NodeId, NodeKind};
 use crate::relic::{RelicId, roll_treasure_relic};
 use crate::rewards::{
@@ -68,6 +69,10 @@ pub enum RunError {
     Unavailable,
     /// That option works on a card from your deck: choose one.
     NeedsCard,
+    /// All three incense slots are taken: discard one first.
+    IncenseFull,
+    /// There is no incense in that slot.
+    NoIncense,
 }
 
 /// The room the player is currently in, until it is finished.
@@ -91,6 +96,9 @@ pub struct Run {
     pub gold: i32,
     pub deck: Vec<CardRef>,
     pub relics: Vec<RelicId>,
+    /// The incense carried: up to [`SLOTS`], empty at the start.
+    #[serde(default)]
+    pub incense: [Option<IncenseId>; SLOTS],
     pub act: u32,
     /// Fights started so far; keys each fight's RNG streams.
     pub fights: u32,
@@ -143,6 +151,7 @@ impl Run {
                 .map(CardRef::from)
                 .collect(),
             relics: vec![character.starter_relic()],
+            incense: [None; SLOTS],
             act: 1,
             fights: 0,
             dead: false,
@@ -300,6 +309,7 @@ impl Run {
                         cards: None,
                         extra_cards: None,
                         relic: Some(relic),
+                        incense: None,
                     },
                     // Nothing left to find: some gold instead.
                     None => Rewards {
@@ -307,6 +317,7 @@ impl Run {
                         cards: None,
                         extra_cards: None,
                         relic: None,
+                        incense: None,
                     },
                 },
             );
@@ -505,6 +516,32 @@ impl Run {
         Ok(())
     }
 
+    /// Buy the incense at `index`. It needs a free slot: discard one first if all are full.
+    pub fn buy_incense(&mut self, index: usize) -> Result<(), RunError> {
+        let (gold, room) = (self.gold, self.incense_has_room());
+        let item = self
+            .shop_mut()?
+            .incense
+            .get_mut(index)
+            .ok_or(RunError::BadChoice)?;
+        if item.sold {
+            return Err(RunError::AlreadySold);
+        }
+        if item.price > gold {
+            return Err(RunError::NotEnoughGold);
+        }
+        if !room {
+            return Err(RunError::IncenseFull);
+        }
+        item.sold = true;
+        let (id, price) = (item.item, item.price);
+        self.gold -= price;
+        self.stats.spent += price as u32;
+        self.gain_incense(id)?;
+        self.log(HistoryEntry::new(HistoryKind::IncenseBought, id.name()).nums(price as i64, 0));
+        Ok(())
+    }
+
     /// Pay to remove the card at `deck_index`. Once per shop; the price rises
     /// each time it is bought during the run.
     pub fn buy_removal(&mut self, deck_index: usize) -> Result<CardRef, RunError> {
@@ -598,6 +635,7 @@ impl Run {
                     cards: Some(maybe_upgraded_at(cards, odds.upgraded_percent, &mut rng)),
                     extra_cards: None,
                     relic: None,
+                    incense: None,
                 });
             }
         }
@@ -611,6 +649,34 @@ impl Run {
     pub(crate) fn lose_max_hp(&mut self, n: i32) {
         self.max_hp -= n;
         self.hp = self.hp.min(self.max_hp);
+    }
+
+    /// Whether there is a free incense slot.
+    pub fn incense_has_room(&self) -> bool {
+        self.incense.iter().any(Option::is_none)
+    }
+
+    /// Put an incense in the first free slot, and say which. `IncenseFull` if all are taken.
+    pub fn gain_incense(&mut self, id: IncenseId) -> Result<usize, RunError> {
+        let slot = self
+            .incense
+            .iter()
+            .position(Option::is_none)
+            .ok_or(RunError::IncenseFull)?;
+        self.incense[slot] = Some(id);
+        Ok(slot)
+    }
+
+    /// Throw away the incense in `slot` unused, between fights: on the map, in a shop, over
+    /// the rewards. (In a fight it is a combat action, so the fight's own state stays right.)
+    pub fn discard_incense(&mut self, slot: usize) -> Result<IncenseId, RunError> {
+        let id = self
+            .incense
+            .get_mut(slot)
+            .and_then(Option::take)
+            .ok_or(RunError::NoIncense)?;
+        self.log(HistoryEntry::new(HistoryKind::IncenseDiscarded, id.name()));
+        Ok(id)
     }
 
     pub fn gain_relic(&mut self, relic: RelicId) {
@@ -636,7 +702,7 @@ impl Run {
         if self.rewards.is_some() {
             return Err(RunError::RewardsPending);
         }
-        let combat = Combat::with_character(
+        let mut combat = Combat::with_character(
             self.seed,
             self.fights,
             &self.deck,
@@ -646,6 +712,7 @@ impl Run {
             &self.relics,
             self.character,
         );
+        combat.incense = self.incense;
         self.fights += 1;
         Ok(combat)
     }
@@ -688,6 +755,8 @@ impl Run {
     pub fn finish_combat(&mut self, combat: &Combat, kind: RoomKind) {
         // Kills count even if you then fall.
         self.stats.enemies += combat.kills;
+        // What was burned, thrown or discarded stays gone.
+        self.incense = combat.incense;
         let hp_before = self.hp;
         match combat.phase {
             Phase::Won => {
@@ -831,6 +900,20 @@ impl Run {
         Ok(())
     }
 
+    /// Take the incense a fight dropped. It needs a free slot: with all of them taken, the
+    /// reward stays where it is until you have discarded one.
+    pub fn claim_incense(&mut self) -> Result<(), RunError> {
+        let r = self.rewards.as_ref().ok_or(RunError::NothingToClaim)?;
+        let id = r.incense.ok_or(RunError::NothingToClaim)?;
+        self.gain_incense(id)?;
+        if let Some(r) = self.rewards.as_mut() {
+            r.incense = None;
+        }
+        self.log(HistoryEntry::new(HistoryKind::IncenseTaken, id.name()));
+        self.tidy_rewards();
+        Ok(())
+    }
+
     pub fn claim_relic(&mut self) -> Result<(), RunError> {
         let r = self.rewards.as_mut().ok_or(RunError::NothingToClaim)?;
         let relic = r.relic.take().ok_or(RunError::NothingToClaim)?;
@@ -854,6 +937,8 @@ impl Run {
     }
 }
 
+#[cfg(test)]
+mod incense_tests;
 #[cfg(test)]
 mod relic_tests;
 #[cfg(test)]

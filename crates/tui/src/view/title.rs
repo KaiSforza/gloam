@@ -1,7 +1,7 @@
 //! The main menu.
 
 use crate::app::{App, ConfirmSel, Hit, HitRegion};
-use crate::theme::{self, bold, fg};
+use crate::theme::{self, bold, fg, mix};
 use crate::view::menu::draw_entry;
 use crate::widgets::centered;
 use ratatui::Frame;
@@ -25,6 +25,8 @@ const LANTERN_X: usize = 58;
 const REEDS: Color = Color::Rgb(90, 70, 124);
 const LANTERN: Color = Color::Rgb(187, 132, 64);
 const REFLECTION: Color = Color::Rgb(115, 80, 47);
+const LANTERN_PERIOD_MS: u64 = 3_200;
+const REFLECTION_LAG_MS: u64 = 180;
 
 const ROWS_PER_ENTRY: u16 = 3;
 const MENU_W: u16 = 80;
@@ -34,7 +36,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     let entries = app.entries();
     let cursor = app.cursor.min(entries.len().saturating_sub(1));
 
-    let art = draw_title_art(f, area);
+    let art = draw_title_art(f, area, app.anim.enabled().then_some(app.clock));
     f.render_widget(
         Paragraph::new(vec![
             Line::styled("a deck-building roguelike", fg(theme::DIM)),
@@ -78,7 +80,18 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     );
 }
 
-fn draw_title_art(f: &mut Frame, area: Rect) -> Rect {
+fn glow_wave(ms: u64) -> f32 {
+    let phase = (ms % LANTERN_PERIOD_MS) as f32 / LANTERN_PERIOD_MS as f32;
+    (1.0 - (phase * std::f32::consts::TAU).cos()) * 0.5
+}
+
+fn draw_title_art(f: &mut Frame, area: Rect, clock: Option<u64>) -> Rect {
+    let glow = clock.map_or(0.0, glow_wave);
+    let ripple = clock.map_or(0.0, |ms| glow_wave(ms.saturating_sub(REFLECTION_LAG_MS)));
+    let flame = bold(mix(theme::GOLD, LANTERN, glow * 0.4));
+    let lantern = fg(mix(LANTERN, REFLECTION, glow * 0.22));
+    let reflection = fg(mix(REFLECTION, Color::Rgb(0, 0, 0), ripple * 0.18));
+
     let lines: Vec<Line> = TITLE_ART
         .iter()
         .enumerate()
@@ -86,9 +99,9 @@ fn draw_title_art(f: &mut Frame, area: Rect) -> Rect {
             Line::from_iter(row.chars().enumerate().map(|(x, glyph)| {
                 let style = match glyph {
                     '█' => bold(theme::ACCENT),
-                    '✦' => bold(theme::GOLD),
-                    _ if y < 7 && x.abs_diff(LANTERN_X) <= 1 => fg(LANTERN),
-                    _ if x == LANTERN_X => fg(REFLECTION),
+                    '✦' => flame,
+                    _ if y < 7 && x.abs_diff(LANTERN_X) <= 1 => lantern,
+                    _ if x == LANTERN_X => reflection,
                     _ => fg(REEDS),
                 };
                 Span::styled(glyph.to_string(), style)

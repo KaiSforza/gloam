@@ -168,6 +168,51 @@ fn fights_list_hands_and_enemies_and_ask_for_targets() {
 }
 
 #[test]
+fn incense_is_listed_burned_thrown_and_dropped_by_command() {
+    use gloam_core::incense::IncenseId;
+    let mut g = Game::new(seed(), Character::Haunter);
+    assert!(g.apply("incense").unwrap().contains("1. (empty)"));
+    assert!(g.view().contains("incense: [- | - | -]"));
+    g.apply("choose 1").unwrap();
+    g.apply("node 1").unwrap();
+    {
+        let held = &mut g.app.combat.as_mut().unwrap().combat.incense;
+        *held = [
+            Some(IncenseId::Stone),
+            Some(IncenseId::Needle),
+            Some(IncenseId::Hex),
+        ];
+    }
+    let v = g.view();
+    assert!(
+        v.contains("Incense:") && v.contains("Stone Incense (burn)"),
+        "{v}"
+    );
+    assert!(v.contains("Needle Incense (throw)"), "{v}");
+    assert!(g.apply("incense").unwrap().contains("2. Needle Incense"));
+    // The right word for each.
+    assert!(g.apply("throw 1").unwrap_err().contains("burn 1"));
+    assert!(g.apply("burn 2").unwrap_err().contains("throw 2"));
+    assert!(g.apply("burn 4").unwrap_err().contains("slot 1 to 3"));
+    let before = g.app.combat.as_ref().unwrap().combat.player.block;
+    let said = g.apply("burn 1").unwrap();
+    assert!(said.contains("You burn Stone Incense"), "{said}");
+    // 14, plus whatever the ancient's gift adds to Block gained.
+    assert!(g.app.combat.as_ref().unwrap().combat.player.block >= before + 14);
+    assert!(g.apply("burn 1").unwrap_err().contains("empty"));
+    // A thrown one needs its target when there is more than one enemy.
+    let many = g.app.combat.as_ref().unwrap().combat.living_enemies().len() > 1;
+    let r = g.apply("throw 2");
+    assert_eq!(r.is_err(), many, "{r:?}");
+    let said = g.apply("throw 2 1").unwrap();
+    assert!(said.contains("You throw Needle Incense at"), "{said}");
+    assert!(g.apply("drop 3").unwrap().contains("discard Hex Incense"));
+    assert!(g.view().contains("incense: [- | - | -]"));
+    // These commands are kept in the game's file, so it plays back.
+    assert_eq!(g.file.commands.len(), 5);
+}
+
+#[test]
 fn the_result_follows_the_fight_it_is_in() {
     let mut g = Game::new(seed(), Character::Keeper);
     g.apply("choose 1").unwrap();

@@ -10,6 +10,7 @@ pub mod enemy;
 pub mod event;
 pub mod event_room;
 pub mod history;
+pub mod incense;
 pub mod keyword;
 pub mod map;
 pub mod relic;

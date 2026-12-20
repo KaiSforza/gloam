@@ -4,6 +4,7 @@
 use crate::card::Card;
 use crate::combat::Mush;
 use crate::enemy::{EnemyKind, EnemyMove};
+use crate::incense::IncenseId;
 use crate::relic::RelicId;
 use crate::status::Status;
 
@@ -38,6 +39,21 @@ pub enum Event {
     /// if the hand was full).
     CardAdded {
         card: Card,
+    },
+    /// An incense was burned, or (with a target) thrown at one enemy.
+    IncenseUsed {
+        id: IncenseId,
+        slot: usize,
+        target: Option<usize>,
+    },
+    /// An incense was thrown away unused.
+    IncenseDiscarded {
+        id: IncenseId,
+        slot: usize,
+    },
+    /// You were healed.
+    Healed {
+        amount: i32,
     },
     /// The hand is full: a card could not be drawn, or a new one went to the discard
     /// pile.

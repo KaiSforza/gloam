@@ -699,7 +699,7 @@ fn prompt(ui: &CombatUi) -> Line<'static> {
         );
     }
     Line::styled(
-        "←/→ 1-9 select  Enter play  e end turn  c log  d deck  m map  p piles  o options  q quit",
+        "←/→ 1-9 select  Enter play  e end turn  F1-F3 incense  c log  d deck  m map  p piles  o options  q quit",
         fg(theme::DIM),
     )
 }
@@ -707,10 +707,16 @@ fn prompt(ui: &CombatUi) -> Line<'static> {
 /// A bar across the screen for the states where a click does something other
 /// than play a card, so a stray one can't be mistaken for a play.
 fn mode_bar(ui: &CombatUi) -> Option<(String, Color)> {
-    if ui.targeting.is_some() {
+    if let Some(t) = ui.targeting {
+        let what = if t.incense.is_some() {
+            "THROWING"
+        } else {
+            "AIMING"
+        };
         return Some((
-            "  AIMING   Choose a target: click an enemy, or ←/→ and Enter.   Esc cancels  "
-                .to_string(),
+            format!(
+                "  {what}   Choose a target: click an enemy, or ←/→ and Enter.   Esc cancels  "
+            ),
             theme::SELECT,
         ));
     }
@@ -782,7 +788,9 @@ fn draw_hand(
         let y = if selected { area.y } else { area.y + 1 };
         let rect = Rect::new(x, y, CARD_W, CARD_H);
         // While aiming, only the card being aimed stays lit.
-        let aiming_elsewhere = ui.targeting.is_some_and(|t| t.hand_index != i);
+        let aiming_elsewhere = ui
+            .targeting
+            .is_some_and(|t| t.incense.is_some() || t.hand_index != i);
         let playable = (discarding || c.can_play(i)) && !aiming_elsewhere;
         // A card still flying in from the draw pile isn't there yet.
         let arrived = !anim.hidden(card.uid);

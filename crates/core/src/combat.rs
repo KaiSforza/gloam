@@ -8,6 +8,7 @@ use crate::character::Character;
 use crate::effect::{CustomIntent, Script};
 use crate::enemy::{AiCtx, Enemy, EnemyKind, EnemyMove};
 use crate::event::{Combatant, Event};
+use crate::incense::{IncenseId, SLOTS};
 use crate::relic::{Relic, RelicId};
 use crate::seed::{Rng, Seed, Stream};
 use crate::status::{Status, Statuses};
@@ -67,6 +68,16 @@ pub enum Action {
     Discard {
         hand_index: usize,
     },
+    /// Burn the incense in `slot`, or throw it at the enemy `target` (the ones aimed at
+    /// one enemy need one).
+    UseIncense {
+        slot: usize,
+        target: Option<usize>,
+    },
+    /// Throw the incense in `slot` away unused.
+    DiscardIncense {
+        slot: usize,
+    },
     EndTurn,
 }
 
@@ -79,6 +90,10 @@ pub enum ActionError {
     BadTarget,
     /// The card can't be played (a status card like Burn).
     Unplayable,
+    /// There is no incense in that slot.
+    NoIncense,
+    /// The incense needs Mush, and he is not out.
+    NoMush,
 }
 
 /// What an enemy is about to do, with damage already adjusted for statuses.
@@ -106,6 +121,7 @@ pub struct EnemyPreview {
     pub hurts: bool,
 }
 
+mod incense;
 mod mush;
 mod relic_fx;
 pub use mush::Mush;
@@ -162,6 +178,8 @@ pub struct Combat {
     next_uid: u32,
     /// Whose fight it is, when known: random cards come from their pool.
     character: Option<Character>,
+    /// The incense carried into the fight; what is left goes back to the run.
+    pub incense: [Option<IncenseId>; SLOTS],
     /// Cards exhausted so far this turn.
     pub(crate) exhausts_turn: u32,
     /// Dexterity a relic gave you for this turn only (Tally Stick).
@@ -397,6 +415,7 @@ impl Combat {
             cost_paid: 0,
             next_uid,
             character,
+            incense: [None; SLOTS],
             exhausts_turn: 0,
             temp_dexterity: 0,
             plays: 0,
@@ -628,6 +647,8 @@ impl Combat {
         match action {
             Action::PlayCard { hand_index, target } => self.play_card(hand_index, target)?,
             Action::Discard { hand_index } => self.discard_choice(hand_index)?,
+            Action::UseIncense { slot, target } => self.use_incense(slot, target)?,
+            Action::DiscardIncense { slot } => self.discard_incense(slot)?,
             Action::EndTurn => self.end_turn()?,
         }
         Ok(mem::take(&mut self.events))
@@ -1581,5 +1602,7 @@ impl Combat {
 #[cfg(test)]
 mod tests;
 
+#[cfg(test)]
+mod incense_tests;
 #[cfg(test)]
 mod relic_fx_tests;

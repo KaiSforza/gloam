@@ -12,9 +12,12 @@ const LOG_LIMIT: usize = 1000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Targeting {
+    /// The card being aimed (meaningless while aiming an incense).
     pub hand_index: usize,
     /// Enemy index currently highlighted.
     pub cursor: usize,
+    /// The incense slot being thrown, if it is an incense that is being aimed.
+    pub incense: Option<usize>,
 }
 
 #[derive(Clone, Debug)]
@@ -40,6 +43,8 @@ pub fn action_error_text(e: ActionError) -> &'static str {
         ActionError::NeedsTarget => "Choose a target.",
         ActionError::BadTarget => "That target is gone.",
         ActionError::Unplayable => "That card can't be played.",
+        ActionError::NoIncense => "There is no incense there.",
+        ActionError::NoMush => "Mush has to be out for that.",
     }
 }
 
@@ -158,6 +163,13 @@ pub fn describe(kinds: &[EnemyKind], event: &Event) -> Option<String> {
         }
         Event::Enraged { enemy } => format!("{} flies into a rage!", label_in(kinds, *enemy)),
         Event::HandFull => "Your hand is full...".to_string(),
+        Event::IncenseUsed { id, target, .. } => match target {
+            Some(enemy) => format!("You throw {} at {}.", id.name(), label_in(kinds, *enemy)),
+            None if id.reach().is_thrown() => format!("You throw {}.", id.name()),
+            None => format!("You burn {}.", id.name()),
+        },
+        Event::IncenseDiscarded { id, .. } => format!("You discard {}.", id.name()),
+        Event::Healed { amount } => format!("You heal {amount} HP."),
         Event::Victory => "Victory!".to_string(),
         Event::Defeat => "You are defeated.".to_string(),
         Event::CardDrawn { .. } | Event::EnergyChanged { .. } | Event::EnemyIntent { .. } => {
@@ -276,6 +288,7 @@ impl CombatUi {
                     self.targeting = Some(Targeting {
                         hand_index,
                         cursor: first,
+                        incense: None,
                     });
                 }
             }
@@ -313,11 +326,48 @@ impl CombatUi {
     pub fn confirm_target(&mut self) {
         if let Some(t) = self.targeting {
             self.targeting = None;
-            self.run(Action::PlayCard {
-                hand_index: t.hand_index,
-                target: Some(t.cursor),
-            });
+            match t.incense {
+                Some(slot) => self.run(Action::UseIncense {
+                    slot,
+                    target: Some(t.cursor),
+                }),
+                None => self.run(Action::PlayCard {
+                    hand_index: t.hand_index,
+                    target: Some(t.cursor),
+                }),
+            }
         }
+    }
+
+    /// Burn the incense in `slot`, or begin to throw it: the ones aimed at one enemy ask
+    /// for the target first, the others go at once.
+    pub fn use_incense(&mut self, slot: usize) {
+        self.targeting = None;
+        let Some(id) = self.combat.incense.get(slot).copied().flatten() else {
+            return;
+        };
+        if self.combat.phase != Phase::PlayerTurn {
+            self.log
+                .push(format!("! {}", action_error_text(ActionError::WrongPhase)));
+            return;
+        }
+        if id.reach() == gloam_core::incense::Reach::Enemy {
+            if let Some(&first) = self.combat.living_enemies().first() {
+                self.targeting = Some(Targeting {
+                    hand_index: 0,
+                    cursor: first,
+                    incense: Some(slot),
+                });
+            }
+            return;
+        }
+        self.run(Action::UseIncense { slot, target: None });
+    }
+
+    /// Throw the incense in `slot` away unused.
+    pub fn discard_incense(&mut self, slot: usize) {
+        self.targeting = None;
+        self.run(Action::DiscardIncense { slot });
     }
 
     /// Clicking an enemy while targeting plays the card on it.
@@ -353,7 +403,7 @@ impl CombatUi {
         };
         let target = self
             .targeting
-            .filter(|t| t.hand_index == hand_index)
+            .filter(|t| t.incense.is_none() && t.hand_index == hand_index)
             .and_then(|t| self.combat.enemies.get(t.cursor))
             .map(|e| &e.statuses);
         self.combat
@@ -364,7 +414,9 @@ impl CombatUi {
     /// What the card being aimed would do to `enemy`, if it is the highlighted
     /// target: (damage per hit, printed damage, hits).
     pub fn target_preview(&self, enemy: usize) -> Option<(i32, i32, u32)> {
-        let t = self.targeting.filter(|t| t.cursor == enemy)?;
+        let t = self
+            .targeting
+            .filter(|t| t.cursor == enemy && t.incense.is_none())?;
         let card = self.combat.hand.get(t.hand_index)?;
         self.combat.card_damage_preview(&card.def(), enemy)
     }

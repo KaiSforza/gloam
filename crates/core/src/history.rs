@@ -34,6 +34,12 @@ pub enum HistoryKind {
     /// An event room: `name` is the event, `note` what was chosen (with
     /// " (lost)" if a gamble failed).
     Event,
+    /// An incense taken from a reward.
+    IncenseTaken,
+    /// An incense bought: `n1` is the price.
+    IncenseBought,
+    /// An incense thrown away unused.
+    IncenseDiscarded,
 }
 
 impl HistoryKind {
@@ -52,6 +58,9 @@ impl HistoryKind {
             HistoryKind::CardUpgraded => "card_upgraded",
             HistoryKind::Rest => "rest",
             HistoryKind::Event => "event",
+            HistoryKind::IncenseTaken => "incense_taken",
+            HistoryKind::IncenseBought => "incense_bought",
+            HistoryKind::IncenseDiscarded => "incense_discarded",
         }
     }
 }

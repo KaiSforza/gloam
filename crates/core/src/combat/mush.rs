@@ -70,6 +70,21 @@ impl Combat {
         }
     }
 
+    /// Mush takes `amount` damage that no enemy dealt (Wildfire Incense). He can die of it.
+    pub(crate) fn hurt_mush(&mut self, amount: i32) {
+        let before = self.mush;
+        let Some(mush) = &mut self.mush else { return };
+        let loss = mush.hp.min(amount);
+        mush.hp -= loss;
+        mush.hurt_by_attack |= loss > 0;
+        let killed = mush.hp == 0;
+        self.report_mush_change(before);
+        if killed {
+            self.mush = None;
+            self.each_relic(|r, c| r.on_mush_killed(c));
+        }
+    }
+
     pub(crate) fn mush_hurt_last_turn(&self) -> bool {
         self.mush.is_some_and(|mush| mush.hurt_by_attack)
     }

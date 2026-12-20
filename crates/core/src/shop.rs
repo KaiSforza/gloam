@@ -2,12 +2,14 @@
 
 use crate::card::{CardRarity, CardRef};
 use crate::character::Character;
+use crate::incense::IncenseId;
 use crate::relic::{Rarity, RelicId, roll_relic_where};
 use crate::rewards::{CardOdds, RoomKind, maybe_upgraded_at, roll_cards_boosted};
 use crate::seed::Rng;
 
 pub const CARD_SLOTS: usize = 5;
 pub const RELIC_SLOTS: usize = 2;
+pub const INCENSE_SLOTS: usize = 2;
 /// Cards and relics cost their usual price give or take this many percent.
 pub const PRICE_SWING: i32 = 20;
 /// The one discounted card costs this many percent less.
@@ -29,6 +31,9 @@ pub struct ShopItem<T> {
 pub struct Shop {
     pub cards: Vec<ShopItem<CardRef>>,
     pub relics: Vec<ShopItem<RelicId>>,
+    /// A couple of incense, each a different one.
+    #[serde(default)]
+    pub incense: Vec<ShopItem<IncenseId>>,
     pub removal_price: i32,
     pub removal_used: bool,
 }
@@ -124,9 +129,27 @@ impl Shop {
             }
         }
 
+        // Last, so the cards and relics are what they were before the shop sold incense.
+        let mut incense: Vec<ShopItem<IncenseId>> = Vec::new();
+        for _ in 0..INCENSE_SLOTS * 8 {
+            if incense.len() == INCENSE_SLOTS {
+                break;
+            }
+            let id = IncenseId::roll(character, rng);
+            if incense.iter().all(|x| x.item != id) {
+                incense.push(ShopItem {
+                    item: id,
+                    price: rolled(id.price(), rng),
+                    was: None,
+                    sold: false,
+                });
+            }
+        }
+
         Shop {
             cards,
             relics,
+            incense,
             removal_price: removal_price(removals_so_far),
             removal_used: false,
         }

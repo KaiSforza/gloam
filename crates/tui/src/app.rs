@@ -11,8 +11,10 @@ use crate::store::{RunSummary, SavedRun};
 use crate::theme;
 use gloam_core::ancient::{Gain, Tier};
 use gloam_core::card::{CardId, CardRef};
+use gloam_core::combat::Phase;
 use gloam_core::enemy::EnemyKind;
 use gloam_core::event_room::{Gain as EventGain, PickKind};
+use gloam_core::incense::{IncenseId, SLOTS};
 use gloam_core::map::NodeId;
 use gloam_core::relic::RelicId;
 use gloam_core::run::{REST_HEAL_PERCENT, Room, Run, RunError};
@@ -68,6 +70,24 @@ pub enum HoverTarget {
     Player,
     Enemy(usize),
     Relic(usize),
+    Incense(usize),
+}
+
+/// What can be done with an incense from its menu.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum IncenseAct {
+    /// Burn it, or throw it (aimed at one enemy): in a fight, on your turn.
+    Use,
+    /// Throw it away unused: any time but the enemies' turn.
+    Discard,
+    Back,
+}
+
+/// The open incense menu: which slot, and which row is highlighted.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct IncenseMenu {
+    pub slot: usize,
+    pub sel: usize,
 }
 
 /// The rows of the options menu.
@@ -119,6 +139,10 @@ pub enum Hit {
     Rewards,
     /// A relic in the top bar.
     Relic(usize),
+    /// An incense slot in the top bar.
+    Incense(usize),
+    /// A row of the incense menu.
+    IncenseRow(usize),
     /// The Map button in the top bar.
     MapButton,
     /// "Go back in" on the map, after leaving a shop or rest site.
@@ -331,6 +355,8 @@ pub enum Choice {
     /// Take the gold a relic offers instead of any of the cards.
     RewardGoldInstead,
     RewardCard(usize),
+    /// Take the incense a fight dropped (it needs a free slot).
+    RewardIncense,
     RewardRelic,
     /// Close the rewards screen and return to the map; unclaimed rewards stay
     /// available until the next room is entered.
@@ -346,6 +372,7 @@ pub enum Choice {
     BackFromPick,
     BuyCard(usize),
     BuyRelic(usize),
+    BuyIncense(usize),
     Leave,
     /// The shop's cash register: nothing to do, but it prints a receipt.
     Register,
@@ -474,6 +501,8 @@ pub fn run_error_text(e: RunError) -> &'static str {
         RunError::Eternal => "An Eternal card can't leave your deck.",
         RunError::Unavailable => "You can't do that right now.",
         RunError::NeedsCard => "Choose a card first.",
+        RunError::IncenseFull => "Your incense is full: discard one first.",
+        RunError::NoIncense => "There is no incense there.",
     }
 }
 
@@ -510,6 +539,8 @@ pub struct App {
     pub notice: Option<String>,
     /// Asking whether to quit. Nothing else reacts while this is open.
     pub confirm_quit: bool,
+    /// The menu over one incense slot: burn or throw it, or discard it.
+    pub incense_menu: Option<IncenseMenu>,
     /// Which button of the quit dialog is highlighted (starts on No).
     pub confirm_sel: ConfirmSel,
     /// Asking whether to throw away the saved run for a new one (main menu).
@@ -587,6 +618,7 @@ impl App {
             reward_cards_open: false,
             notice: None,
             confirm_quit: false,
+            incense_menu: None,
             confirm_sel: ConfirmSel::No,
             confirm_new: false,
             hits: Vec::new(),
@@ -673,7 +705,144 @@ impl App {
 
     /// Something modal is on top, so nothing underneath explains itself.
     fn menus_open(&self) -> bool {
-        self.options.is_some() || self.confirm_quit || self.overlay.is_some()
+        self.options.is_some()
+            || self.confirm_quit
+            || self.overlay.is_some()
+            || self.incense_menu.is_some()
+    }
+
+    // ---- incense --------------------------------------------------------
+
+    /// The incense held now: in a fight, the fight's (what has been used there is gone
+    /// even though the run hears of it only when the fight is over).
+    pub fn incense_held(&self) -> [Option<IncenseId>; SLOTS] {
+        match &self.combat {
+            Some(ui) => ui.combat.incense,
+            None => self.run.incense,
+        }
+    }
+
+    /// Whether the enemies, or the end of the fight, stop an incense being touched.
+    fn incense_locked(&self) -> bool {
+        self.combat.as_ref().is_some_and(|ui| {
+            !matches!(
+                ui.combat.phase,
+                Phase::PlayerTurn | Phase::Discarding { .. }
+            )
+        })
+    }
+
+    /// The rows of the menu over the incense in `slot`: what it says, what it does, and
+    /// whether it can be done now.
+    pub fn incense_rows(&self, slot: usize) -> Vec<(IncenseAct, String, bool)> {
+        let Some(id) = self.incense_held().get(slot).copied().flatten() else {
+            return Vec::new();
+        };
+        let mut rows = Vec::new();
+        if let Some(ui) = &self.combat {
+            let ready = ui.combat.phase == Phase::PlayerTurn
+                && (id.reach() != gloam_core::incense::Reach::Ally || ui.combat.mush().is_some());
+            rows.push((IncenseAct::Use, id.verb().to_string(), ready));
+        }
+        rows.push((
+            IncenseAct::Discard,
+            "Discard".to_string(),
+            !self.incense_locked(),
+        ));
+        rows.push((IncenseAct::Back, "Back".to_string(), true));
+        rows
+    }
+
+    /// Open the menu over an incense slot, if there is something in it.
+    pub fn open_incense_menu(&mut self, slot: usize) {
+        if self.incense_held().get(slot).copied().flatten().is_none() {
+            return;
+        }
+        if let Some(ui) = self.combat.as_mut() {
+            ui.cancel_targeting();
+        }
+        self.hover = None;
+        self.incense_menu = Some(IncenseMenu { slot, sel: 0 });
+    }
+
+    fn move_incense_menu(&mut self, delta: i32) {
+        let Some(m) = self.incense_menu else { return };
+        let len = self.incense_rows(m.slot).len() as i32;
+        if len > 0 {
+            self.incense_menu = Some(IncenseMenu {
+                sel: (m.sel as i32 + delta).clamp(0, len - 1) as usize,
+                ..m
+            });
+        }
+    }
+
+    /// Do what row `row` of the open menu says.
+    fn pick_incense_row(&mut self, row: usize) {
+        let Some(m) = self.incense_menu else { return };
+        let rows = self.incense_rows(m.slot);
+        let Some((act, _, enabled)) = rows.get(row).cloned() else {
+            return;
+        };
+        if !enabled {
+            self.notice = Some("You can't do that right now.".to_string());
+            return;
+        }
+        self.incense_menu = None;
+        match act {
+            IncenseAct::Back => {}
+            IncenseAct::Use => {
+                if let Some(ui) = self.combat.as_mut() {
+                    ui.use_incense(m.slot);
+                }
+            }
+            IncenseAct::Discard => match self.combat.as_mut() {
+                Some(ui) => ui.discard_incense(m.slot),
+                None => {
+                    if let Err(e) = self.run.discard_incense(m.slot) {
+                        self.notice = Some(run_error_text(e).to_string());
+                    }
+                }
+            },
+        }
+    }
+
+    fn on_incense_key(&mut self, code: KeyCode) {
+        let Some(m) = self.incense_menu else { return };
+        let rows = self.incense_rows(m.slot);
+        match code {
+            KeyCode::Esc | KeyCode::Char('q') | KeyCode::Backspace => self.incense_menu = None,
+            KeyCode::Up | KeyCode::Char('k') => self.move_incense_menu(-1),
+            KeyCode::Down | KeyCode::Char('j') | KeyCode::Tab => self.move_incense_menu(1),
+            KeyCode::Enter | KeyCode::Char(' ') => self.pick_incense_row(m.sel),
+            // The first letter of a row does it.
+            KeyCode::Char(c) => {
+                if let Some(i) = rows
+                    .iter()
+                    .position(|(_, label, _)| label.to_lowercase().starts_with(c))
+                {
+                    self.pick_incense_row(i);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn on_incense_mouse(&mut self, m: MouseEvent) {
+        match m.kind {
+            MouseEventKind::Moved | MouseEventKind::Drag(_) => {
+                if let Some(Hit::IncenseRow(i)) = self.hit_at(m.column, m.row)
+                    && let Some(menu) = self.incense_menu
+                {
+                    self.incense_menu = Some(IncenseMenu { sel: i, ..menu });
+                }
+            }
+            MouseEventKind::Down(MouseButton::Left) => match self.hit_at(m.column, m.row) {
+                Some(Hit::IncenseRow(i)) => self.pick_incense_row(i),
+                _ => self.incense_menu = None,
+            },
+            MouseEventKind::Down(MouseButton::Right) => self.incense_menu = None,
+            _ => {}
+        }
     }
 
     /// The enemy or relic that has been looked at long enough to explain.
@@ -694,6 +863,7 @@ impl App {
             }
             Hit::Player => Some(HoverTarget::Player),
             Hit::Relic(i) => Some(HoverTarget::Relic(i)),
+            Hit::Incense(i) => Some(HoverTarget::Incense(i)),
             _ => None,
         }
     }
@@ -928,6 +1098,7 @@ impl App {
         self.confirm_quit = false;
         self.confirm_sel = ConfirmSel::No;
         self.options = None;
+        self.incense_menu = None;
         self.hover = None;
         self.menu.editing = None;
         self.mode = Mode::Run;
@@ -954,6 +1125,7 @@ impl App {
         self.confirm_quit = false;
         self.confirm_sel = ConfirmSel::No;
         self.options = None;
+        self.incense_menu = None;
         self.hover = None;
         self.cursor = 0;
         self.mode = Mode::Menu;
@@ -1183,6 +1355,19 @@ impl App {
                                 .enabled(!it.sold && run.gold >= it.price),
                         );
                     }
+                    for (i, it) in shop.incense.iter().enumerate() {
+                        let title = if it.sold {
+                            format!("SOLD  {}", it.item.name())
+                        } else {
+                            format!("{} {}", it.item.icon(), it.item.name())
+                        };
+                        v.push(
+                            Entry::new(Choice::BuyIncense(i), title, it.item.description())
+                                .color(theme::ACCENT)
+                                .price(it.price)
+                                .enabled(!it.sold && run.gold >= it.price),
+                        );
+                    }
                     v.push(
                         Entry::new(
                             Choice::ShopRemoval,
@@ -1379,6 +1564,21 @@ impl App {
                     );
                 }
             }
+            if let Some(id) = rw.incense {
+                let full = if run.incense_has_room() {
+                    ""
+                } else {
+                    " Your incense is full: discard one first."
+                };
+                v.push(
+                    Entry::new(
+                        Choice::RewardIncense,
+                        format!("{} {}", id.icon(), id.name()),
+                        format!("{}{full}", id.description()),
+                    )
+                    .color(theme::ACCENT),
+                );
+            }
             if let Some(r) = rw.relic {
                 v.push(
                     Entry::new(
@@ -1433,6 +1633,10 @@ impl App {
             Choice::RewardRelic => {
                 self.anim
                     .float_at("New relic", theme::ACCENT, Anchor::Relics);
+            }
+            Choice::RewardIncense => {
+                self.anim
+                    .float_at("New incense", theme::ACCENT, Anchor::Relics);
             }
             _ => {}
         }
@@ -1494,6 +1698,7 @@ impl App {
                 self.reward_cards_open = false;
                 self.run.claim_card(i)
             }
+            Choice::RewardIncense => self.run.claim_incense(),
             Choice::RewardRelic => self.run.claim_relic(),
             Choice::Proceed => {
                 self.rewards_open = false;
@@ -1544,6 +1749,7 @@ impl App {
             }
             Choice::BuyCard(i) => self.run.buy_card(i),
             Choice::BuyRelic(i) => self.run.buy_relic(i),
+            Choice::BuyIncense(i) => self.run.buy_incense(i),
             Choice::Leave if self.run.event().is_some() => self.run.leave_event(),
             Choice::Leave => self.run.leave_room(),
             Choice::Register => Ok(()),
@@ -1603,6 +1809,7 @@ impl App {
             choice,
             Choice::BuyCard(_)
                 | Choice::BuyRelic(_)
+                | Choice::BuyIncense(_)
                 | Choice::OpenLibrary
                 | Choice::OpenHistory
                 | Choice::OpenSettings
@@ -2152,6 +2359,10 @@ impl App {
             self.on_options_key(key.code);
             return;
         }
+        if self.incense_menu.is_some() {
+            self.on_incense_key(key.code);
+            return;
+        }
         if self.overlay.is_some() {
             if key.code == KeyCode::Char('u') {
                 self.show_upgrades = !self.show_upgrades;
@@ -2177,6 +2388,11 @@ impl App {
         match key.code {
             KeyCode::Char('q') => {
                 self.ask_to_quit();
+                return;
+            }
+            // F1-F3: the incense slots.
+            KeyCode::F(n @ 1..=3) => {
+                self.open_incense_menu(n as usize - 1);
                 return;
             }
             KeyCode::Char('o') => {
@@ -2683,6 +2899,9 @@ impl App {
         if self.options.is_some() {
             return self.on_options_mouse(m);
         }
+        if self.incense_menu.is_some() {
+            return self.on_incense_mouse(m);
+        }
         if self.overlay.is_some() {
             return self.on_overlay_mouse(m);
         }
@@ -2917,7 +3136,9 @@ impl App {
             Hit::MapButton => self.open_overlay(Overlay::Map),
             Hit::Return => self.return_to_room(),
             Hit::Options => self.open_options(),
-            Hit::Relic(_) | Hit::OptRow(_) | Hit::Player | Hit::MapNode(_) => {}
+            Hit::Incense(i) => self.open_incense_menu(i),
+            Hit::Relic(_) | Hit::OptRow(_) | Hit::IncenseRow(_) | Hit::Player | Hit::MapNode(_) => {
+            }
             Hit::Rewards => {
                 self.rewards_open = self.run.rewards.is_some();
                 self.reward_cards_open = false;

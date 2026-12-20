@@ -1091,6 +1091,24 @@ pub fn relic_tooltip_lines(relic: RelicId, width: usize) -> Vec<Line<'static>> {
     lines
 }
 
+/// What the mouse resting on an incense says: what it does, and what can be done with it.
+pub fn incense_tooltip_lines(
+    id: gloam_core::incense::IncenseId,
+    width: usize,
+) -> Vec<Line<'static>> {
+    let mut lines = vec![Line::styled(
+        format!("{} incense", id.verb().to_lowercase()),
+        fg(theme::DIM),
+    )];
+    lines.extend(
+        wrap_text(id.description(), width)
+            .into_iter()
+            .map(|l| keyworded(&l, fg(theme::TEXT))),
+    );
+    lines.push(Line::styled("Click to use or discard it.", fg(theme::DIM)));
+    lines
+}
+
 /// A relic's description wrapped to `width`, with the price it carries (if any) in red.
 pub fn relic_text_lines(relic: RelicId, width: usize, base: Style) -> Vec<Line<'static>> {
     let (what, price) = relic.split_description();
