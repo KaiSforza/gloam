@@ -3507,6 +3507,32 @@ fn hover(app: &mut App, hit: Hit) {
 }
 
 #[test]
+fn resting_the_mouse_on_energy_the_piles_and_end_turn_explains_them() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    for (hit, words) in [
+        (Hit::Energy, "Spent to play cards"),
+        (Hit::Pile(PileKind::Draw), "Where the cards you draw"),
+        (Hit::Pile(PileKind::Discard), "Cards you have played"),
+        (Hit::EndTurn, "Ends your turn"),
+    ] {
+        hover(&mut app, hit);
+        assert!(!render(&mut app).contains(words), "not before the pause");
+        app.tick(1000);
+        let text = render(&mut app);
+        assert!(text.contains(words), "{words}\n{text}");
+    }
+}
+
+#[test]
+fn the_top_bar_shows_the_turn_in_a_fight() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    let top = render(&mut app).lines().next().unwrap().to_string();
+    assert!(top.contains("Turn 1"), "{top}");
+}
+
+#[test]
 fn resting_the_mouse_on_an_enemy_explains_it_after_a_pause() {
     let mut app = App::new(seed());
     into_fight(&mut app);

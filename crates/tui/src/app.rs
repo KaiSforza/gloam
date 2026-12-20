@@ -79,6 +79,9 @@ pub enum HoverTarget {
     Enemy(usize),
     Relic(usize),
     Incense(usize),
+    Energy,
+    Pile(PileKind),
+    EndTurn,
 }
 
 /// What can be done with an incense from its menu.
@@ -882,6 +885,9 @@ impl App {
             Hit::Player => Some(HoverTarget::Player),
             Hit::Relic(i) => Some(HoverTarget::Relic(i)),
             Hit::Incense(i) => Some(HoverTarget::Incense(i)),
+            Hit::Energy => Some(HoverTarget::Energy),
+            Hit::Pile(kind) => Some(HoverTarget::Pile(kind)),
+            Hit::EndTurn => Some(HoverTarget::EndTurn),
             _ => None,
         }
     }

@@ -20,13 +20,16 @@ mod shop;
 mod title;
 
 use crate::anim::{Anchor, Anchors, Anim, lerp, lerp_rect, mix};
-use crate::app::{App, ConfirmSel, Hit, HitRegion, HoverTarget, Mode, OPTION_ROWS, Pick, Screen};
+use crate::app::{
+    App, ConfirmSel, Hit, HitRegion, HoverTarget, Mode, OPTION_ROWS, Pick, PileKind, Screen,
+};
 use crate::combat_ui::enemy_label;
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
-    TIP_W, TipSide, centered, draw_info_tooltip, enemy_tooltip_lines, incense_tooltip_lines,
-    player_tooltip_lines, relic_tooltip_lines, wrap_text,
+    TIP_W, TipSide, centered, draw_info_tooltip, end_turn_tooltip_lines, enemy_tooltip_lines,
+    energy_tooltip_lines, incense_tooltip_lines, pile_tooltip_lines, player_tooltip_lines,
+    relic_tooltip_lines, wrap_text,
 };
 use crate::{MIN_HEIGHT, MIN_WIDTH};
 use gloam_core::card::CardRef;
@@ -298,6 +301,13 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
             bold(map::kind_color(kind)),
         ));
     }
+    // In a fight, which turn it is.
+    if let (Screen::Combat, Some(ui)) = (app.screen(), app.combat.as_ref()) {
+        spans.push(Span::styled(
+            format!("  Turn {}", ui.combat.turn),
+            fg(theme::TEXT),
+        ));
+    }
     spans.extend([
         sep(),
         Span::styled(format!("HP {hp}/{}", run.max_hp), fg(theme::HP)),
@@ -430,6 +440,44 @@ fn draw_hover(f: &mut Frame, app: &App) {
                 theme::ATTACK,
                 enemy_tooltip_lines(&ui.combat, i, width),
             );
+        }
+        HoverTarget::Energy | HoverTarget::Pile(_) | HoverTarget::EndTurn => {
+            let Some(ui) = app.combat.as_ref() else {
+                return;
+            };
+            let c = &ui.combat;
+            let (hit, title, color, lines) = match target {
+                HoverTarget::Energy => (
+                    Hit::Energy,
+                    "Energy".to_string(),
+                    theme::ENERGY,
+                    energy_tooltip_lines(c, width),
+                ),
+                HoverTarget::EndTurn => (
+                    Hit::EndTurn,
+                    "End Turn".to_string(),
+                    theme::ACCENT,
+                    end_turn_tooltip_lines(c, width),
+                ),
+                HoverTarget::Pile(kind) => {
+                    let (name, count) = match kind {
+                        PileKind::Draw => ("Draw pile", c.draw.len()),
+                        PileKind::Discard => ("Discard pile", c.discard.len()),
+                        PileKind::Exhaust => ("Exhaust pile", c.exhaust.len()),
+                    };
+                    (
+                        Hit::Pile(kind),
+                        name.to_string(),
+                        theme::TEXT,
+                        pile_tooltip_lines(kind, count, width),
+                    )
+                }
+                _ => return,
+            };
+            let Some(anchor) = app.hits.iter().find(|h| h.hit == hit).map(|h| h.rect) else {
+                return;
+            };
+            draw_info_tooltip(f, bounds, anchor, TipSide::Above, &title, color, lines);
         }
         HoverTarget::Incense(i) => {
             let Some(id) = app.incense_held().get(i).copied().flatten() else {

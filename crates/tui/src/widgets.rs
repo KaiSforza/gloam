@@ -951,6 +951,68 @@ pub fn status_text(status: Status, n: i32) -> String {
     status.describe(n)
 }
 
+/// What the popup over your energy says.
+pub fn energy_tooltip_lines(c: &Combat, width: usize) -> Vec<Line<'static>> {
+    let mut lines: Vec<Line<'static>> =
+        wrap_text(gloam_core::keyword::Keyword::Energy.explain(), width)
+            .into_iter()
+            .map(|l| keyworded(&l, fg(theme::TEXT)))
+            .collect();
+    lines.push(Line::raw(""));
+    lines.push(Line::styled(
+        format!("You start each turn with {}.", c.energy_per_turn()),
+        bold(theme::ENERGY),
+    ));
+    lines
+}
+
+/// What the popup over a pile says: how many cards are in it and what it is for.
+pub fn pile_tooltip_lines(
+    kind: crate::app::PileKind,
+    count: usize,
+    width: usize,
+) -> Vec<Line<'static>> {
+    use crate::app::PileKind;
+    let what = match kind {
+        PileKind::Draw => {
+            "Where the cards you draw come from. When it runs out, the discard pile is shuffled into it."
+        }
+        PileKind::Discard => {
+            "Cards you have played or discarded wait here until they are shuffled back into the draw pile."
+        }
+        PileKind::Exhaust => "Exhausted cards are gone for the rest of the fight.",
+    };
+    let mut lines = vec![
+        Line::styled(
+            format!("{count} {}", if count == 1 { "card" } else { "cards" }),
+            bold(theme::TEXT),
+        ),
+        Line::raw(""),
+    ];
+    lines.extend(
+        wrap_text(what, width)
+            .into_iter()
+            .map(|l| Line::styled(l, fg(theme::TEXT))),
+    );
+    lines.push(Line::raw(""));
+    lines.push(Line::styled("Click to look inside.", fg(theme::DIM)));
+    lines
+}
+
+/// What the popup over End Turn says.
+pub fn end_turn_tooltip_lines(c: &Combat, width: usize) -> Vec<Line<'static>> {
+    let mut lines = vec![Line::styled(format!("Turn {}", c.turn), bold(theme::TEXT))];
+    lines.extend(
+        wrap_text(
+            "Ends your turn. Cards left in your hand are discarded, then the enemies act.",
+            width,
+        )
+        .into_iter()
+        .map(|l| Line::styled(l, fg(theme::TEXT))),
+    );
+    lines
+}
+
 /// What the popup over an enemy says: HP and Block, what kind of thing it is,
 /// what it intends to do (in words, no move names) and what each of its
 /// statuses means.

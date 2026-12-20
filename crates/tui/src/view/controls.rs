@@ -95,15 +95,14 @@ pub fn draw_controls(
         });
     }
 
-    // End Turn: lit on your turn, dim otherwise.
+    // End Turn: lit on your turn, dim otherwise. It can be pointed at either way, so it can
+    // say what it does; pressing it when it is dim does nothing the game won't refuse.
     let can_end = c.phase == Phase::PlayerTurn;
     draw_solid_button(f, end_turn, "End Turn", theme::ACCENT, can_end);
-    if can_end {
-        hits.push(HitRegion {
-            rect: end_turn,
-            hit: Hit::EndTurn,
-        });
-    }
+    hits.push(HitRegion {
+        rect: end_turn,
+        hit: Hit::EndTurn,
+    });
 
     anchors.draw_pile = draw;
     anchors.discard_pile = discard;

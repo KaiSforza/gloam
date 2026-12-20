@@ -11,6 +11,65 @@ fn bars() {
     assert_eq!(bar(5, 0, 4), "░░░░");
 }
 
+// ---- hover text for energy, the piles and End Turn --------------------------------
+
+fn lines_text(lines: Vec<Line<'static>>) -> String {
+    lines
+        .iter()
+        .map(|l| {
+            l.spans
+                .iter()
+                .map(|s| s.content.as_ref())
+                .collect::<String>()
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+fn some_fight() -> gloam_core::combat::Combat {
+    gloam_core::combat::Combat::new(
+        gloam_core::seed::Seed::from_bits(1),
+        0,
+        &gloam_core::card::haunter_starter_deck(),
+        70,
+        70,
+        &[gloam_core::enemy::EnemyKind::MireLeech],
+    )
+}
+
+#[test]
+fn energy_tooltip_says_what_energy_is_and_the_turn_amount() {
+    let c = some_fight();
+    let text = lines_text(energy_tooltip_lines(&c, 36)).replace('\n', " ");
+    assert!(text.contains("at the start of each turn"), "{text}");
+    assert!(text.contains("You start each turn with 3."), "{text}");
+}
+
+#[test]
+fn pile_tooltips_name_what_they_hold() {
+    use crate::app::PileKind;
+    let draw = lines_text(pile_tooltip_lines(PileKind::Draw, 12, 36)).replace('\n', " ");
+    assert!(draw.contains("12") && draw.contains("shuffled"), "{draw}");
+    let discard = lines_text(pile_tooltip_lines(PileKind::Discard, 4, 36)).replace('\n', " ");
+    assert!(
+        discard.contains('4') && discard.contains("played"),
+        "{discard}"
+    );
+    let exhaust = lines_text(pile_tooltip_lines(PileKind::Exhaust, 2, 36)).replace('\n', " ");
+    assert!(
+        exhaust.contains('2') && exhaust.contains("rest of the fight"),
+        "{exhaust}"
+    );
+}
+
+#[test]
+fn the_end_turn_tooltip_names_the_turn() {
+    let c = some_fight();
+    let text = lines_text(end_turn_tooltip_lines(&c, 36));
+    assert!(text.contains("Turn 1"), "{text}");
+    assert!(text.contains("Ends your turn"), "{text}");
+}
+
 // ---- the edged button -------------------------------------------------------
 
 fn button_buffer(text: &str, lit: bool) -> ratatui::buffer::Buffer {
