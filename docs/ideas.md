@@ -10,6 +10,17 @@ Built: see [incense]. Still open:
 - Which relics interact with them (extra slot, a free burn, a refund)?
 - Drop rates and shop prices are first guesses, not balanced.
 
+## The combat screen
+
+The hand now hangs low and the stage has about 15 rows more (see [playing]). Next:
+
+- **Larger character art.** The stage is 31 rows at 150x40 and a panel is 16, so the
+  player can be about ten rows taller. The panel height should become a function of the
+  stage's height.
+- **Cards overlapping each other** (none for four cards or fewer, about three cells at
+  ten, more for cards further from the focus, the focus card never narrowed). It gives
+  the hand more width, and the layout function already returns each card's x.
+
 ## The Keeper
 
 A lamp-keeper. Starts with 2 energy. Energy is flame: gain it, spend it, make cards
@@ -52,4 +63,5 @@ for relics, a hook for powers once the hand is drawn, and exhausting the whole h
 
 [cards]: cards.md
 [incense]: incense.md
+[playing]: playing.md
 [relics]: relics.md

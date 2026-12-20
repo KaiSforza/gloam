@@ -96,7 +96,7 @@ Keyboard and mouse both work everywhere.
 | Where     | Keyboard                               | Mouse                           |
 | --------- | -------------------------------------- | ------------------------------- |
 | Anywhere  | `d` deck, `m` map, `q` or Ctrl-C quit  | Click empty space to close it   |
-| Options   | `o`, then arrows and Enter             | Click the gear, top right       |
+| Options   | `o` or `?`, then arrows and Enter      | Click the gear, top right       |
 | Map view  | `m` shows the map (to look at)         | Click Map, top right            |
 | Combat    | `p` draw, discard and exhaust piles    | Click a pile, or the deck count |
 |           | `c` the full combat log (scrolls)      | Click Log, top right            |
@@ -143,10 +143,22 @@ each card's explanation outside; Enter again upgrades, Esc goes back to the grid
 
 Icons are Nerd Font glyphs and assume a patched *Mono* font.
 
-- **Piles:** Draw is bottom left, drawn as the corner of a deck. Discard is a button
-  bottom right, with an Exhaust button beside it that only appears once a card has been
-  exhausted this fight. The End Turn button sits between the fight and your hand. The
-  deck count is top right next to the options gear. Cards fly between them.
+- **The hand** hangs from the bottom edge of the window, so you see only the top of
+  each card: its name and the top of its picture. The card you point at (or have
+  selected) is lifted out whole, in front of the others; its neighbours show most of
+  the card, then the picture and a line of text, then less. While you aim, the hand
+  lowers a level so the enemies stay in view. Rest the mouse on a card and its
+  explanation appears beside it. Nothing in the hand overlaps yet.
+- **The controls row** is the row above the hand: Draw and Energy at the left, Exhaust,
+  Discard and End Turn at the right. They are small boxes with round corners and no
+  words, just an icon and a count (energy is `2/3`, and dims when none is left); rest
+  the mouse on one to read what it is. Exhaust only appears once a card has been
+  exhausted this fight. The aiming and discarding messages lie over the middle of the
+  row, never over Energy. A lifted card covers the controls under it while you point at
+  it. The deck count is top right next to the options gear, and the turn is in the top
+  bar during a fight. Cards fly between them.
+- **Keys** are not written on the combat screen. The options menu (`o`, `?` or the
+  gear) lists them.
 - **Relics:** the top bar shows one icon per relic. Rest the mouse on one to read it.
 - **Version:** the game's version and the short hash of the commit it was built from
   (`v0.3.0 1952aed`) sit in the top right corner of every screen, just under the top
@@ -174,9 +186,9 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
   after a short pause: a card with its explanation, a relic with its text.
 - **You:** rest the mouse on your own panel to see your HP, Block and every buff,
   debuff and power, with what each one does.
-- **Options (`o` or the gear):** animation speed, tooltip delay (Short 0.3 s, Normal
-  0.6 s, Long 1 s), and shortcuts to abandon the run or quit (both ask first). Not
-  saved yet.
+- **Options (`o`, `?` or the gear):** animation speed, tooltip delay (Short 0.3 s,
+  Normal 0.6 s, Long 1 s), and shortcuts to abandon the run or quit (both ask first).
+  In a fight it also lists the keys. Not saved yet.
 
 Quitting always asks first. The dialog starts on No, so a stray Enter is safe. A second
 Ctrl-C while it is open quits straight away.
@@ -195,9 +207,9 @@ Ctrl-C while it is open quits straight away.
   explanation of each one (Weak, Poison, Exhaust, ...) and of its upgrade. The popup
   hides while you are aiming, so the enemies stay in view.
 - Cards that make you discard (like Fade) ask you to choose the card to discard. A red
-  DISCARD bar appears under the fight and your hand gets red frames, so a click there
-  can't be mistaken for playing a card. While aiming, a yellow AIMING bar shows and the
-  cards you are not aiming are dimmed.
+  DISCARD bar appears over the controls row and your hand gets red frames, so a click
+  there can't be mistaken for playing a card. While aiming, a yellow AIMING bar shows,
+  the hand lowers and the cards you are not aiming are dimmed.
 
 ## A run
 

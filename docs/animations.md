@@ -32,6 +32,8 @@ Fast plays everything at half the duration. The setting is not saved between run
 | Exhaust, Power        | Exhausted cards fly, tinted, to the Exhaust pile; Powers     |
 |                       | vanish into you.                                             |
 | Discarding            | Cards fly to the discard pile, one after another.            |
+| Cards in the hand     | A card flying into or out of the lowered hand is cut by the  |
+|                       | bottom edge of the window, not squashed.                     |
 | Created cards         | Shown first in the middle of the screen, tinted, for a       |
 |                       | moment. Several made together are side by side. A card for   |
 |                       | your hand then flies into it; one for the draw pile is shown |
