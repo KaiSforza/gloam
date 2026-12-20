@@ -12,7 +12,7 @@ Witch-only relics, including her starter.
 
 ## The mushroom
 
-- **One mushroom, one front line.** The starter relic plants it at **5/5 HP**
+- **One mushroom, one front line.** The starter relic grows it to **5/5 HP**
   at combat start. It has its own current HP and max HP, and no Block. It does not
   take turns or attack on its own. Cards call him **Mush**. When a card
   says **Mush deals damage**, it is a mushroom attack.
@@ -25,15 +25,15 @@ Witch-only relics, including her starter.
   2 HP.
 - **Growth.** Like the Witch, Mush gains the same amount of current and max
   HP, so his missing HP stays the same. Seed Bed takes him from **5/5 to
-  7/7** or from **1/5 to 3/7**. If he is absent, a growth card plants him
-  with current and max HP equal to its growth amount: Seed Bed plants
-  him at **2/2**. Planting and growth do not trigger healing effects. The
+  7/7** or from **1/5 to 3/7**. If he is absent, a growth card brings him
+  back with current and max HP equal to its growth amount: Seed Bed brings
+  him back at **2/2**. Growth does not trigger healing effects. The
   starter relic grows Mush by **1 at the start of each turn after turn
-  one** while he is alive.
+  one**, so a dead Mush is back at **1/1**.
 - **Tending.** Healing cannot exceed max HP.
-- **Replanting.** At 0 HP Mush is gone until a card plants him again.
-  Cards that say “Plant Mush” default to 5/5; growth cards use their
-  stated amount. He starts with no previous growth. Spore
+- **Coming back.** At 0 HP Mush is gone until something grows him again.
+  Cards that say “If Mush is gone, Grow Mush 5” give 5/5; other growth
+  uses its stated amount. He starts with no previous growth. Spore
   already on enemies stays. Neither growth nor Spore carries between fights.
 - **Health scaling.** “Mush's HP” means current HP unless the card says max
   HP. Read it when resolving the effect. Scaling attacks use normal damage
@@ -68,7 +68,7 @@ Card faces have **12 columns × 6 rows** for rules text. “All” means all
 enemies and “½” means half, rounded up.
 
 **Grow** hover tooltip: “Add the stated amount to Mush’s current and max HP.
-If he’s absent, plant him with that much current and max HP.”
+If he’s absent, he appears with that much current and max HP.”
 
 ### Starters (5)
 
@@ -91,7 +91,7 @@ If he’s absent, plant him with that much current and max HP.”
 | Rain Jar     | Skill  | 1    | Grow Mush 3. Draw 1.                             |
 | Understory   | Skill  | 1    | Gain 3 + Mush HP Block.                          |
 | Compost Dart | Attack | 0    | Deal 3 damage. If target has Spore, grow Mush 1. |
-| Root Stitch  | Skill  | 1    | Plant Mush if absent. Gain 4 Block.              |
+| Root Stitch  | Skill  | 1    | If Mush is gone, Grow Mush 5. Gain 4 Block.      |
 | Crooked Stem | Attack | 1    | Deal 5 damage. Apply 1 Weak.                     |
 
 ### Uncommon (8)
@@ -114,14 +114,14 @@ If he’s absent, plant him with that much current and max HP.”
 | Giant Parasol | Skill  | 2    | Gain Block equal to Mush max HP.                      |
 | Black Morel   | Attack | 2    | Mush deals 8 + 2× his HP damage. Remove him. Exhaust. |
 | Ring of Rot   | Power  | 2    | Card heals Mush: apply 2 Spore to all.                |
-| Last Spore    | Skill  | 1    | Retain. Plant if gone. Full heal, +8 Block. Exhaust.  |
+| Last Spore    | Skill  | 1    | Retain. Grow 5 if gone. Full heal, +8 Block. Exhaust. |
 | Nettle Cap    | Power  | 1    | Gain 2 Thorns. Grow Mush 1.                           |
 
 - **Requires Mush:** Understory, Capstone, Mushroom Milk, Giant Parasol,
   and mushroom attacks. Unmarked attacks come from the Witch.
-- Bark Tea grows Mush before giving Block. Compost Dart can plant
+- Bark Tea grows Mush before giving Block. Compost Dart can bring
   Mush through growth if its target has Spore.
-- Root Stitch and Last Spore finish their effects after planting Mush
+- Root Stitch and Last Spore finish their effects after growing Mush
   if absent. Last Spore heals him to full before giving Block.
 - Nightcap is playable without Mush.
 - Hedge of Gills triggers only when an attack hit costs Mush HP.
@@ -170,27 +170,27 @@ and sacrifice cards that already have it.
 
 ## Witch-only relics (10)
 
-| Relic         | Rarity   | Effect                                           |
-| ------------- | -------- | ------------------------------------------------ |
-| Tin Terrarium | Starter  | Combat start: plant a 5/5 mushroom. At the start |
-|               |          | of each later turn, grow it by 1, which plants   |
-|               |          | it at 1/1 if it is gone.                         |
-| Dew Vial      | Common   | Whenever you plant a mushroom, gain 3 Block.     |
-| Cork Waterer  | Common   | At turn start, heal the mushroom for 3 if it     |
-|               |          | lost HP to an attack on the last enemy turn.     |
-| Cap Hook      | Common   | Whenever an enemy kills your mushroom, gain 4    |
-|               |          | Block after that hit resolves.                   |
-| Root Spindle  | Uncommon | Excess mushroom healing from cards becomes       |
-|               |          | an equal amount of Block for you.                |
-| Spore Sieve   | Uncommon | While the mushroom is alive, whenever you apply  |
-|               |          | Spore to an enemy, apply 2 more.                 |
-| Clay Planter  | Uncommon | Each replant starts at 8/8 HP.                   |
-| Rain Catcher  | Rare     | Keep up to 4 Block at the start of your turn.    |
-| Amber Gills   | Rare     | Whenever your Block stops an entire attack hit   |
-|               |          | while the mushroom is out, apply 3 Spore to the  |
-|               |          | attacker.                                        |
-| Hollow Acorn  | Rare     | Whenever an enemy kills the mushroom, put        |
-|               |          | a Seed Bed that Exhausts into your hand.         |
+| Relic         | Rarity   | Effect                                          |
+| ------------- | -------- | ----------------------------------------------- |
+| Tin Terrarium | Starter  | Combat start: Grow Mush 5. At the start of each |
+|               |          | later turn, Grow Mush 1, so a dead Mush returns |
+|               |          | at 1/1.                                         |
+| Dew Vial      | Common   | Whenever the mushroom appears, gain 3 Block.    |
+| Cork Waterer  | Common   | At turn start, heal the mushroom for 3 if it    |
+|               |          | lost HP to an attack on the last enemy turn.    |
+| Cap Hook      | Common   | Whenever an enemy kills your mushroom, gain 4   |
+|               |          | Block after that hit resolves.                  |
+| Root Spindle  | Uncommon | Excess mushroom healing from cards becomes      |
+|               |          | an equal amount of Block for you.               |
+| Spore Sieve   | Uncommon | While the mushroom is alive, whenever you apply |
+|               |          | Spore to an enemy, apply 2 more.                |
+| Clay Planter  | Uncommon | If Mush is gone, Grow Mush 8 instead.           |
+| Rain Catcher  | Rare     | Keep up to 4 Block at the start of your turn.   |
+| Amber Gills   | Rare     | Whenever your Block stops an entire attack hit  |
+|               |          | while the mushroom is out, apply 3 Spore to the |
+|               |          | attacker.                                       |
+| Hollow Acorn  | Rare     | Whenever an enemy kills the mushroom, put       |
+|               |          | a Seed Bed that Exhausts into your hand.        |
 
 An excess heal is the portion beyond missing HP, including a heal on a full
 mushroom. Hollow Acorn creates **Acorn Seed**, a Seed Bed that Exhausts. It
@@ -200,8 +200,8 @@ pile instead.
 ## What to test first
 
 - **Can she recover when the mushroom dies?** Test early multi-hit groups
-  with Seed Bed as the starter deck's only replant. With drafted growth
-  cards, check whether cheap replanting makes losing Mush too easy to recover
+  with Seed Bed as the starter deck's only way back. With drafted growth
+  cards, check whether cheap regrowth makes losing Mush too easy to recover
   from.
 - **Does treating HP as a resource work?** Compare draws with strong mushroom
   scaling against the same draws after a heavy hit. Gill Volley and
@@ -213,7 +213,7 @@ pile instead.
   together: if the engine builds too much damage without effort, tune the
   passive application rates first.
 - **Does defense snowball?** Try Rain Catcher alongside Capstone and Giant
-  Parasol in long fights. Test repeated replanting with Hollow Acorn and
+  Parasol in long fights. Test repeated regrowth with Hollow Acorn and
   retaliation against multi-hit enemies. Try Black Morel as a finisher and
   as a gamble that leaves the Witch exposed.
 
@@ -243,8 +243,8 @@ the field.
 ### Mushroom growth
 
 Draft stage thresholds use **max HP**, so a wounded mushroom keeps its
-silhouette. Dim the cap when it is hurt. Seed Bed's 2/2 replant starts at
-Button; Clay Planter's 8/8 replant starts at Cap. Keep the roots on the same
+silhouette. Dim the cap when it is hurt. Seed Bed's 2/2 regrowth starts at
+Button; Clay Planter's 8/8 regrowth starts at Cap. Keep the roots on the same
 ground line. The growth animation can unfold the cap in place; reserve
 the forward snap for card-directed attacks.
 

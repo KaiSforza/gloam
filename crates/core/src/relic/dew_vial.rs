@@ -13,7 +13,7 @@ impl Relic for DewVial {
         "Dew Vial"
     }
     fn description(&self) -> &'static str {
-        "Planting Mush gives you 3 Block."
+        "Whenever Mush appears, gain 3 Block."
     }
     fn rarity(&self) -> Rarity {
         Rarity::Common

@@ -11,7 +11,7 @@ impl Relic for ClayPlanter {
         "Clay Planter"
     }
     fn description(&self) -> &'static str {
-        "Mush replants at 8/8 HP."
+        "If Mush is gone, Grow Mush 8 instead."
     }
     fn rarity(&self) -> Rarity {
         Rarity::Uncommon

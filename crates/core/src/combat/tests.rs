@@ -48,7 +48,7 @@ fn witch_starts_with_mush_and_her_own_cards() {
 }
 
 #[test]
-fn the_terrarium_grows_a_living_mush_and_replants_a_dead_one_at_1_1() {
+fn the_terrarium_grows_a_living_mush_and_grows_a_dead_one_back_at_1_1() {
     let mut c = fight(&[LEECH]);
     c.relics = vec![RelicId::TinTerrarium];
     c.plant_mush(5);

@@ -469,7 +469,7 @@ impl CardDef {
             Effect::GrowMushIfSpore(n) => {
                 vec![text(format!("If target has Spore, grow Mush {n}."))]
             }
-            Effect::PlantMush => vec![text("Plant Mush if absent.")],
+            Effect::PlantMush => vec![text("If Mush is gone, Grow Mush 5.")],
             Effect::BlockFromMush(0) => vec![text("Gain Block equal to Mush HP.")],
             Effect::BlockFromMush(n) => vec![text(format!("Gain {n} + Mush HP Block."))],
             Effect::Parasol => vec![text("Gain Block equal to Mush max HP.")],
@@ -606,7 +606,7 @@ impl CardDef {
                     ..,
                 ] => {
                     sentences.push(vec![
-                        text("Plant if gone. Full heal, +"),
+                        text("Grow 5 if gone. Full heal, +"),
                         Segment::Number {
                             shown: calc_block(block, player),
                             base: block,

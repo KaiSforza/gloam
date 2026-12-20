@@ -88,7 +88,7 @@ impl Keyword {
             Keyword::Poison => Status::Poison.explain(),
             Keyword::Spore => Status::Spore.explain(),
             Keyword::Grow => {
-                "Add the stated amount to Mush’s current and max HP. If he’s absent, plant him with that much current and max HP."
+                "Add the stated amount to Mush’s current and max HP. If he’s absent, he appears with that much current and max HP."
             }
             Keyword::Block => {
                 "Absorbs damage before HP does. It is lost at the \

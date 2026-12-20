@@ -12,7 +12,7 @@ impl Relic for TinTerrarium {
         "Tin Terrarium"
     }
     fn description(&self) -> &'static str {
-        "Plant Mush at 5/5 at combat start. Each later turn, Grow Mush 1 (this replants him at 1/1 if he is gone)."
+        "Combat start: Grow Mush 5. Each later turn, Grow Mush 1."
     }
     fn rarity(&self) -> Rarity {
         Rarity::Starter
