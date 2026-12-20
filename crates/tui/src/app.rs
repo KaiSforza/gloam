@@ -64,6 +64,14 @@ impl TipDelay {
     }
 }
 
+/// The three piles of cards in a fight.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PileKind {
+    Draw,
+    Discard,
+    Exhaust,
+}
+
 /// A thing other than a card that explains itself when the mouse rests on it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HoverTarget {
@@ -129,8 +137,10 @@ pub enum Hit {
     MapNode(usize),
     /// Anywhere: used by the victory/defeat banner.
     Anywhere,
-    /// The draw / discard / exhaust counts in combat.
-    Piles,
+    /// One of the three piles in combat.
+    Pile(PileKind),
+    /// Your energy in combat.
+    Energy,
     /// The last lines of the combat log.
     Log,
     /// The deck count.
@@ -3137,11 +3147,12 @@ impl App {
                 }
             }
             Hit::Anywhere => self.finish_fight(),
-            Hit::Piles => {
+            Hit::Pile(_) => {
                 if self.combat.is_some() {
                     self.open_overlay(Overlay::Piles);
                 }
             }
+            Hit::Energy => {}
             Hit::Log => {
                 if self.combat.is_some() {
                     self.open_overlay(Overlay::Log);

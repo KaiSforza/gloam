@@ -5,6 +5,7 @@ mod ancient;
 mod ancient_look;
 pub use ancient_look::PLANT_MS;
 mod combat;
+mod controls;
 mod emblem;
 mod grid;
 mod history;

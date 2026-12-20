@@ -5,7 +5,7 @@ use gloam_core::card::CardId;
 use gloam_core::character::Character;
 use gloam_core::combat::Phase;
 use gloam_core::seed::Seed;
-use gloam_tui::app::{App, ConfirmSel, Hit, LibTab, Mode, Overlay, Screen};
+use gloam_tui::app::{App, ConfirmSel, Hit, LibTab, Mode, Overlay, PileKind, Screen};
 use gloam_tui::theme;
 use gloam_tui::view;
 use ratatui::Terminal;
@@ -156,8 +156,11 @@ fn the_combat_screen_shows_everything_you_need() {
     into_fight(&mut app);
     let text = render(&mut app);
     assert!(text.contains("End Turn"));
-    assert!(text.contains("Energy"));
-    assert!(text.contains("Draw "));
+    assert!(text.contains("▐3/3▌"), "energy\n{text}");
+    assert!(
+        text.contains(gloam_tui::icons::DRAW),
+        "the draw pile\n{text}"
+    );
     // No frames or names on the characters: just health, under each portrait.
     let ui = app.combat.as_ref().unwrap();
     let hp = format!("HP {}/{}", ui.combat.player.hp, ui.combat.player.max_hp);
@@ -1136,7 +1139,7 @@ fn the_pile_and_deck_counts_are_clickable() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     render(&mut app);
-    click_hit(&mut app, Hit::Piles);
+    click_hit(&mut app, Hit::Pile(PileKind::Draw));
     assert_eq!(app.overlay, Some(Overlay::Piles));
     click(&mut app, 2, 0); // away from the cards closes it
     assert_eq!(app.overlay, None);
@@ -1157,16 +1160,86 @@ fn the_end_turn_button_is_big() {
         .find(|h| h.hit == Hit::EndTurn)
         .expect("end turn region")
         .rect;
-    assert!(r.height >= 3, "{r:?}");
-    assert!(r.width >= 20, "{r:?}");
-    assert!(r.right() <= W && r.bottom() <= H);
-    // It is drawn as a framed button.
-    let rows: Vec<&str> = text.lines().collect();
-    assert!(rows[r.y as usize].contains('╭'), "{}", rows[r.y as usize]);
+    assert_eq!(r.height, 3, "{r:?}");
     assert!(
-        rows[r.y as usize].contains("Turn 1"),
-        "the turn is on the button"
+        r.width >= 10 && r.width <= 14,
+        "narrower than it was: {r:?}"
     );
+    assert!(r.right() <= W && r.bottom() <= H);
+    // It is drawn with the round edging, and says only what it does.
+    let rows: Vec<&str> = text.lines().collect();
+    assert!(rows[r.y as usize].contains('🯮'), "{}", rows[r.y as usize]);
+    let middle = rows[r.y as usize + 1];
+    assert!(
+        middle.contains("End Turn") && !middle.contains("(e)"),
+        "{middle}"
+    );
+}
+
+#[test]
+fn the_controls_row_holds_draw_energy_and_the_piles_with_no_words() {
+    use gloam_tui::icons;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    let text = render(&mut app);
+    let a = &app.anchors;
+    // One row, three tall, for all of them.
+    assert_eq!(a.draw_pile.y, a.discard_pile.y);
+    assert_eq!(a.draw_pile.height, 3);
+    assert!(a.draw_pile.x < 3, "{:?}", a.draw_pile);
+    let end = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::EndTurn)
+        .unwrap()
+        .rect;
+    assert!(a.discard_pile.right() < end.x);
+    let energy = app.hits.iter().find(|h| h.hit == Hit::Energy).unwrap().rect;
+    assert_eq!((energy.width, energy.height), (5, 3));
+    assert!(energy.x >= a.draw_pile.right() && energy.y == a.draw_pile.y);
+    let rows: Vec<&str> = text.lines().collect();
+    assert!(rows[energy.y as usize + 1].contains("3/3"));
+    let row = rows[a.draw_pile.y as usize..a.draw_pile.bottom() as usize].join("\n");
+    for word in ["Draw", "Discard", "Energy", "Exhaust"] {
+        assert!(!row.contains(word), "{word} is not written\n{row}");
+    }
+    let draw = app.combat.as_ref().unwrap().combat.draw.len();
+    assert!(text.contains(&format!("{} {draw}", icons::DRAW)), "{text}");
+}
+
+#[test]
+fn spent_energy_dims_its_box() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    render(&mut app);
+    let energy = app.hits.iter().find(|h| h.hit == Hit::Energy).unwrap().rect;
+    assert_ne!(fg_at(&mut app, energy.x, energy.y), theme::DIM);
+    app.combat.as_mut().unwrap().combat.player.energy = 0;
+    assert_eq!(fg_at(&mut app, energy.x, energy.y), theme::DIM);
+}
+
+#[test]
+fn two_digit_energy_widens_its_box() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    app.combat.as_mut().unwrap().combat.player.energy = 10;
+    let text = render(&mut app);
+    let energy = app.hits.iter().find(|h| h.hit == Hit::Energy).unwrap().rect;
+    assert_eq!(energy.width, 6);
+    assert!(text.contains("10/3"), "{text}");
+}
+
+#[test]
+fn a_taller_terminal_gives_its_extra_rows_to_the_stage() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    render(&mut app);
+    let stage = app.anchors.center.height;
+    let mut tall = Terminal::new(TestBackend::new(W, H + 10)).unwrap();
+    tall.draw(|f| view::draw(&mut app, f)).unwrap();
+    assert_eq!(app.anchors.center.height, stage + 10);
+    // The controls row stays under the stage.
+    assert_eq!(app.anchors.draw_pile.y, app.anchors.center.bottom());
 }
 
 #[test]
@@ -3404,17 +3477,10 @@ fn the_piles_are_spread_out_and_the_deck_is_top_right() {
     into_fight(&mut app);
     render(&mut app);
     let a = &app.anchors;
-    // Draw bottom left; discard bottom right. End Turn sits between the fight and your hand.
-    assert!(
-        a.draw_pile.x < 20 && a.draw_pile.y > 33,
-        "{:?}",
-        a.draw_pile
-    );
-    assert!(
-        a.discard_pile.x > 100 && a.discard_pile.bottom() > 36,
-        "{:?}",
-        a.discard_pile
-    );
+    // Draw at the left edge, discard at the right, all on the row between the fight and
+    // your hand.
+    assert!(a.draw_pile.x < 5, "{:?}", a.draw_pile);
+    assert!(a.discard_pile.x > 100, "{:?}", a.discard_pile);
     let end = app
         .hits
         .iter()
@@ -3422,8 +3488,8 @@ fn the_piles_are_spread_out_and_the_deck_is_top_right() {
         .unwrap()
         .rect;
     assert!(end.bottom() <= a.hand_area.y, "{end:?}");
-    assert!(end.y > a.center.bottom().saturating_sub(1), "{end:?}");
-    assert!(end.y < a.discard_pile.y);
+    assert!(end.y >= a.center.bottom(), "{end:?}");
+    assert_eq!(end.y, a.discard_pile.y);
     // The deck is in the top bar, near the right edge.
     assert_eq!(a.deck.y, 0);
     assert!(a.deck.x > 120, "{:?}", a.deck);
@@ -3646,34 +3712,34 @@ fn a_crowd_of_statuses_wraps_instead_of_being_cut_off() {
             "{s:?} shown on both panels\n{text}"
         );
     }
-    assert!(text.contains("Energy"), "{text}");
+    assert!(text.contains("▐3/3▌"), "{text}");
     assert!(text.contains("HP 70/70"), "{text}");
 }
 
 #[test]
-fn energy_shows_the_count_first_and_dots_after_and_can_exceed_the_usual() {
+fn energy_shows_the_count_over_the_usual_and_can_exceed_it() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     app.combat.as_mut().unwrap().combat.player.energy = 2;
-    assert!(render(&mut app).contains("Energy 2/3 ●●○"));
-    // Energy from a card: more full dots, and no extra empty one later.
+    assert!(render(&mut app).contains("▐2/3▌"));
+    // Energy from a card: more than the usual.
     app.combat.as_mut().unwrap().combat.player.energy = 5;
-    assert!(render(&mut app).contains("Energy 5/3 ●●●●●"));
+    assert!(render(&mut app).contains("▐5/3▌"));
     app.combat.as_mut().unwrap().combat.player.energy = 3;
     let text = render(&mut app);
-    assert!(text.contains("Energy 3/3 ●●●"), "{text}");
-    assert!(!text.contains("●●●○"), "{text}");
+    assert!(text.contains("▐3/3▌"), "{text}");
+    assert!(!text.contains('●') && !text.contains('○'), "{text}");
 }
 
 #[test]
-fn a_relic_that_adds_energy_adds_an_empty_dot() {
+fn a_relic_that_adds_energy_raises_the_second_number() {
     use gloam_core::relic::RelicId;
     let mut app = App::new(seed());
     into_fight(&mut app);
     let c = &mut app.combat.as_mut().unwrap().combat;
     c.relics.push(RelicId::ObsidianCrown);
     c.player.energy = 3;
-    assert!(render(&mut app).contains("Energy 3/4 ●●●○"));
+    assert!(render(&mut app).contains("▐3/4▌"));
 }
 
 // ---- the end of the run --------------------------------------------------
@@ -5103,8 +5169,13 @@ fn the_exhaust_pile_only_shows_once_a_card_is_exhausted() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     let text = render(&mut app);
-    assert!(!text.contains("Exhaust"), "{text}");
-    let piles = |app: &App| app.hits.iter().filter(|h| h.hit == Hit::Piles).count();
+    assert!(!text.contains(gloam_tui::icons::EXHAUST), "{text}");
+    let piles = |app: &App| {
+        app.hits
+            .iter()
+            .filter(|h| matches!(h.hit, Hit::Pile(_)))
+            .count()
+    };
     assert_eq!(piles(&app), 2, "draw and discard");
     let uid = 900;
     app.combat.as_mut().unwrap().combat.exhaust.push(Card {
@@ -5113,7 +5184,10 @@ fn the_exhaust_pile_only_shows_once_a_card_is_exhausted() {
         upgraded: false,
     });
     let text = render(&mut app);
-    assert!(text.contains("Exhaust 1"), "{text}");
+    assert!(
+        text.contains(&format!("{} 1", gloam_tui::icons::EXHAUST)),
+        "{text}"
+    );
     assert_eq!(piles(&app), 3);
     let a = &app.anchors;
     assert!(a.exhaust_pile.right() < a.discard_pile.x);
@@ -5140,7 +5214,7 @@ fn an_exhausted_card_leaves_an_ash_trail_then_lights_the_pile() {
             .iter()
             .any(|cell| cell.symbol() == "░" && cell.fg == ash)
     );
-    assert!(render(&mut app).contains("Exhaust 0"));
+    assert!(render(&mut app).contains(&format!("{} 0", gloam_tui::icons::EXHAUST)));
 
     app.tick(120);
     terminal.draw(|f| view::draw(&mut app, f)).unwrap();
@@ -5149,7 +5223,7 @@ fn an_exhausted_card_leaves_an_ash_trail_then_lights_the_pile() {
         terminal.backend().buffer()[(pile.x, pile.y)].fg,
         theme::STATUS
     );
-    assert!(render(&mut app).contains("Exhaust 1"));
+    assert!(render(&mut app).contains(&format!("{} 1", gloam_tui::icons::EXHAUST)));
     settle(&mut app);
     terminal.draw(|f| view::draw(&mut app, f)).unwrap();
     assert_eq!(
@@ -5816,16 +5890,8 @@ fn c_opens_the_combat_log_and_it_scrolls() {
         "no log lines on the combat screen\n{text}"
     );
     assert!(text.contains(" Log "), "the Log button, top right\n{text}");
-    assert!(
-        text.contains("c log"),
-        "and its key, along the bottom\n{text}"
-    );
     let top = text.lines().next().unwrap();
     assert!(top.find(" Log ") < top.find(" Map "), "{top}");
-    assert!(
-        text.contains("Turn 1") && text.contains("╭"),
-        "turn on the end turn button"
-    );
     ch(&mut app, 'c');
     assert_eq!(app.overlay, Some(gloam_tui::app::Overlay::Log));
     let text = render(&mut app);
