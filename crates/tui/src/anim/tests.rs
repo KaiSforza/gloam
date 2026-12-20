@@ -194,8 +194,15 @@ fn exhaust_count_and_pulse_follow_each_arrival() {
             assert_eq!(a.exhaust_pile(2), (2, 0.0));
             continue;
         }
-        let first = a.flights[0].move_dur;
-        let second = a.flights[1].start + a.flights[1].move_dur;
+        // Each is shown in the middle first; the flights to the pile are what arrives.
+        let leaving: Vec<&Flight> = a
+            .flights
+            .iter()
+            .filter(|f| f.to == Anchor::ExhaustPile)
+            .collect();
+        assert_eq!(leaving.len(), 2);
+        let first = leaving[0].start + leaving[0].move_dur;
+        let second = leaving[1].start + leaving[1].move_dur;
         assert_eq!(a.flights[0].from, Anchor::Rect(an.hand[0].1));
         assert!(first < second, "simultaneous exhausts are staggered");
         assert_eq!(a.exhaust_pile(2), (0, 0.0));
@@ -687,6 +694,135 @@ fn new_actions_queue_after_the_current_ones() {
         a.flights[2].start,
         first_end
     );
+}
+
+// ---- exhausted cards are shown before they go --------------------------------
+
+#[test]
+fn a_card_exhausted_without_being_played_is_shown_then_exhausted() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    let c = card(1, CardId::Gnaw);
+    a.schedule_combat(&[Event::CardExhausted { card: c }], &ctx(&an, &[], &[]));
+    assert_eq!(a.flights.len(), 2);
+    let (show, go) = (a.flights[0].clone(), a.flights[1].clone());
+    assert_eq!(show.from, Anchor::Rect(an.hand[0].1));
+    assert_eq!(show.to, Anchor::Display(0));
+    assert_eq!(go.from, Anchor::Display(0));
+    assert_eq!(go.to, Anchor::ExhaustPile);
+    assert!(go.dur > go.move_dur, "the pile still pulses on arrival");
+    // The same time to look at it as a created card has.
+    let mut b = live(AnimSpeed::Normal);
+    b.schedule_combat(&[added(9)], &ctx(&an, &[], &[]));
+    let rest = |f: &[Flight]| f[1].start - (f[0].start + f[0].move_dur);
+    assert_eq!(rest(&a.flights), rest(&b.flights));
+}
+
+#[test]
+fn several_exhausted_together_are_side_by_side() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    let evs: Vec<Event> = (1..=3)
+        .map(|u| Event::CardExhausted {
+            card: card(u, CardId::Haze),
+        })
+        .collect();
+    a.schedule_combat(&evs, &ctx(&an, &[], &[]));
+    let xs: Vec<u16> = a
+        .flights
+        .iter()
+        .filter(|f| f.to != Anchor::ExhaustPile)
+        .map(|f| an.resolve(f.to).x)
+        .collect();
+    assert_eq!(xs.len(), 3);
+    assert_eq!(xs[1] - xs[0], CARD_SIZE.0 + 1);
+    assert_eq!(xs[2] - xs[1], CARD_SIZE.0 + 1);
+}
+
+#[test]
+fn a_whole_hand_exhausted_at_once_still_fits_the_screen() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    let evs: Vec<Event> = (1..=10)
+        .map(|u| Event::CardExhausted {
+            card: card(u, CardId::Haze),
+        })
+        .collect();
+    a.schedule_combat(&evs, &ctx(&an, &[], &[]));
+    for f in a.flights.iter().filter(|f| f.to != Anchor::ExhaustPile) {
+        let r = an.resolve(f.to);
+        assert!(r.x + r.width <= an.bounds.width, "{r:?}");
+    }
+}
+
+#[test]
+fn a_played_card_that_exhausts_is_not_shown_again() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    let c = card(2, CardId::Siphon);
+    a.schedule_combat(
+        &[
+            Event::CardPlayed {
+                card: c,
+                target: None,
+            },
+            Event::CardExhausted { card: c },
+        ],
+        &ctx(&an, &[], &[]),
+    );
+    assert!(
+        a.flights
+            .iter()
+            .all(|f| !matches!(f.to, Anchor::Display(_)))
+    );
+}
+
+// ---- who made the card decides whether it is shown ----------------------------
+
+#[test]
+fn cards_made_by_a_played_card_go_straight_in_but_an_enemys_are_shown() {
+    let an = anchors();
+    let hand = [card(5, CardId::Sliver)];
+    let made = Event::CardAdded {
+        card: card(5, CardId::Sliver),
+    };
+    let mut a = live(AnimSpeed::Normal);
+    a.schedule_combat(
+        &[
+            Event::CardPlayed {
+                card: card(1, CardId::SliverStorm),
+                target: None,
+            },
+            made.clone(),
+        ],
+        &ctx(&an, &hand, &[]),
+    );
+    let new: Vec<&Flight> = a
+        .flights
+        .iter()
+        .filter(|f| f.from == Anchor::Player && f.tint == Some(theme::STATUS))
+        .collect();
+    assert_eq!(new.len(), 1);
+    assert_eq!(new[0].to, Anchor::HandCard(5), "no stop in the middle");
+    assert!(
+        a.flights
+            .iter()
+            .all(|f| !matches!(f.to, Anchor::Display(_)))
+    );
+
+    // The same card made by an enemy's move is shown.
+    let mut b = live(AnimSpeed::Normal);
+    b.schedule_combat(
+        &[
+            Event::EnemyActed {
+                enemy: 0,
+                mv: gloam_core::enemy::mire_leech::BITE,
+            },
+            made,
+        ],
+        &ctx(&an, &hand, &[]),
+    );
+    assert!(b.flights.iter().any(|f| matches!(f.to, Anchor::Display(_))));
 }
 
 // ---- created cards are shown before they go --------------------------------

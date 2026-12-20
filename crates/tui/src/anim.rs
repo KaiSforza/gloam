@@ -507,6 +507,21 @@ struct MushChange {
     glow_until: Ms,
 }
 
+/// A card to be shown in the middle of the screen before it goes on.
+struct Showing {
+    card: CardRef,
+    from: Anchor,
+    dest: Anchor,
+    /// Columns to the right of the middle (left, if negative).
+    side: i16,
+    /// Its place among the cards shown together, and how many there are.
+    rank: (usize, usize),
+    hides: Option<u32>,
+    tint: Option<Color>,
+    /// How long the arrival pile pulses afterwards (Exhaust).
+    pulse: Ms,
+}
+
 /// What scheduling needs to know about the fight.
 pub struct SchedCtx<'a> {
     pub anchors: &'a Anchors,
@@ -637,6 +652,54 @@ impl Anim {
         self.flights.push(f);
     }
 
+    /// Show a card in the middle of the screen for a moment, then send it on. Cards shown
+    /// together (`rank` is its place and how many there are) sit side by side, arrive one
+    /// after another and leave one after another once the last has had its moment.
+    /// Returns when whatever comes next may start: after the last of them is on its way.
+    fn show_then_send(&mut self, t: Ms, s: Showing, screen_w: u16) -> Ms {
+        let (k, n) = (s.rank.0 as i16, s.rank.1.max(1) as i16);
+        // A row of ten would not fit: squeeze it.
+        let full = CARD_SIZE.0 as i16 + 1;
+        let step = if n > 1 {
+            full.min((screen_w as i16 - CARD_SIZE.0 as i16 - 2) / (n - 1))
+        } else {
+            full
+        };
+        let spot = Anchor::Display((2 * k - (n - 1)) * step / 2 + s.side);
+        let enter = self.s(240);
+        let stagger = self.s(110);
+        let leave = self.s(280);
+        // Everyone leaves one after another, after the last one has been looked at.
+        let hold = self.s(650) + (n - 1 - k) as Ms * stagger + k as Ms * self.s(60);
+        self.push_flight(Flight {
+            card: s.card,
+            from: s.from,
+            to: spot,
+            start: t,
+            move_dur: enter,
+            dur: enter + hold,
+            hides: s.hides,
+            tint: s.tint,
+        });
+        let go = t + enter + hold;
+        self.push_flight(Flight {
+            card: s.card,
+            from: spot,
+            to: s.dest,
+            start: go,
+            move_dur: leave,
+            dur: leave + s.pulse,
+            hides: s.hides,
+            tint: s.tint,
+        });
+        // The rest of the turn waits while the last of them is shown.
+        if k == n - 1 {
+            go + self.s(120)
+        } else {
+            t + stagger
+        }
+    }
+
     fn push_floater(&mut self, f: Floater) {
         self.end = self.end.max(f.start + f.dur);
         self.floaters.push(f);
@@ -703,14 +766,35 @@ impl Anim {
         let mut exhausted_by_play: HashSet<u32> = HashSet::new();
         let mut enemy_acted = false;
         let anchors = ctx.anchors;
-        // The cards made in this batch, in order, to be shown together.
-        let added: Vec<u32> = events
-            .iter()
-            .filter_map(|e| match e {
-                Event::CardAdded { card } => Some(card.uid),
-                _ => None,
-            })
-            .collect();
+        // What is shown in the middle of the screen before it goes: the cards made in this
+        // batch (except by a played card, which put them straight in the hand) and the
+        // cards exhausted without being played, each group in order, side by side.
+        let mut by_card = false;
+        let mut quick_adds: HashSet<u32> = HashSet::new();
+        let mut added: Vec<u32> = Vec::new();
+        let mut lone_exhausts: Vec<u32> = Vec::new();
+        let mut played: HashSet<u32> = HashSet::new();
+        for e in events {
+            match e {
+                Event::CardPlayed { card, .. } => {
+                    by_card = true;
+                    played.insert(card.uid);
+                }
+                Event::TurnStarted { .. }
+                | Event::EnemyActed { .. }
+                | Event::IncenseUsed { .. } => {
+                    by_card = false;
+                }
+                Event::CardAdded { card } if by_card => {
+                    quick_adds.insert(card.uid);
+                }
+                Event::CardAdded { card } => added.push(card.uid),
+                Event::CardExhausted { card } if !played.contains(&card.uid) => {
+                    lone_exhausts.push(card.uid);
+                }
+                _ => {}
+            }
+        }
         let hand_spot = |uid: u32| -> Anchor {
             match anchors.hand_rect(uid) {
                 Some(r) => Anchor::Rect(r),
@@ -864,27 +948,55 @@ impl Anim {
                     t += self.s(40);
                 }
                 Event::CardExhausted { card } => {
-                    if !exhausted_by_play.contains(&card.uid) {
-                        let leave = self.s(260);
-                        self.push_flight(Flight {
+                    if exhausted_by_play.contains(&card.uid) {
+                        continue;
+                    }
+                    // Shown in the middle for a moment, then it burns away.
+                    let k = lone_exhausts
+                        .iter()
+                        .position(|u| *u == card.uid)
+                        .unwrap_or(0);
+                    t = self.show_then_send(
+                        t,
+                        Showing {
                             card: card.card_ref(),
                             from: hand_spot(card.uid),
-                            to: Anchor::ExhaustPile,
-                            start: t,
-                            move_dur: leave,
-                            dur: leave + self.s(EXHAUST_PULSE_MS),
+                            dest: Anchor::ExhaustPile,
+                            side: 0,
+                            rank: (k, lone_exhausts.len()),
                             hides: None,
                             tint: None,
-                        });
-                        t += self.s(40);
-                    }
+                            pulse: self.s(EXHAUST_PULSE_MS),
+                        },
+                        anchors.bounds.width,
+                    );
                 }
                 Event::CardAdded { card } => {
+                    let in_hand = ctx.hand.iter().any(|c| c.uid == card.uid);
+                    if quick_adds.contains(&card.uid) {
+                        // A card that made it goes straight to where it belongs.
+                        let move_dur = self.s(280);
+                        self.push_flight(Flight {
+                            card: card.card_ref(),
+                            from: Anchor::Player,
+                            to: if in_hand {
+                                Anchor::HandCard(card.uid)
+                            } else {
+                                Anchor::DiscardPile
+                            },
+                            start: t,
+                            move_dur,
+                            dur: move_dur,
+                            hides: in_hand.then_some(card.uid),
+                            tint: Some(theme::STATUS),
+                        });
+                        t += self.s(80);
+                        continue;
+                    }
                     // A new card is shown in the middle of the screen first, the ones made
                     // together side by side, and only then goes where it belongs: into
                     // the hand (shown in the middle), or into the draw pile (shown a bit
                     // to the left) or the discard pile (a bit to the right).
-                    let in_hand = ctx.hand.iter().any(|c| c.uid == card.uid);
                     let in_draw = ctx.draw.iter().any(|c| c.uid == card.uid);
                     let (dest, side) = if in_hand {
                         (Anchor::HandCard(card.uid), 0)
@@ -893,44 +1005,21 @@ impl Anim {
                     } else {
                         (Anchor::DiscardPile, SHOW_SHIFT)
                     };
-                    let n = added.len() as i16;
-                    let k = added.iter().position(|u| *u == card.uid).unwrap_or(0) as i16;
-                    let step = CARD_SIZE.0 as i16 + 1;
-                    let spot = Anchor::Display((2 * k - (n - 1)) * step / 2 + side);
-                    let enter = self.s(240);
-                    let stagger = self.s(110);
-                    let leave = self.s(280);
-                    // Everyone made together leaves one after another, after the last
-                    // one has been looked at for a moment.
-                    let hold = self.s(650) + (n - 1 - k) as Ms * stagger + k as Ms * self.s(60);
-                    let hides = in_hand.then_some(card.uid);
-                    self.push_flight(Flight {
-                        card: card.card_ref(),
-                        from: Anchor::Player,
-                        to: spot,
-                        start: t,
-                        move_dur: enter,
-                        dur: enter + hold,
-                        hides,
-                        tint: Some(theme::STATUS),
-                    });
-                    let go = t + enter + hold;
-                    self.push_flight(Flight {
-                        card: card.card_ref(),
-                        from: spot,
-                        to: dest,
-                        start: go,
-                        move_dur: leave,
-                        dur: leave,
-                        hides,
-                        tint: Some(theme::STATUS),
-                    });
-                    // The rest of the turn waits while the last of them is shown.
-                    t = if k == n - 1 {
-                        go + self.s(120)
-                    } else {
-                        t + stagger
-                    };
+                    let k = added.iter().position(|u| *u == card.uid).unwrap_or(0);
+                    t = self.show_then_send(
+                        t,
+                        Showing {
+                            card: card.card_ref(),
+                            from: Anchor::Player,
+                            dest,
+                            side,
+                            rank: (k, added.len()),
+                            hides: in_hand.then_some(card.uid),
+                            tint: Some(theme::STATUS),
+                            pulse: 0,
+                        },
+                        anchors.bounds.width,
+                    );
                 }
                 Event::CardStolen { enemy, card } => {
                     let move_dur = self.s(320);

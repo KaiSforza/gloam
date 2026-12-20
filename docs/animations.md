@@ -37,6 +37,12 @@ Fast plays everything at half the duration. The setting is not saved between run
 |                       | your hand then flies into it; one for the draw pile is shown |
 |                       | a bit left and goes there; one for the discard pile, a bit   |
 |                       | right. The rest of the turn waits while they are shown.      |
+|                       | Cards a played card makes (Sliver Storm) skip this and fly   |
+|                       | straight into your hand. Enemies' and relics' do not.        |
+| Exhausted, unplayed   | A card exhausted without being played (Ethereal at the end   |
+|                       | of the turn, or exhausted by another card) is shown in the   |
+|                       | middle for the same moment, side by side if several, then    |
+|                       | goes to the Exhaust pile.                                    |
 | Stolen / returned     | A stolen card flies to the thief, and back when it dies.     |
 | The rest of your hand | Slides sideways to close the gap when a card leaves.         |
 | Damage                | A floating number, a flash and a shake on whoever was hit.   |
