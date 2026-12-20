@@ -173,7 +173,8 @@ and sacrifice cards that already have it.
 | Relic         | Rarity   | Effect                                           |
 | ------------- | -------- | ------------------------------------------------ |
 | Tin Terrarium | Starter  | Combat start: plant a 5/5 mushroom. At the start |
-|               |          | of each later turn, grow it by 1 if alive.       |
+|               |          | of each later turn, grow it by 1, which plants   |
+|               |          | it at 1/1 if it is gone.                         |
 | Dew Vial      | Common   | Whenever you plant a mushroom, gain 3 Block.     |
 | Cork Waterer  | Common   | At turn start, heal the mushroom for 3 if it     |
 |               |          | lost HP to an attack on the last enemy turn.     |

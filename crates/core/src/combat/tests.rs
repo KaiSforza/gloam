@@ -48,15 +48,15 @@ fn witch_starts_with_mush_and_her_own_cards() {
 }
 
 #[test]
-fn the_terrarium_grows_a_living_mush_and_does_not_replant_a_dead_one() {
+fn the_terrarium_grows_a_living_mush_and_replants_a_dead_one_at_1_1() {
     let mut c = fight(&[LEECH]);
     c.relics = vec![RelicId::TinTerrarium];
     c.plant_mush(5);
     c.start_player_turn();
-    assert_eq!(c.mush().map(|mush| mush.max_hp), Some(6));
+    assert_eq!(c.mush().map(|mush| (mush.hp, mush.max_hp)), Some((6, 6)));
     c.remove_mush();
     c.start_player_turn();
-    assert!(c.mush().is_none());
+    assert_eq!(c.mush().map(|mush| (mush.hp, mush.max_hp)), Some((1, 1)));
 }
 
 #[test]
