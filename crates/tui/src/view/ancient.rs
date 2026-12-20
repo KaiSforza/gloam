@@ -26,12 +26,8 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     let entries = app.entries();
     let cursor = app.cursor.min(entries.len().saturating_sub(1));
 
-    let block = Block::bordered()
-        .border_type(BorderType::Rounded)
-        .border_style(fg(theme::ACCENT))
-        .title(Line::styled(format!(" {} ", who.name()), bold(theme::TEXT)));
-    let inner = block.inner(area);
-    f.render_widget(block, area);
+    // No frame: the picture and its weather fill the screen.
+    let inner = area;
 
     // The picture: centred, under the banner, running down behind the offers.
     let art = who.art();
@@ -108,6 +104,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     // The name and what they say.
     f.render_widget(
         Paragraph::new(vec![
+            Line::styled(who.name(), bold(theme::ACCENT)),
             Line::styled(
                 format!("\"{}\"", who.greeting(app.run.character)),
                 Style::new().fg(theme::TEXT).add_modifier(Modifier::ITALIC),
@@ -115,7 +112,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
             Line::styled(who.prompt(app.run.character), fg(theme::DIM)),
         ])
         .alignment(Alignment::Center),
-        Rect::new(inner.x, inner.y + 1, inner.width, 2),
+        Rect::new(inner.x, inner.y, inner.width, BANNER_H),
     );
 
     // The offers, side by side over the bottom of the picture.
