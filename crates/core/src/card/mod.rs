@@ -11,9 +11,12 @@ pub mod ache;
 pub mod acorn_seed_bed;
 pub mod ambush;
 pub mod bank_the_coals;
+pub mod barbed_wick;
 pub mod bark_tea;
 pub mod black_morel;
+pub mod bramble_veil;
 pub mod brand;
+pub mod briar_hide;
 pub mod burn;
 pub mod burn_bright;
 pub mod cap;
@@ -980,6 +983,9 @@ pub enum CardId {
     BlackMorel,
     RingOfRot,
     LastSpore,
+    BrambleVeil,
+    BriarHide,
+    BarbedWick,
     AcornSeedBed,
     /// Test cards: not in any list.
     #[cfg(test)]
@@ -1003,7 +1009,7 @@ pub enum CardId {
 }
 
 impl CardId {
-    pub const ALL: [CardId; 90] = [
+    pub const ALL: [CardId; 93] = [
         CardId::Cut,
         CardId::Shroud,
         CardId::Fade,
@@ -1093,12 +1099,15 @@ impl CardId {
         CardId::BlackMorel,
         CardId::RingOfRot,
         CardId::LastSpore,
+        CardId::BrambleVeil,
+        CardId::BriarHide,
+        CardId::BarbedWick,
         CardId::AcornSeedBed,
     ];
 
     /// Cards that can appear as combat rewards and in shops: everything but
     /// the starters and cards that only exist by being created.
-    pub const REWARD_POOL: [CardId; 69] = [
+    pub const REWARD_POOL: [CardId; 72] = [
         CardId::VenomKiss,
         CardId::Flurry,
         CardId::Gale,
@@ -1168,6 +1177,9 @@ impl CardId {
         CardId::BlackMorel,
         CardId::RingOfRot,
         CardId::LastSpore,
+        CardId::BrambleVeil,
+        CardId::BriarHide,
+        CardId::BarbedWick,
     ];
 
     /// The card itself.
@@ -1262,6 +1274,9 @@ impl CardId {
             CardId::BlackMorel => &black_morel::BlackMorel,
             CardId::RingOfRot => &ring_of_rot::RingOfRot,
             CardId::LastSpore => &last_spore::LastSpore,
+            CardId::BrambleVeil => &bramble_veil::BrambleVeil,
+            CardId::BriarHide => &briar_hide::BriarHide,
+            CardId::BarbedWick => &barbed_wick::BarbedWick,
             CardId::AcornSeedBed => &acorn_seed_bed::AcornSeedBed,
             #[cfg(test)]
             CardId::ProbeEnergyNext => &probe::ENERGY_NEXT,

@@ -71,6 +71,7 @@ too.
 |              |          |      | turn.                                                 |
 | Lamp Oil     | Uncommon | 1    | Gain 5 Block. Gain 3 Energized. Exhaust.              |
 | Guttering    | Uncommon | 1    | Gain 4 Block. Gain 2 Energy. Lose 3 HP. Exhaust.      |
+| Barbed Wick  | Uncommon | 1    | Gain 4 Block. Gain 2 Thorns.                          |
 | Wick Trimmer | Rare     | 2    | Power. Your Attacks cost 1 less.                      |
 | Open Flue    | Rare     | 1    | Power. Turn start: a random card in your hand costs 1 |
 |              |          |      | less.                                                 |
@@ -132,12 +133,14 @@ too.
 
 ## Block
 
-| Card         | Rarity | Cost | Effect                         |
-| ------------ | ------ | ---- | ------------------------------ |
-| Slipstream   | Common | 1    | Gain 4 Block. Draw 1.          |
-| Slink        | Common | 1    | Gain 8 Block. Retain.          |
-| Dusk Cloak   | Rare   | 1    | Power. Turn end: gain 3 Block. |
-| Swift Shadow | Rare   | 1    | Power. Gain 2 Dexterity.       |
+| Card         | Rarity   | Cost | Effect                         |
+| ------------ | -------- | ---- | ------------------------------ |
+| Slipstream   | Common   | 1    | Gain 4 Block. Draw 1.          |
+| Slink        | Common   | 1    | Gain 8 Block. Retain.          |
+| Dusk Cloak   | Rare     | 1    | Power. Turn end: gain 3 Block. |
+| Swift Shadow | Rare     | 1    | Power. Gain 2 Dexterity.       |
+| Bramble Veil | Uncommon | 1    | Gain 5 Block. Gain 2 Thorns.   |
+| Briar Hide   | Rare     | 1    | Power. Gain 3 Thorns.          |
 
 ## Debuffs, energy and card flow
 
@@ -238,6 +241,9 @@ keywords (Retain, ...) stay; a few upgrades drop Exhaust. Upgraded cards show a 
 | Fleeting Cut | Deal 7 damage.                 | Deal 10 damage.                |
 | Bank Coals   | Gain 2 Energized.              | Gain 3 Energized.              |
 | Pyre         | Exhaust.                       | No longer exhausts.            |
+| Bramble Veil | Gain 5 Block.                  | Gain 7 Block.                  |
+| Briar Hide   | Gain 3 Thorns.                 | Gain 4 Thorns.                 |
+| Barbed Wick  | Gain 4 Block.                  | Gain 6 Block.                  |
 
 Only the changed part is listed; everything else on the card stays the same. Sting is the
 example from the design: Weak lasts 2 turns instead of 1, and it hits for 1 more.

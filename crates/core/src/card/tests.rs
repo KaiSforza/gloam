@@ -105,7 +105,7 @@ fn all_lists_every_card_exactly_once() {
     for id in CardId::ALL {
         assert!(seen.insert(id), "{id:?} listed twice");
     }
-    assert_eq!(seen.len(), 90);
+    assert_eq!(seen.len(), 93);
 }
 
 #[test]
@@ -185,12 +185,12 @@ fn every_offered_rarity_has_cards() {
         .iter()
         .map(|&r| CardId::of_rarity(r, Character::Haunter).len())
         .collect();
-    assert_eq!(counts, vec![11, 9, 7]);
+    assert_eq!(counts, vec![11, 10, 8]);
     let keeper: Vec<usize> = CardRarity::OFFERED
         .iter()
         .map(|&r| CardId::of_rarity(r, Character::Keeper).len())
         .collect();
-    assert_eq!(keeper, vec![6, 8, 7]);
+    assert_eq!(keeper, vec![6, 9, 7]);
     let witch: Vec<usize> = CardRarity::OFFERED
         .iter()
         .map(|&r| CardId::of_rarity(r, Character::Witch).len())
@@ -204,9 +204,43 @@ fn every_offered_rarity_has_cards() {
 
 #[test]
 fn powers_that_shape_a_deck_are_rare() {
-    for id in [CardId::Miasma, CardId::Fangs, CardId::Grudge] {
+    for id in [
+        CardId::Miasma,
+        CardId::Fangs,
+        CardId::Grudge,
+        CardId::BriarHide,
+    ] {
         assert_eq!(id.rarity(), CardRarity::Rare, "{id:?}");
     }
+}
+
+#[test]
+fn thorns_cards_give_block_and_thorns() {
+    let thorns = |n| Effect::ApplySelf {
+        status: Status::Thorns,
+        amount: n,
+    };
+    let veil = CardId::BrambleVeil.def();
+    assert_eq!(veil.effects, vec![Effect::Block(5), thorns(2)]);
+    assert_eq!(CardId::BrambleVeil.character(), Some(Character::Haunter));
+    assert_eq!(CardId::BrambleVeil.rarity(), CardRarity::Uncommon);
+    let hide = CardId::BriarHide.def();
+    assert_eq!(hide.kind, CardKind::Power);
+    assert_eq!(hide.effects, vec![thorns(3)]);
+    assert_eq!(CardId::BriarHide.character(), Some(Character::Haunter));
+    let wick = CardId::BarbedWick.def();
+    assert_eq!(wick.effects, vec![Effect::Block(4), thorns(2)]);
+    assert_eq!(CardId::BarbedWick.character(), Some(Character::Keeper));
+    assert_eq!(CardId::BarbedWick.rarity(), CardRarity::Uncommon);
+    assert_eq!(
+        CardId::BrambleVeil.upgraded_def().effects,
+        vec![Effect::Block(7), thorns(2)]
+    );
+    assert_eq!(CardId::BriarHide.upgraded_def().effects, vec![thorns(4)]);
+    assert_eq!(
+        CardId::BarbedWick.upgraded_def().effects,
+        vec![Effect::Block(6), thorns(2)]
+    );
 }
 
 #[test]
