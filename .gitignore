@@ -9,3 +9,4 @@ export-emails-test/
 .superpowers/
 gloam.db
 .cargo-home/
+/docs/balance/
