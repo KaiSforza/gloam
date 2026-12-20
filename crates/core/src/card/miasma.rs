@@ -17,11 +17,8 @@ impl CardSpec for Miasma {
     fn def(&self) -> CardDef {
         CardDef::new("Miasma", 1, CardKind::Power, CardTarget::None, vec![])
     }
-    fn script(&self, _up: u32, s: &mut Script) {
-        s.apply_self(Status::Miasma, 1);
-    }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.cost = 0;
+    fn script(&self, up: u32, s: &mut Script) {
+        s.apply_self(Status::Miasma, if up > 0 { 2 } else { 1 });
     }
     fn art(&self) -> [&'static str; 5] {
         [
