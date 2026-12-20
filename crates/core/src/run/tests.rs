@@ -1314,7 +1314,7 @@ fn kills_count_even_when_the_fight_is_lost() {
 }
 
 #[test]
-fn the_third_boss_wins_the_run_and_you_can_keep_going() {
+fn the_third_boss_wins_the_run() {
     let mut r = ready();
     for _ in 0..2 {
         finish_won(&mut r, RoomKind::Boss, 0);
@@ -1323,18 +1323,6 @@ fn the_third_boss_wins_the_run_and_you_can_keep_going() {
     finish_won(&mut r, RoomKind::Boss, 0);
     assert!(r.won && r.act_complete);
     assert!(r.is_finished_victory());
-    r.keep_going();
-    assert!(r.endless && !r.is_finished_victory());
-    // Still a normal act-complete screen: onward works.
-    r.rewards = None;
-    r.next_act().unwrap();
-}
-
-#[test]
-fn keeping_going_does_nothing_before_winning() {
-    let mut r = ready();
-    r.keep_going();
-    assert!(!r.endless);
 }
 
 // ---- history --------------------------------------------------------

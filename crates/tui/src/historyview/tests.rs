@@ -1,12 +1,11 @@
 use super::*;
 
-fn run(id: i64, seed: &str, won: bool, endless: bool, score: i64, secs: u64) -> RunSummary {
+fn run(id: i64, seed: &str, won: bool, score: i64, secs: u64) -> RunSummary {
     RunSummary {
         id,
         finished_at: 0,
         seed: seed.to_string(),
         won,
-        endless,
         score,
         secs,
         act: 1,
@@ -25,9 +24,9 @@ fn run(id: i64, seed: &str, won: bool, endless: bool, score: i64, secs: u64) -> 
 
 fn sample() -> Vec<RunSummary> {
     vec![
-        run(1, "AAAA-1111", false, false, 50, 300),
-        run(2, "BBBB-2222", true, false, 900, 1200),
-        run(3, "AAAA-3333", true, true, 700, 600),
+        run(1, "AAAA-1111", false, 50, 300),
+        run(2, "BBBB-2222", true, 900, 1200),
+        run(3, "AAAA-3333", true, 700, 600),
     ]
 }
 
@@ -61,10 +60,7 @@ fn filters_narrow() {
     v.cycle(1);
     assert_eq!(ids(&v, &runs), vec![1]);
     v.clear();
-    v.cycle(2);
-    assert_eq!(ids(&v, &runs), vec![2, 1]);
-    v.cycle(2);
-    assert_eq!(ids(&v, &runs), vec![3]);
+    assert_eq!(ids(&v, &runs), vec![3, 2, 1]);
 }
 
 #[test]
@@ -87,7 +83,7 @@ fn labels_say_what_is_set() {
     assert_eq!(v.label(1), ("Result: All".to_string(), false));
     v.cycle(1);
     assert_eq!(v.label(1), ("Result: Won".to_string(), true));
-    assert_eq!(v.label(3), ("Seed: any".to_string(), false));
+    assert_eq!(v.label(2), ("Seed: any".to_string(), false));
 }
 
 #[test]

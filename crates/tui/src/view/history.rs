@@ -24,9 +24,9 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     f.render_widget(block, area);
 
     // The sort and filter chips, and the way back.
-    for i in 0..4 {
+    for i in 0..3 {
         let (mut label, active) = app.history.view.label(i);
-        let typing = i == 3 && app.history.searching;
+        let typing = i == 2 && app.history.searching;
         if typing {
             label = format!("Seed: {}█", app.history.view.search);
         }
@@ -66,7 +66,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
 
     f.render_widget(
         Paragraph::new(Line::styled(
-            "arrows, PgUp/PgDn, wheel scroll   s sort   f result   m mode   / seed   x clear   Esc back",
+            "arrows, PgUp/PgDn, wheel scroll   s sort   f result   / seed   x clear   Esc back",
             fg(theme::DIM),
         ))
         .alignment(Alignment::Center),
@@ -116,7 +116,7 @@ fn draw_list(
             ("Died", theme::BAD)
         };
         let text = format!(
-            "{} {:<16}  {:<6} {:>6}  {:>7}  {:>3} {:>5}  {}{}",
+            "{} {:<16}  {:<6} {:>6}  {:>7}  {:>3} {:>5}  {}",
             if selected { ">" } else { " " },
             format_date(run.finished_at),
             result,
@@ -125,7 +125,6 @@ fn draw_list(
             run.act,
             run.rooms,
             run.seed,
-            if run.endless { "  endless" } else { "" },
         );
         let style = if selected {
             Style::new()
@@ -200,10 +199,7 @@ fn draw_detail(f: &mut Frame, area: Rect, run: &RunSummary) {
         ])
     };
     let mut lines = vec![
-        Line::from(vec![
-            Span::styled(result, bold(color)),
-            Span::styled(if run.endless { "  (endless)" } else { "" }, fg(theme::DIM)),
-        ]),
+        Line::from(Span::styled(result, bold(color))),
         stat("Finished", format!("{} UTC", format_date(run.finished_at))),
         stat("Time", format_time(run.secs)),
         stat("Reached", format!("act {}, {} rooms", run.act, run.rooms)),

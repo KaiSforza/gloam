@@ -82,10 +82,10 @@ seed. The run under the cursor is explained beside the list: its stats, the scor
 breakdown, the relics and the final deck. Arrows, PgUp/PgDn, Home/End or the wheel
 scroll; hovering or clicking a row selects it.
 
-Four chips above the list do the same as keys: `s` sorts (newest, oldest, score,
-fastest), `f` narrows by result (all, won, died), `m` by mode (all, normal, endless)
-and `/` searches seeds (type part of one, Enter keeps it, Esc clears it). `x` clears
-every filter. Esc, Back or right-click goes back.
+Three chips above the list do the same as keys: `s` sorts (newest, oldest, score,
+fastest), `f` narrows by result (all, won, died) and `/` searches seeds (type part of
+one, Enter keeps it, Esc clears it). `x` clears every filter. Esc, Back or right-click
+goes back.
 
 In the sandbox, set `XDG_CACHE_HOME` and `CARGO_HOME` to a writable temp dir first.
 

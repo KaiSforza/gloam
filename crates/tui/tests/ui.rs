@@ -3340,10 +3340,10 @@ fn the_third_boss_leads_to_a_victory_screen_with_the_score() {
         "Speed",
         "Score",
         "Finish the run",
-        "Keep going",
     ] {
         assert!(text.contains(want), "{want}\n{text}");
     }
+    assert!(!text.contains("Keep going"), "endless mode is gone\n{text}");
     assert!(text.contains(&app.score().total.to_string()), "{text}");
 }
 
@@ -3380,26 +3380,12 @@ fn finishing_a_won_run_records_it_and_returns_to_the_menu() {
     let e = &app.unsaved[0].entry;
     assert!(e.won && e.score == expected && e.secs == 600 && e.bosses == 3);
     assert_eq!(app.scores, vec![e.clone()]);
-    assert!(!app.unsaved[0].endless && app.unsaved[0].score.total == expected);
+    assert!(app.unsaved[0].score.total == expected);
     let text = render(&mut app);
     assert!(
         text.contains("Best runs") && text.contains(&expected.to_string()),
         "{text}"
     );
-}
-
-#[test]
-fn keeping_going_after_the_last_boss_carries_on() {
-    let mut app = won_run();
-    render(&mut app);
-    key(&mut app, KeyCode::Down); // Keep going
-    key(&mut app, KeyCode::Enter);
-    assert!(app.run.endless);
-    assert_eq!(app.screen(), Screen::ActComplete);
-    assert!(app.unsaved.is_empty(), "not recorded until it really ends");
-    key(&mut app, KeyCode::Enter); // Onward
-    assert_eq!(app.run.act, 2);
-    assert_eq!(app.screen(), Screen::Ancient);
 }
 
 #[test]
@@ -4366,7 +4352,6 @@ fn summary(id: i64, seed: &str, won: bool, score: i64) -> gloam_tui::store::RunS
         finished_at: 1_766_052_120 + id * 86_400,
         seed: seed.to_string(),
         won,
-        endless: false,
         score,
         secs: 600 + id as u64,
         act: 2,
@@ -4445,8 +4430,11 @@ fn the_history_can_be_sorted_and_filtered() {
     assert_eq!(app.history_runs().len(), 1);
     ch(&mut app, 'x');
     assert_eq!(app.history_runs().len(), 3);
-    ch(&mut app, 'm');
-    ch(&mut app, 'm'); // endless only: none
+    ch(&mut app, '/');
+    for c in "zzzz".chars() {
+        ch(&mut app, c); // no seed contains this
+    }
+    key(&mut app, KeyCode::Enter);
     assert!(app.history_runs().is_empty());
     assert!(render(&mut app).contains("No run matches"));
 }

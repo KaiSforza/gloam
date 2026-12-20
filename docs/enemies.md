@@ -128,8 +128,6 @@ Library says which fights an enemy turns up in.
 | 2   | Sethe, Gravewarden    | The Barrow  | The Sexton, The Cairn King        |
 | 3   | Mother Ashweather     | The Ashfall | The Ashen Tempest, The Slag Titan |
 
-Past act 3 (endless mode) the order starts again.
-
 ## Act 2: The Barrow
 
 | Enemy          | HP      | Moves                                                       |

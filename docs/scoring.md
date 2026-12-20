@@ -4,11 +4,8 @@ A run is **won** by beating **3 bosses** (the boss of each of the first three ac
 Dying ends it too. Both are scored.
 
 After the third boss falls you get a victory screen with the score. Take your boss
-rewards first if you like, then choose:
-
-- **Finish the run:** keep the score and return to the main menu.
-- **Keep going:** carry on into endless acts for a higher score. The run then ends when
-  you die.
+rewards first if you like, then **finish the run**: keep the score and return to the
+main menu. The run ends there; there is no way to carry on past the third boss.
 
 ## The score
 
@@ -88,7 +85,7 @@ WHERE kind = 'fight' ORDER BY hp_lost DESC LIMIT 10;
 
 - `crates/core/src/score.rs`: the numbers, the breakdown, `RunRecord`.
 - `crates/core/src/history.rs`: the log entries and what each kind means.
-- `crates/core/src/run.rs`: `RunStats`, `won`, `endless`, `keep_going`, the logging.
+- `crates/core/src/run.rs`: `RunStats`, `won`, the logging.
 - `crates/tui/src/store.rs`: the database (schema, saving, the best list).
 - `crates/tui/src/app.rs`: the run clock, recording, the victory screen.
 - `crates/tui/src/main.rs`: opening the database and saving finished runs.

@@ -113,7 +113,6 @@ pub struct RunSummary {
     pub finished_at: i64,
     pub seed: String,
     pub won: bool,
-    pub endless: bool,
     pub score: i64,
     pub secs: u64,
     pub act: u32,
@@ -200,15 +199,16 @@ impl Store {
             .duration_since(UNIX_EPOCH)
             .map_or(0, |d| d.as_secs() as i64);
         let tx = self.db.transaction()?;
+        // `endless` is a leftover column of older databases (it is NOT NULL there):
+        // endless mode is gone, so it is always 0.
         tx.execute(
             "INSERT INTO runs (finished_at, seed, won, endless, score, secs, act, rooms,
                                enemies, elites, bosses, hp, max_hp, gold)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
+             VALUES (?1, ?2, ?3, 0, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
             params![
                 now,
                 run.entry.seed,
                 run.entry.won,
-                run.endless,
                 run.entry.score,
                 run.entry.secs as i64,
                 run.act,
@@ -330,7 +330,7 @@ impl Store {
     /// first.
     pub fn runs(&self) -> rusqlite::Result<Vec<RunSummary>> {
         let mut stmt = self.db.prepare(
-            "SELECT id, finished_at, seed, won, endless, score, secs, act, rooms, enemies,
+            "SELECT id, finished_at, seed, won, score, secs, act, rooms, enemies,
                     elites, bosses, hp, max_hp, gold
              FROM runs ORDER BY id DESC",
         )?;
@@ -341,17 +341,16 @@ impl Store {
                     finished_at: r.get(1)?,
                     seed: r.get(2)?,
                     won: r.get(3)?,
-                    endless: r.get(4)?,
-                    score: r.get(5)?,
-                    secs: r.get::<_, i64>(6)? as u64,
-                    act: r.get(7)?,
-                    rooms: r.get(8)?,
-                    enemies: r.get(9)?,
-                    elites: r.get(10)?,
-                    bosses: r.get(11)?,
-                    hp: r.get(12)?,
-                    max_hp: r.get(13)?,
-                    gold: r.get(14)?,
+                    score: r.get(4)?,
+                    secs: r.get::<_, i64>(5)? as u64,
+                    act: r.get(6)?,
+                    rooms: r.get(7)?,
+                    enemies: r.get(8)?,
+                    elites: r.get(9)?,
+                    bosses: r.get(10)?,
+                    hp: r.get(11)?,
+                    max_hp: r.get(12)?,
+                    gold: r.get(13)?,
                     lines: Vec::new(),
                     deck: Vec::new(),
                     relics: Vec::new(),

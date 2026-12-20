@@ -162,8 +162,6 @@ pub struct RunRecord {
     pub entry: ScoreEntry,
     pub score: Score,
     pub stats: RunStats,
-    /// The player kept going after winning.
-    pub endless: bool,
     pub act: u32,
     pub hp: i32,
     pub max_hp: i32,

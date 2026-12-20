@@ -294,7 +294,6 @@ fn main() {
                 finished_at: 1_766_052_120 + i * 86_400,
                 seed: format!("K7QM-{i:04}"),
                 won: i % 3 == 0,
-                endless: i % 7 == 0,
                 score: 100 * i,
                 secs: 600 + i as u64 * 17,
                 act: 1 + (i as u32 % 3),

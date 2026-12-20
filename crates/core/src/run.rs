@@ -119,8 +119,6 @@ pub struct Run {
     pub history: Vec<HistoryEntry>,
     /// Enough bosses have fallen: the run is won.
     pub won: bool,
-    /// The player chose to keep going after winning.
-    pub endless: bool,
 }
 
 impl Run {
@@ -160,7 +158,6 @@ impl Run {
             stats: RunStats::default(),
             history: Vec::new(),
             won: false,
-            endless: false,
         };
         run.begin_act();
         run
@@ -191,17 +188,10 @@ impl Run {
         self.act_complete = false;
     }
 
-    /// After winning, carry on past the last boss for a higher score.
-    pub fn keep_going(&mut self) {
-        if self.won {
-            self.endless = true;
-        }
-    }
-
-    /// The run has been won and the player hasn't chosen to go on: it is
-    /// time to show the result.
+    /// The run has been won and the last boss is down: it is time to show
+    /// the result.
     pub fn is_finished_victory(&self) -> bool {
-        self.won && !self.endless && self.act_complete
+        self.won && self.act_complete
     }
 
     /// The whole run as it stands, scored with `secs` seconds on the clock.
@@ -218,7 +208,6 @@ impl Run {
             },
             score,
             stats: self.stats,
-            endless: self.endless,
             act: self.act,
             hp: self.hp,
             max_hp: self.max_hp,

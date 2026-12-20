@@ -4,7 +4,6 @@ use crate::store::RunSummary;
 
 pub const SORTS: [&str; 4] = ["Newest", "Oldest", "Score", "Fastest"];
 pub const OUTCOMES: [&str; 3] = ["All", "Won", "Died"];
-pub const MODES: [&str; 3] = ["All", "Normal", "Endless"];
 
 /// How the runs on show are narrowed and ordered.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -13,23 +12,20 @@ pub struct HistoryView {
     pub sort: usize,
     /// Index into [`OUTCOMES`].
     pub outcome: usize,
-    /// Index into [`MODES`].
-    pub mode: usize,
     /// Part of a seed, if set.
     pub search: String,
 }
 
 impl HistoryView {
-    /// Step option `which` (0 sort, 1 outcome, 2 mode).
+    /// Step option `which` (0 sort, 1 outcome).
     pub fn cycle(&mut self, which: usize) {
         match which {
             0 => self.sort = (self.sort + 1) % SORTS.len(),
-            1 => self.outcome = (self.outcome + 1) % OUTCOMES.len(),
-            _ => self.mode = (self.mode + 1) % MODES.len(),
+            _ => self.outcome = (self.outcome + 1) % OUTCOMES.len(),
         }
     }
 
-    /// The label for option `which` (3 is the seed search), and whether it
+    /// The label for option `which` (2 is the seed search), and whether it
     /// narrows or reorders.
     pub fn label(&self, which: usize) -> (String, bool) {
         match which {
@@ -38,7 +34,6 @@ impl HistoryView {
                 format!("Result: {}", OUTCOMES[self.outcome]),
                 self.outcome != 0,
             ),
-            2 => (format!("Mode: {}", MODES[self.mode]), self.mode != 0),
             _ if self.search.is_empty() => ("Seed: any".to_string(), false),
             _ => (format!("Seed: {}", self.search), true),
         }
@@ -58,11 +53,6 @@ impl HistoryView {
             .filter(|r| match self.outcome {
                 1 => r.won,
                 2 => !r.won,
-                _ => true,
-            })
-            .filter(|r| match self.mode {
-                1 => !r.endless,
-                2 => r.endless,
                 _ => true,
             })
             .filter(|r| plain(&r.seed).contains(&wanted))

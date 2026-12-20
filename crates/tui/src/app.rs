@@ -149,7 +149,7 @@ pub enum Hit {
     CharBack,
     /// A run in the run history (index into the filtered list).
     HistRow(usize),
-    /// A chip above the history: 0 sort, 1 result, 2 mode, 3 seed search.
+    /// A chip above the history: 0 sort, 1 result, 2 seed search.
     HistChip(usize),
 }
 
@@ -350,8 +350,6 @@ pub enum Choice {
     NextAct,
     /// Record the won run and go back to the main menu.
     FinishRun,
-    /// Carry on past the last boss.
-    KeepGoing,
     Quit,
     // Main menu.
     StartRun,
@@ -1240,11 +1238,6 @@ impl App {
                     )
                     .color(theme::GOOD),
                 );
-                v.push(Entry::new(
-                    Choice::KeepGoing,
-                    "Keep going",
-                    "Descend into endless acts for a higher score. It all counts.",
-                ));
                 v
             }
             Screen::GameOver => vec![
@@ -1564,10 +1557,6 @@ impl App {
                 self.back_to_menu();
                 Ok(())
             }
-            Choice::KeepGoing => {
-                self.run.keep_going();
-                Ok(())
-            }
             Choice::OpenLibrary => {
                 self.open_library();
                 Ok(())
@@ -1666,10 +1655,9 @@ impl App {
         }
     }
 
-    /// Step the sort (0), result (1) or mode (2) filter, or start typing a
-    /// seed (3).
+    /// Step the sort (0) or result (1) filter, or start typing a seed (2).
     fn history_chip(&mut self, which: usize) {
-        if which >= 3 {
+        if which >= 2 {
             self.history.searching = true;
             return;
         }
@@ -1704,8 +1692,7 @@ impl App {
             KeyCode::Esc | KeyCode::Backspace | KeyCode::Char('q') => self.close_history(),
             KeyCode::Char('s') => self.history_chip(0),
             KeyCode::Char('f') => self.history_chip(1),
-            KeyCode::Char('m') => self.history_chip(2),
-            KeyCode::Char('/') => self.history_chip(3),
+            KeyCode::Char('/') => self.history_chip(2),
             KeyCode::Char('x') => {
                 self.history.view.clear();
                 self.history.cursor = 0;
