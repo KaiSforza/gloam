@@ -8,6 +8,9 @@ mod combat;
 mod controls;
 mod emblem;
 mod grid;
+// Used by the hand's drawing in the next piece of work.
+#[allow(dead_code)]
+mod hand;
 mod history;
 pub mod intro;
 mod library;
