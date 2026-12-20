@@ -2598,6 +2598,87 @@ fn thorns_still_bite_when_the_blow_kills_and_poison_never_triggers_them() {
     assert_eq!(c.player.hp, 80, "poison ticks don't count as attacks");
 }
 
+fn thorny_fight(intent: EnemyMove) -> Combat {
+    let mut c = fight(&[LEECH]);
+    c.enemies[0].hp = 50;
+    c.enemies[0].intent = intent;
+    c.player.statuses.add(Status::Thorns, 3);
+    c
+}
+
+#[test]
+fn an_enemy_that_hits_you_takes_your_thorns() {
+    let mut c = thorny_fight(EnemyMove::LeechBite);
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.enemies[0].hp, 47);
+    assert_eq!(c.player.hp, 75);
+}
+
+#[test]
+fn thorns_reflect_when_block_stops_the_whole_hit() {
+    let mut c = thorny_fight(EnemyMove::LeechBite);
+    c.apply_status(Combatant::Player, Status::Steadfast, 50);
+    c.player.block = 50;
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.player.hp, 80);
+    assert_eq!(c.enemies[0].hp, 47);
+}
+
+#[test]
+fn thorns_reflect_per_hit_of_a_multi_hit_attack() {
+    let mut c = thorny_fight(EnemyMove::HarrierDive);
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.enemies[0].hp, 41);
+}
+
+#[test]
+fn poison_burn_and_gnaw_do_not_trigger_your_thorns() {
+    let mut c = thorny_fight(EnemyMove::WispFlicker);
+    c.player.statuses.add(Status::Poison, 2);
+    set_hand(&mut c, &[CardId::Burn, CardId::Gnaw]);
+    c.apply(Action::EndTurn).unwrap();
+    assert!(c.player.hp < 80, "the player did take non-attack damage");
+    assert_eq!(c.enemies[0].hp, 50);
+}
+
+#[test]
+fn the_attackers_block_soaks_your_thorns() {
+    let mut c = thorny_fight(EnemyMove::LeechBite);
+    // Enemy Block is cleared as its turn starts, so act directly.
+    c.enemies[0].block = 2;
+    c.enemy_act(0);
+    assert_eq!(c.enemies[0].hp, 49);
+}
+
+#[test]
+fn thorns_can_kill_the_attacker_and_stop_its_remaining_hits() {
+    let mut c = fight(&[LEECH, EnemyKind::GutterRat]);
+    c.enemies[0].hp = 3;
+    c.enemies[0].intent = EnemyMove::HarrierDive; // 6 x 3
+    c.enemies[1].intent = EnemyMove::WispFlicker;
+    c.player.statuses.add(Status::Thorns, 3);
+    c.apply(Action::EndTurn).unwrap();
+    assert!(!c.enemies[0].is_alive());
+    assert_eq!(c.player.hp, 74, "only the first hit landed");
+}
+
+#[test]
+fn thorns_that_kill_the_last_enemy_win_the_fight() {
+    let mut c = thorny_fight(EnemyMove::LeechBite);
+    c.enemies[0].hp = 3;
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.phase, Phase::Won);
+}
+
+#[test]
+fn the_intent_preview_does_not_change_the_fight() {
+    let c = thorny_fight(EnemyMove::HarrierDive);
+    let (hp, enemy_hp) = (c.player.hp, c.enemies[0].hp);
+    let _ = c.enemy_turn_preview();
+    let _ = c.intent(0);
+    assert_eq!((c.player.hp, c.enemies[0].hp), (hp, enemy_hp));
+}
+
 #[test]
 fn the_warden_gains_thorns_when_it_guards() {
     let mut c = fight(&[EnemyKind::DrownedWarden]);

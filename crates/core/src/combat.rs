@@ -938,7 +938,7 @@ impl Combat {
             match action {
                 MoveAction::Attack { damage, hits } => {
                     for _ in 0..hits {
-                        if self.player.hp <= 0 {
+                        if self.player.hp <= 0 || !self.enemies[i].is_alive() {
                             break;
                         }
                         let d =

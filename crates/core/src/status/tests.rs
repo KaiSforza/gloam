@@ -12,6 +12,13 @@ fn every_status_resolves_to_its_own_spec_and_glyph() {
 }
 
 #[test]
+fn thorns_text_reads_for_either_owner() {
+    let text = Status::Thorns.spec().describe(3);
+    assert!(text.contains("3 damage"), "{text}");
+    assert!(!text.contains("you take"), "{text}");
+}
+
+#[test]
 fn add_and_remove_at_zero() {
     let mut s = Statuses::default();
     assert_eq!(s.add(Status::Poison, 3), 3);

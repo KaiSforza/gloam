@@ -105,7 +105,19 @@ impl Combat {
         self.report_mush_change(before);
     }
 
+    /// One attack hit from `enemy`, then your Thorns bite it back (blocked or not).
     pub(super) fn enemy_attack_hit(&mut self, enemy: usize, amount: i32) {
+        self.resolve_enemy_hit(enemy, amount);
+        let thorns = self.player.statuses.get(Status::Thorns);
+        if thorns > 0 && self.enemies[enemy].is_alive() {
+            self.events.push(Event::PowerTriggered {
+                status: Status::Thorns,
+            });
+            self.hit(Combatant::Enemy(enemy), thorns, false);
+        }
+    }
+
+    fn resolve_enemy_hit(&mut self, enemy: usize, amount: i32) {
         let before = self.mush;
         let Some(mush) = &mut self.mush else {
             self.hit(Combatant::Player, amount, false);

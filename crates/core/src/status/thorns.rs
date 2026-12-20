@@ -10,10 +10,10 @@ impl StatusSpec for Thorns {
         "Thorns"
     }
     fn explain(&self) -> &'static str {
-        "Whenever you attack it, you take damage per hit."
+        "Whoever hits this combatant takes damage per hit."
     }
     fn describe(&self, n: i32) -> String {
-        format!("Whenever you attack it, you take {n} damage per hit.")
+        format!("Whoever hits this combatant takes {n} damage per hit.")
     }
     fn glyph(&self) -> char {
         '\u{f069}'
