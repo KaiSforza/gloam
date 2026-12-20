@@ -4,7 +4,8 @@
 //! happened. All randomness comes from the two RNG streams it owns.
 
 use crate::card::{Card, CardDef, CardId, CardKind, CardRef, CardTarget, Effect};
-use crate::enemy::{AiCtx, Enemy, EnemyKind, EnemyMove, MoveAction};
+use crate::effect::CustomIntent;
+use crate::enemy::{AiCtx, Enemy, EnemyKind, EnemyMove};
 use crate::event::{Combatant, Event};
 use crate::relic::{Relic, RelicId};
 use crate::seed::{Rng, Seed, Stream};
@@ -125,7 +126,7 @@ pub struct Combat {
     /// Energy at the start of each turn, before relics: set by the character.
     pub base_energy: i32,
     rng_shuffle: Rng,
-    rng_ai: Rng,
+    pub(crate) rng_ai: Rng,
     pending_discard: u32,
     /// Extra damage for every hit of the card being played.
     pub(crate) bonus_damage: i32,
@@ -473,18 +474,21 @@ impl Combat {
             steal: false,
             summon: false,
         };
-        for a in mv.actions() {
-            match a {
-                MoveAction::Attack { damage, hits } => {
-                    let d = calc_attack(damage, &e.statuses, &self.player.statuses);
+        for effect in mv.effects() {
+            match effect {
+                Effect::Damage { amount, hits } => {
+                    let d = calc_attack(amount, &e.statuses, &self.player.statuses);
                     intent.attack = Some((d, hits));
                 }
-                MoveAction::Block(_) => intent.block = true,
-                MoveAction::Debuff { .. } => intent.debuff = true,
-                MoveAction::Buff { .. } | MoveAction::BuffAllies { .. } => intent.buff = true,
-                MoveAction::AddCard { .. } => intent.debuff = true,
-                MoveAction::Steal => intent.steal = true,
-                MoveAction::Summon(_) => intent.summon = true,
+                Effect::Block(_) => intent.block = true,
+                Effect::Apply { .. } | Effect::AddToDiscard { .. } => intent.debuff = true,
+                Effect::ApplySelf { .. } | Effect::ApplyAllies { .. } => intent.buff = true,
+                Effect::Custom(custom, _) => match custom.intent {
+                    CustomIntent::Nothing => {}
+                    CustomIntent::Steal => intent.steal = true,
+                    CustomIntent::Summon => intent.summon = true,
+                },
+                _ => {}
             }
         }
         intent
@@ -930,85 +934,82 @@ impl Combat {
     fn enemy_act(&mut self, i: usize) {
         let mv: EnemyMove = self.enemies[i].intent;
         self.events.push(Event::EnemyActed { enemy: i, mv });
-        for action in mv.actions() {
+        for effect in mv.effects() {
             // Thorns can kill the attacker mid-move; a dead enemy does nothing more.
             if !self.enemies[i].is_alive() {
                 break;
             }
-            match action {
-                MoveAction::Attack { damage, hits } => {
-                    for _ in 0..hits {
-                        if self.player.hp <= 0 || !self.enemies[i].is_alive() {
-                            break;
-                        }
-                        let d =
-                            calc_attack(damage, &self.enemies[i].statuses, &self.player.statuses);
-                        self.enemy_attack_hit(i, d);
+            self.run_effect(Combatant::Enemy(i), effect, &[]);
+        }
+    }
+
+    /// What an enemy's move effect does: it hits, shields, and debuffs you, buffs itself
+    /// and its allies, and clogs your deck.
+    fn enemy_effect(&mut self, i: usize, effect: Effect) {
+        match effect {
+            Effect::Damage { amount, hits } => {
+                for _ in 0..hits {
+                    if self.player.hp <= 0 || !self.enemies[i].is_alive() {
+                        break;
                     }
+                    let d = calc_attack(amount, &self.enemies[i].statuses, &self.player.statuses);
+                    self.enemy_attack_hit(i, d);
                 }
-                MoveAction::Block(n) => self.gain_block(Combatant::Enemy(i), n),
-                MoveAction::Debuff { status, amount } => {
-                    // Enemies can only drain your Strength so far, or a long fight
-                    // ends with attacks that do nothing.
-                    let amount = if status == Status::Strength && amount < 0 {
-                        amount
-                            .max(MIN_STRENGTH_FROM_ENEMIES - self.player.statuses.get(status))
-                            .min(0)
-                    } else {
-                        amount
-                    };
-                    if amount != 0 {
-                        self.apply_status(Combatant::Player, status, amount)
-                    }
+            }
+            Effect::Block(n) => self.gain_block(Combatant::Enemy(i), n),
+            Effect::Apply { status, amount } => {
+                // Enemies can only drain your Strength so far, or a long fight
+                // ends with attacks that do nothing.
+                let amount = if status == Status::Strength && amount < 0 {
+                    amount
+                        .max(MIN_STRENGTH_FROM_ENEMIES - self.player.statuses.get(status))
+                        .min(0)
+                } else {
+                    amount
+                };
+                if amount != 0 {
+                    self.apply_status(Combatant::Player, status, amount)
                 }
-                MoveAction::Buff { status, amount } => {
-                    self.apply_status(Combatant::Enemy(i), status, amount)
-                }
-                MoveAction::BuffAllies { status, amount } => {
-                    for j in self.living_enemies() {
-                        if j != i {
-                            self.apply_status(Combatant::Enemy(j), status, amount);
-                        }
-                    }
-                }
-                MoveAction::AddCard { card, count } => {
-                    for _ in 0..count {
-                        let made = self.new_card(card);
-                        self.discard.push(made);
-                        self.events.push(Event::CardAdded { card: made });
-                    }
-                }
-                MoveAction::Steal => {
-                    // Your hand is already gone by now, so it takes from your
-                    // draw pile (or the discard pile if that is empty).
-                    if self.enemies[i].stolen.is_none() {
-                        let pile = if self.draw.is_empty() {
-                            &mut self.discard
-                        } else {
-                            &mut self.draw
-                        };
-                        if !pile.is_empty() {
-                            let k = self.rng_ai.below(pile.len() as u32) as usize;
-                            let card = pile.remove(k);
-                            self.enemies[i].stolen = Some(card);
-                            self.events.push(Event::CardStolen { enemy: i, card });
-                        }
-                    }
-                }
-                MoveAction::Summon(kind) => {
-                    if let Some(slot) = self.free_slot() {
-                        self.pending_spawns.push((slot, kind, true));
+            }
+            Effect::ApplySelf { status, amount } => {
+                self.apply_status(Combatant::Enemy(i), status, amount)
+            }
+            Effect::ApplyAllies { status, amount } => {
+                for j in self.living_enemies() {
+                    if j != i {
+                        self.apply_status(Combatant::Enemy(j), status, amount);
                     }
                 }
             }
+            Effect::AddToDiscard { card, count } => {
+                for _ in 0..count {
+                    let made = self.new_card(card);
+                    self.discard.push(made);
+                    self.events.push(Event::CardAdded { card: made });
+                }
+            }
+            Effect::Custom(custom, arg) => (custom.run)(self, Combatant::Enemy(i), &[], arg),
+            other => debug_assert!(false, "an enemy move cannot do {other:?}"),
         }
     }
 
     // ---- effects --------------------------------------------------------
 
+    /// Run a card's effect (you act).
     fn resolve_effect(&mut self, effect: Effect, targets: &[usize]) {
+        self.run_effect(Combatant::Player, effect, targets);
+    }
+
+    /// Run one effect for whoever acts: you with a card, or an enemy with a move.
+    fn run_effect(&mut self, source: Combatant, effect: Effect, targets: &[usize]) {
+        if let Combatant::Enemy(i) = source {
+            return self.enemy_effect(i, effect);
+        }
         match effect {
-            Effect::Custom(custom, arg) => (custom.run)(self, targets, arg),
+            Effect::Custom(custom, arg) => (custom.run)(self, source, targets, arg),
+            Effect::ApplyAllies { .. } | Effect::AddToDiscard { .. } => {
+                debug_assert!(false, "only an enemy move can do {effect:?}")
+            }
             Effect::MushAttack {
                 amount,
                 hp_multiplier,
@@ -1314,7 +1315,7 @@ impl Combat {
         self.enemies[i].statuses.get(Status::Stunned) > 0
     }
 
-    fn free_slot(&self) -> Option<usize> {
+    pub(crate) fn free_slot(&self) -> Option<usize> {
         (0..self.enemies.len()).find(|i| {
             !self.enemies[*i].is_alive() && !self.pending_spawns.iter().any(|(s, ..)| s == i)
         })

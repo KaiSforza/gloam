@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -38,15 +39,15 @@ impl EnemySpec for CharredZealot {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::ZealotFervor => vec![Buff {
-                status: Status::Ritual,
-                amount: 2,
-            }],
-            EnemyMove::ZealotSmite => vec![Attack { damage: 9, hits: 1 }],
-            _ => vec![],
+            EnemyMove::ZealotFervor => {
+                s.apply_self(Status::Ritual, 2);
+            }
+            EnemyMove::ZealotSmite => {
+                s.damage(9, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

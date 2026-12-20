@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -44,28 +45,18 @@ impl EnemySpec for Thunderhead {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::ThunderGather => vec![
-                Block(14),
-                Buff {
-                    status: Status::Strength,
-                    amount: 2,
-                },
-            ],
-            EnemyMove::ThunderDownpour => vec![
-                Attack { damage: 5, hits: 4 },
-                Debuff {
-                    status: Status::Weak,
-                    amount: 1,
-                },
-            ],
-            EnemyMove::ThunderBolt => vec![Attack {
-                damage: 28,
-                hits: 1,
-            }],
-            _ => vec![],
+            EnemyMove::ThunderGather => {
+                s.block(14).apply_self(Status::Strength, 2);
+            }
+            EnemyMove::ThunderDownpour => {
+                s.damage(5, 4).apply(Status::Weak, 1);
+            }
+            EnemyMove::ThunderBolt => {
+                s.damage(28, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

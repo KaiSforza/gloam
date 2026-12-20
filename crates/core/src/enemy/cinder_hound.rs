@@ -1,5 +1,6 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
 use crate::card::CardId;
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -38,21 +39,16 @@ impl EnemySpec for CinderHound {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::CinderHowl => vec![
-                Buff {
-                    status: Status::Strength,
-                    amount: 3,
-                },
-                AddCard {
-                    card: CardId::Burn,
-                    count: 1,
-                },
-            ],
-            EnemyMove::CinderBite => vec![Attack { damage: 9, hits: 2 }],
-            _ => vec![],
+            EnemyMove::CinderHowl => {
+                s.apply_self(Status::Strength, 3)
+                    .add_to_discard(CardId::Burn, 1);
+            }
+            EnemyMove::CinderBite => {
+                s.damage(9, 2);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

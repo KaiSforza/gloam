@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -37,15 +38,15 @@ impl EnemySpec for HollowPilgrim {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::PilgrimChant => vec![Buff {
-                status: Status::Ritual,
-                amount: 1,
-            }],
-            EnemyMove::PilgrimStrike => vec![Attack { damage: 4, hits: 1 }],
-            _ => vec![],
+            EnemyMove::PilgrimChant => {
+                s.apply_self(Status::Ritual, 1);
+            }
+            EnemyMove::PilgrimStrike => {
+                s.damage(4, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

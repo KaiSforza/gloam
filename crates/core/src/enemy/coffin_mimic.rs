@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -37,21 +38,15 @@ impl EnemySpec for CoffinMimic {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::MimicSnap => vec![Attack {
-                damage: 14,
-                hits: 1,
-            }],
-            EnemyMove::MimicLid => vec![
-                Block(12),
-                Buff {
-                    status: Status::Thorns,
-                    amount: 2,
-                },
-            ],
-            _ => vec![],
+            EnemyMove::MimicSnap => {
+                s.damage(14, 1);
+            }
+            EnemyMove::MimicLid => {
+                s.block(12).apply_self(Status::Thorns, 2);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

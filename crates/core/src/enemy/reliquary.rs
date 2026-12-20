@@ -1,5 +1,6 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
 use crate::card::CardId;
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -45,22 +46,18 @@ impl EnemySpec for Reliquary {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::ReliquaryOpen => vec![Block(18)],
-            EnemyMove::ReliquaryBlast => vec![
-                Attack { damage: 8, hits: 2 },
-                Debuff {
-                    status: Status::Weak,
-                    amount: 1,
-                },
-            ],
-            EnemyMove::ReliquaryCurse => vec![AddCard {
-                card: CardId::Doubt,
-                count: 2,
-            }],
-            _ => vec![],
+            EnemyMove::ReliquaryOpen => {
+                s.block(18);
+            }
+            EnemyMove::ReliquaryBlast => {
+                s.damage(8, 2).apply(Status::Weak, 1);
+            }
+            EnemyMove::ReliquaryCurse => {
+                s.add_to_discard(CardId::Doubt, 2);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

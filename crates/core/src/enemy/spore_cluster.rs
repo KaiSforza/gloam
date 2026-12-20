@@ -1,5 +1,6 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
 use crate::combat::Combat;
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -38,15 +39,15 @@ impl EnemySpec for SporeCluster {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::SporePuff => vec![Debuff {
-                status: Status::Weak,
-                amount: 1,
-            }],
-            EnemyMove::SporeBurst => vec![Attack { damage: 5, hits: 1 }],
-            _ => vec![],
+            EnemyMove::SporePuff => {
+                s.apply(Status::Weak, 1);
+            }
+            EnemyMove::SporeBurst => {
+                s.damage(5, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, rng: &mut Rng) -> EnemyMove {

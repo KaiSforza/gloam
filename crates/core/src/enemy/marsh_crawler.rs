@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -36,18 +37,15 @@ impl EnemySpec for MarshCrawler {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::CrawlerGnaw => vec![Attack { damage: 7, hits: 1 }],
-            EnemyMove::CrawlerSpit => vec![
-                Attack { damage: 2, hits: 1 },
-                Debuff {
-                    status: Status::Vulnerable,
-                    amount: 1,
-                },
-            ],
-            _ => vec![],
+            EnemyMove::CrawlerGnaw => {
+                s.damage(7, 1);
+            }
+            EnemyMove::CrawlerSpit => {
+                s.damage(2, 1).apply(Status::Vulnerable, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, rng: &mut Rng) -> EnemyMove {

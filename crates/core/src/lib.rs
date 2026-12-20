@@ -4,6 +4,7 @@ pub mod ancient;
 pub mod card;
 pub mod character;
 pub mod combat;
+pub mod effect;
 pub mod encounter;
 pub mod enemy;
 pub mod event;

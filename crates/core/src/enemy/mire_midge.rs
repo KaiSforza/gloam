@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -30,15 +31,15 @@ impl EnemySpec for MireMidge {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::MidgeSting => vec![Attack { damage: 3, hits: 1 }],
-            EnemyMove::MidgeDrone => vec![Debuff {
-                status: Status::Weak,
-                amount: 1,
-            }],
-            _ => vec![],
+            EnemyMove::MidgeSting => {
+                s.damage(3, 1);
+            }
+            EnemyMove::MidgeDrone => {
+                s.apply(Status::Weak, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, rng: &mut Rng) -> EnemyMove {

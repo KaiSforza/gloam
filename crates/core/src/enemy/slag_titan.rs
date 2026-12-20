@@ -1,6 +1,7 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, MoveAction, phase_for};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, phase_for};
 use crate::card::CardId;
 use crate::combat::Combat;
+use crate::effect::Script;
 use crate::event::{Combatant, Event};
 use crate::seed::Rng;
 use crate::status::Status;
@@ -55,44 +56,21 @@ impl EnemySpec for SlagTitan {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::TitanFist => vec![
-                Attack {
-                    damage: 18,
-                    hits: 1,
-                },
-                AddCard {
-                    card: CardId::Burn,
-                    count: 1,
-                },
-            ],
-            EnemyMove::TitanForge => vec![
-                Block(22),
-                Buff {
-                    status: Status::Strength,
-                    amount: 3,
-                },
-            ],
-            EnemyMove::TitanQuake => vec![
-                Attack { damage: 9, hits: 3 },
-                Debuff {
-                    status: Status::Vulnerable,
-                    amount: 1,
-                },
-            ],
-            EnemyMove::TitanMeltdown => vec![
-                Attack {
-                    damage: 36,
-                    hits: 1,
-                },
-                AddCard {
-                    card: CardId::Burn,
-                    count: 3,
-                },
-            ],
-            _ => vec![],
+            EnemyMove::TitanFist => {
+                s.damage(18, 1).add_to_discard(CardId::Burn, 1);
+            }
+            EnemyMove::TitanForge => {
+                s.block(22).apply_self(Status::Strength, 3);
+            }
+            EnemyMove::TitanQuake => {
+                s.damage(9, 3).apply(Status::Vulnerable, 1);
+            }
+            EnemyMove::TitanMeltdown => {
+                s.damage(36, 1).add_to_discard(CardId::Burn, 3);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

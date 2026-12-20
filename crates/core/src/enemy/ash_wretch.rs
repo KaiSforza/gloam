@@ -1,5 +1,6 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
 use crate::card::CardId;
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -44,25 +45,18 @@ impl EnemySpec for AshWretch {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::WretchCough => vec![Debuff {
-                status: Status::Frail,
-                amount: 2,
-            }],
-            EnemyMove::WretchLash => vec![Attack {
-                damage: 16,
-                hits: 1,
-            }],
-            EnemyMove::WretchSmother => vec![
-                Block(10),
-                AddCard {
-                    card: CardId::Haze,
-                    count: 2,
-                },
-            ],
-            _ => vec![],
+            EnemyMove::WretchCough => {
+                s.apply(Status::Frail, 2);
+            }
+            EnemyMove::WretchLash => {
+                s.damage(16, 1);
+            }
+            EnemyMove::WretchSmother => {
+                s.block(10).add_to_discard(CardId::Haze, 2);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

@@ -1,5 +1,6 @@
 use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Custom, Script};
 use crate::character::Character;
+use crate::effect::CustomIntent;
 
 pub struct Sporeglass;
 
@@ -9,7 +10,8 @@ const SPORE_FROM_MUSH: Custom = Custom {
     text: |_| "Apply ½ his HP as Spore.".to_string(),
     needs_mush: false,
     needs_enemies: true,
-    run: |c, targets, _| {
+    intent: CustomIntent::Nothing,
+    run: |c, _, targets, _| {
         if let Some(mush) = c.mush() {
             for &i in targets {
                 c.apply_spore(i, (mush.hp + 1) / 2);

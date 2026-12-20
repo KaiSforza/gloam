@@ -1,5 +1,6 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
 use crate::card::CardId;
+use crate::effect::Script;
 use crate::seed::Rng;
 
 pub struct GraveDigger;
@@ -42,22 +43,18 @@ impl EnemySpec for GraveDigger {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::DiggerChop => vec![Attack { damage: 9, hits: 1 }],
-            EnemyMove::DiggerBury => vec![
-                Block(8),
-                AddCard {
-                    card: CardId::Gnaw,
-                    count: 1,
-                },
-            ],
-            EnemyMove::DiggerHeave => vec![Attack {
-                damage: 14,
-                hits: 1,
-            }],
-            _ => vec![],
+            EnemyMove::DiggerChop => {
+                s.damage(9, 1);
+            }
+            EnemyMove::DiggerBury => {
+                s.block(8).add_to_discard(CardId::Gnaw, 1);
+            }
+            EnemyMove::DiggerHeave => {
+                s.damage(14, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

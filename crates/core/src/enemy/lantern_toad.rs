@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -37,18 +38,15 @@ impl EnemySpec for LanternToad {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::ToadCroak => vec![
-                Block(6),
-                BuffAllies {
-                    status: Status::Strength,
-                    amount: 1,
-                },
-            ],
-            EnemyMove::ToadSlam => vec![Attack { damage: 9, hits: 1 }],
-            _ => vec![],
+            EnemyMove::ToadCroak => {
+                s.block(6).apply_allies(Status::Strength, 1);
+            }
+            EnemyMove::ToadSlam => {
+                s.damage(9, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, rng: &mut Rng) -> EnemyMove {

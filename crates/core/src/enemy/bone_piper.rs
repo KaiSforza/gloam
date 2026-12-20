@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -37,24 +38,15 @@ impl EnemySpec for BonePiper {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::PiperTune => vec![
-                BuffAllies {
-                    status: Status::Strength,
-                    amount: 1,
-                },
-                Block(6),
-            ],
-            EnemyMove::PiperShriek => vec![
-                Attack { damage: 5, hits: 1 },
-                Debuff {
-                    status: Status::Frail,
-                    amount: 1,
-                },
-            ],
-            _ => vec![],
+            EnemyMove::PiperTune => {
+                s.apply_allies(Status::Strength, 1).block(6);
+            }
+            EnemyMove::PiperShriek => {
+                s.damage(5, 1).apply(Status::Frail, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

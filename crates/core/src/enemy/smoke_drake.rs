@@ -1,5 +1,6 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
 use crate::card::CardId;
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -44,25 +45,18 @@ impl EnemySpec for SmokeDrake {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::DrakeSmog => vec![
-                Debuff {
-                    status: Status::Weak,
-                    amount: 1,
-                },
-                AddCard {
-                    card: CardId::Haze,
-                    count: 2,
-                },
-            ],
-            EnemyMove::DrakeTail => vec![Attack {
-                damage: 14,
-                hits: 1,
-            }],
-            EnemyMove::DrakeBreath => vec![Attack { damage: 9, hits: 2 }],
-            _ => vec![],
+            EnemyMove::DrakeSmog => {
+                s.apply(Status::Weak, 1).add_to_discard(CardId::Haze, 2);
+            }
+            EnemyMove::DrakeTail => {
+                s.damage(14, 1);
+            }
+            EnemyMove::DrakeBreath => {
+                s.damage(9, 2);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

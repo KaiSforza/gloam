@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -43,22 +44,18 @@ impl EnemySpec for OssuaryKnight {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::KnightGuard => vec![
-                Block(16),
-                Buff {
-                    status: Status::Strength,
-                    amount: 2,
-                },
-            ],
-            EnemyMove::KnightCleave => vec![Attack {
-                damage: 18,
-                hits: 1,
-            }],
-            EnemyMove::KnightFlurry => vec![Attack { damage: 6, hits: 3 }],
-            _ => vec![],
+            EnemyMove::KnightGuard => {
+                s.block(16).apply_self(Status::Strength, 2);
+            }
+            EnemyMove::KnightCleave => {
+                s.damage(18, 1);
+            }
+            EnemyMove::KnightFlurry => {
+                s.damage(6, 3);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

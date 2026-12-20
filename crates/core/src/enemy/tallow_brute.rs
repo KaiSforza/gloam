@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -37,21 +38,15 @@ impl EnemySpec for TallowBrute {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::BruteCleave => vec![Attack {
-                damage: 11,
-                hits: 1,
-            }],
-            EnemyMove::BruteRoar => vec![
-                Block(8),
-                Buff {
-                    status: Status::Strength,
-                    amount: 1,
-                },
-            ],
-            _ => vec![],
+            EnemyMove::BruteCleave => {
+                s.damage(11, 1);
+            }
+            EnemyMove::BruteRoar => {
+                s.block(8).apply_self(Status::Strength, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, rng: &mut Rng) -> EnemyMove {

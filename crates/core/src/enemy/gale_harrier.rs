@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -36,21 +37,15 @@ impl EnemySpec for GaleHarrier {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::HarrierScreech => vec![
-                Debuff {
-                    status: Status::Frail,
-                    amount: 2,
-                },
-                Debuff {
-                    status: Status::Vulnerable,
-                    amount: 1,
-                },
-            ],
-            EnemyMove::HarrierDive => vec![Attack { damage: 6, hits: 3 }],
-            _ => vec![],
+            EnemyMove::HarrierScreech => {
+                s.apply(Status::Frail, 2).apply(Status::Vulnerable, 1);
+            }
+            EnemyMove::HarrierDive => {
+                s.damage(6, 3);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

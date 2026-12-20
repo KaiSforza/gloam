@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -37,21 +38,15 @@ impl EnemySpec for ShroudWidow {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::WidowWeb => vec![
-                Debuff {
-                    status: Status::Weak,
-                    amount: 2,
-                },
-                Debuff {
-                    status: Status::Frail,
-                    amount: 1,
-                },
-            ],
-            EnemyMove::WidowBite => vec![Attack { damage: 6, hits: 2 }],
-            _ => vec![],
+            EnemyMove::WidowWeb => {
+                s.apply(Status::Weak, 2).apply(Status::Frail, 1);
+            }
+            EnemyMove::WidowBite => {
+                s.damage(6, 2);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

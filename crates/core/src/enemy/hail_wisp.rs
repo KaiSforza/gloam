@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -37,18 +38,15 @@ impl EnemySpec for HailWisp {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::HailChill => vec![
-                Block(8),
-                Debuff {
-                    status: Status::Frail,
-                    amount: 2,
-                },
-            ],
-            EnemyMove::HailPelt => vec![Attack { damage: 4, hits: 3 }],
-            _ => vec![],
+            EnemyMove::HailChill => {
+                s.block(8).apply(Status::Frail, 2);
+            }
+            EnemyMove::HailPelt => {
+                s.damage(4, 3);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 
 pub struct Sporeling;
@@ -28,11 +29,9 @@ impl EnemySpec for Sporeling {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
-        match mv {
-            EnemyMove::SporelingNibble => vec![Attack { damage: 3, hits: 1 }],
-            _ => vec![],
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
+        if mv == EnemyMove::SporelingNibble {
+            s.damage(3, 1);
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

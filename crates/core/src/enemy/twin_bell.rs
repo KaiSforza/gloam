@@ -1,5 +1,6 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
 use crate::combat::Combat;
+use crate::effect::Script;
 use crate::event::{Combatant, Event};
 use crate::seed::Rng;
 use crate::status::Status;
@@ -40,18 +41,15 @@ impl EnemySpec for TwinBell {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::BellToll => vec![Attack { damage: 6, hits: 1 }],
-            EnemyMove::BellClang => vec![
-                Block(8),
-                Debuff {
-                    status: Status::Frail,
-                    amount: 1,
-                },
-            ],
-            _ => vec![],
+            EnemyMove::BellToll => {
+                s.damage(6, 1);
+            }
+            EnemyMove::BellClang => {
+                s.block(8).apply(Status::Frail, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, rng: &mut Rng) -> EnemyMove {

@@ -1,10 +1,25 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, MoveAction, phase_for};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, phase_for};
 use crate::combat::Combat;
+use crate::effect::{Custom, CustomIntent, Script};
 use crate::event::{Combatant, Event};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct MotherMire;
+
+/// Mother Mire's own effect: bring a Mire Leech into an empty slot, if there is one.
+const SUMMON_LEECH: Custom = Custom {
+    name: "mother_mire_summon",
+    text: |_| "Summon a Mire Leech into an empty slot".to_string(),
+    needs_mush: false,
+    needs_enemies: false,
+    intent: CustomIntent::Summon,
+    run: |c, _, _, _| {
+        if let Some(slot) = c.free_slot() {
+            c.pending_spawns.push((slot, EnemyKind::MireLeech, true));
+        }
+    },
+};
 
 impl EnemySpec for MotherMire {
     fn kind(&self) -> EnemyKind {
@@ -53,23 +68,21 @@ impl EnemySpec for MotherMire {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::MireLash => vec![Attack { damage: 7, hits: 1 }],
-            EnemyMove::MireSummon => vec![Block(6), Summon(EnemyKind::MireLeech)],
-            EnemyMove::MireFrenzy => vec![Attack { damage: 5, hits: 3 }],
-            EnemyMove::MireCrush => vec![
-                Attack {
-                    damage: 20,
-                    hits: 1,
-                },
-                Debuff {
-                    status: Status::Strength,
-                    amount: -1,
-                },
-            ],
-            _ => vec![],
+            EnemyMove::MireLash => {
+                s.damage(7, 1);
+            }
+            EnemyMove::MireSummon => {
+                s.block(6).custom(&SUMMON_LEECH, 0);
+            }
+            EnemyMove::MireFrenzy => {
+                s.damage(5, 3);
+            }
+            EnemyMove::MireCrush => {
+                s.damage(20, 1).apply(Status::Strength, -1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

@@ -1,9 +1,10 @@
 //! Enemies, their moves and how they choose between them.
 
-use crate::card::{Card, CardId};
+use crate::card::Card;
 use crate::combat::Combat;
+use crate::effect::{Effect, Script};
 use crate::seed::Rng;
-use crate::status::{Status, Statuses};
+use crate::status::Statuses;
 
 pub mod ash_wretch;
 pub mod ashen_tempest;
@@ -250,40 +251,6 @@ pub enum EnemyMove {
     TitanMeltdown,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum MoveAction {
-    Attack {
-        damage: i32,
-        hits: u32,
-    },
-    Block(i32),
-    /// Apply a status to the player.
-    Debuff {
-        status: Status,
-        amount: i32,
-    },
-    /// Apply a status to the enemy itself.
-    Buff {
-        status: Status,
-        amount: i32,
-    },
-    /// Apply a status to every other living enemy.
-    BuffAllies {
-        status: Status,
-        amount: i32,
-    },
-    /// Shuffle junk into the player's discard pile.
-    AddCard {
-        card: CardId,
-        count: u32,
-    },
-    /// Take a random card out of the player's draw pile (once; returned to
-    /// the discard pile when this enemy dies).
-    Steal,
-    /// Bring a new enemy into an empty (dead) slot, if there is one.
-    Summon(EnemyKind),
-}
-
 /// What an enemy knows when it picks its next move.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct AiCtx {
@@ -332,7 +299,7 @@ pub trait EnemySpec: Send + Sync {
     /// What the move is called on its intent.
     fn move_name(&self, mv: EnemyMove) -> &'static str;
     /// What the move does, in order.
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction>;
+    fn script(&self, mv: EnemyMove, s: &mut Script);
     fn first_move(&self, rng: &mut Rng) -> EnemyMove;
     /// The move at the start of a fight, when the whole `lineup` is known.
     fn opening_move(&self, _lineup: &[EnemyKind], _slot: usize, rng: &mut Rng) -> EnemyMove {
@@ -656,8 +623,11 @@ impl EnemyMove {
         self.owner().spec().move_name(self)
     }
 
-    pub fn actions(self) -> Vec<MoveAction> {
-        self.owner().spec().actions(self)
+    /// What the move does, in order.
+    pub fn effects(self) -> Vec<Effect> {
+        let mut script = Script::default();
+        self.owner().spec().script(self, &mut script);
+        script.into_effects()
     }
 }
 

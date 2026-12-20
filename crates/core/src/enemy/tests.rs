@@ -44,7 +44,7 @@ fn everything_has_a_name_text_and_sane_hp() {
         assert!(!k.name().is_empty() && !k.blurb().is_empty(), "{k:?}");
     }
     for mv in EnemyMove::ALL {
-        assert!(!mv.name().is_empty() && !mv.actions().is_empty(), "{mv:?}");
+        assert!(!mv.name().is_empty() && !mv.effects().is_empty(), "{mv:?}");
     }
 }
 

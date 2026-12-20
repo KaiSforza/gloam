@@ -9,8 +9,9 @@ use crate::widgets::{
     plain_segments, tooltip_lines,
 };
 use gloam_core::ancient::{Ancient, Boon, Cost, Gain, Tier};
+use gloam_core::effect::Effect;
 use gloam_core::encounter::EncounterId;
-use gloam_core::enemy::{EnemyKind, MoveAction};
+use gloam_core::enemy::EnemyKind;
 use gloam_core::relic::{Drawback, Rarity, RelicId};
 use gloam_core::rewards::RoomKind;
 use ratatui::Frame;
@@ -344,21 +345,21 @@ fn draw_relics(f: &mut Frame, area: Rect, app: &mut App) {
 
 // ---- enemies ----------------------------------------------------------------
 
-fn action_text(a: MoveAction) -> String {
-    match a {
-        MoveAction::Attack { damage, hits } if hits > 1 => {
-            format!("Deal {damage} damage {hits} times")
+fn action_text(effect: Effect) -> String {
+    match effect {
+        Effect::Damage { amount, hits } if hits > 1 => {
+            format!("Deal {amount} damage {hits} times")
         }
-        MoveAction::Attack { damage, .. } => format!("Deal {damage} damage"),
-        MoveAction::Block(n) => format!("Gain {n} Block"),
-        MoveAction::Debuff { status, amount } => {
+        Effect::Damage { amount, .. } => format!("Deal {amount} damage"),
+        Effect::Block(n) => format!("Gain {n} Block"),
+        Effect::Apply { status, amount } => {
             format!("Apply {amount} {} to you", status.name())
         }
-        MoveAction::Buff { status, amount } => format!("Gain {amount} {}", status.name()),
-        MoveAction::BuffAllies { status, amount } => {
+        Effect::ApplySelf { status, amount } => format!("Gain {amount} {}", status.name()),
+        Effect::ApplyAllies { status, amount } => {
             format!("Allies gain {amount} {}", status.name())
         }
-        MoveAction::AddCard { card, count } => {
+        Effect::AddToDiscard { card, count } => {
             let name = card.def().name;
             if count == 1 {
                 format!("Add a {name} to your discard pile")
@@ -366,8 +367,8 @@ fn action_text(a: MoveAction) -> String {
                 format!("Add {count} {name}s to your discard pile")
             }
         }
-        MoveAction::Steal => "Steal a card from your draw pile".to_string(),
-        MoveAction::Summon(kind) => format!("Summon a {} into an empty slot", kind.name()),
+        Effect::Custom(custom, arg) => (custom.text)(arg),
+        other => format!("{other:?}"),
     }
 }
 
@@ -448,7 +449,7 @@ fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
     ];
     for mv in kind.moves() {
         let text = mv
-            .actions()
+            .effects()
             .into_iter()
             .map(action_text)
             .collect::<Vec<_>>()

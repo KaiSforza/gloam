@@ -1,5 +1,6 @@
 use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Custom, Script};
 use crate::character::Character;
+use crate::effect::CustomIntent;
 use crate::status::Status;
 
 pub struct CompostDart;
@@ -10,7 +11,8 @@ const GROW_IF_SPORE: Custom = Custom {
     text: |n| format!("If target has Spore, grow Mush {n}."),
     needs_mush: false,
     needs_enemies: false,
-    run: |c, targets, n| {
+    intent: CustomIntent::Nothing,
+    run: |c, _, targets, n| {
         if targets
             .iter()
             .any(|&i| c.enemies[i].statuses.get(Status::Spore) > 0)

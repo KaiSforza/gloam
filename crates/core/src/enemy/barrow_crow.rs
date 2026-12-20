@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -37,21 +38,15 @@ impl EnemySpec for BarrowCrow {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::CrowPeck => vec![Attack { damage: 4, hits: 2 }],
-            EnemyMove::CrowCaw => vec![
-                BuffAllies {
-                    status: Status::Strength,
-                    amount: 1,
-                },
-                Debuff {
-                    status: Status::Weak,
-                    amount: 1,
-                },
-            ],
-            _ => vec![],
+            EnemyMove::CrowPeck => {
+                s.damage(4, 2);
+            }
+            EnemyMove::CrowCaw => {
+                s.apply_allies(Status::Strength, 1).apply(Status::Weak, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

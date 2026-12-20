@@ -1,5 +1,6 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
 use crate::card::CardId;
+use crate::effect::Script;
 use crate::seed::Rng;
 
 pub struct CinderMoth;
@@ -37,15 +38,15 @@ impl EnemySpec for CinderMoth {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::MothDust => vec![AddCard {
-                card: CardId::Burn,
-                count: 1,
-            }],
-            EnemyMove::MothSwoop => vec![Attack { damage: 6, hits: 1 }],
-            _ => vec![],
+            EnemyMove::MothDust => {
+                s.add_to_discard(CardId::Burn, 1);
+            }
+            EnemyMove::MothSwoop => {
+                s.damage(6, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, rng: &mut Rng) -> EnemyMove {

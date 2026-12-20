@@ -1,5 +1,6 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
 use crate::card::CardId;
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -38,21 +39,16 @@ impl EnemySpec for EmberImp {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::ImpSpark => vec![Attack { damage: 6, hits: 1 }],
-            EnemyMove::ImpCackle => vec![
-                Buff {
-                    status: Status::Strength,
-                    amount: 1,
-                },
-                AddCard {
-                    card: CardId::Burn,
-                    count: 1,
-                },
-            ],
-            _ => vec![],
+            EnemyMove::ImpSpark => {
+                s.damage(6, 1);
+            }
+            EnemyMove::ImpCackle => {
+                s.apply_self(Status::Strength, 1)
+                    .add_to_discard(CardId::Burn, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

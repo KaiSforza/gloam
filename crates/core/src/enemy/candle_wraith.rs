@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -37,18 +38,15 @@ impl EnemySpec for CandleWraith {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::WraithHex => vec![
-                Block(4),
-                Debuff {
-                    status: Status::Frail,
-                    amount: 1,
-                },
-            ],
-            EnemyMove::WraithRake => vec![Attack { damage: 3, hits: 2 }],
-            _ => vec![],
+            EnemyMove::WraithHex => {
+                s.block(4).apply(Status::Frail, 1);
+            }
+            EnemyMove::WraithRake => {
+                s.damage(3, 2);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, rng: &mut Rng) -> EnemyMove {

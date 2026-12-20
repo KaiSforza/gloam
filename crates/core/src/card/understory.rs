@@ -1,5 +1,6 @@
 use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Custom, Script};
 use crate::character::Character;
+use crate::effect::CustomIntent;
 use crate::event::Combatant;
 
 pub struct Understory;
@@ -10,7 +11,8 @@ const BLOCK_FROM_MUSH: Custom = Custom {
     text: |n| format!("Gain {n} + Mush HP Block."),
     needs_mush: true,
     needs_enemies: false,
-    run: |c, _, n| {
+    intent: CustomIntent::Nothing,
+    run: |c, _, _, n| {
         if let Some(mush) = c.mush() {
             c.gain_block(Combatant::Player, n + mush.hp);
         }

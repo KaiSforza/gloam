@@ -1,6 +1,7 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, MoveAction, phase_for};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, phase_for};
 use crate::card::CardId;
 use crate::combat::Combat;
+use crate::effect::Script;
 use crate::event::{Combatant, Event};
 use crate::seed::Rng;
 use crate::status::Status;
@@ -55,35 +56,21 @@ impl EnemySpec for Lampwright {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::LampSnuff => vec![
-                Attack { damage: 8, hits: 1 },
-                Debuff {
-                    status: Status::Weak,
-                    amount: 1,
-                },
-            ],
-            EnemyMove::LampSlick => vec![
-                Block(8),
-                Debuff {
-                    status: Status::Frail,
-                    amount: 1,
-                },
-            ],
-            EnemyMove::LampFlare => vec![Attack { damage: 6, hits: 3 }],
-            EnemyMove::LampBlaze => vec![
-                Attack {
-                    damage: 16,
-                    hits: 1,
-                },
-                AddCard {
-                    card: CardId::Burn,
-                    count: 2,
-                },
-            ],
-            _ => vec![],
+            EnemyMove::LampSnuff => {
+                s.damage(8, 1).apply(Status::Weak, 1);
+            }
+            EnemyMove::LampSlick => {
+                s.block(8).apply(Status::Frail, 1);
+            }
+            EnemyMove::LampFlare => {
+                s.damage(6, 3);
+            }
+            EnemyMove::LampBlaze => {
+                s.damage(16, 1).add_to_discard(CardId::Burn, 2);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

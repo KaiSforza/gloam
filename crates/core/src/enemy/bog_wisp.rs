@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 
 pub struct BogWisp;
@@ -29,12 +30,15 @@ impl EnemySpec for BogWisp {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::WispFlicker => vec![Block(6)],
-            EnemyMove::WispZap => vec![Attack { damage: 4, hits: 1 }],
-            _ => vec![],
+            EnemyMove::WispFlicker => {
+                s.block(6);
+            }
+            EnemyMove::WispZap => {
+                s.damage(4, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, rng: &mut Rng) -> EnemyMove {

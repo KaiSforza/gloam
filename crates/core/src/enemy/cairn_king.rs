@@ -1,6 +1,7 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, MoveAction, phase_for};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, phase_for};
 use crate::card::CardId;
 use crate::combat::Combat;
+use crate::effect::Script;
 use crate::event::{Combatant, Event};
 use crate::seed::Rng;
 use crate::status::Status;
@@ -55,38 +56,21 @@ impl EnemySpec for CairnKing {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::KingGuard => vec![
-                Block(20),
-                Buff {
-                    status: Status::Thorns,
-                    amount: 1,
-                },
-            ],
-            EnemyMove::KingDecree => vec![
-                Attack {
-                    damage: 14,
-                    hits: 1,
-                },
-                Debuff {
-                    status: Status::Weak,
-                    amount: 1,
-                },
-            ],
-            EnemyMove::KingLandslide => vec![Attack { damage: 8, hits: 3 }],
-            EnemyMove::KingEntomb => vec![
-                Attack {
-                    damage: 26,
-                    hits: 1,
-                },
-                AddCard {
-                    card: CardId::Gnaw,
-                    count: 2,
-                },
-            ],
-            _ => vec![],
+            EnemyMove::KingGuard => {
+                s.block(20).apply_self(Status::Thorns, 1);
+            }
+            EnemyMove::KingDecree => {
+                s.damage(14, 1).apply(Status::Weak, 1);
+            }
+            EnemyMove::KingLandslide => {
+                s.damage(8, 3);
+            }
+            EnemyMove::KingEntomb => {
+                s.damage(26, 1).add_to_discard(CardId::Gnaw, 2);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

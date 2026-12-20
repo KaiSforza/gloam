@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -38,21 +39,15 @@ impl EnemySpec for Pallbearer {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::PallbearerDirge => vec![
-                Block(8),
-                BuffAllies {
-                    status: Status::Strength,
-                    amount: 1,
-                },
-            ],
-            EnemyMove::PallbearerHeave => vec![Attack {
-                damage: 14,
-                hits: 1,
-            }],
-            _ => vec![],
+            EnemyMove::PallbearerDirge => {
+                s.block(8).apply_allies(Status::Strength, 1);
+            }
+            EnemyMove::PallbearerHeave => {
+                s.damage(14, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -37,21 +38,15 @@ impl EnemySpec for TombWight {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::WightDrain => vec![
-                Attack { damage: 7, hits: 1 },
-                Debuff {
-                    status: Status::Strength,
-                    amount: -1,
-                },
-            ],
-            EnemyMove::WightChill => vec![Debuff {
-                status: Status::Vulnerable,
-                amount: 2,
-            }],
-            _ => vec![],
+            EnemyMove::WightDrain => {
+                s.damage(7, 1).apply(Status::Strength, -1);
+            }
+            EnemyMove::WightChill => {
+                s.apply(Status::Vulnerable, 2);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

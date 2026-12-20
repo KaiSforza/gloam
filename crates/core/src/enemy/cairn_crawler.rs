@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -38,21 +39,15 @@ impl EnemySpec for CairnCrawler {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::CairnHarden => vec![
-                Block(10),
-                Buff {
-                    status: Status::Thorns,
-                    amount: 1,
-                },
-            ],
-            EnemyMove::CairnHeave => vec![Attack {
-                damage: 13,
-                hits: 1,
-            }],
-            _ => vec![],
+            EnemyMove::CairnHarden => {
+                s.block(10).apply_self(Status::Thorns, 1);
+            }
+            EnemyMove::CairnHeave => {
+                s.damage(13, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -37,18 +38,15 @@ impl EnemySpec for StaticWisp {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::StaticCharge => vec![
-                Block(6),
-                BuffAllies {
-                    status: Status::Strength,
-                    amount: 2,
-                },
-            ],
-            EnemyMove::StaticZap => vec![Attack { damage: 5, hits: 2 }],
-            _ => vec![],
+            EnemyMove::StaticCharge => {
+                s.block(6).apply_allies(Status::Strength, 2);
+            }
+            EnemyMove::StaticZap => {
+                s.damage(5, 2);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

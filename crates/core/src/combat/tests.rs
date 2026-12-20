@@ -3688,36 +3688,35 @@ fn interment_has_no_frail_and_hits_for_24_plus_strength() {
 
 #[test]
 fn the_sexton_tithe_scythe_and_knell_have_the_new_numbers() {
-    use MoveAction::*;
     assert_eq!(
-        EnemyMove::SextonTithe.actions(),
+        EnemyMove::SextonTithe.effects(),
         vec![
-            Attack { damage: 7, hits: 1 },
-            AddCard {
+            Effect::Damage { amount: 7, hits: 1 },
+            Effect::AddToDiscard {
                 card: CardId::Gnaw,
                 count: 1
             }
         ]
     );
     assert_eq!(
-        EnemyMove::SextonScythe.actions(),
-        vec![Attack { damage: 4, hits: 3 }]
+        EnemyMove::SextonScythe.effects(),
+        vec![Effect::Damage { amount: 4, hits: 3 }]
     );
     assert_eq!(
-        EnemyMove::SextonKnell.actions(),
+        EnemyMove::SextonKnell.effects(),
         vec![
-            Block(14),
-            Debuff {
+            Effect::Block(14),
+            Effect::Apply {
                 status: Status::Weak,
                 amount: 1
             }
         ]
     );
     assert_eq!(
-        EnemyMove::SextonDig.actions(),
+        EnemyMove::SextonDig.effects(),
         vec![
-            Block(14),
-            Buff {
+            Effect::Block(14),
+            Effect::ApplySelf {
                 status: Status::Strength,
                 amount: 2
             }
@@ -3735,10 +3734,10 @@ fn three_cycles_of_digs_give_six_strength() {
 #[test]
 fn the_cairn_king_entombs_for_26() {
     let attack = EnemyMove::KingEntomb
-        .actions()
+        .effects()
         .into_iter()
         .find_map(|a| match a {
-            MoveAction::Attack { damage, hits } => Some((damage, hits)),
+            Effect::Damage { amount, hits } => Some((amount, hits)),
             _ => None,
         });
     assert_eq!(attack, Some((26, 1)));

@@ -4,7 +4,8 @@ use crate::icons;
 use crate::theme::{self, bold, fg};
 use gloam_core::card::{CardDef, CardId, CardKind, CardRef, Segment};
 use gloam_core::combat::Combat;
-use gloam_core::enemy::{EnemyKind, EnemyMove, MoveAction};
+use gloam_core::effect::{CustomIntent, Effect};
+use gloam_core::enemy::{EnemyKind, EnemyMove};
 use gloam_core::keyword::split_keywords;
 use gloam_core::relic::RelicId;
 use gloam_core::status::{Status, Statuses};
@@ -1010,26 +1011,30 @@ fn strength_word(amount: i32) -> &'static str {
 /// already adjusted for the statuses in play.
 fn intent_sentence(c: &Combat, i: usize, mv: EnemyMove) -> String {
     let mut parts: Vec<String> = Vec::new();
-    for a in mv.actions() {
-        let part = match a {
-            MoveAction::Attack { .. } => match c.intent_shown(i, mv).attack {
+    for effect in mv.effects() {
+        let part = match effect {
+            Effect::Damage { .. } => match c.intent_shown(i, mv).attack {
                 Some((d, 1)) => format!("deal {d} damage"),
                 Some((d, n)) => format!("deal {d} damage {n} times"),
                 None => continue,
             },
-            MoveAction::Block(_) => "gain block".to_string(),
-            MoveAction::Debuff { amount, .. } => {
+            Effect::Block(_) => "gain block".to_string(),
+            Effect::Apply { amount, .. } => {
                 format!("apply a {} debuff", strength_word(amount))
             }
-            MoveAction::Buff { amount, .. } => {
+            Effect::ApplySelf { amount, .. } => {
                 format!("gain a {} buff", strength_word(amount))
             }
-            MoveAction::BuffAllies { amount, .. } => {
+            Effect::ApplyAllies { amount, .. } => {
                 format!("give its allies a {} buff", strength_word(amount))
             }
-            MoveAction::AddCard { .. } => "add junk cards to your deck".to_string(),
-            MoveAction::Steal => "steal a card".to_string(),
-            MoveAction::Summon(_) => "summon an ally".to_string(),
+            Effect::AddToDiscard { .. } => "add junk cards to your deck".to_string(),
+            Effect::Custom(custom, _) => match custom.intent {
+                CustomIntent::Steal => "steal a card".to_string(),
+                CustomIntent::Summon => "summon an ally".to_string(),
+                CustomIntent::Nothing => continue,
+            },
+            _ => continue,
         };
         parts.push(part);
     }

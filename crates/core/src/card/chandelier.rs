@@ -1,5 +1,6 @@
 use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Custom, Script};
 use crate::character::Character;
+use crate::effect::CustomIntent;
 use crate::event::Event;
 
 pub struct Chandelier;
@@ -10,7 +11,8 @@ const EXHAUST_FOR_CARDS_AND_ENERGY: Custom = Custom {
     text: |_| "Exhaust your hand. Draw that many. Gain that much Energy.".to_string(),
     needs_mush: false,
     needs_enemies: false,
-    run: |c, _, _| {
+    intent: CustomIntent::Nothing,
+    run: |c, _, _, _| {
         let hand = std::mem::take(&mut c.hand);
         let n = hand.len();
         for card in hand {

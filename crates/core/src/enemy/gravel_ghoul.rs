@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -38,21 +39,15 @@ impl EnemySpec for GravelGhoul {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::GhoulClaw => vec![Attack {
-                damage: 10,
-                hits: 1,
-            }],
-            EnemyMove::GhoulGorge => vec![
-                Buff {
-                    status: Status::Strength,
-                    amount: 1,
-                },
-                Block(6),
-            ],
-            _ => vec![],
+            EnemyMove::GhoulClaw => {
+                s.damage(10, 1);
+            }
+            EnemyMove::GhoulGorge => {
+                s.apply_self(Status::Strength, 1).block(6);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

@@ -4,7 +4,7 @@
 //! the fight all read that list, so text and behaviour can't drift apart.
 
 use crate::character::Character;
-use crate::combat::{Combat, calc_attack, calc_block};
+use crate::combat::{calc_attack, calc_block};
 use crate::keyword::{Keyword, split_keywords};
 use crate::status::{Status, Statuses};
 
@@ -128,215 +128,8 @@ pub enum CardTarget {
     None,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Effect {
-    /// A card's own code; see [`Custom`].
-    Custom(&'static Custom, i32),
-    MushAttack {
-        amount: i32,
-        hp_multiplier: i32,
-        hits: u32,
-    },
-    GrowMush(i32),
-    HealMush(i32),
-    HealMushFully,
-    RemoveMush,
-    /// Attack damage, `hits` times on each target.
-    Damage {
-        amount: i32,
-        hits: u32,
-    },
-    /// Attack damage equal to `multiplier` times the target's stacks of
-    /// `status` (e.g. twice its Poison). Affected by Strength, Weak and
-    /// Vulnerable like any attack.
-    DamageFromStatus {
-        status: Status,
-        multiplier: i32,
-    },
-    Block(i32),
-    /// Apply a status to the card's target(s).
-    Apply {
-        status: Status,
-        amount: i32,
-    },
-    /// Double the target's stacks of a status (nothing if it has none).
-    DoubleStatus {
-        status: Status,
-    },
-    /// Apply a status to the player. Power statuses make a card a Power.
-    ApplySelf {
-        status: Status,
-        amount: i32,
-    },
-    Draw(u32),
-    Energy(i32),
-    /// Gain this much Energy at the start of your next turn.
-    EnergyNext(i32),
-    /// A random card in your hand that costs something costs this much less this turn.
-    CutCostRandom {
-        amount: i32,
-    },
-    /// Every card in your hand costs this much less this turn.
-    CutCostHand {
-        amount: i32,
-    },
-    /// The next card you play this turn costs this much less.
-    CutNextCard {
-        amount: i32,
-    },
-    /// Create `count` copies of a card in hand (in the discard pile if the
-    /// hand is full).
-    AddToHand {
-        card: CardId,
-        count: u32,
-    },
-    /// The player chooses this many cards from hand to discard.
-    /// Must be the last effect on a card.
-    Discard(u32),
-    /// Discard this many cards from hand at random.
-    DiscardRandom(u32),
-    /// Damage to you that Block soaks up like any other (Burn).
-    TakeDamage(i32),
-    /// Lose HP outright: Block doesn't help.
-    LoseHp(i32),
-    /// Draw this many fewer cards at the start of your next turn.
-    DrawLess(u32),
-}
-
-/// One card's own code for an effect the shared [`Effect`]s do not cover. It lives
-/// in the card's file, next to its numbers: what it does, how its rules text reads,
-/// and what previews need to know about it. `arg` is the card's number for it.
-pub struct Custom {
-    /// Tells customs apart (for comparing and for debugging).
-    pub name: &'static str,
-    pub text: fn(arg: i32) -> String,
-    /// The card does nothing without Mush (it is greyed out when he is gone).
-    pub needs_mush: bool,
-    /// The card needs a chosen or implied enemy.
-    pub needs_enemies: bool,
-    pub run: fn(combat: &mut Combat, targets: &[usize], arg: i32),
-}
-
-impl PartialEq for Custom {
-    fn eq(&self, other: &Custom) -> bool {
-        self.name == other.name
-    }
-}
-
-impl Eq for Custom {}
-
-impl std::fmt::Debug for Custom {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "Custom({})", self.name)
-    }
-}
-
-/// What a card does, written once by [`CardSpec::script`]. The same list is read for
-/// the rules text, the previews and the fight itself.
-#[derive(Default)]
-pub struct Script {
-    effects: Vec<Effect>,
-}
-
-impl Script {
-    pub fn effect(&mut self, effect: Effect) -> &mut Self {
-        self.effects.push(effect);
-        self
-    }
-    pub fn custom(&mut self, custom: &'static Custom, arg: i32) -> &mut Self {
-        self.effect(Effect::Custom(custom, arg))
-    }
-    pub fn damage(&mut self, amount: i32, hits: u32) -> &mut Self {
-        self.effect(Effect::Damage { amount, hits })
-    }
-    pub fn damage_from_status(&mut self, status: Status, multiplier: i32) -> &mut Self {
-        self.effect(Effect::DamageFromStatus { status, multiplier })
-    }
-    pub fn block(&mut self, amount: i32) -> &mut Self {
-        self.effect(Effect::Block(amount))
-    }
-    /// Apply a status to the card's target(s).
-    pub fn apply(&mut self, status: Status, amount: i32) -> &mut Self {
-        self.effect(Effect::Apply { status, amount })
-    }
-    pub fn double_status(&mut self, status: Status) -> &mut Self {
-        self.effect(Effect::DoubleStatus { status })
-    }
-    /// Apply a status to you. Power statuses make a card a Power.
-    pub fn apply_self(&mut self, status: Status, amount: i32) -> &mut Self {
-        self.effect(Effect::ApplySelf { status, amount })
-    }
-    pub fn draw(&mut self, n: u32) -> &mut Self {
-        self.effect(Effect::Draw(n))
-    }
-    pub fn energy(&mut self, n: i32) -> &mut Self {
-        self.effect(Effect::Energy(n))
-    }
-    /// Gain this much Energy at the start of your next turn.
-    pub fn energy_next(&mut self, n: i32) -> &mut Self {
-        self.effect(Effect::EnergyNext(n))
-    }
-    /// A random card in your hand that costs something costs this much less this turn.
-    pub fn cut_cost_random(&mut self, amount: i32) -> &mut Self {
-        self.effect(Effect::CutCostRandom { amount })
-    }
-    /// Every card in your hand costs this much less this turn.
-    pub fn cut_cost_hand(&mut self, amount: i32) -> &mut Self {
-        self.effect(Effect::CutCostHand { amount })
-    }
-    /// The next card you play this turn costs this much less.
-    pub fn cut_next_card(&mut self, amount: i32) -> &mut Self {
-        self.effect(Effect::CutNextCard { amount })
-    }
-    pub fn add_to_hand(&mut self, card: CardId, count: u32) -> &mut Self {
-        self.effect(Effect::AddToHand { card, count })
-    }
-    /// You choose this many cards to discard. Must be the card's last effect.
-    pub fn discard(&mut self, n: u32) -> &mut Self {
-        self.effect(Effect::Discard(n))
-    }
-    pub fn discard_random(&mut self, n: u32) -> &mut Self {
-        self.effect(Effect::DiscardRandom(n))
-    }
-    /// Damage to you that Block soaks up like any other.
-    pub fn take_damage(&mut self, n: i32) -> &mut Self {
-        self.effect(Effect::TakeDamage(n))
-    }
-    /// Lose HP outright: Block doesn't help.
-    pub fn lose_hp(&mut self, n: i32) -> &mut Self {
-        self.effect(Effect::LoseHp(n))
-    }
-    /// Draw this many fewer cards at the start of your next turn.
-    pub fn draw_less(&mut self, n: u32) -> &mut Self {
-        self.effect(Effect::DrawLess(n))
-    }
-    pub fn mush_attack(&mut self, amount: i32, hp_multiplier: i32, hits: u32) -> &mut Self {
-        self.effect(Effect::MushAttack {
-            amount,
-            hp_multiplier,
-            hits,
-        })
-    }
-    pub fn grow_mush(&mut self, n: i32) -> &mut Self {
-        self.effect(Effect::GrowMush(n))
-    }
-    pub fn heal_mush(&mut self, n: i32) -> &mut Self {
-        self.effect(Effect::HealMush(n))
-    }
-    pub fn heal_mush_fully(&mut self) -> &mut Self {
-        self.effect(Effect::HealMushFully)
-    }
-    pub fn remove_mush(&mut self) -> &mut Self {
-        self.effect(Effect::RemoveMush)
-    }
-}
-
-impl Effect {
-    /// Whether resolving it asks the player to choose something.
-    pub fn needs_choice(&self) -> bool {
-        matches!(self, Effect::Discard(_))
-    }
-}
+/// What cards (and enemy moves) do, shared with everything that acts: see [`crate::effect`].
+pub use crate::effect::{Custom, Effect, Script};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CardDef {
@@ -567,6 +360,13 @@ impl CardDef {
             ],
             Effect::Apply { status, amount } => {
                 vec![text(format!("Apply {amount} {}{to_all}.", status.name()))]
+            }
+            Effect::ApplyAllies { status, amount } => {
+                vec![text(format!("Allies gain {amount} {}.", status.name()))]
+            }
+            Effect::AddToDiscard { card, count } => {
+                let name = card.def().name;
+                vec![text(format!("Add {count} {name} to your discard pile."))]
             }
             Effect::DoubleStatus { status } => {
                 if all {
@@ -1424,12 +1224,12 @@ fn scripted(spec: &dyn CardSpec, up: u32, d: &mut CardDef) {
     let mut script = Script::default();
     spec.script(up, &mut script);
     debug_assert!(
-        up > 0 || script.effects.is_empty() || d.effects.is_empty(),
+        up > 0 || script.is_empty() || d.effects.is_empty(),
         "{:?} lists effects in def() and in script()",
         spec.id()
     );
-    if !script.effects.is_empty() {
-        d.effects = script.effects;
+    if !script.is_empty() {
+        d.effects = script.into_effects();
     }
 }
 

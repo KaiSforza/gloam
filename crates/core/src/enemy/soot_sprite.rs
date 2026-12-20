@@ -1,5 +1,6 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
 use crate::card::CardId;
+use crate::effect::Script;
 use crate::seed::Rng;
 
 pub struct SootSprite;
@@ -30,15 +31,15 @@ impl EnemySpec for SootSprite {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::SpriteFlit => vec![Attack { damage: 5, hits: 2 }],
-            EnemyMove::SpriteSmudge => vec![AddCard {
-                card: CardId::Haze,
-                count: 1,
-            }],
-            _ => vec![],
+            EnemyMove::SpriteFlit => {
+                s.damage(5, 2);
+            }
+            EnemyMove::SpriteSmudge => {
+                s.add_to_discard(CardId::Haze, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

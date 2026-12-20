@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -43,31 +44,18 @@ impl EnemySpec for ObsidianSentinel {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::SentinelGuard => vec![
-                Block(18),
-                Buff {
-                    status: Status::Thorns,
-                    amount: 4,
-                },
-            ],
-            EnemyMove::SentinelSlash => vec![Attack {
-                damage: 22,
-                hits: 1,
-            }],
-            EnemyMove::SentinelShatter => vec![
-                Attack {
-                    damage: 10,
-                    hits: 2,
-                },
-                Debuff {
-                    status: Status::Vulnerable,
-                    amount: 1,
-                },
-            ],
-            _ => vec![],
+            EnemyMove::SentinelGuard => {
+                s.block(18).apply_self(Status::Thorns, 4);
+            }
+            EnemyMove::SentinelSlash => {
+                s.damage(22, 1);
+            }
+            EnemyMove::SentinelShatter => {
+                s.damage(10, 2).apply(Status::Vulnerable, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

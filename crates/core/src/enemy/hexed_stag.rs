@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -42,25 +43,19 @@ impl EnemySpec for HexedStag {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::StagBellow => vec![
-                Buff {
-                    status: Status::Strength,
-                    amount: 2,
-                },
-                Debuff {
-                    status: Status::Vulnerable,
-                    amount: 1,
-                },
-            ],
-            EnemyMove::StagGore => vec![Attack {
-                damage: 15,
-                hits: 1,
-            }],
-            EnemyMove::StagCharge => vec![Attack { damage: 8, hits: 2 }, Block(8)],
-            _ => vec![],
+            EnemyMove::StagBellow => {
+                s.apply_self(Status::Strength, 2)
+                    .apply(Status::Vulnerable, 1);
+            }
+            EnemyMove::StagGore => {
+                s.damage(15, 1);
+            }
+            EnemyMove::StagCharge => {
+                s.damage(8, 2).block(8);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

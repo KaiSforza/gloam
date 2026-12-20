@@ -1,5 +1,6 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
 use crate::card::CardId;
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -45,34 +46,18 @@ impl EnemySpec for CinderColossus {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::ColossusStoke => vec![
-                Block(15),
-                Buff {
-                    status: Status::Thorns,
-                    amount: 3,
-                },
-            ],
-            EnemyMove::ColossusEmbers => vec![
-                Attack { damage: 8, hits: 1 },
-                AddCard {
-                    card: CardId::Burn,
-                    count: 2,
-                },
-            ],
-            EnemyMove::ColossusStomp => vec![
-                Attack {
-                    damage: 20,
-                    hits: 1,
-                },
-                Debuff {
-                    status: Status::Vulnerable,
-                    amount: 1,
-                },
-            ],
-            _ => vec![],
+            EnemyMove::ColossusStoke => {
+                s.block(15).apply_self(Status::Thorns, 3);
+            }
+            EnemyMove::ColossusEmbers => {
+                s.damage(8, 1).add_to_discard(CardId::Burn, 2);
+            }
+            EnemyMove::ColossusStomp => {
+                s.damage(20, 1).apply(Status::Vulnerable, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

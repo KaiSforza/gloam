@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -37,21 +38,15 @@ impl EnemySpec for WindingSheet {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::SheetWrap => vec![
-                Debuff {
-                    status: Status::Frail,
-                    amount: 2,
-                },
-                Debuff {
-                    status: Status::Weak,
-                    amount: 1,
-                },
-            ],
-            EnemyMove::SheetSmother => vec![Attack { damage: 9, hits: 1 }],
-            _ => vec![],
+            EnemyMove::SheetWrap => {
+                s.apply(Status::Frail, 2).apply(Status::Weak, 1);
+            }
+            EnemyMove::SheetSmother => {
+                s.damage(9, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

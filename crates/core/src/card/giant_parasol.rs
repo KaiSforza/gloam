@@ -1,5 +1,6 @@
 use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Custom, Script};
 use crate::character::Character;
+use crate::effect::CustomIntent;
 use crate::event::Combatant;
 
 pub struct GiantParasol;
@@ -10,7 +11,8 @@ const PARASOL: Custom = Custom {
     text: |_| "Gain Block equal to Mush max HP.".to_string(),
     needs_mush: true,
     needs_enemies: false,
-    run: |c, _, _| {
+    intent: CustomIntent::Nothing,
+    run: |c, _, _, _| {
         if let Some(mush) = c.mush() {
             c.gain_block(Combatant::Player, mush.max_hp);
         }

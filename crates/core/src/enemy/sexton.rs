@@ -1,6 +1,7 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, MoveAction, phase_for};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, phase_for};
 use crate::card::CardId;
 use crate::combat::Combat;
+use crate::effect::Script;
 use crate::event::{Combatant, Event};
 use crate::seed::Rng;
 use crate::status::Status;
@@ -56,36 +57,24 @@ impl EnemySpec for Sexton {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::SextonTithe => vec![
-                Attack { damage: 7, hits: 1 },
-                AddCard {
-                    card: CardId::Gnaw,
-                    count: 1,
-                },
-            ],
-            EnemyMove::SextonKnell => vec![
-                Block(14),
-                Debuff {
-                    status: Status::Weak,
-                    amount: 1,
-                },
-            ],
-            EnemyMove::SextonDig => vec![
-                Block(14),
-                Buff {
-                    status: Status::Strength,
-                    amount: 2,
-                },
-            ],
-            EnemyMove::SextonScythe => vec![Attack { damage: 4, hits: 3 }],
-            EnemyMove::SextonInterment => vec![Attack {
-                damage: 24,
-                hits: 1,
-            }],
-            _ => vec![],
+            EnemyMove::SextonTithe => {
+                s.damage(7, 1).add_to_discard(CardId::Gnaw, 1);
+            }
+            EnemyMove::SextonKnell => {
+                s.block(14).apply(Status::Weak, 1);
+            }
+            EnemyMove::SextonDig => {
+                s.block(14).apply_self(Status::Strength, 2);
+            }
+            EnemyMove::SextonScythe => {
+                s.damage(4, 3);
+            }
+            EnemyMove::SextonInterment => {
+                s.damage(24, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

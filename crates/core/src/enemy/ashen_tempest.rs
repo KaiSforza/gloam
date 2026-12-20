@@ -1,6 +1,7 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, MoveAction, phase_for};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, phase_for};
 use crate::card::CardId;
 use crate::combat::Combat;
+use crate::effect::Script;
 use crate::event::{Combatant, Event};
 use crate::seed::Rng;
 use crate::status::Status;
@@ -54,39 +55,23 @@ impl EnemySpec for AshenTempest {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::TempestGust => vec![Attack { damage: 7, hits: 3 }],
-            EnemyMove::TempestHail => vec![
-                Attack { damage: 5, hits: 4 },
-                Debuff {
-                    status: Status::Frail,
-                    amount: 1,
-                },
-            ],
-            EnemyMove::TempestSurge => vec![
-                Block(18),
-                Buff {
-                    status: Status::Strength,
-                    amount: 2,
-                },
-                Debuff {
-                    status: Status::Weak,
-                    amount: 1,
-                },
-            ],
-            EnemyMove::TempestEye => vec![
-                Attack {
-                    damage: 32,
-                    hits: 1,
-                },
-                AddCard {
-                    card: CardId::Burn,
-                    count: 2,
-                },
-            ],
-            _ => vec![],
+            EnemyMove::TempestGust => {
+                s.damage(7, 3);
+            }
+            EnemyMove::TempestHail => {
+                s.damage(5, 4).apply(Status::Frail, 1);
+            }
+            EnemyMove::TempestSurge => {
+                s.block(18)
+                    .apply_self(Status::Strength, 2)
+                    .apply(Status::Weak, 1);
+            }
+            EnemyMove::TempestEye => {
+                s.damage(32, 1).add_to_discard(CardId::Burn, 2);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {

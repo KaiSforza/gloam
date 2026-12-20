@@ -1,4 +1,5 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveAction};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec};
+use crate::effect::Script;
 use crate::seed::Rng;
 use crate::status::Status;
 
@@ -37,15 +38,15 @@ impl EnemySpec for HollowPenitent {
             _ => "",
         }
     }
-    fn actions(&self, mv: EnemyMove) -> Vec<MoveAction> {
-        use MoveAction::*;
+    fn script(&self, mv: EnemyMove, s: &mut Script) {
         match mv {
-            EnemyMove::PenitentVow => vec![Buff {
-                status: Status::Ritual,
-                amount: 1,
-            }],
-            EnemyMove::PenitentStrike => vec![Attack { damage: 8, hits: 1 }],
-            _ => vec![],
+            EnemyMove::PenitentVow => {
+                s.apply_self(Status::Ritual, 1);
+            }
+            EnemyMove::PenitentStrike => {
+                s.damage(8, 1);
+            }
+            _ => {}
         }
     }
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
