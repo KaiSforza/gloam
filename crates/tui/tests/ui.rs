@@ -1639,7 +1639,7 @@ fn the_haunter_looks_spooky() {
     let eye = gloam_tui::widgets::player_part_color(Character::Haunter, 'E');
     assert_eq!(count_fg(&buf, "◉", eye), 1, "one eye, seen from the side");
     let tatters = gloam_tui::widgets::player_part_color(Character::Haunter, 'T');
-    assert_eq!(count_fg(&buf, "·", tatters), 1, "wisp at the cloak hem");
+    assert!(count_fg(&buf, "·", tatters) >= 1, "wisps at the cloak hem");
 }
 
 #[test]
@@ -4002,9 +4002,13 @@ fn the_aiming_message_is_a_small_window_above_the_enemies() {
     for h in &app.hits {
         if matches!(
             h.hit,
-            Hit::Card(_) | Hit::Energy | Hit::EndTurn | Hit::Pile(_) | Hit::Enemy(_)
+            Hit::Card(_) | Hit::Energy | Hit::EndTurn | Hit::Pile(_)
         ) {
             assert!(!m.intersects(h.rect), "{:?} {m:?}", h.hit);
+        }
+        // An enemy's panel is tall, with empty room above its (shorter) picture.
+        if let Hit::Enemy(_) = h.hit {
+            assert!(m.bottom() <= h.rect.y + 8, "{m:?} {:?}", h.rect);
         }
     }
 }

@@ -27,15 +27,11 @@ fn the_art_is_labelled_cell_for_cell_tall_and_not_too_wide() {
     for ch in Character::ALL {
         let (art, parts) = (ch.art(), ch.art_parts());
         assert_eq!(art.len(), parts.len(), "{ch:?}");
-        assert!(
-            (8..=10).contains(&art.len()),
-            "{ch:?} is {} tall",
-            art.len()
-        );
+        assert!(art.len() == 18, "{ch:?} is {} tall", art.len());
         let mut eyes = 0;
         for (y, (a, p)) in art.iter().zip(parts).enumerate() {
             assert_eq!(a.chars().count(), p.chars().count(), "{ch:?} row {y}");
-            assert!(a.chars().count() <= 20, "{ch:?} row {y} is too wide");
+            assert!(a.chars().count() <= 22, "{ch:?} row {y} is too wide");
             for (x, (c, l)) in a.chars().zip(p.chars()).enumerate() {
                 assert_eq!(c == ' ', l == ' ', "{ch:?} ({x},{y}): {c:?} vs {l:?}");
                 assert_eq!(c == '◉', l == 'E', "{ch:?} ({x},{y}): {c:?} vs {l:?}");

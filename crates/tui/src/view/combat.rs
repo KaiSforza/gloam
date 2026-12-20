@@ -29,7 +29,7 @@ use ratatui::widgets::{Block, BorderType, Clear, Paragraph};
 /// The rows the hand takes at rest. A lifted card is taller and covers the rows above.
 const HAND_REST_H: u16 = 5;
 const PANEL_W: u16 = 30;
-const PANEL_H: u16 = 16;
+const PANEL_H: u16 = TOP_H as u16 + 6;
 
 #[allow(clippy::too_many_arguments)]
 pub fn draw(
@@ -185,9 +185,9 @@ fn draw_stage(
 // beneath, then the status icons. The name and the details are in the popup
 // you get by resting the mouse on a character.
 
-/// The tallest portrait (a boss). Shorter ones stand on the same ground line,
-/// so the room above them stays empty.
-const ART_H: usize = 8;
+/// The tallest portrait (a player character). Shorter ones stand on the same ground
+/// line, so the room above them stays empty.
+const ART_H: usize = 18;
 /// Rows from the top of a panel to the ground line: the marker and intent
 /// rows, then the portrait.
 const TOP_H: usize = ART_H + 2;

@@ -39,7 +39,16 @@ impl CharacterSpec for Witch {
             "      ▐▓▒░ ╲   ╰┬╯",
             "     ▄▓▓▒░╭╯    │",
             "    ▟▓▓▓▒╲──────┤",
-            "   ╱▒╲▒╱░       ╵",
+            "    ▟▓▓▓▒░      │",
+            "   ▟▓▓▓▓▒░      │",
+            "   ▐▓▓▓▓▒▒░     │",
+            "  ▟▓▓▓▓▓▒▒░░    │",
+            "  ▐▓▓▓▓▓▒▒░░    │",
+            " ▟▓▓▓▓▓▓▒▒░░░   │",
+            " ▐▓▓▓▓▓▓▒▒░░░   │",
+            "▟▓▓▒▒▒▒▒▒▒░░░░  │",
+            "╱▒╲▒╱░╲▒╱░╲▒╱   │",
+            "                ╵",
         ]
     }
     fn art_parts(&self) -> &'static [&'static str] {
@@ -52,7 +61,16 @@ impl CharacterSpec for Witch {
             "      CCFF F   MMM",
             "     CCCCCFF    S",
             "    CCCCSSSSSSSSS",
-            "   CCCCCC       S",
+            "    CCCCCC      S",
+            "   CCCCCCC      S",
+            "   CCCCCCCC     S",
+            "  CCCCCCCCCC    S",
+            "  CCCCCCCCCC    S",
+            " CCCCCCCCCCCC   S",
+            " CCCCCCCCCCCC   S",
+            "CCCCCCCCCCCCCC  S",
+            "CCCCCCCCCCCCC   S",
+            "                S",
         ]
     }
 }

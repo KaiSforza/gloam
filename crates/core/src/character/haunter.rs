@@ -36,7 +36,16 @@ impl CharacterSpec for Haunter {
             "   ▐█▓▒░     ╲      ",
             "    ▀█▓▒╲────╯      ",
             "   ▄█▓▒░╲╲──╼       ",
-            "  ░╱  ░╲╱  ·        ",
+            "   ▟██▓▒░ ╲╱        ",
+            "  ▟███▓▒░░          ",
+            "  ▐███▓▒▒░          ",
+            " ▟████▓▒▒░░         ",
+            " ▐████▓▓▒▒░         ",
+            "▟█████▓▓▒▒░░        ",
+            "▐█████▓▓▒▒░░        ",
+            "░▒▓███▓▒▒░░░   ·    ",
+            "░╱ ░╲╱ ░╲ ╱░        ",
+            " ·  ╲╱     ·        ",
         ]
     }
     /// N antlers, F face, V shadow, E eye, C cloak, A reaching hand, T tatters.
@@ -50,7 +59,16 @@ impl CharacterSpec for Haunter {
             "   CCVVV     F      ",
             "    CCCCFFFFFF      ",
             "   CCCCCCAAAA       ",
-            "  TT  TTT  T        ",
+            "   CCCCCC CC        ",
+            "  CCCCCCCC          ",
+            "  CCCCCCCC          ",
+            " CCCCCCCCCC         ",
+            " CCCCCCCCCC         ",
+            "CCCCCCCCCCCC        ",
+            "CCCCCCCCCCCC        ",
+            "TTTTTTTTTTTT   T    ",
+            "TT TTT TT TT        ",
+            " T  TT     T        ",
         ]
     }
 }
