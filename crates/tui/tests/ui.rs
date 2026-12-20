@@ -341,6 +341,81 @@ fn the_aiming_message_blocks_clicks_to_the_cards_under_it() {
 }
 
 #[test]
+fn flying_cards_find_a_hand_card_where_it_is_drawn_and_the_slide_aims_at_its_home() {
+    use gloam_core::card::CardId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::Cut; 6]);
+    app.combat.as_mut().unwrap().select(2);
+    render(&mut app);
+    let hand = app.combat.as_ref().unwrap().combat.hand.clone();
+    assert_eq!(app.anchors.hand.len(), 6);
+    assert_eq!(app.anchors.hand_drawn.len(), 6);
+    for (i, card) in hand.iter().enumerate() {
+        let drawn = app.anchors.hand_rect(card.uid).expect("a drawn rect");
+        let hit = app
+            .hits
+            .iter()
+            .find(|h| h.hit == Hit::Card(i))
+            .unwrap()
+            .rect;
+        assert_eq!((drawn.x, drawn.y), (hit.x, hit.y), "card {i}");
+        assert_eq!(
+            drawn.height, 15,
+            "the whole card, which runs off the bottom"
+        );
+    }
+}
+
+#[test]
+fn playing_a_card_closes_the_gap_by_sliding_the_rest_to_the_center() {
+    use gloam_core::card::CardId;
+    use gloam_core::enemy::EnemyKind;
+    let mut app = animated_fight(&[EnemyKind::MireLeech]);
+    settle(&mut app);
+    set_hand(&mut app, &[CardId::Cut; 5]);
+    app.combat.as_mut().unwrap().combat.player.energy = 3;
+    app.combat.as_mut().unwrap().select(1);
+    // Let the hand settle where it is, so there is a position to slide from.
+    render(&mut app);
+    app.tick(100);
+    render(&mut app);
+    let xs = |app: &App| -> Vec<(usize, u16)> {
+        let mut v: Vec<(usize, u16)> = app
+            .hits
+            .iter()
+            .filter_map(|h| match h.hit {
+                Hit::Card(i) => Some((i, h.rect.x)),
+                _ => None,
+            })
+            .collect();
+        v.sort();
+        v
+    };
+    let before = xs(&app);
+    key(&mut app, KeyCode::Enter); // aim
+    key(&mut app, KeyCode::Enter); // play card 1
+    render(&mut app);
+    let right_after = xs(&app);
+    assert_eq!(right_after.len(), 4);
+    // The cards have not jumped: the first one is still where it was.
+    assert_eq!(right_after[0].1, before[0].1, "{before:?} {right_after:?}");
+    app.tick(40);
+    render(&mut app);
+    let moving = xs(&app);
+    assert_ne!(moving[0].1, right_after[0].1, "they slide");
+    settle(&mut app);
+    let after = xs(&app);
+    // Closed up and centered: four cards a card and a column apart, in the middle.
+    for pair in after.windows(2) {
+        assert_eq!(pair[1].1 - pair[0].1, 15, "{after:?}");
+    }
+    let left = after[0].1;
+    let right = W - (after[3].1 + 14);
+    assert!(left.abs_diff(right) <= 1, "{left} / {right}");
+}
+
+#[test]
 fn the_hand_shows_less_of_a_card_the_further_it_is_from_the_selected_one() {
     use gloam_core::card::CardId;
     let mut app = App::new(seed());

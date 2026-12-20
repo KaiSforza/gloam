@@ -805,8 +805,12 @@ fn draw_hand(
         let visible = Rect::new(x, top, CARD_W, slot.shown);
         // Flights to and from the hand use the card's whole rect, which runs off the bottom.
         anchors
-            .hand
+            .hand_drawn
             .push((card.uid, Rect::new(x, top, CARD_W, CARD_H)));
+        // The slide toward home: where it will rest, not where it is drawn now.
+        anchors
+            .hand
+            .push((card.uid, Rect::new(home, top, CARD_W, CARD_H)));
         // While aiming, only the card being aimed stays lit.
         let aiming_elsewhere = ui
             .targeting

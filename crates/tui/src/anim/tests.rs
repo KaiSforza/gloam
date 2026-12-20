@@ -702,6 +702,20 @@ fn new_actions_queue_after_the_current_ones() {
 }
 
 #[test]
+fn a_key_or_click_does_not_cut_the_hand_slide_short() {
+    let mut a = live(AnimSpeed::Normal);
+    let mut an = anchors();
+    an.hand = vec![(1, Rect::new(30, 24, 14, 15))];
+    a.hand_x.insert(1, 50.0);
+    a.tick(10, &an);
+    a.finish_all();
+    // Still on its way: it closes up smoothly instead of jumping.
+    assert!(a.hand_x(1, 30) > 30);
+    a.tick(2000, &an);
+    assert_eq!(a.hand_x(1, 30), 30);
+}
+
+#[test]
 fn the_hand_slides_toward_home_not_toward_where_it_is_drawn() {
     let mut a = live(AnimSpeed::Normal);
     let mut an = anchors();

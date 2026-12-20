@@ -618,11 +618,10 @@ impl Anim {
     }
 
     /// Jump to the end of everything. Any key or click does this, so
-    /// animations never make you wait.
+    /// animations never make you wait. The hand's sideways slide is not part of it: it is
+    /// short, and it is how the cards close up and re-center after you play one.
     pub fn finish_all(&mut self) {
         self.finish_scripts();
-        self.hand_x.clear();
-        self.sliding = false;
     }
 
     fn finish_scripts(&mut self) {
