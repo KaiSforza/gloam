@@ -179,6 +179,7 @@ pub enum EnemyMove {
     PallbearerHeave,
     SextonTithe,
     SextonKnell,
+    SextonDig,
     SextonScythe,
     SextonInterment,
     SpriteFlit,
@@ -512,7 +513,7 @@ impl EnemyKind {
 }
 
 impl EnemyMove {
-    pub const ALL: [EnemyMove; 120] = [
+    pub const ALL: [EnemyMove; 121] = [
         EnemyMove::LeechBite,
         EnemyMove::LeechLatch,
         EnemyMove::WispFlicker,
@@ -565,6 +566,7 @@ impl EnemyMove {
         EnemyMove::PallbearerHeave,
         EnemyMove::SextonTithe,
         EnemyMove::SextonKnell,
+        EnemyMove::SextonDig,
         EnemyMove::SextonScythe,
         EnemyMove::SextonInterment,
         EnemyMove::SpriteFlit,

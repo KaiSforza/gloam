@@ -41,6 +41,7 @@ impl EnemySpec for Sexton {
         &[
             EnemyMove::SextonTithe,
             EnemyMove::SextonKnell,
+            EnemyMove::SextonDig,
             EnemyMove::SextonScythe,
             EnemyMove::SextonInterment,
         ]
@@ -49,6 +50,7 @@ impl EnemySpec for Sexton {
         match mv {
             EnemyMove::SextonTithe => "Tithe",
             EnemyMove::SextonKnell => "Knell",
+            EnemyMove::SextonDig => "Dig",
             EnemyMove::SextonScythe => "Scythe",
             EnemyMove::SextonInterment => "Interment",
             _ => "",
@@ -58,7 +60,7 @@ impl EnemySpec for Sexton {
         use MoveAction::*;
         match mv {
             EnemyMove::SextonTithe => vec![
-                Attack { damage: 9, hits: 1 },
+                Attack { damage: 7, hits: 1 },
                 AddCard {
                     card: CardId::Gnaw,
                     count: 1,
@@ -67,25 +69,22 @@ impl EnemySpec for Sexton {
             EnemyMove::SextonKnell => vec![
                 Block(14),
                 Debuff {
-                    status: Status::Vulnerable,
-                    amount: 1,
-                },
-                Debuff {
                     status: Status::Weak,
                     amount: 1,
                 },
             ],
-            EnemyMove::SextonScythe => vec![Attack { damage: 6, hits: 3 }],
-            EnemyMove::SextonInterment => vec![
-                Attack {
-                    damage: 26,
-                    hits: 1,
-                },
-                Debuff {
-                    status: Status::Frail,
+            EnemyMove::SextonDig => vec![
+                Block(14),
+                Buff {
+                    status: Status::Strength,
                     amount: 2,
                 },
             ],
+            EnemyMove::SextonScythe => vec![Attack { damage: 4, hits: 3 }],
+            EnemyMove::SextonInterment => vec![Attack {
+                damage: 24,
+                hits: 1,
+            }],
             _ => vec![],
         }
     }
@@ -94,8 +93,10 @@ impl EnemySpec for Sexton {
     }
     fn next_move(&self, prev: EnemyMove, ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
         use EnemyMove::*;
-        if ctx.turns % 4 == 3 {
-            return SextonInterment;
+        match ctx.turns % 4 {
+            2 => return SextonDig,
+            3 => return SextonInterment,
+            _ => {}
         }
         match ctx.phase() {
             1 => {

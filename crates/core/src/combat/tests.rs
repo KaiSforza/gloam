@@ -3432,3 +3432,106 @@ fn intents_include_what_a_poison_tick_sets_off_before_the_enemy_acts() {
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(before - c.player.hp, shown.0 * shown.1 as i32);
 }
+
+/// A Sexton fight with a player who shrugs off everything.
+fn sexton_fight() -> Combat {
+    let mut c = fight(&[EnemyKind::Sexton]);
+    c.player.hp = 9999;
+    c.player.max_hp = 9999;
+    c
+}
+
+/// End the turn with an empty hand, so no Gnaw lands on the player.
+fn end_turn_bare(c: &mut Combat) {
+    set_hand(c, &[]);
+    c.apply(Action::EndTurn).unwrap();
+}
+
+#[test]
+fn the_sexton_digs_before_every_interment() {
+    use EnemyMove::*;
+    let mut c = sexton_fight();
+    let mut seen = vec![c.enemies[0].intent];
+    (0..7).for_each(|_| {
+        end_turn_bare(&mut c);
+        seen.push(c.enemies[0].intent);
+    });
+    assert_eq!(
+        seen,
+        vec![
+            SextonTithe,
+            SextonKnell,
+            SextonDig,
+            SextonInterment,
+            SextonTithe,
+            SextonKnell,
+            SextonDig,
+            SextonInterment
+        ]
+    );
+}
+
+#[test]
+fn dig_blocks_and_gives_two_strength() {
+    let mut c = sexton_fight();
+    (0..3).for_each(|_| end_turn_bare(&mut c));
+    assert_eq!(c.enemies[0].block, 14);
+    assert_eq!(c.enemies[0].statuses.get(Status::Strength), 2);
+}
+
+#[test]
+fn interment_has_no_frail_and_hits_for_24_plus_strength() {
+    let mut c = sexton_fight();
+    (0..3).for_each(|_| end_turn_bare(&mut c));
+    c.player.block = 0;
+    let before = c.player.hp;
+    end_turn_bare(&mut c);
+    assert_eq!(c.player.statuses.get(Status::Frail), 0);
+    assert_eq!(before - c.player.hp, 24 + 2);
+}
+
+#[test]
+fn the_sexton_tithe_scythe_and_knell_have_the_new_numbers() {
+    use MoveAction::*;
+    assert_eq!(
+        EnemyMove::SextonTithe.actions(),
+        vec![
+            Attack { damage: 7, hits: 1 },
+            AddCard {
+                card: CardId::Gnaw,
+                count: 1
+            }
+        ]
+    );
+    assert_eq!(
+        EnemyMove::SextonScythe.actions(),
+        vec![Attack { damage: 4, hits: 3 }]
+    );
+    assert_eq!(
+        EnemyMove::SextonKnell.actions(),
+        vec![
+            Block(14),
+            Debuff {
+                status: Status::Weak,
+                amount: 1
+            }
+        ]
+    );
+    assert_eq!(
+        EnemyMove::SextonDig.actions(),
+        vec![
+            Block(14),
+            Buff {
+                status: Status::Strength,
+                amount: 2
+            }
+        ]
+    );
+}
+
+#[test]
+fn three_cycles_of_digs_give_six_strength() {
+    let mut c = sexton_fight();
+    (0..12).for_each(|_| end_turn_bare(&mut c));
+    assert_eq!(c.enemies[0].statuses.get(Status::Strength), 6);
+}

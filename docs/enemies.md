@@ -140,7 +140,7 @@ Past act 3 (endless mode) the order starts again.
 | Wake Mourner   | 28-32   | Wail (allies +1 Str, you Weak), Strike (8)                  |
 | Ossuary Knight | 100-110 | Raise Shield (16 Block, +2 Str), Cleave (18), Flurry (6 x3) |
 | Pallbearer     | 52-58   | Dirge (8 Block, allies +1 Str), Heave (14)                  |
-| The Sexton     | 190-200 | Tithe, Knell, Scythe (6 x3), Interment (26)                 |
+| The Sexton     | 190-200 | Tithe (7), Knell, Dig, Scythe (4 x3), Interment (24)        |
 
 - **Grave Digger:** Chop, Bury, Heave, repeating. Gnaw is unplayable junk that deals 3
   damage (Block soaks it) if it is still in your hand when your turn ends.
@@ -148,11 +148,13 @@ Past act 3 (endless mode) the order starts again.
 - **Wake Mourner:** Wail strengthens its allies. It is the one to kill first.
 - **Pallbearers:** two of them. Each Dirge hardens and strengthens the other.
 - **Ossuary Knight:** a fixed cycle: Raise Shield, Cleave, Flurry.
-- **The Sexton** (boss, flanked by two Wake Mourners): Interment lands every fourth
-  move, and he has three phases like Mother Mire (+2 Strength each time).
-  - Phase 1: Tithe and Knell.
-  - Phase 2: Tithe and Scythe.
-  - Phase 3: mostly Scythe.
+- **The Sexton** (boss, flanked by two Wake Mourners): every cycle of four moves has Dig
+  third (14 Block, +2 Strength) and Interment (24, no Frail) fourth, and he has three
+  phases like Mother Mire (+2 Strength each time). Tithe adds a Gnaw; Knell is 14 Block
+  and Weak 1.
+  - Phase 1: Tithe and Knell, then Dig and Interment.
+  - Phase 2: Tithe and Scythe, then Dig and Interment.
+  - Phase 3: mostly Scythe, with Dig and Interment on the same beat.
 
 | Group              | Kind   | Enemies                                   |
 | ------------------ | ------ | ----------------------------------------- |
