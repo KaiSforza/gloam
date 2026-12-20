@@ -1,6 +1,7 @@
-use super::{Rarity, Relic, RelicId};
+use super::{Rarity, Relic, RelicId, Trigger};
+use crate::card::CardId;
 use crate::character::Character;
-use crate::combat::Combat;
+use crate::effect::Script;
 
 pub struct HollowAcorn;
 
@@ -24,8 +25,9 @@ impl Relic for HollowAcorn {
         '󰹫'
     }
 
-    fn on_mush_killed(&self, c: &mut Combat) {
-        c.add_to_hand(crate::card::CardId::AcornSeedBed);
-        c.relic_triggered(self.id());
+    fn script(&self, when: Trigger, s: &mut Script) {
+        if when == Trigger::MushKilled {
+            s.add_to_hand(CardId::AcornSeedBed, 1);
+        }
     }
 }

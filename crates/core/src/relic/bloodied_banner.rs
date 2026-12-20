@@ -1,7 +1,6 @@
-use super::{Rarity, Relic, RelicId};
+use super::{Rarity, Relic, RelicId, Trigger};
 use crate::character::Character;
-use crate::combat::Combat;
-use crate::event::Combatant;
+use crate::effect::Script;
 use crate::status::Status;
 
 const STRENGTH: i32 = 3;
@@ -36,8 +35,10 @@ impl Relic for BloodiedBanner {
     fn drawback(&self) -> Option<super::Drawback> {
         Some(super::Drawback::MaxHp(MAX_HP_LOSS))
     }
-    fn on_combat_start(&self, c: &mut Combat) {
-        c.relic_triggered(self.id());
-        c.apply_status(Combatant::Player, Status::Strength, STRENGTH);
+
+    fn script(&self, when: Trigger, s: &mut Script) {
+        if when == Trigger::CombatStart {
+            s.apply_self(Status::Strength, STRENGTH);
+        }
     }
 }

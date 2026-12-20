@@ -11,6 +11,7 @@
 use crate::card::{Card, CardDef};
 use crate::character::Character;
 use crate::combat::Combat;
+use crate::effect::Script;
 mod amber_gills;
 mod cap_hook;
 mod clay_planter;
@@ -106,12 +107,43 @@ pub enum Drawback {
     Ongoing,
 }
 
-/// Everything a relic is. Describe it with the required methods; make it do
-/// something by overriding the hooks it needs (they all default to nothing).
+/// When something happens in a fight that a relic can answer with a [`Script`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Trigger {
+    /// Once, as the combat is set up, before the first turn.
+    CombatStart,
+    /// Each of your turns (this is the `n`th), after Block and Energy are reset and Poison
+    /// has ticked.
+    TurnStart(u32),
+    /// When you end your turn.
+    TurnEnd,
+    /// A card was just exhausted.
+    Exhaust,
+    /// The discard pile was just shuffled back into the draw pile.
+    Shuffle,
+    /// An enemy just died.
+    EnemyDeath,
+    /// Mush just appeared.
+    MushPlanted,
+    /// An enemy just killed Mush.
+    MushKilled,
+}
+
+/// Run what a relic's script does for `when`, if it does anything.
+fn fire(relic: &(impl Relic + ?Sized), c: &mut Combat, when: Trigger) {
+    let mut script = Script::default();
+    relic.script(when, &mut script);
+    c.run_relic_script(relic.id(), script);
+}
+
+/// Everything a relic is. Describe it with the required methods. Make it do something by
+/// writing a [`Relic::script`] for the moments it answers, or by overriding the hooks it
+/// needs (they all default to nothing, or to running the script).
 ///
 /// Hooks that take a [`Combat`] run for every relic the player holds, in the
 /// order they were picked up. A hook that fires visibly should call
-/// `c.relic_triggered(self.id())` so the UI can make the relic glow.
+/// `c.relic_triggered(self.id())` so the UI can make the relic glow; a script does that
+/// for you.
 pub trait Relic: Send + Sync {
     fn id(&self) -> RelicId;
     fn name(&self) -> &'static str;
@@ -148,12 +180,25 @@ pub trait Relic: Send + Sync {
 
     // ---- combat hooks -----------------------------------------------------
 
+    /// What the relic does when `when` happens, in the same words as a card's script. It
+    /// is you who acts, so `apply` lands on every living enemy and `apply_self` and
+    /// `block` on you. The relic glows when the script does anything. Anything with a
+    /// condition (only for Attacks, only if poisoned) is a hook below instead.
+    fn script(&self, _when: Trigger, _s: &mut Script) {}
+
     /// Once, as the combat is set up, before the first turn.
-    fn on_combat_start(&self, _c: &mut Combat) {}
+    fn on_combat_start(&self, c: &mut Combat) {
+        fire(self, c, Trigger::CombatStart);
+    }
     /// Each of your turns, after Block and Energy are reset and Poison has ticked.
-    fn on_turn_start(&self, _c: &mut Combat) {}
+    fn on_turn_start(&self, c: &mut Combat) {
+        let turn = c.turn;
+        fire(self, c, Trigger::TurnStart(turn));
+    }
     /// When you end your turn, before the hand is discarded and the enemies act.
-    fn on_turn_end(&self, _c: &mut Combat) {}
+    fn on_turn_end(&self, c: &mut Combat) {
+        fire(self, c, Trigger::TurnEnd);
+    }
     /// Extra Energy at the start of each turn.
     fn energy_bonus(&self) -> i32 {
         0
@@ -178,14 +223,24 @@ pub trait Relic: Send + Sync {
         amount
     }
     /// A card was just exhausted (played, or ethereal at the end of the turn).
-    fn on_exhaust(&self, _c: &mut Combat, _card: &Card) {}
+    fn on_exhaust(&self, c: &mut Combat, _card: &Card) {
+        fire(self, c, Trigger::Exhaust);
+    }
     /// The discard pile was just shuffled back into the draw pile.
-    fn on_shuffle(&self, _c: &mut Combat) {}
+    fn on_shuffle(&self, c: &mut Combat) {
+        fire(self, c, Trigger::Shuffle);
+    }
     /// Enemy `dead` just died (its statuses are still there to read).
-    fn on_enemy_death(&self, _c: &mut Combat, _dead: usize) {}
+    fn on_enemy_death(&self, c: &mut Combat, _dead: usize) {
+        fire(self, c, Trigger::EnemyDeath);
+    }
 
-    fn on_mush_planted(&self, _c: &mut Combat) {}
-    fn on_mush_killed(&self, _c: &mut Combat) {}
+    fn on_mush_planted(&self, c: &mut Combat) {
+        fire(self, c, Trigger::MushPlanted);
+    }
+    fn on_mush_killed(&self, c: &mut Combat) {
+        fire(self, c, Trigger::MushKilled);
+    }
     fn on_mush_overheal(&self, _c: &mut Combat, _excess: i32) {}
     fn on_mush_blocked_hit(&self, _c: &mut Combat, _enemy: usize) {}
     fn on_apply_spore(&self, _c: &mut Combat, amount: i32) -> i32 {

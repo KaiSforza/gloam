@@ -1,7 +1,6 @@
-use super::{Rarity, Relic, RelicId};
+use super::{Rarity, Relic, RelicId, Trigger};
 use crate::character::Character;
-use crate::combat::Combat;
-use crate::event::Combatant;
+use crate::effect::Script;
 use crate::status::Status;
 
 pub struct Fogbank;
@@ -26,12 +25,9 @@ impl Relic for Fogbank {
         '\u{f0d8}' // caret-up
     }
 
-    fn on_turn_start(&self, c: &mut Combat) {
-        c.relic_triggered(self.id());
-        for i in 0..c.enemies.len() {
-            if c.enemies[i].is_alive() {
-                c.apply_status(Combatant::Enemy(i), Status::Poison, 1);
-            }
+    fn script(&self, when: Trigger, s: &mut Script) {
+        if matches!(when, Trigger::TurnStart(_)) {
+            s.apply(Status::Poison, 1);
         }
     }
 }

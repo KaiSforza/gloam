@@ -1,8 +1,6 @@
-use super::{Rarity, Relic, RelicId};
-use crate::card::Card;
+use super::{Rarity, Relic, RelicId, Trigger};
 use crate::character::Character;
-use crate::combat::Combat;
-use crate::event::Combatant;
+use crate::effect::Script;
 use crate::status::Status;
 
 pub struct WickClippings;
@@ -27,8 +25,9 @@ impl Relic for WickClippings {
         '\u{f0c4}' // scissors
     }
 
-    fn on_exhaust(&self, c: &mut Combat, _card: &Card) {
-        c.apply_status(Combatant::Player, Status::Energized, 1);
-        c.relic_triggered(self.id());
+    fn script(&self, when: Trigger, s: &mut Script) {
+        if when == Trigger::Exhaust {
+            s.apply_self(Status::Energized, 1);
+        }
     }
 }

@@ -1,7 +1,6 @@
-use super::{Rarity, Relic, RelicId};
+use super::{Rarity, Relic, RelicId, Trigger};
 use crate::character::Character;
-use crate::combat::Combat;
-use crate::event::Combatant;
+use crate::effect::Script;
 
 pub struct QuietBell;
 
@@ -25,8 +24,9 @@ impl Relic for QuietBell {
         '\u{f0f3}' // bell
     }
 
-    fn on_shuffle(&self, c: &mut Combat) {
-        c.relic_triggered(self.id());
-        c.gain_block(Combatant::Player, 4);
+    fn script(&self, when: Trigger, s: &mut Script) {
+        if when == Trigger::Shuffle {
+            s.block(4);
+        }
     }
 }

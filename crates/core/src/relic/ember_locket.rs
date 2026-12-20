@@ -1,8 +1,6 @@
-use super::{Rarity, Relic, RelicId};
-use crate::card::Card;
+use super::{Rarity, Relic, RelicId, Trigger};
 use crate::character::Character;
-use crate::combat::Combat;
-use crate::event::Combatant;
+use crate::effect::Script;
 
 pub struct EmberLocket;
 
@@ -26,8 +24,9 @@ impl Relic for EmberLocket {
         '\u{f0a3}' // certificate
     }
 
-    fn on_exhaust(&self, c: &mut Combat, _card: &Card) {
-        c.relic_triggered(self.id());
-        c.gain_block(Combatant::Player, 3);
+    fn script(&self, when: Trigger, s: &mut Script) {
+        if when == Trigger::Exhaust {
+            s.block(3);
+        }
     }
 }

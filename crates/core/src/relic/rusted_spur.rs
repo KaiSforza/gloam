@@ -1,7 +1,6 @@
-use super::{Rarity, Relic, RelicId};
+use super::{Rarity, Relic, RelicId, Trigger};
 use crate::character::Character;
-use crate::combat::Combat;
-use crate::event::Combatant;
+use crate::effect::Script;
 use crate::status::Status;
 
 pub struct RustedSpur;
@@ -26,8 +25,9 @@ impl Relic for RustedSpur {
         '\u{f0ad}' // wrench
     }
 
-    fn on_combat_start(&self, c: &mut Combat) {
-        c.relic_triggered(self.id());
-        c.apply_status(Combatant::Player, Status::Strength, 1);
+    fn script(&self, when: Trigger, s: &mut Script) {
+        if when == Trigger::CombatStart {
+            s.apply_self(Status::Strength, 1);
+        }
     }
 }

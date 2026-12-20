@@ -1,7 +1,6 @@
-use super::{Rarity, Relic, RelicId};
+use super::{Rarity, Relic, RelicId, Trigger};
 use crate::character::Character;
-use crate::combat::Combat;
-use crate::event::Combatant;
+use crate::effect::Script;
 
 pub struct DewVial;
 
@@ -25,8 +24,9 @@ impl Relic for DewVial {
         '󰜀'
     }
 
-    fn on_mush_planted(&self, c: &mut Combat) {
-        c.gain_block(Combatant::Player, 3);
-        c.relic_triggered(self.id());
+    fn script(&self, when: Trigger, s: &mut Script) {
+        if when == Trigger::MushPlanted {
+            s.block(3);
+        }
     }
 }

@@ -1,7 +1,6 @@
-use super::{Rarity, Relic, RelicId};
+use super::{Rarity, Relic, RelicId, Trigger};
 use crate::character::Character;
-use crate::combat::Combat;
-use crate::event::Combatant;
+use crate::effect::Script;
 
 pub struct GraveSalt;
 
@@ -25,8 +24,9 @@ impl Relic for GraveSalt {
         '\u{f10c}' // circle-o
     }
 
-    fn on_enemy_death(&self, c: &mut Combat, _dead: usize) {
-        c.relic_triggered(self.id());
-        c.gain_block(Combatant::Player, 4);
+    fn script(&self, when: Trigger, s: &mut Script) {
+        if when == Trigger::EnemyDeath {
+            s.block(4);
+        }
     }
 }

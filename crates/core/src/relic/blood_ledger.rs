@@ -1,7 +1,6 @@
-use super::{Rarity, Relic, RelicId};
+use super::{Rarity, Relic, RelicId, Trigger};
 use crate::character::Character;
-use crate::combat::Combat;
-use crate::event::Combatant;
+use crate::effect::Script;
 use crate::status::Status;
 
 pub struct BloodLedger;
@@ -26,8 +25,9 @@ impl Relic for BloodLedger {
         '\u{f21e}' // heartbeat
     }
 
-    fn on_enemy_death(&self, c: &mut Combat, _dead: usize) {
-        c.relic_triggered(self.id());
-        c.apply_status(Combatant::Player, Status::Energized, 1);
+    fn script(&self, when: Trigger, s: &mut Script) {
+        if when == Trigger::EnemyDeath {
+            s.apply_self(Status::Energized, 1);
+        }
     }
 }

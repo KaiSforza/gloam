@@ -203,3 +203,51 @@ fn a_price_is_the_end_of_the_description_and_only_priced_relics_have_one() {
         }
     }
 }
+
+/// The text and the script are written apart, so check that every number a script uses is
+/// in the relic's text: the text can't say 3 while the script does 4.
+#[test]
+fn a_relics_text_has_every_number_its_script_uses() {
+    use super::Trigger::*;
+    use crate::effect::Script;
+    let moments = [
+        CombatStart,
+        TurnStart(1),
+        TurnStart(2),
+        TurnEnd,
+        Exhaust,
+        Shuffle,
+        EnemyDeath,
+        MushPlanted,
+        MushKilled,
+    ];
+    let mut scripted = 0;
+    for id in RelicId::ALL {
+        let relic = id.def();
+        let text = relic.description();
+        let words: Vec<&str> = text
+            .split(|c: char| !c.is_ascii_digit())
+            .filter(|w| !w.is_empty())
+            .collect();
+        for when in moments {
+            let mut script = Script::default();
+            relic.script(when, &mut script);
+            if script.is_empty() {
+                continue;
+            }
+            scripted += 1;
+            let effects = format!("{:?}", script.into_effects());
+            for number in effects
+                .split(|c: char| !c.is_ascii_digit())
+                .filter(|w| !w.is_empty())
+            {
+                // "a" and "an" are a 1 in words.
+                assert!(
+                    number == "1" || words.contains(&number),
+                    "{id:?} does {number} on {when:?} but its text is: {text}"
+                );
+            }
+        }
+    }
+    assert!(scripted > 20, "{scripted}");
+}

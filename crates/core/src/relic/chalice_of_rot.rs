@@ -1,7 +1,6 @@
-use super::{Rarity, Relic, RelicId};
+use super::{Rarity, Relic, RelicId, Trigger};
 use crate::character::Character;
-use crate::combat::Combat;
-use crate::event::Combatant;
+use crate::effect::Script;
 use crate::status::Status;
 
 const POISON: i32 = 6;
@@ -35,15 +34,12 @@ impl Relic for ChaliceOfRot {
         '\u{f000}' // glass
     }
 
-    fn on_combat_start(&self, c: &mut Combat) {
-        c.relic_triggered(self.id());
-        // Like anything you apply, it gets Adder Fang's extra.
-        let poison = c.poison_with_relics(POISON);
-        for i in 0..c.enemies.len() {
-            c.apply_status(Combatant::Enemy(i), Status::Poison, poison);
-        }
-    }
     fn blocks_rest_heal(&self) -> bool {
         true
+    }
+    fn script(&self, when: Trigger, s: &mut Script) {
+        if when == Trigger::CombatStart {
+            s.apply(Status::Poison, POISON);
+        }
     }
 }

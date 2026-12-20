@@ -1,6 +1,6 @@
-use super::{Rarity, Relic, RelicId};
+use super::{Rarity, Relic, RelicId, Trigger};
 use crate::character::Character;
-use crate::combat::Combat;
+use crate::effect::Script;
 
 pub struct TinTerrarium;
 
@@ -24,13 +24,15 @@ impl Relic for TinTerrarium {
         '󰟟'
     }
 
-    fn on_combat_start(&self, c: &mut Combat) {
-        c.plant_mush(5);
-    }
-    fn on_turn_start(&self, c: &mut Combat) {
-        if c.turn > 1 {
-            c.grow_mush(1);
-            c.relic_triggered(self.id());
+    fn script(&self, when: Trigger, s: &mut Script) {
+        match when {
+            Trigger::CombatStart => {
+                s.grow_mush(5);
+            }
+            Trigger::TurnStart(turn) if turn > 1 => {
+                s.grow_mush(1);
+            }
+            _ => {}
         }
     }
 }

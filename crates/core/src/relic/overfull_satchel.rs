@@ -1,7 +1,7 @@
-use super::{Rarity, Relic, RelicId};
+use super::{Rarity, Relic, RelicId, Trigger};
 use crate::character::Character;
 use crate::combat::Combat;
-use crate::event::Combatant;
+use crate::effect::Script;
 
 const HP_LOSS: i32 = 3;
 const EXTRA_CARDS: i32 = 2;
@@ -35,12 +35,12 @@ impl Relic for OverfullSatchel {
         '\u{f0b1}' // briefcase
     }
 
-    fn on_combat_start(&self, c: &mut Combat) {
-        c.relic_triggered(self.id());
-        // Unblockable: Block doesn't help.
-        c.hit(Combatant::Player, HP_LOSS, true);
-    }
     fn bonus_draw(&self, _: &mut Combat) -> i32 {
         EXTRA_CARDS
+    }
+    fn script(&self, when: Trigger, s: &mut Script) {
+        if when == Trigger::CombatStart {
+            s.lose_hp(HP_LOSS);
+        }
     }
 }

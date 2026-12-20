@@ -1,7 +1,6 @@
-use super::{Rarity, Relic, RelicId};
+use super::{Rarity, Relic, RelicId, Trigger};
 use crate::character::Character;
-use crate::combat::Combat;
-use crate::event::Combatant;
+use crate::effect::Script;
 use crate::status::Status;
 
 /// How much Block carries into the next turn.
@@ -29,8 +28,9 @@ impl Relic for RainCatcher {
         '󰖗'
     }
 
-    fn on_combat_start(&self, c: &mut Combat) {
-        c.relic_triggered(self.id());
-        c.apply_status(Combatant::Player, Status::Steadfast, KEPT_BLOCK);
+    fn script(&self, when: Trigger, s: &mut Script) {
+        if when == Trigger::CombatStart {
+            s.apply_self(Status::Steadfast, KEPT_BLOCK);
+        }
     }
 }

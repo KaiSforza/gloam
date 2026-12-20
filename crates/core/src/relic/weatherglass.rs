@@ -1,7 +1,6 @@
-use super::{Rarity, Relic, RelicId};
+use super::{Rarity, Relic, RelicId, Trigger};
 use crate::character::Character;
-use crate::combat::Combat;
-use crate::event::Combatant;
+use crate::effect::Script;
 use crate::status::Status;
 
 pub struct Weatherglass;
@@ -26,10 +25,9 @@ impl Relic for Weatherglass {
         '\u{f1da}' // history
     }
 
-    fn on_combat_start(&self, c: &mut Combat) {
-        c.relic_triggered(self.id());
-        for i in 0..c.enemies.len() {
-            c.apply_status(Combatant::Enemy(i), Status::Weak, 1);
+    fn script(&self, when: Trigger, s: &mut Script) {
+        if when == Trigger::CombatStart {
+            s.apply(Status::Weak, 1);
         }
     }
 }

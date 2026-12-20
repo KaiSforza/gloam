@@ -1,6 +1,6 @@
-use super::{Rarity, Relic, RelicId};
+use super::{Rarity, Relic, RelicId, Trigger};
 use crate::character::Character;
-use crate::combat::Combat;
+use crate::effect::Script;
 
 pub struct CapHook;
 
@@ -24,8 +24,9 @@ impl Relic for CapHook {
         '󰌸'
     }
 
-    fn on_mush_killed(&self, c: &mut Combat) {
-        c.gain_block(crate::event::Combatant::Player, 4);
-        c.relic_triggered(self.id());
+    fn script(&self, when: Trigger, s: &mut Script) {
+        if when == Trigger::MushKilled {
+            s.block(4);
+        }
     }
 }

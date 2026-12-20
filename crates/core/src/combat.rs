@@ -4,7 +4,7 @@
 //! happened. All randomness comes from the two RNG streams it owns.
 
 use crate::card::{Card, CardDef, CardId, CardKind, CardRef, CardTarget, Effect};
-use crate::effect::CustomIntent;
+use crate::effect::{CustomIntent, Script};
 use crate::enemy::{AiCtx, Enemy, EnemyKind, EnemyMove};
 use crate::event::{Combatant, Event};
 use crate::relic::{Relic, RelicId};
@@ -345,6 +345,19 @@ impl Combat {
     fn each_relic(&mut self, hook: impl Fn(&dyn Relic, &mut Combat)) {
         for id in self.relics.clone() {
             hook(id.def(), self);
+        }
+    }
+
+    /// Run what a relic's script does: it glows, then you act, with every living enemy
+    /// as the target of anything that needs one. Nothing happens for an empty script.
+    pub(crate) fn run_relic_script(&mut self, relic: RelicId, script: Script) {
+        if script.is_empty() {
+            return;
+        }
+        self.relic_triggered(relic);
+        let targets = self.living_enemies();
+        for effect in script.into_effects() {
+            self.run_effect(Combatant::Player, effect, &targets);
         }
     }
 
