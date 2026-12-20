@@ -44,23 +44,29 @@ once will overwrite each other.
 
 Numbers start at 1, as listed on screen.
 
-| Command          | Where        | Does                                                |
-| ---------------- | ------------ | --------------------------------------------------- |
-| `choose N`       | most screens | Take option N: the ancient, rewards, shops, rests,  |
-|                  |              | events, choosing a card to upgrade or remove, the   |
-|                  |              | end of an act or a run.                             |
-| `node N`         | map          | Walk to node N of the ones you can reach.           |
-| `play H [T]`     | fight        | Play hand card H, on enemy T when it needs a target |
-|                  |              | (T may be left out when one enemy is alive).        |
-| `discard H`      | fight        | Discard card H when asked to (same as play).        |
-| `end`            | fight        | End your turn. The enemies then act.                |
-| `continue`       | fight        | Leave a fight that is won (or lost).                |
-| `deck`, `relics` | any          | Look only: the deck, or the relics with their text. |
-| `piles`          | fight        | Look only: draw (sorted, not in order), discard,    |
-|                  |              | exhausted.                                          |
-| `map`            | any          | Look only: every floor of the map and where you     |
-|                  |              | are.                                                |
-| `log [N]`        | fight        | Look only: the last N lines of the fight log.       |
+| Command          | Where         | Does                                                |
+| ---------------- | ------------- | --------------------------------------------------- |
+| `choose N`       | most screens  | Take option N: the ancient, rewards, shops, rests,  |
+|                  |               | events, choosing a card to upgrade or remove, the   |
+|                  |               | end of an act or a run.                             |
+| `node N`         | map           | Walk to node N of the ones you can reach.           |
+| `play H [T]`     | fight         | Play hand card H, on enemy T when it needs a target |
+|                  |               | (T may be left out when one enemy is alive).        |
+| `discard H`      | fight         | Discard card H when asked to (same as play).        |
+| `end`            | fight         | End your turn. The enemies then act.                |
+| `continue`       | fight         | Leave a fight that is won (or lost).                |
+| `burn S`         | fight         | Burn the incense in slot S (1 to 3).                |
+| `throw S [T]`    | fight         | Throw slot S at enemy T (T may be left out when one |
+|                  |               | enemy is alive; Seedling needs none).               |
+| `drop S`         | any but the   | Discard the incense in slot S, unused.              |
+|                  | enemies' turn |                                                     |
+| `deck`, `relics` | any           | Look only: the deck, or the relics with their text. |
+| `incense`        | any           | Look only: the three slots and what they do.        |
+| `piles`          | fight         | Look only: draw (sorted, not in order), discard,    |
+|                  |               | exhausted.                                          |
+| `map`            | any           | Look only: every floor of the map and where you     |
+|                  |               | are.                                                |
+| `log [N]`        | fight         | Look only: the last N lines of the fight log.       |
 
 Choosing a card to upgrade shows the card and what it becomes first; choose it again to
 confirm, exactly as in the game. Looking commands are not kept in the file.
