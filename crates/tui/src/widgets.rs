@@ -151,12 +151,12 @@ pub fn player_part_color(character: gloam_core::character::Character, part: char
         (Character::Keeper, 'G') => rgb(255, 204, 92),
         (Character::Keeper, 'B') => rgb(120, 82, 60),
         (Character::Keeper, _) => rgb(220, 152, 92),
-        (Character::Witch, 'H') => rgb(116, 77, 123),
+        (Character::Witch, 'H') => rgb(52, 94, 62),
         (Character::Witch, 'E') => rgb(193, 240, 162),
         (Character::Witch, 'F') => rgb(225, 188, 164),
         (Character::Witch, 'M') => rgb(191, 100, 79),
         (Character::Witch, 'S') => rgb(229, 210, 173),
-        (Character::Witch, _) => rgb(157, 97, 144),
+        (Character::Witch, _) => rgb(98, 148, 82),
     }
 }
 

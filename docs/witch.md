@@ -216,7 +216,7 @@ pile instead.
 
 Approved sketch, **20 columns × 9 rows** inside the guide. A hooked hat,
 short nose, and a staff made from a thin mushroom. The little russet cap
-and pale stalk should read against her plum cloak even with no pet on
+and pale stalk should read against her moss-green cloak even with no pet on
 the field.
 
 ```text

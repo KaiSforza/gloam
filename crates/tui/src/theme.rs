@@ -42,7 +42,7 @@ pub fn character_color(character: gloam_core::character::Character) -> Color {
     match character {
         Character::Haunter => CHARACTER,
         Character::Keeper => KEEPER,
-        Character::Witch => Color::Rgb(186, 126, 175),
+        Character::Witch => Color::Rgb(122, 184, 124),
     }
 }
 
