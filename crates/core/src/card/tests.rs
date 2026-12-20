@@ -286,7 +286,7 @@ fn the_other_curses_say_what_they_do() {
     assert_eq!(CardId::Haze.def().description(), "Unplayable. Ethereal.");
     assert_eq!(
         CardId::Gnaw.def().description(),
-        "Unplayable. End of turn, if in hand: Lose 2 HP. Ethereal."
+        "Unplayable. End of turn, if in hand: Take 3 damage. Ethereal."
     );
     assert_eq!(
         CardId::Torpor.def().description(),

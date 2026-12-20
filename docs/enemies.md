@@ -142,8 +142,8 @@ Past act 3 (endless mode) the order starts again.
 | Pallbearer     | 52-58   | Dirge (8 Block, allies +1 Str), Heave (14)                  |
 | The Sexton     | 190-200 | Tithe, Knell, Scythe (6 x3), Interment (26)                 |
 
-- **Grave Digger:** Chop, Bury, Heave, repeating. Gnaw is unplayable junk that costs HP if
-  it is still in your hand when your turn ends.
+- **Grave Digger:** Chop, Bury, Heave, repeating. Gnaw is unplayable junk that deals 3
+  damage (Block soaks it) if it is still in your hand when your turn ends.
 - **Cairn Crawler:** every Harden adds 1 Thorns that stays for the fight.
 - **Wake Mourner:** Wail strengthens its allies. It is the one to kill first.
 - **Pallbearers:** two of them. Each Dirge hardens and strengthens the other.

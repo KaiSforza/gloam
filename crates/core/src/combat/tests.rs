@@ -2318,14 +2318,28 @@ fn overfull_satchel_can_be_the_death_of_you() {
 }
 
 #[test]
-fn gnaw_costs_hp_that_block_does_not_stop() {
+fn gnaw_damage_is_soaked_by_block() {
     let mut c = fight(&[LEECH]);
     c.enemies[0].intent = EnemyMove::WispFlicker;
     set_hand(&mut c, &[CardId::Gnaw, CardId::Gnaw]);
     c.player.block = 20;
+    // Steadfast keeps Block across the turn change so the soak can be read off.
+    c.apply_status(Combatant::Player, Status::Steadfast, 20);
     let hp = c.player.hp;
     c.apply(Action::EndTurn).unwrap();
-    assert_eq!(c.player.hp, hp - 4);
+    assert_eq!(c.player.hp, hp);
+    assert_eq!(c.player.block, 20 - 6);
+}
+
+#[test]
+fn gnaw_hurts_when_there_is_no_block() {
+    let mut c = fight(&[LEECH]);
+    c.enemies[0].intent = EnemyMove::WispFlicker;
+    set_hand(&mut c, &[CardId::Gnaw, CardId::Gnaw]);
+    c.player.block = 0;
+    let hp = c.player.hp;
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.player.hp, hp - 6);
 }
 
 #[test]
