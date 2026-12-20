@@ -32,8 +32,8 @@ Witch-only relics, including her starter.
   one**, so a dead Mush is back at **1/1**.
 - **Tending.** Healing cannot exceed max HP.
 - **Coming back.** At 0 HP Mush is gone until something grows him again.
-  Cards that say “If Mush is gone, Grow Mush 5” give 5/5; other growth
-  uses its stated amount. He starts with no previous growth. Spore
+  Growth cards use their stated amount: Root Stitch and Last Spore
+  bring him back at 5/5. He starts with no previous growth. Spore
   already on enemies stays. Neither growth nor Spore carries between fights.
 - **Health scaling.** “Mush's HP” means current HP unless the card says max
   HP. Read it when resolving the effect. Scaling attacks use normal damage
@@ -91,7 +91,7 @@ If he’s absent, he appears with that much current and max HP.”
 | Rain Jar     | Skill  | 1    | Grow Mush 3. Draw 1.                             |
 | Understory   | Skill  | 1    | Gain 3 + Mush HP Block.                          |
 | Compost Dart | Attack | 0    | Deal 3 damage. If target has Spore, grow Mush 1. |
-| Root Stitch  | Skill  | 1    | If Mush is gone, Grow Mush 5. Gain 4 Block.      |
+| Root Stitch  | Skill  | 1    | Grow Mush 5. Gain 4 Block.                       |
 | Crooked Stem | Attack | 1    | Deal 5 damage. Apply 1 Weak.                     |
 
 ### Uncommon (8)
@@ -114,15 +114,15 @@ If he’s absent, he appears with that much current and max HP.”
 | Giant Parasol | Skill  | 2    | Gain Block equal to Mush max HP.                      |
 | Black Morel   | Attack | 2    | Mush deals 8 + 2× his HP damage. Remove him. Exhaust. |
 | Ring of Rot   | Power  | 2    | Card heals Mush: apply 2 Spore to all.                |
-| Last Spore    | Skill  | 1    | Retain. Grow 5 if gone. Full heal, +8 Block. Exhaust. |
+| Last Spore    | Skill  | 1    | Retain. Grow 5. Full heal, +8 Block. Exhaust.         |
 | Nettle Cap    | Power  | 1    | Gain 2 Thorns. Grow Mush 1.                           |
 
 - **Requires Mush:** Understory, Capstone, Mushroom Milk, Giant Parasol,
   and mushroom attacks. Unmarked attacks come from the Witch.
 - Bark Tea grows Mush before giving Block. Compost Dart can bring
   Mush through growth if its target has Spore.
-- Root Stitch and Last Spore finish their effects after growing Mush
-  if absent. Last Spore heals him to full before giving Block.
+- Root Stitch and Last Spore grow Mush first, so they bring him back if he is
+  gone. Last Spore heals him to full before giving Block.
 - Nightcap is playable without Mush.
 - Hedge of Gills triggers only when an attack hit costs Mush HP.
   Ring of Rot triggers on each card heal that restores any HP.

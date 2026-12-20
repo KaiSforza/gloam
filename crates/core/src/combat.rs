@@ -1027,7 +1027,6 @@ impl Combat {
                     self.grow_mush(n);
                 }
             }
-            Effect::PlantMush => self.plant_mush(5),
             Effect::BlockFromMush(n) => {
                 if let Some(mush) = self.mush {
                     self.gain_block(Combatant::Player, n + mush.hp);

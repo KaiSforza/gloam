@@ -136,7 +136,6 @@ pub enum Effect {
     },
     GrowMush(i32),
     GrowMushIfSpore(i32),
-    PlantMush,
     BlockFromMush(i32),
     Parasol,
     HealMush(i32),
@@ -469,7 +468,7 @@ impl CardDef {
             Effect::GrowMushIfSpore(n) => {
                 vec![text(format!("If target has Spore, grow Mush {n}."))]
             }
-            Effect::PlantMush => vec![text("If Mush is gone, Grow Mush 5.")],
+
             Effect::BlockFromMush(0) => vec![text("Gain Block equal to Mush HP.")],
             Effect::BlockFromMush(n) => vec![text(format!("Gain {n} + Mush HP Block."))],
             Effect::Parasol => vec![text("Gain Block equal to Mush max HP.")],
@@ -600,13 +599,13 @@ impl CardDef {
                     continue;
                 }
                 [
-                    Effect::PlantMush,
+                    Effect::GrowMush(n),
                     Effect::HealMushFully,
                     Effect::Block(block),
                     ..,
                 ] => {
                     sentences.push(vec![
-                        text("Grow 5 if gone. Full heal, +"),
+                        text(format!("Grow Mush {n}. Full heal, +")),
                         Segment::Number {
                             shown: calc_block(block, player),
                             base: block,
