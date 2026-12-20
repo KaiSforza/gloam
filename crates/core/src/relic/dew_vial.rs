@@ -1,6 +1,7 @@
 use super::{Rarity, Relic, RelicId};
 use crate::character::Character;
 use crate::combat::Combat;
+use crate::event::Combatant;
 
 pub struct DewVial;
 
@@ -12,7 +13,7 @@ impl Relic for DewVial {
         "Dew Vial"
     }
     fn description(&self) -> &'static str {
-        "Planting Mush gives him 3 Block."
+        "Planting Mush gives you 3 Block."
     }
     fn rarity(&self) -> Rarity {
         Rarity::Common
@@ -25,7 +26,7 @@ impl Relic for DewVial {
     }
 
     fn on_mush_planted(&self, c: &mut Combat) {
-        c.give_mush_block(3);
+        c.gain_block(Combatant::Player, 3);
         c.relic_triggered(self.id());
     }
 }

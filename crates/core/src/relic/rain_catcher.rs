@@ -1,5 +1,11 @@
 use super::{Rarity, Relic, RelicId};
 use crate::character::Character;
+use crate::combat::Combat;
+use crate::event::Combatant;
+use crate::status::Status;
+
+/// How much Block carries into the next turn.
+const KEPT_BLOCK: i32 = 4;
 
 pub struct RainCatcher;
 
@@ -11,7 +17,7 @@ impl Relic for RainCatcher {
         "Rain Catcher"
     }
     fn description(&self) -> &'static str {
-        "Mush keeps his Block at the start of your turn."
+        "At the start of your turn, keep up to 4 Block instead of losing it all."
     }
     fn rarity(&self) -> Rarity {
         Rarity::Rare
@@ -23,7 +29,8 @@ impl Relic for RainCatcher {
         '󰖗'
     }
 
-    fn keeps_mush_block(&self) -> bool {
-        true
+    fn on_combat_start(&self, c: &mut Combat) {
+        c.relic_triggered(self.id());
+        c.apply_status(Combatant::Player, Status::Steadfast, KEPT_BLOCK);
     }
 }

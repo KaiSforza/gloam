@@ -13,15 +13,16 @@ Witch-only relics, including her starter.
 ## The mushroom
 
 - **One mushroom, one front line.** The starter relic plants it at **5/5 HP**
-  at combat start. It has its own current HP, max HP, and Block. It does not
+  at combat start. It has its own current HP and max HP, and no Block. It does not
   take turns or attack on its own. Cards call him **Mush**. When a card
   says **Mush deals damage**, it is a mushroom attack.
-- **Every enemy attack hit** goes through mushroom Block, then mushroom HP,
-  then Witch Block and Witch HP. A hit that kills the mushroom still spills
-  through, and subsequent hits go straight to the Witch. Enemy debuffs still
-  affect the Witch. Poison ticking on the Witch and direct HP loss bypass the
-  mushroom. Example: with 2 mushroom Block, 5 mushroom HP, and 3 Witch Block,
-  a 12-damage hit kills the mushroom and costs the Witch 2 HP.
+- **Every enemy attack hit** goes through the Witch's Block first, then mushroom
+  HP, then Witch HP. Block is shared: nothing separates yours from his. A hit
+  that kills the mushroom still spills through, and subsequent hits go straight
+  to the Witch. Enemy debuffs still affect the Witch. Poison ticking on the
+  Witch and direct HP loss bypass the mushroom. Example: with 5 Witch Block
+  and 5 mushroom HP, a 12-damage hit kills the mushroom and costs the Witch
+  2 HP.
 - **Growth.** Like the Witch, Mush gains the same amount of current and max
   HP, so his missing HP stays the same. Seed Bed takes him from **5/5 to
   7/7** or from **1/5 to 3/7**. If he is absent, a growth card plants him
@@ -29,11 +30,10 @@ Witch-only relics, including her starter.
   him at **2/2**. Planting and growth do not trigger healing effects. The
   starter relic grows Mush by **1 at the start of each turn after turn
   one** while he is alive.
-- **Tending.** Mushroom Block normally clears at the start of the Witch's
-  turn. Healing cannot exceed max HP.
+- **Tending.** Healing cannot exceed max HP.
 - **Replanting.** At 0 HP Mush is gone until a card plants him again.
   Cards that say “Plant Mush” default to 5/5; growth cards use their
-  stated amount. He starts with no Block or previous growth. Spore
+  stated amount. He starts with no previous growth. Spore
   already on enemies stays. Neither growth nor Spore carries between fights.
 - **Health scaling.** “Mush's HP” means current HP unless the card says max
   HP. Read it when resolving the effect. Scaling attacks use normal damage
@@ -58,8 +58,8 @@ Witch-only relics, including her starter.
 A compact combat readout:
 
 ```text
-THE WITCH  52/64 HP  [3 Block]     MUSHROOM  7/11 HP  [4 Block]
-                                     Intercepts enemy attacks
+THE WITCH  52/64 HP  [3 Block]     MUSHROOM  7/11 HP
+                                     Takes hits once Block is gone
 ```
 
 ## Cards
@@ -84,14 +84,14 @@ If he’s absent, plant him with that much current and max HP.”
 
 | Card         | Type   | Cost | Card face                                        |
 | ------------ | ------ | ---- | ------------------------------------------------ |
-| Bark Tea     | Skill  | 1    | Grow Mush 2. He gains 4 Block.                   |
+| Bark Tea     | Skill  | 1    | Grow Mush 2. Gain 4 Block.                       |
 | Mulch        | Skill  | 0    | Grow Mush 2. Exhaust.                            |
 | Gill Volley  | Attack | 1    | Mush deals 2 + his HP damage.                    |
 | Puffball     | Attack | 1    | Deal 3 damage and 1 Spore to all.                |
 | Rain Jar     | Skill  | 1    | Grow Mush 3. Draw 1.                             |
 | Understory   | Skill  | 1    | Gain 3 + Mush HP Block.                          |
 | Compost Dart | Attack | 0    | Deal 3 damage. If target has Spore, grow Mush 1. |
-| Root Stitch  | Skill  | 1    | Plant Mush if absent. He gains 4 Block.          |
+| Root Stitch  | Skill  | 1    | Plant Mush if absent. Gain 4 Block.              |
 | Crooked Stem | Attack | 1    | Deal 5 damage. Apply 1 Weak.                     |
 
 ### Uncommon (8)
@@ -100,8 +100,8 @@ If he’s absent, plant him with that much current and max HP.”
 | -------------- | ------ | ---- | ----------------------------------------------- |
 | Sporeglass     | Attack | 1    | Mush deals 5 damage. Apply ½ his HP as Spore.   |
 | Root Cellar    | Skill  | 2    | Grow Mush 5.                                    |
-| Nightcap       | Skill  | 1    | Apply 3 Spore. Mush gains 5 Block.              |
-| Capstone       | Skill  | 1    | Mush gains Block equal to his HP.               |
+| Nightcap       | Skill  | 1    | Apply 3 Spore. Gain 5 Block.                    |
+| Capstone       | Skill  | 1    | Gain Block equal to Mush HP.                    |
 | Fairy Ring     | Power  | 1    | Your turn end: with Mush, apply 1 Spore to all. |
 | Mushroom Milk  | Skill  | 0    | Heal Mush 3. Draw 1. Exhaust.                   |
 | Rot Sling      | Attack | 2    | Deal 9 damage and 2 Spore to all.               |
@@ -111,7 +111,7 @@ If he’s absent, plant him with that much current and max HP.”
 
 | Card          | Type   | Cost | Card face                                             |
 | ------------- | ------ | ---- | ----------------------------------------------------- |
-| Giant Parasol | Skill  | 2    | You and Mush each gain ½ his max HP as Block.         |
+| Giant Parasol | Skill  | 2    | Gain Block equal to Mush max HP.                      |
 | Black Morel   | Attack | 2    | Mush deals 8 + 2× his HP damage. Remove him. Exhaust. |
 | Ring of Rot   | Power  | 2    | Card heals Mush: apply 2 Spore to all.                |
 | Last Spore    | Skill  | 1    | Retain. Plant if gone. Full heal, +8 Block. Exhaust.  |
@@ -119,11 +119,11 @@ If he’s absent, plant him with that much current and max HP.”
 
 - **Requires Mush:** Understory, Capstone, Mushroom Milk, Giant Parasol,
   and mushroom attacks. Unmarked attacks come from the Witch.
-- Bark Tea grows Mush before giving him Block. Compost Dart can plant
+- Bark Tea grows Mush before giving Block. Compost Dart can plant
   Mush through growth if its target has Spore.
 - Root Stitch and Last Spore finish their effects after planting Mush
-  if absent. Last Spore heals him to full before giving him Block.
-- Nightcap is playable without Mush. Its Block does nothing if he is absent.
+  if absent. Last Spore heals him to full before giving Block.
+- Nightcap is playable without Mush.
 - Hedge of Gills triggers only when an attack hit costs Mush HP.
   Ring of Rot triggers on each card heal that restores any HP.
 - Thorns trigger on every enemy attack hit, including hits Mush absorbs.
@@ -145,18 +145,18 @@ and sacrifice cards that already have it.
 | Seed Bed       | Growth: 2 → 3.                                       |
 | Spore Shot     | Damage: 4 → 5. Spore: 2 → 3.                         |
 | Mush Jab       | Base damage: 1 → 2.                                  |
-| Bark Tea       | Mush Block: 4 → 6.                                   |
+| Bark Tea       | Block: 4 → 6.                                        |
 | Mulch          | Growth: 2 → 3.                                       |
 | Gill Volley    | Flat damage: 2 → 4. Still adds Mush's current HP.    |
 | Puffball       | Damage: 3 → 4. Spore: 1 → 2.                         |
 | Rain Jar       | Draw: 1 → 2.                                         |
 | Understory     | Flat Block: 3 → 6. Still adds Mush's current HP.     |
 | Compost Dart   | Growth on a target with Spore: 1 → 2.                |
-| Root Stitch    | Mush Block: 4 → 7.                                   |
+| Root Stitch    | Block: 4 → 7.                                        |
 | Crooked Stem   | Damage: 5 → 6. Weak: 1 → 2.                          |
 | Sporeglass     | Flat damage: 5 → 8. Spore still scales with Mush HP. |
 | Root Cellar    | Cost: 2 → 1.                                         |
-| Nightcap       | Spore: 3 → 4. Mush Block: 5 → 6.                     |
+| Nightcap       | Spore: 3 → 4. Block: 5 → 6.                          |
 | Capstone       | Cost: 1 → 0.                                         |
 | Fairy Ring     | Cost: 1 → 0.                                         |
 | Mushroom Milk  | Heal: 3 → 5.                                         |
@@ -165,7 +165,7 @@ and sacrifice cards that already have it.
 | Giant Parasol  | Cost: 2 → 1.                                         |
 | Black Morel    | Flat damage: 8 → 14. Still adds twice Mush's HP.     |
 | Ring of Rot    | Spore per trigger: 2 → 3.                            |
-| Last Spore     | Mush Block: 8 → 12.                                  |
+| Last Spore     | Block: 8 → 12.                                       |
 | Nettle Cap     | Thorns: 2 → 3.                                       |
 
 ## Witch-only relics (10)
@@ -173,21 +173,21 @@ and sacrifice cards that already have it.
 | Relic         | Rarity   | Effect                                           |
 | ------------- | -------- | ------------------------------------------------ |
 | Tin Terrarium | Starter  | Combat start: plant a 5/5 mushroom. At the start |
-|               |          | of each later turn, if it is gone, it returns at |
-|               |          | 1 HP.                                            |
-| Dew Vial      | Common   | Whenever you plant a mushroom, give it 3 Block.  |
+|               |          | of each later turn, grow it by 1 if alive.       |
+| Dew Vial      | Common   | Whenever you plant a mushroom, gain 3 Block.     |
 | Cork Waterer  | Common   | At turn start, heal the mushroom for 3 if it     |
 |               |          | lost HP to an attack on the last enemy turn.     |
 | Cap Hook      | Common   | Whenever an enemy kills your mushroom, gain 4    |
 |               |          | Block after that hit resolves.                   |
 | Root Spindle  | Uncommon | Excess mushroom healing from cards becomes       |
-|               |          | an equal amount of mushroom Block.               |
+|               |          | an equal amount of Block for you.                |
 | Spore Sieve   | Uncommon | While the mushroom is alive, whenever you apply  |
 |               |          | Spore to an enemy, apply 2 more.                 |
 | Clay Planter  | Uncommon | Each replant starts at 8/8 HP.                   |
-| Rain Catcher  | Rare     | Mushroom keeps its Block at turn start.          |
-| Amber Gills   | Rare     | Whenever the mushroom blocks all damage from     |
-|               |          | an attack hit, apply 3 Spore to its attacker.    |
+| Rain Catcher  | Rare     | Keep up to 4 Block at the start of your turn.    |
+| Amber Gills   | Rare     | Whenever your Block stops an entire attack hit   |
+|               |          | while the mushroom is out, apply 3 Spore to the  |
+|               |          | attacker.                                        |
 | Hollow Acorn  | Rare     | Whenever an enemy kills the mushroom, put        |
 |               |          | a Seed Bed that Exhausts into your hand.         |
 

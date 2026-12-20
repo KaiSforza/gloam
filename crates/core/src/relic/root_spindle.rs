@@ -1,6 +1,7 @@
 use super::{Rarity, Relic, RelicId};
 use crate::character::Character;
 use crate::combat::Combat;
+use crate::event::Combatant;
 
 pub struct RootSpindle;
 
@@ -12,7 +13,7 @@ impl Relic for RootSpindle {
         "Root Spindle"
     }
     fn description(&self) -> &'static str {
-        "Excess healing from cards gives Mush that much Block."
+        "Excess healing from cards gives you that much Block."
     }
     fn rarity(&self) -> Rarity {
         Rarity::Uncommon
@@ -25,7 +26,7 @@ impl Relic for RootSpindle {
     }
 
     fn on_mush_overheal(&self, c: &mut Combat, excess: i32) {
-        c.give_mush_block(excess);
+        c.gain_block(Combatant::Player, excess);
         c.relic_triggered(self.id());
     }
 }

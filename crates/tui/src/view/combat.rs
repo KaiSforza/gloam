@@ -413,13 +413,13 @@ fn draw_mush(
         };
         lines.push(Line::styled(format!("{:offset$}{row}", ""), fg(color)));
     }
-    lines.push(health_bar(mush.hp, mush.max_hp, mush.block, 0, None));
+    lines.push(health_bar(mush.hp, mush.max_hp, 0, 0, None));
     lines.push(centered_line(vec![Span::styled(
         format!("Mush {}/{}", mush.hp, mush.max_hp),
         bold(theme::GOOD),
     )]));
     lines.push(centered_line(vec![Span::styled(
-        "Intercepts attacks",
+        "Takes hits once your Block is gone",
         fg(theme::DIM),
     )]));
     f.render_widget(Paragraph::new(lines), rect);

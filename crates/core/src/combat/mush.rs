@@ -8,7 +8,6 @@ use crate::status::Status;
 pub struct Mush {
     pub hp: i32,
     pub max_hp: i32,
-    pub block: i32,
     hurt_by_attack: bool,
 }
 
@@ -38,7 +37,6 @@ impl Combat {
         self.mush = Some(Mush {
             hp,
             max_hp: hp,
-            block: 0,
             hurt_by_attack: false,
         });
         self.report_mush_change(None);
@@ -53,14 +51,6 @@ impl Combat {
             self.report_mush_change(before);
         } else {
             self.plant_mush(amount);
-        }
-    }
-
-    pub(crate) fn give_mush_block(&mut self, block: i32) {
-        let before = self.mush;
-        if let Some(mush) = &mut self.mush {
-            mush.block += block;
-            self.report_mush_change(before);
         }
     }
 
@@ -90,16 +80,6 @@ impl Combat {
         }
     }
 
-    pub(super) fn clear_mush_block(&mut self) {
-        let before = self.mush;
-        if let Some(mush) = &mut self.mush
-            && !self.relics.iter().any(|id| id.def().keeps_mush_block())
-        {
-            mush.block = 0;
-            self.report_mush_change(before);
-        }
-    }
-
     pub(super) fn remove_mush(&mut self) {
         let before = self.mush.take();
         self.report_mush_change(before);
@@ -117,28 +97,35 @@ impl Combat {
         }
     }
 
+    /// Block soaks an attack first, then Mush, then you.
     fn resolve_enemy_hit(&mut self, enemy: usize, amount: i32) {
-        let before = self.mush;
-        let Some(mush) = &mut self.mush else {
+        if self.mush.is_none() {
             self.hit(Combatant::Player, amount, false);
             return;
-        };
-        let blocked = mush.block.min(amount);
-        mush.block -= blocked;
-        let hp_loss = mush.hp.min(amount - blocked);
+        }
+        let blocked = self.player.block.min(amount);
+        if blocked == amount {
+            self.hit(Combatant::Player, amount, false);
+            self.each_relic(|r, c| r.on_mush_blocked_hit(c, enemy));
+            return;
+        }
+        if blocked > 0 {
+            self.hit(Combatant::Player, blocked, false);
+        }
+        let amount = amount - blocked;
+        let before = self.mush;
+        let Some(mush) = &mut self.mush else { return };
+        let hp_loss = mush.hp.min(amount);
         mush.hp -= hp_loss;
         mush.hurt_by_attack |= hp_loss > 0;
         let killed = mush.hp == 0;
         self.report_mush_change(before);
-        if blocked > 0 && blocked == amount {
-            self.each_relic(|r, c| r.on_mush_blocked_hit(c, enemy));
-        }
         if hp_loss > 0 {
             self.spore_from_power(Status::HedgeOfGills, &[enemy]);
         }
         if killed {
             self.mush = None;
-            let overflow = amount - blocked - hp_loss;
+            let overflow = amount - hp_loss;
             if overflow > 0 {
                 self.hit(Combatant::Player, overflow, false);
             }

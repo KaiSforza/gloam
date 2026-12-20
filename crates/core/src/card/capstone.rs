@@ -19,7 +19,7 @@ impl CardSpec for Capstone {
             1,
             CardKind::Skill,
             CardTarget::None,
-            vec![Effect::MushBlockFromHp],
+            vec![Effect::BlockFromMush(0)],
         )
     }
     fn upgrade(&self, d: &mut CardDef) {

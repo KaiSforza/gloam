@@ -872,7 +872,6 @@ impl Combat {
         }
         let kept = self.player.statuses.get(Status::Steadfast).max(0);
         self.player.block = self.player.block.min(kept);
-        self.clear_mush_block();
         // Energized adds, Drained takes away; either way it is spent. You never start
         // below 0.
         let charge = self.player.statuses.get(Status::Energized);
@@ -1029,22 +1028,14 @@ impl Combat {
                 }
             }
             Effect::PlantMush => self.plant_mush(5),
-            Effect::MushBlock(n) => self.give_mush_block(n),
             Effect::BlockFromMush(n) => {
                 if let Some(mush) = self.mush {
                     self.gain_block(Combatant::Player, n + mush.hp);
                 }
             }
-            Effect::MushBlockFromHp => {
-                if let Some(mush) = self.mush {
-                    self.give_mush_block(mush.hp);
-                }
-            }
             Effect::Parasol => {
                 if let Some(mush) = self.mush {
-                    let block = (mush.max_hp + 1) / 2;
-                    self.gain_block(Combatant::Player, block);
-                    self.give_mush_block(block);
+                    self.gain_block(Combatant::Player, mush.max_hp);
                 }
             }
             Effect::HealMush(n) => self.heal_mush(n, true),

@@ -19,11 +19,11 @@ impl CardSpec for RootStitch {
             1,
             CardKind::Skill,
             CardTarget::None,
-            vec![Effect::PlantMush, Effect::MushBlock(4)],
+            vec![Effect::PlantMush, Effect::Block(4)],
         )
     }
     fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![Effect::PlantMush, Effect::MushBlock(7)];
+        d.effects = vec![Effect::PlantMush, Effect::Block(7)];
     }
     fn art(&self) -> [&'static str; 5] {
         ["    ╭──╮", "    ╰┬─╯", "     │", "  ╲  │  ╱", "  ═╪═╧═╪══"]

@@ -12,7 +12,7 @@ impl Relic for AmberGills {
         "Amber Gills"
     }
     fn description(&self) -> &'static str {
-        "When Mush blocks an entire attack hit, apply 3 Spore to the attacker."
+        "When your Block stops an entire attack hit while Mush is out, apply 3 Spore to the attacker."
     }
     fn rarity(&self) -> Rarity {
         Rarity::Rare

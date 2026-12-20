@@ -137,9 +137,7 @@ pub enum Effect {
     GrowMush(i32),
     GrowMushIfSpore(i32),
     PlantMush,
-    MushBlock(i32),
     BlockFromMush(i32),
-    MushBlockFromHp,
     Parasol,
     HealMush(i32),
     HealMushFully,
@@ -472,10 +470,9 @@ impl CardDef {
                 vec![text(format!("If target has Spore, grow Mush {n}."))]
             }
             Effect::PlantMush => vec![text("Plant Mush if absent.")],
-            Effect::MushBlock(n) => vec![text(format!("Mush gains {n} Block."))],
+            Effect::BlockFromMush(0) => vec![text("Gain Block equal to Mush HP.")],
             Effect::BlockFromMush(n) => vec![text(format!("Gain {n} + Mush HP Block."))],
-            Effect::MushBlockFromHp => vec![text("Mush gains Block equal to his HP.")],
-            Effect::Parasol => vec![text("You and Mush each gain ½ his max HP as Block.")],
+            Effect::Parasol => vec![text("Gain Block equal to Mush max HP.")],
             Effect::HealMush(n) => vec![text(format!("Heal Mush {n}."))],
             Effect::HealMushFully => vec![text("Full heal,")],
             Effect::RemoveMush => vec![text("Remove him.")],
@@ -602,30 +599,21 @@ impl CardDef {
                     i += 2;
                     continue;
                 }
-                [Effect::GrowMush(n), Effect::MushBlock(block), ..] => {
-                    sentences.push(vec![text(format!(
-                        "Grow Mush {n}. He gains {block} Block."
-                    ))]);
-                    i += 2;
-                    continue;
-                }
                 [
                     Effect::PlantMush,
                     Effect::HealMushFully,
-                    Effect::MushBlock(block),
+                    Effect::Block(block),
                     ..,
                 ] => {
-                    sentences.push(vec![text(format!(
-                        "Plant if gone. Full heal, +{block} Block."
-                    ))]);
+                    sentences.push(vec![
+                        text("Plant if gone. Full heal, +"),
+                        Segment::Number {
+                            shown: calc_block(block, player),
+                            base: block,
+                        },
+                        text(" Block."),
+                    ]);
                     i += 3;
-                    continue;
-                }
-                [Effect::PlantMush, Effect::MushBlock(block), ..] => {
-                    sentences.push(vec![text(format!(
-                        "Plant Mush if absent. He gains {block} Block."
-                    ))]);
-                    i += 2;
                     continue;
                 }
                 _ => {}
@@ -796,7 +784,6 @@ impl CardDef {
                 effect,
                 Effect::MushAttack { .. }
                     | Effect::BlockFromMush(_)
-                    | Effect::MushBlockFromHp
                     | Effect::Parasol
                     | Effect::HealMush(_)
             )

@@ -19,21 +19,13 @@ impl CardSpec for LastSpore {
             1,
             CardKind::Skill,
             CardTarget::None,
-            vec![
-                Effect::PlantMush,
-                Effect::HealMushFully,
-                Effect::MushBlock(8),
-            ],
+            vec![Effect::PlantMush, Effect::HealMushFully, Effect::Block(8)],
         )
         .retain()
         .exhaust()
     }
     fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![
-            Effect::PlantMush,
-            Effect::HealMushFully,
-            Effect::MushBlock(12),
-        ];
+        d.effects = vec![Effect::PlantMush, Effect::HealMushFully, Effect::Block(12)];
     }
     fn art(&self) -> [&'static str; 5] {
         ["     ✦", "     ◦", "    ╭─╮", "   ╰─┬─╯", "   ▒▒┴▒▒"]

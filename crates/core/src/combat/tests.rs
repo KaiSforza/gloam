@@ -48,15 +48,15 @@ fn witch_starts_with_mush_and_her_own_cards() {
 }
 
 #[test]
-fn the_terrarium_replants_a_dead_mush_at_one_hp_each_turn_and_never_grows_him() {
+fn the_terrarium_grows_a_living_mush_and_does_not_replant_a_dead_one() {
     let mut c = fight(&[LEECH]);
     c.relics = vec![RelicId::TinTerrarium];
     c.plant_mush(5);
     c.start_player_turn();
-    assert_eq!(c.mush().map(|mush| mush.max_hp), Some(5));
+    assert_eq!(c.mush().map(|mush| mush.max_hp), Some(6));
     c.remove_mush();
     c.start_player_turn();
-    assert_eq!(c.mush().map(|mush| (mush.hp, mush.max_hp)), Some((1, 1)));
+    assert!(c.mush().is_none());
 }
 
 #[test]
@@ -122,8 +122,7 @@ fn lethal_overflow_resolves_before_cap_hook_and_subsequent_hits_skip_mush() {
     let mut c = fight(&[LEECH]);
     c.relics = vec![RelicId::CapHook, RelicId::HollowAcorn];
     c.plant_mush(5);
-    c.give_mush_block(2);
-    c.player.block = 3;
+    c.player.block = 5;
     c.enemy_attack_hit(0, 12);
     assert_eq!((c.player.hp, c.player.block), (78, 4));
     assert!(c.mush().is_none());
@@ -135,6 +134,26 @@ fn lethal_overflow_resolves_before_cap_hook_and_subsequent_hits_skip_mush() {
     assert!(seed.def().exhaust);
     c.enemy_attack_hit(0, 6);
     assert_eq!((c.player.hp, c.player.block), (76, 0));
+}
+
+#[test]
+fn attacks_hit_block_first_then_mush_then_you() {
+    let mut c = fight(&[LEECH]);
+    c.plant_mush(5);
+    c.player.block = 4;
+    c.enemy_attack_hit(0, 3);
+    assert_eq!(
+        (c.player.block, c.mush().unwrap().hp, c.player.hp),
+        (1, 5, 80)
+    );
+    c.enemy_attack_hit(0, 4);
+    assert_eq!(
+        (c.player.block, c.mush().unwrap().hp, c.player.hp),
+        (0, 2, 80)
+    );
+    c.enemy_attack_hit(0, 6);
+    assert!(c.mush().is_none());
+    assert_eq!(c.player.hp, 76, "Block, then Mush, then the overflow");
 }
 
 #[test]
@@ -161,10 +180,10 @@ fn mushroom_milk_triggers_ring_of_rot_and_spindle_only_for_their_share() {
     c.enemy_attack_hit(0, 1);
     set_hand(&mut c, &[CardId::MushroomMilk, CardId::MushroomMilk]);
     play(&mut c, 0, None);
-    assert_eq!(c.mush().map(|mush| (mush.hp, mush.block)), Some((5, 2)));
+    assert_eq!((c.mush().map(|mush| mush.hp), c.player.block), (Some(5), 2));
     assert_eq!(c.enemies[0].statuses.get(Status::Spore), 4);
     play(&mut c, 0, None);
-    assert_eq!(c.mush().unwrap().block, 5);
+    assert_eq!(c.player.block, 5);
     assert_eq!(c.enemies[0].statuses.get(Status::Spore), 4);
 }
 
@@ -186,19 +205,22 @@ fn witch_relics_apply_to_the_right_plant_and_hit() {
             RelicId::AmberGills,
         ],
     );
-    assert_eq!(c.mush().map(|m| (m.hp, m.max_hp, m.block)), Some((5, 5, 3)));
+    assert_eq!(c.mush().map(|m| (m.hp, m.max_hp)), Some((5, 5)));
+    assert_eq!(c.player.block, 3);
     c.enemy_attack_hit(0, 2);
     assert_eq!(c.enemies[0].statuses.get(Status::Spore), 3);
     c.enemy_attack_hit(0, 1);
     c.enemy_attack_hit(0, 3);
     assert_eq!(c.mush().unwrap().hp, 2);
-    c.give_mush_block(2);
+    c.player.block = 2;
     c.start_player_turn();
-    assert_eq!(c.mush().map(|m| (m.hp, m.max_hp, m.block)), Some((5, 5, 2)));
+    assert_eq!(c.mush().map(|m| (m.hp, m.max_hp)), Some((6, 6)));
+    assert_eq!(c.player.block, 2);
     c.enemy_attack_hit(0, 8);
     set_hand(&mut c, &[CardId::SeedBed]);
     play(&mut c, 0, None);
-    assert_eq!(c.mush().map(|m| (m.hp, m.max_hp, m.block)), Some((8, 8, 3)));
+    assert_eq!(c.mush().map(|m| (m.hp, m.max_hp)), Some((8, 8)));
+    assert_eq!(c.player.block, 3);
     assert_eq!(c.enemies[0].statuses.get(Status::Spore), 6);
 }
 
@@ -2650,11 +2672,11 @@ fn thorns_reflect_when_the_mushroom_takes_the_hit() {
     c.enemies[0].intent = EnemyMove::LeechBite;
     c.player.statuses.add(Status::Thorns, 2);
     c.plant_mush(10);
-    c.give_mush_block(2);
+    c.player.block = 2;
     c.apply(Action::EndTurn).unwrap();
-    assert_eq!(c.player.hp, 80, "the Mush absorbed the whole hit");
+    assert_eq!(c.player.hp, 80, "Block and the Mush absorbed the whole hit");
     let mush = c.mush().expect("the Mush survives");
-    assert_eq!((mush.hp, mush.block), (10 - 3, 0), "Block gone, HP lost");
+    assert_eq!(mush.hp, 10 - 3, "Block went first, then Mush HP");
     assert_eq!(c.enemies[0].hp, 48, "attacker lost the 2 Thorns");
 }
 

@@ -485,10 +485,7 @@ fn combat_text(ui: &CombatUi) -> Vec<String> {
         statuses_text(&p.statuses)
     ));
     if let Some(mush) = c.mush() {
-        out.push(format!(
-            "Mush: HP {}/{}  Block {}",
-            mush.hp, mush.max_hp, mush.block
-        ));
+        out.push(format!("Mush: HP {}/{}", mush.hp, mush.max_hp));
     }
     out.push("Enemies:".into());
     for (i, e) in c.enemies.iter().enumerate().filter(|(_, e)| e.is_alive()) {

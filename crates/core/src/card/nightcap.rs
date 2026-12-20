@@ -25,7 +25,7 @@ impl CardSpec for Nightcap {
                     status: Status::Spore,
                     amount: 3,
                 },
-                Effect::MushBlock(5),
+                Effect::Block(5),
             ],
         )
     }
@@ -35,7 +35,7 @@ impl CardSpec for Nightcap {
                 status: Status::Spore,
                 amount: 4,
             },
-            Effect::MushBlock(6),
+            Effect::Block(6),
         ];
     }
     fn art(&self) -> [&'static str; 5] {

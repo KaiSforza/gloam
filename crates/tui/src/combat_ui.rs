@@ -138,7 +138,6 @@ pub fn describe(kinds: &[EnemyKind], event: &Event) -> Option<String> {
             (Some(before), Some(after)) if after.hp != before.hp => {
                 format!("Mush: {:+} HP.", after.hp - before.hp)
             }
-            (Some(before), Some(after)) => format!("Mush: {:+} Block.", after.block - before.block),
             _ => return None,
         },
         Event::MushAttacked { enemy } => format!("Mush strikes {}.", label_in(kinds, *enemy)),

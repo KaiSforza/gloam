@@ -19,11 +19,11 @@ impl CardSpec for BarkTea {
             1,
             CardKind::Skill,
             CardTarget::None,
-            vec![Effect::GrowMush(2), Effect::MushBlock(4)],
+            vec![Effect::GrowMush(2), Effect::Block(4)],
         )
     }
     fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![Effect::GrowMush(2), Effect::MushBlock(6)];
+        d.effects = vec![Effect::GrowMush(2), Effect::Block(6)];
     }
     fn art(&self) -> [&'static str; 5] {
         ["   ˙  ·", " ╭─╯ ╭─╮", " │   ╰┬╯", " ╰╮▒▒▒│╭╯", "  ╰────╯"]

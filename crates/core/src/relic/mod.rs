@@ -194,9 +194,6 @@ pub trait Relic: Send + Sync {
     fn mush_replant_hp(&self, hp: i32) -> i32 {
         hp
     }
-    fn keeps_mush_block(&self) -> bool {
-        false
-    }
 }
 
 /// The key for a relic: small, copyable and saved with the run. Everything else
