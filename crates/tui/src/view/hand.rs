@@ -90,8 +90,9 @@ fn squeeze(n: usize) -> u16 {
 
 /// The left edge of every card. A card normally leaves a column between it and the next; a
 /// big hand squeezes that away and overlaps. Around the focus the cards open up, so they
-/// overlap less there: the two gaps beside it fully, the next two halfway. The focus card
-/// itself stays where it would be at rest, so it does not move when it takes the focus.
+/// overlap less there: the two gaps beside it fully, the next two halfway. The row is kept
+/// centered, so a card in the middle stays where it rests and one near an end moves a few
+/// columns.
 fn positions(n: usize, focus: Option<usize>, width: u16) -> Vec<u16> {
     let gaps = n as u16 - 1;
     let squeeze = squeeze(n);
@@ -116,17 +117,22 @@ fn positions(n: usize, focus: Option<usize>, width: u16) -> Vec<u16> {
             _ => 0,
         }
     };
-    let mut xs = vec![0u16; n];
-    xs[focus] = at_rest(focus);
+    let mut xs = vec![0i32; n];
+    xs[focus] = i32::from(at_rest(focus));
     for i in focus + 1..n {
-        xs[i] = xs[i - 1] + step(i - 1);
+        xs[i] = xs[i - 1] + i32::from(step(i - 1));
     }
     for i in (0..focus).rev() {
-        xs[i] = xs[i + 1].saturating_sub(step(i));
+        xs[i] = xs[i + 1] - i32::from(step(i));
     }
-    // Never off the edge of the area.
-    let last = width.saturating_sub(CARD_W);
-    xs.iter().map(|x| (*x).min(last)).collect()
+    // The opened-up row is wider than at rest, and more on one side when the focus is near
+    // an end: keep the whole row centered in the area.
+    let span = xs[n - 1] + i32::from(CARD_W) - xs[0];
+    let shift = (i32::from(width) - span) / 2 - xs[0];
+    let last = i32::from(width.saturating_sub(CARD_W));
+    xs.iter()
+        .map(|x| (x + shift).clamp(0, last) as u16)
+        .collect()
 }
 
 /// Lay out the hand. `rows` has one entry per card, `focus` is the card pointed at (or

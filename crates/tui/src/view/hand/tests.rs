@@ -179,12 +179,25 @@ fn cards_overlap_less_around_the_focus() {
 }
 
 #[test]
-fn the_focus_card_does_not_move_when_it_takes_the_focus() {
-    let rest = layout(&hand_of(10), None, false, 150);
-    for focus in 0..10 {
-        let l = layout(&hand_of(10), Some(focus), false, 150);
-        assert_eq!(l.slots[focus].x, rest.slots[focus].x, "card {focus}");
+fn the_row_stays_centered_whichever_card_has_the_focus() {
+    for n in 2..=10 {
+        for focus in std::iter::once(None).chain((0..n).map(Some)) {
+            let l = layout(&hand_of(n), focus, false, 150);
+            let left = l.slots[0].x;
+            let right = 150 - (l.slots[n - 1].x + CARD_W);
+            assert!(
+                left.abs_diff(right) <= 1,
+                "{n} cards, {focus:?}: {left} / {right}"
+            );
+        }
     }
+}
+
+#[test]
+fn a_card_in_the_middle_stays_where_it_rests_when_it_takes_the_focus() {
+    let rest = layout(&hand_of(9), None, false, 150);
+    let l = layout(&hand_of(9), Some(4), false, 150);
+    assert_eq!(l.slots[4].x, rest.slots[4].x);
 }
 
 #[test]
