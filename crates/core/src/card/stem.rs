@@ -16,8 +16,8 @@ impl CardSpec for Stem {
     fn def(&self) -> CardDef {
         CardDef::new("Stem", 1, CardKind::Attack, CardTarget::Enemy, vec![])
     }
-    fn script(&self, up: bool, s: &mut Script) {
-        s.damage(if up { 8 } else { 6 }, 1);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.damage(if up > 0 { 8 } else { 6 }, 1);
     }
     fn art(&self) -> [&'static str; 5] {
         ["  ╭───╮", " ╱ · · ╲", " ╰─┬─┤━━━╸", "   │││", "  ╱─┴─╲"]

@@ -18,10 +18,10 @@ impl CardSpec for LastSpore {
             .retain()
             .exhaust()
     }
-    fn script(&self, up: bool, s: &mut Script) {
+    fn script(&self, up: u32, s: &mut Script) {
         s.grow_mush(5)
             .heal_mush_fully()
-            .block(if up { 12 } else { 8 });
+            .block(if up > 0 { 12 } else { 8 });
     }
     fn art(&self) -> [&'static str; 5] {
         ["     ✦", "     ◦", "    ╭─╮", "   ╰─┬─╯", "   ▒▒┴▒▒"]

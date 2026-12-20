@@ -30,7 +30,7 @@ impl CardSpec for Capstone {
     fn def(&self) -> CardDef {
         CardDef::new("Capstone", 1, CardKind::Skill, CardTarget::None, vec![])
     }
-    fn script(&self, _up: bool, s: &mut Script) {
+    fn script(&self, _up: u32, s: &mut Script) {
         s.custom(&BLOCK_FROM_MUSH_HP, 0);
     }
     fn upgrade(&self, d: &mut CardDef) {

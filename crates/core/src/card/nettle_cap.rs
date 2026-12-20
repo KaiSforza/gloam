@@ -17,8 +17,8 @@ impl CardSpec for NettleCap {
     fn def(&self) -> CardDef {
         CardDef::new("Nettle Cap", 1, CardKind::Power, CardTarget::None, vec![])
     }
-    fn script(&self, up: bool, s: &mut Script) {
-        s.apply_self(Status::Thorns, if up { 3 } else { 2 })
+    fn script(&self, up: u32, s: &mut Script) {
+        s.apply_self(Status::Thorns, if up > 0 { 3 } else { 2 })
             .grow_mush(1);
     }
     fn art(&self) -> [&'static str; 5] {

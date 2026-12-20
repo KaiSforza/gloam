@@ -16,8 +16,8 @@ impl CardSpec for RootStitch {
     fn def(&self) -> CardDef {
         CardDef::new("Root Stitch", 1, CardKind::Skill, CardTarget::None, vec![])
     }
-    fn script(&self, up: bool, s: &mut Script) {
-        s.grow_mush(5).block(if up { 7 } else { 4 });
+    fn script(&self, up: u32, s: &mut Script) {
+        s.grow_mush(5).block(if up > 0 { 7 } else { 4 });
     }
     fn art(&self) -> [&'static str; 5] {
         ["    ╭──╮", "    ╰┬─╯", "     │", "  ╲  │  ╱", "  ═╪═╧═╪══"]

@@ -16,8 +16,8 @@ impl CardSpec for Mulch {
     fn def(&self) -> CardDef {
         CardDef::new("Mulch", 0, CardKind::Skill, CardTarget::None, vec![]).exhaust()
     }
-    fn script(&self, up: bool, s: &mut Script) {
-        s.grow_mush(if up { 3 } else { 2 });
+    fn script(&self, up: u32, s: &mut Script) {
+        s.grow_mush(if up > 0 { 3 } else { 2 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

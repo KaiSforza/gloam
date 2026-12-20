@@ -31,8 +31,8 @@ impl CardSpec for Sporeglass {
     fn def(&self) -> CardDef {
         CardDef::new("Sporeglass", 1, CardKind::Attack, CardTarget::Enemy, vec![])
     }
-    fn script(&self, up: bool, s: &mut Script) {
-        s.mush_attack(if up { 8 } else { 5 }, 0, 1)
+    fn script(&self, up: u32, s: &mut Script) {
+        s.mush_attack(if up > 0 { 8 } else { 5 }, 0, 1)
             .custom(&SPORE_FROM_MUSH, 0);
     }
     fn art(&self) -> [&'static str; 5] {

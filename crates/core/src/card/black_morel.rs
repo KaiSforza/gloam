@@ -23,8 +23,9 @@ impl CardSpec for BlackMorel {
         )
         .exhaust()
     }
-    fn script(&self, up: bool, s: &mut Script) {
-        s.mush_attack(if up { 14 } else { 8 }, 2, 1).remove_mush();
+    fn script(&self, up: u32, s: &mut Script) {
+        s.mush_attack(if up > 0 { 14 } else { 8 }, 2, 1)
+            .remove_mush();
     }
     fn art(&self) -> [&'static str; 5] {
         [

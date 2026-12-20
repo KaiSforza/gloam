@@ -16,8 +16,8 @@ impl CardSpec for BarkTea {
     fn def(&self) -> CardDef {
         CardDef::new("Bark Tea", 1, CardKind::Skill, CardTarget::None, vec![])
     }
-    fn script(&self, up: bool, s: &mut Script) {
-        s.grow_mush(2).block(if up { 6 } else { 4 });
+    fn script(&self, up: u32, s: &mut Script) {
+        s.grow_mush(2).block(if up > 0 { 6 } else { 4 });
     }
     fn art(&self) -> [&'static str; 5] {
         ["   ˙  ·", " ╭─╯ ╭─╮", " │   ╰┬╯", " ╰╮▒▒▒│╭╯", "  ╰────╯"]

@@ -22,8 +22,8 @@ impl CardSpec for GillVolley {
             vec![],
         )
     }
-    fn script(&self, up: bool, s: &mut Script) {
-        s.mush_attack(if up { 4 } else { 2 }, 1, 1);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.mush_attack(if up > 0 { 4 } else { 2 }, 1, 1);
     }
     fn art(&self) -> [&'static str; 5] {
         [

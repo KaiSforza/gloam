@@ -17,7 +17,7 @@ impl CardSpec for FairyRing {
     fn def(&self) -> CardDef {
         CardDef::new("Fairy Ring", 1, CardKind::Power, CardTarget::None, vec![])
     }
-    fn script(&self, _up: bool, s: &mut Script) {
+    fn script(&self, _up: u32, s: &mut Script) {
         s.apply_self(Status::FairyRing, 1);
     }
     fn upgrade(&self, d: &mut CardDef) {

@@ -17,9 +17,9 @@ impl CardSpec for Nightcap {
     fn def(&self) -> CardDef {
         CardDef::new("Nightcap", 1, CardKind::Skill, CardTarget::Enemy, vec![])
     }
-    fn script(&self, up: bool, s: &mut Script) {
-        s.apply(Status::Spore, if up { 4 } else { 3 })
-            .block(if up { 6 } else { 5 });
+    fn script(&self, up: u32, s: &mut Script) {
+        s.apply(Status::Spore, if up > 0 { 4 } else { 3 })
+            .block(if up > 0 { 6 } else { 5 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

@@ -942,10 +942,11 @@ pub trait CardSpec: Send + Sync {
     /// The card as printed: name, cost, kind, target and keywords. A card that has a
     /// [`CardSpec::script`] leaves its effects empty here.
     fn def(&self) -> CardDef;
-    /// What the card does, once, for the base card or (`up`) the upgraded one. Its
+    /// What the card does, once, for the card at upgrade level `up` (0 is the printed
+    /// card, 1 the first upgrade; a card could one day have more). Its
     /// numbers, base and upgraded, live here. Cards that do not write one list their
     /// effects in [`CardSpec::def`] and change them in [`CardSpec::upgrade`].
-    fn script(&self, _up: bool, _s: &mut Script) {}
+    fn script(&self, _up: u32, _s: &mut Script) {}
     /// Turn the printed card into its upgraded version. Each upgrade is a modest bump
     /// (a few points, one more stack, or a cheaper cost), never a rewrite. Status cards
     /// and curses are never upgraded, so they leave this alone.
@@ -1418,7 +1419,7 @@ impl CardId {
     pub fn def(self) -> CardDef {
         let spec = self.spec();
         let mut d = spec.def();
-        scripted(spec, false, &mut d);
+        scripted(spec, 0, &mut d);
         d
     }
 
@@ -1430,7 +1431,7 @@ impl CardId {
         }
         d.upgraded = true;
         self.spec().upgrade(&mut d);
-        scripted(self.spec(), true, &mut d);
+        scripted(self.spec(), 1, &mut d);
         d
     }
 
@@ -1449,7 +1450,7 @@ impl CardId {
 }
 
 /// Fill in the effects from the card's script, if it has one.
-fn scripted(spec: &dyn CardSpec, up: bool, d: &mut CardDef) {
+fn scripted(spec: &dyn CardSpec, up: u32, d: &mut CardDef) {
     let mut script = Script::default();
     spec.script(up, &mut script);
     if !script.effects.is_empty() {

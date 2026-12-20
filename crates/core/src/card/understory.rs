@@ -30,8 +30,8 @@ impl CardSpec for Understory {
     fn def(&self) -> CardDef {
         CardDef::new("Understory", 1, CardKind::Skill, CardTarget::None, vec![])
     }
-    fn script(&self, up: bool, s: &mut Script) {
-        s.custom(&BLOCK_FROM_MUSH, if up { 6 } else { 3 });
+    fn script(&self, up: u32, s: &mut Script) {
+        s.custom(&BLOCK_FROM_MUSH, if up > 0 { 6 } else { 3 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

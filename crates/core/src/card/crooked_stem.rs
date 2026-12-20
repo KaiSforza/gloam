@@ -23,9 +23,9 @@ impl CardSpec for CrookedStem {
             vec![],
         )
     }
-    fn script(&self, up: bool, s: &mut Script) {
-        s.damage(if up { 6 } else { 5 }, 1)
-            .apply(Status::Weak, if up { 2 } else { 1 });
+    fn script(&self, up: u32, s: &mut Script) {
+        s.damage(if up > 0 { 6 } else { 5 }, 1)
+            .apply(Status::Weak, if up > 0 { 2 } else { 1 });
     }
     fn art(&self) -> [&'static str; 5] {
         ["    ╭╮", "    ╰╮╲", "  ╭──╯│", " ╭╯ ╭─╯", " ╰╴ ╰╴"]

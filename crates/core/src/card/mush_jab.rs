@@ -16,8 +16,8 @@ impl CardSpec for MushJab {
     fn def(&self) -> CardDef {
         CardDef::new("Mush Jab", 1, CardKind::Attack, CardTarget::Enemy, vec![])
     }
-    fn script(&self, up: bool, s: &mut Script) {
-        s.mush_attack(if up { 2 } else { 1 }, 1, 1);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.mush_attack(if up > 0 { 2 } else { 1 }, 1, 1);
     }
     fn art(&self) -> [&'static str; 5] {
         ["    ╭─╮", "   ╭┴─┴╮", "   │◦◦ ├━━╸", "   │▒░ │", "   ╰───╯"]

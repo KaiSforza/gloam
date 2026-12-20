@@ -39,9 +39,9 @@ impl CardSpec for CompostDart {
             vec![],
         )
     }
-    fn script(&self, up: bool, s: &mut Script) {
+    fn script(&self, up: u32, s: &mut Script) {
         s.damage(3, 1)
-            .custom(&GROW_IF_SPORE, if up { 2 } else { 1 });
+            .custom(&GROW_IF_SPORE, if up > 0 { 2 } else { 1 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

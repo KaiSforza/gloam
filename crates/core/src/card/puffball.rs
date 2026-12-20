@@ -23,9 +23,9 @@ impl CardSpec for Puffball {
             vec![],
         )
     }
-    fn script(&self, up: bool, s: &mut Script) {
-        s.damage(if up { 4 } else { 3 }, 1)
-            .apply(Status::Spore, if up { 2 } else { 1 });
+    fn script(&self, up: u32, s: &mut Script) {
+        s.damage(if up > 0 { 4 } else { 3 }, 1)
+            .apply(Status::Spore, if up > 0 { 2 } else { 1 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

@@ -16,7 +16,7 @@ impl CardSpec for RootCellar {
     fn def(&self) -> CardDef {
         CardDef::new("Root Cellar", 2, CardKind::Skill, CardTarget::None, vec![])
     }
-    fn script(&self, _up: bool, s: &mut Script) {
+    fn script(&self, _up: u32, s: &mut Script) {
         s.grow_mush(5);
     }
     fn upgrade(&self, d: &mut CardDef) {

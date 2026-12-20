@@ -17,8 +17,8 @@ impl CardSpec for RingOfRot {
     fn def(&self) -> CardDef {
         CardDef::new("Ring of Rot", 2, CardKind::Power, CardTarget::None, vec![])
     }
-    fn script(&self, up: bool, s: &mut Script) {
-        s.apply_self(Status::RingOfRot, if up { 3 } else { 2 });
+    fn script(&self, up: u32, s: &mut Script) {
+        s.apply_self(Status::RingOfRot, if up > 0 { 3 } else { 2 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

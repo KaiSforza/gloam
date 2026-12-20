@@ -23,9 +23,9 @@ impl CardSpec for RotSling {
             vec![],
         )
     }
-    fn script(&self, up: bool, s: &mut Script) {
-        s.damage(if up { 12 } else { 9 }, 1)
-            .apply(Status::Spore, if up { 3 } else { 2 });
+    fn script(&self, up: u32, s: &mut Script) {
+        s.damage(if up > 0 { 12 } else { 9 }, 1)
+            .apply(Status::Spore, if up > 0 { 3 } else { 2 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

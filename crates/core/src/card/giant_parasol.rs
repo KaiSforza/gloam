@@ -36,7 +36,7 @@ impl CardSpec for GiantParasol {
             vec![],
         )
     }
-    fn script(&self, _up: bool, s: &mut Script) {
+    fn script(&self, _up: u32, s: &mut Script) {
         s.custom(&PARASOL, 0);
     }
     fn upgrade(&self, d: &mut CardDef) {
