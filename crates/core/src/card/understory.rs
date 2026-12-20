@@ -1,7 +1,21 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Custom, Script};
 use crate::character::Character;
+use crate::event::Combatant;
 
 pub struct Understory;
+
+/// Understory's own effect: Block plus Mush's HP.
+const BLOCK_FROM_MUSH: Custom = Custom {
+    name: "understory",
+    text: |n| format!("Gain {n} + Mush HP Block."),
+    needs_mush: true,
+    needs_enemies: false,
+    run: |c, _, n| {
+        if let Some(mush) = c.mush() {
+            c.gain_block(Combatant::Player, n + mush.hp);
+        }
+    },
+};
 
 impl CardSpec for Understory {
     fn id(&self) -> CardId {
@@ -14,16 +28,10 @@ impl CardSpec for Understory {
         Some(Character::Witch)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Understory",
-            1,
-            CardKind::Skill,
-            CardTarget::None,
-            vec![Effect::BlockFromMush(3)],
-        )
+        CardDef::new("Understory", 1, CardKind::Skill, CardTarget::None, vec![])
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![Effect::BlockFromMush(6)];
+    fn script(&self, up: bool, s: &mut Script) {
+        s.custom(&BLOCK_FROM_MUSH, if up { 6 } else { 3 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

@@ -1,7 +1,24 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Custom, Script};
 use crate::character::Character;
+use crate::status::Status;
 
 pub struct CompostDart;
+
+/// Compost Dart's own effect: grow Mush if the target has Spore.
+const GROW_IF_SPORE: Custom = Custom {
+    name: "compost_dart",
+    text: |n| format!("If target has Spore, grow Mush {n}."),
+    needs_mush: false,
+    needs_enemies: false,
+    run: |c, targets, n| {
+        if targets
+            .iter()
+            .any(|&i| c.enemies[i].statuses.get(Status::Spore) > 0)
+        {
+            c.grow_mush(n);
+        }
+    },
+};
 
 impl CardSpec for CompostDart {
     fn id(&self) -> CardId {
@@ -19,17 +36,12 @@ impl CardSpec for CompostDart {
             0,
             CardKind::Attack,
             CardTarget::Enemy,
-            vec![
-                Effect::Damage { amount: 3, hits: 1 },
-                Effect::GrowMushIfSpore(1),
-            ],
+            vec![],
         )
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![
-            Effect::Damage { amount: 3, hits: 1 },
-            Effect::GrowMushIfSpore(2),
-        ];
+    fn script(&self, up: bool, s: &mut Script) {
+        s.damage(3, 1)
+            .custom(&GROW_IF_SPORE, if up { 2 } else { 1 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

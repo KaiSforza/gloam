@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
@@ -15,28 +15,11 @@ impl CardSpec for SporeShot {
         Some(Character::Witch)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Spore Shot",
-            1,
-            CardKind::Attack,
-            CardTarget::Enemy,
-            vec![
-                Effect::Damage { amount: 4, hits: 1 },
-                Effect::Apply {
-                    status: Status::Spore,
-                    amount: 2,
-                },
-            ],
-        )
+        CardDef::new("Spore Shot", 1, CardKind::Attack, CardTarget::Enemy, vec![])
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![
-            Effect::Damage { amount: 5, hits: 1 },
-            Effect::Apply {
-                status: Status::Spore,
-                amount: 3,
-            },
-        ];
+    fn script(&self, up: bool, s: &mut Script) {
+        s.damage(if up { 5 } else { 4 }, 1)
+            .apply(Status::Spore, if up { 3 } else { 2 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

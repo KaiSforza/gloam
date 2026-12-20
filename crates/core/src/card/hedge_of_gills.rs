@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
@@ -20,17 +20,11 @@ impl CardSpec for HedgeOfGills {
             1,
             CardKind::Power,
             CardTarget::None,
-            vec![Effect::ApplySelf {
-                status: Status::HedgeOfGills,
-                amount: 2,
-            }],
+            vec![],
         )
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![Effect::ApplySelf {
-            status: Status::HedgeOfGills,
-            amount: 3,
-        }];
+    fn script(&self, up: bool, s: &mut Script) {
+        s.apply_self(Status::HedgeOfGills, if up { 3 } else { 2 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

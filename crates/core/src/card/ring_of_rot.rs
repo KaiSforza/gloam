@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
@@ -15,22 +15,10 @@ impl CardSpec for RingOfRot {
         Some(Character::Witch)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Ring of Rot",
-            2,
-            CardKind::Power,
-            CardTarget::None,
-            vec![Effect::ApplySelf {
-                status: Status::RingOfRot,
-                amount: 2,
-            }],
-        )
+        CardDef::new("Ring of Rot", 2, CardKind::Power, CardTarget::None, vec![])
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![Effect::ApplySelf {
-            status: Status::RingOfRot,
-            amount: 3,
-        }];
+    fn script(&self, up: bool, s: &mut Script) {
+        s.apply_self(Status::RingOfRot, if up { 3 } else { 2 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

@@ -3,7 +3,7 @@
 //! can't drift apart.
 
 use crate::character::Character;
-use crate::combat::{calc_attack, calc_block};
+use crate::combat::{Combat, calc_attack, calc_block};
 use crate::keyword::{Keyword, split_keywords};
 use crate::status::{Status, Statuses};
 
@@ -129,19 +129,17 @@ pub enum CardTarget {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Effect {
+    /// A card's own code; see [`Custom`].
+    Custom(&'static Custom, i32),
     MushAttack {
         amount: i32,
         hp_multiplier: i32,
         hits: u32,
     },
     GrowMush(i32),
-    GrowMushIfSpore(i32),
-    BlockFromMush(i32),
-    Parasol,
     HealMush(i32),
     HealMushFully,
     RemoveMush,
-    SporeFromMush,
     /// Attack damage, `hits` times on each target.
     Damage {
         amount: i32,
@@ -208,6 +206,96 @@ pub enum Effect {
     DrawExhausted,
     /// Gain as much Energy as the last ExhaustHand exhausted.
     EnergyExhausted,
+}
+
+/// One card's own code for an effect the shared [`Effect`]s do not cover. It lives
+/// in the card's file, next to its numbers: what it does, how its rules text reads,
+/// and what previews need to know about it. `arg` is the card's number for it.
+pub struct Custom {
+    /// Tells customs apart (for comparing and for debugging).
+    pub name: &'static str,
+    pub text: fn(arg: i32) -> String,
+    /// The card does nothing without Mush (it is greyed out when he is gone).
+    pub needs_mush: bool,
+    /// The card needs a chosen or implied enemy.
+    pub needs_enemies: bool,
+    pub run: fn(combat: &mut Combat, targets: &[usize], arg: i32),
+}
+
+impl PartialEq for Custom {
+    fn eq(&self, other: &Custom) -> bool {
+        self.name == other.name
+    }
+}
+
+impl Eq for Custom {}
+
+impl std::fmt::Debug for Custom {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Custom({})", self.name)
+    }
+}
+
+/// What a card does, written once by [`CardSpec::script`]. The same list is read for
+/// the rules text, the previews and the fight itself.
+#[derive(Default)]
+pub struct Script {
+    effects: Vec<Effect>,
+}
+
+impl Script {
+    pub fn effect(&mut self, effect: Effect) -> &mut Self {
+        self.effects.push(effect);
+        self
+    }
+    pub fn custom(&mut self, custom: &'static Custom, arg: i32) -> &mut Self {
+        self.effect(Effect::Custom(custom, arg))
+    }
+    pub fn damage(&mut self, amount: i32, hits: u32) -> &mut Self {
+        self.effect(Effect::Damage { amount, hits })
+    }
+    pub fn damage_from_status(&mut self, status: Status, multiplier: i32) -> &mut Self {
+        self.effect(Effect::DamageFromStatus { status, multiplier })
+    }
+    pub fn block(&mut self, amount: i32) -> &mut Self {
+        self.effect(Effect::Block(amount))
+    }
+    /// Apply a status to the card's target(s).
+    pub fn apply(&mut self, status: Status, amount: i32) -> &mut Self {
+        self.effect(Effect::Apply { status, amount })
+    }
+    pub fn double_status(&mut self, status: Status) -> &mut Self {
+        self.effect(Effect::DoubleStatus { status })
+    }
+    /// Apply a status to you. Power statuses make a card a Power.
+    pub fn apply_self(&mut self, status: Status, amount: i32) -> &mut Self {
+        self.effect(Effect::ApplySelf { status, amount })
+    }
+    pub fn draw(&mut self, n: u32) -> &mut Self {
+        self.effect(Effect::Draw(n))
+    }
+    pub fn energy(&mut self, n: i32) -> &mut Self {
+        self.effect(Effect::Energy(n))
+    }
+    pub fn mush_attack(&mut self, amount: i32, hp_multiplier: i32, hits: u32) -> &mut Self {
+        self.effect(Effect::MushAttack {
+            amount,
+            hp_multiplier,
+            hits,
+        })
+    }
+    pub fn grow_mush(&mut self, n: i32) -> &mut Self {
+        self.effect(Effect::GrowMush(n))
+    }
+    pub fn heal_mush(&mut self, n: i32) -> &mut Self {
+        self.effect(Effect::HealMush(n))
+    }
+    pub fn heal_mush_fully(&mut self) -> &mut Self {
+        self.effect(Effect::HealMushFully)
+    }
+    pub fn remove_mush(&mut self) -> &mut Self {
+        self.effect(Effect::RemoveMush)
+    }
 }
 
 impl Effect {
@@ -464,18 +552,11 @@ impl CardDef {
                     text(format!("{scaled} damage{times}.")),
                 ]
             }
+            Effect::Custom(custom, arg) => vec![text((custom.text)(arg))],
             Effect::GrowMush(n) => vec![text(format!("Grow Mush {n}."))],
-            Effect::GrowMushIfSpore(n) => {
-                vec![text(format!("If target has Spore, grow Mush {n}."))]
-            }
-
-            Effect::BlockFromMush(0) => vec![text("Gain Block equal to Mush HP.")],
-            Effect::BlockFromMush(n) => vec![text(format!("Gain {n} + Mush HP Block."))],
-            Effect::Parasol => vec![text("Gain Block equal to Mush max HP.")],
             Effect::HealMush(n) => vec![text(format!("Heal Mush {n}."))],
             Effect::HealMushFully => vec![text("Full heal,")],
             Effect::RemoveMush => vec![text("Remove him.")],
-            Effect::SporeFromMush => vec![text("Apply ½ his HP as Spore.")],
             Effect::Damage { amount, hits } => {
                 let shown = calc_attack(amount, player, target);
                 let times = if hits == 1 {
@@ -777,21 +858,28 @@ impl CardDef {
         })
     }
 
+    /// Whether Mush is the one who hits (the animations send him at the target).
+    pub fn attacks_with_mush(&self) -> bool {
+        self.effects
+            .iter()
+            .any(|e| matches!(e, Effect::MushAttack { .. }))
+    }
+
     pub fn requires_mush(&self) -> bool {
         self.effects.iter().any(|effect| {
-            matches!(
-                effect,
-                Effect::MushAttack { .. }
-                    | Effect::BlockFromMush(_)
-                    | Effect::Parasol
-                    | Effect::HealMush(_)
-            )
+            if let Effect::Custom(custom, _) = effect {
+                return custom.needs_mush;
+            }
+            matches!(effect, Effect::MushAttack { .. } | Effect::HealMush(_))
         })
     }
 
     /// Whether the card needs a chosen or implied enemy to do anything.
     pub fn needs_enemies(&self) -> bool {
         self.effects.iter().any(|e| {
+            if let Effect::Custom(custom, _) = e {
+                return custom.needs_enemies;
+            }
             matches!(
                 e,
                 Effect::Damage { .. }
@@ -851,8 +939,13 @@ pub trait CardSpec: Send + Sync {
     fn rarity(&self) -> CardRarity;
     /// Whose card it is. `None` means every character can have it (curses and status cards).
     fn character(&self) -> Option<Character>;
-    /// The card as printed: name, cost, kind, target, effects and keywords.
+    /// The card as printed: name, cost, kind, target and keywords. A card that has a
+    /// [`CardSpec::script`] leaves its effects empty here.
     fn def(&self) -> CardDef;
+    /// What the card does, once, for the base card or (`up`) the upgraded one. Its
+    /// numbers, base and upgraded, live here. Cards that do not write one list their
+    /// effects in [`CardSpec::def`] and change them in [`CardSpec::upgrade`].
+    fn script(&self, _up: bool, _s: &mut Script) {}
     /// Turn the printed card into its upgraded version. Each upgrade is a modest bump
     /// (a few points, one more stack, or a cheaper cost), never a rewrite. Status cards
     /// and curses are never upgraded, so they leave this alone.
@@ -1323,7 +1416,10 @@ impl CardId {
 
     /// The card as printed.
     pub fn def(self) -> CardDef {
-        self.spec().def()
+        let spec = self.spec();
+        let mut d = spec.def();
+        scripted(spec, false, &mut d);
+        d
     }
 
     /// The card after a rest-site upgrade. Junk can't be improved.
@@ -1334,6 +1430,7 @@ impl CardId {
         }
         d.upgraded = true;
         self.spec().upgrade(&mut d);
+        scripted(self.spec(), true, &mut d);
         d
     }
 
@@ -1348,6 +1445,15 @@ impl CardId {
     /// The card's face.
     pub fn art(self) -> [&'static str; 5] {
         self.spec().art()
+    }
+}
+
+/// Fill in the effects from the card's script, if it has one.
+fn scripted(spec: &dyn CardSpec, up: bool, d: &mut CardDef) {
+    let mut script = Script::default();
+    spec.script(up, &mut script);
+    if !script.effects.is_empty() {
+        d.effects = script.effects;
     }
 }
 

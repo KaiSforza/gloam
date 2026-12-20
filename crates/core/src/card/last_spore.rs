@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct LastSpore;
@@ -14,22 +14,14 @@ impl CardSpec for LastSpore {
         Some(Character::Witch)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Last Spore",
-            1,
-            CardKind::Skill,
-            CardTarget::None,
-            vec![Effect::GrowMush(5), Effect::HealMushFully, Effect::Block(8)],
-        )
-        .retain()
-        .exhaust()
+        CardDef::new("Last Spore", 1, CardKind::Skill, CardTarget::None, vec![])
+            .retain()
+            .exhaust()
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![
-            Effect::GrowMush(5),
-            Effect::HealMushFully,
-            Effect::Block(12),
-        ];
+    fn script(&self, up: bool, s: &mut Script) {
+        s.grow_mush(5)
+            .heal_mush_fully()
+            .block(if up { 12 } else { 8 });
     }
     fn art(&self) -> [&'static str; 5] {
         ["     ✦", "     ◦", "    ╭─╮", "   ╰─┬─╯", "   ▒▒┴▒▒"]

@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct RainJar;
@@ -14,16 +14,10 @@ impl CardSpec for RainJar {
         Some(Character::Witch)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Rain Jar",
-            1,
-            CardKind::Skill,
-            CardTarget::None,
-            vec![Effect::GrowMush(3), Effect::Draw(1)],
-        )
+        CardDef::new("Rain Jar", 1, CardKind::Skill, CardTarget::None, vec![])
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![Effect::GrowMush(3), Effect::Draw(2)];
+    fn script(&self, up: bool, s: &mut Script) {
+        s.grow_mush(3).draw(if up { 2 } else { 1 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

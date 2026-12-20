@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
@@ -20,23 +20,12 @@ impl CardSpec for CrookedStem {
             1,
             CardKind::Attack,
             CardTarget::Enemy,
-            vec![
-                Effect::Damage { amount: 5, hits: 1 },
-                Effect::Apply {
-                    status: Status::Weak,
-                    amount: 1,
-                },
-            ],
+            vec![],
         )
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![
-            Effect::Damage { amount: 6, hits: 1 },
-            Effect::Apply {
-                status: Status::Weak,
-                amount: 2,
-            },
-        ];
+    fn script(&self, up: bool, s: &mut Script) {
+        s.damage(if up { 6 } else { 5 }, 1)
+            .apply(Status::Weak, if up { 2 } else { 1 });
     }
     fn art(&self) -> [&'static str; 5] {
         ["    ╭╮", "    ╰╮╲", "  ╭──╯│", " ╭╯ ╭─╯", " ╰╴ ╰╴"]

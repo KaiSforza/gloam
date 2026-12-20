@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct RootCellar;
@@ -14,13 +14,10 @@ impl CardSpec for RootCellar {
         Some(Character::Witch)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Root Cellar",
-            2,
-            CardKind::Skill,
-            CardTarget::None,
-            vec![Effect::GrowMush(5)],
-        )
+        CardDef::new("Root Cellar", 2, CardKind::Skill, CardTarget::None, vec![])
+    }
+    fn script(&self, _up: bool, s: &mut Script) {
+        s.grow_mush(5);
     }
     fn upgrade(&self, d: &mut CardDef) {
         d.cost = 1;

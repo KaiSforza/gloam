@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct BlackMorel;
@@ -19,26 +19,12 @@ impl CardSpec for BlackMorel {
             2,
             CardKind::Attack,
             CardTarget::Enemy,
-            vec![
-                Effect::MushAttack {
-                    amount: 8,
-                    hp_multiplier: 2,
-                    hits: 1,
-                },
-                Effect::RemoveMush,
-            ],
+            vec![],
         )
         .exhaust()
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![
-            Effect::MushAttack {
-                amount: 14,
-                hp_multiplier: 2,
-                hits: 1,
-            },
-            Effect::RemoveMush,
-        ];
+    fn script(&self, up: bool, s: &mut Script) {
+        s.mush_attack(if up { 14 } else { 8 }, 2, 1).remove_mush();
     }
     fn art(&self) -> [&'static str; 5] {
         [

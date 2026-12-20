@@ -776,11 +776,7 @@ impl Anim {
                     // Skill does nothing to you and a Power glows as it reaches you.
                     let me = Combatant::Player;
                     match def.kind {
-                        gloam_core::card::CardKind::Attack
-                            if !def.effects.iter().any(|effect| {
-                                matches!(effect, gloam_core::card::Effect::MushAttack { .. })
-                            }) =>
-                        {
+                        gloam_core::card::CardKind::Attack if !def.attacks_with_mush() => {
                             let dur = reach + self.s(60);
                             self.push_effect(Effect {
                                 who: me,

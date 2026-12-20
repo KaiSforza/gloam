@@ -1,20 +1,8 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
 pub struct NettleCap;
-
-impl NettleCap {
-    fn effects(thorns: i32) -> Vec<Effect> {
-        vec![
-            Effect::ApplySelf {
-                status: Status::Thorns,
-                amount: thorns,
-            },
-            Effect::GrowMush(1),
-        ]
-    }
-}
 
 impl CardSpec for NettleCap {
     fn id(&self) -> CardId {
@@ -27,16 +15,11 @@ impl CardSpec for NettleCap {
         Some(Character::Witch)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Nettle Cap",
-            1,
-            CardKind::Power,
-            CardTarget::None,
-            Self::effects(2),
-        )
+        CardDef::new("Nettle Cap", 1, CardKind::Power, CardTarget::None, vec![])
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = Self::effects(3);
+    fn script(&self, up: bool, s: &mut Script) {
+        s.apply_self(Status::Thorns, if up { 3 } else { 2 })
+            .grow_mush(1);
     }
     fn art(&self) -> [&'static str; 5] {
         [

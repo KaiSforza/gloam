@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct Cap;
@@ -14,16 +14,10 @@ impl CardSpec for Cap {
         Some(Character::Witch)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Cap",
-            1,
-            CardKind::Skill,
-            CardTarget::None,
-            vec![Effect::Block(5)],
-        )
+        CardDef::new("Cap", 1, CardKind::Skill, CardTarget::None, vec![])
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![Effect::Block(8)];
+    fn script(&self, up: bool, s: &mut Script) {
+        s.block(if up { 8 } else { 5 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

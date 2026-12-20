@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct MushroomMilk;
@@ -19,12 +19,12 @@ impl CardSpec for MushroomMilk {
             0,
             CardKind::Skill,
             CardTarget::None,
-            vec![Effect::HealMush(3), Effect::Draw(1)],
+            vec![],
         )
         .exhaust()
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![Effect::HealMush(5), Effect::Draw(1)];
+    fn script(&self, up: bool, s: &mut Script) {
+        s.heal_mush(if up { 5 } else { 3 }).draw(1);
     }
     fn art(&self) -> [&'static str; 5] {
         ["     ╭╮", "    ╭┴┴╮", "    │░░│", "    │╭╮│", "    ╰┴┴╯"]

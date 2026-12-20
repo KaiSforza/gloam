@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct RootStitch;
@@ -14,16 +14,10 @@ impl CardSpec for RootStitch {
         Some(Character::Witch)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Root Stitch",
-            1,
-            CardKind::Skill,
-            CardTarget::None,
-            vec![Effect::GrowMush(5), Effect::Block(4)],
-        )
+        CardDef::new("Root Stitch", 1, CardKind::Skill, CardTarget::None, vec![])
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![Effect::GrowMush(5), Effect::Block(7)];
+    fn script(&self, up: bool, s: &mut Script) {
+        s.grow_mush(5).block(if up { 7 } else { 4 });
     }
     fn art(&self) -> [&'static str; 5] {
         ["    ╭──╮", "    ╰┬─╯", "     │", "  ╲  │  ╱", "  ═╪═╧═╪══"]

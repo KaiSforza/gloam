@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct SeedBed;
@@ -14,16 +14,10 @@ impl CardSpec for SeedBed {
         Some(Character::Witch)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Seed Bed",
-            1,
-            CardKind::Skill,
-            CardTarget::None,
-            vec![Effect::GrowMush(2)],
-        )
+        CardDef::new("Seed Bed", 1, CardKind::Skill, CardTarget::None, vec![])
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![Effect::GrowMush(3)];
+    fn script(&self, up: bool, s: &mut Script) {
+        s.grow_mush(if up { 3 } else { 2 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

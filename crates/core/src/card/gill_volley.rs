@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct GillVolley;
@@ -19,19 +19,11 @@ impl CardSpec for GillVolley {
             1,
             CardKind::Attack,
             CardTarget::Enemy,
-            vec![Effect::MushAttack {
-                amount: 2,
-                hp_multiplier: 1,
-                hits: 1,
-            }],
+            vec![],
         )
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![Effect::MushAttack {
-            amount: 4,
-            hp_multiplier: 1,
-            hits: 1,
-        }];
+    fn script(&self, up: bool, s: &mut Script) {
+        s.mush_attack(if up { 4 } else { 2 }, 1, 1);
     }
     fn art(&self) -> [&'static str; 5] {
         [

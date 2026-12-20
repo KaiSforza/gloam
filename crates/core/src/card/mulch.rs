@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct Mulch;
@@ -14,17 +14,10 @@ impl CardSpec for Mulch {
         Some(Character::Witch)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Mulch",
-            0,
-            CardKind::Skill,
-            CardTarget::None,
-            vec![Effect::GrowMush(2)],
-        )
-        .exhaust()
+        CardDef::new("Mulch", 0, CardKind::Skill, CardTarget::None, vec![]).exhaust()
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![Effect::GrowMush(3)];
+    fn script(&self, up: bool, s: &mut Script) {
+        s.grow_mush(if up { 3 } else { 2 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct Stem;
@@ -14,16 +14,10 @@ impl CardSpec for Stem {
         Some(Character::Witch)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Stem",
-            1,
-            CardKind::Attack,
-            CardTarget::Enemy,
-            vec![Effect::Damage { amount: 6, hits: 1 }],
-        )
+        CardDef::new("Stem", 1, CardKind::Attack, CardTarget::Enemy, vec![])
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![Effect::Damage { amount: 8, hits: 1 }];
+    fn script(&self, up: bool, s: &mut Script) {
+        s.damage(if up { 8 } else { 6 }, 1);
     }
     fn art(&self) -> [&'static str; 5] {
         ["  ╭───╮", " ╱ · · ╲", " ╰─┬─┤━━━╸", "   │││", "  ╱─┴─╲"]

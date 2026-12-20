@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct MushJab;
@@ -14,24 +14,10 @@ impl CardSpec for MushJab {
         Some(Character::Witch)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Mush Jab",
-            1,
-            CardKind::Attack,
-            CardTarget::Enemy,
-            vec![Effect::MushAttack {
-                amount: 1,
-                hp_multiplier: 1,
-                hits: 1,
-            }],
-        )
+        CardDef::new("Mush Jab", 1, CardKind::Attack, CardTarget::Enemy, vec![])
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![Effect::MushAttack {
-            amount: 2,
-            hp_multiplier: 1,
-            hits: 1,
-        }];
+    fn script(&self, up: bool, s: &mut Script) {
+        s.mush_attack(if up { 2 } else { 1 }, 1, 1);
     }
     fn art(&self) -> [&'static str; 5] {
         ["    ╭─╮", "   ╭┴─┴╮", "   │◦◦ ├━━╸", "   │▒░ │", "   ╰───╯"]

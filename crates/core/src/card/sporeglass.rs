@@ -1,7 +1,22 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Custom, Script};
 use crate::character::Character;
 
 pub struct Sporeglass;
+
+/// Sporeglass's own effect: Spore equal to half of Mush's HP.
+const SPORE_FROM_MUSH: Custom = Custom {
+    name: "sporeglass",
+    text: |_| "Apply ½ his HP as Spore.".to_string(),
+    needs_mush: false,
+    needs_enemies: true,
+    run: |c, targets, _| {
+        if let Some(mush) = c.mush() {
+            for &i in targets {
+                c.apply_spore(i, (mush.hp + 1) / 2);
+            }
+        }
+    },
+};
 
 impl CardSpec for Sporeglass {
     fn id(&self) -> CardId {
@@ -14,30 +29,11 @@ impl CardSpec for Sporeglass {
         Some(Character::Witch)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Sporeglass",
-            1,
-            CardKind::Attack,
-            CardTarget::Enemy,
-            vec![
-                Effect::MushAttack {
-                    amount: 5,
-                    hp_multiplier: 0,
-                    hits: 1,
-                },
-                Effect::SporeFromMush,
-            ],
-        )
+        CardDef::new("Sporeglass", 1, CardKind::Attack, CardTarget::Enemy, vec![])
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![
-            Effect::MushAttack {
-                amount: 8,
-                hp_multiplier: 0,
-                hits: 1,
-            },
-            Effect::SporeFromMush,
-        ];
+    fn script(&self, up: bool, s: &mut Script) {
+        s.mush_attack(if up { 8 } else { 5 }, 0, 1)
+            .custom(&SPORE_FROM_MUSH, 0);
     }
     fn art(&self) -> [&'static str; 5] {
         [

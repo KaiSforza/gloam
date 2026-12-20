@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
@@ -15,16 +15,10 @@ impl CardSpec for FairyRing {
         Some(Character::Witch)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Fairy Ring",
-            1,
-            CardKind::Power,
-            CardTarget::None,
-            vec![Effect::ApplySelf {
-                status: Status::FairyRing,
-                amount: 1,
-            }],
-        )
+        CardDef::new("Fairy Ring", 1, CardKind::Power, CardTarget::None, vec![])
+    }
+    fn script(&self, _up: bool, s: &mut Script) {
+        s.apply_self(Status::FairyRing, 1);
     }
     fn upgrade(&self, d: &mut CardDef) {
         d.cost = 0;

@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
@@ -15,28 +15,11 @@ impl CardSpec for Nightcap {
         Some(Character::Witch)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Nightcap",
-            1,
-            CardKind::Skill,
-            CardTarget::Enemy,
-            vec![
-                Effect::Apply {
-                    status: Status::Spore,
-                    amount: 3,
-                },
-                Effect::Block(5),
-            ],
-        )
+        CardDef::new("Nightcap", 1, CardKind::Skill, CardTarget::Enemy, vec![])
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![
-            Effect::Apply {
-                status: Status::Spore,
-                amount: 4,
-            },
-            Effect::Block(6),
-        ];
+    fn script(&self, up: bool, s: &mut Script) {
+        s.apply(Status::Spore, if up { 4 } else { 3 })
+            .block(if up { 6 } else { 5 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

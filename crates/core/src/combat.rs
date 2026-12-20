@@ -1011,6 +1011,7 @@ impl Combat {
 
     fn resolve_effect(&mut self, effect: Effect, targets: &[usize]) {
         match effect {
+            Effect::Custom(custom, arg) => (custom.run)(self, targets, arg),
             Effect::MushAttack {
                 amount,
                 hp_multiplier,
@@ -1019,24 +1020,6 @@ impl Combat {
                 self.mush_attack(amount, hp_multiplier, hits, targets);
             }
             Effect::GrowMush(n) => self.grow_mush(n),
-            Effect::GrowMushIfSpore(n) => {
-                if targets
-                    .iter()
-                    .any(|&i| self.enemies[i].statuses.get(Status::Spore) > 0)
-                {
-                    self.grow_mush(n);
-                }
-            }
-            Effect::BlockFromMush(n) => {
-                if let Some(mush) = self.mush {
-                    self.gain_block(Combatant::Player, n + mush.hp);
-                }
-            }
-            Effect::Parasol => {
-                if let Some(mush) = self.mush {
-                    self.gain_block(Combatant::Player, mush.max_hp);
-                }
-            }
             Effect::HealMush(n) => self.heal_mush(n, true),
             Effect::HealMushFully => {
                 if let Some(mush) = self.mush {
@@ -1044,13 +1027,6 @@ impl Combat {
                 }
             }
             Effect::RemoveMush => self.remove_mush(),
-            Effect::SporeFromMush => {
-                if let Some(mush) = self.mush {
-                    for &i in targets {
-                        self.apply_spore(i, (mush.hp + 1) / 2);
-                    }
-                }
-            }
             Effect::Apply {
                 status: Status::Spore,
                 amount,
