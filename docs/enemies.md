@@ -233,7 +233,7 @@ The Ashfall's new enemies:
 | Ember Imp         | 24-28   | Spark (6), Cackle (+1 Str, adds Burn)                 |
 | Slag Beetle       | 54-60   | Armor (14 Block, +2 Thorns), Ram (16)                 |
 | Gale Harrier      | 38-44   | Screech (Frail 2 + Vuln), Dive (6 x3)                 |
-| Soot Hag          | 44-50   | Hex (4 Poison + Weak), Claw (12)                      |
+| Soot Hag          | 44-50   | Hex (Frail 1 + Weak 1), Claw (12)                     |
 | Charred Zealot    | 48-54   | Fervor (Ritual 2), Smite (9)                          |
 | Static Wisp       | 22-26   | Charge (6 Block, allies +2 Str), Zap (5 x2)           |
 | Smoke Drake       | 58-64   | Smog (Weak + 2 Haze), Tail (14), Breath (9 x2)        |

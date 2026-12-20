@@ -12,7 +12,7 @@ impl EnemySpec for SootHag {
         "Soot Hag"
     }
     fn blurb(&self) -> &'static str {
-        "Hexes you with Poison and Weak, then claws."
+        "Hexes you frail and weak, then claws."
     }
     fn hp_range(&self) -> (i32, i32) {
         (44, 50)
@@ -43,8 +43,8 @@ impl EnemySpec for SootHag {
         match mv {
             EnemyMove::HagHex => vec![
                 Debuff {
-                    status: Status::Poison,
-                    amount: 4,
+                    status: Status::Frail,
+                    amount: 1,
                 },
                 Debuff {
                     status: Status::Weak,

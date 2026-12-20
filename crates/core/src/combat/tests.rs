@@ -3184,6 +3184,18 @@ fn the_candle_wraith_shields_and_frails_you() {
 }
 
 #[test]
+fn the_soot_hags_hex_weakens_and_frails_but_never_poisons() {
+    let mut c = fight(&[EnemyKind::SootHag, LEECH]);
+    c.enemies[0].intent = EnemyMove::HagHex;
+    c.enemies[1].intent = EnemyMove::WispFlicker;
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.player.statuses.get(Status::Weak), 1);
+    assert_eq!(c.player.statuses.get(Status::Frail), 1);
+    assert_eq!(c.player.statuses.get(Status::Poison), 0);
+    assert_eq!(c.player.hp, 80);
+}
+
+#[test]
 fn the_tallow_brute_cleaves_twice_then_roars() {
     let mut rng = Seed::from_bits(1).stream(Stream::Encounters);
     let ctx = |turns| AiCtx {
