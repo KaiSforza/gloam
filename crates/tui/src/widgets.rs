@@ -1169,6 +1169,21 @@ pub fn player_tooltip_lines(c: &Combat, width: usize) -> Vec<Line<'static>> {
     lines
 }
 
+/// What the popup over Mush says: his HP, and how he fights beside you.
+pub fn mush_tooltip_lines(mush: gloam_core::combat::Mush, width: usize) -> Vec<Line<'static>> {
+    let mut lines = vec![Line::styled(
+        format!("HP {}/{}", mush.hp, mush.max_hp),
+        bold(theme::HP),
+    )];
+    lines.push(Line::raw(""));
+    lines.extend(
+        wrap_text(gloam_core::keyword::Keyword::Mush.explain(), width)
+            .into_iter()
+            .map(|l| keyworded(&l, fg(theme::TEXT))),
+    );
+    lines
+}
+
 /// What the popup over a relic says.
 pub fn relic_tooltip_lines(relic: RelicId, width: usize) -> Vec<Line<'static>> {
     let mut lines = vec![Line::styled(

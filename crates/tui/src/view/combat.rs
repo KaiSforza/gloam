@@ -141,6 +141,11 @@ fn draw_stage(
     if let Some(mush) = mush {
         let rect = Rect::new(player_rect.right(), y, mush_width, PANEL_H);
         draw_mush(f, rect, mush, glowing, anim.mush_nudge());
+        // Pointing at him says what he is.
+        hits.push(HitRegion {
+            rect,
+            hit: Hit::Mush,
+        });
     }
     let n = c.enemies.len() as u16;
     // Four enemies need slimmer panels to fit beside you.
@@ -417,10 +422,6 @@ fn draw_mush(
     lines.push(centered_line(vec![Span::styled(
         format!("Mush {}/{}", mush.hp, mush.max_hp),
         bold(theme::GOOD),
-    )]));
-    lines.push(centered_line(vec![Span::styled(
-        "Takes hits once your Block is gone",
-        fg(theme::DIM),
     )]));
     f.render_widget(Paragraph::new(lines), rect);
 }

@@ -5823,6 +5823,24 @@ fn start_run_opens_a_dialog_to_choose_a_character() {
 }
 
 #[test]
+fn mush_has_no_explanation_under_him_but_a_hover() {
+    let mut app = menu_app();
+    key(&mut app, KeyCode::Enter);
+    render(&mut app);
+    click_hit(&mut app, Hit::CharPick(2));
+    click_hit(&mut app, Hit::CharBegin);
+    into_fight(&mut app);
+    let text = render(&mut app);
+    assert!(text.contains("Mush 5/5"), "{text}");
+    assert!(!text.contains("Takes hits"), "{text}");
+    hover(&mut app, Hit::Mush);
+    app.tick(1000);
+    let text = render(&mut app).replace("  ", " ");
+    assert!(text.contains("mushroom ally"), "{text}");
+    assert!(text.contains("HP 5/5"), "{text}");
+}
+
+#[test]
 fn witch_can_grow_mush_and_charge_his_attack_with_spore_from_the_picker() {
     let mut app = menu_app();
     key(&mut app, KeyCode::Enter);

@@ -29,8 +29,8 @@ use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
     TIP_W, TipSide, centered, draw_info_tooltip, end_turn_tooltip_lines, enemy_tooltip_lines,
-    energy_tooltip_lines, incense_tooltip_lines, pile_tooltip_lines, player_tooltip_lines,
-    relic_tooltip_lines, wrap_text,
+    energy_tooltip_lines, incense_tooltip_lines, mush_tooltip_lines, pile_tooltip_lines,
+    player_tooltip_lines, relic_tooltip_lines, wrap_text,
 };
 use crate::{MIN_HEIGHT, MIN_WIDTH};
 use gloam_core::card::CardRef;
@@ -423,6 +423,23 @@ fn draw_hover(f: &mut Frame, app: &App) {
                 app.run.character.name(),
                 theme::ACCENT,
                 player_tooltip_lines(&ui.combat, width),
+            );
+        }
+        HoverTarget::Mush => {
+            let Some(mush) = app.combat.as_ref().and_then(|ui| ui.combat.mush()) else {
+                return;
+            };
+            let Some(anchor) = app.hits.iter().find(|h| h.hit == Hit::Mush).map(|h| h.rect) else {
+                return;
+            };
+            draw_info_tooltip(
+                f,
+                bounds,
+                anchor,
+                TipSide::Beside,
+                "Mush",
+                theme::GOOD,
+                mush_tooltip_lines(mush, width),
             );
         }
         HoverTarget::Enemy(i) => {

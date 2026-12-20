@@ -76,6 +76,7 @@ pub enum PileKind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HoverTarget {
     Player,
+    Mush,
     Enemy(usize),
     Relic(usize),
     Incense(usize),
@@ -131,6 +132,8 @@ pub enum Hit {
     Enemy(usize),
     /// The player's own panel in combat.
     Player,
+    /// Mush, the Witch's mushroom, in combat.
+    Mush,
     EndTurn,
     /// An entry in a menu list.
     Choice(usize),
@@ -885,6 +888,7 @@ impl App {
                 Some(HoverTarget::Enemy(i))
             }
             Hit::Player => Some(HoverTarget::Player),
+            Hit::Mush => Some(HoverTarget::Mush),
             Hit::Relic(i) => Some(HoverTarget::Relic(i)),
             Hit::Incense(i) => Some(HoverTarget::Incense(i)),
             Hit::Energy => Some(HoverTarget::Energy),
@@ -3180,8 +3184,12 @@ impl App {
             Hit::Return => self.return_to_room(),
             Hit::Options => self.open_options(),
             Hit::Incense(i) => self.open_incense_menu(i),
-            Hit::Relic(_) | Hit::OptRow(_) | Hit::IncenseRow(_) | Hit::Player | Hit::MapNode(_) => {
-            }
+            Hit::Relic(_)
+            | Hit::OptRow(_)
+            | Hit::IncenseRow(_)
+            | Hit::Player
+            | Hit::Mush
+            | Hit::MapNode(_) => {}
             Hit::Rewards => {
                 self.rewards_open = self.run.rewards.is_some();
                 self.reward_cards_open = false;
