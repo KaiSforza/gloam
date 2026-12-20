@@ -36,7 +36,7 @@ impl CardSpec for BrambleVeil {
     fn art(&self) -> [&'static str; 5] {
         [
             " ╲│╱ ╲│╱ ╲ ",
-            "╱─┼──┼──┼╲",
+            "╱─┼──┼──┼─╲",
             "│ ╳  ╳  ╳ │",
             "│╱ ╲╱ ╲╱ ╲│",
             "╰─────────╯",

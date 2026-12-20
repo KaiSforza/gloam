@@ -39,6 +39,12 @@ impl CardSpec for NettleCap {
         d.effects = Self::effects(3);
     }
     fn art(&self) -> [&'static str; 5] {
-        ["  ╭▔▔▔▔╮", " ╱▓▓▓▓▓▓╲", "╰┬┬┬┬┬┬┬┬╯", "   ││", "  ╱╲╱╲"]
+        [
+            "  ╭▔▔▔▔╮  ",
+            " ╱▓▓▓▓▓▓╲ ",
+            "╰┬┬┬┬┬┬┬┬╯",
+            "    ││    ",
+            "   ╱╲╱╲   ",
+        ]
     }
 }

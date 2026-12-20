@@ -2678,6 +2678,20 @@ fn thorns_can_kill_the_attacker_and_stop_its_remaining_hits() {
 }
 
 #[test]
+fn an_attacker_killed_by_thorns_does_not_finish_its_move() {
+    let mut c = fight(&[EnemyKind::Sexton, EnemyKind::GutterRat]);
+    c.enemies[0].hp = 3;
+    c.enemies[0].intent = EnemyMove::SextonTithe; // Attack 7, then add Gnaw
+    c.enemies[1].intent = EnemyMove::WispFlicker;
+    c.player.statuses.add(Status::Thorns, 3);
+    set_hand(&mut c, &[]);
+    c.apply(Action::EndTurn).unwrap();
+    assert!(!c.enemies[0].is_alive());
+    let gnaws = c.discard.iter().filter(|x| x.id == CardId::Gnaw).count();
+    assert_eq!(gnaws, 0, "a dead Sexton adds no Gnaw");
+}
+
+#[test]
 fn thorns_that_kill_the_last_enemy_win_the_fight() {
     let mut c = thorny_fight(EnemyMove::LeechBite);
     c.enemies[0].hp = 3;
@@ -3564,6 +3578,35 @@ fn the_sexton_digs_before_every_interment() {
             SextonDig,
             SextonInterment
         ]
+    );
+}
+
+/// Intents seen on the third and fourth moves of a Sexton cycle in a phase.
+fn sexton_dig_cycle(phase: u8, hp_fraction_num: i32) -> (EnemyMove, EnemyMove) {
+    let mut c = sexton_fight();
+    c.enemies[0].hp = c.enemies[0].max_hp * hp_fraction_num / 100;
+    c.enemies[0].phase = phase;
+    let mut seen = vec![];
+    (0..3).for_each(|_| {
+        end_turn_bare(&mut c);
+        seen.push(c.enemies[0].intent);
+    });
+    (seen[1], seen[2])
+}
+
+#[test]
+fn the_sexton_digs_before_every_interment_in_phase_two() {
+    assert_eq!(
+        sexton_dig_cycle(2, 50),
+        (EnemyMove::SextonDig, EnemyMove::SextonInterment)
+    );
+}
+
+#[test]
+fn the_sexton_digs_before_every_interment_in_phase_three() {
+    assert_eq!(
+        sexton_dig_cycle(3, 20),
+        (EnemyMove::SextonDig, EnemyMove::SextonInterment)
     );
 }
 

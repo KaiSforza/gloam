@@ -57,7 +57,7 @@ pub fn kind_color(kind: CardKind) -> Color {
 }
 
 /// The border of a card: its character's color (a light purple for the Haunter, amber
-/// for the Keeper),
+/// for the Keeper, green for the Witch),
 /// gray for status cards and created tokens like Slivers, a dark gray for
 /// curses.
 pub fn card_border(id: gloam_core::card::CardId) -> Color {

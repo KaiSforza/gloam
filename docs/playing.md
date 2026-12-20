@@ -166,7 +166,9 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
   when there are many. Gavel: Strength (grey with a red cross: Weak). Shield:
   Dexterity (Frail). Crosshairs: Vulnerable. Green drop: Poison. Cloud: Miasma.
   Moon: Murk. Paw: Fangs.
-  Bolt: Spite. Asterisk: Thorns. Wand: Ritual. Hover to read each one.
+  Bolt: Spite. Asterisk: Thorns. Wand: Ritual. Hover to read each one. When you have
+  Thorns, every attack hit on you deals your Thorns to the attacker, even when Block
+  stops the hit; Poison and other non-attack damage do not trigger it.
 - **Choices:** an option that gives a card (a shop card, a card to upgrade or
   remove) or a relic (every offer from an ancient is one) shows it beside the option
   after a short pause: a card with its explanation, a relic with its text.

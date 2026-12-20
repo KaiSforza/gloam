@@ -935,6 +935,10 @@ impl Combat {
         let mv: EnemyMove = self.enemies[i].intent;
         self.events.push(Event::EnemyActed { enemy: i, mv });
         for action in mv.actions() {
+            // Thorns can kill the attacker mid-move; a dead enemy does nothing more.
+            if !self.enemies[i].is_alive() {
+                break;
+            }
             match action {
                 MoveAction::Attack { damage, hits } => {
                     for _ in 0..hits {
