@@ -84,7 +84,7 @@ group: the Toad's Strength on a multi-hit Hound was too dangerous.
 | -------------- | ----- | ------------------------------------------------------- |
 | Drowned Warden | 84-92 | Guard (10 Block, +1 Thorns), Smash (15)                 |
 | Twin Bell      | 34-38 | Toll (hit), Clang (Block + Frail)                       |
-| Hexed Stag     | 78-86 | Bellow (+2 Str, Vuln), Gore (15), Charge (8 x2 + Block) |
+| Hexed Stag     | 62-68 | Bellow (+2 Str, Vuln), Gore (15), Charge (8 x2 + Block) |
 
 - **Drowned Warden:** alternates Guard and Smash, starting with Guard. Every Guard adds
   1 **Thorns**: whenever you attack it, you take that much damage per hit (Block

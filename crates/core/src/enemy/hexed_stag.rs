@@ -19,7 +19,7 @@ impl EnemySpec for HexedStag {
         "Bellows to grow stronger and leave you exposed, then gores and charges."
     }
     fn hp_range(&self) -> (i32, i32) {
-        (78, 86)
+        (62, 68)
     }
     fn art(&self) -> &'static [&'static str] {
         &[

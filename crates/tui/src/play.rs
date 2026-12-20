@@ -569,7 +569,10 @@ fn map_choices(app: &App) -> Vec<String> {
     out
 }
 
-/// The whole map, one floor per line from the top, with where you are.
+/// The whole map, one floor per line from the top. Every node says where it leads, so a
+/// route can be planned: `Fight[1]->0,1` is the Fight in column 1, which leads to columns 0
+/// and 1 of the next floor. `*2` marks a node you can go to now, and 2 is its number for
+/// `node N`.
 fn map_text(app: &App) -> String {
     let run = &app.run;
     let here = run.position;
@@ -577,15 +580,30 @@ fn map_text(app: &App) -> String {
     let mark = |id: NodeId| {
         let n = run.map.node(id);
         let tag = if Some(id) == here {
-            '@'
-        } else if avail.contains(&id) {
-            '*'
+            "@".to_string()
+        } else if let Some(i) = avail.iter().position(|&a| a == id) {
+            format!("*{}", i + 1)
         } else if run.visited.contains(&id) {
-            '+'
+            "+".to_string()
         } else {
-            ' '
+            String::new()
         };
-        format!("{tag}{}", n.kind.name())
+        let leads: Vec<String> = n
+            .next
+            .iter()
+            .map(|&next| {
+                if next == run.map.boss() {
+                    "boss".to_string()
+                } else {
+                    run.map.node(next).col.to_string()
+                }
+            })
+            .collect();
+        if leads.is_empty() {
+            format!("{tag}{}[{}]", n.kind.name(), n.col)
+        } else {
+            format!("{tag}{}[{}]->{}", n.kind.name(), n.col, leads.join(","))
+        }
     };
     let mut rows = Vec::new();
     for floor in (0..gloam_core::map::FLOORS).rev() {
@@ -593,7 +611,10 @@ fn map_text(app: &App) -> String {
         rows.push(format!("{:>2}: {}", floor + 1, nodes.join(" | ")));
     }
     rows.push(format!("boss: {}", mark(run.map.boss())));
-    rows.push("(@ you, * you can go, + visited)".into());
+    rows.push(
+        "([c] column, ->c the columns it leads to on the next floor; @ you, *N you can go: `node N`, + visited)"
+            .into(),
+    );
     rows.join("\n")
 }
 
