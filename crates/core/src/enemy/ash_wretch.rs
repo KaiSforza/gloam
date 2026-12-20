@@ -13,7 +13,7 @@ impl EnemySpec for AshWretch {
         "Ash Wretch"
     }
     fn blurb(&self) -> &'static str {
-        "Coughs Poison over you, smothers your hand with Haze, then lashes."
+        "Coughs you frail, smothers your hand with Haze, then lashes."
     }
     fn hp_range(&self) -> (i32, i32) {
         (52, 58)
@@ -48,8 +48,8 @@ impl EnemySpec for AshWretch {
         use MoveAction::*;
         match mv {
             EnemyMove::WretchCough => vec![Debuff {
-                status: Status::Poison,
-                amount: 3,
+                status: Status::Frail,
+                amount: 2,
             }],
             EnemyMove::WretchLash => vec![Attack {
                 damage: 16,

@@ -3162,14 +3162,25 @@ fn enemies_cannot_drain_your_strength_below_the_floor() {
 }
 
 #[test]
-fn the_marsh_crawlers_spit_poisons_you() {
+fn the_marsh_crawlers_spit_leaves_you_vulnerable_but_never_poisons() {
     let mut c = fight(&[EnemyKind::MarshCrawler, LEECH]);
     c.enemies[0].intent = EnemyMove::CrawlerSpit;
     c.enemies[1].intent = EnemyMove::WispFlicker;
     c.apply(Action::EndTurn).unwrap();
-    // 2 Poison, then it ticks at the start of your turn: 2 damage, down to 1.
-    assert_eq!(c.player.statuses.get(Status::Poison), 1);
-    assert_eq!(c.player.hp, 80 - 2 - 2);
+    assert_eq!(c.player.statuses.get(Status::Vulnerable), 1);
+    assert_eq!(c.player.statuses.get(Status::Poison), 0);
+    assert_eq!(c.player.hp, 80 - 2);
+}
+
+#[test]
+fn the_ash_wretchs_cough_frails_you_but_never_poisons() {
+    let mut c = fight(&[EnemyKind::AshWretch, LEECH]);
+    c.enemies[0].intent = EnemyMove::WretchCough;
+    c.enemies[1].intent = EnemyMove::WispFlicker;
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.player.statuses.get(Status::Frail), 2);
+    assert_eq!(c.player.statuses.get(Status::Poison), 0);
+    assert_eq!(c.player.hp, 80);
 }
 
 #[test]

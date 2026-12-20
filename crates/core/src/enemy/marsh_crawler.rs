@@ -12,7 +12,7 @@ impl EnemySpec for MarshCrawler {
         "Marsh Crawler"
     }
     fn blurb(&self) -> &'static str {
-        "Spits Poison at you, then gnaws."
+        "Spits at you to leave you Vulnerable, then gnaws."
     }
     fn hp_range(&self) -> (i32, i32) {
         (24, 28)
@@ -43,8 +43,8 @@ impl EnemySpec for MarshCrawler {
             EnemyMove::CrawlerSpit => vec![
                 Attack { damage: 2, hits: 1 },
                 Debuff {
-                    status: Status::Poison,
-                    amount: 2,
+                    status: Status::Vulnerable,
+                    amount: 1,
                 },
             ],
             _ => vec![],

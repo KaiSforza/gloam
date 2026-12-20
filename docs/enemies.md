@@ -17,7 +17,7 @@ to the end of the Mother Mire section are act 1. All enemies and groups are buil
 | Spore Cluster  | 9-12  | Puff (Weak), Burst (hit)            | Spawn on death          |
 | Sporeling      | 4-6   | Nibble                              | What the cluster leaves |
 | Gutter Rat     | 6-9   | Nibble, Steal (hit + takes a card)  | Card theft              |
-| Marsh Crawler  | 24-28 | Gnaw (7), Spit (2 + 2 Poison)       | Poison on you           |
+| Marsh Crawler  | 24-28 | Gnaw (7), Spit (2 + Vulnerable)     | Vulnerable on you       |
 | Candle Wraith  | 18-22 | Hex (4 Block + Frail), Rake (3 x2)  | Frail, multi-hit        |
 | Tallow Brute   | 38-44 | Cleave (11), Roar (8 Block, +1 Str) | A big hitter            |
 | Mire Midge     | 6-9   | Sting (3), Drone (Weak)             | Crowds of four          |
@@ -42,8 +42,8 @@ to the end of the Mother Mire section are act 1. All enemies and groups are buil
   all stand on the same ground line.
 - **Stunned:** anything that spawns (Sporelings, Mother Mire's Leeches) is **Stunned** and
   skips its first turn; the icon shows it, and it is gone by your next turn.
-- **Marsh Crawler:** Spit puts 2 Poison on *you*. Poison hurts at the start of your turn
-  and counts down by 1, so it is worth more the sooner you can cleanse or outlast it.
+- **Marsh Crawler:** Spit hits for 2 and leaves you Vulnerable for a turn, so the Gnaw
+  that follows hits for half again as much.
 - **Candle Wraith:** Hex gives it Block and makes you Frail (25% less Block from you).
 - **Tallow Brute:** Cleave, Cleave, Roar, repeating. Each Roar adds 1 Strength.
 - **Mire Midges:** frail and everywhere. Area attacks shine; Weak from Drone blunts you.
@@ -174,14 +174,14 @@ Library says which fights an enemy turns up in.
 | Soot Sprite       | 20-24   | Flit (5 x2), Smudge (adds Haze)                        |
 | Hail Wisp         | 30-36   | Chill (8 Block + Frail 2), Pelt (4 x3)                 |
 | Cinder Hound      | 46-52   | Howl (+3 Str, adds Burn), Bite (9 x2)                  |
-| Ash Wretch        | 52-58   | Cough (3 Poison), Lash (16), Smother (Block + Haze)    |
+| Ash Wretch        | 52-58   | Cough (Frail 2), Lash (16), Smother (Block + Haze)     |
 | Thunderhead       | 130-140 | Gather Storm (+2 Str), Downpour (5 x4), Lightning (28) |
 | Cinder Colossus   | 150-160 | Stoke (+3 Thorns), Embers (8 + Burn), Stomp (20)       |
 | The Ashen Tempest | 260-270 | Gust (7 x3), Hail (5 x4), Surge (18 Block), Eye (32)   |
 
 - **Soot Sprite:** small, but they come four at a time. Smudge adds a Haze (Ethereal
   junk).
-- **Ash Wretch:** a fixed cycle: Cough, Lash, Smother.
+- **Ash Wretch:** a fixed cycle: Cough (Frail 2), Lash, Smother.
 - **Cinder Colossus:** every Stoke adds 3 Thorns that stay for the fight.
 - **The Ashen Tempest** (boss, flanked by two Soot Sprites): the Eye lands every
   fourth move, and she has three phases (+3 Strength each time).
