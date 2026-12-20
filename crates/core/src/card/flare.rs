@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct Flare;
@@ -14,16 +14,10 @@ impl CardSpec for Flare {
         Some(Character::Keeper)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Flare",
-            0,
-            CardKind::Attack,
-            CardTarget::Enemy,
-            vec![Effect::Damage { amount: 4, hits: 1 }, Effect::Energy(1)],
-        )
+        CardDef::new("Flare", 0, CardKind::Attack, CardTarget::Enemy, vec![])
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.plus_damage(2);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.damage(if up > 0 { 6 } else { 4 }, 1).energy(1);
     }
     fn art(&self) -> [&'static str; 5] {
         [" ╲ │ ╱", "  ╲│╱", "── ◉ ──", "  ╱│╲", " ╱ │ ╲"]

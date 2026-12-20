@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct FleetingCut;
@@ -19,13 +19,12 @@ impl CardSpec for FleetingCut {
             0,
             CardKind::Attack,
             CardTarget::Enemy,
-            vec![Effect::Damage { amount: 7, hits: 1 }],
+            vec![],
         )
         .ethereal()
     }
-
-    fn upgrade(&self, d: &mut CardDef) {
-        d.plus_damage(3);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.damage(if up > 0 { 10 } else { 7 }, 1);
     }
     fn art(&self) -> [&'static str; 5] {
         ["     ╱╱", "    ╱╱ ░", "  ━╋╱ ░░", "   ╵ ░░░", "    ░░░░"]

@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct Pyre;
@@ -14,21 +14,12 @@ impl CardSpec for Pyre {
         Some(Character::Keeper)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Pyre",
-            3,
-            CardKind::Attack,
-            CardTarget::Enemy,
-            vec![
-                Effect::Damage {
-                    amount: 22,
-                    hits: 1,
-                },
-                Effect::Block(6),
-            ],
-        )
-        .exhaust()
+        CardDef::new("Pyre", 3, CardKind::Attack, CardTarget::Enemy, vec![]).exhaust()
     }
+    fn script(&self, _up: u32, s: &mut Script) {
+        s.damage(22, 1).block(6);
+    }
+
     fn upgrade(&self, d: &mut CardDef) {
         d.exhaust = false;
     }

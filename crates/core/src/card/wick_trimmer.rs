@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
@@ -15,16 +15,10 @@ impl CardSpec for WickTrimmer {
         Some(Character::Keeper)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Wick Trimmer",
-            2,
-            CardKind::Power,
-            CardTarget::None,
-            vec![Effect::ApplySelf {
-                status: Status::WickTrimmer,
-                amount: 1,
-            }],
-        )
+        CardDef::new("Wick Trimmer", 2, CardKind::Power, CardTarget::None, vec![])
+    }
+    fn script(&self, _up: u32, s: &mut Script) {
+        s.apply_self(Status::WickTrimmer, 1);
     }
     fn upgrade(&self, d: &mut CardDef) {
         d.cost = 1;

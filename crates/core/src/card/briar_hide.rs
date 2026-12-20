@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
@@ -15,20 +15,10 @@ impl CardSpec for BriarHide {
         Some(Character::Haunter)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Briar Hide",
-            1,
-            CardKind::Power,
-            CardTarget::None,
-            vec![Effect::ApplySelf {
-                status: Status::Thorns,
-                amount: 3,
-            }],
-        )
+        CardDef::new("Briar Hide", 1, CardKind::Power, CardTarget::None, vec![])
     }
-
-    fn upgrade(&self, d: &mut CardDef) {
-        d.plus_self(Status::Thorns, 1);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.apply_self(Status::Thorns, if up > 0 { 4 } else { 3 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

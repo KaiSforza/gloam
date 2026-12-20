@@ -154,7 +154,6 @@ pub struct Combat {
     /// Cards played this turn, counting the one being played once it is paid for.
     pub cards_played: u32,
     /// How many cards the last card that exhausted the hand took.
-    pub(crate) exhausted_by_card: u32,
     /// What the card being played cost.
     pub(crate) cost_paid: i32,
     /// uid for the next card created during the fight.
@@ -326,7 +325,6 @@ impl Combat {
             cost_cuts: Vec::new(),
             next_card_cut: 0,
             cards_played: 0,
-            exhausted_by_card: 0,
             cost_paid: 0,
             next_uid,
             events: Vec::new(),
@@ -1136,20 +1134,6 @@ impl Combat {
                 self.hit(Combatant::Player, n, true);
             }
             Effect::DrawLess(n) => self.draw_penalty += n,
-            Effect::ExhaustHand => {
-                let hand = mem::take(&mut self.hand);
-                self.exhausted_by_card = hand.len() as u32;
-                for card in hand {
-                    self.exhaust_card(card);
-                }
-            }
-            Effect::DrawExhausted => self.draw_cards(self.exhausted_by_card),
-            Effect::EnergyExhausted => {
-                self.player.energy += self.exhausted_by_card as i32;
-                self.events.push(Event::EnergyChanged {
-                    energy: self.player.energy,
-                });
-            }
         }
     }
 

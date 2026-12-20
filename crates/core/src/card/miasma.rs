@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
@@ -15,18 +15,11 @@ impl CardSpec for Miasma {
         Some(Character::Haunter)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Miasma",
-            1,
-            CardKind::Power,
-            CardTarget::None,
-            vec![Effect::ApplySelf {
-                status: Status::Miasma,
-                amount: 1,
-            }],
-        )
+        CardDef::new("Miasma", 1, CardKind::Power, CardTarget::None, vec![])
     }
-
+    fn script(&self, _up: u32, s: &mut Script) {
+        s.apply_self(Status::Miasma, 1);
+    }
     fn upgrade(&self, d: &mut CardDef) {
         d.cost = 0;
     }

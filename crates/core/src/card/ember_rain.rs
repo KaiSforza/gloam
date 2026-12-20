@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct EmberRain;
@@ -19,12 +19,12 @@ impl CardSpec for EmberRain {
             2,
             CardKind::Attack,
             CardTarget::AllEnemies,
-            vec![Effect::Damage { amount: 3, hits: 3 }, Effect::Block(4)],
+            vec![],
         )
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.plus_damage(1);
-        d.plus_block(1);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.damage(if up > 0 { 4 } else { 3 }, 3)
+            .block(if up > 0 { 5 } else { 4 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

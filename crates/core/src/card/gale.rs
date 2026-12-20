@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct Gale;
@@ -14,17 +14,10 @@ impl CardSpec for Gale {
         Some(Character::Haunter)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Gale",
-            1,
-            CardKind::Attack,
-            CardTarget::AllEnemies,
-            vec![Effect::Damage { amount: 4, hits: 1 }],
-        )
+        CardDef::new("Gale", 1, CardKind::Attack, CardTarget::AllEnemies, vec![])
     }
-
-    fn upgrade(&self, d: &mut CardDef) {
-        d.plus_damage(2);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.damage(if up > 0 { 6 } else { 4 }, 1);
     }
     fn art(&self) -> [&'static str; 5] {
         [

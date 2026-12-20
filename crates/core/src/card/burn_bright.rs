@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
@@ -15,20 +15,10 @@ impl CardSpec for BurnBright {
         Some(Character::Keeper)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Burn Bright",
-            0,
-            CardKind::Skill,
-            CardTarget::None,
-            vec![Effect::ApplySelf {
-                status: Status::Strength,
-                amount: 1,
-            }],
-        )
-        .x_cost(true)
+        CardDef::new("Burn Bright", 0, CardKind::Skill, CardTarget::None, vec![]).x_cost(true)
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.plus_self(Status::Strength, 1);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.apply_self(Status::Strength, if up > 0 { 2 } else { 1 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

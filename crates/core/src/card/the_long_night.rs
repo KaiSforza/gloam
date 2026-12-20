@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct TheLongNight;
@@ -14,24 +14,11 @@ impl CardSpec for TheLongNight {
         Some(Character::Keeper)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Long Night",
-            4,
-            CardKind::Attack,
-            CardTarget::Enemy,
-            vec![
-                Effect::Damage {
-                    amount: 42,
-                    hits: 1,
-                },
-                Effect::Block(10),
-            ],
-        )
-        .exhaust()
+        CardDef::new("Long Night", 4, CardKind::Attack, CardTarget::Enemy, vec![]).exhaust()
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.plus_damage(8);
-        d.plus_block(3);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.damage(if up > 0 { 50 } else { 42 }, 1)
+            .block(if up > 0 { 13 } else { 10 });
     }
     fn art(&self) -> [&'static str; 5] {
         ["  ▄▄▄▄▄", "▄█▀ ░ ▀█▄", "█▌ ░░░ ▐█", "▀█▄ ░ ▄█▀", "  ▀▀▀▀▀"]

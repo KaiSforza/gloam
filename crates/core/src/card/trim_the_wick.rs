@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct TrimTheWick;
@@ -14,17 +14,13 @@ impl CardSpec for TrimTheWick {
         Some(Character::Keeper)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Trim Wick",
-            0,
-            CardKind::Skill,
-            CardTarget::None,
-            vec![Effect::Block(3), Effect::Energy(1)],
-        )
-        .exhaust()
+        CardDef::new("Trim Wick", 0, CardKind::Skill, CardTarget::None, vec![]).exhaust()
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects.push(Effect::Draw(1));
+    fn script(&self, up: u32, s: &mut Script) {
+        s.block(3).energy(1);
+        if up > 0 {
+            s.draw(1);
+        }
     }
     fn art(&self) -> [&'static str; 5] {
         [

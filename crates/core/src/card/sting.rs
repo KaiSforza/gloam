@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
@@ -15,25 +15,11 @@ impl CardSpec for Sting {
         Some(Character::Haunter)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Sting",
-            0,
-            CardKind::Attack,
-            CardTarget::Enemy,
-            vec![
-                Effect::Damage { amount: 3, hits: 1 },
-                Effect::Apply {
-                    status: Status::Weak,
-                    amount: 1,
-                },
-            ],
-        )
+        CardDef::new("Sting", 0, CardKind::Attack, CardTarget::Enemy, vec![])
     }
-
-    fn upgrade(&self, d: &mut CardDef) {
-        // Weak lasts 2 turns instead of 1, and a little more damage.
-        d.plus_damage(1);
-        d.plus_apply(Status::Weak, 1);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.damage(if up > 0 { 4 } else { 3 }, 1)
+            .apply(Status::Weak, if up > 0 { 2 } else { 1 });
     }
     fn art(&self) -> [&'static str; 5] {
         ["     ▲", "    ╱│╲", "     │", "     │", "     ╵"]

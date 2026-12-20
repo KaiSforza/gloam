@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
@@ -15,16 +15,10 @@ impl CardSpec for FanTheFlame {
         Some(Character::Keeper)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Fan Flame",
-            2,
-            CardKind::Power,
-            CardTarget::None,
-            vec![Effect::ApplySelf {
-                status: Status::Strength,
-                amount: 2,
-            }],
-        )
+        CardDef::new("Fan Flame", 2, CardKind::Power, CardTarget::None, vec![])
+    }
+    fn script(&self, _up: u32, s: &mut Script) {
+        s.apply_self(Status::Strength, 2);
     }
     fn upgrade(&self, d: &mut CardDef) {
         d.cost = 1;

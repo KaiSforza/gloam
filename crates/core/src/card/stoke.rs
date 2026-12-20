@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct Stoke;
@@ -14,16 +14,10 @@ impl CardSpec for Stoke {
         Some(Character::Keeper)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Stoke",
-            0,
-            CardKind::Skill,
-            CardTarget::None,
-            vec![Effect::CutCostRandom { amount: 1 }, Effect::Draw(1)],
-        )
+        CardDef::new("Stoke", 0, CardKind::Skill, CardTarget::None, vec![])
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.plus_draw(1);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.cut_cost_random(1).draw(if up > 0 { 2 } else { 1 });
     }
     fn art(&self) -> [&'static str; 5] {
         ["   ╱╲", "  ╱▒▒╲", " ╱▒▓▓▒╲", "─┤▓██▓├─", "  ╲▒▒╱"]

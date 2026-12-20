@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct BankTheCoals;
@@ -14,16 +14,10 @@ impl CardSpec for BankTheCoals {
         Some(Character::Keeper)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Bank Coals",
-            1,
-            CardKind::Skill,
-            CardTarget::None,
-            vec![Effect::Block(4), Effect::EnergyNext(2)],
-        )
+        CardDef::new("Bank Coals", 1, CardKind::Skill, CardTarget::None, vec![])
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![Effect::Block(4), Effect::EnergyNext(3)];
+    fn script(&self, up: u32, s: &mut Script) {
+        s.block(4).energy_next(if up > 0 { 3 } else { 2 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
@@ -15,20 +15,10 @@ impl CardSpec for DuskCloak {
         Some(Character::Haunter)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Dusk Cloak",
-            1,
-            CardKind::Power,
-            CardTarget::None,
-            vec![Effect::ApplySelf {
-                status: Status::Murk,
-                amount: 3,
-            }],
-        )
+        CardDef::new("Dusk Cloak", 1, CardKind::Power, CardTarget::None, vec![])
     }
-
-    fn upgrade(&self, d: &mut CardDef) {
-        d.plus_self(Status::Murk, 1);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.apply_self(Status::Murk, if up > 0 { 4 } else { 3 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

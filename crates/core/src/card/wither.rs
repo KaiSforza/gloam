@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
@@ -15,21 +15,10 @@ impl CardSpec for Wither {
         Some(Character::Haunter)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Wither",
-            2,
-            CardKind::Attack,
-            CardTarget::Enemy,
-            vec![Effect::DamageFromStatus {
-                status: Status::Poison,
-                multiplier: 2,
-            }],
-        )
-        .exhaust()
+        CardDef::new("Wither", 2, CardKind::Attack, CardTarget::Enemy, vec![]).exhaust()
     }
-
-    fn upgrade(&self, d: &mut CardDef) {
-        d.plus_multiplier(1);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.damage_from_status(Status::Poison, if up > 0 { 3 } else { 2 });
     }
     fn art(&self) -> [&'static str; 5] {
         ["    ╷ ╷", "  ╷ │ │ ╷", "  │ │ │ │", "  ╰╮│ │╭╯", "   ╰╧═╧╯"]

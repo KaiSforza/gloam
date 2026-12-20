@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
@@ -20,21 +20,12 @@ impl CardSpec for CreepingRot {
             1,
             CardKind::Skill,
             CardTarget::Enemy,
-            vec![
-                Effect::Apply {
-                    status: Status::Poison,
-                    amount: 4,
-                },
-                Effect::Apply {
-                    status: Status::Weak,
-                    amount: 1,
-                },
-            ],
+            vec![],
         )
     }
-
-    fn upgrade(&self, d: &mut CardDef) {
-        d.plus_apply(Status::Poison, 2);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.apply(Status::Poison, if up > 0 { 6 } else { 4 })
+            .apply(Status::Weak, 1);
     }
     fn art(&self) -> [&'static str; 5] {
         [

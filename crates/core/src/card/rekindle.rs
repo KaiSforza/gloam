@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct Rekindle;
@@ -14,13 +14,10 @@ impl CardSpec for Rekindle {
         Some(Character::Keeper)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Rekindle",
-            1,
-            CardKind::Skill,
-            CardTarget::None,
-            vec![Effect::Block(5), Effect::CutCostHand { amount: 1 }],
-        )
+        CardDef::new("Rekindle", 1, CardKind::Skill, CardTarget::None, vec![])
+    }
+    fn script(&self, _up: u32, s: &mut Script) {
+        s.block(5).cut_cost_hand(1);
     }
     fn upgrade(&self, d: &mut CardDef) {
         d.cost = 0;

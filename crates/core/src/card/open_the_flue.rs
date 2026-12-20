@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
@@ -15,16 +15,10 @@ impl CardSpec for OpenTheFlue {
         Some(Character::Keeper)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Open Flue",
-            1,
-            CardKind::Power,
-            CardTarget::None,
-            vec![Effect::ApplySelf {
-                status: Status::OpenTheFlue,
-                amount: 1,
-            }],
-        )
+        CardDef::new("Open Flue", 1, CardKind::Power, CardTarget::None, vec![])
+    }
+    fn script(&self, _up: u32, s: &mut Script) {
+        s.apply_self(Status::OpenTheFlue, 1);
     }
     fn upgrade(&self, d: &mut CardDef) {
         d.cost = 0;

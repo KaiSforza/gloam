@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct Slink;
@@ -14,18 +14,10 @@ impl CardSpec for Slink {
         Some(Character::Haunter)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Slink",
-            1,
-            CardKind::Skill,
-            CardTarget::None,
-            vec![Effect::Block(8)],
-        )
-        .retain()
+        CardDef::new("Slink", 1, CardKind::Skill, CardTarget::None, vec![]).retain()
     }
-
-    fn upgrade(&self, d: &mut CardDef) {
-        d.plus_block(3);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.block(if up > 0 { 11 } else { 8 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

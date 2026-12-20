@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
@@ -15,18 +15,11 @@ impl CardSpec for Curdle {
         Some(Character::Haunter)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Curdle",
-            2,
-            CardKind::Skill,
-            CardTarget::Enemy,
-            vec![Effect::DoubleStatus {
-                status: Status::Poison,
-            }],
-        )
-        .exhaust()
+        CardDef::new("Curdle", 2, CardKind::Skill, CardTarget::Enemy, vec![]).exhaust()
     }
-
+    fn script(&self, _up: u32, s: &mut Script) {
+        s.double_status(Status::Poison);
+    }
     fn upgrade(&self, d: &mut CardDef) {
         d.cost = 1;
     }

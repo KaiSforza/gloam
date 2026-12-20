@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
@@ -20,22 +20,12 @@ impl CardSpec for HauntingGaze {
             1,
             CardKind::Skill,
             CardTarget::AllEnemies,
-            vec![
-                Effect::Apply {
-                    status: Status::Weak,
-                    amount: 1,
-                },
-                Effect::Apply {
-                    status: Status::Vulnerable,
-                    amount: 1,
-                },
-            ],
+            vec![],
         )
     }
-
-    fn upgrade(&self, d: &mut CardDef) {
-        d.plus_apply(Status::Weak, 1);
-        d.plus_apply(Status::Vulnerable, 1);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.apply(Status::Weak, if up > 0 { 2 } else { 1 })
+            .apply(Status::Vulnerable, if up > 0 { 2 } else { 1 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

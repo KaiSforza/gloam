@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct Cut;
@@ -14,17 +14,10 @@ impl CardSpec for Cut {
         Some(Character::Haunter)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Cut",
-            1,
-            CardKind::Attack,
-            CardTarget::Enemy,
-            vec![Effect::Damage { amount: 6, hits: 1 }],
-        )
+        CardDef::new("Cut", 1, CardKind::Attack, CardTarget::Enemy, vec![])
     }
-
-    fn upgrade(&self, d: &mut CardDef) {
-        d.plus_damage(2);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.damage(if up > 0 { 8 } else { 6 }, 1);
     }
     fn art(&self) -> [&'static str; 5] {
         ["      ╱╱", "     ╱╱", "  ╲ ╱╱", "  ━╋╱", "   ┃"]

@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct Ambush;
@@ -14,18 +14,10 @@ impl CardSpec for Ambush {
         Some(Character::Haunter)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Ambush",
-            1,
-            CardKind::Attack,
-            CardTarget::Enemy,
-            vec![Effect::Damage { amount: 8, hits: 1 }],
-        )
-        .innate()
+        CardDef::new("Ambush", 1, CardKind::Attack, CardTarget::Enemy, vec![]).innate()
     }
-
-    fn upgrade(&self, d: &mut CardDef) {
-        d.plus_damage(3);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.damage(if up > 0 { 11 } else { 8 }, 1);
     }
     fn art(&self) -> [&'static str; 5] {
         ["    ▄▄▄", "   ▄███▄", "  ▀▀▀█▀▀▀", "     █", "    ▀▀▀"]

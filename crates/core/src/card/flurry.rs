@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct Flurry;
@@ -14,17 +14,10 @@ impl CardSpec for Flurry {
         Some(Character::Haunter)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Flurry",
-            1,
-            CardKind::Attack,
-            CardTarget::Enemy,
-            vec![Effect::Damage { amount: 3, hits: 3 }],
-        )
+        CardDef::new("Flurry", 1, CardKind::Attack, CardTarget::Enemy, vec![])
     }
-
-    fn upgrade(&self, d: &mut CardDef) {
-        d.plus_damage(1);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.damage(if up > 0 { 4 } else { 3 }, 3);
     }
     fn art(&self) -> [&'static str; 5] {
         [

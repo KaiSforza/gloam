@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
@@ -20,15 +20,11 @@ impl CardSpec for PlagueCloud {
             1,
             CardKind::Skill,
             CardTarget::AllEnemies,
-            vec![Effect::Apply {
-                status: Status::Poison,
-                amount: 3,
-            }],
+            vec![],
         )
     }
-
-    fn upgrade(&self, d: &mut CardDef) {
-        d.plus_apply(Status::Poison, 1);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.apply(Status::Poison, if up > 0 { 4 } else { 3 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

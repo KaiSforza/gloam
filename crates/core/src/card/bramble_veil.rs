@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
@@ -15,23 +15,11 @@ impl CardSpec for BrambleVeil {
         Some(Character::Haunter)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Bramble Veil",
-            1,
-            CardKind::Skill,
-            CardTarget::None,
-            vec![
-                Effect::Block(5),
-                Effect::ApplySelf {
-                    status: Status::Thorns,
-                    amount: 2,
-                },
-            ],
-        )
+        CardDef::new("Bramble Veil", 1, CardKind::Skill, CardTarget::None, vec![])
     }
-
-    fn upgrade(&self, d: &mut CardDef) {
-        d.plus_block(2);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.block(if up > 0 { 7 } else { 5 })
+            .apply_self(Status::Thorns, 2);
     }
     fn art(&self) -> [&'static str; 5] {
         [

@@ -1,6 +1,7 @@
-//! Card definitions. Each card is data: a cost, a list of [`Effect`]s and a
-//! few keywords. Rules text is generated from that data so text and behaviour
-//! can't drift apart.
+//! Card definitions. Each card lives in its own file: a cost, a few keywords and a
+//! [`CardSpec::script`] saying what it does. The script records a list of [`Effect`]s
+//! (one-off effects are a [`Custom`] in the card's own file). Rules text, previews and
+//! the fight all read that list, so text and behaviour can't drift apart.
 
 use crate::character::Character;
 use crate::combat::{Combat, calc_attack, calc_block};
@@ -200,12 +201,6 @@ pub enum Effect {
     LoseHp(i32),
     /// Draw this many fewer cards at the start of your next turn.
     DrawLess(u32),
-    /// Exhaust every card in your hand. The count is what the next two effects use.
-    ExhaustHand,
-    /// Draw as many cards as the last ExhaustHand exhausted.
-    DrawExhausted,
-    /// Gain as much Energy as the last ExhaustHand exhausted.
-    EnergyExhausted,
 }
 
 /// One card's own code for an effect the shared [`Effect`]s do not cover. It lives
@@ -276,6 +271,44 @@ impl Script {
     }
     pub fn energy(&mut self, n: i32) -> &mut Self {
         self.effect(Effect::Energy(n))
+    }
+    /// Gain this much Energy at the start of your next turn.
+    pub fn energy_next(&mut self, n: i32) -> &mut Self {
+        self.effect(Effect::EnergyNext(n))
+    }
+    /// A random card in your hand that costs something costs this much less this turn.
+    pub fn cut_cost_random(&mut self, amount: i32) -> &mut Self {
+        self.effect(Effect::CutCostRandom { amount })
+    }
+    /// Every card in your hand costs this much less this turn.
+    pub fn cut_cost_hand(&mut self, amount: i32) -> &mut Self {
+        self.effect(Effect::CutCostHand { amount })
+    }
+    /// The next card you play this turn costs this much less.
+    pub fn cut_next_card(&mut self, amount: i32) -> &mut Self {
+        self.effect(Effect::CutNextCard { amount })
+    }
+    pub fn add_to_hand(&mut self, card: CardId, count: u32) -> &mut Self {
+        self.effect(Effect::AddToHand { card, count })
+    }
+    /// You choose this many cards to discard. Must be the card's last effect.
+    pub fn discard(&mut self, n: u32) -> &mut Self {
+        self.effect(Effect::Discard(n))
+    }
+    pub fn discard_random(&mut self, n: u32) -> &mut Self {
+        self.effect(Effect::DiscardRandom(n))
+    }
+    /// Damage to you that Block soaks up like any other.
+    pub fn take_damage(&mut self, n: i32) -> &mut Self {
+        self.effect(Effect::TakeDamage(n))
+    }
+    /// Lose HP outright: Block doesn't help.
+    pub fn lose_hp(&mut self, n: i32) -> &mut Self {
+        self.effect(Effect::LoseHp(n))
+    }
+    /// Draw this many fewer cards at the start of your next turn.
+    pub fn draw_less(&mut self, n: u32) -> &mut Self {
+        self.effect(Effect::DrawLess(n))
     }
     pub fn mush_attack(&mut self, amount: i32, hp_multiplier: i32, hits: u32) -> &mut Self {
         self.effect(Effect::MushAttack {
@@ -438,66 +471,6 @@ impl CardDef {
         }
     }
 
-    // ---- upgrade helpers: bump the first matching effect ----
-
-    fn plus_damage(&mut self, n: i32) {
-        for e in &mut self.effects {
-            if let Effect::Damage { amount, .. } = e {
-                *amount += n;
-                return;
-            }
-        }
-    }
-
-    fn plus_block(&mut self, n: i32) {
-        for e in &mut self.effects {
-            if let Effect::Block(b) = e {
-                *b += n;
-                return;
-            }
-        }
-    }
-
-    fn plus_apply(&mut self, which: Status, n: i32) {
-        for e in &mut self.effects {
-            if let Effect::Apply { status, amount } = e
-                && *status == which
-            {
-                *amount += n;
-                return;
-            }
-        }
-    }
-
-    fn plus_self(&mut self, which: Status, n: i32) {
-        for e in &mut self.effects {
-            if let Effect::ApplySelf { status, amount } = e
-                && *status == which
-            {
-                *amount += n;
-                return;
-            }
-        }
-    }
-
-    fn plus_draw(&mut self, n: u32) {
-        for e in &mut self.effects {
-            if let Effect::Draw(d) = e {
-                *d += n;
-                return;
-            }
-        }
-    }
-
-    fn plus_multiplier(&mut self, n: i32) {
-        for e in &mut self.effects {
-            if let Effect::DamageFromStatus { multiplier, .. } = e {
-                *multiplier += n;
-                return;
-            }
-        }
-    }
-
     fn exhaust(mut self) -> Self {
         self.exhaust = true;
         self
@@ -611,9 +584,6 @@ impl CardDef {
             Effect::TakeDamage(n) => vec![text(format!("Take {n} damage."))],
             Effect::LoseHp(n) => vec![text(format!("Lose {n} HP."))],
             Effect::DrawLess(n) => vec![text(format!("Draw {n} fewer cards next turn."))],
-            Effect::ExhaustHand => vec![text("Exhaust your hand.")],
-            Effect::DrawExhausted => vec![text("Draw that many.")],
-            Effect::EnergyExhausted => vec![text("Gain that much Energy.")],
             Effect::Draw(n) => vec![text(format!("Draw {n}."))],
             Effect::Energy(n) => vec![text(format!("Gain {n} Energy."))],
             Effect::EnergyNext(n) => vec![text(format!("Gain {n} Energized."))],

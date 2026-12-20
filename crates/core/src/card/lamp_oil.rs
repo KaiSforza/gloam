@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct LampOil;
@@ -14,17 +14,10 @@ impl CardSpec for LampOil {
         Some(Character::Keeper)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Lamp Oil",
-            1,
-            CardKind::Skill,
-            CardTarget::None,
-            vec![Effect::Block(5), Effect::EnergyNext(3)],
-        )
-        .exhaust()
+        CardDef::new("Lamp Oil", 1, CardKind::Skill, CardTarget::None, vec![]).exhaust()
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![Effect::Block(5), Effect::EnergyNext(4)];
+    fn script(&self, up: u32, s: &mut Script) {
+        s.block(5).energy_next(if up > 0 { 4 } else { 3 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

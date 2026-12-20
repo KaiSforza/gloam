@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct LanternSwing;
@@ -14,23 +14,11 @@ impl CardSpec for LanternSwing {
         Some(Character::Keeper)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Lamp Swing",
-            3,
-            CardKind::Attack,
-            CardTarget::Enemy,
-            vec![
-                Effect::Damage {
-                    amount: 18,
-                    hits: 1,
-                },
-                Effect::Block(8),
-            ],
-        )
+        CardDef::new("Lamp Swing", 3, CardKind::Attack, CardTarget::Enemy, vec![])
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.plus_damage(5);
-        d.plus_block(2);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.damage(if up > 0 { 23 } else { 18 }, 1)
+            .block(if up > 0 { 10 } else { 8 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

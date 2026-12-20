@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 use crate::status::Status;
 
@@ -15,20 +15,10 @@ impl CardSpec for SwiftShadow {
         Some(Character::Haunter)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Swift Shadow",
-            1,
-            CardKind::Power,
-            CardTarget::None,
-            vec![Effect::ApplySelf {
-                status: Status::Dexterity,
-                amount: 2,
-            }],
-        )
+        CardDef::new("Swift Shadow", 1, CardKind::Power, CardTarget::None, vec![])
     }
-
-    fn upgrade(&self, d: &mut CardDef) {
-        d.plus_self(Status::Dexterity, 1);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.apply_self(Status::Dexterity, if up > 0 { 3 } else { 2 });
     }
     fn art(&self) -> [&'static str; 5] {
         ["▓▒░", "▓▓▒▒░░  ◢▶", "▓▓▓▒▒▒░░░▶", "▓▓▒▒░░  ◥▶", "▓▒░"]

@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct CinderPass;
@@ -14,16 +14,11 @@ impl CardSpec for CinderPass {
         Some(Character::Keeper)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Cinder Pass",
-            0,
-            CardKind::Skill,
-            CardTarget::None,
-            vec![Effect::Block(3), Effect::CutNextCard { amount: 2 }],
-        )
+        CardDef::new("Cinder Pass", 0, CardKind::Skill, CardTarget::None, vec![])
     }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.effects = vec![Effect::Block(5), Effect::CutNextCard { amount: 3 }];
+    fn script(&self, up: u32, s: &mut Script) {
+        s.block(if up > 0 { 5 } else { 3 })
+            .cut_next_card(if up > 0 { 3 } else { 2 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

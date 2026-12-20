@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct ShuffleStep;
@@ -14,17 +14,10 @@ impl CardSpec for ShuffleStep {
         Some(Character::Haunter)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Shuffle Step",
-            0,
-            CardKind::Skill,
-            CardTarget::None,
-            vec![Effect::Draw(2), Effect::Discard(1)],
-        )
+        CardDef::new("Shuffle Step", 0, CardKind::Skill, CardTarget::None, vec![])
     }
-
-    fn upgrade(&self, d: &mut CardDef) {
-        d.plus_draw(1);
+    fn script(&self, up: u32, s: &mut Script) {
+        s.draw(if up > 0 { 3 } else { 2 }).discard(1);
     }
     fn art(&self) -> [&'static str; 5] {
         ["┌──┐", "│  │ ┌──┐", "└┬─┘ │  │", " └──▶└──┘", ""]

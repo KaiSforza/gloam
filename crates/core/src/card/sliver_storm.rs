@@ -1,4 +1,4 @@
-use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Effect};
+use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
 
 pub struct SliverStorm;
@@ -14,17 +14,11 @@ impl CardSpec for SliverStorm {
         Some(Character::Haunter)
     }
     fn def(&self) -> CardDef {
-        CardDef::new(
-            "Sliver Storm",
-            1,
-            CardKind::Skill,
-            CardTarget::None,
-            vec![Effect::AddToHand {
-                card: CardId::Sliver,
-                count: 3,
-            }],
-        )
-        .exhaust()
+        CardDef::new("Sliver Storm", 1, CardKind::Skill, CardTarget::None, vec![]).exhaust()
+    }
+
+    fn script(&self, _up: u32, s: &mut Script) {
+        s.add_to_hand(CardId::Sliver, 3);
     }
 
     fn upgrade(&self, d: &mut CardDef) {
