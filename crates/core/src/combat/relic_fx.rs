@@ -2,11 +2,20 @@
 //! and making or moving random cards.
 
 use super::{Combat, CostUntil, MAX_HAND};
-use crate::card::{Card, CardId, CardKind, CardRarity};
+use crate::card::{Card, CardDef, CardId, CardKind, CardRarity};
 use crate::event::{Combatant, Event};
 use crate::status::Status;
 
 impl Combat {
+    /// The card as it is in this fight: what it prints, plus anything a relic made of this
+    /// one card (Ethereal from Dust Mote, exhausting from Lucky Folio).
+    pub fn def_of(&self, card: &Card) -> CardDef {
+        let mut def = card.def();
+        def.exhaust |= self.exhaust_uids.contains(&card.uid);
+        def.ethereal |= self.ethereal_uids.contains(&card.uid);
+        def
+    }
+
     /// What `loss` HP off you comes to once relics have had their say: Pewter Rod shaves a
     /// hit that got past your Block (`reducible`), Sagging Plate stops the enemy phase
     /// from taking more than its cap in total.

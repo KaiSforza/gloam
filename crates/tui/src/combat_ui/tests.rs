@@ -30,6 +30,32 @@ fn set_hand(ui: &mut CombatUi, cards: &[CardId]) {
 const LEECH: EnemyKind = EnemyKind::MireLeech;
 
 #[test]
+fn a_card_a_relic_made_exhausting_says_so_in_its_text() {
+    use gloam_core::character::Character;
+    use gloam_core::relic::RelicId;
+    let c = Combat::with_character(
+        Seed::from_bits(1),
+        0,
+        &haunter_starter_deck(),
+        70,
+        70,
+        &[LEECH],
+        &[RelicId::LuckyFolio],
+        Character::Haunter,
+    );
+    let u = CombatUi::new(c, RoomKind::Normal, EncounterId::LeechPair);
+    // The one card whose printed text doesn't exhaust but whose copy in this fight does.
+    let made: Vec<usize> = (0..u.combat.hand.len())
+        .filter(|&i| {
+            let card = &u.combat.hand[i];
+            u.combat.def_of(card).exhaust && !card.def().exhaust
+        })
+        .collect();
+    assert_eq!(made.len(), 1, "the Folio made one card");
+    assert!(format!("{:?}", u.card_segments(made[0])).contains("Exhaust"));
+}
+
+#[test]
 fn labels_disambiguate_duplicates() {
     let u = ui(&[LEECH, EnemyKind::BogWisp, LEECH]);
     assert_eq!(enemy_label(&u.combat, 0), "Mire Leech A");

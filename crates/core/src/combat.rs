@@ -640,7 +640,7 @@ impl Combat {
             return Err(ActionError::WrongPhase);
         }
         let card = *self.hand.get(idx).ok_or(ActionError::BadHandIndex)?;
-        let def = card.def();
+        let def = self.def_of(&card);
         if self.card_unplayable(&def) {
             return Err(ActionError::Unplayable);
         }
@@ -718,7 +718,7 @@ impl Combat {
         // sense that triggers discard effects).
         if def.kind == CardKind::Power {
             self.in_play.push(card);
-        } else if def.exhaust || self.exhaust_uids.contains(&card.uid) {
+        } else if def.exhaust {
             self.exhaust_card(card);
         } else {
             self.discard.push(card);
@@ -865,10 +865,10 @@ impl Combat {
         // End of turn: retained cards stay, ethereal ones are exhausted, the
         // rest are discarded. None of this triggers discard effects.
         for card in mem::take(&mut self.hand) {
-            let def = card.def();
+            let def = self.def_of(&card);
             if def.retain {
                 self.hand.push(card);
-            } else if def.ethereal || self.ethereal_uids.contains(&card.uid) {
+            } else if def.ethereal {
                 self.exhaust_card(card);
             } else {
                 self.discard.push(card);

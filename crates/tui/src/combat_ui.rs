@@ -356,7 +356,9 @@ impl CombatUi {
             .filter(|t| t.hand_index == hand_index)
             .and_then(|t| self.combat.enemies.get(t.cursor))
             .map(|e| &e.statuses);
-        card.def().segments(&self.combat.player.statuses, target)
+        self.combat
+            .def_of(card)
+            .segments(&self.combat.player.statuses, target)
     }
 
     /// What the card being aimed would do to `enemy`, if it is the highlighted
