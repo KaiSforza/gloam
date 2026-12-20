@@ -3186,6 +3186,31 @@ fn a_dying_enemy_crumbles_before_it_is_gone() {
 }
 
 #[test]
+fn an_enemy_that_will_die_to_thorns_keeps_its_bar_until_it_does() {
+    use gloam_core::enemy::EnemyKind;
+    use gloam_core::status::Status;
+    let mut app = animated_fight(&[EnemyKind::MireLeech, EnemyKind::MireLeech]);
+    settle(&mut app);
+    {
+        let c = &mut app.combat.as_mut().unwrap().combat;
+        c.enemies[0].hp = 1;
+        c.enemies[0].max_hp = 41;
+        c.enemies[0].intent = gloam_core::enemy::mire_leech::BITE;
+        c.enemies[1].intent = gloam_core::enemy::mire_leech::BITE;
+        c.player.statuses.add(Status::Thorns, 5);
+    }
+    render(&mut app);
+    ch(&mut app, 'e');
+    let c = &app.combat.as_ref().unwrap().combat;
+    assert!(!c.enemies[0].is_alive(), "the thorns already killed it");
+    let text = render(&mut app);
+    assert!(text.contains("1/41"), "its bar is still there\n{text}");
+    settle(&mut app);
+    let text = render(&mut app);
+    assert!(!text.contains("1/41"), "and gone once it has died\n{text}");
+}
+
+#[test]
 fn changing_screens_wipes_from_the_old_picture() {
     let mut app = App::new(seed());
     app.set_anim_speed(AnimSpeed::Normal);

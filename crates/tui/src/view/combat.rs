@@ -630,20 +630,25 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
     let e = &c.enemies[i];
     let w = rect.width;
 
+    // The game has already worked the whole turn out, so an enemy that dies to Thorns is
+    // dead in the state while it is still on its way to the hit that kills it. Until it
+    // starts to crumble it is drawn whole, with its bar draining as the hits land.
+    let mut standing = None;
     match v.slot {
-        SlotView::Ghost { kind, dissolve } => {
+        SlotView::Ghost { kind, dissolve } if dissolve > 0.0 => {
             // The enemy that is leaving, crumbling away.
             let tone = v.flash.map_or(Tone::Normal, Tone::Flash);
             let art = center_block(crumbled_art(kind, dissolve, tone, false), w);
             f.render_widget(Paragraph::new(stack(Vec::new(), art, 0)), rect);
             return;
         }
+        SlotView::Ghost { kind, .. } => standing = Some(kind),
         SlotView::Vacant => return,
         SlotView::Normal | SlotView::Appearing { .. } => {}
     }
 
     // Nothing is left of a dead enemy.
-    if !e.is_alive() {
+    if !e.is_alive() && standing.is_none() {
         return;
     }
 
@@ -664,7 +669,10 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
         Line::raw("")
     };
     let head = vec![marker, intent_line(c, i, v.intent, v.pulse_ms, v.hurts)];
-    let art = center_block(crumbled_art(e.kind, veil, tone, v.blink), w);
+    let art = center_block(
+        crumbled_art(standing.unwrap_or(e.kind), veil, tone, v.blink),
+        w,
+    );
     let mut lines = stack(head, art, v.lift);
     // What the aimed attack would take off after Block soaks some of it.
     let doomed = v
