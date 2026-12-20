@@ -306,41 +306,6 @@ fn a_card_still_flying_in_has_no_mouse_area() {
 }
 
 #[test]
-fn the_aiming_message_blocks_clicks_to_the_cards_under_it() {
-    use gloam_core::card::CardId;
-    use gloam_core::enemy::EnemyKind;
-    let mut app = fight_against(&[EnemyKind::MireLeech, EnemyKind::MireLeech]);
-    set_hand(&mut app, &[CardId::Cut; 10]);
-    app.combat.as_mut().unwrap().select(4);
-    render(&mut app);
-    key(&mut app, KeyCode::Enter); // aim card 4
-    let text = render(&mut app);
-    let energy = app.hits.iter().find(|h| h.hit == Hit::Energy).unwrap().rect;
-    let row = energy.y + 1;
-    let line = text.lines().nth(row as usize).unwrap();
-    let at = line.find("AIMING").expect("the message");
-    let column = line[..at].chars().count() as u16;
-    let card = app
-        .hits
-        .iter()
-        .find(|h| h.hit == Hit::Card(4))
-        .unwrap()
-        .rect;
-    assert!(
-        card.y <= row,
-        "the aimed card reaches the message row: {card:?} {row}"
-    );
-    let x = card.x.max(column);
-    let top = app
-        .hits
-        .iter()
-        .rev()
-        .find(|h| h.rect.contains(ratatui::layout::Position::new(x, row)))
-        .unwrap();
-    assert_eq!(top.hit, Hit::Message);
-}
-
-#[test]
 fn flying_cards_find_a_hand_card_where_it_is_drawn_and_the_slide_aims_at_its_home() {
     use gloam_core::card::CardId;
     let mut app = App::new(seed());
@@ -4005,29 +3970,74 @@ fn resting_the_mouse_on_energy_the_piles_and_end_turn_explains_them() {
 }
 
 #[test]
-fn the_aiming_message_overlays_the_controls_row_but_never_energy() {
+fn the_aiming_message_is_a_small_window_above_the_enemies() {
     use gloam_core::card::CardId;
     use gloam_core::enemy::EnemyKind;
     let mut app = fight_against(&[EnemyKind::MireLeech, EnemyKind::MireLeech]);
-    set_hand(&mut app, &[CardId::Cut]);
+    set_hand(&mut app, &[CardId::Cut; 10]);
+    app.combat.as_mut().unwrap().select(4);
     render(&mut app);
-    key(&mut app, KeyCode::Enter); // aim
-    assert!(app.combat.as_ref().unwrap().targeting.is_some());
+    key(&mut app, KeyCode::Enter); // aim card 4
     let text = render(&mut app);
-    let energy = app.hits.iter().find(|h| h.hit == Hit::Energy).unwrap().rect;
-    let row: Vec<char> = text
-        .lines()
-        .nth(energy.y as usize + 1)
+    let m = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::Message)
         .unwrap()
-        .chars()
-        .collect();
-    let line: String = row.iter().collect();
-    assert!(line.contains("AIMING"), "{line}");
-    assert!(line.contains("▐3/3▌"), "the energy is still there: {line}");
-    let at = line.find("AIMING").unwrap();
+        .rect;
+    assert_eq!(m.height, 3, "{m:?}");
+    assert!(m.width < W - 40, "not the whole width: {m:?}");
+    let rows: Vec<&str> = text.lines().collect();
     assert!(
-        line[..at].chars().count() > energy.right() as usize,
-        "{line}"
+        rows[m.y as usize + 1].contains("AIMING"),
+        "{}",
+        rows[m.y as usize + 1]
+    );
+    // In the stage, above the enemies, and clear of the hand and the controls.
+    let stage = app.anchors.center;
+    assert!(
+        m.y >= stage.y && m.bottom() < stage.y + 6,
+        "{m:?} {stage:?}"
+    );
+    for h in &app.hits {
+        if matches!(
+            h.hit,
+            Hit::Card(_) | Hit::Energy | Hit::EndTurn | Hit::Pile(_) | Hit::Enemy(_)
+        ) {
+            assert!(!m.intersects(h.rect), "{:?} {m:?}", h.hit);
+        }
+    }
+}
+
+#[test]
+fn the_discard_message_does_not_sit_under_a_lifted_card() {
+    use gloam_core::card::CardId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::Cut; 10]);
+    app.combat.as_mut().unwrap().select(5);
+    app.combat.as_mut().unwrap().combat.phase = Phase::Discarding { count: 2 };
+    let text = render(&mut app);
+    assert!(
+        text.contains("DISCARD") && text.contains("2 cards"),
+        "{text}"
+    );
+    let m = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::Message)
+        .unwrap()
+        .rect;
+    let card = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::Card(5))
+        .unwrap()
+        .rect;
+    assert_eq!(card.height, 15);
+    assert!(
+        card.y >= m.bottom(),
+        "the lifted card stays below it: {card:?} {m:?}"
     );
 }
 

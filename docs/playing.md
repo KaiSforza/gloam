@@ -156,8 +156,8 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
   Discard and End Turn at the right. They are small boxes with round corners and no
   words, just an icon and a count (energy is `2/3`, and dims when none is left); rest
   the mouse on one to read what it is. Exhaust only appears once a card has been
-  exhausted this fight. The aiming and discarding messages lie over the middle of the
-  row, never over Energy. A lifted card covers the controls under it while you point at
+  exhausted this fight. The aiming and discarding message is a small window above the enemies, clear of
+  the hand and the controls. A lifted card covers the controls under it while you point at
   it. The deck count is top right next to the options gear, and the turn is in the top
   bar during a fight. Cards fly between them.
 - **Keys** are not written on the combat screen. The options menu (`o`, `?` or the
@@ -210,8 +210,8 @@ Ctrl-C while it is open quits straight away.
   explanation of each one (Weak, Poison, Exhaust, ...) and of its upgrade. The popup
   hides while you are aiming, so the enemies stay in view.
 - Cards that make you discard (like Fade) ask you to choose the card to discard. A red
-  DISCARD bar appears over the controls row and your hand gets red frames, so a click
-  there can't be mistaken for playing a card. While aiming, a yellow AIMING bar shows,
+  DISCARD window appears above the enemies and your hand gets red frames, so a click
+  there can't be mistaken for playing a card. While aiming, a yellow AIMING window shows,
   the hand lowers and the cards you are not aiming are dimmed.
 
 ## A run

@@ -17,13 +17,6 @@ pub const CONTROLS_H: u16 = 3;
 /// End Turn is a little wider than its words.
 const END_TURN_W: u16 = 12;
 
-/// The boxes the rest of the screen needs to know about. (The piles are in the anchors.)
-#[derive(Clone, Copy, Debug)]
-pub struct ControlRects {
-    pub energy: Rect,
-    pub end_turn: Rect,
-}
-
 fn pile_text(icon: char, count: usize) -> String {
     format!("{icon} {count}")
 }
@@ -35,7 +28,7 @@ pub fn draw_controls(
     hits: &mut Vec<HitRegion>,
     anchors: &mut Anchors,
     anim: &Anim,
-) -> ControlRects {
+) {
     let c = &ui.combat;
     let h = CONTROLS_H.min(area.height);
 
@@ -108,5 +101,4 @@ pub fn draw_controls(
     anchors.discard_pile = discard;
     // The exhaust pile always has a place, so a first exhausted card has somewhere to fly to.
     anchors.exhaust_pile = exhaust;
-    ControlRects { energy, end_turn }
 }

@@ -54,36 +54,10 @@ pub fn draw(
     anchors.center = stage;
 
     draw_stage(f, stage, run.character, ui, hits, anchors, anim);
+    draw_message(f, stage, ui, hits);
     // The hand comes after the controls, so a card lifted over them is in front.
-    let rects = draw_controls(f, mid, ui, hits, anchors, anim);
+    draw_controls(f, mid, ui, hits, anchors, anim);
     draw_hand(f, hand, ui, hits, anchors, anim, tip_ok);
-    // The aiming and discarding messages lie over the middle of the controls row, over
-    // whatever is there but never over your energy.
-    if let Some((text, color)) = mode_bar(ui) {
-        let from = rects.energy.right() + 1;
-        let bar = Rect::new(
-            from,
-            mid.y + mid.height / 2,
-            rects.end_turn.x.saturating_sub(from + 1),
-            1,
-        );
-        let style = Style::new()
-            .fg(Color::Rgb(0, 0, 0))
-            .bg(color)
-            .add_modifier(Modifier::BOLD);
-        f.render_widget(
-            Paragraph::new(Line::styled(text, style))
-                .style(style)
-                .alignment(Alignment::Center),
-            bar,
-        );
-        // What it lies over cannot be clicked through it.
-        hits.push(HitRegion {
-            rect: bar,
-            hit: Hit::Message,
-        });
-    }
-
     // The result banner waits until the fight has finished playing out.
     if ui.is_over() && !anim.busy() {
         draw_banner(f, stage, run, ui, hits);
@@ -692,6 +666,37 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
 }
 
 // ---- log, hand, bottom bar ----------------------------------------------
+
+/// The aiming and discarding message: a small window above the enemies, so that it covers
+/// neither the hand (a lifted card reaches high) nor the controls. Nothing under it can be
+/// clicked through it.
+fn draw_message(f: &mut Frame, stage: Rect, ui: &CombatUi, hits: &mut Vec<HitRegion>) {
+    let Some((text, color)) = mode_bar(ui) else {
+        return;
+    };
+    let text = text.trim().to_string();
+    let w = (text.chars().count() as u16 + 4).min(stage.width.saturating_sub(4));
+    let r = Rect::new(
+        stage.x + stage.width.saturating_sub(w) / 2,
+        stage.y + 1,
+        w,
+        3,
+    );
+    f.render_widget(Clear, r);
+    let block = Block::bordered()
+        .border_type(BorderType::Rounded)
+        .border_style(bold(color));
+    let inner = block.inner(r);
+    f.render_widget(block, r);
+    f.render_widget(
+        Paragraph::new(Line::styled(text, bold(color))).alignment(Alignment::Center),
+        inner,
+    );
+    hits.push(HitRegion {
+        rect: r,
+        hit: Hit::Message,
+    });
+}
 
 /// The keys of a fight, one line each, for the settings menu.
 pub(super) fn key_lines() -> Vec<(&'static str, &'static str)> {
