@@ -21,9 +21,9 @@ impl CharacterSpec for Witch {
         64
     }
     fn starter_deck(&self) -> Vec<CardId> {
-        let mut deck = vec![CardId::Stem; 5];
+        let mut deck = vec![CardId::Stem; 4];
         deck.extend([CardId::Cap; 5]);
-        deck.extend([CardId::SeedBed, CardId::SporeShot]);
+        deck.extend([CardId::SeedBed, CardId::SporeShot, CardId::MushJab]);
         deck
     }
     fn starter_relic(&self) -> RelicId {

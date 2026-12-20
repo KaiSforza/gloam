@@ -48,6 +48,18 @@ fn witch_starts_with_mush_and_her_own_cards() {
 }
 
 #[test]
+fn the_terrarium_replants_a_dead_mush_at_one_hp_each_turn_and_never_grows_him() {
+    let mut c = fight(&[LEECH]);
+    c.relics = vec![RelicId::TinTerrarium];
+    c.plant_mush(5);
+    c.start_player_turn();
+    assert_eq!(c.mush().map(|mush| mush.max_hp), Some(5));
+    c.remove_mush();
+    c.start_player_turn();
+    assert_eq!(c.mush().map(|mush| (mush.hp, mush.max_hp)), Some((1, 1)));
+}
+
+#[test]
 fn seed_bed_plants_at_its_growth_amount_and_preserves_missing_hp() {
     let mut c = fight(&[LEECH]);
     set_hand(&mut c, &[CardId::SeedBed]);
@@ -182,7 +194,7 @@ fn witch_relics_apply_to_the_right_plant_and_hit() {
     assert_eq!(c.mush().unwrap().hp, 2);
     c.give_mush_block(2);
     c.start_player_turn();
-    assert_eq!(c.mush().map(|m| (m.hp, m.max_hp, m.block)), Some((6, 6, 2)));
+    assert_eq!(c.mush().map(|m| (m.hp, m.max_hp, m.block)), Some((5, 5, 2)));
     c.enemy_attack_hit(0, 8);
     set_hand(&mut c, &[CardId::SeedBed]);
     play(&mut c, 0, None);

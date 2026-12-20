@@ -12,7 +12,7 @@ impl Relic for TinTerrarium {
         "Tin Terrarium"
     }
     fn description(&self) -> &'static str {
-        "Plant Mush at 5/5 at combat start. Grow him by 1 on later turns while alive."
+        "Plant Mush at 5/5 at combat start. Each later turn, if he is gone, he returns at 1 HP."
     }
     fn rarity(&self) -> Rarity {
         Rarity::Starter
@@ -28,8 +28,8 @@ impl Relic for TinTerrarium {
         c.plant_mush(5);
     }
     fn on_turn_start(&self, c: &mut Combat) {
-        if c.turn > 1 && c.mush().is_some() {
-            c.grow_mush(1);
+        if c.turn > 1 && c.mush().is_none() {
+            c.plant_mush(1);
             c.relic_triggered(self.id());
         }
     }

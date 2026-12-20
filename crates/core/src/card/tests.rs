@@ -105,7 +105,7 @@ fn all_lists_every_card_exactly_once() {
     for id in CardId::ALL {
         assert!(seen.insert(id), "{id:?} listed twice");
     }
-    assert_eq!(seen.len(), 94);
+    assert_eq!(seen.len(), 95);
 }
 
 #[test]

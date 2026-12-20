@@ -60,6 +60,7 @@ pub mod last_spore;
 pub mod lost_lullaby;
 pub mod miasma;
 pub mod mulch;
+pub mod mush_jab;
 pub mod mushroom_milk;
 pub mod needle_storm;
 pub mod nettle_cap;
@@ -963,6 +964,7 @@ pub enum CardId {
     Cap,
     SeedBed,
     SporeShot,
+    MushJab,
     BarkTea,
     Mulch,
     GillVolley,
@@ -1011,7 +1013,7 @@ pub enum CardId {
 }
 
 impl CardId {
-    pub const ALL: [CardId; 94] = [
+    pub const ALL: [CardId; 95] = [
         CardId::Cut,
         CardId::Shroud,
         CardId::Fade,
@@ -1080,6 +1082,7 @@ impl CardId {
         CardId::Cap,
         CardId::SeedBed,
         CardId::SporeShot,
+        CardId::MushJab,
         CardId::BarkTea,
         CardId::Mulch,
         CardId::GillVolley,
@@ -1257,6 +1260,7 @@ impl CardId {
             CardId::Cap => &cap::Cap,
             CardId::SeedBed => &seed_bed::SeedBed,
             CardId::SporeShot => &spore_shot::SporeShot,
+            CardId::MushJab => &mush_jab::MushJab,
             CardId::BarkTea => &bark_tea::BarkTea,
             CardId::Mulch => &mulch::Mulch,
             CardId::GillVolley => &gill_volley::GillVolley,

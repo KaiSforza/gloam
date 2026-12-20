@@ -4886,7 +4886,7 @@ fn witch_can_grow_mush_and_charge_his_attack_with_spore_from_the_picker() {
     render(&mut app);
     click_hit(&mut app, Hit::CharPick(2));
     let text = render(&mut app);
-    assert!(text.contains("Tin Terrarium") && text.contains("5× Stem") && text.contains("64"));
+    assert!(text.contains("Tin Terrarium") && text.contains("4× Stem") && text.contains("64"));
     click_hit(&mut app, Hit::CharBegin);
     assert_eq!(app.run.character, Character::Witch);
     into_fight(&mut app);

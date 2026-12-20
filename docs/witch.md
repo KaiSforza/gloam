@@ -6,8 +6,8 @@ The Witch marks enemies with Spore; the mushroom turns those marks into
 damage when she commands it to strike.
 
 **Starting stats:** 64 max HP, 3 Energy per turn, and a 12-card deck:
-5 Stem, 5 Cap, 1 Seed Bed, 1 Spore Shot. Numbers are first-pass
-playtest values. The list has 25 cards, including the four starters, and 10
+4 Stem, 5 Cap, 1 Seed Bed, 1 Spore Shot, 1 Mush Jab. Numbers are first-pass
+playtest values. The list has 26 cards, including the five starters, and 10
 Witch-only relics, including her starter.
 
 ## The mushroom
@@ -70,7 +70,7 @@ enemies and “½” means half, rounded up.
 **Grow** hover tooltip: “Add the stated amount to Mush’s current and max HP.
 If he’s absent, plant him with that much current and max HP.”
 
-### Starters (4)
+### Starters (5)
 
 | Card       | Type   | Cost | Card face                     |
 | ---------- | ------ | ---- | ----------------------------- |
@@ -78,6 +78,7 @@ If he’s absent, plant him with that much current and max HP.”
 | Cap        | Skill  | 1    | Gain 5 Block.                 |
 | Seed Bed   | Skill  | 1    | Grow Mush 2.                  |
 | Spore Shot | Attack | 1    | Deal 4 damage. Apply 2 Spore. |
+| Mush Jab   | Attack | 1    | Mush attacks for 1 + his HP.  |
 
 ### Common (9)
 
@@ -143,6 +144,7 @@ and sacrifice cards that already have it.
 | Cap            | Block: 5 → 8.                                        |
 | Seed Bed       | Growth: 2 → 3.                                       |
 | Spore Shot     | Damage: 4 → 5. Spore: 2 → 3.                         |
+| Mush Jab       | Base damage: 1 → 2.                                  |
 | Bark Tea       | Mush Block: 4 → 6.                                   |
 | Mulch          | Growth: 2 → 3.                                       |
 | Gill Volley    | Flat damage: 2 → 4. Still adds Mush's current HP.    |
@@ -171,7 +173,8 @@ and sacrifice cards that already have it.
 | Relic         | Rarity   | Effect                                           |
 | ------------- | -------- | ------------------------------------------------ |
 | Tin Terrarium | Starter  | Combat start: plant a 5/5 mushroom. At the start |
-|               |          | of each later turn, grow it by 1 if alive.       |
+|               |          | of each later turn, if it is gone, it returns at |
+|               |          | 1 HP.                                            |
 | Dew Vial      | Common   | Whenever you plant a mushroom, give it 3 Block.  |
 | Cork Waterer  | Common   | At turn start, heal the mushroom for 3 if it     |
 |               |          | lost HP to an attack on the last enemy turn.     |
@@ -264,7 +267,7 @@ The dot cluster is distinct from the Poison drop.
 
 ### Card art direction
 
-First-pass sketches for all **25 cards**, each on a **12-column × 5-row**
+First-pass sketches for all **26 cards**, each on a **12-column × 5-row**
 canvas inside the guide. Use sharp strokes for attacks, dots for Spore,
 and gills, caps, or roots for tending. Jars and tools help distinguish
 the Witch's work from the mushroom's own strikes.
