@@ -5278,14 +5278,14 @@ fn the_relic_list_filters_by_rarity_and_ancient() {
     for _ in 0..5 {
         ch(&mut app, 'r');
     }
-    assert_eq!(app.library_len(), 25);
+    assert_eq!(app.library_len(), 26);
     let text = render(&mut app);
     assert!(text.contains("Rarity: Ancient"), "{text}");
     assert!(!text.contains("Pale Wick"), "{text}");
     // Sethe's own relics.
     ch(&mut app, 'a');
     ch(&mut app, 'a');
-    assert_eq!(app.library_len(), 9);
+    assert_eq!(app.library_len(), 10);
     let text = render(&mut app);
     assert!(text.contains("Ancient: Sethe"), "{text}");
     assert!(

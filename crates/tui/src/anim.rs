@@ -1179,6 +1179,10 @@ impl Anim {
                     self.float(status.name(), theme::POWER, Anchor::Player, t, 800);
                     t += self.s(100);
                 }
+                Event::HandFull => {
+                    self.float("Hand is full...", theme::BAD, Anchor::Player, t, 900);
+                    t += self.s(100);
+                }
                 Event::Victory | Event::Defeat => {}
             }
         }

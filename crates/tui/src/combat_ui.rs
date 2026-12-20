@@ -157,6 +157,7 @@ pub fn describe(kinds: &[EnemyKind], event: &Event) -> Option<String> {
             format!("{} enters phase {phase}!", label_in(kinds, *enemy))
         }
         Event::Enraged { enemy } => format!("{} flies into a rage!", label_in(kinds, *enemy)),
+        Event::HandFull => "Your hand is full...".to_string(),
         Event::Victory => "Victory!".to_string(),
         Event::Defeat => "You are defeated.".to_string(),
         Event::CardDrawn { .. } | Event::EnergyChanged { .. } | Event::EnemyIntent { .. } => {

@@ -39,6 +39,9 @@ pub enum Event {
     CardAdded {
         card: Card,
     },
+    /// The hand is full: a card could not be drawn, or a new one went to the discard
+    /// pile.
+    HandFull,
     /// A Power did something; the UI can flash it.
     PowerTriggered {
         status: Status,

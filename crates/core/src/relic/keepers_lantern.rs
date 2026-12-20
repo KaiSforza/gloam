@@ -26,6 +26,10 @@ impl Relic for KeepersLantern {
         '\u{f06d}' // fire
     }
 
+    fn awakened(&self) -> Option<RelicId> {
+        Some(RelicId::BeaconLantern)
+    }
+
     fn on_turn_start(&self, c: &mut Combat) {
         c.apply_status(Combatant::Player, Status::FirstLight, 1);
     }

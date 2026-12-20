@@ -27,6 +27,10 @@ impl Relic for PaleWick {
         '\u{f0eb}' // lightbulb-o
     }
 
+    fn awakened(&self) -> Option<RelicId> {
+        Some(RelicId::WaxenWick)
+    }
+
     fn bonus_draw(&self, c: &mut Combat) -> i32 {
         if c.turn != 1 {
             return 0;

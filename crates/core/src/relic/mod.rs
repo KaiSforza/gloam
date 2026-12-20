@@ -16,11 +16,14 @@ mod amber_gills;
 mod anvil_tooth;
 mod ash_ledger;
 mod banked_ember;
+mod beacon_lantern;
 mod cap_hook;
 mod chime_of_chance;
 mod cinder_urn;
 mod clay_planter;
 mod cork_waterer;
+mod crucible;
+mod dark_cave;
 mod dew_vial;
 mod dust_mote;
 mod hearth_tongs;
@@ -38,6 +41,7 @@ mod spore_sieve;
 mod tally_stick;
 mod thrifty_scribe;
 mod tin_terrarium;
+mod waxen_wick;
 mod wide_loom;
 use crate::run::Run;
 use crate::seed::Rng;
@@ -276,6 +280,10 @@ pub trait Relic: Send + Sync {
     fn rare_card_boost(&self) -> u32 {
         1
     }
+    /// What this starter relic becomes when a Crucible is taken.
+    fn awakened(&self) -> Option<RelicId> {
+        None
+    }
     /// Gold you may take instead of a card from a card reward (Thrifty Scribe).
     fn gold_for_skipped_card_reward(&self) -> i32 {
         0
@@ -390,6 +398,11 @@ pub enum RelicId {
     HearthTongs,
     ThriftyScribe,
     WideLoom,
+    // The Crucible, and the starters it awakens (they are never offered).
+    Crucible,
+    WaxenWick,
+    BeaconLantern,
+    DarkCave,
     /// A test relic: not in any list.
     #[cfg(test)]
     ProbeLantern,
@@ -400,7 +413,7 @@ pub enum RelicId {
 }
 
 impl RelicId {
-    pub const ALL: [RelicId; 75] = [
+    pub const ALL: [RelicId; 79] = [
         RelicId::PaleWick,
         RelicId::KeepersLantern,
         RelicId::RustedSpur,
@@ -476,6 +489,10 @@ impl RelicId {
         RelicId::HearthTongs,
         RelicId::ThriftyScribe,
         RelicId::WideLoom,
+        RelicId::Crucible,
+        RelicId::WaxenWick,
+        RelicId::BeaconLantern,
+        RelicId::DarkCave,
     ];
 
     /// Relics that can drop from elites or be sold (neither starter nor ancient).
@@ -615,6 +632,10 @@ impl RelicId {
             RelicId::HearthTongs => &hearth_tongs::HearthTongs,
             RelicId::ThriftyScribe => &thrifty_scribe::ThriftyScribe,
             RelicId::WideLoom => &wide_loom::WideLoom,
+            RelicId::Crucible => &crucible::Crucible,
+            RelicId::WaxenWick => &waxen_wick::WaxenWick,
+            RelicId::BeaconLantern => &beacon_lantern::BeaconLantern,
+            RelicId::DarkCave => &dark_cave::DarkCave,
             #[cfg(test)]
             RelicId::ProbeLantern => &probe::ProbeLantern,
             #[cfg(test)]

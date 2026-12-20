@@ -91,6 +91,87 @@ fn sagging_plate_starts_over_each_enemy_turn_and_ignores_your_own_turn() {
     assert_eq!(c.enemy_phase_hp_lost, 0);
 }
 
+// ---- the awakened starters --------------------------------------------
+
+#[test]
+fn waxen_wick_draws_three_extra_on_the_first_turn_and_one_after() {
+    let mut c = fight(&[RelicId::WaxenWick]);
+    quiet_enemy(&mut c);
+    assert_eq!(c.hand.len(), HAND_SIZE as usize + 3);
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.hand.len(), HAND_SIZE as usize + 1);
+}
+
+#[test]
+fn beacon_lantern_makes_the_first_card_cost_two_less() {
+    let mut c = Combat::with_character(
+        seed(),
+        0,
+        &haunter_starter_deck(),
+        80,
+        80,
+        &[LEECH],
+        &[RelicId::BeaconLantern],
+        Character::Keeper,
+    );
+    set_hand(&mut c, &[CardId::Shroud, CardId::Shroud]);
+    assert_eq!(c.cost_of(&c.hand[0]), 0, "a 1-cost card is free");
+    set_hand(&mut c, &[CardId::Singe]);
+    let before = c.player.energy;
+    c.apply(Action::PlayCard {
+        hand_index: 0,
+        target: Some(0),
+    })
+    .unwrap();
+    assert_eq!(c.player.energy, before);
+}
+
+#[test]
+fn dark_cave_grows_mush_seven_then_three_each_turn() {
+    let mut c = Combat::with_character(
+        seed(),
+        0,
+        &haunter_starter_deck(),
+        80,
+        80,
+        &[LEECH],
+        &[RelicId::DarkCave],
+        Character::Witch,
+    );
+    assert_eq!(c.mush().map(|m| (m.hp, m.max_hp)), Some((7, 7)));
+    quiet_enemy(&mut c);
+    set_hand(&mut c, &[]);
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.mush().map(|m| (m.hp, m.max_hp)), Some((10, 10)));
+}
+
+// ---- a full hand ------------------------------------------------------
+
+#[test]
+fn drawing_into_a_full_hand_says_so_once() {
+    let mut c = fight(&[]);
+    c.hand = (0..MAX_HAND as u32).map(|i| card(i, CardId::Cut)).collect();
+    c.take_events();
+    c.draw_cards(3);
+    let said = c
+        .take_events()
+        .iter()
+        .filter(|e| **e == Event::HandFull)
+        .count();
+    assert_eq!(said, 1);
+    assert_eq!(c.hand.len(), MAX_HAND);
+}
+
+#[test]
+fn a_card_made_into_a_full_hand_goes_to_the_discard_with_a_word() {
+    let mut c = fight(&[]);
+    c.hand = (0..MAX_HAND as u32).map(|i| card(i, CardId::Cut)).collect();
+    c.take_events();
+    c.add_to_hand(CardId::Cut);
+    assert!(c.take_events().contains(&Event::HandFull));
+    assert_eq!(c.hand.len(), MAX_HAND);
+}
+
 // ---- exhaust relics ---------------------------------------------------
 
 #[test]

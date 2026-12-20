@@ -54,6 +54,7 @@ impl AncientSpec for Gravewarden {
         vec![
             gift(G::Relic(RelicId::WardensKeyring)),
             gift(G::Relic(RelicId::BarrowDust)),
+            gift(G::Relic(RelicId::Crucible)),
         ]
     }
     fn bargains(&self) -> Vec<Boon> {

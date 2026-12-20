@@ -24,6 +24,10 @@ impl Relic for TinTerrarium {
         '󰟟'
     }
 
+    fn awakened(&self) -> Option<RelicId> {
+        Some(RelicId::DarkCave)
+    }
+
     fn script(&self, when: Trigger, s: &mut Script) {
         match when {
             Trigger::CombatStart => {

@@ -123,10 +123,12 @@ fn each_ancient_has_its_own_relics_and_nobody_else_offers_them() {
                 .filter(|b| matches!(b.gain, Gain::Relic(_)))
                 .count()
         };
-        assert_eq!(relics(Tier::Gift), 2, "{a:?}");
+        // Sethe has a third gift: the Crucible.
+        let gifts = if a == Ancient::Gravewarden { 3 } else { 2 };
+        assert_eq!(relics(Tier::Gift), gifts, "{a:?}");
         assert_eq!(relics(Tier::Bargain), bargains, "{a:?}");
         // And that is everything they offer.
-        assert_eq!(a.pool(Tier::Gift).len(), 2, "{a:?}");
+        assert_eq!(a.pool(Tier::Gift).len(), gifts, "{a:?}");
         assert_eq!(a.pool(Tier::Bargain).len(), bargains, "{a:?}");
         // No other pool names a relic that only an ancient gives, outside its own.
         for t in [Tier::Gift, Tier::Bargain] {

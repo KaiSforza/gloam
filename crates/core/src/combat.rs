@@ -764,6 +764,7 @@ impl Combat {
             self.hand.push(made);
         } else {
             self.discard.push(made);
+            self.events.push(Event::HandFull);
         }
         self.events.push(Event::CardAdded { card: made });
     }
@@ -1269,6 +1270,9 @@ impl Combat {
     pub(crate) fn draw_cards(&mut self, n: u32) {
         for _ in 0..n {
             if self.hand.len() >= MAX_HAND {
+                if !self.draw.is_empty() || !self.discard.is_empty() {
+                    self.events.push(Event::HandFull);
+                }
                 break;
             }
             if self.draw.is_empty() {

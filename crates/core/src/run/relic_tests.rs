@@ -130,6 +130,50 @@ fn a_boss_still_offers_only_rares_with_the_lens() {
     assert!(cards.iter().all(|c| c.rarity() == CardRarity::Rare));
 }
 
+// ---- the Crucible -----------------------------------------------------
+
+#[test]
+fn the_crucible_awakens_each_characters_starter_and_is_spent() {
+    for (character, before, after) in [
+        (Character::Haunter, RelicId::PaleWick, RelicId::WaxenWick),
+        (
+            Character::Keeper,
+            RelicId::KeepersLantern,
+            RelicId::BeaconLantern,
+        ),
+        (Character::Witch, RelicId::TinTerrarium, RelicId::DarkCave),
+    ] {
+        let mut r = Run::with_character(Seed::from_bits(1), character);
+        r.offers.clear();
+        assert_eq!(r.relics, vec![before]);
+        r.gain_relic(RelicId::Crucible);
+        assert_eq!(r.relics, vec![after], "{character:?}");
+    }
+}
+
+#[test]
+fn the_crucible_keeps_the_order_of_the_other_relics() {
+    let mut r = run();
+    r.gain_relic(RelicId::Heartwood);
+    r.gain_relic(RelicId::Crucible);
+    r.gain_relic(RelicId::TinCandle);
+    assert_eq!(
+        r.relics,
+        vec![RelicId::WaxenWick, RelicId::Heartwood, RelicId::TinCandle]
+    );
+}
+
+#[test]
+fn an_awakened_starter_is_never_offered_and_the_crucible_is_sethes() {
+    assert!(!RelicId::OFFERABLE.contains(&RelicId::WaxenWick));
+    assert!(!RelicId::OFFERABLE.contains(&RelicId::BeaconLantern));
+    assert!(!RelicId::OFFERABLE.contains(&RelicId::DarkCave));
+    assert_eq!(
+        crate::ancient::Ancient::of_relic(RelicId::Crucible),
+        Some(crate::ancient::Ancient::Gravewarden)
+    );
+}
+
 // ---- Thrifty Scribe and Wide Loom -------------------------------------
 
 fn won_fight(r: &mut Run) {
