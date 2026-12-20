@@ -365,7 +365,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
                 if let Some(item) = shop.cards.get(i).filter(|it| !it.sold) {
                     let x = CARDS_X + i as u16 * CARD_STEP;
                     let anchor = st.rect(x, TOP, CARD_W, CARD_H + 1);
-                    draw_card_tooltip(f, bounds, anchor, TipSide::Below, item.item);
+                    draw_card_tooltip(f, bounds, anchor, TipSide::Beside, item.item);
                 }
             }
             Choice::BuyRelic(j) => {

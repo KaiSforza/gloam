@@ -2749,6 +2749,65 @@ fn the_selected_hand_card_gets_a_tooltip_after_a_pause() {
     );
 }
 
+/// Where the card explanation starts: the (column, row) of its "Upgrade:" line.
+fn tip_corner(text: &str) -> (usize, usize) {
+    text.lines()
+        .enumerate()
+        .find_map(|(y, l)| l.find("Upgrade:").map(|b| (l[..b].chars().count(), y)))
+        .expect("an explanation on screen")
+}
+
+#[test]
+fn the_hand_card_explanation_is_beside_the_lifted_card() {
+    use gloam_core::card::CardId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::Sting; 10]);
+    app.combat.as_mut().unwrap().select(4);
+    ch(&mut app, '5');
+    render(&mut app);
+    let card = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::Card(4))
+        .unwrap()
+        .rect;
+    app.tick(1000);
+    let text = render(&mut app);
+    let (x, y) = tip_corner(&text);
+    let (x, y) = (x as u16, y as u16);
+    assert!(
+        x >= card.right() || x + 8 <= card.x,
+        "beside, not over: {card:?} at {x}"
+    );
+    assert!(
+        y >= card.y.saturating_sub(1),
+        "not above the card: {card:?} at {y}"
+    );
+}
+
+#[test]
+fn a_shop_card_explanation_is_beside_it() {
+    use gloam_tui::app::Choice;
+    let mut app = at_a_shop();
+    let at = entry_index(&app, Choice::BuyCard(1));
+    look_at(&mut app, at);
+    let text = render(&mut app);
+    let (x, y) = tip_corner(&text);
+    let (x, y) = (x as u16, y as u16);
+    let card = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::Choice(at))
+        .unwrap()
+        .rect;
+    assert!(
+        x >= card.right() || x + 8 <= card.x,
+        "beside: {card:?} at {x}"
+    );
+    assert!(y < card.bottom(), "not below the card: {card:?} at {y}");
+}
+
 fn hover_card(app: &mut App, i: usize) {
     render(app);
     let (x, y) = center_of(app, Hit::Card(i));

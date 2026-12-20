@@ -835,7 +835,8 @@ fn draw_hand(
     // player is busy aiming it (the enemies must stay in view then).
     if let (Some((anchor, card)), None) = (tip, ui.targeting) {
         let bounds = Rect::new(0, 1, f.area().width, f.area().height.saturating_sub(1));
-        draw_card_tooltip(f, bounds, anchor, TipSide::Above, card);
+        // Beside the card: cards are taller than they are wide, so the room is at the side.
+        draw_card_tooltip(f, bounds, anchor, TipSide::Beside, card);
     }
 }
 
