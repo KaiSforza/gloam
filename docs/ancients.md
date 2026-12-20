@@ -6,7 +6,7 @@ this order:
 1. one **gift**: good, and free;
 2. two **bargains**: stronger, but each has a cost.
 
-Every offer is a relic. Each ancient has two gifts and six or seven bargains.
+Every offer is a relic. Each ancient has two or three gifts and five to seven bargains.
 You heal to full before choosing. These relics have the rarity
 **Ancient**: only that ancient ever offers them. They never drop from elites, appear in
 shops or come from bosses. A relic you already own is not offered again.
@@ -46,6 +46,7 @@ that would fall below 10. Percentages are of max HP (70 at the start, so 15% is 
 | Orrin      | Bargain | Overfull Satchel  | Draw 2 extra cards a turn    | 3 HP/fight |
 | Sethe      | Gift    | Warden's Keyring  | Keep up to 6 Block           | free       |
 | Sethe      | Gift    | Barrow Dust       | Playing a Power: 6 Block     | free       |
+| Sethe      | Gift    | Crucible          | Starter becomes awakened     | free       |
 | Sethe      | Bargain | Brazier Coal      | +1 Energy each turn          | 10% max HP |
 | Sethe      | Bargain | Sexton's Spade    | Enemies start Vulnerable (2) | 8% max HP  |
 | Sethe      | Bargain | Blood Ledger      | Enemy dies: 1 Energized      | 20% HP     |

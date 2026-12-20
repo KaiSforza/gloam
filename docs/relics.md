@@ -1,13 +1,14 @@
 # Gloam: Relics
 
-58 relics: 3 starters, 12 common, 11 uncommon, 7 rare and 25 ancient. All are built in
-`gloam-core`. Ancients are only offered by the three [ancients][ancients]; the rest come
+79 relics: 6 starters (3 of them awakened), 17 common, 17 uncommon, 13 rare and 26
+ancient. All are built in `gloam-core`. Ancients are only offered by the three
+[ancients][ancients]; the awakened starters come only from the Crucible; the rest come
 from elites, shops and treasure chests (see "Where they come from").
 
 "For" is whose pool the relic is in. Percentages after an ancient's relic are the price
 of taking it as a bargain: HP is current HP (a rest heals it), max HP is permanent.
 `gloam-core`'s `relic/` folder is the source of truth; `scripts/relics_list.nu` prints
-the live list.
+the live list. Ideas not yet built are in [relic-ideas][ideas].
 
 | Relic              | Rarity   | For     | Effect                                      |
 | ------------------ | -------- | ------- | ------------------------------------------- |
@@ -17,6 +18,14 @@ the live list.
 |                    |          |         | cards                                       |
 | Tin Terrarium      | starter  | Witch   | Combat start: Grow Mush 5. Each later turn: |
 |                    |          |         | Grow Mush 1                                 |
+| Beacon Lantern     | awakened | Keeper  | The first card you play each turn costs 2   |
+|                    |          |         | less                                        |
+| Dark Cave          | awakened | Witch   | Combat start: Grow Mush 7. Each later turn: |
+|                    |          |         | Grow Mush 3                                 |
+| Waxen Wick         | awakened | Haunter | First turn: draw 3 extra cards. Each later  |
+|                    |          |         | turn: draw 1 extra                          |
+| Anvil Tooth        | common   | any     | Offered cards are upgraded 50% of the time, |
+|                    |          |         | not 25%                                     |
 | Cap Hook           | common   | Witch   | When an enemy kills Mush: gain 4 Block      |
 | Cork Waterer       | common   | Witch   | Turn start: heal Mush 3 if an attack cost   |
 |                    |          |         | him HP last turn                            |
@@ -24,22 +33,38 @@ the live list.
 | Gilded Tooth       | common   | any     | On pickup: gain 80 gold                     |
 | Heartwood          | common   | any     | On pickup: gain 7 max HP                    |
 | Marrow Bead        | common   | any     | After winning a fight: heal 4 HP            |
+| Mason's Chisel     | common   | any     | On pickup: upgrade 2 random Skills          |
+| Mortuary Bell      | common   | any     | Status cards you draw are exhausted at once |
 | Mourning Veil      | common   | any     | End of your turn: gain 2 Block              |
 | Quiet Bell         | common   | any     | When your discard is reshuffled: gain 4     |
 |                    |          |         | Block                                       |
+| Smith's Anvil      | common   | any     | On pickup: upgrade 2 random Attacks         |
 | Soot Lens          | common   | Keeper  | Cards that cost 3 or more cost 1 less       |
+| Thrifty Scribe     | common   | any     | A card reward has one more choice: 25 gold  |
+|                    |          |         | instead of a card                           |
 | Tin Candle         | common   | any     | First turn of each combat: gain 8 Block     |
 | Whetstone Chip     | common   | any     | The first Attack each combat deals 4 extra  |
 |                    |          |         | on every hit                                |
 | Wick Clippings     | common   | Keeper  | When you exhaust a card: gain 1 Energized   |
 | Adder Fang         | uncommon | any     | Applying Poison applies 1 more              |
+| Ash Ledger         | uncommon | any     | Whenever you exhaust a card, a random card  |
+|                    |          |         | in your hand costs 1 less this turn         |
 | Bottomless Flask   | uncommon | Keeper  | X is 1 higher                               |
+| Cinder Urn         | uncommon | any     | When you exhaust a card: 3 damage to a      |
+|                    |          |         | random enemy                                |
 | Clay Planter       | uncommon | Witch   | If Mush is gone, Grow Mush 8 instead        |
 | Cutpurse's Glove   | uncommon | any     | The first 0-cost card each turn draws a     |
 |                    |          |         | card                                        |
 | Ember Locket       | uncommon | any     | Whenever you exhaust a card: gain 3 Block   |
 | Grave Salt         | uncommon | any     | Whenever an enemy dies: gain 4 Block        |
+| Hearth Tongs       | uncommon | any     | When you rest at a rest site: a random card |
+|                    |          |         | in your deck is upgraded                    |
+| Lucky Folio        | uncommon | any     | Combat start: add a random card to your     |
+|                    |          |         | hand. It costs 0 and exhausts               |
 | Opening Spark      | uncommon | any     | First turn of each combat: 1 extra Energy   |
+| Pewter Rod         | uncommon | any     | Each hit that gets through your Block deals |
+|                    |          |         | 1 less                                      |
+| Prospector's Lens  | uncommon | any     | Rare cards appear twice as often in offers  |
 | Root Spindle       | uncommon | Witch   | Excess healing from cards becomes Block     |
 | Rusted Spur        | uncommon | any     | Start of combat: gain 1 Strength            |
 | Smoldering Wick    | uncommon | Keeper  | Whenever you play an X-cost card: gain 4    |
@@ -48,14 +73,27 @@ the live list.
 |                    |          |         | more                                        |
 | Amber Gills        | rare     | Witch   | Block stops a whole hit while Mush is out:  |
 |                    |          |         | 3 Spore on the attacker                     |
+| Banked Ember       | rare     | any     | The first card you would exhaust each       |
+|                    |          |         | combat goes to your discard instead         |
 | Banked Flame       | rare     | any     | Unspent Energy carries into the next turn   |
+| Chime of Chance    | rare     | any     | Every 5th card you play in a combat returns |
+|                    |          |         | a random card from your discard to your     |
+|                    |          |         | hand                                        |
+| Dust Mote          | rare     | any     | When you reshuffle: add a random Ethereal   |
+|                    |          |         | card to the draw pile                       |
 | Hollow Acorn       | rare     | Witch   | When an enemy kills Mush: add an Acorn Seed |
 |                    |          |         | (a Seed Bed that exhausts)                  |
 | Rain Catcher       | rare     | Witch   | Keep up to 4 Block at the start of your     |
 |                    |          |         | turn                                        |
+| Sagging Plate      | rare     | any     | You can't lose more than 25 HP per enemy    |
+|                    |          |         | turn, in total                              |
 | Stillwater Pearl   | rare     | any     | Keep up to 12 Block at the start of your    |
 |                    |          |         | turn                                        |
+| Tally Stick        | rare     | any     | Every 3 cards you exhaust in a turn: gain 1 |
+|                    |          |         | Dexterity this turn                         |
 | Wayfarer's Whistle | rare     | any     | Draw 1 extra card each turn                 |
+| Wide Loom          | rare     | any     | Every other combat, a second card reward    |
+|                    |          |         | follows the first                           |
 | Widow's Comb       | rare     | any     | A poisoned enemy that dies spreads its      |
 |                    |          |         | Poison to the others                        |
 | Ashfall Hourglass  | ancient  | any     | Start of combat: +2 Dexterity, +1 Strength. |
@@ -72,6 +110,8 @@ the live list.
 | Burning Wick       | ancient  | any     | Start of combat: +2 Strength. 20% HP        |
 | Chalice of Rot     | ancient  | any     | Combat start: 6 Poison to ALL enemies. No   |
 |                    |          |         | rest healing                                |
+| Crucible           | ancient  | any     | On pickup: your starter relic becomes its   |
+|                    |          |         | awakened form                               |
 | Fogbank            | ancient  | any     | Start of your turn: 1 Poison to ALL         |
 |                    |          |         | enemies. 8% max HP                          |
 | Furnace Door       | ancient  | Keeper  | Combat start: every card in the deck costs  |
@@ -103,9 +143,9 @@ the live list.
 
 - **Lamplighter:** gifts Orrin's Taper and Oil Purse. Bargains: Burning Wick, Beacon
   Lens, Merchant's Lamp. Built-in price: Tithe Chest, Overfull Satchel.
-- **Gravewarden:** gifts Warden's Keyring and Barrow Dust. Bargains: Brazier Coal,
-  Sexton's Spade, Blood Ledger, Grave Wax, Reaper's Tally. Built-in price: Bloodied
-  Banner, Obsidian Crown.
+- **Gravewarden:** gifts Warden's Keyring, Barrow Dust and the Crucible. Bargains:
+  Brazier Coal, Sexton's Spade, Blood Ledger, Grave Wax, Reaper's Tally. Built-in price:
+  Bloodied Banner, Obsidian Crown.
 - **Ashweather:** gifts Mender's Ash and Weatherglass. Bargains: Rain Charm, Ashfall
   Hourglass, Hailstone, Fogbank. Built-in price: Chalice of Rot, Ash Crown, Furnace Door
   (the last two for the Keeper).
@@ -132,8 +172,32 @@ the live list.
   summon. Mush is not an enemy.
 - **Banked Flame:** at the end of your turn, before the hand is discarded; all of the
   unspent Energy comes with you, into the next turn of the same fight only.
-- **Ember Locket and Wick Clippings:** trigger on every exhaust, including Ethereal
-  cards at turn end.
+- **Ember Locket, Wick Clippings, Cinder Urn, Ash Ledger and Tally Stick:** trigger on
+  every exhaust, including Ethereal cards at turn end. Tally Stick counts per turn, and
+  its Dexterity ends with the turn (after your end-of-turn Block).
+- **Banked Ember:** the first card that would be exhausted goes to the discard pile
+  instead, with no exhaust trigger. It never saves a Status or Curse card, and the Ember
+  stays unspent until a real card is saved.
+- **Mortuary Bell:** a Status card (Burn, Gnaw) exhausts the moment it is drawn, so it
+  also triggers the exhaust relics above.
+- **Pewter Rod:** shaves each attack hit (and Thorns, and Burn) by 1 after your Block, and
+  before Mush takes the rest. Poison and HP loss are not hits.
+- **Sagging Plate:** caps the HP the whole enemy turn takes off you. Block and Mush soak
+  first. It does not cap what you lose on your own turn.
+- **Lucky Folio, Chime of Chance and Dust Mote:** random cards come from the pool of
+  cards the character can be offered. The Folio card costs 0 and exhausts for this
+  fight only. Chime returns a random card (never a Status or Curse) from the discard
+  pile if the hand has room. The Dust Mote card is Ethereal: lost if not played the turn
+  it is drawn.
+- **Anvil Tooth, Prospector's Lens:** change the odds of offered cards in rewards, shops
+  and event card choices. A boss still offers only rares.
+- **Mason's Chisel, Smith's Anvil, Hearth Tongs:** upgrade only cards that can still be
+  upgraded; a coin with fewer than two to upgrade upgrades what there is.
+- **Thrifty Scribe:** an entry beside "Add a card to your deck" on the rewards screen.
+  **Wide Loom:** the second choice steps forward when the first is taken, skipped or
+  swapped for gold.
+- **Crucible:** the starter relic takes its awakened form in the same place on the belt,
+  and the Crucible itself is spent. Awakened starters are never offered anywhere else.
 - **Soot Lens:** goes by the printed cost, so a card cut to 3 doesn't count, and X cards
   and unplayable cards never do. **Ash Crown:** the printed 0 becomes 1; X cards are
   unchanged. **Furnace Door:** covers the deck as the fight starts; cards made mid-fight
@@ -147,11 +211,13 @@ the live list.
   an event's heal.
 - **Oil Purse, Merchant's Lamp and Mender's Ash** pay after every won fight: normal,
   elite and boss.
+- **A full hand:** drawing into a full hand (10 cards) stops, and a created card goes to
+  the discard pile; either way the log and the screen say "Hand is full...".
 
 ## Where they come from
 
 - **Starter:** Pale Wick for the Haunter, Keeper's Lantern for the Keeper, Tin Terrarium
-  for the Witch.
+  for the Witch. Their awakened forms come from the Crucible.
 - **Elite drops and shops:** any common, uncommon or rare relic you don't own that is in
   your pool. Elites roll rarity 50 / 33 / 17 (common / uncommon / rare). Shop prices are
   150 / 250 / 300. A shop never sells a relic that gives back less gold than it costs
@@ -163,3 +229,4 @@ the live list.
   [ancients][ancients].
 
 [ancients]: ancients.md
+[ideas]: relic-ideas.md
