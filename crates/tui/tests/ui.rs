@@ -200,39 +200,222 @@ fn a_full_hand_of_ten_fits_without_overlap() {
 }
 
 #[test]
-fn the_selected_card_is_raised() {
+fn the_hand_shows_less_of_a_card_the_further_it_is_from_the_selected_one() {
+    use gloam_core::card::CardId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::Cut; 10]);
+    app.combat.as_mut().unwrap().select(0);
+    render(&mut app);
+    let height = |app: &App, i: usize| {
+        app.hits
+            .iter()
+            .find(|h| h.hit == Hit::Card(i))
+            .unwrap()
+            .rect
+            .height
+    };
+    // The whole card; most of it; the picture and a line of text; the name and the top of
+    // the picture.
+    let got: Vec<u16> = [0, 1, 2, 3, 9].iter().map(|&i| height(&app, i)).collect();
+    assert_eq!(got, vec![15, 13, 8, 4, 4]);
+    // Every card hangs from the bottom edge of the window.
+    for i in 0..10 {
+        let r = app
+            .hits
+            .iter()
+            .find(|h| h.hit == Hit::Card(i))
+            .unwrap()
+            .rect;
+        assert_eq!(r.bottom(), H, "card {i}");
+    }
+}
+
+#[test]
+fn a_resting_card_shows_its_name_and_the_top_of_its_picture() {
+    use gloam_core::card::CardId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::Cut; 7]);
+    app.combat.as_mut().unwrap().select(0);
+    let text = render(&mut app);
+    let rows: Vec<&str> = text.lines().collect();
+    let r = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::Card(5))
+        .unwrap()
+        .rect;
+    assert!(rows[r.y as usize].contains('╭'), "{}", rows[r.y as usize]);
+    assert!(
+        rows[r.y as usize + 1].contains("Cut"),
+        "{}",
+        rows[r.y as usize + 1]
+    );
+    // No rules text for a card that far away: only its first rows are on screen.
+    assert_eq!(r.height, 4);
+    let own: String = rows[r.y as usize..]
+        .iter()
+        .map(|row| {
+            row.chars()
+                .skip(r.x as usize)
+                .take(r.width as usize)
+                .collect::<String>()
+        })
+        .collect();
+    assert!(!own.contains("Deal"), "{own}");
+}
+
+#[test]
+fn hovering_a_card_selects_and_lifts_it_and_it_stays_under_the_pointer() {
+    use gloam_core::card::CardId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::Cut; 10]);
+    app.combat.as_mut().unwrap().select(0);
+    render(&mut app);
+    let r = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::Card(5))
+        .unwrap()
+        .rect;
+    mouse(&mut app, MouseEventKind::Moved, r.x + 3, r.y + 1);
+    assert_eq!(app.combat.as_ref().unwrap().selected, 5);
+    render(&mut app);
+    let lifted = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::Card(5))
+        .unwrap()
+        .rect;
+    assert_eq!(lifted.height, 15);
+    assert!(lifted.y < r.y);
+    // Move up the lifted card, where only it is: still the same card.
+    mouse(&mut app, MouseEventKind::Moved, r.x + 3, lifted.y + 1);
+    assert_eq!(app.combat.as_ref().unwrap().selected, 5);
+}
+
+#[test]
+fn cards_never_overlap_sideways() {
+    use gloam_core::card::CardId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::Cut; 10]);
+    app.combat.as_mut().unwrap().select(4);
+    render(&mut app);
+    let rects: Vec<_> = (0..10)
+        .map(|i| {
+            app.hits
+                .iter()
+                .find(|h| h.hit == Hit::Card(i))
+                .unwrap()
+                .rect
+        })
+        .collect();
+    for pair in rects.windows(2) {
+        assert!(pair[0].right() < pair[1].x, "{pair:?}");
+    }
+    assert!(rects[9].right() <= W);
+}
+
+#[test]
+fn a_lifted_end_card_covers_the_controls_and_a_click_goes_to_the_card() {
+    use gloam_core::card::CardId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::Cut; 10]);
+    app.combat.as_mut().unwrap().select(9);
+    render(&mut app);
+    let card = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::Card(9))
+        .unwrap()
+        .rect;
+    let end = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::EndTurn)
+        .unwrap()
+        .rect;
+    let (x, y) = (card.x + 1, end.y + 1);
+    assert!(card.y < end.y && x >= end.x, "{card:?} {end:?}");
+    let top = app
+        .hits
+        .iter()
+        .rev()
+        .find(|h| h.rect.contains(ratatui::layout::Position::new(x, y)))
+        .unwrap();
+    assert_eq!(top.hit, Hit::Card(9));
+}
+
+#[test]
+fn the_stage_is_31_rows_at_150x40() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     render(&mut app);
-    let hand_len = app.combat.as_ref().unwrap().combat.hand.len();
-    let before: Vec<u16> = (0..hand_len)
-        .map(|i| {
-            let (_, y) = center_of(&app, Hit::Card(i));
-            y
-        })
-        .collect();
-    assert!(before.windows(2).all(|w| w[0] == w[1]));
-    // Selection is drawn raised: find the top border row of the selected card.
-    let text = render(&mut app);
-    let rows: Vec<&str> = text.lines().collect();
-    let hand_top = app
+    assert_eq!(app.anchors.center.height, 31);
+}
+
+#[test]
+fn aiming_lowers_the_aimed_card_and_the_ones_beside_it_and_escape_raises_them() {
+    use gloam_core::card::CardId;
+    use gloam_core::enemy::EnemyKind;
+    let mut app = fight_against(&[EnemyKind::MireLeech, EnemyKind::MireLeech]);
+    set_hand(&mut app, &[CardId::Cut; 7]);
+    app.combat.as_mut().unwrap().select(3);
+    let heights = |app: &mut App| -> Vec<u16> {
+        render(app);
+        (0..7)
+            .map(|i| {
+                app.hits
+                    .iter()
+                    .find(|h| h.hit == Hit::Card(i))
+                    .unwrap()
+                    .rect
+                    .height
+            })
+            .collect()
+    };
+    assert_eq!(heights(&mut app), vec![4, 8, 13, 15, 13, 8, 4]);
+    key(&mut app, KeyCode::Enter); // aim
+    assert!(app.combat.as_ref().unwrap().targeting.is_some());
+    assert_eq!(heights(&mut app), vec![4, 4, 8, 13, 8, 4, 4]);
+    key(&mut app, KeyCode::Esc);
+    assert!(app.combat.as_ref().unwrap().targeting.is_none());
+    assert_eq!(heights(&mut app)[3], 15);
+}
+
+#[test]
+fn aiming_an_incense_lowers_the_hand_too() {
+    use gloam_core::card::CardId;
+    use gloam_core::incense::IncenseId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::Cut; 5]);
+    app.combat.as_mut().unwrap().combat.incense[0] = Some(IncenseId::Needle);
+    app.combat.as_mut().unwrap().select(2);
+    render(&mut app);
+    let before = app
         .hits
         .iter()
-        .find(|h| h.hit == Hit::Card(0))
+        .find(|h| h.hit == Hit::Card(2))
         .unwrap()
         .rect
-        .y as usize;
-    // Row hand_top holds the raised card's border; others start one row lower.
-    assert!(rows[hand_top].contains('╭'), "{}", rows[hand_top]);
-    assert_eq!(
-        rows[hand_top].matches('╭').count(),
-        1,
-        "only the selected card is raised"
-    );
-    let others = app.combat.as_ref().unwrap().combat.hand.len() - 1;
-    // Every card has its cost block on its top row.
-    assert_eq!(rows[hand_top].matches('▐').count(), 1);
-    assert_eq!(rows[hand_top + 1].matches('▐').count(), others);
+        .height;
+    key(&mut app, KeyCode::F(1));
+    key(&mut app, KeyCode::Enter);
+    assert!(app.combat.as_ref().unwrap().targeting.is_some());
+    render(&mut app);
+    let after = app
+        .hits
+        .iter()
+        .find(|h| h.hit == Hit::Card(2))
+        .unwrap()
+        .rect
+        .height;
+    assert!(after < before, "{after} < {before}");
 }
 
 // ---- keyboard -----------------------------------------------------------
@@ -4595,7 +4778,7 @@ fn fg_at(app: &mut App, x: u16, y: u16) -> Color {
     terminal.backend().buffer()[(x, y)].fg
 }
 
-/// The bottom left corner of the (unraised) hand card `i`.
+/// The top left corner of hand card `i`: the first cell of its frame.
 fn hand_corner(app: &mut App, i: usize) -> (u16, u16) {
     render(app);
     let r = app
@@ -4604,7 +4787,7 @@ fn hand_corner(app: &mut App, i: usize) -> (u16, u16) {
         .find(|h| h.hit == Hit::Card(i))
         .expect("a hand card")
         .rect;
-    (r.x, r.y + gloam_tui::widgets::CARD_H)
+    (r.x, r.y)
 }
 
 #[test]
@@ -4635,9 +4818,9 @@ fn aiming_a_card_dims_the_rest_of_the_hand() {
         ui.combat.hand[0].id = gloam_core::card::CardId::Cut;
         ui.select(0);
     }
-    let (x, y) = hand_corner(&mut app, 1);
     key(&mut app, KeyCode::Enter);
     assert!(app.combat.as_ref().unwrap().targeting.is_some());
+    let (x, y) = hand_corner(&mut app, 1);
     let text = render(&mut app);
     assert!(text.contains("AIMING"), "{text}");
     assert_eq!(fg_at(&mut app, x, y), theme::DIM);

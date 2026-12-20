@@ -8,8 +8,6 @@ mod combat;
 mod controls;
 mod emblem;
 mod grid;
-// Used by the hand's drawing in the next piece of work.
-#[allow(dead_code)]
 mod hand;
 mod history;
 pub mod intro;
@@ -738,11 +736,12 @@ fn draw_motion(f: &mut Frame, anim: &Anim, anchors: &Anchors) {
             continue;
         }
         let p = fl.progress(now);
-        let r = lerp_rect(anchors.resolve(fl.from), anchors.resolve(fl.to), p).intersection(bounds);
+        let whole = lerp_rect(anchors.resolve(fl.from), anchors.resolve(fl.to), p);
+        let r = whole.intersection(bounds);
         if r.width < 4 || r.height < 3 {
             continue;
         }
-        draw_flying_card(f, r, fl.card, fl.tint);
+        draw_flying_card(f, whole, fl.card, fl.tint);
     }
 
     let mut seen: Vec<Anchor> = Vec::new();
@@ -789,7 +788,7 @@ fn draw_exhaust(f: &mut Frame, source: Rect, pile: Rect, card: CardRef, life: f3
                 revealed.push((point, f.buffer_mut()[point].clone()));
             }
         }
-        draw_flying_card(f, r, card, Some(theme::STATUS));
+        draw_flying_card(f, source, card, Some(theme::STATUS));
         for (point, cell) in revealed {
             f.buffer_mut()[point] = cell;
         }
@@ -838,30 +837,38 @@ fn draw_exhaust(f: &mut Frame, source: Rect, pile: Rect, card: CardRef, life: f3
 
 /// A card in the air: the real card when there is room for it, a little
 /// labelled box while it is shrunk to a pile.
-fn draw_flying_card(f: &mut Frame, r: Rect, card: CardRef, tint: Option<Color>) {
-    use crate::widgets::{CARD_H, CARD_W, CardLook, draw_card, plain_segments};
-    if r.width >= CARD_W && r.height >= CARD_H {
-        draw_card(
-            f,
-            r,
+fn draw_flying_card(f: &mut Frame, area: Rect, card: CardRef, tint: Option<Color>) {
+    use crate::widgets::{CARD_H, CARD_W, CardLook, plain_segments, render_card};
+    // `area` is the card's whole rect, which may run off the screen (a card going into or
+    // out of the lowered hand). The part that is on the screen is `r`.
+    let r = area.intersection(f.area());
+    if area.width >= CARD_W && area.height >= CARD_H {
+        // Draw it whole and show the part that fits, so the edge of the window cuts it
+        // instead of squashing it.
+        let whole = Rect::new(0, 0, area.width, area.height);
+        let mut scratch = ratatui::buffer::Buffer::empty(whole);
+        render_card(
+            &mut scratch,
+            whole,
             card,
             CardLook {
                 selected: false,
                 playable: true,
             },
             &plain_segments(card),
+            None,
         );
         if let Some(c) = tint {
-            let buf = f.buffer_mut();
-            for x in r.x..r.right() {
-                buf[(x, r.y)].set_fg(c);
-                buf[(x, r.bottom() - 1)].set_fg(c);
+            for x in whole.x..whole.right() {
+                scratch[(x, whole.y)].set_fg(c);
+                scratch[(x, whole.bottom() - 1)].set_fg(c);
             }
-            for y in r.y..r.bottom() {
-                buf[(r.x, y)].set_fg(c);
-                buf[(r.right() - 1, y)].set_fg(c);
+            for y in whole.y..whole.bottom() {
+                scratch[(whole.x, y)].set_fg(c);
+                scratch[(whole.right() - 1, y)].set_fg(c);
             }
         }
+        hand::blit(f.buffer_mut(), &scratch, area.x, area.y, area.height);
         return;
     }
     let def = card.def();

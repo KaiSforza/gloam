@@ -6,6 +6,7 @@
 //! file only works that out; drawing, mouse areas and flying cards all read the result.
 
 use crate::widgets::{CARD_H, CARD_W, CardRows};
+use ratatui::buffer::Buffer;
 
 /// How much of a card shows. Each level is lower (shows fewer rows) than the one before.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -120,6 +121,24 @@ pub fn layout(rows: &[CardRows], focus: usize, aiming: bool, width: u16) -> Hand
     HandLayout {
         slots,
         back_to_front,
+    }
+}
+
+/// Copy the first `rows` rows of `src` onto `dst` with its top left at (`x`, `y`). Whatever
+/// would fall outside `dst` is left out, so a card can be drawn whole and shown in part.
+pub fn blit(dst: &mut Buffer, src: &Buffer, x: u16, y: u16, rows: u16) {
+    let rows = rows.min(src.area.height);
+    for dy in 0..rows {
+        for dx in 0..src.area.width {
+            let (tx, ty) = (x.saturating_add(dx), y.saturating_add(dy));
+            if tx < dst.area.right()
+                && ty < dst.area.bottom()
+                && tx >= dst.area.x
+                && ty >= dst.area.y
+            {
+                dst[(tx, ty)] = src[(src.area.x + dx, src.area.y + dy)].clone();
+            }
+        }
     }
 }
 

@@ -6,9 +6,10 @@ use crate::combat_ui::CombatUi;
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::view::controls::{CONTROLS_H, draw_controls};
+use crate::view::hand::{blit, layout};
 use crate::widgets::{
-    CARD_H, CARD_W, CardLook, EYE, TipSide, Tone, centered, draw_card_tooltip, draw_card_with_cost,
-    enemy_art, enemy_lines, player_lines_blinking, status_lines,
+    CARD_H, CARD_W, CardLook, CardRows, EYE, TipSide, Tone, card_rows, centered, draw_card_tooltip,
+    enemy_art, enemy_lines, player_lines_blinking, render_card, status_lines,
 };
 use gloam_core::card::CardRef;
 use gloam_core::character::Character;
@@ -19,11 +20,14 @@ use gloam_core::rewards::RoomKind;
 use gloam_core::run::Run;
 use gloam_core::status::{Status, Statuses};
 use ratatui::Frame;
+use ratatui::buffer::Buffer;
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Clear, Paragraph};
 
+/// The rows the hand takes at rest. A lifted card is taller and covers the rows above.
+const HAND_REST_H: u16 = 5;
 const PANEL_W: u16 = 30;
 const PANEL_H: u16 = 16;
 
@@ -41,7 +45,7 @@ pub fn draw(
     let [stage, mid, hand] = Layout::vertical([
         Constraint::Min(PANEL_H),
         Constraint::Length(CONTROLS_H),
-        Constraint::Length(CARD_H + 1),
+        Constraint::Length(HAND_REST_H),
     ])
     .areas(area);
 
@@ -761,27 +765,40 @@ fn draw_hand(
     tip_ok: bool,
 ) {
     let c = &ui.combat;
-    let n = c.hand.len() as u16;
     anchors.hand.clear();
-    if n == 0 {
+    if c.hand.is_empty() {
         return;
     }
-    let step = CARD_W + 1;
-    let total = n * step - 1;
-    let x0 = area.x + area.width.saturating_sub(total) / 2;
+    // The hand hangs from the bottom edge: a card shows its top rows, and the rest is
+    // below the window. The card being pointed at (or aimed) is the focus.
+    let bottom = area.bottom();
+    let rows: Vec<CardRows> = c
+        .hand
+        .iter()
+        .map(|card| card_rows(card.card_ref()))
+        .collect();
+    let aimed = ui
+        .targeting
+        .filter(|t| t.incense.is_none())
+        .map(|t| t.hand_index);
+    let focus = aimed.unwrap_or(ui.selected);
+    let laid = layout(&rows, focus, ui.targeting.is_some(), area.width);
     let discarding = matches!(c.phase, Phase::Discarding { .. });
     let mut tip: Option<(Rect, CardRef)> = None;
-    for (i, card) in c.hand.iter().enumerate() {
-        let selected = i == ui.selected && !ui.is_over();
-        let home = x0 + i as u16 * step;
+    // Back to front, so the card in front wins where two meet (and the last mouse area
+    // pushed is the first found).
+    for &i in &laid.back_to_front {
+        let (card, slot) = (&c.hand[i], laid.slots[i]);
+        let selected = i == focus && !ui.is_over();
+        // Cards slide sideways to close a gap.
+        let home = area.x + slot.x;
+        let x = anim.hand_x(card.uid, home);
+        let top = bottom.saturating_sub(slot.shown);
+        let visible = Rect::new(x, top, CARD_W, slot.shown);
+        // Flights to and from the hand use the card's whole rect, which runs off the bottom.
         anchors
             .hand
-            .push((card.uid, Rect::new(home, area.y + 1, CARD_W, CARD_H)));
-        // Cards slide sideways to close a gap.
-        let x = anim.hand_x(card.uid, home);
-        // The selected card is raised one row.
-        let y = if selected { area.y } else { area.y + 1 };
-        let rect = Rect::new(x, y, CARD_W, CARD_H);
+            .push((card.uid, Rect::new(x, top, CARD_W, CARD_H)));
         // While aiming, only the card being aimed stays lit.
         let aiming_elsewhere = ui
             .targeting
@@ -790,25 +807,28 @@ fn draw_hand(
         // A card still flying in from the draw pile isn't there yet.
         let arrived = !anim.hidden(card.uid);
         if arrived {
-            draw_card_with_cost(
-                f,
-                rect,
+            let whole = Rect::new(0, 0, CARD_W, CARD_H);
+            let mut scratch = Buffer::empty(whole);
+            render_card(
+                &mut scratch,
+                whole,
                 card.card_ref(),
                 CardLook { selected, playable },
                 &ui.card_segments(i),
                 Some(c.cost_of(card)),
             );
+            blit(f.buffer_mut(), &scratch, x, top, slot.shown);
             // A discard is a different thing to do with a card: red frames.
             if discarding {
-                tint_border(f, rect, theme::BAD);
+                tint_border(f, visible, theme::BAD);
             }
         }
         hits.push(HitRegion {
-            rect: Rect::new(home, area.y, CARD_W, CARD_H + 1),
+            rect: visible,
             hit: Hit::Card(i),
         });
         if selected && arrived && tip_ok {
-            tip = Some((rect, card.card_ref()));
+            tip = Some((Rect::new(x, top, CARD_W, slot.shown), card.card_ref()));
         }
     }
     // Explain the card being looked at (after a short pause), unless the
