@@ -82,8 +82,8 @@ fn each_character_is_only_offered_their_own_relics() {
             Character::Keeper
         );
     }
-    assert_eq!(RelicId::offerable_for(Character::Haunter).len(), 17);
-    assert_eq!(RelicId::offerable_for(Character::Keeper).len(), 21);
+    assert_eq!(RelicId::offerable_for(Character::Haunter).len(), 27);
+    assert_eq!(RelicId::offerable_for(Character::Keeper).len(), 31);
 }
 
 #[test]
@@ -172,7 +172,7 @@ fn the_relic_set_matches_the_design() {
             count(Rarity::Rare),
             count(Rarity::Ancient)
         ],
-        [3, 12, 11, 7, 25]
+        [3, 13, 15, 12, 25]
     );
 }
 

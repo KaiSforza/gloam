@@ -13,14 +13,24 @@ use crate::character::Character;
 use crate::combat::Combat;
 use crate::effect::Script;
 mod amber_gills;
+mod ash_ledger;
+mod banked_ember;
 mod cap_hook;
+mod chime_of_chance;
+mod cinder_urn;
 mod clay_planter;
 mod cork_waterer;
 mod dew_vial;
+mod dust_mote;
 mod hollow_acorn;
+mod lucky_folio;
+mod mortuary_bell;
+mod pewter_rod;
 mod rain_catcher;
 mod root_spindle;
+mod sagging_plate;
 mod spore_sieve;
+mod tally_stick;
 mod tin_terrarium;
 use crate::run::Run;
 use crate::seed::Rng;
@@ -249,6 +259,24 @@ pub trait Relic: Send + Sync {
     fn mush_replant_hp(&self, hp: i32) -> i32 {
         hp
     }
+
+    /// How much less each hit that gets past your Block deals (Pewter Rod).
+    fn hit_reduction(&self) -> i32 {
+        0
+    }
+    /// The most HP you can lose in one enemy turn, all enemies together (Sagging Plate).
+    fn enemy_turn_hp_cap(&self) -> Option<i32> {
+        None
+    }
+    /// Whether a card you draw is exhausted on the spot (Mortuary Bell).
+    fn exhausts_drawn(&self, _card: &CardDef) -> bool {
+        false
+    }
+    /// Whether the first card that would be exhausted goes to the discard pile instead
+    /// (Banked Ember).
+    fn saves_first_exhaust(&self) -> bool {
+        false
+    }
 }
 
 /// The key for a relic: small, copyable and saved with the run. Everything else
@@ -316,6 +344,17 @@ pub enum RelicId {
     RainCatcher,
     AmberGills,
     HollowAcorn,
+    // More, for everyone: damage, exhaust and random cards.
+    PewterRod,
+    SaggingPlate,
+    CinderUrn,
+    AshLedger,
+    MortuaryBell,
+    BankedEmber,
+    TallyStick,
+    LuckyFolio,
+    ChimeOfChance,
+    DustMote,
     /// A test relic: not in any list.
     #[cfg(test)]
     ProbeLantern,
@@ -326,7 +365,7 @@ pub enum RelicId {
 }
 
 impl RelicId {
-    pub const ALL: [RelicId; 58] = [
+    pub const ALL: [RelicId; 68] = [
         RelicId::PaleWick,
         RelicId::KeepersLantern,
         RelicId::RustedSpur,
@@ -385,10 +424,20 @@ impl RelicId {
         RelicId::RainCatcher,
         RelicId::AmberGills,
         RelicId::HollowAcorn,
+        RelicId::PewterRod,
+        RelicId::SaggingPlate,
+        RelicId::CinderUrn,
+        RelicId::AshLedger,
+        RelicId::MortuaryBell,
+        RelicId::BankedEmber,
+        RelicId::TallyStick,
+        RelicId::LuckyFolio,
+        RelicId::ChimeOfChance,
+        RelicId::DustMote,
     ];
 
     /// Relics that can drop from elites or be sold (neither starter nor ancient).
-    pub const OFFERABLE: [RelicId; 30] = [
+    pub const OFFERABLE: [RelicId; 40] = [
         RelicId::RustedSpur,
         RelicId::MourningVeil,
         RelicId::AdderFang,
@@ -419,6 +468,16 @@ impl RelicId {
         RelicId::RainCatcher,
         RelicId::AmberGills,
         RelicId::HollowAcorn,
+        RelicId::PewterRod,
+        RelicId::SaggingPlate,
+        RelicId::CinderUrn,
+        RelicId::AshLedger,
+        RelicId::MortuaryBell,
+        RelicId::BankedEmber,
+        RelicId::TallyStick,
+        RelicId::LuckyFolio,
+        RelicId::ChimeOfChance,
+        RelicId::DustMote,
     ];
 
     /// The relics that can drop or be sold to `character`: everyone's, and their own.
@@ -490,6 +549,16 @@ impl RelicId {
             RelicId::RainCatcher => &rain_catcher::RainCatcher,
             RelicId::AmberGills => &amber_gills::AmberGills,
             RelicId::HollowAcorn => &hollow_acorn::HollowAcorn,
+            RelicId::PewterRod => &pewter_rod::PewterRod,
+            RelicId::SaggingPlate => &sagging_plate::SaggingPlate,
+            RelicId::CinderUrn => &cinder_urn::CinderUrn,
+            RelicId::AshLedger => &ash_ledger::AshLedger,
+            RelicId::MortuaryBell => &mortuary_bell::MortuaryBell,
+            RelicId::BankedEmber => &banked_ember::BankedEmber,
+            RelicId::TallyStick => &tally_stick::TallyStick,
+            RelicId::LuckyFolio => &lucky_folio::LuckyFolio,
+            RelicId::ChimeOfChance => &chime_of_chance::ChimeOfChance,
+            RelicId::DustMote => &dust_mote::DustMote,
             #[cfg(test)]
             RelicId::ProbeLantern => &probe::ProbeLantern,
             #[cfg(test)]

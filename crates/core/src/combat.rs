@@ -4,6 +4,7 @@
 //! happened. All randomness comes from the two RNG streams it owns.
 
 use crate::card::{Card, CardDef, CardId, CardKind, CardRef, CardTarget, Effect};
+use crate::character::Character;
 use crate::effect::{CustomIntent, Script};
 use crate::enemy::{AiCtx, Enemy, EnemyKind, EnemyMove};
 use crate::event::{Combatant, Event};
@@ -106,6 +107,7 @@ pub struct EnemyPreview {
 }
 
 mod mush;
+mod relic_fx;
 pub use mush::Mush;
 
 #[derive(Clone, Debug)]
@@ -158,6 +160,22 @@ pub struct Combat {
     pub(crate) cost_paid: i32,
     /// uid for the next card created during the fight.
     next_uid: u32,
+    /// Whose fight it is, when known: random cards come from their pool.
+    character: Option<Character>,
+    /// Cards exhausted so far this turn.
+    pub(crate) exhausts_turn: u32,
+    /// Dexterity a relic gave you for this turn only (Tally Stick).
+    temp_dexterity: i32,
+    /// Cards played so far this fight.
+    pub(crate) plays: u32,
+    /// Banked Ember has already saved a card.
+    ember_spent: bool,
+    /// HP you have lost in the enemy phase under way.
+    enemy_phase_hp_lost: i32,
+    /// Cards a relic made Ethereal for this fight (by uid).
+    ethereal_uids: Vec<u32>,
+    /// Cards a relic made exhaust when played, for this fight (by uid).
+    exhaust_uids: Vec<u32>,
     pub(crate) events: Vec<Event>,
 }
 
@@ -243,6 +261,57 @@ impl Combat {
         relics: &[RelicId],
         base_energy: i32,
     ) -> Combat {
+        Self::build(
+            seed,
+            fight_index,
+            deck,
+            player_hp,
+            player_max_hp,
+            enemies,
+            relics,
+            base_energy,
+            None,
+        )
+    }
+
+    /// Like [`Combat::with_base_energy`], for a known character: their Energy, and
+    /// their card pool for relics that make random cards.
+    #[allow(clippy::too_many_arguments)]
+    pub fn with_character<D: Into<CardRef> + Copy>(
+        seed: Seed,
+        fight_index: u32,
+        deck: &[D],
+        player_hp: i32,
+        player_max_hp: i32,
+        enemies: &[EnemyKind],
+        relics: &[RelicId],
+        character: Character,
+    ) -> Combat {
+        Self::build(
+            seed,
+            fight_index,
+            deck,
+            player_hp,
+            player_max_hp,
+            enemies,
+            relics,
+            character.base_energy(),
+            Some(character),
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn build<D: Into<CardRef> + Copy>(
+        seed: Seed,
+        fight_index: u32,
+        deck: &[D],
+        player_hp: i32,
+        player_max_hp: i32,
+        enemies: &[EnemyKind],
+        relics: &[RelicId],
+        base_energy: i32,
+        character: Option<Character>,
+    ) -> Combat {
         let mut rng_shuffle = seed.stream_n(Stream::Combat, fight_index);
         let mut rng_ai = seed.stream_n(Stream::EnemyAi, fight_index);
         let mut rng_setup = seed.stream_n(Stream::Encounters, fight_index);
@@ -327,6 +396,14 @@ impl Combat {
             cards_played: 0,
             cost_paid: 0,
             next_uid,
+            character,
+            exhausts_turn: 0,
+            temp_dexterity: 0,
+            plays: 0,
+            ember_spent: false,
+            enemy_phase_hp_lost: 0,
+            ethereal_uids: Vec::new(),
+            exhaust_uids: Vec::new(),
             events: Vec::new(),
         };
         c.each_relic(|r, c| r.on_combat_start(c));
@@ -593,6 +670,7 @@ impl Combat {
         self.player.energy -= cost;
         self.cost_paid = cost;
         self.cards_played += 1;
+        self.plays += 1;
         // The first card of the turn has had its discount.
         let first_light = self.player.statuses.get(Status::FirstLight);
         if first_light > 0 {
@@ -640,7 +718,7 @@ impl Combat {
         // sense that triggers discard effects).
         if def.kind == CardKind::Power {
             self.in_play.push(card);
-        } else if def.exhaust {
+        } else if def.exhaust || self.exhaust_uids.contains(&card.uid) {
             self.exhaust_card(card);
         } else {
             self.discard.push(card);
@@ -657,6 +735,23 @@ impl Combat {
 
     /// Move a card to the exhaust pile and tell the relics.
     pub(crate) fn exhaust_card(&mut self, card: Card) {
+        // Banked Ember: the first card that would leave the fight (never a Status or
+        // Curse) goes to the discard pile instead.
+        if !self.ember_spent && !matches!(card.def().kind, CardKind::StatusCard | CardKind::Curse) {
+            let saver = self
+                .relics
+                .iter()
+                .copied()
+                .find(|r| r.def().saves_first_exhaust());
+            if let Some(relic) = saver {
+                self.ember_spent = true;
+                self.relic_triggered(relic);
+                self.discard.push(card);
+                self.events.push(Event::CardDiscarded { card });
+                return;
+            }
+        }
+        self.exhausts_turn += 1;
         self.exhaust.push(card);
         self.events.push(Event::CardExhausted { card });
         self.each_relic(|r, c| r.on_exhaust(c, &card));
@@ -772,7 +867,7 @@ impl Combat {
             let def = card.def();
             if def.retain {
                 self.hand.push(card);
-            } else if def.ethereal {
+            } else if def.ethereal || self.ethereal_uids.contains(&card.uid) {
                 self.exhaust_card(card);
             } else {
                 self.discard.push(card);
@@ -786,8 +881,14 @@ impl Combat {
             });
             self.gain_block(Combatant::Player, murk);
         }
+        // Dexterity that lasted only for this turn.
+        if self.temp_dexterity != 0 {
+            let temp = mem::take(&mut self.temp_dexterity);
+            self.apply_status(Combatant::Player, Status::Dexterity, -temp);
+        }
 
         self.in_enemy_phase = true;
+        self.enemy_phase_hp_lost = 0;
         // Your own Weak, Vulnerable and Frail last through the enemies' turn, so what
         // they say they will do is what they do. Only what you already had wears down
         // after it: a debuff they put on you this turn starts at full length.
@@ -879,6 +980,7 @@ impl Combat {
         self.events.push(Event::TurnStarted { turn: self.turn });
         self.glove_used = false;
         self.cards_played = 0;
+        self.exhausts_turn = 0;
         // Poison first, then the old Block goes (all but what Steadfast keeps).
         self.tick_poison(Combatant::Player);
         if self.check_end() {
@@ -1181,6 +1283,18 @@ impl Combat {
             let card = self.draw.pop().expect("draw pile refilled above");
             self.hand.push(card);
             self.events.push(Event::CardDrawn { card });
+            // Mortuary Bell: some cards are exhausted the moment you draw them.
+            let def = card.def();
+            let eater = self
+                .relics
+                .iter()
+                .copied()
+                .find(|r| r.def().exhausts_drawn(&def));
+            if let Some(relic) = eater {
+                self.hand.pop();
+                self.relic_triggered(relic);
+                self.exhaust_card(card);
+            }
         }
     }
 
@@ -1209,10 +1323,26 @@ impl Combat {
     /// Deal `amount` damage. Unblockable damage (poison) skips block.
     /// Returns the HP actually lost.
     pub(crate) fn hit(&mut self, target: Combatant, amount: i32, unblockable: bool) -> i32 {
+        self.hit_with(target, amount, unblockable, true)
+    }
+
+    /// [`Combat::hit`]. `reducible` says whether relics that shave hits (Pewter Rod) may
+    /// do so: not when the hit has been shaved already on its way here.
+    fn hit_with(
+        &mut self,
+        target: Combatant,
+        amount: i32,
+        unblockable: bool,
+        reducible: bool,
+    ) -> i32 {
         let (hp, block, _) = self.parts(target);
         let blocked = if unblockable { 0 } else { amount.min(*block) };
         *block -= blocked;
-        let hp_loss = (amount - blocked).min(*hp);
+        let mut hp_loss = (amount - blocked).min(*hp);
+        if target == Combatant::Player {
+            hp_loss = self.player_hp_loss(hp_loss, reducible && !unblockable);
+        }
+        let (hp, _, _) = self.parts(target);
         *hp -= hp_loss;
         let hp_left = *hp;
         self.events.push(Event::Damage {
@@ -1446,3 +1576,6 @@ impl Combat {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod relic_fx_tests;

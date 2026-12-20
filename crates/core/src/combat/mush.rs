@@ -112,7 +112,8 @@ impl Combat {
         if blocked > 0 {
             self.hit(Combatant::Player, blocked, false);
         }
-        let amount = amount - blocked;
+        // What is left of the hit after your Block (and Pewter Rod) goes to Mush.
+        let amount = self.shave_hit(amount - blocked);
         let before = self.mush;
         let Some(mush) = &mut self.mush else { return };
         let hp_loss = mush.hp.min(amount);
@@ -127,7 +128,7 @@ impl Combat {
             self.mush = None;
             let overflow = amount - hp_loss;
             if overflow > 0 {
-                self.hit(Combatant::Player, overflow, false);
+                self.hit_player_unshaved(overflow);
             }
             self.each_relic(|r, c| r.on_mush_killed(c));
         }

@@ -596,7 +596,7 @@ impl Run {
         if self.rewards.is_some() {
             return Err(RunError::RewardsPending);
         }
-        let combat = Combat::with_base_energy(
+        let combat = Combat::with_character(
             self.seed,
             self.fights,
             &self.deck,
@@ -604,7 +604,7 @@ impl Run {
             self.max_hp,
             enemies,
             &self.relics,
-            self.character.base_energy(),
+            self.character,
         );
         self.fights += 1;
         Ok(combat)
