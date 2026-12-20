@@ -10,10 +10,11 @@ use gloam_core::keyword::split_keywords;
 use gloam_core::relic::RelicId;
 use gloam_core::status::{Status, Statuses};
 use ratatui::Frame;
+use ratatui::buffer::Buffer;
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, BorderType, Clear, Paragraph, Wrap};
+use ratatui::widgets::{Block, BorderType, Clear, Paragraph, Widget, Wrap};
 
 pub const CARD_W: u16 = 14;
 pub const CARD_H: u16 = 15;
@@ -684,6 +685,41 @@ pub fn draw_card_with_cost(
     desc: &[Segment],
     cost_now: Option<i32>,
 ) {
+    render_card(f.buffer_mut(), area, card, look, desc, cost_now);
+}
+
+/// Where the parts of a card's face are, as rows from its top (the border is row 0).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CardRows {
+    /// How many rows the name takes: one, or two for a long name.
+    pub name_rows: u16,
+    /// The first row of the artwork (five rows).
+    pub art_top: u16,
+    /// The first row of the rules text.
+    pub text_top: u16,
+}
+
+/// Where the parts of `card`'s face are.
+pub fn card_rows(card: CardRef) -> CardRows {
+    let def = card.def();
+    let name_rows = card_title(&def, (CARD_W - 2) as usize).len() as u16;
+    let art_top = 1 + name_rows;
+    CardRows {
+        name_rows,
+        art_top,
+        text_top: art_top + 5,
+    }
+}
+
+/// Draw a card into any buffer, so that a card can be drawn whole and then shown in part.
+pub fn render_card(
+    buf: &mut Buffer,
+    area: Rect,
+    card: CardRef,
+    look: CardLook,
+    desc: &[Segment],
+    cost_now: Option<i32>,
+) {
     let id = card.id;
     let def = card.def();
     let color = theme::kind_color(def.kind);
@@ -720,8 +756,8 @@ pub fn draw_card_with_cost(
         block = block.title(Line::styled(" + ", plus));
     }
     let inner = block.inner(area);
-    f.render_widget(Clear, area);
-    f.render_widget(block, area);
+    Clear.render(area, buf);
+    block.render(area, buf);
 
     // The energy cost: a block on the top right, over the border.
     let cost = badge_text(&def, cost_now);
@@ -740,59 +776,45 @@ pub fn draw_card_with_cost(
     };
     let face_text = format!(" {cost} ");
     let block_w = face_text.chars().count() as u16 + 2;
-    f.render_widget(
-        Paragraph::new(Line::from(vec![
-            Span::styled("▐", edge),
-            Span::styled(face_text, face),
-            Span::styled("▌", edge),
-        ])),
+    Paragraph::new(Line::from(vec![
+        Span::styled("▐", edge),
+        Span::styled(face_text, face),
+        Span::styled("▌", edge),
+    ]))
+    .render(
         Rect::new(area.right().saturating_sub(block_w + 1), area.y, block_w, 1),
+        buf,
     );
 
+    // The name first, then the artwork under it, then what the card does.
     let name = card_title(&def, inner.width as usize);
     let name_height = name.len() as u16;
-    let [art_area, name_area, rule_area, text_area] = Layout::vertical([
-        Constraint::Length(5),
+    let [name_area, art_area, text_area] = Layout::vertical([
         Constraint::Length(name_height),
-        Constraint::Length(2u16.saturating_sub(name_height)),
+        Constraint::Length(5),
         Constraint::Min(0),
     ])
     .areas(inner);
-    // A thin line between the name and what the card does.
-    if name_height == 1 {
-        f.render_widget(
-            Paragraph::new(Line::styled(
-                "─".repeat(rule_area.width as usize),
-                fg(theme::DIM),
-            )),
-            rule_area,
-        );
-    }
+    Paragraph::new(
+        name.into_iter()
+            .map(|line| Line::styled(line, name_style))
+            .collect::<Vec<_>>(),
+    )
+    .alignment(Alignment::Center)
+    .render(name_area, buf);
     let art_color = if look.playable { color } else { theme::DIM };
-    f.render_widget(
-        Paragraph::new(art_lines(&card_art(id), art_color, art_color)).alignment(Alignment::Center),
-        art_area,
-    );
-    f.render_widget(
-        Paragraph::new(
-            name.into_iter()
-                .map(|line| Line::styled(line, name_style))
-                .collect::<Vec<_>>(),
-        )
-        .alignment(Alignment::Center),
-        name_area,
-    );
+    Paragraph::new(art_lines(&card_art(id), art_color, art_color))
+        .alignment(Alignment::Center)
+        .render(art_area, buf);
     let text_style: Style = if look.playable {
         fg(theme::TEXT)
     } else {
         fg(theme::DIM)
     };
-    f.render_widget(
-        Paragraph::new(Line::from(segment_spans(desc, text_style, look.playable)))
-            .alignment(Alignment::Center)
-            .wrap(Wrap { trim: true }),
-        text_area,
-    );
+    Paragraph::new(Line::from(segment_spans(desc, text_style, look.playable)))
+        .alignment(Alignment::Center)
+        .wrap(Wrap { trim: true })
+        .render(text_area, buf);
 }
 
 fn card_title(def: &CardDef, width: usize) -> Vec<String> {

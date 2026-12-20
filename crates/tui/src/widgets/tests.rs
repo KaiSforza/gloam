@@ -11,6 +11,83 @@ fn bars() {
     assert_eq!(bar(5, 0, 4), "░░░░");
 }
 
+// ---- the card face ----------------------------------------------------------
+
+fn card_buffer(card: CardRef) -> ratatui::buffer::Buffer {
+    let area = Rect::new(0, 0, CARD_W, CARD_H);
+    let mut buf = ratatui::buffer::Buffer::empty(area);
+    render_card(
+        &mut buf,
+        area,
+        card,
+        CardLook {
+            selected: false,
+            playable: true,
+        },
+        &plain_segments(card),
+        None,
+    );
+    buf
+}
+
+fn row_text(buf: &ratatui::buffer::Buffer, y: u16) -> String {
+    (0..buf.area.width).map(|x| buf[(x, y)].symbol()).collect()
+}
+
+#[test]
+fn card_face_has_the_name_under_the_top_border_and_the_art_below_it() {
+    let buf = card_buffer(CardRef::new(CardId::Cut));
+    assert!(row_text(&buf, 0).starts_with('╭'));
+    assert!(row_text(&buf, 1).contains("Cut"), "{}", row_text(&buf, 1));
+    let art = card_art(CardId::Cut);
+    for (i, line) in art.iter().enumerate() {
+        let glyph = line.chars().find(|c| !c.is_whitespace());
+        if let Some(g) = glyph {
+            assert!(
+                row_text(&buf, 2 + i as u16).contains(g),
+                "art row {i} should be on row {}",
+                2 + i
+            );
+        }
+    }
+    for y in 7..CARD_H - 1 {
+        let inner: String = row_text(&buf, y).chars().filter(|c| *c != '│').collect();
+        assert!(!inner.trim().chars().all(|c| c == '─') || inner.trim().is_empty());
+    }
+}
+
+#[test]
+fn card_rows_for_one_and_two_line_names() {
+    let one = card_rows(CardRef::new(CardId::Cut));
+    assert_eq!((one.name_rows, one.art_top, one.text_top), (1, 2, 7));
+    let two = card_rows(CardRef::new(CardId::HedgeOfGills));
+    assert_eq!((two.name_rows, two.art_top, two.text_top), (2, 3, 8));
+}
+
+#[test]
+fn render_card_draws_the_same_as_draw_card() {
+    use ratatui::Terminal;
+    use ratatui::backend::TestBackend;
+    let card = CardRef::new(CardId::Cut);
+    let mut terminal = Terminal::new(TestBackend::new(CARD_W, CARD_H)).unwrap();
+    terminal
+        .draw(|f| {
+            draw_card_with_cost(
+                f,
+                Rect::new(0, 0, CARD_W, CARD_H),
+                card,
+                CardLook {
+                    selected: false,
+                    playable: true,
+                },
+                &plain_segments(card),
+                None,
+            )
+        })
+        .unwrap();
+    assert_eq!(terminal.backend().buffer(), &card_buffer(card));
+}
+
 #[test]
 fn energy_orbs() {
     assert_eq!(orbs(2, 3), "●●○");
@@ -140,7 +217,7 @@ fn the_widget_renders_every_witch_card_without_losing_rules_or_title() {
             };
             let title = card_title(&card.def(), (CARD_W - 2) as usize).join(" ");
             assert_eq!(
-                (6..6 + card_title(&card.def(), (CARD_W - 2) as usize).len() as u16)
+                (1..1 + card_title(&card.def(), (CARD_W - 2) as usize).len() as u16)
                     .map(row)
                     .map(|line| line.trim().to_owned())
                     .collect::<Vec<_>>()
@@ -148,7 +225,10 @@ fn the_widget_renders_every_witch_card_without_losing_rules_or_title() {
                 title,
                 "{card:?}",
             );
-            let rules = (8..CARD_H - 1).map(row).collect::<Vec<_>>().join(" ");
+            let rules = (card_rows(card).text_top..CARD_H - 1)
+                .map(row)
+                .collect::<Vec<_>>()
+                .join(" ");
             assert_eq!(
                 rules.split_whitespace().collect::<Vec<_>>().join(" "),
                 card.def().description(),
@@ -365,29 +445,28 @@ fn upgraded_cards_look_upgraded() {
         "{}",
         row(0)
     );
-    // The name is under the art.
-    assert!(row(6).contains("Cut+"), "{}", row(6));
-    // A line between the name and the rules.
-    assert!(row(7).contains("──────"), "{}", row(7));
-    assert!(row(8).contains("Deal 8"), "{}", row(8));
-    // It is green, and not underlined (the line below it does that job).
-    let name_cell = (0..CARD_W).find(|&x| buf[(x, 6)].symbol() == "C").unwrap();
-    assert_eq!(buf[(name_cell, 6)].fg, theme::GOOD);
+    // The name is above the art, and nothing divides the art from the rules.
+    assert!(row(1).contains("Cut+"), "{}", row(1));
+    assert!(!row(7).contains("──────"), "{}", row(7));
+    assert!(row(7).contains("Deal 8"), "{}", row(7));
+    // It is green, and not underlined.
+    let name_cell = (0..CARD_W).find(|&x| buf[(x, 1)].symbol() == "C").unwrap();
+    assert_eq!(buf[(name_cell, 1)].fg, theme::GOOD);
     assert!(
-        !buf[(name_cell, 6)]
+        !buf[(name_cell, 1)]
             .modifier
             .contains(ratatui::style::Modifier::UNDERLINED)
     );
     // Centered: as much room on each side, give or take one.
     let first = (0..CARD_W)
-        .find(|&x| buf[(x, 6)].symbol() != " " && x > 0)
+        .find(|&x| buf[(x, 1)].symbol() != " " && x > 0)
         .unwrap();
     let last = (0..CARD_W - 1)
         .rev()
-        .find(|&x| buf[(x, 6)].symbol() != " ")
+        .find(|&x| buf[(x, 1)].symbol() != " ")
         .unwrap();
     let (left, right) = (first as i32 - 1, CARD_W as i32 - 2 - last as i32);
-    assert!((left - right).abs() <= 1, "{left} {right}: {}", row(6));
+    assert!((left - right).abs() <= 1, "{left} {right}: {}", row(1));
 }
 
 #[test]
