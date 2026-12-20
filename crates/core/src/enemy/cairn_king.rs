@@ -78,7 +78,7 @@ impl EnemySpec for CairnKing {
             EnemyMove::KingLandslide => vec![Attack { damage: 8, hits: 3 }],
             EnemyMove::KingEntomb => vec![
                 Attack {
-                    damage: 30,
+                    damage: 26,
                     hits: 1,
                 },
                 AddCard {

@@ -144,7 +144,8 @@ Past act 3 (endless mode) the order starts again.
 
 - **Grave Digger:** Chop, Bury, Heave, repeating. Gnaw is unplayable junk that deals 3
   damage (Block soaks it) if it is still in your hand when your turn ends.
-- **Cairn Crawler:** every Harden adds 1 Thorns that stays for the fight.
+- **Cairn Crawler:** every Harden adds 1 Thorns that stays for the fight. With the Cairn
+  King, the second Crawler opens with Heave, so only one Crawler heaves on Entomb turn.
 - **Wake Mourner:** Wail strengthens its allies. It is the one to kill first.
 - **Pallbearers:** two of them. Each Dirge hardens and strengthens the other.
 - **Ossuary Knight:** a fixed cycle: Raise Shield, Cleave, Flurry.
@@ -225,7 +226,7 @@ The Barrow's new enemies:
 | Winding Sheet   | 26-30   | Wrap (Frail 2 + Weak), Smother (9)                                            |
 | Hollow Penitent | 34-40   | Vow (Ritual 1), Strike (8)                                                    |
 | The Reliquary   | 105-115 | Open (18 Block), Spectral Blast (8 x2), Curse (2 Doubt)                       |
-| The Cairn King  | 205-215 | Crown Guard (20 Block, +1 Thorns), Decree (14), Landslide (8 x3), Entomb (30) |
+| The Cairn King  | 205-215 | Crown Guard (20 Block, +1 Thorns), Decree (14), Landslide (8 x3), Entomb (26) |
 
 The Ashfall's new enemies:
 

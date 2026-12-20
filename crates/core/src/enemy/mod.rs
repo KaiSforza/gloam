@@ -334,6 +334,10 @@ pub trait EnemySpec: Send + Sync {
     /// What the move does, in order.
     fn actions(&self, mv: EnemyMove) -> Vec<MoveAction>;
     fn first_move(&self, rng: &mut Rng) -> EnemyMove;
+    /// The move at the start of a fight, when the whole `lineup` is known.
+    fn opening_move(&self, _lineup: &[EnemyKind], _slot: usize, rng: &mut Rng) -> EnemyMove {
+        self.first_move(rng)
+    }
     /// Choose the move after `prev`.
     fn next_move(&self, prev: EnemyMove, ctx: &AiCtx, rng: &mut Rng) -> EnemyMove;
 
@@ -504,6 +508,9 @@ impl EnemyKind {
 
     pub fn first_move(self, rng: &mut Rng) -> EnemyMove {
         self.spec().first_move(rng)
+    }
+    pub fn opening_move(self, lineup: &[EnemyKind], slot: usize, rng: &mut Rng) -> EnemyMove {
+        self.spec().opening_move(lineup, slot, rng)
     }
 
     /// Choose the move after `prev`.

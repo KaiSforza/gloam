@@ -3535,3 +3535,46 @@ fn three_cycles_of_digs_give_six_strength() {
     (0..12).for_each(|_| end_turn_bare(&mut c));
     assert_eq!(c.enemies[0].statuses.get(Status::Strength), 6);
 }
+
+#[test]
+fn the_cairn_king_entombs_for_26() {
+    let attack = EnemyMove::KingEntomb
+        .actions()
+        .into_iter()
+        .find_map(|a| match a {
+            MoveAction::Attack { damage, hits } => Some((damage, hits)),
+            _ => None,
+        });
+    assert_eq!(attack, Some((26, 1)));
+}
+
+#[test]
+fn only_one_crawler_heaves_on_the_entomb_turn() {
+    use EnemyKind::*;
+    use EnemyMove::*;
+    let mut c = fight(&[CairnCrawler, CairnKing, CairnCrawler]);
+    c.player.hp = 99999;
+    c.player.max_hp = 99999;
+    let intents = |c: &Combat| c.enemies.iter().map(|e| e.intent).collect::<Vec<_>>();
+    assert_eq!(intents(&c), vec![CairnHarden, KingGuard, CairnHeave]);
+    (0..3).for_each(|_| {
+        c.player.block = 99999;
+        end_turn_bare(&mut c);
+    });
+    assert_eq!(intents(&c), vec![CairnHeave, KingEntomb, CairnHarden]);
+}
+
+#[test]
+fn other_crawler_fights_still_open_with_harden() {
+    use EnemyKind::*;
+    [
+        vec![CairnCrawler, ShroudWidow],
+        vec![GraveDigger, CairnCrawler, GraveDigger],
+    ]
+    .iter()
+    .for_each(|lineup| {
+        let c = fight(lineup);
+        let crawler = lineup.iter().position(|&k| k == CairnCrawler).unwrap();
+        assert_eq!(c.enemies[crawler].intent, EnemyMove::CairnHarden);
+    });
+}

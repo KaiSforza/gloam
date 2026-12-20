@@ -58,6 +58,15 @@ impl EnemySpec for CairnCrawler {
     fn first_move(&self, _rng: &mut Rng) -> EnemyMove {
         EnemyMove::CairnHarden
     }
+    /// With the King, the last Crawler opens with Heave so the two do not harden together.
+    fn opening_move(&self, lineup: &[EnemyKind], slot: usize, rng: &mut Rng) -> EnemyMove {
+        let last = lineup.iter().rposition(|&k| k == EnemyKind::CairnCrawler);
+        if lineup.contains(&EnemyKind::CairnKing) && last == Some(slot) {
+            EnemyMove::CairnHeave
+        } else {
+            self.first_move(rng)
+        }
+    }
     fn next_move(&self, prev: EnemyMove, _ctx: &AiCtx, _rng: &mut Rng) -> EnemyMove {
         use EnemyMove::*;
         match prev {

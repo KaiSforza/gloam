@@ -270,9 +270,11 @@ impl Combat {
         let next_uid = deck.len() as u32;
 
         let opened_with = enemies.to_vec();
+        let lineup = enemies;
         let enemies = enemies
             .iter()
-            .map(|&kind| {
+            .enumerate()
+            .map(|(slot, &kind)| {
                 let (lo, hi) = kind.hp_range();
                 let hp = rng_setup.range(lo, hi);
                 Enemy {
@@ -281,7 +283,7 @@ impl Combat {
                     max_hp: hp,
                     block: 0,
                     statuses: Statuses::default(),
-                    intent: kind.first_move(&mut rng_ai),
+                    intent: kind.opening_move(lineup, slot, &mut rng_ai),
                     turns: 0,
                     stolen: None,
                     phase: 1,
