@@ -234,7 +234,8 @@ back. They are only lost when you enter the next room.
 - Bosses offer 90–110 gold and a choice of three rare cards. Enter the next act to
   heal fully and choose one of the ancient's [relics].
 - Gold has no use outside shops. There are no random events or potions.
-- The run is won after the third boss; see [scoring]. You may keep going past it.
+- The run is won after the third boss, which drops no rewards; see [scoring]. There
+  is no way to go on past it (yet).
 - Fonts differ: if the map icons or art look uneven, it is likely your font's
   box-drawing glyphs rather than the layout.
 

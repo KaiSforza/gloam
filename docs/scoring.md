@@ -3,9 +3,9 @@
 A run is **won** by beating **3 bosses** (the boss of each of the first three acts).
 Dying ends it too. Both are scored.
 
-After the third boss falls you get a victory screen with the score. Take your boss
-rewards first if you like, then **finish the run**: keep the score and return to the
-main menu. The run ends there; there is no way to carry on past the third boss.
+After the third boss falls you get a victory screen with the score. That boss drops no
+rewards. **Finish the run** to keep the score and return to the main menu. The run
+ends there; there is no way to carry on past the third boss (yet).
 
 ## The score
 

@@ -669,6 +669,11 @@ impl Run {
                 let fight = self.fights.saturating_sub(1);
                 let mut rng = self.seed.stream_n(Stream::Rewards, fight);
                 self.rewards = Some(Rewards::roll(kind, self.character, &self.relics, &mut rng));
+                // The run is won with the last boss, and (for now) there is nothing
+                // past it to spend rewards on.
+                if self.won {
+                    self.rewards = None;
+                }
                 // The fight is over; the room is done even if rewards remain.
                 if self.room == Some(Room::Boss) {
                     self.act_complete = true;

@@ -1325,6 +1325,17 @@ fn the_third_boss_wins_the_run() {
     assert!(r.is_finished_victory());
 }
 
+#[test]
+fn the_third_boss_drops_no_rewards_but_the_first_two_do() {
+    let mut r = ready();
+    for _ in 0..2 {
+        finish_won(&mut r, RoomKind::Boss, 0);
+        assert!(r.rewards.is_some());
+    }
+    finish_won(&mut r, RoomKind::Boss, 0);
+    assert!(r.won && r.rewards.is_none());
+}
+
 // ---- history --------------------------------------------------------
 
 fn kinds(r: &Run) -> Vec<HistoryKind> {
