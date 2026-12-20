@@ -105,19 +105,53 @@ fn toad_rises_in_a_populated_scene() {
     assert!(painted > scene.content().len() / 5);
 }
 
+/// How bright a picture is: the sum of every cell's colour channels.
+fn light(buf: &Buffer) -> u64 {
+    let channels = |c: Color| match c {
+        Color::Rgb(r, g, b) => u64::from(r) + u64::from(g) + u64::from(b),
+        _ => 0,
+    };
+    buf.content()
+        .iter()
+        .map(|cell| channels(cell.fg) + channels(cell.bg))
+        .sum()
+}
+
 #[test]
-fn pan_reveals_the_destination_from_its_top_edge() {
+fn the_dirt_goes_dark_and_only_then_does_the_next_screen_fade_in() {
     let area = Rect::new(5, 7, 150, 40);
     let (from, to) = pictures(area);
-    let partway = frame(&from, &to, 80, 500);
-    let seam = (area.top()..area.bottom())
-        .find(|&y| partway[(area.x, y)] == to[(area.x, area.y)])
-        .expect("top row of the destination should be visible");
-    assert!(seam > area.top());
-    for y in seam..area.bottom() {
-        for x in area.left()..area.right() {
-            assert_eq!(partway[(x, y)], to[(x, area.y + y - seam)]);
-        }
+    let before = light(&frame(&from, &to, 70, 500));
+    let sinking = light(&frame(&from, &to, 82, 500));
+    assert!(
+        sinking < before,
+        "darker while sinking: {sinking} vs {before}"
+    );
+    // Black at the bottom of the dirt: nothing of the bog and nothing of the next screen.
+    let black = frame(&from, &to, 90, 500);
+    assert_eq!(light(&black), 0);
+    assert!(black.content().iter().all(|cell| cell.symbol() == " "));
+    // Then the next screen comes up out of it.
+    let early = frame(&from, &to, 93, 500);
+    let late = frame(&from, &to, 98, 500);
+    let shown = |b: &Buffer| b.content().iter().filter(|c| c.symbol() == "═").count();
+    assert!(
+        shown(&early) > 0 && shown(&early) < shown(&late),
+        "it fades in"
+    );
+    assert!(shown(&late) < usize::from(area.width), "not all at once");
+}
+
+#[test]
+fn the_camera_ends_in_the_dirt_and_never_shows_the_next_screen_while_panning() {
+    let area = Rect::new(0, 0, 150, 40);
+    let (from, to) = pictures(area);
+    for percent in [67, 72, 78, 84, 89] {
+        let f = frame(&from, &to, percent, 500);
+        assert!(
+            f.content().iter().all(|c| c.symbol() != "═"),
+            "{percent}% shows the next screen"
+        );
     }
 }
 

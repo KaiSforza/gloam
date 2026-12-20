@@ -31,7 +31,12 @@ const BLINK_CENTER: f32 = 0.54;
 const WATERLINE: f32 = 0.62;
 const MUD_LINE: f32 = 0.80;
 const DIRT_LINE: f32 = 0.92;
-const WORLD_HEIGHT: f32 = 1.30;
+/// The bog and what is under it: the camera sinks through all of it.
+const WORLD_HEIGHT: f32 = 1.90;
+/// The picture starts to go dark here, and is black at `PAN_END`, where the camera has
+/// stopped in the deep dirt and the first screen of the run fades in.
+const DARK_START: f32 = 0.74;
+const PAN_END: f32 = 0.90;
 
 const NIGHT: Color = Color::Rgb(9, 13, 25);
 const HAZE: Color = Color::Rgb(40, 57, 69);
@@ -92,8 +97,11 @@ pub fn draw(
     if p < FROM_FADE_END {
         dissolve_from(buf, from, p);
     }
-    if p >= PEEK_END {
-        compose_pan(buf, to, &view);
+    if p >= DARK_START {
+        darken(buf, ease(fraction(p, DARK_START, PAN_END)));
+    }
+    if p >= PAN_END {
+        fade_in(buf, to, ease(fraction(p, PAN_END, 1.0)));
     }
 }
 
@@ -119,7 +127,8 @@ impl Bog {
         let water = rows(WATERLINE);
         let bottom = rows(WORLD_HEIGHT);
         let zoom = 1.0 + 2.5 * ease(fraction(p, 0.0, ZOOM_END));
-        let scroll = (bottom as f32 * ease(fraction(p, PEEK_END, 1.0))).round() as i32;
+        let scroll =
+            ((bottom - height) as f32 * ease(fraction(p, PEEK_END, PAN_END))).round() as i32;
         let lantern_y = water - rows(0.11 + 0.055 * (zoom - 1.0));
         let glow = wave(clock, 3_200) * 0.72 + wave(clock, 467) * 0.28;
         Self {
@@ -566,7 +575,41 @@ fn draw_buried_details(buf: &mut Buffer, view: &Bog) {
             Color::Rgb(115, 71, 77),
         ),
     ];
-    for (x, y, art, color) in details {
+    // Deeper down, where it is nearly dark: a few things nobody was meant to find.
+    let deep = view.dirt + view.height / 2;
+    let deeper: [(i32, i32, &[&str], Color); 5] = [
+        (
+            view.width / 6,
+            deep,
+            &["╭──╮", "│◦◦│", "╰╥╥╯"],
+            Color::Rgb(96, 88, 78),
+        ),
+        (
+            view.width * 3 / 5,
+            deep + view.height / 6,
+            &["  ╭╮", "╭─╯╰─╮", "╰─╮╭─╯", "  ╰╯"],
+            Color::Rgb(92, 62, 68),
+        ),
+        (
+            view.width / 3,
+            deep + view.height / 3,
+            &["╭╮╭╮╭╮╭╮", "╰╯╰╯╰╯╰╯"],
+            Color::Rgb(98, 92, 84),
+        ),
+        (
+            view.width * 5 / 6,
+            deep + view.height / 2,
+            &["∿∿╮", "  ╰∿∿╮", "     ╰∿"],
+            Color::Rgb(110, 66, 72),
+        ),
+        (
+            view.width / 2,
+            deep + view.height * 3 / 4,
+            &["◉  ◉", " ╰╯"],
+            Color::Rgb(188, 150, 70),
+        ),
+    ];
+    for (x, y, art, color) in details.into_iter().chain(deeper) {
         for (dy, row) in art.iter().enumerate() {
             for (dx, glyph) in row.chars().enumerate().filter(|&(_, ch)| ch != ' ') {
                 paint(
@@ -616,14 +659,47 @@ fn dissolve_from(buf: &mut Buffer, from: &Buffer, p: f32) {
     }
 }
 
-fn compose_pan(buf: &mut Buffer, to: &Buffer, view: &Bog) {
+/// `color` `k` of the way to black. A color that is not RGB (the terminal's own) goes black
+/// once it is more than half dark.
+fn shade(color: Color, k: f32) -> Color {
+    match color {
+        Color::Rgb(r, g, b) => {
+            let keep = 1.0 - k.clamp(0.0, 1.0);
+            let dim = |c: u8| (f32::from(c) * keep).round() as u8;
+            Color::Rgb(dim(r), dim(g), dim(b))
+        }
+        _ if k >= 0.5 => Color::Black,
+        _ => color,
+    }
+}
+
+/// The picture darkens to black as the camera sinks through the dirt.
+fn darken(buf: &mut Buffer, k: f32) {
     let area = buf.area;
-    let seam = view.bottom - view.scroll;
-    for y in seam..view.height {
-        let dest_y = area.y + (y - seam) as u16;
-        let screen_y = area.y + y as u16;
+    for y in area.top()..area.bottom() {
         for x in area.left()..area.right() {
-            buf[(x, screen_y)].clone_from(&to[(x, dest_y)]);
+            let cell = &mut buf[(x, y)];
+            let (fg, bg) = (cell.fg, cell.bg);
+            cell.set_fg(shade(fg, k)).set_bg(shade(bg, k));
+        }
+    }
+}
+
+/// Out of the black, the first screen of the run comes up cell by cell, brightening.
+fn fade_in(buf: &mut Buffer, to: &Buffer, t: f32) {
+    let area = buf.area;
+    let reach = (t * 1024.0) as u32;
+    for y in area.top()..area.bottom() {
+        for x in area.left()..area.right() {
+            let cell = &mut buf[(x, y)];
+            if hash(i32::from(x - area.x), i32::from(y - area.y), 977) % 1024 < reach {
+                cell.clone_from(&to[(x, y)]);
+                let (fg, bg) = (cell.fg, cell.bg);
+                cell.set_fg(shade(fg, 1.0 - t)).set_bg(shade(bg, 1.0 - t));
+            } else {
+                cell.reset();
+                cell.set_bg(Color::Black);
+            }
         }
     }
 }
