@@ -10,14 +10,21 @@ use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Clear, Paragraph};
 
-/// Placeholder logo, in block characters.
-pub const LOGO: [&str; 5] = [
-    " ██████  ██       ██████   █████  ███    ███",
-    "██       ██      ██    ██ ██   ██ ████  ████",
-    "██   ███ ██      ██    ██ ███████ ██ ████ ██",
-    "██    ██ ██      ██    ██ ██   ██ ██  ██  ██",
-    " ██████  ███████  ██████  ██   ██ ██      ██",
+const TITLE_ART: [&str; 9] = [
+    "       ·                                                  ╷",
+    "                                                         ╭┴╮",
+    "   ╷         ██████  ██       ██████   █████  ███    ███ │✦│",
+    " ╲ │ ╱      ██       ██      ██    ██ ██   ██ ████  ████ ╰┬╯",
+    "  ╲│╱       ██   ███ ██      ██    ██ ███████ ██ ████ ██  │",
+    "   │        ██    ██ ██      ██    ██ ██   ██ ██  ██  ██  │     ╷",
+    " ╲ │ ╱       ██████  ███████  ██████  ██   ██ ██      ██  │   ╲ │ ╱",
+    "~──┴─────╌╌───────────────────────────────╌╌──────────────┴─────┴──~",
+    "                                                          ·",
 ];
+const LANTERN_X: usize = 58;
+const REEDS: Color = Color::Rgb(90, 70, 124);
+const LANTERN: Color = Color::Rgb(187, 132, 64);
+const REFLECTION: Color = Color::Rgb(115, 80, 47);
 
 const ROWS_PER_ENTRY: u16 = 3;
 const MENU_W: u16 = 80;
@@ -27,29 +34,19 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     let entries = app.entries();
     let cursor = app.cursor.min(entries.len().saturating_sub(1));
 
-    let logo_w = LOGO[0].chars().count() as u16;
-    let logo = centered(area, logo_w, LOGO.len() as u16);
-    let logo = Rect::new(logo.x, area.y + 4, logo.width, logo.height);
-    f.render_widget(
-        Paragraph::new(
-            LOGO.iter()
-                .map(|l| Line::styled(*l, bold(theme::ACCENT)))
-                .collect::<Vec<_>>(),
-        ),
-        logo,
-    );
+    let art = draw_title_art(f, area);
     f.render_widget(
         Paragraph::new(vec![
             Line::styled("a deck-building roguelike", fg(theme::DIM)),
             Line::styled("They walk the Mire alone.", fg(theme::TEXT)),
         ])
         .alignment(Alignment::Center),
-        Rect::new(area.x, logo.bottom() + 1, area.width, 2),
+        Rect::new(area.x, art.bottom() + 1, area.width, 2),
     );
 
     let height = entries.len() as u16 * ROWS_PER_ENTRY + 2;
     let rect = centered(area, MENU_W, height);
-    let rect = Rect::new(rect.x, logo.bottom() + 5, rect.width, rect.height);
+    let rect = Rect::new(rect.x, art.bottom() + 4, rect.width, rect.height);
     let block = Block::bordered()
         .border_type(BorderType::Rounded)
         .border_style(fg(theme::ACCENT));
@@ -79,6 +76,30 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         .alignment(Alignment::Center),
         Rect::new(area.x, rect.bottom() + 1, area.width, 1),
     );
+}
+
+fn draw_title_art(f: &mut Frame, area: Rect) -> Rect {
+    let lines: Vec<Line> = TITLE_ART
+        .iter()
+        .enumerate()
+        .map(|(y, row)| {
+            Line::from_iter(row.chars().enumerate().map(|(x, glyph)| {
+                let style = match glyph {
+                    '█' => bold(theme::ACCENT),
+                    '✦' => bold(theme::GOLD),
+                    _ if y < 7 && x.abs_diff(LANTERN_X) <= 1 => fg(LANTERN),
+                    _ if x == LANTERN_X => fg(REFLECTION),
+                    _ => fg(REEDS),
+                };
+                Span::styled(glyph.to_string(), style)
+            }))
+        })
+        .collect();
+    let width = lines.iter().map(Line::width).max().unwrap_or_default() as u16;
+    let art = centered(area, width, TITLE_ART.len() as u16);
+    let art = Rect::new(art.x, area.y + 1, art.width, art.height);
+    f.render_widget(Paragraph::new(lines), art);
+    art
 }
 
 /// "Start a new run?" when a saved run would be replaced. Drawn last.

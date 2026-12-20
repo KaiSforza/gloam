@@ -13,7 +13,7 @@ impl StatusSpec for Strength {
         "Adds to each attack's damage. Lasts the whole fight."
     }
     fn glyph(&self) -> char {
-        '\u{f0e3}'
+        '󰿖' // nf-md-arm_flex_outline
     }
     fn tone(&self) -> Tone {
         Tone::Attack

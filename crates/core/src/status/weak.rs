@@ -14,7 +14,7 @@ impl StatusSpec for Weak {
                  counting down by 1 at the end of its owner's turn."
     }
     fn glyph(&self) -> char {
-        '\u{f0e3}'
+        Status::Strength.glyph()
     }
     fn tone(&self) -> Tone {
         Tone::Dim

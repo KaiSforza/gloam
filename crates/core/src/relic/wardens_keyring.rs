@@ -22,7 +22,7 @@ impl Relic for WardensKeyring {
         None
     }
     fn icon(&self) -> char {
-        '\u{f0fe}' // plus-square
+        '󱕴' // nf-md-key_chain
     }
 
     fn script(&self, when: Trigger, s: &mut Script) {

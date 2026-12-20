@@ -49,3 +49,13 @@ fn every_relic_has_its_own_icon() {
     let icons: HashSet<char> = RelicId::ALL.iter().map(|r| relic(*r)).collect();
     assert_eq!(icons.len(), RelicId::ALL.len());
 }
+
+#[test]
+fn frail_uses_one_glyph_and_weak_keeps_the_crossed_out_strength_icon() {
+    assert_eq!(status_glyphs(Status::Frail), "󰦜");
+    assert_eq!(
+        status_glyphs(Status::Weak),
+        format!("{}{X}", Status::Strength.glyph())
+    );
+    assert_eq!(INTENT_STUNNED, '');
+}

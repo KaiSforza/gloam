@@ -22,7 +22,7 @@ impl Relic for SmithsAnvil {
         None
     }
     fn icon(&self) -> char {
-        '\u{f0a4}' // hand-o-right
+        '\u{f089b}' // nf-md-anvil
     }
 
     fn on_pickup(&self, run: &mut Run) {

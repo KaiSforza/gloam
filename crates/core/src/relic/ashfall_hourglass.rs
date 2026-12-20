@@ -22,7 +22,7 @@ impl Relic for AshfallHourglass {
         None
     }
     fn icon(&self) -> char {
-        '\u{f13d}' // anchor
+        '' // nf-fa-hourglass_half
     }
 
     fn script(&self, when: Trigger, s: &mut Script) {

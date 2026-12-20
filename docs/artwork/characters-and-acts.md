@@ -1,6 +1,7 @@
 # Gloam art pass — characters, acts, and interface
 
-Planning sketches only. The cash register and its pull arm stay as drawn.
+Artwork review sketches. The title screen and approved icons below are in the game.
+The cash register and its pull arm stay as drawn.
 
 ## Playable characters — second iteration
 
@@ -128,8 +129,8 @@ III   The Slag Titan        ▟█▙▟█▙  ▟█▙▟█▙   Smith
 
 ## Menus and icons
 
-Title: keep the existing block letters. Add dim violet reeds at the sides and an
-amber lantern with a short reflection. Keep the area behind the lettering dark.
+The title screen keeps the block letters, with dim violet reeds at the sides and an
+amber lantern with a short reflection. The area behind the lettering stays dark.
 
 ```text
        ·                                                  ╷
@@ -140,11 +141,11 @@ amber lantern with a short reflection. Keep the area behind the lettering dark.
    │        ██    ██ ██      ██    ██ ██   ██ ██  ██  ██  │     ╷
  ╲ │ ╱       ██████  ███████  ██████  ██   ██ ██      ██  │   ╲ │ ╱
 ~──┴─────╌╌───────────────────────────────╌╌──────────────┴─────┴──~
-                                                         ·
+                                                          ·
 ```
 
 ```text
-                  Current        Approved proposal
+                   Before         In game
 Attack intent      Gavel        󰓥 Sword
 Rest room          Campground   󰻝 Campfire
 Shop room          Money sack   󱃁 Storefront
@@ -156,8 +157,8 @@ Event room         Question     Keep
 ```
 
 ```text
-                     Current           Further proposal
-Stunned intent        Swirl            Pause, as on the status
+                     Before            In game
+Stunned intent        Swirl           Keep
 Strength / Weak       Gavel           󰿖 Arm / same arm struck through
 Frail                 Shield + cross  󰦜 Broken shield
 Sexton's Spade        Cake            󰜐 Shovel
@@ -165,5 +166,5 @@ Ashfall Hourglass     Anchor           Hourglass
 Warden's Keyring      Plus square     󱕴 Keyring
 Fogbank               Up caret        󰖑 Fog
 Hailstone             Share           󰖒 Hail
-Keeper's Lantern      Fire            󰼙 Oil lamp
+Keeper's Lantern      Fire           󰼙 Oil lamp
 ```

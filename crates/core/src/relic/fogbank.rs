@@ -22,7 +22,7 @@ impl Relic for Fogbank {
         None
     }
     fn icon(&self) -> char {
-        '\u{f0d8}' // caret-up
+        '󰖑' // nf-md-weather_fog
     }
 
     fn script(&self, when: Trigger, s: &mut Script) {

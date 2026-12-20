@@ -22,7 +22,7 @@ impl Relic for DarkCave {
         Some(Character::Witch)
     }
     fn icon(&self) -> char {
-        '\u{f041}' // map-marker
+        '\u{f183d}' // nf-md-tunnel
     }
 
     fn script(&self, when: Trigger, s: &mut Script) {

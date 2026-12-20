@@ -14,13 +14,10 @@ impl StatusSpec for Frail {
                  counting down by 1 at the end of its owner's turn."
     }
     fn glyph(&self) -> char {
-        '\u{f132}'
+        '󰦜' // nf-md-shield_off_outline
     }
     fn tone(&self) -> Tone {
-        Tone::Dim
-    }
-    fn broken(&self) -> bool {
-        true
+        Tone::Bad
     }
     fn is_debuff(&self) -> bool {
         true

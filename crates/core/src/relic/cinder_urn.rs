@@ -25,7 +25,7 @@ impl Relic for CinderUrn {
         None
     }
     fn icon(&self) -> char {
-        '\u{f1c0}' // database
+        '\u{f065a}' // nf-md-pot_steam
     }
 
     fn on_exhaust(&self, c: &mut Combat, _card: &Card) {

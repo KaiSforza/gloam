@@ -21,7 +21,7 @@ impl Relic for MortuaryBell {
         None
     }
     fn icon(&self) -> char {
-        '\u{f0a2}' // bell-o
+        '\u{f0b7f}' // nf-md-coffin
     }
 
     fn exhausts_drawn(&self, card: &CardDef) -> bool {

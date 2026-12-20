@@ -23,7 +23,7 @@ impl Relic for Hailstone {
         None
     }
     fn icon(&self) -> char {
-        '\u{f1e0}' // share-alt
+        '󰖒' // nf-md-weather_hail
     }
 
     fn on_card_played(&self, c: &mut Combat, card: &CardDef) {

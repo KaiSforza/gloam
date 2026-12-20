@@ -9,11 +9,11 @@ use gloam_core::status::{Status, Tone};
 use ratatui::style::Color;
 
 pub const DRAW: char = '\u{f0c5}'; // files-o
-pub const DISCARD: char = '\u{f1f8}'; // trash
-pub const EXHAUST: char = '\u{f06d}'; // fire
+pub const DISCARD: char = '󰄠'; // nf-md-tray_arrow_down
+pub const EXHAUST: char = '󰈸'; // nf-md-fire
 pub const DECK: char = '\u{f24d}'; // clone
 /// What an enemy means to do.
-pub const INTENT_ATTACK: char = ''; // gavel
+pub const INTENT_ATTACK: char = '󰓥'; // nf-md-sword
 pub const INTENT_BLOCK: char = ''; // shield
 pub const INTENT_DEBUFF: char = ''; // arrow-down
 pub const INTENT_STUNNED: char = ''; // debian swirl, nf-linux-debian
@@ -32,13 +32,13 @@ pub const GEAR: char = ''; // cog = '\u{f013}'; // cog
 /// The glyph for a kind of room.
 pub fn room(kind: NodeKind) -> char {
     match kind {
-        NodeKind::Fight => '󰞇',           // nf-md-sword_cross
-        NodeKind::Elite => '',           // nf-fa-dragon
-        NodeKind::Rest => '',            // nf-fa-campground
-        NodeKind::Shop => '',            // nf-fa-sack_dollar
-        NodeKind::Event => '\u{f059}',    // nf-fa-question_circle
-        NodeKind::Treasure => '\u{f06b}', // nf-fa-gift
-        NodeKind::Boss => '',            // nf-fa-crown
+        NodeKind::Fight => '󰞇',        // nf-md-sword_cross
+        NodeKind::Elite => '',        // nf-fa-dragon
+        NodeKind::Rest => '󰻝',         // nf-md-campfire
+        NodeKind::Shop => '󱃁',         // nf-md-storefront_outline
+        NodeKind::Event => '\u{f059}', // nf-fa-question_circle
+        NodeKind::Treasure => '󰜦',     // nf-md-treasure_chest
+        NodeKind::Boss => '',         // nf-fa-crown
     }
 }
 
@@ -49,8 +49,8 @@ pub fn relic(id: RelicId) -> char {
 
 const X: char = ''; // times
 
-/// The glyphs for a status, each with its color. Broken things (Weak, Frail)
-/// are the thing in grey with a red cross over it.
+/// The glyphs for a status, each with its color. A crossed-out icon
+/// such as Weak uses a grey base and a red cross.
 pub fn status(s: Status) -> Vec<(char, Color)> {
     if s.broken() {
         return vec![(s.glyph(), theme::DIM), (X, theme::BAD)];

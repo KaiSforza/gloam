@@ -22,7 +22,7 @@ impl Relic for SextonsSpade {
         None
     }
     fn icon(&self) -> char {
-        '\u{f1fd}' // birthday-cake
+        '󰜐' // nf-md-shovel
     }
 
     fn script(&self, when: Trigger, s: &mut Script) {

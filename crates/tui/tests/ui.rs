@@ -1548,6 +1548,9 @@ fn the_main_menu_shows_the_logo_the_entries_and_the_seed() {
     assert_eq!(app.screen(), Screen::Title);
     let text = render(&mut app);
     assert!(text.contains("██████"), "{text}");
+    for art in ["╲│╱", "│✦│", "╌╌"] {
+        assert!(text.contains(art), "{art} missing from title art");
+    }
     for want in ["Start run", "Library", "Settings", "Quit"] {
         assert!(text.contains(want), "{want} missing\n{text}");
     }

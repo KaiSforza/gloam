@@ -23,7 +23,7 @@ impl Relic for KeepersLantern {
         Some(Character::Keeper)
     }
     fn icon(&self) -> char {
-        '\u{f06d}' // fire
+        '󰼙' // nf-md-oil_lamp
     }
 
     fn awakened(&self) -> Option<RelicId> {
