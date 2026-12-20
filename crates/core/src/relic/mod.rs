@@ -13,6 +13,7 @@ use crate::character::Character;
 use crate::combat::Combat;
 use crate::effect::Script;
 mod amber_gills;
+mod anvil_tooth;
 mod ash_ledger;
 mod banked_ember;
 mod cap_hook;
@@ -22,13 +23,17 @@ mod clay_planter;
 mod cork_waterer;
 mod dew_vial;
 mod dust_mote;
+mod hearth_tongs;
 mod hollow_acorn;
 mod lucky_folio;
+mod masons_chisel;
 mod mortuary_bell;
 mod pewter_rod;
+mod prospectors_lens;
 mod rain_catcher;
 mod root_spindle;
 mod sagging_plate;
+mod smiths_anvil;
 mod spore_sieve;
 mod tally_stick;
 mod tin_terrarium;
@@ -260,6 +265,18 @@ pub trait Relic: Send + Sync {
         hp
     }
 
+    /// Percentage points added to the chance that a card on offer is already upgraded
+    /// (Anvil Tooth).
+    fn upgraded_card_chance_bonus(&self) -> u32 {
+        0
+    }
+    /// How many times likelier rare cards are when cards are offered (Prospector's Lens).
+    fn rare_card_boost(&self) -> u32 {
+        1
+    }
+    /// After you choose to rest at a rest site (Hearth Tongs).
+    fn on_rest(&self, _run: &mut Run) {}
+
     /// How much less each hit that gets past your Block deals (Pewter Rod).
     fn hit_reduction(&self) -> i32 {
         0
@@ -355,6 +372,12 @@ pub enum RelicId {
     LuckyFolio,
     ChimeOfChance,
     DustMote,
+    // Rewards and upgrades.
+    AnvilTooth,
+    ProspectorsLens,
+    MasonsChisel,
+    SmithsAnvil,
+    HearthTongs,
     /// A test relic: not in any list.
     #[cfg(test)]
     ProbeLantern,
@@ -365,7 +388,7 @@ pub enum RelicId {
 }
 
 impl RelicId {
-    pub const ALL: [RelicId; 68] = [
+    pub const ALL: [RelicId; 73] = [
         RelicId::PaleWick,
         RelicId::KeepersLantern,
         RelicId::RustedSpur,
@@ -434,10 +457,15 @@ impl RelicId {
         RelicId::LuckyFolio,
         RelicId::ChimeOfChance,
         RelicId::DustMote,
+        RelicId::AnvilTooth,
+        RelicId::ProspectorsLens,
+        RelicId::MasonsChisel,
+        RelicId::SmithsAnvil,
+        RelicId::HearthTongs,
     ];
 
     /// Relics that can drop from elites or be sold (neither starter nor ancient).
-    pub const OFFERABLE: [RelicId; 40] = [
+    pub const OFFERABLE: [RelicId; 45] = [
         RelicId::RustedSpur,
         RelicId::MourningVeil,
         RelicId::AdderFang,
@@ -478,6 +506,11 @@ impl RelicId {
         RelicId::LuckyFolio,
         RelicId::ChimeOfChance,
         RelicId::DustMote,
+        RelicId::AnvilTooth,
+        RelicId::ProspectorsLens,
+        RelicId::MasonsChisel,
+        RelicId::SmithsAnvil,
+        RelicId::HearthTongs,
     ];
 
     /// The relics that can drop or be sold to `character`: everyone's, and their own.
@@ -559,6 +592,11 @@ impl RelicId {
             RelicId::LuckyFolio => &lucky_folio::LuckyFolio,
             RelicId::ChimeOfChance => &chime_of_chance::ChimeOfChance,
             RelicId::DustMote => &dust_mote::DustMote,
+            RelicId::AnvilTooth => &anvil_tooth::AnvilTooth,
+            RelicId::ProspectorsLens => &prospectors_lens::ProspectorsLens,
+            RelicId::MasonsChisel => &masons_chisel::MasonsChisel,
+            RelicId::SmithsAnvil => &smiths_anvil::SmithsAnvil,
+            RelicId::HearthTongs => &hearth_tongs::HearthTongs,
             #[cfg(test)]
             RelicId::ProbeLantern => &probe::ProbeLantern,
             #[cfg(test)]

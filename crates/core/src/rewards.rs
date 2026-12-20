@@ -14,12 +14,50 @@ pub const CARD_CHOICES: usize = 3;
 /// upgraded. Rolled per card.
 pub const UPGRADED_PERCENT: u32 = 25;
 
+/// How the relics you carry bend the cards on offer (in rewards, shops and events).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CardOdds {
+    /// Chance, in percent, that an offered card is already upgraded.
+    pub upgraded_percent: u32,
+    /// How many times likelier a rare card is, compared with the plain weights.
+    pub rare_boost: u32,
+}
+
+impl CardOdds {
+    pub const PLAIN: CardOdds = CardOdds {
+        upgraded_percent: UPGRADED_PERCENT,
+        rare_boost: 1,
+    };
+
+    pub fn for_relics(relics: &[RelicId]) -> CardOdds {
+        let bonus: u32 = relics
+            .iter()
+            .map(|r| r.def().upgraded_card_chance_bonus())
+            .sum();
+        let boost = relics
+            .iter()
+            .map(|r| r.def().rare_card_boost())
+            .max()
+            .unwrap_or(1)
+            .max(1);
+        CardOdds {
+            upgraded_percent: (UPGRADED_PERCENT + bonus).min(100),
+            rare_boost: boost,
+        }
+    }
+}
+
 /// Give each card its own chance of being offered upgraded.
 pub fn maybe_upgraded(cards: Vec<CardId>, rng: &mut Rng) -> Vec<CardRef> {
+    maybe_upgraded_at(cards, UPGRADED_PERCENT, rng)
+}
+
+/// [`maybe_upgraded`], with the chance (in percent) of an upgrade given.
+pub fn maybe_upgraded_at(cards: Vec<CardId>, percent: u32, rng: &mut Rng) -> Vec<CardRef> {
     cards
         .into_iter()
         .map(|id| {
-            if rng.below(100) < UPGRADED_PERCENT {
+            if rng.below(100) < percent {
                 CardRef::upgraded(id)
             } else {
                 CardRef::new(id)
@@ -64,6 +102,26 @@ pub fn roll_cards(
     count: usize,
     rng: &mut Rng,
 ) -> Vec<CardId> {
+    roll_cards_boosted(kind, character, count, 1, rng)
+}
+
+/// [`roll_cards`], with rare cards `rare_boost` times likelier (a boss still offers only
+/// rares).
+pub fn roll_cards_boosted(
+    kind: RoomKind,
+    character: Character,
+    count: usize,
+    rare_boost: u32,
+    rng: &mut Rng,
+) -> Vec<CardId> {
+    let weight = |rarity: CardRarity| {
+        let w = card_weight(rarity, kind);
+        if rarity == CardRarity::Rare && kind != RoomKind::Boss {
+            w * rare_boost
+        } else {
+            w
+        }
+    };
     let mut chosen: Vec<CardId> = Vec::new();
     for _ in 0..count {
         let options: Vec<(CardRarity, Vec<CardId>)> = CardRarity::OFFERED
@@ -75,15 +133,15 @@ pub fn roll_cards(
                     .collect();
                 (r, left)
             })
-            .filter(|(r, left)| !left.is_empty() && card_weight(*r, kind) > 0)
+            .filter(|(r, left)| !left.is_empty() && weight(*r) > 0)
             .collect();
-        let total: u32 = options.iter().map(|(r, _)| card_weight(*r, kind)).sum();
+        let total: u32 = options.iter().map(|(r, _)| weight(*r)).sum();
         if total == 0 {
             break;
         }
         let mut roll = rng.below(total);
         for (rarity, left) in &options {
-            let w = card_weight(*rarity, kind);
+            let w = weight(*rarity);
             if roll < w {
                 chosen.push(*rng.pick(left).expect("non-empty"));
                 break;
@@ -133,8 +191,9 @@ impl Rewards {
         let (lo, hi) = kind.gold_range();
         let gold = rng.range(lo, hi);
 
-        let pool = roll_cards(kind, character, CARD_CHOICES, rng);
-        let pool = maybe_upgraded(pool, rng);
+        let odds = CardOdds::for_relics(owned_relics);
+        let pool = roll_cards_boosted(kind, character, CARD_CHOICES, odds.rare_boost, rng);
+        let pool = maybe_upgraded_at(pool, odds.upgraded_percent, rng);
 
         let relic = match kind {
             RoomKind::Normal | RoomKind::Boss => None,

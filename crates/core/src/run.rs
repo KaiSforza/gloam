@@ -9,7 +9,7 @@
 //! the player enters the next room (or act), which forfeits what is left.
 
 use crate::ancient::{Ancient, Boon, Cost, Gain, percent_of};
-use crate::card::CardRef;
+use crate::card::{CardKind, CardRef};
 use crate::character::Character;
 use crate::combat::{Combat, Phase};
 use crate::encounter::{EASY_FLOORS, EncounterId};
@@ -18,7 +18,9 @@ use crate::event_room::{EventId, EventRoom};
 use crate::history::{HistoryEntry, HistoryKind};
 use crate::map::{Map, NodeId, NodeKind};
 use crate::relic::{RelicId, roll_treasure_relic};
-use crate::rewards::{CARD_CHOICES, Rewards, RoomKind, maybe_upgraded, roll_cards, roll_cards_of};
+use crate::rewards::{
+    CARD_CHOICES, CardOdds, Rewards, RoomKind, maybe_upgraded_at, roll_cards_boosted, roll_cards_of,
+};
 use crate::score::{BOSSES_TO_WIN, RunRecord, RunStats, ScoreEntry, score};
 use crate::seed::{Seed, Stream};
 use crate::shop::Shop;
@@ -389,7 +391,35 @@ impl Run {
         self.room = None;
         let healed = self.hp - before;
         self.log(HistoryEntry::new(HistoryKind::Rest, "Rest").nums(healed as i64, 0));
+        for relic in self.relics.clone() {
+            relic.def().on_rest(self);
+        }
         Ok(healed)
+    }
+
+    /// Upgrade up to `count` random cards in the deck (all of one `kind` if given),
+    /// chosen the same way every time for the same run. Cards that can't be upgraded
+    /// are skipped. Returns how many were upgraded.
+    pub(crate) fn upgrade_random_cards(&mut self, kind: Option<CardKind>, count: usize) -> usize {
+        let mut rng = self.seed.stream_n(
+            Stream::Rewards,
+            70_000 + self.fights * 100 + self.deck.len() as u32,
+        );
+        let mut options: Vec<usize> = self
+            .deck
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| c.upgradable() && kind.is_none_or(|k| c.def().kind == k))
+            .map(|(i, _)| i)
+            .collect();
+        rng.shuffle(&mut options);
+        options.truncate(count);
+        for &i in &options {
+            self.deck[i].upgraded = true;
+            let name = self.deck[i].def().display_name();
+            self.log(HistoryEntry::new(HistoryKind::CardUpgraded, name));
+        }
+        options.len()
     }
 
     /// Instead of healing, upgrade the card at `deck_index`. Each card can be
@@ -550,13 +580,20 @@ impl Run {
             Gain::GainCard(c) => self.deck.push(CardRef::new(c)),
             Gain::CardChoice(rarity) => {
                 let mut rng = self.seed.stream_n(Stream::Events, 100 + self.act);
+                let odds = CardOdds::for_relics(&self.relics);
                 let cards = match rarity {
                     Some(r) => roll_cards_of(r, self.character, CARD_CHOICES, &mut rng),
-                    None => roll_cards(RoomKind::Normal, self.character, CARD_CHOICES, &mut rng),
+                    None => roll_cards_boosted(
+                        RoomKind::Normal,
+                        self.character,
+                        CARD_CHOICES,
+                        odds.rare_boost,
+                        &mut rng,
+                    ),
                 };
                 self.rewards = Some(Rewards {
                     gold: None,
-                    cards: Some(maybe_upgraded(cards, &mut rng)),
+                    cards: Some(maybe_upgraded_at(cards, odds.upgraded_percent, &mut rng)),
                     relic: None,
                 });
             }
@@ -761,5 +798,7 @@ impl Run {
     }
 }
 
+#[cfg(test)]
+mod relic_tests;
 #[cfg(test)]
 mod tests;

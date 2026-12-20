@@ -3,7 +3,7 @@
 use crate::card::{CardRarity, CardRef};
 use crate::character::Character;
 use crate::relic::{Rarity, RelicId, roll_relic_where};
-use crate::rewards::{RoomKind, maybe_upgraded, roll_cards};
+use crate::rewards::{CardOdds, RoomKind, maybe_upgraded_at, roll_cards_boosted};
 use crate::seed::Rng;
 
 pub const CARD_SLOTS: usize = 5;
@@ -84,16 +84,24 @@ impl Shop {
         removals_so_far: u32,
         rng: &mut Rng,
     ) -> Shop {
-        let picked = roll_cards(RoomKind::Normal, character, CARD_SLOTS, rng);
-        let mut cards: Vec<ShopItem<CardRef>> = maybe_upgraded(picked, rng)
-            .into_iter()
-            .map(|item| ShopItem {
-                item,
-                price: rolled(card_price(item), rng),
-                was: None,
-                sold: false,
-            })
-            .collect();
+        let odds = CardOdds::for_relics(owned_relics);
+        let picked = roll_cards_boosted(
+            RoomKind::Normal,
+            character,
+            CARD_SLOTS,
+            odds.rare_boost,
+            rng,
+        );
+        let mut cards: Vec<ShopItem<CardRef>> =
+            maybe_upgraded_at(picked, odds.upgraded_percent, rng)
+                .into_iter()
+                .map(|item| ShopItem {
+                    item,
+                    price: rolled(card_price(item), rng),
+                    was: None,
+                    sold: false,
+                })
+                .collect();
         // One of them is marked down.
         if !cards.is_empty() {
             let at = rng.below(cards.len() as u32) as usize;
