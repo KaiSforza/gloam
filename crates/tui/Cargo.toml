@@ -2,6 +2,7 @@
 name = "gloam"
 version.workspace = true
 edition.workspace = true
+default-run = "gloam"
 
 [lib]
 name = "gloam_tui"

@@ -43,20 +43,25 @@
             ];
           };
 
-          gloam = naersk'.buildPackage {
-            pname = "gloam";
-            # One place for the version: the workspace's Cargo.toml.
-            version = (builtins.fromTOML (builtins.readFile ./Cargo.toml)).workspace.package.version;
-            inherit src root;
-            # The sandbox has no repository, so the game is told its commit here.
-            # Only the main build gets it, so a new commit never rebuilds the
-            # dependencies.
-            overrideMain = _: {
-              GLOAM_REV = inputs.self.shortRev or inputs.self.dirtyShortRev or "unknown";
+          gloam =
+            let
+              cargoToml = builtins.fromTOML (builtins.readFile ./Cargo.toml);
+              tui = builtins.fromTOML (builtins.readFile ./crates/tui/Cargo.toml);
+            in
+            naersk'.buildPackage {
+              pname = tui.package.name;
+              # One place for the version: the workspace's Cargo.toml.
+              version = cargoToml.workspace.package.version;
+              inherit src root;
+              # The sandbox has no repository, so the game is told its commit here.
+              # Only the main build gets it, so a new commit never rebuilds the
+              # dependencies.
+              overrideMain = _: {
+                GLOAM_REV = inputs.self.shortRev or inputs.self.dirtyShortRev or "unknown";
+              };
+              cargoBuildOptions = opts: opts ++ [ "--package" "gloam" ];
+              meta.mainProgram = tui.package.default-run;
             };
-            cargoBuildOptions = opts: opts ++ [ "--package" "gloam" ];
-            meta.mainProgram = "gloam";
-          };
         in
         {
           packages = {
