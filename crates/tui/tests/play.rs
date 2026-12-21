@@ -257,34 +257,43 @@ fn a_card_to_discard_and_a_card_to_play_are_told_apart() {
 
 #[test]
 fn a_card_that_changes_what_an_enemy_will_do_says_so() {
-    use gloam_core::card::CardId;
-    let mut g = Game::new(seed(), Character::Haunter);
-    g.apply("choose 1").unwrap();
-    g.apply("node 1").unwrap();
-    {
+    use gloam_core::card::{Card, CardId};
+    use gloam_core::status::Status;
+    let setup = |strength: i32| {
+        let mut g = Game::new(seed(), Character::Haunter);
+        g.apply("choose 1").unwrap();
+        g.apply("node 1").unwrap();
         let c = &mut g.app.combat.as_mut().unwrap().combat;
-        c.hand = vec![gloam_core::card::Card {
-            uid: 900,
-            id: CardId::Sting,
-            upgraded: false,
-        }];
+        c.hand = vec![
+            Card {
+                uid: 900,
+                id: CardId::Sting,
+                upgraded: false,
+            },
+            Card {
+                uid: 901,
+                id: CardId::Shroud,
+                upgraded: false,
+            },
+        ];
         // Something that attacks, so Weak changes the number.
         c.enemies[0].intent = gloam_core::enemy::mire_leech::BITE;
+        c.enemies[0].statuses.add(Status::Strength, strength);
         c.player.energy = 3;
-    }
-    let said = g.apply("play 1 1").unwrap();
-    assert!(said.contains("! enemy intents changed"), "{said}");
-    // A card that changes nothing about them does not say it.
-    {
-        let c = &mut g.app.combat.as_mut().unwrap().combat;
-        c.hand = vec![gloam_core::card::Card {
-            uid: 901,
-            id: CardId::Shroud,
-            upgraded: false,
-        }];
-    }
-    let said = g.apply("play 1").unwrap();
-    assert!(!said.contains("intents changed"), "{said}");
+        g
+    };
+    // Weak takes a lot off a strong attack: a new plan, and a batch would stop here.
+    let said = setup(10).apply("play 1 1").unwrap();
+    assert!(said.contains(gloam_tui::play::INTENTS_CHANGED), "{said}");
+    // A small move is mentioned, but it is not a new plan.
+    let said = setup(0).apply("play 1 1").unwrap();
+    assert!(
+        said.contains("intents moved a little") && !said.contains(gloam_tui::play::INTENTS_CHANGED),
+        "{said}"
+    );
+    // A card that changes nothing about them says nothing.
+    let said = setup(0).apply("play 2").unwrap();
+    assert!(!said.contains("intents"), "{said}");
 }
 
 #[test]

@@ -46,12 +46,14 @@ fn finish(game: &Game) {
 fn new_game(args: &[String]) -> Result<(), String> {
     let mut path = None;
     let mut seed = None;
+    let mut typed_seed: Option<String> = None;
     let mut character = gloam_core::character::Character::Haunter;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "--seed" | "-s" => {
                 let v = it.next().ok_or("--seed needs a value")?;
+                typed_seed = Some(v.to_uppercase());
                 seed = Some(v.parse::<Seed>().map_err(|e| format!("bad seed: {e}"))?);
             }
             "--character" | "-c" => {
@@ -64,6 +66,14 @@ fn new_game(args: &[String]) -> Result<(), String> {
         }
     }
     let path = path.ok_or("new needs a FILE")?;
+    if let Some(typed) = &typed_seed
+        && typed != &seed.map(|s| s.to_string()).unwrap_or_default()
+    {
+        println!(
+            "(the seed you typed, {typed}, is read as {}: L is 1, O is 0)",
+            seed.map(|s| s.to_string()).unwrap_or_default()
+        );
+    }
     if Path::new(&path).exists() {
         return Err(format!(
             "{path} already exists; pick another name or delete it"

@@ -60,6 +60,26 @@ seed and commands):
 Looking only:
   deck  relics  incense  piles  map  log [N]  help";
 
+/// What an enemy's intent comes to, to tell a new plan from a number that moved a little.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct IntentShape {
+    mv: String,
+    /// The attack's total damage (damage times hits).
+    damage: i32,
+    flags: (bool, bool, bool, bool, bool),
+    stunned: bool,
+}
+
+impl IntentShape {
+    /// The same move, doing the same kinds of things, for a total damage within 2.
+    fn is_small_change_to(&self, other: &IntentShape) -> bool {
+        self.mv == other.mv
+            && self.flags == other.flags
+            && self.stunned == other.stunned
+            && (self.damage - other.damage).abs() < 3
+    }
+}
+
 /// What a command says when it changes what the enemies are about to do.
 pub const INTENTS_CHANGED: &str = "! enemy intents changed";
 
@@ -206,24 +226,38 @@ impl Game {
         // Ending the turn changes every intent; anything else that does (a boss entering a
         // new phase) is easy to miss when commands are batched, so say so.
         if words.first() != Some(&"end") {
-            let changed: Vec<String> = self
-                .intents()
-                .into_iter()
-                .filter(|(i, now)| before_intents.iter().any(|(j, was)| i == j && was != now))
-                .map(|(i, now)| format!("{}. {now}", i + 1))
-                .collect();
-            if !changed.is_empty() {
+            let now = self.intents();
+            let moved = |small: bool| -> Vec<String> {
+                now.iter()
+                    .filter_map(|(i, text, shape)| {
+                        let (_, was_text, was_shape) =
+                            before_intents.iter().find(|(j, ..)| j == i)?;
+                        (was_text != text && was_shape.is_small_change_to(shape) == small)
+                            .then(|| format!("{}. {text}", i + 1))
+                    })
+                    .collect()
+            };
+            // A different move, or an attack that moved by 3 or more, makes the plan out of
+            // date (and a batch stops). A smaller move is only mentioned.
+            let (big, small) = (moved(false), moved(true));
+            if !big.is_empty() {
                 said.push(format!(
                     "{INTENTS_CHANGED}, read them again: {}",
-                    changed.join("; ")
+                    big.join("; ")
+                ));
+            }
+            if !small.is_empty() {
+                said.push(format!(
+                    "! enemy intents moved a little: {}",
+                    small.join("; ")
                 ));
             }
         }
         Ok(said.join("\n"))
     }
 
-    /// What each living enemy is about to do, as the screen words it.
-    fn intents(&self) -> Vec<(usize, String)> {
+    /// What each living enemy is about to do, as the screen words it, and the shape of it.
+    fn intents(&self) -> Vec<(usize, String, IntentShape)> {
         let Some(ui) = self.app.combat.as_ref() else {
             return Vec::new();
         };
@@ -235,7 +269,14 @@ impl Game {
             .map(|(i, e)| {
                 let line = enemy_text(ui, i, e);
                 let next = line.split("next: ").last().unwrap_or_default().to_string();
-                (i, format!("{} {next}", enemy_label(&ui.combat, i)))
+                let it = ui.combat.intent(i);
+                let shape = IntentShape {
+                    mv: e.intent.name().to_string(),
+                    damage: it.attack.map_or(0, |(d, h)| d * h as i32),
+                    flags: (it.block, it.debuff, it.buff, it.steal, it.summon),
+                    stunned: e.statuses.get(gloam_core::status::Status::Stunned) > 0,
+                };
+                (i, format!("{} {next}", enemy_label(&ui.combat, i)), shape)
             })
             .collect()
     }
