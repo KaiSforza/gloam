@@ -186,8 +186,12 @@ fn card_face_has_the_name_under_the_top_border_and_the_art_below_it() {
 fn card_rows_for_one_and_two_line_names() {
     let one = card_rows(CardRef::new(CardId::Cut));
     assert_eq!((one.name_rows, one.art_top, one.text_top), (1, 2, 7));
-    let two = card_rows(CardRef::new(CardId::HedgeOfGills));
-    assert_eq!((two.name_rows, two.art_top, two.text_top), (2, 3, 8));
+    // Cards are wide enough now for every name on one row (a longer one would take two).
+    let longest = card_rows(CardRef::new(CardId::HedgeOfGills));
+    assert_eq!(
+        (longest.name_rows, longest.art_top, longest.text_top),
+        (1, 2, 7)
+    );
 }
 
 #[test]

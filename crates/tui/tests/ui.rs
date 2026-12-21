@@ -373,10 +373,14 @@ fn playing_a_card_closes_the_gap_by_sliding_the_rest_to_the_center() {
     let after = xs(&app);
     // Closed up and centered: four cards a card and a column apart, in the middle.
     for pair in after.windows(2) {
-        assert_eq!(pair[1].1 - pair[0].1, 15, "{after:?}");
+        assert_eq!(
+            pair[1].1 - pair[0].1,
+            gloam_tui::widgets::CARD_W + 1,
+            "{after:?}"
+        );
     }
     let left = after[0].1;
-    let right = W - (after[3].1 + 14);
+    let right = W - (after[3].1 + gloam_tui::widgets::CARD_W);
     assert!(left.abs_diff(right) <= 1, "{left} / {right}");
 }
 
@@ -506,15 +510,16 @@ fn a_small_hand_does_not_overlap_and_a_big_one_overlaps_less_around_the_pointer(
     set_hand(&mut app, &[CardId::Cut; 10]);
     app.combat.as_mut().unwrap().focused = false;
     let rest = rects(&mut app, 10);
-    assert_eq!(rest[1].x - rest[0].x, 11);
+    assert_eq!(rest[1].x - rest[0].x, gloam_tui::widgets::CARD_W + 1 - 4);
     // Pointing at card 5 opens its neighbours up.
     let r = rest[5];
     mouse(&mut app, MouseEventKind::Moved, r.x + 2, r.y + 1);
     let near = rects(&mut app, 10);
     assert_eq!(near[5].x, rest[5].x, "the card you point at stays put");
-    assert_eq!(near[5].x - near[4].x, 15);
-    assert_eq!(near[6].x - near[5].x, 15);
-    assert_eq!(near[9].x - near[8].x, 11);
+    let w = gloam_tui::widgets::CARD_W;
+    assert_eq!(near[5].x - near[4].x, w + 1);
+    assert_eq!(near[6].x - near[5].x, w + 1);
+    assert_eq!(near[9].x - near[8].x, w + 1 - 4);
     assert!(near[9].right() <= W);
 }
 
@@ -1486,7 +1491,8 @@ fn area_attacks_say_they_hit_all_enemies() {
     into_fight(&mut app);
     set_hand(&mut app, &[gloam_core::card::CardId::Gale]);
     let text = render(&mut app);
-    assert!(text.contains("ALL enemies"), "{text}");
+    // The words may wrap onto two rows of the card.
+    assert!(text.contains("ALL") && text.contains("enemies"), "{text}");
 }
 
 #[test]

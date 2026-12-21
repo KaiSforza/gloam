@@ -45,8 +45,13 @@ fn rows_per_level_follow_the_card() {
 
 #[test]
 fn a_two_line_name_still_shows_name_and_art_at_the_lowest_level() {
-    let r = card_rows(CardRef::new(CardId::HedgeOfGills));
-    assert_eq!(r.name_rows, 2);
+    // No card's name needs two rows now that cards are wide, but a longer name still can.
+    assert_eq!(card_rows(CardRef::new(CardId::HedgeOfGills)).name_rows, 1);
+    let r = CardRows {
+        name_rows: 2,
+        art_top: 3,
+        text_top: 8,
+    };
     // The border, both name rows and two rows of art.
     assert_eq!(Level::Low.rows(r), 5);
     assert!(Level::Low.rows(r) > r.name_rows + 2);
@@ -73,7 +78,7 @@ fn ten_cards_overlap_at_rest_and_fit_the_window() {
     let l = layout(&ten(), None, false, 150);
     let first = l.slots.first().unwrap().x;
     let last = l.slots.last().unwrap().x + CARD_W;
-    assert!(last <= 150 && last - first == 9 * 11 + CARD_W);
+    assert!(last <= 150 && last - first == 9 * (CARD_W + 1 - 4) + CARD_W);
 }
 
 #[test]
@@ -160,22 +165,22 @@ fn the_more_cards_the_more_they_overlap_at_rest() {
     let rest = |n: usize| step_between(&layout(&hand_of(n), None, false, 150), 0);
     let steps: Vec<u16> = (4..=10).map(rest).collect();
     assert!(steps.windows(2).all(|w| w[1] <= w[0]), "{steps:?}");
-    assert_eq!(rest(4), 15);
-    // At ten, a few cells are shared by neighbours: 14 wide, 11 apart.
-    assert_eq!(rest(10), 11);
+    assert_eq!(rest(4), CARD_W + 1);
+    // At ten, a few cells are shared by neighbours: 16 wide, 13 apart.
+    assert_eq!(rest(10), CARD_W + 1 - 4);
 }
 
 #[test]
 fn cards_overlap_less_around_the_focus() {
     let l = layout(&hand_of(10), Some(5), false, 150);
     // The gaps either side of the focus open fully (no overlap), the next ones halfway.
-    assert_eq!(step_between(&l, 4), 15);
-    assert_eq!(step_between(&l, 5), 15);
-    assert_eq!(step_between(&l, 3), 13);
-    assert_eq!(step_between(&l, 6), 13);
+    assert_eq!(step_between(&l, 4), CARD_W + 1);
+    assert_eq!(step_between(&l, 5), CARD_W + 1);
+    assert_eq!(step_between(&l, 3), CARD_W + 1 - 2);
+    assert_eq!(step_between(&l, 6), CARD_W + 1 - 2);
     // And the rest stay at the resting overlap.
-    assert_eq!(step_between(&l, 0), 11);
-    assert_eq!(step_between(&l, 8), 11);
+    assert_eq!(step_between(&l, 0), CARD_W + 1 - 4);
+    assert_eq!(step_between(&l, 8), CARD_W + 1 - 4);
 }
 
 #[test]

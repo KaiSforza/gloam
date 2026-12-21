@@ -21,8 +21,9 @@ use ratatui::widgets::{Block, BorderType, Clear, Paragraph};
 const W: u16 = 148;
 const H: u16 = 36;
 /// Where things stand, from the frame's top left.
-const CARDS_X: u16 = 27;
-const CARD_STEP: u16 = CARD_W + 2;
+const CARDS_X: u16 = 25;
+/// Five cards, a column apart, end before the relics at RELICS_X.
+const CARD_STEP: u16 = CARD_W + 1;
 const TOP: u16 = 2;
 const TILE_W: u16 = 16;
 const TILE_H: u16 = 5;

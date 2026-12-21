@@ -20,7 +20,7 @@ use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Clear, Paragraph, Widget, Wrap};
 
-pub const CARD_W: u16 = 14;
+pub const CARD_W: u16 = 16;
 pub const CARD_H: u16 = 15;
 /// Background of the cost block on a card you can't play.
 const CARD_DIM_BG: Color = Color::Rgb(58, 58, 70);
