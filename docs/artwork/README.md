@@ -8,6 +8,8 @@ Some proposals are still mockups.
   the title screen, and icons.
 - [Cards][cards] — Haunter and Keeper cards, statuses, and curses.
 - [Enemies][enemies] — portraits by act and eye studies.
+- [Enemy redesign][redesign] — bigger enemies turned towards you, one look for each place;
+  mock-ups only, drawn by the scripts in `scripts/enemy-art/`.
 - [Ancients][ancients] — portrait close-ups and full scenes.
 - [The Witch and Mush][witch] — the Witch portrait, Mush’s growth stages, and card
   sketches. See the [Witch design notes][witch-design] for gameplay details.
@@ -15,6 +17,7 @@ Some proposals are still mockups.
 [interface]: characters-and-acts.md#menus-and-icons
 [cards]: cards.md
 [enemies]: enemies.md
+[redesign]: enemy-redesign.md
 [ancients]: ancients.md
 [witch]: witch.md
 [witch-design]: ../witch.md
