@@ -2607,15 +2607,98 @@ fn tab_cycles_the_library_tabs() {
     let mut app = menu_app();
     ch(&mut app, '2');
     key(&mut app, KeyCode::Enter);
-    key(&mut app, KeyCode::Tab);
-    assert_eq!(app.library.tab, LibTab::Relics);
-    key(&mut app, KeyCode::Tab);
-    key(&mut app, KeyCode::Tab);
-    assert_eq!(app.library.tab, LibTab::Ancients);
+    for want in &LibTab::ALL[1..] {
+        key(&mut app, KeyCode::Tab);
+        assert_eq!(app.library.tab, *want);
+    }
     key(&mut app, KeyCode::Tab);
     assert_eq!(app.library.tab, LibTab::Cards);
     key(&mut app, KeyCode::BackTab);
-    assert_eq!(app.library.tab, LibTab::Ancients);
+    assert_eq!(app.library.tab, *LibTab::ALL.last().unwrap());
+}
+
+#[test]
+fn the_characters_tab_shows_each_character_whole() {
+    use gloam_core::character::Character;
+    let mut app = App::main_menu(seed());
+    ch(&mut app, '2');
+    key(&mut app, KeyCode::Enter);
+    ch(&mut app, '5');
+    assert_eq!(app.library.tab, LibTab::Characters);
+    assert_eq!(app.library_len(), Character::ALL.len());
+    for (i, who) in Character::ALL.into_iter().enumerate() {
+        app.library.cursor = i;
+        let text = render(&mut app);
+        assert!(text.contains(who.name()), "{who:?}\n{text}");
+        assert!(text.contains(who.tagline()), "{who:?}");
+        assert!(text.contains(who.starter_relic().name()), "{who:?}");
+        assert!(text.contains("Starting deck (12 cards)"), "{who:?}");
+        // The whole figure: the first and the last row of the art are both on screen.
+        let art = who.art();
+        let first = art[0].trim();
+        let last = art.last().unwrap().trim();
+        assert!(text.contains(first), "{who:?}: top of the art\n{text}");
+        assert!(text.contains(last), "{who:?}: bottom of the art\n{text}");
+    }
+    // It has no filter column.
+    assert!(!render(&mut app).contains("Filters"));
+}
+
+#[test]
+fn enter_on_an_ancient_opens_their_whole_picture_and_a_key_closes_it() {
+    let mut app = App::main_menu(seed());
+    ch(&mut app, '2');
+    key(&mut app, KeyCode::Enter);
+    ch(&mut app, '4');
+    key(&mut app, KeyCode::Down);
+    assert!(!app.library.art);
+    let text = render(&mut app);
+    assert!(text.contains("See the whole picture"), "{text}");
+    key(&mut app, KeyCode::Enter);
+    assert!(app.library.art);
+    let text = render(&mut app);
+    // Full screen: no tabs or list, the name and a way out.
+    assert!(
+        !text.contains("Relics (") && text.contains("Esc, Enter or a click goes back"),
+        "{text}"
+    );
+    assert!(text.contains("Sethe, Gravewarden"), "{text}");
+    // Keys that do something else in the library do nothing here, except the ways out.
+    ch(&mut app, '1');
+    assert!(app.library.art && app.library.tab == LibTab::Ancients);
+    key(&mut app, KeyCode::Esc);
+    assert!(!app.library.art);
+    assert_eq!(
+        app.mode,
+        Mode::Library,
+        "Esc closed the picture, not the library"
+    );
+    assert_eq!(app.library.cursor, 1);
+}
+
+#[test]
+fn the_ancients_picture_opens_from_its_button_and_from_a_second_click() {
+    let mut app = App::main_menu(seed());
+    ch(&mut app, '2');
+    key(&mut app, KeyCode::Enter);
+    ch(&mut app, '4');
+    render(&mut app);
+    let (x, y) = center_of(&app, Hit::LibArt);
+    mouse(&mut app, MouseEventKind::Down(MouseButton::Left), x, y);
+    assert!(app.library.art);
+    // Any click goes back.
+    mouse(&mut app, MouseEventKind::Down(MouseButton::Left), 5, 5);
+    assert!(!app.library.art);
+    // A click on the selected ancient opens it too; on another, it only selects.
+    render(&mut app);
+    let (lx, ly) = center_of(&app, Hit::LibItem(2));
+    mouse(&mut app, MouseEventKind::Down(MouseButton::Left), lx, ly);
+    assert!(!app.library.art && app.library.cursor == 2);
+    render(&mut app);
+    mouse(&mut app, MouseEventKind::Down(MouseButton::Left), lx, ly);
+    assert!(app.library.art);
+    // The picture moves, so the app asks for quick redraws while it is up.
+    assert!(app.animating() || !app.anim.enabled());
 }
 
 #[test]

@@ -179,6 +179,8 @@ pub enum Hit {
     LibItem(usize),
     /// The library's back button.
     LibBack,
+    /// The button that opens the selected ancient's whole picture.
+    LibArt,
     /// A filter or sort chip above the cards: 0 sort, 1 type, 2 rarity.
     View(usize),
     /// A box or radio button of the library's filter column (index into its items).
@@ -250,14 +252,16 @@ pub enum LibTab {
     Relics,
     Enemies,
     Ancients,
+    Characters,
 }
 
 impl LibTab {
-    pub const ALL: [LibTab; 4] = [
+    pub const ALL: [LibTab; 5] = [
         LibTab::Cards,
         LibTab::Relics,
         LibTab::Enemies,
         LibTab::Ancients,
+        LibTab::Characters,
     ];
 
     pub fn name(self) -> &'static str {
@@ -266,6 +270,7 @@ impl LibTab {
             LibTab::Relics => "Relics",
             LibTab::Enemies => "Enemies",
             LibTab::Ancients => "Ancients",
+            LibTab::Characters => "Characters",
         }
     }
 
@@ -275,6 +280,7 @@ impl LibTab {
             LibTab::Relics => RelicId::ALL.len(),
             LibTab::Enemies => EnemyKind::ALL.len(),
             LibTab::Ancients => gloam_core::ancient::Ancient::ALL.len(),
+            LibTab::Characters => gloam_core::character::Character::ALL.len(),
         }
     }
 
@@ -302,6 +308,8 @@ pub struct LibraryState {
     pub focus: LibFocus,
     /// The highlighted item of the filter column (index into [`libview::items`]).
     pub filter_cursor: usize,
+    /// The selected ancient's whole picture is showing, full screen.
+    pub art: bool,
 }
 
 /// Which part of the library the keys act on.
@@ -680,6 +688,7 @@ impl App {
                 enemies: EnemyFilter::default(),
                 focus: LibFocus::List,
                 filter_cursor: 0,
+                art: false,
             },
             deck_view: CardView::default(),
             history: HistoryState::default(),
@@ -1008,6 +1017,7 @@ impl App {
     pub fn animating(&self) -> bool {
         self.anim.busy()
             || (self.anim.enabled() && self.mode == Mode::Run && self.screen() == Screen::Ancient)
+            || (self.anim.enabled() && self.mode == Mode::Library && self.library.art)
     }
 
     /// The ancient has planted their staff: now the offer is taken.
@@ -1882,6 +1892,7 @@ impl App {
             enemies: EnemyFilter::default(),
             focus: LibFocus::List,
             filter_cursor: 0,
+            art: false,
         };
         self.mode = Mode::Library;
     }
@@ -2179,7 +2190,7 @@ impl App {
             LibTab::Cards => self.library_cards().len(),
             LibTab::Relics => self.library_relics().len(),
             LibTab::Enemies => self.library_enemies().len(),
-            LibTab::Ancients => LibTab::Ancients.len(),
+            LibTab::Ancients | LibTab::Characters => self.library.tab.len(),
         }
     }
 
@@ -2189,7 +2200,7 @@ impl App {
             LibTab::Cards => Some(&self.library.cards),
             LibTab::Relics => Some(&self.library.relics),
             LibTab::Enemies => Some(&self.library.enemies),
-            LibTab::Ancients => None,
+            LibTab::Ancients | LibTab::Characters => None,
         }
     }
 
@@ -2198,7 +2209,7 @@ impl App {
             LibTab::Cards => Some(&mut self.library.cards),
             LibTab::Relics => Some(&mut self.library.relics),
             LibTab::Enemies => Some(&mut self.library.enemies),
-            LibTab::Ancients => None,
+            LibTab::Ancients | LibTab::Characters => None,
         }
     }
 
@@ -2274,6 +2285,7 @@ impl App {
             scroll: 0,
             focus: LibFocus::List,
             filter_cursor: 0,
+            art: false,
             ..self.library
         };
     }
@@ -2290,6 +2302,16 @@ impl App {
     fn on_library_key(&mut self, key: KeyEvent) {
         let cols = self.lib_columns() as i32;
         let cards = self.library.tab == LibTab::Cards;
+        // An ancient's whole picture: any of the usual ways out closes it.
+        if self.library.art {
+            if matches!(
+                key.code,
+                KeyCode::Esc | KeyCode::Enter | KeyCode::Backspace | KeyCode::Char('q' | ' ')
+            ) {
+                self.library.art = false;
+            }
+            return;
+        }
         match key.code {
             KeyCode::Esc | KeyCode::Backspace | KeyCode::Char('q') => self.close_library(),
             KeyCode::Tab => self.lib_cycle_tab(1),
@@ -2305,6 +2327,8 @@ impl App {
             KeyCode::Char('2') => self.lib_set_tab(LibTab::Relics),
             KeyCode::Char('3') => self.lib_set_tab(LibTab::Enemies),
             KeyCode::Char('4') => self.lib_set_tab(LibTab::Ancients),
+            KeyCode::Char('5') => self.lib_set_tab(LibTab::Characters),
+            KeyCode::Enter if self.library.tab == LibTab::Ancients => self.library.art = true,
             KeyCode::Char('c') => self.lib_clear_filters(),
             // `f` flips between the list and the filter column.
             KeyCode::Char('f') => self.lib_focus(match self.library.focus {
@@ -3150,6 +3174,13 @@ impl App {
     }
 
     fn on_library_mouse(&mut self, m: MouseEvent) {
+        // The ancient's whole picture goes away at a click.
+        if self.library.art {
+            if matches!(m.kind, MouseEventKind::Down(_)) {
+                self.library.art = false;
+            }
+            return;
+        }
         match m.kind {
             MouseEventKind::Moved | MouseEventKind::Drag(_) => match self.hit_at(m.column, m.row) {
                 // Pointing at things moves the highlight, never the keyboard focus.
@@ -3159,10 +3190,14 @@ impl App {
             },
             MouseEventKind::Down(MouseButton::Left) => match self.hit_at(m.column, m.row) {
                 Some(Hit::LibTab(i)) => self.lib_set_tab(LibTab::ALL[i.min(LibTab::ALL.len() - 1)]),
+                // A second click on the selected ancient opens their picture.
                 Some(Hit::LibItem(i)) => {
+                    self.library.art =
+                        self.library.tab == LibTab::Ancients && i == self.library.cursor;
                     self.library.cursor = i;
                     self.library.focus = LibFocus::List;
                 }
+                Some(Hit::LibArt) => self.library.art = true,
                 Some(Hit::LibFilter(i)) => {
                     self.library.focus = LibFocus::Filters;
                     self.lib_press_filter(i);
@@ -3302,6 +3337,7 @@ impl App {
             | Hit::LibItem(_)
             | Hit::View(_)
             | Hit::LibFilter(_)
+            | Hit::LibArt
             | Hit::HistRow(_)
             | Hit::HistChip(_)
             | Hit::CharPick(_)

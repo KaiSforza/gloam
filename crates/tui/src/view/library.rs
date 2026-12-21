@@ -5,11 +5,13 @@ use crate::icons;
 use crate::libview::Mark;
 use crate::libview::{enemy_home, enemy_tier, tier_name};
 use crate::theme::{self, bold, fg};
+use crate::view::ancient_look::Pose;
 use crate::widgets::{
     CARD_H, CARD_W, CardLook, Tone, centered, draw_card, draw_tooltip_box, enemy_art, enemy_lines,
-    plain_segments, tooltip_lines,
+    plain_segments, player_lines, tooltip_lines,
 };
 use gloam_core::ancient::{Ancient, Boon, Cost, Gain, Tier};
+use gloam_core::character::Character;
 use gloam_core::effect::Effect;
 use gloam_core::encounter::EncounterId;
 use gloam_core::enemy::EnemyKind;
@@ -19,14 +21,18 @@ use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, BorderType, Paragraph, Wrap};
+use ratatui::widgets::{Block, BorderType, Clear, Paragraph, Wrap};
 
-const TAB_W: u16 = 14;
+const TAB_W: u16 = 16;
 /// The filter column, with its frame.
 const FILTER_W: u16 = 24;
 const LIST_W: u16 = 40;
 
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
+    if app.library.art {
+        draw_ancient_art(f, area, app);
+        return;
+    }
     let block = Block::bordered()
         .border_type(BorderType::Rounded)
         .border_style(fg(theme::ACCENT))
@@ -60,6 +66,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         LibTab::Relics => draw_relics(f, body, app),
         LibTab::Enemies => draw_enemies(f, body, app),
         LibTab::Ancients => draw_ancients(f, body, app),
+        LibTab::Characters => draw_characters(f, body, app),
     }
     f.render_widget(
         Paragraph::new(Line::styled(
@@ -68,12 +75,15 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
                     "up/down move   space or Enter: in, out, off   c clear   f or right back to the list   Esc back"
                 }
                 LibTab::Cards => {
-                    "Tab or 1-4 switch   arrows move   wheel scrolls   f filters   c clear   u upgraded cards   Esc back"
+                    "Tab or 1-5 switch   arrows move   wheel scrolls   f filters   c clear   u upgraded cards   Esc back"
                 }
                 LibTab::Relics | LibTab::Enemies => {
-                    "Tab or 1-4 switch   arrows move   wheel scrolls   f filters   c clear   Esc back"
+                    "Tab or 1-5 switch   arrows move   wheel scrolls   f filters   c clear   Esc back"
                 }
-                LibTab::Ancients => "Tab or 1-4 switch   arrows move   Esc back",
+                LibTab::Ancients => {
+                    "Tab or 1-5 switch   arrows move   Enter shows the whole picture   Esc back"
+                }
+                LibTab::Characters => "Tab or 1-5 switch   arrows move   Esc back",
             },
             fg(theme::DIM),
         ))
@@ -574,6 +584,107 @@ fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
     );
 }
 
+/// The ancient's whole picture, full screen, with its weather and its idle motions. Any key
+/// or click goes back.
+fn draw_ancient_art(f: &mut Frame, area: Rect, app: &App) {
+    let Some(&who) = Ancient::ALL.get(app.library.cursor) else {
+        return;
+    };
+    f.render_widget(Clear, area);
+    let pose = Pose {
+        clock: app.clock,
+        live: app.anim.enabled(),
+        glance_ms: app.clock,
+        plant_ms: None,
+    };
+    super::ancient::draw_picture(f, area, who, &pose);
+    f.render_widget(
+        Paragraph::new(vec![
+            Line::styled(who.name(), bold(theme::ACCENT)),
+            Line::styled(
+                format!("Act {}, {}", who.act(), who.place()),
+                fg(theme::TEXT),
+            ),
+            Line::styled("Esc, Enter or a click goes back", fg(theme::DIM)),
+        ])
+        .alignment(Alignment::Center),
+        Rect::new(area.x, area.y, area.width, 3),
+    );
+}
+
+// ---- characters -----------------------------------------------------------
+
+fn draw_characters(f: &mut Frame, area: Rect, app: &mut App) {
+    let (list, detail) = split_list_and_detail(area);
+    let rows = Character::ALL
+        .iter()
+        .map(|c| {
+            (
+                c.name().to_string(),
+                format!("HP {}", c.spec().starting_hp()),
+                theme::character_color(*c),
+            )
+        })
+        .collect();
+    draw_list(f, list, app, rows);
+
+    let Some(&who) = Character::ALL.get(app.library.cursor) else {
+        return;
+    };
+    let color = theme::character_color(who);
+    let block = Block::bordered()
+        .border_type(BorderType::Rounded)
+        .border_style(fg(color))
+        .title(Line::styled(format!(" {} ", who.name()), bold(color)));
+    let inner = block.inner(detail);
+    f.render_widget(block, detail);
+
+    // The whole figure, head to hem.
+    const ART_W: u16 = 26;
+    f.render_widget(
+        Paragraph::new(player_lines(who, Tone::Normal)),
+        Rect::new(
+            inner.x + 2,
+            inner.y + 1,
+            ART_W.min(inner.width),
+            inner.height.saturating_sub(1),
+        ),
+    );
+
+    let relic = who.starter_relic();
+    let mut lines = vec![
+        Line::styled(who.tagline(), fg(theme::TEXT)),
+        Line::raw(""),
+        Line::from(vec![
+            Span::styled("Health  ", fg(theme::DIM)),
+            Span::styled(who.spec().starting_hp().to_string(), bold(theme::GOOD)),
+        ]),
+        Line::from(vec![
+            Span::styled("Energy  ", fg(theme::DIM)),
+            Span::styled(format!("{} a turn", who.base_energy()), bold(theme::SELECT)),
+        ]),
+        Line::raw(""),
+        Line::styled("Starting relic", fg(theme::DIM)),
+        Line::from(vec![
+            Span::styled(format!("{} ", relic.icon()), bold(theme::GOLD)),
+            Span::styled(relic.name(), bold(theme::TEXT)),
+        ]),
+        Line::styled(relic.description(), fg(theme::TEXT)),
+        Line::raw(""),
+    ];
+    lines.extend(super::new_run::starting_deck_lines(who));
+    let x = inner.x + 2 + ART_W + 2;
+    f.render_widget(
+        Paragraph::new(lines).wrap(Wrap { trim: false }),
+        Rect::new(
+            x,
+            inner.y + 1,
+            inner.right().saturating_sub(x + 1),
+            inner.height.saturating_sub(1),
+        ),
+    );
+}
+
 // ---- ancients ---------------------------------------------------------------
 
 /// What a bargain takes, without a run to measure it against.
@@ -673,6 +784,25 @@ fn draw_ancients(f: &mut Frame, area: Rect, app: &mut App) {
             gloam_core::ancient::EMBLEM_H as u16,
         ),
     );
+
+    // The whole picture is a click away.
+    let button_row = Rect::new(
+        inner.x + 2,
+        inner.y + gloam_core::ancient::EMBLEM_H as u16 + 1,
+        34.min(inner.width.saturating_sub(4)),
+        1,
+    );
+    f.render_widget(
+        Paragraph::new(Line::styled(
+            "[ See the whole picture (Enter) ]",
+            bold(theme::SELECT),
+        )),
+        button_row,
+    );
+    app.hits.push(HitRegion {
+        rect: button_row,
+        hit: Hit::LibArt,
+    });
 
     let mut lines = vec![Line::styled("Gifts", bold(theme::GOOD))];
     lines.extend(who.pool(Tier::Gift).into_iter().map(boon_line));

@@ -7,7 +7,7 @@ use crate::theme::{self, bold, fg};
 use crate::view::ancient_look::{BG, Pose, drift, look, picture, scramble};
 use crate::view::menu::draw_previews;
 use crate::widgets::wrap_text;
-use gloam_core::ancient::{Gain, Tier};
+use gloam_core::ancient::{Ancient, Gain, Tier};
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::{Color, Modifier, Style};
@@ -22,26 +22,11 @@ const BANNER_H: u16 = 3;
 
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     let who = app.run.ancient;
-    let look = look(who);
     let entries = app.entries();
     let cursor = app.cursor.min(entries.len().saturating_sub(1));
 
     // No frame: the picture and its weather fill the screen.
     let inner = area;
-
-    // The picture: centred, under the banner, running down behind the offers.
-    let art = who.art();
-    let art_w = art
-        .iter()
-        .map(|l| l.chars().count() as u16)
-        .max()
-        .unwrap_or(0);
-    let art_rect = Rect::new(
-        inner.x + inner.width.saturating_sub(art_w) / 2,
-        inner.y + BANNER_H,
-        art_w.min(inner.width),
-        (art.len() as u16).min(inner.height.saturating_sub(BANNER_H)),
-    );
 
     // Where they are in their idle motions. Nothing moves with animations off.
     if cursor != app.glance.0 {
@@ -53,53 +38,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         glance_ms: app.clock.saturating_sub(app.glance.1),
         plant_ms: app.flourish.map(|(_, t0)| app.clock.saturating_sub(t0)),
     };
-    let cells = picture(who, &pose);
-    let (dx, dy) = drift(&look, &pose);
-
-    // Weather first, so the picture and the offers sit in it.
-    let salt = who as u64 * 7919 + 13;
-    let buf = f.buffer_mut();
-    for y in inner.y..inner.bottom() {
-        for x in inner.x..inner.right() {
-            // Only where the picture has something to show: weather drifts through
-            // the gaps in it.
-            let in_art = x >= art_rect.x
-                && x < art_rect.right()
-                && y >= art_rect.y
-                && y < art_rect.bottom()
-                && cells[(y - art_rect.y) as usize]
-                    .get((x - art_rect.x) as usize)
-                    .is_some_and(|c| c.is_some());
-            // The banner's rows stay clear so the words can be read.
-            if in_art || y < inner.y + BANNER_H {
-                continue;
-            }
-            let h = scramble(x as i64 + dx, y as i64 + dy, salt);
-            if h % 100 < look.density {
-                let ch = look.motes[(h >> 8) as usize % look.motes.len()];
-                // Thinner and dimmer towards the top.
-                let fade = 0.45 + 0.55 * (y - inner.y) as f32 / inner.height.max(1) as f32;
-                let cell = &mut buf[(x, y)];
-                cell.set_char(ch);
-                cell.set_fg(mix(BG, look.mote_color, fade));
-            }
-        }
-    }
-
-    // The picture, each part in its own colours.
-    for (j, row) in cells.iter().enumerate().take(art_rect.height as usize) {
-        for (i, cell) in row.iter().enumerate().take(art_rect.width as usize) {
-            let Some((ch, color, bold)) = cell else {
-                continue;
-            };
-            let at = &mut buf[(art_rect.x + i as u16, art_rect.y + j as u16)];
-            at.set_char(*ch);
-            at.set_fg(*color);
-            if *bold {
-                at.modifier.insert(Modifier::BOLD);
-            }
-        }
-    }
+    draw_picture(f, inner, who, &pose);
 
     // The name and what they say.
     f.render_widget(
@@ -200,5 +139,72 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         && app.tip_ready(cursor)
     {
         draw_previews(f, tile, p);
+    }
+}
+
+/// The ancient's picture in its weather, filling `inner` under the banner rows.
+pub fn draw_picture(f: &mut Frame, inner: Rect, who: Ancient, pose: &Pose) {
+    let look = look(who);
+
+    // The picture: centred, under the banner, running down behind the offers.
+    let art = who.art();
+    let art_w = art
+        .iter()
+        .map(|l| l.chars().count() as u16)
+        .max()
+        .unwrap_or(0);
+    let art_rect = Rect::new(
+        inner.x + inner.width.saturating_sub(art_w) / 2,
+        inner.y + BANNER_H,
+        art_w.min(inner.width),
+        (art.len() as u16).min(inner.height.saturating_sub(BANNER_H)),
+    );
+
+    let cells = picture(who, pose);
+    let (dx, dy) = drift(&look, pose);
+
+    // Weather first, so the picture and the offers sit in it.
+    let salt = who as u64 * 7919 + 13;
+    let buf = f.buffer_mut();
+    for y in inner.y..inner.bottom() {
+        for x in inner.x..inner.right() {
+            // Only where the picture has something to show: weather drifts through
+            // the gaps in it.
+            let in_art = x >= art_rect.x
+                && x < art_rect.right()
+                && y >= art_rect.y
+                && y < art_rect.bottom()
+                && cells[(y - art_rect.y) as usize]
+                    .get((x - art_rect.x) as usize)
+                    .is_some_and(|c| c.is_some());
+            // The banner's rows stay clear so the words can be read.
+            if in_art || y < inner.y + BANNER_H {
+                continue;
+            }
+            let h = scramble(x as i64 + dx, y as i64 + dy, salt);
+            if h % 100 < look.density {
+                let ch = look.motes[(h >> 8) as usize % look.motes.len()];
+                // Thinner and dimmer towards the top.
+                let fade = 0.45 + 0.55 * (y - inner.y) as f32 / inner.height.max(1) as f32;
+                let cell = &mut buf[(x, y)];
+                cell.set_char(ch);
+                cell.set_fg(mix(BG, look.mote_color, fade));
+            }
+        }
+    }
+
+    // The picture, each part in its own colours.
+    for (j, row) in cells.iter().enumerate().take(art_rect.height as usize) {
+        for (i, cell) in row.iter().enumerate().take(art_rect.width as usize) {
+            let Some((ch, color, bold)) = cell else {
+                continue;
+            };
+            let at = &mut buf[(art_rect.x + i as u16, art_rect.y + j as u16)];
+            at.set_char(*ch);
+            at.set_fg(*color);
+            if *bold {
+                at.modifier.insert(Modifier::BOLD);
+            }
+        }
     }
 }

@@ -175,7 +175,21 @@ fn draw_details(f: &mut Frame, rect: Rect, ch: Character) {
         ),
     );
 
-    // The deck, one line per card, with how many.
+    let lines = starting_deck_lines(ch);
+    let dx = inner.x + 2 + left_w + 3;
+    f.render_widget(
+        Paragraph::new(lines).wrap(Wrap { trim: false }),
+        Rect::new(
+            dx,
+            inner.y + 1,
+            inner.right().saturating_sub(dx + 1),
+            inner.height.saturating_sub(1),
+        ),
+    );
+}
+
+/// The starting deck, one line per card, with how many.
+pub(crate) fn starting_deck_lines(ch: Character) -> Vec<Line<'static>> {
     let mut deck: Vec<(CardId, usize)> = Vec::new();
     for id in ch.starter_deck() {
         match deck.iter_mut().find(|(c, _)| *c == id) {
@@ -200,14 +214,5 @@ fn draw_details(f: &mut Frame, rect: Rect, ch: Character) {
             Span::styled(def.description(), fg(theme::TEXT)),
         ]));
     }
-    let dx = inner.x + 2 + left_w + 3;
-    f.render_widget(
-        Paragraph::new(lines).wrap(Wrap { trim: false }),
-        Rect::new(
-            dx,
-            inner.y + 1,
-            inner.right().saturating_sub(dx + 1),
-            inner.height.saturating_sub(1),
-        ),
-    );
+    lines
 }

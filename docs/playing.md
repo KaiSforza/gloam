@@ -49,14 +49,20 @@ the seed field, so Start replays it. The game-over screen also leads back to the
 
 ### Library
 
-Four tabs: Cards (all of them, drawn as real cards with their rarity), Relics (icon,
+Five tabs: Cards (all of them, drawn as real cards with their rarity), Relics (icon,
 rarity, text, and where they come from: elites and shops, a boss, or which ancient offers
 them), Enemies (art, HP, every move, which act and place they belong to, and which fights
-they appear in) and Ancients (their emblem, act, bosses, and every gift and bargain they
-can offer). Everything is visible from the start; nothing has to be discovered first.
-Prices are not shown.
+they appear in), Ancients (their emblem, act, bosses, and every gift and bargain they
+can offer) and Characters (each one drawn whole, with their health, energy, starting relic
+and starting deck). Everything is visible from the start; nothing has to be discovered
+first. Prices are not shown.
 
-Tab or `1`-`4` switch tabs, arrows move, the wheel scrolls the list, Esc or
+On the Ancients tab, Enter (or the "See the whole picture" button, or a second click on
+the selected ancient) shows that ancient's whole picture full screen, with its weather and
+idle motion, as on the offer screen but without the offers. Esc, Enter, or any click
+goes back to the list.
+
+Tab or `1`-`5` switch tabs, arrows move, the wheel scrolls the list, Esc or
 right-click goes back. The cards are five across.
 
 Cards, Relics and Enemies have a filter column on the left. Every item in it is a box
