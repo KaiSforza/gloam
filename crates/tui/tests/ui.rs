@@ -6894,3 +6894,39 @@ fn the_effects_tab_explains_every_status_and_card_word() {
     assert!(text.contains("Debuff") && text.contains("Weak"), "{text}");
     assert!(!text.contains("Exhaust"), "{text}");
 }
+
+#[test]
+fn every_filter_label_fits_in_the_filter_column() {
+    let mut app = App::main_menu(seed());
+    ch(&mut app, '2');
+    key(&mut app, KeyCode::Enter);
+    for tab in ['1', '2', '3', '6', '7'] {
+        ch(&mut app, tab);
+        let groups = app.lib_filters().unwrap().groups();
+        let text = render(&mut app);
+        // The column's right edge: the frame, a column after the longest row.
+        for g in &groups {
+            assert!(text.contains(g.title), "{tab}: {}", g.title);
+            for label in &g.labels {
+                // A radio button is lit when it is the one chosen.
+                let close = if g.radio { ") " } else { "] " };
+                assert!(
+                    text.contains(&format!("{close}{label}")),
+                    "{tab}: {label} is clipped\n{text}"
+                );
+            }
+        }
+        // The footer too.
+        assert!(text.contains("c: clear filters"), "{tab}\n{text}");
+        // And the frame closes right after the text: nothing runs over it.
+        let widest = groups
+            .iter()
+            .flat_map(|g| g.labels.iter().map(|l| l.chars().count()))
+            .max()
+            .unwrap();
+        assert!(
+            widest + 5 <= 18,
+            "{tab}: a label needs {widest} + 5 columns"
+        );
+    }
+}

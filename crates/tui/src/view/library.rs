@@ -27,7 +27,7 @@ use ratatui::widgets::{Block, BorderType, Clear, Paragraph, Wrap};
 
 const TAB_W: u16 = 16;
 /// The filter column, with its frame.
-const FILTER_W: u16 = 24;
+const FILTER_W: u16 = 20;
 const LIST_W: u16 = 40;
 
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
