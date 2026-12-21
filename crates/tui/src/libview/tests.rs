@@ -204,24 +204,28 @@ fn incense_filter_by_reach_and_owner() {
     f.press(0, index_of(&REACHES, &Reach::Enemy));
     let thrown = f.apply();
     assert!(!thrown.is_empty() && thrown.iter().all(|i| i.reach() == Reach::Enemy));
-    // Not the Haunter's own, and not everyone's: what is left belongs to the others.
-    let mut f = IncenseFilter::default();
-    f.press(1, 0);
-    f.press(1, 0);
-    assert!(
-        f.apply()
-            .iter()
-            .all(|i| i.character() != Some(Character::ALL[0]))
-    );
+    // The Witch's own: only the Seedling. Out: everything but it.
+    let witch = Character::ALL
+        .iter()
+        .position(|c| *c == Character::Witch)
+        .unwrap();
     let mut own = IncenseFilter::default();
-    own.press(1, 0);
-    assert!(
-        own.apply()
-            .iter()
-            .all(|i| i.character() == Some(Character::ALL[0]))
+    own.press(1, witch);
+    assert_eq!(own.apply(), vec![IncenseId::Seedling]);
+    own.press(1, witch);
+    let rest = own.apply();
+    assert_eq!(rest.len(), IncenseId::ALL.len() - 1);
+    assert!(!rest.contains(&IncenseId::Seedling));
+    // Everyone's, and thrown at one enemy.
+    let mut both = IncenseFilter::default();
+    both.press(0, index_of(&REACHES, &Reach::Enemy));
+    both.press(1, Character::ALL.len());
+    assert_eq!(
+        both.apply(),
+        vec![IncenseId::Needle, IncenseId::Venom, IncenseId::Hex]
     );
-    f.clear();
-    assert_eq!(f.apply().len(), IncenseId::ALL.len());
+    both.clear();
+    assert_eq!(both.apply().len(), IncenseId::ALL.len());
     // Every reach has a box, and every incense a place in it.
     let groups = IncenseFilter::default().groups();
     assert_eq!(groups[0].labels.len(), REACHES.len());

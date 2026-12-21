@@ -327,6 +327,9 @@ pub struct LibraryState {
     /// The entry a click last chose; a second click on it does more (opens the picture).
     /// Pointing alone never sets it.
     pub picked: Option<usize>,
+    /// The first row a one-line list shows. It moves only when the highlight leaves the rows
+    /// in view, so pointing at a row never scrolls the list under the pointer.
+    pub list_top: usize,
 }
 
 /// Which part of the library the keys act on.
@@ -709,6 +712,7 @@ impl App {
                 filter_cursor: 0,
                 art: false,
                 picked: None,
+                list_top: 0,
             },
             deck_view: CardView::default(),
             history: HistoryState::default(),
@@ -1916,6 +1920,7 @@ impl App {
             filter_cursor: 0,
             art: false,
             picked: None,
+            list_top: 0,
         };
         self.mode = Mode::Library;
     }
@@ -2270,6 +2275,7 @@ impl App {
         self.library.filter_cursor = index;
         self.library.cursor = 0;
         self.library.scroll = 0;
+        self.library.list_top = 0;
     }
 
     /// Put every filter box of the open tab back to off.
@@ -2279,6 +2285,7 @@ impl App {
         }
         self.library.cursor = 0;
         self.library.scroll = 0;
+        self.library.list_top = 0;
     }
 
     /// Step the sort (0), type filter (1) or rarity filter (2) of the deck viewer.
@@ -2326,6 +2333,7 @@ impl App {
             filter_cursor: 0,
             art: false,
             picked: None,
+            list_top: 0,
             ..self.library
         };
     }
@@ -2349,6 +2357,7 @@ impl App {
                 KeyCode::Esc | KeyCode::Enter | KeyCode::Backspace | KeyCode::Char('q' | ' ')
             ) {
                 self.library.art = false;
+                self.library.picked = None;
             }
             return;
         }
@@ -3220,6 +3229,7 @@ impl App {
         if self.library.art {
             if matches!(m.kind, MouseEventKind::Down(_)) {
                 self.library.art = false;
+                self.library.picked = None;
             }
             return;
         }

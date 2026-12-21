@@ -557,6 +557,8 @@ impl EffectItem {
     pub fn name(self) -> &'static str {
         match self {
             EffectItem::Status(s) => s.name(),
+            // The status called Power is the attack buff; this is the card type.
+            EffectItem::Word(Keyword::Power) => "Power cards",
             EffectItem::Word(k) => k.name(),
         }
     }

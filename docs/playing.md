@@ -77,7 +77,7 @@ chosen. `f` moves the keys into the column and back, or press Left from the firs
 any row of cards (or from any list that has a column); up and down move, Right goes back
 to the list. Pointing at a box only lights it; click it to press it. "Neutral" in the
 character group is the cards that belong to no character. `c` puts every box back to off,
-and a sort stays. The count under the cursor follows what is shown.
+and a sort stays. On the Cards tab, the count under the cards follows what is shown.
 
 | Tab     | Sort                              | Boxes                            |
 | ------- | --------------------------------- | -------------------------------- |

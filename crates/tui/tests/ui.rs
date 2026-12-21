@@ -2742,6 +2742,37 @@ fn the_ancients_picture_opens_from_its_button_and_from_a_second_click() {
     assert!(app.library.art);
     // The picture moves, so the app asks for quick redraws while it is up.
     assert!(app.animating() || !app.anim.enabled());
+    // After it closes, getting it back takes two clicks again.
+    key(&mut app, KeyCode::Esc);
+    render(&mut app);
+    mouse(&mut app, MouseEventKind::Down(MouseButton::Left), lx, ly);
+    assert!(!app.library.art, "one click only selects");
+    mouse(&mut app, MouseEventKind::Down(MouseButton::Left), lx, ly);
+    assert!(app.library.art);
+}
+
+#[test]
+fn pointing_at_a_row_of_a_long_list_does_not_scroll_it_under_the_pointer() {
+    let mut app = App::main_menu(seed());
+    ch(&mut app, '2');
+    key(&mut app, KeyCode::Enter);
+    ch(&mut app, '7');
+    // Jump to the end, so the list is scrolled a long way.
+    key(&mut app, KeyCode::End);
+    render(&mut app);
+    let top = app.library.list_top;
+    assert!(top > 0, "the list is scrolled");
+    // Point at the first visible row, then click: it picks what is under the pointer.
+    let (x, y) = center_of(&app, Hit::LibItem(top));
+    mouse(&mut app, MouseEventKind::Moved, x, y);
+    render(&mut app);
+    assert_eq!(app.library.list_top, top, "the list stayed put");
+    assert_eq!(app.library.cursor, top);
+    mouse(&mut app, MouseEventKind::Down(MouseButton::Left), x, y);
+    assert_eq!(
+        app.library.cursor, top,
+        "the click picked the row it was on"
+    );
 }
 
 #[test]
@@ -6831,8 +6862,8 @@ fn the_effects_tab_explains_every_status_and_card_word() {
             "{e:?}
 {text}"
         );
-        // The first words of what it does are in the detail.
-        let words = e.explain().split_whitespace().take(3).collect::<Vec<_>>();
+        // All of what it does is in the detail.
+        let words = e.explain().split_whitespace().collect::<Vec<_>>();
         assert!(
             words.iter().all(|w| text.contains(w)),
             "{e:?}: {words:?}

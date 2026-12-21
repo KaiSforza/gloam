@@ -324,8 +324,17 @@ fn draw_cards(f: &mut Frame, area: Rect, app: &mut App) {
 /// A one-line list on the left; clicking or hovering a row selects it.
 fn draw_list(f: &mut Frame, area: Rect, app: &mut App, rows: Vec<(String, String, Color)>) {
     let w = LIST_W.min(area.width);
-    // A long list scrolls to keep the selected row in view.
-    let top = (app.library.cursor + 1).saturating_sub(area.height as usize);
+    // A long list scrolls only when the highlight leaves the rows in view.
+    let height = area.height.max(1) as usize;
+    let cursor = app.library.cursor;
+    let mut top = app.library.list_top;
+    if cursor < top {
+        top = cursor;
+    } else if cursor >= top + height {
+        top = cursor + 1 - height;
+    }
+    top = top.min(rows.len().saturating_sub(height));
+    app.library.list_top = top;
     for (i, (left, right, color)) in rows.into_iter().enumerate().skip(top) {
         let row = (i - top) as u16;
         if row >= area.height {
