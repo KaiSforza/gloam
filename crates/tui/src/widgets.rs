@@ -856,7 +856,7 @@ pub fn wrap_text(text: &str, width: usize) -> Vec<String> {
 }
 
 /// A line of ordinary text with game words highlighted.
-fn keyworded(text: &str, base: Style) -> Line<'static> {
+pub(crate) fn keyworded(text: &str, base: Style) -> Line<'static> {
     Line::from(
         split_keywords(text)
             .into_iter()

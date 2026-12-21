@@ -3,7 +3,7 @@
 use crate::app::{App, Hit, HitRegion, LIB_CARD_COLS, LIB_ROWS, LibFocus, LibTab};
 use crate::icons;
 use crate::libview::Mark;
-use crate::libview::{enemy_home, enemy_tier, tier_name};
+use crate::libview::{enemy_home, enemy_tier, reach_name, tier_name};
 use crate::theme::{self, bold, fg};
 use crate::view::ancient_look::Pose;
 use crate::widgets::{
@@ -67,6 +67,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         LibTab::Enemies => draw_enemies(f, body, app),
         LibTab::Ancients => draw_ancients(f, body, app),
         LibTab::Characters => draw_characters(f, body, app),
+        LibTab::Incense => draw_incense(f, body, app),
     }
     f.render_widget(
         Paragraph::new(Line::styled(
@@ -75,15 +76,15 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
                     "up/down move   space or Enter: in, out, off   c clear   f or right back to the list   Esc back"
                 }
                 LibTab::Cards => {
-                    "Tab or 1-5 switch   arrows move   wheel scrolls   f filters   c clear   u upgraded cards   Esc back"
+                    "Tab or 1-6 switch   arrows move   wheel scrolls   f filters   c clear   u upgraded cards   Esc back"
                 }
-                LibTab::Relics | LibTab::Enemies => {
-                    "Tab or 1-5 switch   arrows move   wheel scrolls   f filters   c clear   Esc back"
+                LibTab::Relics | LibTab::Enemies | LibTab::Incense => {
+                    "Tab or 1-6 switch   arrows move   wheel scrolls   f filters   c clear   Esc back"
                 }
                 LibTab::Ancients => {
-                    "Tab or 1-5 switch   arrows move   Enter shows the whole picture   Esc back"
+                    "Tab or 1-6 switch   arrows move   Enter shows the whole picture   Esc back"
                 }
-                LibTab::Characters => "Tab or 1-5 switch   arrows move   Esc back",
+                LibTab::Characters => "Tab or 1-6 switch   arrows move   Esc back",
             },
             fg(theme::DIM),
         ))
@@ -680,6 +681,93 @@ fn draw_characters(f: &mut Frame, area: Rect, app: &mut App) {
             x,
             inner.y + 1,
             inner.right().saturating_sub(x + 1),
+            inner.height.saturating_sub(1),
+        ),
+    );
+}
+
+// ---- incense --------------------------------------------------------------
+
+fn draw_incense(f: &mut Frame, area: Rect, app: &mut App) {
+    let (list, detail) = split_list_and_detail(area);
+    let all = app.library_incense();
+    if all.is_empty() {
+        f.render_widget(
+            Paragraph::new(Line::styled(
+                "No incense matches these filters.",
+                fg(theme::DIM),
+            )),
+            list,
+        );
+        return;
+    }
+    let rows = all
+        .iter()
+        .map(|i| {
+            (
+                format!("{} {}", i.icon(), i.name()),
+                i.verb().to_string(),
+                theme::incense_color(*i),
+            )
+        })
+        .collect();
+    draw_list(f, list, app, rows);
+
+    let Some(&id) = all.get(app.library.cursor) else {
+        return;
+    };
+    let color = theme::incense_color(id);
+    let block = Block::bordered()
+        .border_type(BorderType::Rounded)
+        .border_style(fg(color))
+        .title(Line::styled(format!(" {} ", id.name()), bold(color)));
+    let inner = block.inner(detail);
+    f.render_widget(block, detail);
+
+    let width = inner.width.saturating_sub(4) as usize;
+    let mut lines = vec![
+        Line::from(vec![
+            Span::styled(format!("{}  ", id.icon()), bold(color)),
+            Span::styled(format!("{} incense", id.verb()), bold(color)),
+        ]),
+        Line::raw(""),
+    ];
+    lines.extend(
+        crate::widgets::wrap_text(id.description(), width)
+            .into_iter()
+            .map(|l| crate::widgets::keyworded(&l, fg(theme::TEXT))),
+    );
+    lines.push(Line::raw(""));
+    lines.push(Line::from(vec![
+        Span::styled("Reaches  ", fg(theme::DIM)),
+        Span::styled(reach_name(id.reach()), bold(theme::TEXT)),
+    ]));
+    lines.push(Line::from(vec![
+        Span::styled("Belongs to  ", fg(theme::DIM)),
+        Span::styled(
+            id.character().map_or("Everyone", |c| c.name()),
+            bold(id.character().map_or(theme::TEXT, theme::character_color)),
+        ),
+    ]));
+    lines.push(Line::raw(""));
+    lines.push(Line::styled(
+        format!(
+            "You carry up to {} incense. Each is used once: {}, or throw it away unused at any time but the enemies' turn. Found as a reward and in shops.",
+            gloam_core::incense::SLOTS,
+            if id.reach().is_thrown() {
+                "thrown at one target"
+            } else {
+                "burned, and it works on everything it reaches"
+            },
+        ),
+        fg(theme::DIM),
+    ));
+    f.render_widget(
+        Paragraph::new(lines).wrap(Wrap { trim: false }),
+        Rect::new(
+            inner.x + 2,
+            inner.y + 1,
+            inner.width.saturating_sub(4),
             inner.height.saturating_sub(1),
         ),
     );

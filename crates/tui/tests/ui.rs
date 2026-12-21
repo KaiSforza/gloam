@@ -6728,3 +6728,44 @@ fn clicking_the_log_opens_it() {
     click_hit(&mut app, Hit::Log);
     assert_eq!(app.overlay, Some(gloam_tui::app::Overlay::Log));
 }
+
+#[test]
+fn the_incense_tab_lists_every_incense_and_filters_them() {
+    use gloam_core::incense::IncenseId;
+    let mut app = App::main_menu(seed());
+    ch(&mut app, '2');
+    key(&mut app, KeyCode::Enter);
+    ch(&mut app, '6');
+    assert_eq!(app.library.tab, LibTab::Incense);
+    assert_eq!(app.library_len(), IncenseId::ALL.len());
+    for (i, id) in IncenseId::ALL.into_iter().enumerate() {
+        app.library.cursor = i;
+        let text = render(&mut app);
+        assert!(text.contains(id.name()), "{id:?}\n{text}");
+        assert!(text.contains(id.verb()), "{id:?}");
+        let words = id
+            .description()
+            .split_whitespace()
+            .take(3)
+            .collect::<Vec<_>>();
+        assert!(
+            words.iter().all(|w| text.contains(w)),
+            "{id:?}: {words:?}\n{text}"
+        );
+    }
+    let text = render(&mut app);
+    assert!(
+        text.contains("Reaches") && text.contains("Belongs to"),
+        "{text}"
+    );
+    // One enemy only: the thrown ones.
+    app.library.cursor = 3;
+    let all = app.library_len();
+    press_filter(&mut app, 0, 4);
+    let thrown = app.library_len();
+    assert!(thrown > 0 && thrown < all);
+    assert_eq!(app.library.cursor, 0);
+    assert!(app.library_incense().iter().all(|i| i.verb() == "Throw"));
+    ch(&mut app, 'c');
+    assert_eq!(app.library_len(), all);
+}

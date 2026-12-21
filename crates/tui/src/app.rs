@@ -6,7 +6,7 @@ use crate::cardview::CardView;
 use crate::combat_ui::CombatUi;
 use crate::historyview::HistoryView;
 use crate::icons;
-use crate::libview::{self, CardFilter, EnemyFilter, Filters, RelicFilter};
+use crate::libview::{self, CardFilter, EnemyFilter, Filters, IncenseFilter, RelicFilter};
 use crate::store::{RunSummary, SavedRun};
 use crate::theme;
 use gloam_core::ancient::{Gain, Tier};
@@ -253,15 +253,17 @@ pub enum LibTab {
     Enemies,
     Ancients,
     Characters,
+    Incense,
 }
 
 impl LibTab {
-    pub const ALL: [LibTab; 5] = [
+    pub const ALL: [LibTab; 6] = [
         LibTab::Cards,
         LibTab::Relics,
         LibTab::Enemies,
         LibTab::Ancients,
         LibTab::Characters,
+        LibTab::Incense,
     ];
 
     pub fn name(self) -> &'static str {
@@ -271,6 +273,7 @@ impl LibTab {
             LibTab::Enemies => "Enemies",
             LibTab::Ancients => "Ancients",
             LibTab::Characters => "Characters",
+            LibTab::Incense => "Incense",
         }
     }
 
@@ -281,6 +284,7 @@ impl LibTab {
             LibTab::Enemies => EnemyKind::ALL.len(),
             LibTab::Ancients => gloam_core::ancient::Ancient::ALL.len(),
             LibTab::Characters => gloam_core::character::Character::ALL.len(),
+            LibTab::Incense => gloam_core::incense::IncenseId::ALL.len(),
         }
     }
 
@@ -304,6 +308,8 @@ pub struct LibraryState {
     pub relics: RelicFilter,
     /// Which enemies are shown, and in what order.
     pub enemies: EnemyFilter,
+    /// Which incense are shown.
+    pub incense: IncenseFilter,
     /// Whether the keys move in the list or in the filter column.
     pub focus: LibFocus,
     /// The highlighted item of the filter column (index into [`libview::items`]).
@@ -686,6 +692,7 @@ impl App {
                 cards: CardFilter::default(),
                 relics: RelicFilter::default(),
                 enemies: EnemyFilter::default(),
+                incense: IncenseFilter::default(),
                 focus: LibFocus::List,
                 filter_cursor: 0,
                 art: false,
@@ -1890,6 +1897,7 @@ impl App {
             cards: CardFilter::default(),
             relics: RelicFilter::default(),
             enemies: EnemyFilter::default(),
+            incense: IncenseFilter::default(),
             focus: LibFocus::List,
             filter_cursor: 0,
             art: false,
@@ -2184,12 +2192,18 @@ impl App {
         self.library.enemies.apply()
     }
 
+    /// The library's incense, filtered.
+    pub fn library_incense(&self) -> Vec<gloam_core::incense::IncenseId> {
+        self.library.incense.apply()
+    }
+
     /// How many things the open library tab lists.
     pub fn library_len(&self) -> usize {
         match self.library.tab {
             LibTab::Cards => self.library_cards().len(),
             LibTab::Relics => self.library_relics().len(),
             LibTab::Enemies => self.library_enemies().len(),
+            LibTab::Incense => self.library_incense().len(),
             LibTab::Ancients | LibTab::Characters => self.library.tab.len(),
         }
     }
@@ -2200,6 +2214,7 @@ impl App {
             LibTab::Cards => Some(&self.library.cards),
             LibTab::Relics => Some(&self.library.relics),
             LibTab::Enemies => Some(&self.library.enemies),
+            LibTab::Incense => Some(&self.library.incense),
             LibTab::Ancients | LibTab::Characters => None,
         }
     }
@@ -2209,6 +2224,7 @@ impl App {
             LibTab::Cards => Some(&mut self.library.cards),
             LibTab::Relics => Some(&mut self.library.relics),
             LibTab::Enemies => Some(&mut self.library.enemies),
+            LibTab::Incense => Some(&mut self.library.incense),
             LibTab::Ancients | LibTab::Characters => None,
         }
     }
@@ -2328,6 +2344,7 @@ impl App {
             KeyCode::Char('3') => self.lib_set_tab(LibTab::Enemies),
             KeyCode::Char('4') => self.lib_set_tab(LibTab::Ancients),
             KeyCode::Char('5') => self.lib_set_tab(LibTab::Characters),
+            KeyCode::Char('6') => self.lib_set_tab(LibTab::Incense),
             KeyCode::Enter if self.library.tab == LibTab::Ancients => self.library.art = true,
             KeyCode::Char('c') => self.lib_clear_filters(),
             // `f` flips between the list and the filter column.

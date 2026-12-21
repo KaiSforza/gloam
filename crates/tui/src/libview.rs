@@ -10,6 +10,7 @@ use gloam_core::card::CardRef;
 use gloam_core::character::Character;
 use gloam_core::encounter::EncounterId;
 use gloam_core::enemy::EnemyKind;
+use gloam_core::incense::{IncenseId, Reach};
 use gloam_core::relic::{Rarity, RelicId};
 use gloam_core::rewards::RoomKind;
 
@@ -415,6 +416,83 @@ impl EnemyFilter {
             EnemySort::Hp => kinds.sort_by_key(|k| (k.hp_range().1, k.name())),
         }
         kinds
+    }
+}
+
+// ---- incense -------------------------------------------------------------
+
+const REACHES: [Reach; 6] = [
+    Reach::Yourself,
+    Reach::AllEnemies,
+    Reach::AllAllies,
+    Reach::AllUnits,
+    Reach::Enemy,
+    Reach::Ally,
+];
+
+/// Who an incense reaches, in words.
+pub fn reach_name(reach: Reach) -> &'static str {
+    match reach {
+        Reach::Yourself => "You",
+        Reach::AllEnemies => "All enemies",
+        Reach::AllAllies => "Your side",
+        Reach::AllUnits => "Everyone",
+        Reach::Enemy => "One enemy",
+        Reach::Ally => "Mush",
+    }
+}
+
+/// Which incense the library shows.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct IncenseFilter {
+    /// Who it reaches when it is used. The thrown ones are aimed at one thing.
+    pub reach: Marks,
+    /// Whose it is: a character's own, or everyone's (the last box).
+    pub who: Marks,
+}
+
+impl Filters for IncenseFilter {
+    fn groups(&self) -> Vec<Group> {
+        vec![
+            Group {
+                title: "Reaches",
+                labels: labels(&REACHES, reach_name),
+                radio: false,
+            },
+            Group {
+                title: "Belongs to",
+                labels: character_labels("Everyone"),
+                radio: false,
+            },
+        ]
+    }
+
+    fn mark(&self, group: usize, item: usize) -> Mark {
+        match group {
+            0 => self.reach.get(item),
+            _ => self.who.get(item),
+        }
+    }
+
+    fn press(&mut self, group: usize, item: usize) {
+        match group {
+            0 => self.reach.cycle(item),
+            _ => self.who.cycle(item),
+        }
+    }
+
+    fn clear(&mut self) {
+        *self = IncenseFilter::default();
+    }
+}
+
+impl IncenseFilter {
+    pub fn apply(&self) -> Vec<IncenseId> {
+        IncenseId::ALL
+            .into_iter()
+            .filter(|i| self.reach.allows(index_of(&REACHES, &i.reach())))
+            .filter(|i| self.who.allows(character_index(i.character())))
+            .collect()
     }
 }
 
