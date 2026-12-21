@@ -184,6 +184,9 @@ pub struct Combat {
     pub(crate) exhausts_turn: u32,
     /// Dexterity a relic gave you for this turn only (Tally Stick).
     temp_dexterity: i32,
+    /// Thorns a card gave you until your next turn (Bramble Veil): they go once the enemies
+    /// have had their turn.
+    temp_thorns: i32,
     /// Cards played so far this fight.
     pub(crate) plays: u32,
     /// Banked Ember has already saved a card.
@@ -418,6 +421,7 @@ impl Combat {
             incense: [None; SLOTS],
             exhausts_turn: 0,
             temp_dexterity: 0,
+            temp_thorns: 0,
             plays: 0,
             ember_spent: false,
             enemy_phase_hp_lost: 0,
@@ -991,8 +995,20 @@ impl Combat {
             }
         }
 
+        // Thorns that lasted only through their turn.
+        if self.temp_thorns != 0 {
+            let temp = mem::take(&mut self.temp_thorns);
+            self.apply_status(Combatant::Player, Status::Thorns, -temp);
+        }
+
         self.start_player_turn();
         Ok(())
+    }
+
+    /// Bramble Veil: Thorns until your next turn (what you had already is kept).
+    pub(crate) fn gain_thorns_this_turn(&mut self, amount: i32) {
+        self.temp_thorns += amount;
+        self.apply_status(Combatant::Player, Status::Thorns, amount);
     }
 
     // ---- turn flow ------------------------------------------------------

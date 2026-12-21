@@ -133,14 +133,14 @@ too.
 
 ## Block
 
-| Card         | Rarity   | Cost | Effect                         |
-| ------------ | -------- | ---- | ------------------------------ |
-| Slipstream   | Common   | 1    | Gain 4 Block. Draw 1.          |
-| Slink        | Common   | 1    | Gain 8 Block. Retain.          |
-| Dusk Cloak   | Rare     | 1    | Power. Turn end: gain 3 Block. |
-| Swift Shadow | Rare     | 1    | Power. Gain 2 Dexterity.       |
-| Bramble Veil | Uncommon | 1    | Gain 5 Block. Gain 2 Thorns.   |
-| Briar Hide   | Rare     | 1    | Power. Gain 3 Thorns.          |
+| Card         | Rarity   | Cost | Effect                                            |
+| ------------ | -------- | ---- | ------------------------------------------------- |
+| Slipstream   | Common   | 1    | Gain 4 Block. Draw 1.                             |
+| Slink        | Common   | 1    | Gain 8 Block. Retain.                             |
+| Dusk Cloak   | Rare     | 1    | Power. Turn end: gain 3 Block.                    |
+| Swift Shadow | Rare     | 1    | Power. Gain 2 Dexterity.                          |
+| Bramble Veil | Uncommon | 1    | Gain 5 Block. Gain 2 Thorns until your next turn. |
+| Briar Hide   | Rare     | 1    | Power. Gain 3 Thorns.                             |
 
 ## Debuffs, energy and card flow
 

@@ -221,7 +221,14 @@ fn thorns_cards_give_block_and_thorns() {
         amount: n,
     };
     let veil = CardId::BrambleVeil.def();
-    assert_eq!(veil.effects, vec![Effect::Block(5), thorns(2)]);
+    // Bramble Veil's Thorns last only until your next turn, so they are its own effect.
+    let for_a_turn = |effects: &[Effect], block: i32| {
+        matches!(
+            effects,
+            [Effect::Block(b), Effect::Custom(c, 2)] if *b == block && c.name == "thorns_for_a_turn"
+        )
+    };
+    assert!(for_a_turn(&veil.effects, 5), "{:?}", veil.effects);
     assert_eq!(CardId::BrambleVeil.character(), Some(Character::Haunter));
     assert_eq!(CardId::BrambleVeil.rarity(), CardRarity::Uncommon);
     let hide = CardId::BriarHide.def();
@@ -232,10 +239,8 @@ fn thorns_cards_give_block_and_thorns() {
     assert_eq!(wick.effects, vec![Effect::Block(4), thorns(2)]);
     assert_eq!(CardId::BarbedWick.character(), Some(Character::Keeper));
     assert_eq!(CardId::BarbedWick.rarity(), CardRarity::Uncommon);
-    assert_eq!(
-        CardId::BrambleVeil.upgraded_def().effects,
-        vec![Effect::Block(7), thorns(2)]
-    );
+    let upgraded = CardId::BrambleVeil.upgraded_def().effects;
+    assert!(for_a_turn(&upgraded, 7), "{upgraded:?}");
     assert_eq!(CardId::BriarHide.upgraded_def().effects, vec![thorns(4)]);
     assert_eq!(
         CardId::BarbedWick.upgraded_def().effects,

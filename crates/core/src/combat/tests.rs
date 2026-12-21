@@ -2641,6 +2641,41 @@ fn thorny_fight(intent: EnemyMove) -> Combat {
 }
 
 #[test]
+fn bramble_veil_gives_thorns_only_until_your_next_turn() {
+    let mut c = fight(&[LEECH]);
+    c.enemies[0].hp = 50;
+    c.enemies[0].intent = crate::enemy::mire_leech::BITE;
+    set_hand(&mut c, &[CardId::BrambleVeil]);
+    play(&mut c, 0, None);
+    assert_eq!(c.player.statuses.get(Status::Thorns), 2);
+    c.apply(Action::EndTurn).unwrap();
+    // They bit back while the enemy attacked...
+    assert_eq!(c.enemies[0].hp, 48);
+    // ...and are gone when your next turn starts.
+    assert_eq!(c.player.statuses.get(Status::Thorns), 0);
+}
+
+#[test]
+fn bramble_veil_keeps_the_thorns_you_already_had() {
+    let mut c = fight(&[LEECH]);
+    c.player.statuses.add(Status::Thorns, 3);
+    set_hand(&mut c, &[CardId::BrambleVeil, CardId::BrambleVeil]);
+    play(&mut c, 0, None);
+    play(&mut c, 0, None);
+    assert_eq!(
+        c.player.statuses.get(Status::Thorns),
+        7,
+        "they stack this turn"
+    );
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(
+        c.player.statuses.get(Status::Thorns),
+        3,
+        "only the veils' wear off"
+    );
+}
+
+#[test]
 fn an_enemy_that_hits_you_takes_your_thorns() {
     let mut c = thorny_fight(crate::enemy::mire_leech::BITE);
     c.apply(Action::EndTurn).unwrap();
