@@ -482,7 +482,7 @@ const BLINK_SLOT_MS: u64 = 3400;
 const BLINK_EARLIEST_MS: u64 = 1100;
 const BLINK_SPREAD_MS: u64 = 1200;
 /// A share of blinks that come twice, in a row.
-const BLINK_DOUBLE: u64 = 15;
+const BLINK_DOUBLE: u64 = 4;
 /// The shortest a blink lasts; each is up to 70 ms longer.
 const BLINK_MS: u64 = 130;
 /// Standing there, a character settles into its other stance for this long, then back.
