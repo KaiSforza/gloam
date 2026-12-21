@@ -332,3 +332,18 @@ fn the_first_ancient_offers_nothing_that_changes_base_energy() {
         }
     }
 }
+
+#[test]
+fn the_crucible_says_what_the_starter_relic_becomes() {
+    let r = run();
+    let text = Boon {
+        gain: Gain::Relic(RelicId::Crucible),
+        cost: None,
+    }
+    .description(&r);
+    // The Haunter starts with Pale Wick.
+    assert!(
+        text.contains("Pale Wick") && text.contains("Waxen Wick") && text.contains("draw 3 extra"),
+        "{text}"
+    );
+}

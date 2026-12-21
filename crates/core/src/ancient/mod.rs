@@ -297,6 +297,7 @@ impl Boon {
                 format!("Choose 1 of 3 {} cards.", r.name().to_lowercase())
             }
             Gain::RandomRelic => "Gain a random relic.".to_string(),
+            Gain::Relic(RelicId::Crucible) => crucible_text(run),
             Gain::Relic(r) => r.description().to_string(),
         };
         match self.cost {
@@ -358,6 +359,23 @@ impl Cost {
             Cost::HpPercent(_) => run.hp - n >= 1,
             Cost::MaxHpPercent(_) => run.max_hp - n >= MIN_MAX_HP,
         }
+    }
+}
+
+/// What the Crucible says it will do for this run: which starter relic it awakens, into what.
+fn crucible_text(run: &Run) -> String {
+    let awakened = run
+        .relics
+        .iter()
+        .find_map(|r| r.def().awakened().map(|a| (*r, a)));
+    match awakened {
+        Some((from, to)) => format!(
+            "Your {} becomes {}: {}",
+            from.name(),
+            to.name(),
+            to.description()
+        ),
+        None => RelicId::Crucible.description().to_string(),
     }
 }
 

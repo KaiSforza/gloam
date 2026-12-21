@@ -115,6 +115,11 @@ fn do_commands(path: &str, args: &[String]) -> Result<(), String> {
         }
     }
     write(path, &game)?;
+    // The failure goes to the screen too, where it can't be missed: the commands after it
+    // did not run.
+    if let Some(f) = &failure {
+        println!("! stopped at {f} (the commands after it did not run)");
+    }
     finish(&game);
     match failure {
         Some(f) => Err(format!("stopped at {f}")),

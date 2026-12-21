@@ -134,12 +134,29 @@ impl Game {
             })
             .collect::<Result<_, _>>()?;
         let before_log = self.app.combat.as_ref().map(|ui| ui.log.len());
+        let before_intents = self.intents();
         self.app.notice = None;
         match (words.first().copied(), nums.as_slice()) {
-            (Some("play" | "discard"), [h, rest @ ..]) if rest.len() <= 1 => {
+            (Some(verb @ ("play" | "discard")), [h, rest @ ..]) if rest.len() <= 1 => {
+                // Picking a card to discard is the same key press as playing one, so say
+                // which is meant: a card is not played by mistake, nor one thrown away.
+                let discarding = self
+                    .combat()
+                    .is_ok_and(|ui| matches!(ui.combat.phase, Phase::Discarding { .. }));
+                match (verb, discarding) {
+                    ("play", true) => {
+                        return Err(format!(
+                            "the game is waiting for a card to discard: discard {h}, not play"
+                        ));
+                    }
+                    ("discard", false) => {
+                        return Err("nothing to discard now (play H plays a card)".into());
+                    }
+                    _ => {}
+                }
                 self.play(*h, rest.first().copied())?
             }
-            (Some("play" | "discard"), _) => return Err("use: play H [T]".into()),
+            (Some("play" | "discard"), _) => return Err("use: play H [T] or discard H".into()),
             (Some("end"), []) => {
                 let ui = self.combat()?;
                 if ui.is_over() {
@@ -183,7 +200,41 @@ impl Game {
         if let Some(n) = self.app.notice.take() {
             said.push(format!("! {n}"));
         }
+        // Ending the turn changes every intent; anything else that does (a boss entering a
+        // new phase) is easy to miss when commands are batched, so say so.
+        if words.first() != Some(&"end") {
+            let changed: Vec<String> = self
+                .intents()
+                .into_iter()
+                .filter(|(i, now)| before_intents.iter().any(|(j, was)| i == j && was != now))
+                .map(|(i, now)| format!("{}. {now}", i + 1))
+                .collect();
+            if !changed.is_empty() {
+                said.push(format!(
+                    "! enemy intents changed, read them again: {}",
+                    changed.join("; ")
+                ));
+            }
+        }
         Ok(said.join("\n"))
+    }
+
+    /// What each living enemy is about to do, as the screen words it.
+    fn intents(&self) -> Vec<(usize, String)> {
+        let Some(ui) = self.app.combat.as_ref() else {
+            return Vec::new();
+        };
+        ui.combat
+            .enemies
+            .iter()
+            .enumerate()
+            .filter(|(_, e)| e.is_alive())
+            .map(|(i, e)| {
+                let line = enemy_text(ui, i, e);
+                let next = line.split("next: ").last().unwrap_or_default().to_string();
+                (i, format!("{} {next}", enemy_label(&ui.combat, i)))
+            })
+            .collect()
     }
 
     fn combat(&self) -> Result<&CombatUi, String> {
@@ -200,7 +251,11 @@ impl Game {
         }
         let n = ui.combat.hand.len();
         if hand == 0 || hand > n {
-            return Err(format!("hand card 1 to {n}"));
+            return Err(if n == 1 {
+                "there is 1 card in your hand (card 1)".to_string()
+            } else {
+                format!("hand card {hand} isn't there: your hand is cards 1 to {n}")
+            });
         }
         let discarding = matches!(ui.combat.phase, Phase::Discarding { .. });
         let needs_target = ui.combat.hand[hand - 1].def().target == CardTarget::Enemy;
@@ -340,8 +395,14 @@ impl Game {
         Some(match first {
             "help" => HELP.to_string(),
             "deck" => {
-                let mut names: Vec<String> = app.run.deck.iter().map(card_line).collect();
-                names.sort();
+                // In the order a card to upgrade or remove is picked from, with its number.
+                let names: Vec<String> = app
+                    .run
+                    .deck
+                    .iter()
+                    .enumerate()
+                    .map(|(i, c)| format!("{:>2}. {}", i + 1, card_line(c)))
+                    .collect();
                 format!("Deck ({}):\n{}", names.len(), names.join("\n"))
             }
             "relics" => {
@@ -576,7 +637,11 @@ fn enemy_text(ui: &CombatUi, i: usize, e: &Enemy) -> String {
             String::new()
         },
         statuses_text(&e.statuses),
-        intent.join(" · ")
+        if e.statuses.get(gloam_core::status::Status::Stunned) > 0 {
+            "does nothing this turn (Stunned)".to_string()
+        } else {
+            intent.join(" · ")
+        }
     )
 }
 
@@ -751,7 +816,7 @@ fn preview_text(p: &Preview) -> Option<String> {
     }
 }
 
-fn entry_line(i: usize, e: &Entry) -> Vec<String> {
+fn entry_line(i: usize, e: &Entry, gold: i32) -> Vec<String> {
     let mut line = format!(" {}. {}", i + 1, e.title);
     if let Some(p) = e.price {
         line.push_str(&format!("  [{p} gold]"));
@@ -760,7 +825,11 @@ fn entry_line(i: usize, e: &Entry) -> Vec<String> {
         line.push_str(&format!(" — {}", e.detail));
     }
     if !e.enabled {
-        line.push_str("  (can't)");
+        // Say why, when it is the money.
+        match e.price {
+            Some(p) if gold < p => line.push_str(&format!("  (can't: costs {p}, you have {gold})")),
+            _ => line.push_str("  (can't: not available now)"),
+        }
     }
     let mut out = vec![line];
     out.extend(
@@ -781,7 +850,7 @@ fn entry_text(app: &App) -> Vec<String> {
         ));
     }
     for (i, e) in entries.iter().enumerate() {
-        out.extend(entry_line(i, e));
+        out.extend(entry_line(i, e, app.run.gold));
     }
     out.push("Do: choose N, deck, relics".into());
     out

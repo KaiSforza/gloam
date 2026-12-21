@@ -233,3 +233,91 @@ fn the_result_follows_the_fight_it_is_in() {
         "{r}"
     );
 }
+
+#[test]
+fn a_card_to_discard_and_a_card_to_play_are_told_apart() {
+    use gloam_core::combat::Phase;
+    let mut g = Game::new(seed(), Character::Haunter);
+    g.apply("choose 1").unwrap();
+    g.apply("node 1").unwrap();
+    let hand = g.app.combat.as_ref().unwrap().combat.hand.len();
+    assert!(hand >= 2);
+    // Nothing is being asked: discard is refused, not played.
+    let e = g.apply("discard 1").unwrap_err();
+    assert!(e.contains("nothing to discard"), "{e}");
+    assert_eq!(g.app.combat.as_ref().unwrap().combat.hand.len(), hand);
+    // The game is asking: play is refused, not taken as the card to discard.
+    g.app.combat.as_mut().unwrap().combat.phase = Phase::Discarding { count: 1 };
+    let e = g.apply("play 1").unwrap_err();
+    assert!(e.contains("discard 1, not play"), "{e}");
+    assert_eq!(g.app.combat.as_ref().unwrap().combat.hand.len(), hand);
+    g.apply("discard 1").unwrap();
+    assert_eq!(g.app.combat.as_ref().unwrap().combat.hand.len(), hand - 1);
+}
+
+#[test]
+fn a_card_that_changes_what_an_enemy_will_do_says_so() {
+    use gloam_core::card::CardId;
+    let mut g = Game::new(seed(), Character::Haunter);
+    g.apply("choose 1").unwrap();
+    g.apply("node 1").unwrap();
+    {
+        let c = &mut g.app.combat.as_mut().unwrap().combat;
+        c.hand = vec![gloam_core::card::Card {
+            uid: 900,
+            id: CardId::Sting,
+            upgraded: false,
+        }];
+        // Something that attacks, so Weak changes the number.
+        c.enemies[0].intent = gloam_core::enemy::mire_leech::BITE;
+        c.player.energy = 3;
+    }
+    let said = g.apply("play 1 1").unwrap();
+    assert!(said.contains("! enemy intents changed"), "{said}");
+    // A card that changes nothing about them does not say it.
+    {
+        let c = &mut g.app.combat.as_mut().unwrap().combat;
+        c.hand = vec![gloam_core::card::Card {
+            uid: 901,
+            id: CardId::Shroud,
+            upgraded: false,
+        }];
+    }
+    let said = g.apply("play 1").unwrap();
+    assert!(!said.contains("intents changed"), "{said}");
+}
+
+#[test]
+fn the_deck_is_listed_in_the_order_a_card_is_picked_from() {
+    let mut g = Game::new(seed(), Character::Keeper);
+    let text = g.apply("deck").unwrap();
+    for (i, c) in g.app.run.deck.iter().enumerate() {
+        assert!(text.contains(&format!("{:>2}. ", i + 1)), "{text}");
+        let _ = c;
+    }
+    let first = text.lines().nth(1).unwrap();
+    assert!(first.trim_start().starts_with("1. "), "{first}");
+}
+
+#[test]
+fn a_failed_command_is_printed_on_the_screen_not_only_on_stderr() {
+    let dir = std::env::temp_dir().join(format!("gloam-play-test-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("g.json");
+    let exe = env!("CARGO_BIN_EXE_gloam-play");
+    let run = |args: &[&str]| std::process::Command::new(exe).args(args).output().unwrap();
+    let f = file.to_str().unwrap();
+    assert!(
+        run(&["new", f, "--seed", "K7QM-X2PA", "--character", "haunter"])
+            .status
+            .success()
+    );
+    let out = run(&["do", f, "choose 1", "choose 99", "choose 1"]);
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(!out.status.success());
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        stdout.contains("! stopped at choose 99") && stdout.contains("did not run"),
+        "{stdout}"
+    );
+}

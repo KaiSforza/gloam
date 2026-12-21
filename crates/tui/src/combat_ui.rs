@@ -165,7 +165,10 @@ pub fn describe(kinds: &[EnemyKind], event: &Event) -> Option<String> {
             format!("{} enters phase {phase}!", label_in(kinds, *enemy))
         }
         Event::Enraged { enemy } => format!("{} flies into a rage!", label_in(kinds, *enemy)),
-        Event::HandFull => "Your hand is full...".to_string(),
+        Event::HandFull => format!(
+            "Your hand is full ({} cards)...",
+            gloam_core::combat::MAX_HAND
+        ),
         Event::IncenseUsed { id, target, .. } => match target {
             Some(enemy) => format!("You throw {} at {}.", id.name(), label_in(kinds, *enemy)),
             None if id.reach().is_thrown() => format!("You throw {}.", id.name()),
