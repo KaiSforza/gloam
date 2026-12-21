@@ -593,6 +593,45 @@ fn idle_is_a_blink_out_of_step_and_never_counts_as_busy() {
 }
 
 #[test]
+fn blinks_come_at_a_natural_pace_but_never_on_a_beat() {
+    let an = anchors();
+    for who in [Combatant::Player, Combatant::Enemy(0), Combatant::Enemy(2)] {
+        let mut a = live(AnimSpeed::Normal);
+        let (mut starts, mut was_shut) = (Vec::new(), false);
+        for t in (0..120_000u64).step_by(10) {
+            a.tick(10, &an);
+            let shut = a.blink(who);
+            if shut && !was_shut {
+                starts.push(t);
+            }
+            was_shut = shut;
+        }
+        // A double blink is one blink to the eye: count a second within half a second as
+        // the same.
+        let mut singles: Vec<u64> = Vec::new();
+        for s in starts {
+            if singles.last().is_none_or(|l| s - l > 500) {
+                singles.push(s);
+            }
+        }
+        let gaps: Vec<u64> = singles.windows(2).map(|w| w[1] - w[0]).collect();
+        assert!(
+            gaps.len() > 20,
+            "{who:?}: {} blinks in 2 minutes",
+            gaps.len()
+        );
+        assert!(
+            gaps.iter().all(|g| (2_000..=4_800).contains(g)),
+            "{who:?}: {gaps:?}"
+        );
+        assert!(
+            gaps.iter().any(|g| g.abs_diff(gaps[0]) > 300),
+            "{who:?} is on a beat"
+        );
+    }
+}
+
+#[test]
 fn energy_orbs_follow_the_events() {
     let mut a = live(AnimSpeed::Normal);
     let an = anchors();
