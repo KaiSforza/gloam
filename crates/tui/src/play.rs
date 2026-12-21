@@ -68,6 +68,8 @@ struct IntentShape {
     damage: i32,
     flags: (bool, bool, bool, bool, bool),
     stunned: bool,
+    /// Its Strength: a phase change raises it, which is a new plan even if the number moves little.
+    strength: i32,
 }
 
 impl IntentShape {
@@ -76,6 +78,7 @@ impl IntentShape {
         self.mv == other.mv
             && self.flags == other.flags
             && self.stunned == other.stunned
+            && self.strength == other.strength
             && (self.damage - other.damage).abs() < 3
     }
 }
@@ -275,6 +278,7 @@ impl Game {
                     damage: it.attack.map_or(0, |(d, h)| d * h as i32),
                     flags: (it.block, it.debuff, it.buff, it.steal, it.summon),
                     stunned: e.statuses.get(gloam_core::status::Status::Stunned) > 0,
+                    strength: e.statuses.get(gloam_core::status::Status::Strength),
                 };
                 (i, format!("{} {next}", enemy_label(&ui.combat, i)), shape)
             })
