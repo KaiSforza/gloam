@@ -64,13 +64,15 @@ with three states: off (it does nothing), in (keep only things with it; several 
 any of them) and out (drop things with it). Click a box, or press space or Enter on it,
 to step through off, in and out. Groups combine, so "Attack in, Rare out" is the attacks
 that are not rare. The Sort group is radio buttons instead: one is always chosen. `f`
-moves the keys into the column and back (or press Left from the first card); up and down
-move, Right goes back to the list. `c` puts every box back to off, and a sort stays. The
+moves the keys into the column and back, or press Left from the first card of any row of
+cards (or from a relic or enemy list); up and down move, Right goes back to the list.
+Pointing at a box only lights it; click it to press it. "Neutral" in the character group
+is the cards that belong to no character. `c` puts every box back to off, and a sort stays. The
 count under the cursor follows what is shown.
 
 | Tab     | Sort                              | Boxes                            |
 | ------- | --------------------------------- | -------------------------------- |
-| Cards   | Default, name, cost, type, rarity | Type, rarity, character (or any) |
+| Cards   | Default, name, cost, type, rarity | Type, rarity, character, neutral |
 | Relics  |                                   | Rarity, belongs to, offered by   |
 | Enemies | Default, name, HP                 | Place, tier                      |
 

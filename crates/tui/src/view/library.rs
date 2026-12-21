@@ -140,21 +140,45 @@ fn draw_filters(f: &mut Frame, area: Rect, app: &mut App) {
         return;
     };
     let groups = filters.groups();
-    let mut y = inner.y;
+    // The column scrolls when it is taller than the panel (the last row is the footer), so the
+    // highlighted item is always in view. `line` counts from the top of the whole column.
+    let view_h = inner.height.saturating_sub(1) as usize;
+    let cursor_line = {
+        let mut line = 0;
+        let mut before = app.library.filter_cursor;
+        for group in &groups {
+            line += 1;
+            if before < group.labels.len() {
+                line += before;
+                break;
+            }
+            before -= group.labels.len();
+            line += group.labels.len() + 1;
+        }
+        line
+    };
+    let top = (cursor_line + 1).saturating_sub(view_h);
+    let on_screen = |line: usize| line >= top && line - top < view_h;
+    let row_y = |line: usize| inner.y + (line - top) as u16;
+    let mut line = 0;
     let mut index = 0;
     let mut regions = Vec::new();
     for (g, group) in groups.iter().enumerate() {
-        if y >= inner.bottom().saturating_sub(1) {
-            break;
+        if on_screen(line) {
+            f.render_widget(
+                Paragraph::new(Line::styled(group.title, bold(theme::ACCENT))),
+                Rect::new(inner.x + 1, row_y(line), inner.width.saturating_sub(1), 1),
+            );
         }
-        f.render_widget(
-            Paragraph::new(Line::styled(group.title, bold(theme::ACCENT))),
-            Rect::new(inner.x + 1, y, inner.width.saturating_sub(1), 1),
-        );
-        y += 1;
+        line += 1;
         for (i, label) in group.labels.iter().enumerate() {
+            if !on_screen(line) {
+                line += 1;
+                index += 1;
+                continue;
+            }
             let mark = filters.mark(g, i);
-            let row = Rect::new(inner.x, y, inner.width, 1);
+            let row = Rect::new(inner.x, row_y(line), inner.width, 1);
             let (glyph, mut style) = match (group.radio, mark) {
                 (true, Mark::In) => ("(•)", bold(theme::SELECT)),
                 (true, _) => ("( )", fg(theme::TEXT)),
@@ -182,9 +206,9 @@ fn draw_filters(f: &mut Frame, area: Rect, app: &mut App) {
                 hit: Hit::LibFilter(index),
             });
             index += 1;
-            y += 1;
+            line += 1;
         }
-        y += 1;
+        line += 1;
     }
     app.hits.extend(regions);
     f.render_widget(
@@ -540,7 +564,7 @@ fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
         lines.push(Line::styled(format!("  {place}"), fg(theme::DIM)));
     }
     f.render_widget(
-        Paragraph::new(lines),
+        Paragraph::new(lines).wrap(Wrap { trim: false }),
         Rect::new(
             inner.x + 2,
             inner.y + art_h + 3,

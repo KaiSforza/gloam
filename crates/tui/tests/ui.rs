@@ -5356,9 +5356,16 @@ fn the_library_cards_can_be_sorted_and_filtered() {
     press_filter(&mut app, 2, 0);
     assert!(app.library_len() < all);
     assert!(render(&mut app).contains("[✓] Starter"));
-    // Nothing is selected past the end of the shorter list.
+    // Nothing is selected past the end of the shorter list, and a new filter starts the
+    // list from the top again.
+    ch(&mut app, 'f');
     key(&mut app, KeyCode::End);
     assert!(app.library.cursor < app.library_len());
+    assert!(app.library.scroll * 5 <= app.library.cursor);
+    press_filter(&mut app, 2, 3);
+    assert_eq!((app.library.cursor, app.library.scroll), (0, 0));
+    press_filter(&mut app, 2, 3);
+    press_filter(&mut app, 2, 3);
     // Sorting by name changes the order, not the number.
     let n = app.library_len();
     press_filter(&mut app, 0, 1);
@@ -6432,6 +6439,12 @@ fn the_filter_column_works_with_the_mouse() {
     let (cx, cy) = center_of(&app, Hit::LibItem(0));
     mouse(&mut app, MouseEventKind::Down(MouseButton::Left), cx, cy);
     assert_eq!(app.library.focus, gloam_tui::app::LibFocus::List);
+    // Pointing at a box lights it but does not take the keys from the list.
+    render(&mut app);
+    let (fx, fy) = center_of(&app, Hit::LibFilter(2));
+    mouse(&mut app, MouseEventKind::Moved, fx, fy);
+    assert_eq!(app.library.focus, gloam_tui::app::LibFocus::List);
+    assert_eq!(app.library.filter_cursor, 2);
 }
 
 #[test]

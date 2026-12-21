@@ -2322,9 +2322,7 @@ impl App {
             KeyCode::Left | KeyCode::Char('h') if cards => self.lib_move(-1),
             KeyCode::Right | KeyCode::Char('l') if cards => self.lib_move(1),
             KeyCode::Left | KeyCode::Char('h') => self.lib_cycle_tab(-1),
-            KeyCode::Right | KeyCode::Char('l') if self.lib_filters().is_none() => {
-                self.lib_cycle_tab(1)
-            }
+            KeyCode::Right | KeyCode::Char('l') => self.lib_cycle_tab(1),
             KeyCode::Up | KeyCode::Char('k') => self.lib_move(-cols),
             KeyCode::Down | KeyCode::Char('j') => self.lib_move(cols),
             KeyCode::Home => self.lib_move(-(self.library.cursor as i32)),
@@ -3154,14 +3152,9 @@ impl App {
     fn on_library_mouse(&mut self, m: MouseEvent) {
         match m.kind {
             MouseEventKind::Moved | MouseEventKind::Drag(_) => match self.hit_at(m.column, m.row) {
-                Some(Hit::LibItem(i)) => {
-                    self.library.cursor = i;
-                    self.library.focus = LibFocus::List;
-                }
-                Some(Hit::LibFilter(i)) => {
-                    self.library.focus = LibFocus::Filters;
-                    self.library.filter_cursor = i;
-                }
+                // Pointing at things moves the highlight, never the keyboard focus.
+                Some(Hit::LibItem(i)) => self.library.cursor = i,
+                Some(Hit::LibFilter(i)) => self.library.filter_cursor = i,
                 _ => {}
             },
             MouseEventKind::Down(MouseButton::Left) => match self.hit_at(m.column, m.row) {

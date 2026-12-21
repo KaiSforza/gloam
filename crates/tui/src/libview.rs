@@ -160,7 +160,7 @@ impl Filters for CardFilter {
             },
             Group {
                 title: "Character",
-                labels: character_labels("Any"),
+                labels: character_labels("Neutral"),
                 radio: false,
             },
         ]
