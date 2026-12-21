@@ -50,3 +50,8 @@ export def skull [row: int, col: int] {
         [($row + 4) ($col + 1) "║║║║"]
     ]
 }
+
+# Move every piece of a figure right by dc columns, so something can be added on its left.
+export def shift [dc: int] {
+    each {|p| [$p.0 ($p.1 + $dc) $p.2] }
+}

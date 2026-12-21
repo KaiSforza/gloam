@@ -37,7 +37,7 @@ impl EnemySpec for ObsidianSentinel {
             "  ┗━━┳━━━━━┳━┛ ┗━━━━━━━━┛",
             "     ┃     ┃",
             "     ┃     ┃",
-            "     ╹     ╹",
+            "   ░▓╹▓░ ░▓╹▓░",
         ]
     }
     fn moves(&self) -> &'static [MoveDef] {
