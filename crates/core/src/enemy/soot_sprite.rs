@@ -21,7 +21,15 @@ impl EnemySpec for SootSprite {
         (20, 24)
     }
     fn art(&self) -> &'static [&'static str] {
-        &["  ·   ·", " ╭╮░", "╱░◉▒◉╲ ·", "╲░░▒╱╌·", "  · ·"]
+        &[
+            " ⠒  ┏━━━━┓",
+            "    ┃░░▒░┃⠔",
+            "    ┃◉░◉░┃  ✦",
+            "    ┃▓▒░░┃░▒",
+            "    ┗━╸ ╺┛ ░▒░",
+            "             ▒",
+            "      ·",
+        ]
     }
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[
