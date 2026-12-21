@@ -3,7 +3,9 @@
 use crate::app::{App, Hit, HitRegion, LIB_CARD_COLS, LIB_ROWS, LibFocus, LibTab};
 use crate::icons;
 use crate::libview::Mark;
-use crate::libview::{enemy_home, enemy_tier, reach_name, tier_name};
+use crate::libview::{
+    EffectItem, EffectKind, effect_kind_name, enemy_home, enemy_tier, reach_name, tier_name,
+};
 use crate::theme::{self, bold, fg};
 use crate::view::ancient_look::Pose;
 use crate::widgets::{
@@ -68,6 +70,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         LibTab::Ancients => draw_ancients(f, body, app),
         LibTab::Characters => draw_characters(f, body, app),
         LibTab::Incense => draw_incense(f, body, app),
+        LibTab::Effects => draw_effects(f, body, app),
     }
     f.render_widget(
         Paragraph::new(Line::styled(
@@ -76,15 +79,15 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
                     "up/down move   space or Enter: in, out, off   c clear   f or right back to the list   Esc back"
                 }
                 LibTab::Cards => {
-                    "Tab or 1-6 switch   arrows move   wheel scrolls   f filters   c clear   u upgraded cards   Esc back"
+                    "Tab or 1-7 switch   arrows move   wheel scrolls   f filters   c clear   u upgraded cards   Esc back"
                 }
-                LibTab::Relics | LibTab::Enemies | LibTab::Incense => {
-                    "Tab or 1-6 switch   arrows move   wheel scrolls   f filters   c clear   Esc back"
+                LibTab::Relics | LibTab::Enemies | LibTab::Incense | LibTab::Effects => {
+                    "Tab or 1-7 switch   arrows move   wheel scrolls   f filters   c clear   Esc back"
                 }
                 LibTab::Ancients => {
-                    "Tab or 1-6 switch   arrows move   Enter shows the whole picture   Esc back"
+                    "Tab or 1-7 switch   arrows move   Enter shows the whole picture   Esc back"
                 }
-                LibTab::Characters => "Tab or 1-6 switch   arrows move   Esc back",
+                LibTab::Characters => "Tab or 1-7 switch   arrows move   Esc back",
             },
             fg(theme::DIM),
         ))
@@ -585,8 +588,8 @@ fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
     );
 }
 
-/// The ancient's whole picture, full screen, with its weather and its idle motions. Any key
-/// or click goes back.
+/// The ancient's whole picture, full screen, with its weather and its idle motions. Esc,
+/// Enter, Backspace, `q`, Space or a click goes back.
 fn draw_ancient_art(f: &mut Frame, area: Rect, app: &App) {
     let Some(&who) = Ancient::ALL.get(app.library.cursor) else {
         return;
@@ -762,6 +765,98 @@ fn draw_incense(f: &mut Frame, area: Rect, app: &mut App) {
         ),
         fg(theme::DIM),
     ));
+    f.render_widget(
+        Paragraph::new(lines).wrap(Wrap { trim: false }),
+        Rect::new(
+            inner.x + 2,
+            inner.y + 1,
+            inner.width.saturating_sub(4),
+            inner.height.saturating_sub(1),
+        ),
+    );
+}
+
+// ---- effects --------------------------------------------------------------
+
+fn draw_effects(f: &mut Frame, area: Rect, app: &mut App) {
+    let (list, detail) = split_list_and_detail(area);
+    let all = app.library_effects();
+    if all.is_empty() {
+        f.render_widget(
+            Paragraph::new(Line::styled(
+                "No effect matches these filters.",
+                fg(theme::DIM),
+            )),
+            list,
+        );
+        return;
+    }
+    let rows = all
+        .iter()
+        .map(|e| {
+            let (icon, color) = match e {
+                EffectItem::Status(s) => (icons::status_glyphs(*s), theme::status_color(*s)),
+                EffectItem::Word(_) => ("  ".to_string(), theme::ACCENT),
+            };
+            (
+                format!("{icon} {}", e.name()),
+                effect_kind_name(e.kind()).to_string(),
+                color,
+            )
+        })
+        .collect();
+    draw_list(f, list, app, rows);
+
+    let Some(&effect) = all.get(app.library.cursor) else {
+        return;
+    };
+    let block = detail_block(effect.name());
+    let inner = block.inner(detail);
+    f.render_widget(block, detail);
+
+    let width = inner.width.saturating_sub(4) as usize;
+    let mut head = Vec::new();
+    if let EffectItem::Status(s) = effect {
+        for (glyph, color) in icons::status(s) {
+            head.push(Span::styled(format!("{glyph} "), bold(color)));
+        }
+    }
+    head.push(Span::styled(
+        effect_kind_name(effect.kind()),
+        bold(match effect.kind() {
+            EffectKind::Debuff => theme::BAD,
+            EffectKind::Buff => theme::GOOD,
+            EffectKind::PowerCard => theme::POWER,
+            EffectKind::CardWord => theme::ACCENT,
+        }),
+    ));
+    let mut lines = vec![Line::from(head), Line::raw("")];
+    lines.extend(
+        crate::widgets::wrap_text(effect.explain(), width)
+            .into_iter()
+            .map(|l| crate::widgets::keyworded(&l, fg(theme::TEXT))),
+    );
+    if let EffectItem::Status(s) = effect {
+        let mut notes: Vec<String> = Vec::new();
+        if s.decays() {
+            notes.push("Counts down by 1 at the end of its owner's turn.".to_string());
+        }
+        if s.spec().signed() {
+            notes.push("Can go below zero, and then it is a debuff.".to_string());
+        }
+        let example = s.describe(3);
+        if example != s.explain() {
+            notes.push(format!("At 3: {example}"));
+        }
+        if !notes.is_empty() {
+            lines.push(Line::raw(""));
+        }
+        for n in notes {
+            for l in crate::widgets::wrap_text(&n, width) {
+                lines.push(Line::styled(l, fg(theme::DIM)));
+            }
+        }
+    }
     f.render_widget(
         Paragraph::new(lines).wrap(Wrap { trim: false }),
         Rect::new(

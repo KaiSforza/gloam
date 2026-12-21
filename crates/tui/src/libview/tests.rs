@@ -227,3 +227,66 @@ fn incense_filter_by_reach_and_owner() {
     assert_eq!(groups[0].labels.len(), REACHES.len());
     assert!(IncenseId::ALL.iter().all(|i| REACHES.contains(&i.reach())));
 }
+
+#[test]
+fn every_status_and_card_word_is_listed_once_and_sorted_into_a_kind() {
+    let all = EffectItem::all();
+    // Every status, and every card word that is not also a status.
+    assert!(
+        Status::ALL
+            .iter()
+            .all(|s| all.contains(&EffectItem::Status(*s)))
+    );
+    let words = all
+        .iter()
+        .filter(|e| matches!(e, EffectItem::Word(_)))
+        .count();
+    let tied = Keyword::ALL
+        .iter()
+        .filter(|k| {
+            Status::ALL
+                .iter()
+                .any(|s| Keyword::of_status(*s) == Some(**k))
+        })
+        .count();
+    assert_eq!(words, Keyword::ALL.len() - tied);
+    assert_eq!(all.len(), Status::ALL.len() + words);
+    for e in &all {
+        assert!(!e.name().is_empty() && !e.explain().is_empty(), "{e:?}");
+        assert_eq!(all.iter().filter(|o| *o == e).count(), 1, "{e:?}");
+    }
+    assert_eq!(EffectItem::Status(Status::Weak).kind(), EffectKind::Debuff);
+    assert_eq!(
+        EffectItem::Status(Status::Strength).kind(),
+        EffectKind::Buff
+    );
+    assert_eq!(
+        EffectItem::Status(Status::Murk).kind(),
+        EffectKind::PowerCard
+    );
+    assert_eq!(
+        EffectItem::Word(Keyword::Exhaust).kind(),
+        EffectKind::CardWord
+    );
+}
+
+#[test]
+fn effects_filter_by_kind() {
+    assert_eq!(EffectFilter::default().apply(), EffectItem::all());
+    let mut f = EffectFilter::default();
+    f.press(0, 1);
+    let bad = f.apply();
+    assert!(!bad.is_empty() && bad.iter().all(|e| e.kind() == EffectKind::Debuff));
+    // Debuffs out: everything else stays.
+    f.press(0, 1);
+    assert_eq!(f.apply().len(), EffectItem::all().len() - bad.len());
+    // Buffs and card words in: either.
+    let mut g = EffectFilter::default();
+    g.press(0, 0);
+    g.press(0, 3);
+    assert!(
+        g.apply()
+            .iter()
+            .all(|e| matches!(e.kind(), EffectKind::Buff | EffectKind::CardWord))
+    );
+}

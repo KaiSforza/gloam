@@ -6,7 +6,9 @@ use crate::cardview::CardView;
 use crate::combat_ui::CombatUi;
 use crate::historyview::HistoryView;
 use crate::icons;
-use crate::libview::{self, CardFilter, EnemyFilter, Filters, IncenseFilter, RelicFilter};
+use crate::libview::{
+    self, CardFilter, EffectFilter, EnemyFilter, Filters, IncenseFilter, RelicFilter,
+};
 use crate::store::{RunSummary, SavedRun};
 use crate::theme;
 use gloam_core::ancient::{Gain, Tier};
@@ -254,16 +256,18 @@ pub enum LibTab {
     Ancients,
     Characters,
     Incense,
+    Effects,
 }
 
 impl LibTab {
-    pub const ALL: [LibTab; 6] = [
+    pub const ALL: [LibTab; 7] = [
         LibTab::Cards,
         LibTab::Relics,
         LibTab::Enemies,
         LibTab::Ancients,
         LibTab::Characters,
         LibTab::Incense,
+        LibTab::Effects,
     ];
 
     pub fn name(self) -> &'static str {
@@ -274,6 +278,7 @@ impl LibTab {
             LibTab::Ancients => "Ancients",
             LibTab::Characters => "Characters",
             LibTab::Incense => "Incense",
+            LibTab::Effects => "Effects",
         }
     }
 
@@ -285,6 +290,7 @@ impl LibTab {
             LibTab::Ancients => gloam_core::ancient::Ancient::ALL.len(),
             LibTab::Characters => gloam_core::character::Character::ALL.len(),
             LibTab::Incense => gloam_core::incense::IncenseId::ALL.len(),
+            LibTab::Effects => crate::libview::EffectItem::all().len(),
         }
     }
 
@@ -310,12 +316,17 @@ pub struct LibraryState {
     pub enemies: EnemyFilter,
     /// Which incense are shown.
     pub incense: IncenseFilter,
+    /// Which statuses and card words are shown.
+    pub effects: EffectFilter,
     /// Whether the keys move in the list or in the filter column.
     pub focus: LibFocus,
     /// The highlighted item of the filter column (index into [`libview::items`]).
     pub filter_cursor: usize,
     /// The selected ancient's whole picture is showing, full screen.
     pub art: bool,
+    /// The entry a click last chose; a second click on it does more (opens the picture).
+    /// Pointing alone never sets it.
+    pub picked: Option<usize>,
 }
 
 /// Which part of the library the keys act on.
@@ -693,9 +704,11 @@ impl App {
                 relics: RelicFilter::default(),
                 enemies: EnemyFilter::default(),
                 incense: IncenseFilter::default(),
+                effects: EffectFilter::default(),
                 focus: LibFocus::List,
                 filter_cursor: 0,
                 art: false,
+                picked: None,
             },
             deck_view: CardView::default(),
             history: HistoryState::default(),
@@ -1898,9 +1911,11 @@ impl App {
             relics: RelicFilter::default(),
             enemies: EnemyFilter::default(),
             incense: IncenseFilter::default(),
+            effects: EffectFilter::default(),
             focus: LibFocus::List,
             filter_cursor: 0,
             art: false,
+            picked: None,
         };
         self.mode = Mode::Library;
     }
@@ -2197,6 +2212,11 @@ impl App {
         self.library.incense.apply()
     }
 
+    /// The library's statuses and card words, filtered.
+    pub fn library_effects(&self) -> Vec<crate::libview::EffectItem> {
+        self.library.effects.apply()
+    }
+
     /// How many things the open library tab lists.
     pub fn library_len(&self) -> usize {
         match self.library.tab {
@@ -2204,6 +2224,7 @@ impl App {
             LibTab::Relics => self.library_relics().len(),
             LibTab::Enemies => self.library_enemies().len(),
             LibTab::Incense => self.library_incense().len(),
+            LibTab::Effects => self.library_effects().len(),
             LibTab::Ancients | LibTab::Characters => self.library.tab.len(),
         }
     }
@@ -2215,6 +2236,7 @@ impl App {
             LibTab::Relics => Some(&self.library.relics),
             LibTab::Enemies => Some(&self.library.enemies),
             LibTab::Incense => Some(&self.library.incense),
+            LibTab::Effects => Some(&self.library.effects),
             LibTab::Ancients | LibTab::Characters => None,
         }
     }
@@ -2225,6 +2247,7 @@ impl App {
             LibTab::Relics => Some(&mut self.library.relics),
             LibTab::Enemies => Some(&mut self.library.enemies),
             LibTab::Incense => Some(&mut self.library.incense),
+            LibTab::Effects => Some(&mut self.library.effects),
             LibTab::Ancients | LibTab::Characters => None,
         }
     }
@@ -2302,6 +2325,7 @@ impl App {
             focus: LibFocus::List,
             filter_cursor: 0,
             art: false,
+            picked: None,
             ..self.library
         };
     }
@@ -2345,6 +2369,7 @@ impl App {
             KeyCode::Char('4') => self.lib_set_tab(LibTab::Ancients),
             KeyCode::Char('5') => self.lib_set_tab(LibTab::Characters),
             KeyCode::Char('6') => self.lib_set_tab(LibTab::Incense),
+            KeyCode::Char('7') => self.lib_set_tab(LibTab::Effects),
             KeyCode::Enter if self.library.tab == LibTab::Ancients => self.library.art = true,
             KeyCode::Char('c') => self.lib_clear_filters(),
             // `f` flips between the list and the filter column.
@@ -3207,10 +3232,12 @@ impl App {
             },
             MouseEventKind::Down(MouseButton::Left) => match self.hit_at(m.column, m.row) {
                 Some(Hit::LibTab(i)) => self.lib_set_tab(LibTab::ALL[i.min(LibTab::ALL.len() - 1)]),
-                // A second click on the selected ancient opens their picture.
+                // A second click on the same ancient opens their picture. Pointing at one
+                // does not count as the first.
                 Some(Hit::LibItem(i)) => {
                     self.library.art =
-                        self.library.tab == LibTab::Ancients && i == self.library.cursor;
+                        self.library.tab == LibTab::Ancients && self.library.picked == Some(i);
+                    self.library.picked = Some(i);
                     self.library.cursor = i;
                     self.library.focus = LibFocus::List;
                 }

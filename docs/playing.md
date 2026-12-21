@@ -49,33 +49,35 @@ the seed field, so Start replays it. The game-over screen also leads back to the
 
 ### Library
 
-Six tabs: Cards (all of them, drawn as real cards with their rarity), Relics (icon,
+Seven tabs: Cards (all of them, drawn as real cards with their rarity), Relics (icon,
 rarity, text, and where they come from: elites and shops, a boss, or which ancient offers
 them), Enemies (art, HP, every move, which act and place they belong to, and which fights
 they appear in), Ancients (their emblem, act, bosses, and every gift and bargain they
 can offer) and Characters (each one drawn whole, with their health, energy, starting relic
-and starting deck) and Incense (what each does, who it reaches, and whose it is).
-Everything is visible from the start; nothing has to be discovered
-first. Prices are not shown.
+and starting deck), Incense (what each does, who it reaches, and whose it is) and Effects
+(every status and card word, such as Poison or Exhaust, with what it does and what kind it
+is). Everything is visible from the start; nothing has to be discovered first. Shop prices
+are not shown.
 
 On the Ancients tab, Enter (or the "See the whole picture" button, or a second click on
 the selected ancient) shows that ancient's whole picture full screen, with its weather and
-idle motion, as on the offer screen but without the offers. Esc, Enter, or any click
-goes back to the list.
+idle motion, as on the offer screen but without the offers. Esc, Enter, Backspace, `q`,
+Space or any mouse click goes back to the list; other keys do nothing. A second click
+only counts on the same ancient you clicked, so pointing at one is not the first click.
 
-Tab or `1`-`6` switch tabs, arrows move, the wheel scrolls the list, Esc or
+Tab or `1`-`7` switch tabs, arrows move, the wheel scrolls the list, Esc or
 right-click goes back. The cards are five across.
 
-Cards, Relics, Enemies and Incense have a filter column on the left. Every item in it is a box
-with three states: off (it does nothing), in (keep only things with it; several ins mean
-any of them) and out (drop things with it). Click a box, or press space or Enter on it,
-to step through off, in and out. Groups combine, so "Attack in, Rare out" is the attacks
-that are not rare. The Sort group is radio buttons instead: one is always chosen. `f`
-moves the keys into the column and back, or press Left from the first card of any row of
-cards (or from a relic or enemy list); up and down move, Right goes back to the list.
-Pointing at a box only lights it; click it to press it. "Neutral" in the character group
-is the cards that belong to no character. `c` puts every box back to off, and a sort stays. The
-count under the cursor follows what is shown.
+Cards, Relics, Enemies, Incense and Effects have a filter column on the left. Every item
+in it is a box with three states: off (it does nothing), in (keep only things with it;
+several ins mean any of them) and out (drop things with it). Click a box, or press space
+or Enter on it, to step through off, in and out. Groups combine, so "Attack in, Rare out"
+is the attacks that are not rare. The Sort group is radio buttons instead: one is always
+chosen. `f` moves the keys into the column and back, or press Left from the first card of
+any row of cards (or from any list that has a column); up and down move, Right goes back
+to the list. Pointing at a box only lights it; click it to press it. "Neutral" in the
+character group is the cards that belong to no character. `c` puts every box back to off,
+and a sort stays. The count under the cursor follows what is shown.
 
 | Tab     | Sort                              | Boxes                            |
 | ------- | --------------------------------- | -------------------------------- |
@@ -83,6 +85,7 @@ count under the cursor follows what is shown.
 | Relics  |                                   | Rarity, belongs to, offered by   |
 | Enemies | Default, name, HP                 | Place, tier                      |
 | Incense |                                   | Who it reaches, belongs to       |
+| Effects |                                   | Kind: buff, debuff, power, word  |
 
 ### Run history
 

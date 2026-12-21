@@ -11,8 +11,10 @@ use gloam_core::character::Character;
 use gloam_core::encounter::EncounterId;
 use gloam_core::enemy::EnemyKind;
 use gloam_core::incense::{IncenseId, Reach};
+use gloam_core::keyword::Keyword;
 use gloam_core::relic::{Rarity, RelicId};
 use gloam_core::rewards::RoomKind;
+use gloam_core::status::Status;
 
 const RARITIES: [Rarity; 5] = [
     Rarity::Starter,
@@ -492,6 +494,123 @@ impl IncenseFilter {
             .into_iter()
             .filter(|i| self.reach.allows(index_of(&REACHES, &i.reach())))
             .filter(|i| self.who.allows(character_index(i.character())))
+            .collect()
+    }
+}
+
+// ---- effects -------------------------------------------------------------
+
+/// What an entry of the Effects tab is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EffectItem {
+    /// A status a creature can carry.
+    Status(Status),
+    /// A word of card text that is not a status: Exhaust, Grow, Block.
+    Word(Keyword),
+}
+
+/// What kind of effect it is, for the filter.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EffectKind {
+    Buff,
+    Debuff,
+    /// What a Power card leaves running.
+    PowerCard,
+    CardWord,
+}
+
+const EFFECT_KINDS: [EffectKind; 4] = [
+    EffectKind::Buff,
+    EffectKind::Debuff,
+    EffectKind::PowerCard,
+    EffectKind::CardWord,
+];
+
+pub fn effect_kind_name(kind: EffectKind) -> &'static str {
+    match kind {
+        EffectKind::Buff => "Buff",
+        EffectKind::Debuff => "Debuff",
+        EffectKind::PowerCard => "Power card",
+        EffectKind::CardWord => "Card word",
+    }
+}
+
+impl EffectItem {
+    /// Every status, then every card word that no status already explains.
+    pub fn all() -> Vec<EffectItem> {
+        Status::ALL
+            .into_iter()
+            .map(EffectItem::Status)
+            .chain(
+                Keyword::ALL
+                    .into_iter()
+                    .filter(|k| {
+                        !Status::ALL
+                            .into_iter()
+                            .any(|s| Keyword::of_status(s) == Some(*k))
+                    })
+                    .map(EffectItem::Word),
+            )
+            .collect()
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            EffectItem::Status(s) => s.name(),
+            EffectItem::Word(k) => k.name(),
+        }
+    }
+
+    pub fn explain(self) -> &'static str {
+        match self {
+            EffectItem::Status(s) => s.explain(),
+            EffectItem::Word(k) => k.explain(),
+        }
+    }
+
+    pub fn kind(self) -> EffectKind {
+        match self {
+            EffectItem::Status(s) if s.is_debuff() => EffectKind::Debuff,
+            EffectItem::Status(s) if s.is_power() => EffectKind::PowerCard,
+            EffectItem::Status(_) => EffectKind::Buff,
+            EffectItem::Word(_) => EffectKind::CardWord,
+        }
+    }
+}
+
+/// Which statuses and card words the library shows.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct EffectFilter {
+    pub kind: Marks,
+}
+
+impl Filters for EffectFilter {
+    fn groups(&self) -> Vec<Group> {
+        vec![Group {
+            title: "Kind",
+            labels: labels(&EFFECT_KINDS, effect_kind_name),
+            radio: false,
+        }]
+    }
+
+    fn mark(&self, _group: usize, item: usize) -> Mark {
+        self.kind.get(item)
+    }
+
+    fn press(&mut self, _group: usize, item: usize) {
+        self.kind.cycle(item);
+    }
+
+    fn clear(&mut self) {
+        self.kind.clear();
+    }
+}
+
+impl EffectFilter {
+    pub fn apply(&self) -> Vec<EffectItem> {
+        EffectItem::all()
+            .into_iter()
+            .filter(|e| self.kind.allows(index_of(&EFFECT_KINDS, &e.kind())))
             .collect()
     }
 }

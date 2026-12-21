@@ -2633,12 +2633,31 @@ fn the_characters_tab_shows_each_character_whole() {
         assert!(text.contains(who.tagline()), "{who:?}");
         assert!(text.contains(who.starter_relic().name()), "{who:?}");
         assert!(text.contains("Starting deck (12 cards)"), "{who:?}");
-        // The whole figure: the first and the last row of the art are both on screen.
-        let art = who.art();
-        let first = art[0].trim();
-        let last = art.last().unwrap().trim();
-        assert!(text.contains(first), "{who:?}: top of the art\n{text}");
-        assert!(text.contains(last), "{who:?}: bottom of the art\n{text}");
+        assert!(
+            text.contains(&format!("Health  {}", who.spec().starting_hp())),
+            "{who:?}"
+        );
+        assert!(
+            text.contains(&format!("Energy  {} a turn", who.base_energy())),
+            "{who:?}"
+        );
+        // Every card of the deck, with how many.
+        let deck = who.starter_deck();
+        for id in &deck {
+            let n = deck.iter().filter(|c| *c == id).count();
+            assert!(
+                text.contains(&format!("{n}× {}", id.def().name)),
+                "{who:?}: {} x{n}\n{text}",
+                id.def().name
+            );
+        }
+        // The whole figure, every row of it, head to hem.
+        for (y, row) in who.art().iter().enumerate() {
+            assert!(
+                text.contains(row.trim()),
+                "{who:?}: row {y} of the art is missing\n{text}"
+            );
+        }
     }
     // It has no filter column.
     assert!(!render(&mut app).contains("Filters"));
@@ -2663,9 +2682,30 @@ fn enter_on_an_ancient_opens_their_whole_picture_and_a_key_closes_it() {
         "{text}"
     );
     assert!(text.contains("Sethe, Gravewarden"), "{text}");
+    // The picture itself is under the banner, not just the words.
+    let art = gloam_core::ancient::Ancient::ALL[1].art();
+    let row = art
+        .iter()
+        .map(|r| r.trim())
+        .find(|r| r.chars().count() > 6)
+        .unwrap();
+    assert!(
+        text.lines().skip(3).any(|l| l.contains(row)),
+        "the picture is not drawn: {row:?}\n{text}"
+    );
     // Keys that do something else in the library do nothing here, except the ways out.
     ch(&mut app, '1');
     assert!(app.library.art && app.library.tab == LibTab::Ancients);
+    // Nor does the pointer: it keeps the choice it had.
+    for kind in [
+        MouseEventKind::Moved,
+        MouseEventKind::Drag(MouseButton::Left),
+        MouseEventKind::ScrollDown,
+    ] {
+        mouse(&mut app, kind, 40, 12);
+    }
+    assert!(app.library.art);
+    assert_eq!(app.library.cursor, 1);
     key(&mut app, KeyCode::Esc);
     assert!(!app.library.art);
     assert_eq!(
@@ -2689,11 +2729,14 @@ fn the_ancients_picture_opens_from_its_button_and_from_a_second_click() {
     // Any click goes back.
     mouse(&mut app, MouseEventKind::Down(MouseButton::Left), 5, 5);
     assert!(!app.library.art);
-    // A click on the selected ancient opens it too; on another, it only selects.
+    // Pointing at an ancient is not the first click: that only selects them; a second
+    // click on the same one opens the picture.
     render(&mut app);
     let (lx, ly) = center_of(&app, Hit::LibItem(2));
-    mouse(&mut app, MouseEventKind::Down(MouseButton::Left), lx, ly);
+    mouse(&mut app, MouseEventKind::Moved, lx, ly);
     assert!(!app.library.art && app.library.cursor == 2);
+    mouse(&mut app, MouseEventKind::Down(MouseButton::Left), lx, ly);
+    assert!(!app.library.art, "the first click only selects");
     render(&mut app);
     mouse(&mut app, MouseEventKind::Down(MouseButton::Left), lx, ly);
     assert!(app.library.art);
@@ -6768,4 +6811,49 @@ fn the_incense_tab_lists_every_incense_and_filters_them() {
     assert!(app.library_incense().iter().all(|i| i.verb() == "Throw"));
     ch(&mut app, 'c');
     assert_eq!(app.library_len(), all);
+}
+
+#[test]
+fn the_effects_tab_explains_every_status_and_card_word() {
+    use gloam_tui::libview::EffectItem;
+    let mut app = App::main_menu(seed());
+    ch(&mut app, '2');
+    key(&mut app, KeyCode::Enter);
+    ch(&mut app, '7');
+    assert_eq!(app.library.tab, LibTab::Effects);
+    let all = EffectItem::all();
+    assert_eq!(app.library_len(), all.len());
+    for (i, e) in all.iter().enumerate() {
+        app.library.cursor = i;
+        let text = render(&mut app);
+        assert!(
+            text.contains(e.name()),
+            "{e:?}
+{text}"
+        );
+        // The first words of what it does are in the detail.
+        let words = e.explain().split_whitespace().take(3).collect::<Vec<_>>();
+        assert!(
+            words.iter().all(|w| text.contains(w)),
+            "{e:?}: {words:?}
+{text}"
+        );
+    }
+    let text = render(&mut app);
+    assert!(
+        text.contains("Kind") && text.contains("Card word"),
+        "{text}"
+    );
+    // Only the debuffs.
+    app.library.cursor = 5;
+    press_filter(&mut app, 0, 1);
+    assert_eq!(app.library.cursor, 0);
+    assert!(
+        app.library_effects()
+            .iter()
+            .all(|e| e.kind() == gloam_tui::libview::EffectKind::Debuff)
+    );
+    let text = render(&mut app);
+    assert!(text.contains("Debuff") && text.contains("Weak"), "{text}");
+    assert!(!text.contains("Exhaust"), "{text}");
 }
