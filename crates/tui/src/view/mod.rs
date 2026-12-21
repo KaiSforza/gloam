@@ -4,6 +4,7 @@
 mod ancient;
 mod ancient_look;
 pub use ancient_look::PLANT_MS;
+mod backdrop;
 mod combat;
 mod controls;
 mod emblem;
@@ -113,6 +114,12 @@ fn draw_screen(app: &mut App, f: &mut Frame) {
         return;
     }
     let [top, body] = Layout::vertical([Constraint::Length(1), Constraint::Min(0)]).areas(area);
+    backdrop::draw(
+        f,
+        body,
+        app.run.act,
+        app.anim.enabled().then_some(app.clock),
+    );
     draw_top_bar(f, top, app);
     app.anchors.bounds = area;
 

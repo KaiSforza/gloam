@@ -1314,6 +1314,55 @@ fn render_buf(app: &mut App) -> Buffer {
     terminal.backend().buffer().clone()
 }
 
+#[test]
+fn the_biome_backdrops_are_dim_and_fade_above_the_hand() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    let mut palettes = Vec::new();
+    for act in 1..=3 {
+        app.run.act = act;
+        let buffer = render_buf(&mut app);
+        let edge = buffer[(8, 13)].bg;
+        let Color::Rgb(r, g, b) = edge else {
+            panic!("act {act} is missing its backdrop");
+        };
+        assert!((1..=36).contains(&r.max(g).max(b)), "act {act}: {edge:?}");
+        palettes.push(edge);
+        for y in 25..H {
+            assert_eq!(buffer[(0, y)].bg, Color::Rgb(0, 0, 0), "row {y}");
+        }
+    }
+    assert_ne!(palettes[0], palettes[1]);
+    assert_ne!(palettes[1], palettes[2]);
+    assert_ne!(palettes[0], palettes[2]);
+}
+
+#[test]
+fn biome_backdrops_move_without_animating_the_bottom_controls() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    let side = |buffer: &Buffer| {
+        (8..21)
+            .flat_map(|y| (2..27).map(move |x| buffer[(x, y)].bg))
+            .collect::<Vec<_>>()
+    };
+    for act in 1..=3 {
+        app.run.act = act;
+        app.set_anim_speed(AnimSpeed::Off);
+        let still = render_buf(&mut app);
+        app.tick(4_000);
+        assert_eq!(side(&still), side(&render_buf(&mut app)));
+
+        app.set_anim_speed(AnimSpeed::Normal);
+        let before = render_buf(&mut app);
+        app.tick(4_000);
+        let after = render_buf(&mut app);
+        assert_ne!(side(&before), side(&after), "act {act}");
+        let bottom = usize::from(25 * W);
+        assert_eq!(&before.content()[bottom..], &after.content()[bottom..]);
+    }
+}
+
 /// How many cells show `symbol` in `color`.
 fn count_fg(buf: &Buffer, symbol: &str, color: Color) -> usize {
     (0..H)
