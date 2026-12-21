@@ -94,7 +94,8 @@ fn do_commands(path: &str, args: &[String]) -> Result<(), String> {
         }
     }
     let mut failure = None;
-    for c in &commands {
+    let mut paused = false;
+    for (n, c) in commands.iter().enumerate() {
         match game.apply(c) {
             Ok(said) => {
                 println!("> {c}");
@@ -106,6 +107,12 @@ fn do_commands(path: &str, args: &[String]) -> Result<(), String> {
                             .collect::<Vec<_>>()
                             .join("\n")
                     );
+                }
+                // The enemies will do something else now: a batch that carries on would be
+                // playing on a plan that is out of date. Stop so the screen can be read.
+                if said.contains(gloam_tui::play::INTENTS_CHANGED) && n + 1 < commands.len() {
+                    paused = true;
+                    break;
                 }
             }
             Err(e) => {
@@ -119,6 +126,11 @@ fn do_commands(path: &str, args: &[String]) -> Result<(), String> {
     // did not run.
     if let Some(f) = &failure {
         println!("! stopped at {f} (the commands after it did not run)");
+    }
+    if paused {
+        println!(
+            "! paused: enemy intents changed. The commands after it did not run; read the screen and plan again."
+        );
     }
     finish(&game);
     match failure {

@@ -60,6 +60,9 @@ seed and commands):
 Looking only:
   deck  relics  incense  piles  map  log [N]  help";
 
+/// What a command says when it changes what the enemies are about to do.
+pub const INTENTS_CHANGED: &str = "! enemy intents changed";
+
 /// The character named by `name` ("haunter", "keeper", or "witch"; partial names work).
 pub fn parse_character(name: &str) -> Option<Character> {
     let name = name.to_lowercase();
@@ -211,7 +214,7 @@ impl Game {
                 .collect();
             if !changed.is_empty() {
                 said.push(format!(
-                    "! enemy intents changed, read them again: {}",
+                    "{INTENTS_CHANGED}, read them again: {}",
                     changed.join("; ")
                 ));
             }
