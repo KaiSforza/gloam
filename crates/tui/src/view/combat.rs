@@ -9,10 +9,10 @@ use crate::view::controls::{CONTROLS_H, draw_controls};
 use crate::view::hand::{blit, layout};
 use crate::widgets::{
     CARD_H, CARD_W, CardLook, CardRows, EYE, TipSide, Tone, card_rows, centered, draw_card_tooltip,
-    enemy_art, enemy_lines, player_lines_blinking, render_card, status_lines,
+    enemy_art, enemy_lines, player_lines_posed, portrait_width, render_card, status_lines,
 };
 use gloam_core::card::CardRef;
-use gloam_core::character::Character;
+use gloam_core::character::{Character, Pose};
 use gloam_core::combat::{Combat, Phase};
 use gloam_core::enemy::{EnemyKind, EnemyMove};
 use gloam_core::event::Combatant;
@@ -106,6 +106,16 @@ fn draw_stage(
             statuses: anim.statuses(who, &c.player.statuses),
             lift: anim.lift(who),
             blink: anim.blink(who),
+            pose: if ui.is_over() && !anim.busy() {
+                // The fight is done and has played out: you stand over it, or lie in it.
+                if c.player.hp > 0 {
+                    Pose::Victory
+                } else {
+                    Pose::Defeated
+                }
+            } else {
+                anim.pose(who)
+            },
         },
         anim.flash(who),
     );
@@ -200,7 +210,11 @@ const BAR_W: usize = 16;
 /// own shape (every line shifts by the same amount).
 fn center_block(lines: Vec<Line<'static>>, width: u16) -> Vec<Line<'static>> {
     let widest = lines.iter().map(|l| l.width()).max().unwrap_or(0) as u16;
-    let pad = width.saturating_sub(widest) / 2;
+    indent(lines, width.saturating_sub(widest) / 2)
+}
+
+/// `lines`, every one moved `pad` columns right.
+fn indent(lines: Vec<Line<'static>>, pad: u16) -> Vec<Line<'static>> {
     lines
         .into_iter()
         .map(|mut l| {
@@ -291,7 +305,12 @@ struct PlayerShown {
     lift: usize,
     /// Its eyes are shut.
     blink: bool,
+    /// What it is doing.
+    pose: Pose,
 }
+
+/// How far a pose may reach past the panel on the right, as when it strikes.
+const POSE_OVERHANG: u16 = 8;
 
 fn draw_player(
     f: &mut Frame,
@@ -307,14 +326,28 @@ fn draw_player(
         statuses,
         lift,
         blink,
+        pose,
     } = shown;
     let p = &c.player;
     let tone = flash.map_or(Tone::Normal, Tone::Flash);
-    let mut lines = stack(
-        Vec::new(),
-        center_block(player_lines_blinking(character, tone, blink), rect.width),
-        lift,
+    // Every pose stands where the character stands when it is standing there; a pose
+    // that reaches out (a strike) carries on past the panel's edge.
+    let pad = rect.width.saturating_sub(portrait_width(character) as u16) / 2;
+    let art = indent(player_lines_posed(character, pose, tone, blink), pad);
+    let wide = Rect::new(
+        rect.x,
+        rect.y,
+        (rect.width + POSE_OVERHANG).min(f.area().right().saturating_sub(rect.x)),
+        TOP_H as u16,
     );
+    f.render_widget(Paragraph::new(stack(Vec::new(), art, lift)), wide);
+    let below = Rect::new(
+        rect.x,
+        rect.y + TOP_H as u16,
+        rect.width,
+        rect.height.saturating_sub(TOP_H as u16),
+    );
+    let mut lines: Vec<Line<'static>> = Vec::new();
     lines.push(health_bar(hp, p.max_hp, block, 0, None));
     lines.push(hp_number(hp, p.max_hp));
     // Energy has its own box in the controls row; this row keeps the panel lined up with
@@ -326,7 +359,7 @@ fn draw_player(
     {
         lines.push(l.alignment(Alignment::Center));
     }
-    f.render_widget(Paragraph::new(lines), rect);
+    f.render_widget(Paragraph::new(lines), below);
 }
 
 fn draw_mush(

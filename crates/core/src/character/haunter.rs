@@ -24,51 +24,9 @@ impl CharacterSpec for Haunter {
     fn starter_relic(&self) -> RelicId {
         RelicId::PaleWick
     }
-    /// Seen from the side, facing right (towards the enemies), with a short muzzle
-    /// and a hand reaching out from the cloak.
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            " ╲╷    ╲╷           ",
-            "  ╲┤    ╲ │         ",
-            "   ╲╲     ╲╲        ",
-            "    ▟██▜╲           ",
-            "   ▐██╲─◉╲▄▄▄       ",
-            "   ▐█▓▒░     ╲      ",
-            "    ▀█▓▒╲────╯      ",
-            "   ▄█▓▒░╲╲──╼       ",
-            "   ▟██▓▒░ ╲╱        ",
-            "  ▟███▓▒░░          ",
-            "  ▐███▓▒▒░          ",
-            " ▟████▓▒▒░░         ",
-            " ▐████▓▓▒▒░         ",
-            "▟█████▓▓▒▒░░        ",
-            "▐█████▓▓▒▒░░        ",
-            "░▒▓███▓▒▒░░░   ·    ",
-            "░╱ ░╲╱ ░╲ ╱░        ",
-            " ·  ╲╱     ·        ",
-        ]
-    }
-    /// N antlers, F face, V shadow, E eye, C cloak, A reaching hand, T tatters.
-    fn art_parts(&self) -> &'static [&'static str] {
-        &[
-            " NN    NN           ",
-            "  NN    N N         ",
-            "   NN     NN        ",
-            "    CCCFF           ",
-            "   CCCVVEFFFF       ",
-            "   CCVVV     F      ",
-            "    CCCCFFFFFF      ",
-            "   CCCCCCAAAA       ",
-            "   CCCCCC CC        ",
-            "  CCCCCCCC          ",
-            "  CCCCCCCC          ",
-            " CCCCCCCCCC         ",
-            " CCCCCCCCCC         ",
-            "CCCCCCCCCCCC        ",
-            "CCCCCCCCCCCC        ",
-            "TTTTTTTTTTTT   T    ",
-            "TT TTT TT TT        ",
-            " T  TT     T        ",
-        ]
+    /// Seen from the side, facing right (towards the enemies). The letters in the poses:
+    /// N antlers, F face, V shadow, E eye, C cloak, A reaching hand, T tatters, S sparks.
+    fn poses(&self) -> &'static str {
+        include_str!("haunter.poses")
     }
 }

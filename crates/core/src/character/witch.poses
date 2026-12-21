@@ -1,0 +1,456 @@
+[normal]
+        ╭──╴
+       ╭╯▓╲
+      ╱▓▓▓▒╲
+   ╶━━┷━━━━┷━━━╸
+      ▐▓ ◉╲    ╭─╮
+      ▐▓▒░ ╲   ╰┬╯
+     ▄▓▓▒░╭╯    │
+    ▟▓▓▓▒╲──────┤
+    ▟▓▓▓▒░      │
+   ▟▓▓▓▓▒░      │
+   ▐▓▓▓▓▒▒░     │
+  ▟▓▓▓▓▓▒▒░░    │
+  ▐▓▓▓▓▓▒▒░░    │
+ ▟▓▓▓▓▓▓▒▒░░░   │
+ ▐▓▓▓▓▓▓▒▒░░░   │
+▟▓▓▒▒▒▒▒▒▒░░░░  │
+╱▒╲▒╱░╲▒╱░╲▒╱   │
+                ╵
+--
+        HHHH
+       HHHH
+      HHHHHH
+   HHHHHHHHHHHHH
+      CC EF    MMM
+      CCFF F   MMM
+     CCCCCFF    S
+    CCCCSSSSSSSSS
+    CCCCCC      S
+   CCCCCCC      S
+   CCCCCCCC     S
+  CCCCCCCCCC    S
+  CCCCCCCCCC    S
+ CCCCCCCCCCCC   S
+ CCCCCCCCCCCC   S
+CCCCCCCCCCCCCC  S
+CCCCCCCCCCCCC   S
+                S
+[sway]
+         ╭──╴
+       ╭╯▓╲
+      ╱▓▓▓▒╲
+   ╶━━┷━━━━┷━━━╸
+      ▐▓ ◉╲    ╭─╮
+      ▐▓▒░ ╲   ╰┬╯
+     ▄▓▓▒░╭╯    │
+    ▟▓▓▓▒╲──────┤
+    ▟▓▓▓▒░      │
+   ▟▓▓▓▓▒░      │
+   ▐▓▓▓▓▒▒░     │
+  ▟▓▓▓▓▓▒▒░░    │
+  ▐▓▓▓▓▓▒▒░░    │
+ ▟▓▓▓▓▓▓▒▒░░░   │
+ ▐▓▓▓▓▓▓▒▒░░░   │
+▟▓▓▒▒▒▒▒▒▒░░░░  │
+╲▒╱▒╲░╱▒╲░╱▒╲   │
+                ╵
+--
+         HHHH
+       HHHH
+      HHHHHH
+   HHHHHHHHHHHHH
+      CC EF    MMM
+      CCFF F   MMM
+     CCCCCFF    S
+    CCCCSSSSSSSSS
+    CCCCCC      S
+   CCCCCCC      S
+   CCCCCCCC     S
+  CCCCCCCCCC    S
+  CCCCCCCCCC    S
+ CCCCCCCCCCCC   S
+ CCCCCCCCCCCC   S
+CCCCCCCCCCCCCC  S
+CCCCCCCCCCCCC   S
+                S
+[attacking]
+         ╭──╴
+        ╭╯▓╲
+       ╱▓▓▓▒╲
+    ╶━━┷━━━━┷━━━╸
+       ▐▓ ◉╲
+       ▐▓▒░ ╲               ·
+      ▄▓▓▒░╭╯             ✦
+     ▟▓▓▓▒╲━━━━━━━━━━━━━●✦
+     ▟▓▓▓▒░               ·
+    ▟▓▓▓▓▒░
+    ▐▓▓▓▓▒▒░
+   ▟▓▓▓▓▓▒▒░░
+   ▐▓▓▓▓▓▒▒░░
+  ▟▓▓▓▓▓▓▒▒░░░
+  ▐▓▓▓▓▓▓▒▒░░░
+ ▟▓▓▒▒▒▒▒▒▒░░░░
+ ╱▒╲▒╱░╲▒╱░╲▒╱
+
+--
+         HHHH
+        HHHH
+       HHHHHH
+    HHHHHHHHHHHHH
+       CC EF
+       CCFF F               P
+      CCCCCFF             P
+     CCCCSSSSSSSSSSSSSSSMP
+     CCCCCC               P
+    CCCCCCC
+    CCCCCCCC
+   CCCCCCCCCC
+   CCCCCCCCCC
+  CCCCCCCCCCCC
+  CCCCCCCCCCCC
+ CCCCCCCCCCCCCC
+ CCCCCCCCCCCCC
+
+[casting]
+        ╭──╴          ·
+       ╭╯▓╲              ✦
+      ╱▓▓▓▒╲        ╭─╮
+   ╶━━┷━━━━┷━━━╸    ╰┬╯  ✧
+      ▐▓ ◉╲        ╱
+      ▐▓▒░ ╲     ╱
+     ▄▓▓▒░╭╯   ╱
+    ▟▓▓▓▒╲───╱
+    ▟▓▓▓▒░
+   ▟▓▓▓▓▒░
+   ▐▓▓▓▓▒▒░
+  ▟▓▓▓▓▓▒▒░░
+  ▐▓▓▓▓▓▒▒░░
+ ▟▓▓▓▓▓▓▒▒░░░
+ ▐▓▓▓▓▓▓▒▒░░░
+▟▓▓▒▒▒▒▒▒▒░░░░
+╱▒╲▒╱░╲▒╱░╲▒╱
+
+--
+        HHHH          P
+       HHHH              P
+      HHHHHH        MMM
+   HHHHHHHHHHHHH    MMM  P
+      CC EF        S
+      CCFF F     S
+     CCCCCFF   S
+    CCCCSSSSSS
+    CCCCCC
+   CCCCCCC
+   CCCCCCCC
+  CCCCCCCCCC
+  CCCCCCCCCC
+ CCCCCCCCCCCC
+ CCCCCCCCCCCC
+CCCCCCCCCCCCCC
+CCCCCCCCCCCCC
+
+[buffing]
+  ·     ╭──╴   ╭─╮  ·
+       ╭╯▓╲   ✦╰┬╯
+ ✦    ╱▓▓▓▒╲    │
+   ╶━━┷━━━━┷━━━╸│
+      ▐▓ ◉╲     │
+      ▐▓▒░ ╲ ╭──┤
+     ▄▓▓▒░╭╯╱   │
+    ▟▓▓▓▒╱      │
+    ▟▓▓▓▒░      │
+   ▟▓▓▓▓▒░      │
+   ▐▓▓▓▓▒▒░     │
+  ▟▓▓▓▓▓▒▒░░    │
+  ▐▓▓▓▓▓▒▒░░    │
+ ▟▓▓▓▓▓▓▒▒░░░   │
+ ▐▓▓▓▓▓▓▒▒░░░   │
+▟▓▓▒▒▒▒▒▒▒░░░░░ │
+╱▒╲▒╱░╲▒╱░╲▒╱░╲ │
+                ╵
+--
+  P     HHHH   MMM  P
+       HHHH   PMMM
+ P    HHHHHH    S
+   HHHHHHHHHHHHHS
+      CC EF     S
+      CCFF F SSSS
+     CCCCCFFS   S
+    CCCCSS      S
+    CCCCCC      S
+   CCCCCCC      S
+   CCCCCCCC     S
+  CCCCCCCCCC    S
+  CCCCCCCCCC    S
+ CCCCCCCCCCCC   S
+ CCCCCCCCCCCC   S
+CCCCCCCCCCCCCCC S
+CCCCCCCCCCCCCCC S
+                S
+[blocking]
+        ╭──╴
+       ╭╯▓╲
+      ╱▓▓▓▒╲
+   ╶━━┷━━━━┷━━━╸
+      ▐▓ ◉▟▓▒╮ ╭─╮
+      ▐▓▒░▐▓▓▒ ╰┬╯
+     ▄▓▓▒░▐▓▒░  │
+    ▟▓▓▓▒░╰──╯──┤
+    ▟▓▓▓▒░      │
+   ▟▓▓▓▓▒░      │
+   ▐▓▓▓▓▒▒░     │
+  ▟▓▓▓▓▓▒▒░░    │
+  ▐▓▓▓▓▓▒▒░░    │
+ ▟▓▓▓▓▓▓▒▒░░░   │
+ ▐▓▓▓▓▓▓▒▒░░░   │
+▟▓▓▒▒▒▒▒▒▒░░░░  │
+╱▒╲▒╱░╲▒╱░╲▒╱   │
+                ╵
+--
+        HHHH
+       HHHH
+      HHHHHH
+   HHHHHHHHHHHHH
+      CC ECCCC MMM
+      CCFFCCCC MMM
+     CCCCCCCCC  S
+    CCCCSCCCCCSSS
+    CCCCCC      S
+   CCCCCCC      S
+   CCCCCCCC     S
+  CCCCCCCCCC    S
+  CCCCCCCCCC    S
+ CCCCCCCCCCCC   S
+ CCCCCCCCCCCC   S
+CCCCCCCCCCCCCC  S
+CCCCCCCCCCCCC   S
+                S
+[hit]
+     ╭──╴
+    ╭╯▓╲
+   ╱▓▓▓▒╲
+╶━━┷━━━━┷━━━╸
+   ▐▓ ×╲  ✸ ╭─╮
+   ▐▓▒░ ╲   ╰┬╯
+  ▄▓▓▒░╭╯    │
+ ▟▓▓▓▒╲──────┤
+ ▟▓▓▓▒░      │
+▟▓▓▓▓▒░      │
+ ▐▓▓▓▓▒▒░     │
+▟▓▓▓▓▓▒▒░░    │
+▐▓▓▓▓▓▒▒░░    │
+▟▓▓▓▓▓▓▒▒░░░   │
+▐▓▓▓▓▓▓▒▒░░░   │
+▟▓▓▒▒▒▒▒▒▒░░░░  │
+╱▒╲▒╱░╲▒╱░╲▒╱   │
+                ╵
+--
+     HHHH
+    HHHH
+   HHHHHH
+HHHHHHHHHHHHH
+   CC EF  P MMM
+   CCFF F   MMM
+  CCCCCFF    S
+ CCCCSSSSSSSSS
+ CCCCCC      S
+CCCCCCC      S
+ CCCCCCCC     S
+CCCCCCCCCC    S
+CCCCCCCCCC    S
+CCCCCCCCCCCC   S
+CCCCCCCCCCCC   S
+CCCCCCCCCCCCCC  S
+CCCCCCCCCCCCC   S
+                S
+[resting]
+
+
+
+
+
+
+        ╭──╴           Z
+       ╭╯▓╲
+      ╱▓▓▓▒╲        z
+   ╶━━┷━━━━┷━━━╸
+      ▐▓ ─╲
+      ▐▓▒░ ╲
+     ▄▓▓▒░╭╯
+    ▟▓▓▓▒╲─━━━━━━━━━━━●
+    ▟▓▓▓▒░░░░░░░░░░░░░
+▟▓▓▒▒▒▒▒▒▒░░░░░░░░░░░░░░
+╱▒╲▒╱░╲▒╱░╲▒╱
+
+--
+
+
+
+
+
+
+        HHHH           P
+       HHHH
+      HHHHHH        P
+   HHHHHHHHHHHHH
+      CC EF
+      CCFF F
+     CCCCCFF
+    CCCCSSSSSSSSSSSSSSM
+    CCCCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCCCCCCCCCC
+CCCCCCCCCCCCC
+
+[shopping]
+        ╭──╴
+       ╭╯▓╲
+      ╱▓▓▓▒╲
+   ╶━━┷━━━━┷━━━╸
+      ▐▓ ◉╲    ╭─╮
+      ▐▓▒░ ╲   ╰┬╯
+     ▄▓▓▒░╭╯    │
+    ▟▓▓▓▒╲──────┤
+    ▟▓▓▓▒░   ✦  │
+   ▟▓▓▓▓▒░╶──◎  │
+   ▐▓▓▓▓▒▒░     │
+  ▟▓▓▓▓▓▒▒░░    │
+  ▐▓▓▓▓▓▒▒░░    │
+ ▟▓▓▓▓▓▓▒▒░░░   │
+ ▐▓▓▓▓▓▓▒▒░░░   │
+▟▓▓▒▒▒▒▒▒▒░░░░  │
+╱▒╲▒╱░╲▒╱░╲▒╱   │
+                ╵
+--
+        HHHH
+       HHHH
+      HHHHHH
+   HHHHHHHHHHHHH
+      CC EF    MMM
+      CCFF F   MMM
+     CCCCCFF    S
+    CCCCSSSSSSSSS
+    CCCCCC   P  S
+   CCCCCCCFFFP  S
+   CCCCCCCC     S
+  CCCCCCCCCC    S
+  CCCCCCCCCC    S
+ CCCCCCCCCCCC   S
+ CCCCCCCCCCCC   S
+CCCCCCCCCCCCCC  S
+CCCCCCCCCCCCC   S
+                S
+[talking]
+        ╭──╴
+       ╭╯▓╲
+      ╱▓▓▓▒╲
+   ╶━━┷━━━━┷━━━╸
+      ▐▓ ◉╲ ·· ╭─╮
+      ▐▓▒░ ╲   ╰┬╯
+     ▄▓▓▒░╭╯    │
+    ▟▓▓▓▒╲──────┤
+    ▟▓▓▓▒░╶──╮  │
+   ▟▓▓▓▓▒░      │
+   ▐▓▓▓▓▒▒░     │
+  ▟▓▓▓▓▓▒▒░░    │
+  ▐▓▓▓▓▓▒▒░░    │
+ ▟▓▓▓▓▓▓▒▒░░░   │
+ ▐▓▓▓▓▓▓▒▒░░░   │
+▟▓▓▒▒▒▒▒▒▒░░░░  │
+╱▒╲▒╱░╲▒╱░╲▒╱   │
+                ╵
+--
+        HHHH
+       HHHH
+      HHHHHH
+   HHHHHHHHHHHHH
+      CC EF PP MMM
+      CCFF F   MMM
+     CCCCCFF    S
+    CCCCSSSSSSSSS
+    CCCCCCFFFF  S
+   CCCCCCC      S
+   CCCCCCCC     S
+  CCCCCCCCCC    S
+  CCCCCCCCCC    S
+ CCCCCCCCCCCC   S
+ CCCCCCCCCCCC   S
+CCCCCCCCCCCCCC  S
+CCCCCCCCCCCCC   S
+                S
+[victory]
+   ✦   ╭──╴         ✦
+      ╭╯▓╲
+    ╶━━┷━━━━┷━━━╸
+       ▄▓▓▓▄
+      ▐▓ ◉╲   ✦╭─╮✦
+      ▐▓▒░ ╲   ╰┬╯
+     ▄▓▓▒░╭╯    │
+    ▟▓▓▓▒╲──────┤
+    ▟▓▓▓▒░      │
+   ▟▓▓▓▓▒░      │
+   ▐▓▓▓▓▒▒░     │
+  ▟▓▓▓▓▓▒▒░░    │
+  ▐▓▓▓▓▓▒▒░░    │
+ ▟▓▓▓▓▓▓▒▒░░░   │
+ ▐▓▓▓▓▓▓▒▒░░░   │
+▟▓▓▒▒▒▒▒▒▒░░░░  │
+╱▒╲▒╱░╲▒╱░╲▒╱   │
+                ╵
+--
+   P   HHHH         P
+      HHHH
+    HHHHHHHHHHHHH
+       CCCCC
+      CC EF   PMMMP
+      CCFF F   MMM
+     CCCCCFF    S
+    CCCCSSSSSSSSS
+    CCCCCC      S
+   CCCCCCC      S
+   CCCCCCCC     S
+  CCCCCCCCCC    S
+  CCCCCCCCCC    S
+ CCCCCCCCCCCC   S
+ CCCCCCCCCCCC   S
+CCCCCCCCCCCCCC  S
+CCCCCCCCCCCCC   S
+                S
+[defeated]
+
+
+
+
+
+
+
+
+
+                    ▐▓ ×╲
+                    ▐▓▒░ ╲
+     ╭──╴         ▄▓▓▒░╭╯
+    ╭╯▓╲        ▟▓▓▓▓▒░
+╶━━┷━━━━┷━━━╸ ▟▓▓▓▓▓▓▒▒░░░
+            ▟▓▓▒▒▒▒▒▒▒░░░░
+ ━━━━━━━━━━━━━━━━━━━━━━━━●✦
+╱▒╲▒╱░╲▒╱░╲▒╱░╲▒╱░╲▒╱░╲▒╱░╲▒╱
+
+--
+
+
+
+
+
+
+
+
+
+                    CC EF
+                    CCFF F
+     HHHH         CCCCCFF
+    HHHH        CCCCCCC
+HHHHHHHHHHHHH CCCCCCCCCCCC
+            CCCCCCCCCCCCCC
+ SSSSSSSSSSSSSSSSSSSSSSSSMP
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+

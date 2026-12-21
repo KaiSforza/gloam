@@ -1,0 +1,42 @@
+# Character poses
+
+Each playable character has a full-length picture in twelve poses. They live in one text
+file next to the character's Rust file: `crates/core/src/character/witch.poses`,
+`haunter.poses` and `keeper.poses`. The loader is `crates/core/src/character/pose.rs`.
+
+## The file
+
+A pose is a `[name]` line, 18 rows of art, a `--` line, and 18 rows of letters. A letter
+says which part of the picture a cell is, so the screen can colour it. A space in the art
+is a space in the letters, trailing spaces may be left off, and an empty row is an empty
+line. Every pose is 18 rows tall and at most 32 columns wide (the combat panel is 30 wide
+and a pose may reach 8 past it). The character stands where `normal` puts it, so keep the
+body where it is and move only what the pose changes.
+
+The letters are each character's own (see the comment on `poses` in its Rust file). `E`
+is always an eye: `◉`, or `×` and `─` when it is shut.
+
+## The poses
+
+| Pose        | When it shows                                                         |
+| ----------- | --------------------------------------------------------------------- |
+| `normal`    | Standing there. Also the character select, the library and the deck.  |
+| `sway`      | Standing there, a moment later. Normal and sway take turns about 1s.  |
+| `attacking` | You play an Attack that you swing yourself.                           |
+| `casting`   | You play a Skill, or an Attack that Mush makes for you.               |
+| `buffing`   | You play a Power.                                                     |
+| `blocking`  | You gain Block.                                                       |
+| `hit`       | A hit takes away your HP. A hit that Block soaks up does not.         |
+| `shopping`  | The shop. Only a bust fits there, so the rows from the third on show. |
+| `victory`   | The fight is won and has finished playing out.                        |
+| `defeated`  | The fight is lost and has finished playing out.                       |
+| `resting`   | Not shown yet: no screen draws you at the fire.                       |
+| `talking`   | Not shown yet: no screen draws you speaking with an Ancient.          |
+
+With animations off the poses stay out of the way: you are always `normal`, except after
+the fight, when `victory` and `defeated` show.
+
+## Adding to them
+
+Edit the `.poses` file, then run `cargo test -p gloam-core character`: it checks every
+pose for the right size and for letters that line up with the art cell for cell.

@@ -24,51 +24,10 @@ impl CharacterSpec for Keeper {
     fn starter_relic(&self) -> RelicId {
         RelicId::KeepersLantern
     }
-    /// Seen from the side, facing right (towards the enemies), with a trailing cloak
-    /// and the lamp held out in front.
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            "       ▄▄▄          ",
-            "     ▄█▀  ▀╲        ",
-            "    ▐█▓░  ◉▐    ╷   ",
-            "     █▓▒░╭─╯   ╭┴╮  ",
-            "    ▟█▓▒░╰╮╲───┤✦│  ",
-            "   ▟█▓▒╲░ │    ╰┬╯  ",
-            "  ▟██▓▒░ ╲─╯        ",
-            "  ▟██▓▒░ ╱          ",
-            " ▟███▓▒░░╱          ",
-            " ▐███▓▒▒░           ",
-            "▟████▓▒▒░░          ",
-            "▐████▓▓▒▒░░         ",
-            "▐████▓▓▒▒░░         ",
-            "▟█████▓▓▒▒░░        ",
-            "▐█████▓▓▒▒░░        ",
-            "░▒▓▓▓▓▓▒▒░░░        ",
-            "░╱ ░▒▓░ ░╲ ╱░       ",
-            "·░  ╲╱    ·         ",
-        ]
-    }
-    /// H hood, F face, E eye, C cloak, A arm, L the lamp's frame, G its flame, B hem.
-    fn art_parts(&self) -> &'static [&'static str] {
-        &[
-            "       HHH          ",
-            "     HHH  HH        ",
-            "    HHHH  EF    L   ",
-            "     HHHHFFF   LLL  ",
-            "    CCCCCCCAAAALGL  ",
-            "   BCCCCC C    LLL  ",
-            "  CCCCCC CCC        ",
-            "  CCCCCC C          ",
-            " CCCCCCCCC          ",
-            " CCCCCCCC           ",
-            "CCCCCCCCCC          ",
-            "CCCCCCCCCCC         ",
-            "CCCCCCCCCCC         ",
-            "CCCCCCCCCCCC        ",
-            "CCCCCCCCCCCC        ",
-            "BBBBBBBBBBBB        ",
-            "BB BBBB BB BB       ",
-            "BB  BB    B         ",
-        ]
+    /// Seen from the side, facing right (towards the enemies). The letters in the poses:
+    /// H hood, F face, E eye, C cloak, A arm, L the lamp's frame, G its flame and sparks,
+    /// B hem.
+    fn poses(&self) -> &'static str {
+        include_str!("keeper.poses")
     }
 }

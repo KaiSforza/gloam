@@ -13,6 +13,7 @@
 use crate::icons;
 use crate::theme;
 use gloam_core::card::{Card, CardRef, CardTarget};
+use gloam_core::character::Pose;
 use gloam_core::enemy::{EnemyKind, EnemyMove};
 use gloam_core::event::{Combatant, Event};
 use gloam_core::status::{Status, Statuses};
@@ -336,6 +337,8 @@ pub enum Fx {
     Swing,
     /// Knocked back by a hit and settling again.
     Recoil,
+    /// The picture changes to another pose of the character for a moment.
+    Pose(Pose),
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -474,6 +477,8 @@ const RECOIL_MS: Ms = 260;
 /// A character's idle blink: eyes shut for a moment every so often (each one out of step).
 const BLINK_PERIOD_MS: u64 = 3600;
 const BLINK_MS: u64 = 160;
+/// Standing there, a character settles into its other stance for this long, then back.
+const SWAY_MS: u64 = 1100;
 
 #[derive(Clone, Debug, Default)]
 pub struct Anim {
@@ -908,6 +913,12 @@ impl Anim {
                                 start: t,
                                 dur,
                             });
+                            self.push_effect(Effect {
+                                who: me,
+                                fx: Fx::Pose(Pose::Attacking),
+                                start: t,
+                                dur,
+                            });
                         }
                         // A Power is the one thing worth a glow, a brief one.
                         gloam_core::card::CardKind::Power => {
@@ -917,8 +928,22 @@ impl Anim {
                                 start: t + reach,
                                 dur: self.s(260),
                             });
+                            self.push_effect(Effect {
+                                who: me,
+                                fx: Fx::Pose(Pose::Buffing),
+                                start: t + reach,
+                                dur: self.s(260),
+                            });
                         }
-                        _ => {}
+                        // A Skill, or an Attack Mush makes for you, is a flick of the wrist.
+                        _ => {
+                            self.push_effect(Effect {
+                                who: me,
+                                fx: Fx::Pose(Pose::Casting),
+                                start: t,
+                                dur: reach,
+                            });
+                        }
                     }
                     self.push_flight(Flight {
                         card: card.card_ref(),
@@ -1123,6 +1148,14 @@ impl Anim {
                             start: t,
                             dur,
                         });
+                        if *target == Combatant::Player {
+                            self.push_effect(Effect {
+                                who: *target,
+                                fx: Fx::Pose(Pose::Hit),
+                                start: t,
+                                dur,
+                            });
+                        }
                     }
                     let from = self
                         .hp
@@ -1162,6 +1195,14 @@ impl Anim {
                         start: t,
                         dur,
                     });
+                    if *who == Combatant::Player {
+                        self.push_effect(Effect {
+                            who: *who,
+                            fx: Fx::Pose(Pose::Blocking),
+                            start: t,
+                            dur,
+                        });
+                    }
                     t += self.s(90);
                 }
                 Event::StatusChanged {
@@ -1576,10 +1617,39 @@ impl Anim {
                 Fx::Recoil => {
                     dx += (3.0 * (1.0 - p)).round() as i16;
                 }
-                Fx::Flash(_) => {}
+                Fx::Flash(_) | Fx::Pose(_) => {}
             }
         }
         dx
+    }
+
+    /// Which pose a character's picture is in: what it is doing right now, or standing
+    /// there, swaying a little every so often.
+    pub fn pose(&self, who: Combatant) -> Pose {
+        if !self.enabled() {
+            return Pose::Normal;
+        }
+        let acting = self
+            .effects
+            .iter()
+            .filter(|e| e.who == who && self.now >= e.start && self.now < e.start + e.dur)
+            .filter_map(|e| match e.fx {
+                Fx::Pose(p) => Some((e.start, p)),
+                _ => None,
+            })
+            .max_by_key(|(start, _)| *start);
+        if let Some((_, pose)) = acting {
+            return pose;
+        }
+        let offset = match who {
+            Combatant::Player => 0,
+            Combatant::Enemy(i) => (i as u64 + 1) * 700,
+        };
+        if (self.idle_ms + offset) % (2 * SWAY_MS) >= SWAY_MS {
+            Pose::Sway
+        } else {
+            Pose::Normal
+        }
     }
 
     pub fn mush(

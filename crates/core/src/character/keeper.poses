@@ -1,0 +1,456 @@
+[normal]
+       ▄▄▄
+     ▄█▀  ▀╲
+    ▐█▓░  ◉▐    ╷
+     █▓▒░╭─╯   ╭┴╮
+    ▟█▓▒░╰╮╲───┤✦│
+   ▟█▓▒╲░ │    ╰┬╯
+  ▟██▓▒░ ╲─╯
+  ▟██▓▒░ ╱
+ ▟███▓▒░░╱
+ ▐███▓▒▒░
+▟████▓▒▒░░
+▐████▓▓▒▒░░
+▐████▓▓▒▒░░
+▟█████▓▓▒▒░░
+▐█████▓▓▒▒░░
+░▒▓▓▓▓▓▒▒░░░
+░╱ ░▒▓░ ░╲ ╱░
+·░  ╲╱    ·
+--
+       HHH
+     HHH  HH
+    HHHH  EF    L
+     HHHHFFF   LLL
+    CCCCCCCAAAALGL
+   BCCCCC C    LLL
+  CCCCCC CCC
+  CCCCCC C
+ CCCCCCCCC
+ CCCCCCCC
+CCCCCCCCCC
+CCCCCCCCCCC
+CCCCCCCCCCC
+CCCCCCCCCCCC
+CCCCCCCCCCCC
+BBBBBBBBBBBB
+BB BBBB BB BB
+BB  BB    B
+[sway]
+       ▄▄▄
+     ▄█▀  ▀╲
+    ▐█▓░  ◉▐    ╷
+     █▓▒░╭─╯   ╭┴╮
+    ▟█▓▒░╰╮╲───┤✧│
+   ▟█▓▒╲░ │    ╰┬╯
+  ▟██▓▒░ ╲─╯
+  ▟██▓▒░ ╱
+ ▟███▓▒░░╱
+ ▐███▓▒▒░
+▟████▓▒▒░░
+▐████▓▓▒▒░░
+▐████▓▓▒▒░░
+▟█████▓▓▒▒░░
+▐█████▓▓▒▒░░
+░▒▓▓▓▓▓▒▒░░░
+░╲ ░▒▓░ ░╱ ╲░
+·░  ╲╱    ·
+--
+       HHH
+     HHH  HH
+    HHHH  EF    L
+     HHHHFFF   LLL
+    CCCCCCCAAAALGL
+   BCCCCC C    LLL
+  CCCCCC CCC
+  CCCCCC C
+ CCCCCCCCC
+ CCCCCCCC
+CCCCCCCCCC
+CCCCCCCCCCC
+CCCCCCCCCCC
+CCCCCCCCCCCC
+CCCCCCCCCCCC
+BBBBBBBBBBBB
+BB BBBB BB BB
+BB  BB    B
+[attacking]
+        ▄▄▄
+      ▄█▀  ▀╲
+     ▐█▓░  ◉▐          ╷
+      █▓▒░╭─╯         ╭┴╮
+     ▟█▓▒░╰╮╲─────────┤✦│
+    ▟█▓▒╲░ │          ╰┬╯
+   ▟██▓▒░ ╲─╯            ✦ ·
+   ▟██▓▒░ ╱             ·
+  ▟███▓▒░░╱
+ ▐███▓▒▒░
+▟████▓▒▒░░
+▐████▓▓▒▒░░
+▐████▓▓▒▒░░
+▟█████▓▓▒▒░░
+▐█████▓▓▒▒░░
+░▒▓▓▓▓▓▒▒░░░
+░╱ ░▒▓░ ░╲ ╱░
+·░  ╲╱    ·
+--
+        HHH
+      HHH  HH
+     HHHH  EF          L
+      HHHHFFF         LLL
+     CCCCCCCAAAAAAAAAALGL
+    BCCCCC C          LLL
+   CCCCCC CCC            G G
+   CCCCCC C             G
+  CCCCCCCCC
+ CCCCCCCC
+CCCCCCCCCC
+CCCCCCCCCCC
+CCCCCCCCCCC
+CCCCCCCCCCCC
+CCCCCCCCCCCC
+BBBBBBBBBBBB
+BB BBBB BB BB
+BB  BB    B
+[casting]
+       ▄▄▄
+     ▄█▀  ▀╲
+    ▐█▓░  ◉▐       ╷
+     █▓▒░╭─╯      ╭┴╮  ·
+    ▟█▓▒░╰╮╲──────┤✦│ · ✦
+   ▟█▓▒╲░ │       ╰┬╯  ·
+  ▟██▓▒░ ╲─╯
+  ▟██▓▒░ ╱
+ ▟███▓▒░░╱
+ ▐███▓▒▒░
+▟████▓▒▒░░
+▐████▓▓▒▒░░
+▐████▓▓▒▒░░
+▟█████▓▓▒▒░░
+▐█████▓▓▒▒░░
+░▒▓▓▓▓▓▒▒░░░
+░╱ ░▒▓░ ░╲ ╱░
+·░  ╲╱    ·
+--
+       HHH
+     HHH  HH
+    HHHH  EF       L
+     HHHHFFF      LLL  G
+    CCCCCCCAAAAAAALGL G G
+   BCCCCC C       LLL  G
+  CCCCCC CCC
+  CCCCCC C
+ CCCCCCCCC
+ CCCCCCCC
+CCCCCCCCCC
+CCCCCCCCCCC
+CCCCCCCCCCC
+CCCCCCCCCCCC
+CCCCCCCCCCCC
+BBBBBBBBBBBB
+BB BBBB BB BB
+BB  BB    B
+[buffing]
+  ✦    ▄▄▄      ╷  ✦
+ ·   ▄█▀  ▀╲   ╭┴╮
+    ▐█▓░  ◉▐ ╱─┤✦│
+     █▓▒░╭─╯╱  ╰┬╯
+    ▟█▓▒░╰╮╱
+   ▟█▓▒╲░ │   ·
+  ▟██▓▒░ ╲─╯
+  ▟██▓▒░ ╱     ✧
+ ▟███▓▒░░╱
+ ▐███▓▒▒░
+▟████▓▒▒░░
+▐████▓▓▒▒░░
+▐████▓▓▒▒░░
+▟█████▓▓▒▒░░
+▐█████▓▓▒▒░░
+░▒▓▓▓▓▓▒▒░░░
+░╱ ░▒▓░ ░╲ ╱░
+·░  ╲╱    ·
+--
+  G    HHH      L  G
+ G   HHH  HH   LLL
+    HHHH  EF AALGL
+     HHHHFFFA  LLL
+    CCCCCCCA
+   BCCCCC C   G
+  CCCCCC CCC
+  CCCCCC C     G
+ CCCCCCCCC
+ CCCCCCCC
+CCCCCCCCCC
+CCCCCCCCCCC
+CCCCCCCCCCC
+CCCCCCCCCCCC
+CCCCCCCCCCCC
+BBBBBBBBBBBB
+BB BBBB BB BB
+BB  BB    B
+[blocking]
+       ▄▄▄
+     ▄█▀  ▀╲ ╷
+    ▐█▓░  ◉▐╭┴╮
+     █▓▒░╭─╯┤✦│ ·
+    ▟█▓▒░╰╮╲╰┬╯
+   ▟█▓▒╲░ │
+  ▟██▓▒░ ╲─╯
+  ▟██▓▒░ ╱
+ ▟███▓▒░░╱
+ ▐███▓▒▒░
+▟████▓▒▒░░
+▐████▓▓▒▒░░
+▐████▓▓▒▒░░
+▟█████▓▓▒▒░░
+▐█████▓▓▒▒░░
+░▒▓▓▓▓▓▒▒░░░
+░╱ ░▒▓░ ░╲ ╱░
+·░  ╲╱    ·
+--
+       HHH
+     HHH  HH L
+    HHHH  EFLLL
+     HHHHFFFLGL G
+    CCCCCCCALLL
+   BCCCCC C
+  CCCCCC CCC
+  CCCCCC C
+ CCCCCCCCC
+ CCCCCCCC
+CCCCCCCCCC
+CCCCCCCCCCC
+CCCCCCCCCCC
+CCCCCCCCCCCC
+CCCCCCCCCCCC
+BBBBBBBBBBBB
+BB BBBB BB BB
+BB  BB    B
+[hit]
+     ▄▄▄
+   ▄█▀  ▀╲
+  ▐█▓░  ×▐ ✸  ╷
+   █▓▒░╭─╯   ╭┴╮
+  ▟█▓▒░╰╮╲───┤✦│
+ ▟█▓▒╲░ │    ╰┬╯
+ ▟██▓▒░ ╲─╯
+ ▟██▓▒░ ╱
+ ▟███▓▒░░╱
+ ▐███▓▒▒░
+▟████▓▒▒░░
+▐████▓▓▒▒░░
+▐████▓▓▒▒░░
+▟█████▓▓▒▒░░
+▐█████▓▓▒▒░░
+░▒▓▓▓▓▓▒▒░░░
+░╱ ░▒▓░ ░╲ ╱░
+·░  ╲╱    ·
+--
+     HHH
+   HHH  HH
+  HHHH  EF G  L
+   HHHHFFF   LLL
+  CCCCCCCAAAALGL
+ BCCCCC C    LLL
+ CCCCCC CCC
+ CCCCCC C
+ CCCCCCCCC
+ CCCCCCCC
+CCCCCCCCCC
+CCCCCCCCCCC
+CCCCCCCCCCC
+CCCCCCCCCCCC
+CCCCCCCCCCCC
+BBBBBBBBBBBB
+BB BBBB BB BB
+BB  BB    B
+[resting]
+
+
+
+
+       ▄▄▄      Z
+     ▄█▀  ▀╲  z
+    ▐█▓░  ─▐
+     █▓▒░╭─╯
+    ▟█▓▒░╰╮╲
+   ▟█▓▒╲░ │
+  ▟██▓▒░ ╲─╯
+  ▟██▓▒░ ╱
+ ▟███▓▒░░╱
+▟█████▓▓▒▒░░
+▐█████▓▓▒▒░░      ╭┴╮
+░▒▓▓▓▓▓▒▒░░░      ┤✦│
+░╱ ░▒▓░ ░╲ ╱░     ╰┬╯
+·░  ╲╱    ·
+--
+
+
+
+
+       HHH      G
+     HHH  HH  G
+    HHHH  EF
+     HHHHFFF
+    CCCCCCCA
+   BCCCCC C
+  CCCCCC CCC
+  CCCCCC C
+ CCCCCCCCC
+CCCCCCCCCCCC
+CCCCCCCCCCCC      LLL
+BBBBBBBBBBBB      LGL
+BB BBBB BB BB     LLL
+BB  BB    B
+[shopping]
+       ▄▄▄
+     ▄█▀  ▀╲
+    ▐█▓░  ◉▐    ╷
+     █▓▒░╭─╯   ╭┴╮
+    ▟█▓▒░╰╮╲───┤✦│
+   ▟█▓▒╲░ │    ╰┬╯
+  ▟██▓▒░ ╲─╯
+  ▟██▓▒░ ╱   ✦
+ ▟███▓▒░░╱╶──◎
+ ▐███▓▒▒░
+▟████▓▒▒░░
+▐████▓▓▒▒░░
+▐████▓▓▒▒░░
+▟█████▓▓▒▒░░
+▐█████▓▓▒▒░░
+░▒▓▓▓▓▓▒▒░░░
+░╱ ░▒▓░ ░╲ ╱░
+·░  ╲╱    ·
+--
+       HHH
+     HHH  HH
+    HHHH  EF    L
+     HHHHFFF   LLL
+    CCCCCCCAAAALGL
+   BCCCCC C    LLL
+  CCCCCC CCC
+  CCCCCC C   G
+ CCCCCCCCCAAAG
+ CCCCCCCC
+CCCCCCCCCC
+CCCCCCCCCCC
+CCCCCCCCCCC
+CCCCCCCCCCCC
+CCCCCCCCCCCC
+BBBBBBBBBBBB
+BB BBBB BB BB
+BB  BB    B
+[talking]
+       ▄▄▄
+     ▄█▀  ▀╲
+    ▐█▓░  ◉▐ ·· ╷
+     █▓▒░╭─╯   ╭┴╮
+    ▟█▓▒░╰╮╲───┤✦│
+   ▟█▓▒╲░ │    ╰┬╯
+  ▟██▓▒░ ╲─╯
+  ▟██▓▒░ ╱
+ ▟███▓▒░░╱╶──╮
+ ▐███▓▒▒░
+▟████▓▒▒░░
+▐████▓▓▒▒░░
+▐████▓▓▒▒░░
+▟█████▓▓▒▒░░
+▐█████▓▓▒▒░░
+░▒▓▓▓▓▓▒▒░░░
+░╱ ░▒▓░ ░╲ ╱░
+·░  ╲╱    ·
+--
+       HHH
+     HHH  HH
+    HHHH  EF GG L
+     HHHHFFF   LLL
+    CCCCCCCAAAALGL
+   BCCCCC C    LLL
+  CCCCCC CCC
+  CCCCCC C
+ CCCCCCCCCAAAA
+ CCCCCCCC
+CCCCCCCCCC
+CCCCCCCCCCC
+CCCCCCCCCCC
+CCCCCCCCCCCC
+CCCCCCCCCCCC
+BBBBBBBBBBBB
+BB BBBB BB BB
+BB  BB    B
+[victory]
+       ▄▄▄  ✦   ╷
+     ▄█▀  ▀╲   ╭┴╮  ✦
+    ▐█▓░  ◉▐ ╱─┤✦│ ·
+     █▓▒░╭─╯╱  ╰┬╯  ✦
+    ▟█▓▒░╰╮╱
+   ▟█▓▒╲░ │         ·
+  ▟██▓▒░ ╲─╯
+  ▟██▓▒░ ╱
+ ▟███▓▒░░╱
+ ▐███▓▒▒░
+▟████▓▒▒░░
+▐████▓▓▒▒░░
+▐████▓▓▒▒░░
+▟█████▓▓▒▒░░
+▐█████▓▓▒▒░░
+░▒▓▓▓▓▓▒▒░░░
+░╱ ░▒▓░ ░╲ ╱░
+·░  ╲╱    ·
+--
+       HHH  G   L
+     HHH  HH   LLL  G
+    HHHH  EF AALGL G
+     HHHHFFFA  LLL  G
+    CCCCCCCA
+   BCCCCC C         G
+  CCCCCC CCC
+  CCCCCC C
+ CCCCCCCCC
+ CCCCCCCC
+CCCCCCCCCC
+CCCCCCCCCCC
+CCCCCCCCCCC
+CCCCCCCCCCCC
+CCCCCCCCCCCC
+BBBBBBBBBBBB
+BB BBBB BB BB
+BB  BB    B
+[defeated]
+
+
+
+
+
+
+
+
+
+
+                   ▄▄▄
+                 ▄█▀  ▀╲
+                ▐█▓░  ×▐
+                 █▓▒░╭─╯
+             ▐███▓▒▒░
+  ╭┴╮      ▐████▓▓▒▒░░
+  ┤✧│     ▐█████▓▓▒▒░░
+  ╰┬╯    ░╱ ░▒▓░ ░╲ ╱░
+--
+
+
+
+
+
+
+
+
+
+
+                   HHH
+                 HHH  HH
+                HHHH  EF
+                 HHHHFFF
+             CCCCCCCC
+  LLL      CCCCCCCCCCC
+  LGL     CCCCCCCCCCCC
+  LLL    BB BBBB BB BB

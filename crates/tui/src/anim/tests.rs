@@ -295,6 +295,71 @@ fn a_blocked_hit_says_so_and_flashes_blue() {
 }
 
 #[test]
+fn you_strike_a_pose_for_what_happens_to_you_and_sway_when_idle() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    let me = Combatant::Player;
+    assert_eq!(a.pose(me), Pose::Normal);
+    a.tick(1200, &an);
+    assert_eq!(
+        a.pose(me),
+        Pose::Sway,
+        "standing there, it settles the other way"
+    );
+
+    a.schedule_combat(
+        &[Event::Damage {
+            target: me,
+            amount: 5,
+            blocked: 0,
+            hp_loss: 5,
+            hp_left: 35,
+        }],
+        &ctx(&an, &[], &[]),
+    );
+    assert_eq!(a.pose(me), Pose::Hit);
+    a.tick(1500, &an);
+    assert!(
+        matches!(a.pose(me), Pose::Normal | Pose::Sway),
+        "back on its feet"
+    );
+
+    a.schedule_combat(
+        &[Event::BlockGained { who: me, amount: 5 }],
+        &ctx(&an, &[], &[]),
+    );
+    assert_eq!(a.pose(me), Pose::Blocking);
+    // An enemy's block is not you guarding.
+    assert_ne!(a.pose(Combatant::Enemy(0)), Pose::Blocking);
+}
+
+#[test]
+fn a_blocked_hit_leaves_you_standing_and_no_animations_means_no_poses() {
+    let an = anchors();
+    let me = Combatant::Player;
+    let mut a = live(AnimSpeed::Normal);
+    a.schedule_combat(
+        &[Event::Damage {
+            target: me,
+            amount: 5,
+            blocked: 5,
+            hp_loss: 0,
+            hp_left: 40,
+        }],
+        &ctx(&an, &[], &[]),
+    );
+    assert_ne!(a.pose(me), Pose::Hit, "nothing got through");
+
+    let mut off = live(AnimSpeed::Off);
+    off.schedule_combat(
+        &[Event::BlockGained { who: me, amount: 5 }],
+        &ctx(&an, &[], &[]),
+    );
+    off.tick(1200, &an);
+    assert_eq!(off.pose(me), Pose::Normal);
+}
+
+#[test]
 fn consecutive_hits_chain_the_hp_track() {
     let mut a = live(AnimSpeed::Normal);
     let an = anchors();

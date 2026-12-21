@@ -29,48 +29,9 @@ impl CharacterSpec for Witch {
     fn starter_relic(&self) -> RelicId {
         RelicId::TinTerrarium
     }
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            "        ╭──╴",
-            "       ╭╯▓╲",
-            "      ╱▓▓▓▒╲",
-            "   ╶━━┷━━━━┷━━━╸",
-            "      ▐▓ ◉╲    ╭─╮",
-            "      ▐▓▒░ ╲   ╰┬╯",
-            "     ▄▓▓▒░╭╯    │",
-            "    ▟▓▓▓▒╲──────┤",
-            "    ▟▓▓▓▒░      │",
-            "   ▟▓▓▓▓▒░      │",
-            "   ▐▓▓▓▓▒▒░     │",
-            "  ▟▓▓▓▓▓▒▒░░    │",
-            "  ▐▓▓▓▓▓▒▒░░    │",
-            " ▟▓▓▓▓▓▓▒▒░░░   │",
-            " ▐▓▓▓▓▓▓▒▒░░░   │",
-            "▟▓▓▒▒▒▒▒▒▒░░░░  │",
-            "╱▒╲▒╱░╲▒╱░╲▒╱   │",
-            "                ╵",
-        ]
-    }
-    fn art_parts(&self) -> &'static [&'static str] {
-        &[
-            "        HHHH",
-            "       HHHH",
-            "      HHHHHH",
-            "   HHHHHHHHHHHHH",
-            "      CC EF    MMM",
-            "      CCFF F   MMM",
-            "     CCCCCFF    S",
-            "    CCCCSSSSSSSSS",
-            "    CCCCCC      S",
-            "   CCCCCCC      S",
-            "   CCCCCCCC     S",
-            "  CCCCCCCCCC    S",
-            "  CCCCCCCCCC    S",
-            " CCCCCCCCCCCC   S",
-            " CCCCCCCCCCCC   S",
-            "CCCCCCCCCCCCCC  S",
-            "CCCCCCCCCCCCC   S",
-            "                S",
-        ]
+    /// Seen from the side, facing right (towards the enemies). The letters in the poses:
+    /// H hat, F face, E eye, C cloak, S staff, M its Mush cap, P sparks and coins.
+    fn poses(&self) -> &'static str {
+        include_str!("witch.poses")
     }
 }

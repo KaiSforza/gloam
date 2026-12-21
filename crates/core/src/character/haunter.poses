@@ -1,0 +1,456 @@
+[normal]
+ ╲╷    ╲╷
+  ╲┤    ╲ │
+   ╲╲     ╲╲
+    ▟██▜╲
+   ▐██╲─◉╲▄▄▄
+   ▐█▓▒░     ╲
+    ▀█▓▒╲────╯
+   ▄█▓▒░╲╲──╼
+   ▟██▓▒░ ╲╱
+  ▟███▓▒░░
+  ▐███▓▒▒░
+ ▟████▓▒▒░░
+ ▐████▓▓▒▒░
+▟█████▓▓▒▒░░
+▐█████▓▓▒▒░░
+░▒▓███▓▒▒░░░   ·
+░╱ ░╲╱ ░╲ ╱░
+ ·  ╲╱     ·
+--
+ NN    NN
+  NN    N N
+   NN     NN
+    CCCFF
+   CCCVVEFFFF
+   CCVVV     F
+    CCCCFFFFFF
+   CCCCCCAAAA
+   CCCCCC CC
+  CCCCCCCC
+  CCCCCCCC
+ CCCCCCCCCC
+ CCCCCCCCCC
+CCCCCCCCCCCC
+CCCCCCCCCCCC
+TTTTTTTTTTTT   T
+TT TTT TT TT
+ T  TT     T
+[sway]
+  ╲╷    ╲╷
+   ╲┤    ╲ │
+    ╲╲     ╲╲
+    ▟██▜╲
+   ▐██╲─◉╲▄▄▄
+   ▐█▓▒░     ╲
+    ▀█▓▒╲────╯
+   ▄█▓▒░╲╲──╼
+   ▟██▓▒░ ╲╱
+  ▟███▓▒░░
+  ▐███▓▒▒░
+ ▟████▓▒▒░░
+ ▐████▓▓▒▒░
+▟█████▓▓▒▒░░
+▐█████▓▓▒▒░░
+░▒▓███▓▒▒░░░   ·
+ ░╲ ░╱╲ ░ ╱░
+  ·  ╲╱     ·
+--
+  NN    NN
+   NN    N N
+    NN     NN
+    CCCFF
+   CCCVVEFFFF
+   CCVVV     F
+    CCCCFFFFFF
+   CCCCCCAAAA
+   CCCCCC CC
+  CCCCCCCC
+  CCCCCCCC
+ CCCCCCCCCC
+ CCCCCCCCCC
+CCCCCCCCCCCC
+CCCCCCCCCCCC
+TTTTTTTTTTTT   T
+ TT TTT T TT
+  T  TT     T
+[attacking]
+ ╲╷    ╲╷
+  ╲┤    ╲ │
+   ╲╲     ╲╲
+     ▟██▜╲
+    ▐██╲─◉╲▄▄▄▄
+    ▐█▓▒░     ╲      ·
+     ▀█▓▒╲────────────╯ ✦
+    ▄█▓▒░╲╲───────────╼
+    ▟██▓▒░ ╲╱         ·
+  ▟███▓▒░░
+  ▐███▓▒▒░
+ ▟████▓▒▒░░
+ ▐████▓▓▒▒░
+▟█████▓▓▒▒░░
+▐█████▓▓▒▒░░
+░▒▓███▓▒▒░░░   ·
+░╱ ░╲╱ ░╲ ╱░
+ ·  ╲╱     ·
+--
+ NN    NN
+  NN    N N
+   NN     NN
+     CCCFF
+    CCCVVEFFFFF
+    CCVVV     F      S
+     CCCCFAAAAAAAAAAAAA S
+    CCCCCCAAAAAAAAAAAAA
+    CCCCCC CC         S
+  CCCCCCCC
+  CCCCCCCC
+ CCCCCCCCCC
+ CCCCCCCCCC
+CCCCCCCCCCCC
+CCCCCCCCCCCC
+TTTTTTTTTTTT   T
+TT TTT TT TT
+ T  TT     T
+[casting]
+ ╲╷    ╲╷
+  ╲┤    ╲ │
+   ╲╲     ╲╲       ·
+    ▟██▜╲        ✦
+   ▐██╲─◉╲▄▄▄   ╱
+   ▐█▓▒░       ╱  ·
+    ▀█▓▒╲─────╱
+   ▄█▓▒░╲╲──╼
+   ▟██▓▒░ ╲╱
+  ▟███▓▒░░
+  ▐███▓▒▒░
+ ▟████▓▒▒░░
+ ▐████▓▓▒▒░
+▟█████▓▓▒▒░░
+▐█████▓▓▒▒░░
+░▒▓███▓▒▒░░░   ·
+░╱ ░╲╱ ░╲ ╱░
+ ·  ╲╱     ·
+--
+ NN    NN
+  NN    N N
+   NN     NN       S
+    CCCFF        S
+   CCCVVEFFFF   A
+   CCVVV       A  S
+    CCCCFFFFFAA
+   CCCCCCAAAA
+   CCCCCC CC
+  CCCCCCCC
+  CCCCCCCC
+ CCCCCCCCCC
+ CCCCCCCCCC
+CCCCCCCCCCCC
+CCCCCCCCCCCC
+TTTTTTTTTTTT   T
+TT TTT TT TT
+ T  TT     T
+[buffing]
+ ╲╷    ╲╷     ✦
+✦ ╲┤    ╲ │
+   ╲╲     ╲╲
+    ▟██▜╲      ·
+   ▐██╲─◉╲▄▄▄
+   ▐█▓▒░     ╱
+    ▀█▓▒    ╱
+   ▄█▓▒░   ╱
+   ▟██▓▒░ ╲╱
+  ▟███▓▒░░    ✧
+  ▐███▓▒▒░
+ ▟████▓▒▒░░
+ ▐████▓▓▒▒░  ·
+▟█████▓▓▒▒░░
+▐█████▓▓▒▒░░
+░▒▓███▓▒▒░░░   ·
+░╱ ░╲╱ ░╲ ╱░
+ ·  ╲╱     ·
+--
+ NN    NN     S
+S NN    N N
+   NN     NN
+    CCCFF      S
+   CCCVVEFFFF
+   CCVVV     A
+    CCCC    A
+   CCCCC   A
+   CCCCCC CC
+  CCCCCCCC    S
+  CCCCCCCC
+ CCCCCCCCCC
+ CCCCCCCCCC  S
+CCCCCCCCCCCC
+CCCCCCCCCCCC
+TTTTTTTTTTTT   T
+TT TTT TT TT
+ T  TT     T
+[blocking]
+ ╲╷    ╲╷
+  ╲┤    ╲ │
+   ╲╲     ╲╲
+    ▟██▜╲ ▄██▄
+   ▐██╲─◉╲▐█▓▒
+   ▐█▓▒░  ▐█▓▒
+    ▀█▓▒╲ ▀██▀
+   ▄█▓▒░╲╲
+   ▟██▓▒░ ╲╱
+  ▟███▓▒░░
+  ▐███▓▒▒░
+ ▟████▓▒▒░░
+ ▐████▓▓▒▒░
+▟█████▓▓▒▒░░
+▐█████▓▓▒▒░░
+░▒▓███▓▒▒░░░   ·
+░╱ ░╲╱ ░╲ ╱░
+ ·  ╲╱     ·
+--
+ NN    NN
+  NN    N N
+   NN     NN
+    CCCFF AAAA
+   CCCVVEFAAAA
+   CCVVV  AAAA
+    CCCCF AAAA
+   CCCCCCA
+   CCCCCC CC
+  CCCCCCCC
+  CCCCCCCC
+ CCCCCCCCCC
+ CCCCCCCCCC
+CCCCCCCCCCCC
+CCCCCCCCCCCC
+TTTTTTTTTTTT   T
+TT TTT TT TT
+ T  TT     T
+[hit]
+╲╷    ╲╷
+ ╲┤    ╲ │
+   ╲╲     ╲╲
+    ▟██▜╲
+   ▐██╲─×╲▄▄▄ ✸
+   ▐█▓▒░     ╲
+    ▀█▓▒╲────╯
+   ▄█▓▒░╲╲──╼
+   ▟██▓▒░ ╲╱
+   ▟███▓▒░░
+   ▐███▓▒▒░
+  ▟████▓▒▒░░
+  ▐████▓▓▒▒░
+ ▟█████▓▓▒▒░░
+ ▐█████▓▓▒▒░░
+  ░▒▓███▓▒▒░░░   ·
+  ░╱ ░╲╱ ░╲ ╱░
+   ·  ╲╱     ·
+--
+NN    NN
+ NN    N N
+   NN     NN
+    CCCFF
+   CCCVVEFFFF S
+   CCVVV     F
+    CCCCFFFFFF
+   CCCCCCAAAA
+   CCCCCC CC
+   CCCCCCCC
+   CCCCCCCC
+  CCCCCCCCCC
+  CCCCCCCCCC
+ CCCCCCCCCCCC
+ CCCCCCCCCCCC
+  TTTTTTTTTTTT   T
+  TT TTT TT TT
+   T  TT     T
+[resting]
+
+
+
+
+ ╲╷    ╲╷         Z
+  ╲┤    ╲ │     z
+   ╲╲     ╲╲
+    ▟██▜╲
+   ▐██╲──╲▄▄▄
+   ▐█▓▒░     ╲
+    ▀█▓▒╲────╯
+   ▄█▓▒░╲╲──╼
+   ▟██▓▒░ ╲╱
+▟█████▓▓▒▒░░
+▐█████▓▓▒▒░░
+░▒▓███▓▒▒░░░░░░·
+░╱ ░╲╱ ░╲ ╱░╲╱ ░╲ ╱░
+ ·  ╲╱     ·╲╱     ·
+--
+
+
+
+
+ NN    NN         S
+  NN    N N     S
+   NN     NN
+    CCCFF
+   CCCVVEFFFF
+   CCVVV     F
+    CCCCFFFFFF
+   CCCCCCAAAA
+   CCCCCC CC
+CCCCCCCCCCCC
+CCCCCCCCCCCC
+TTTTTTTTTTTTTTTT
+TT TTT TT TTTT TT TT
+ T  TT     TTT     T
+[shopping]
+ ╲╷    ╲╷
+  ╲┤    ╲ │
+   ╲╲     ╲╲
+    ▟██▜╲
+   ▐██╲─◉╲▄▄▄
+   ▐█▓▒░     ╲
+    ▀█▓▒╲────╯ ✦
+   ▄█▓▒░╲╲────◎
+   ▟██▓▒░ ╲╱
+  ▟███▓▒░░
+  ▐███▓▒▒░
+ ▟████▓▒▒░░
+ ▐████▓▓▒▒░
+▟█████▓▓▒▒░░
+▐█████▓▓▒▒░░
+░▒▓███▓▒▒░░░   ·
+░╱ ░╲╱ ░╲ ╱░
+ ·  ╲╱     ·
+--
+ NN    NN
+  NN    N N
+   NN     NN
+    CCCFF
+   CCCVVEFFFF
+   CCVVV     F
+    CCCCFFFFFF S
+   CCCCCCAAAAAS
+   CCCCCC CC
+  CCCCCCCC
+  CCCCCCCC
+ CCCCCCCCCC
+ CCCCCCCCCC
+CCCCCCCCCCCC
+CCCCCCCCCCCC
+TTTTTTTTTTTT   T
+TT TTT TT TT
+ T  TT     T
+[talking]
+ ╲╷    ╲╷
+  ╲┤    ╲ │
+   ╲╲     ╲╲
+    ▟██▜╲
+   ▐██╲─◉╲▄▄▄ · ·
+   ▐█▓▒░     ╲
+    ▀█▓▒╲────╯
+   ▄█▓▒░╲╲──╼──╮
+   ▟██▓▒░ ╲╱
+  ▟███▓▒░░
+  ▐███▓▒▒░
+ ▟████▓▒▒░░
+ ▐████▓▓▒▒░
+▟█████▓▓▒▒░░
+▐█████▓▓▒▒░░
+░▒▓███▓▒▒░░░   ·
+░╱ ░╲╱ ░╲ ╱░
+ ·  ╲╱     ·
+--
+ NN    NN
+  NN    N N
+   NN     NN
+    CCCFF
+   CCCVVEFFFF S S
+   CCVVV     F
+    CCCCFFFFFF
+   CCCCCCAAAAAAA
+   CCCCCC CC
+  CCCCCCCC
+  CCCCCCCC
+ CCCCCCCCCC
+ CCCCCCCCCC
+CCCCCCCCCCCC
+CCCCCCCCCCCC
+TTTTTTTTTTTT   T
+TT TTT TT TT
+ T  TT     T
+[victory]
+ ╲╷ ✦  ╲╷   ✦
+  ╲┤    ╲ │
+   ╲╲     ╲╲   ·
+    ▟██▜╲
+   ▐██╲─◉╲▄▄▄
+·  ▐█▓▒░     ╲
+╭───▀█▓▒╲────╯
+╼──▄█▓▒░╲╲──╼    ✦
+   ▟██▓▒░ ╲╱
+  ▟███▓▒░░
+  ▐███▓▒▒░
+ ▟████▓▒▒░░
+ ▐████▓▓▒▒░
+▟█████▓▓▒▒░░
+▐█████▓▓▒▒░░
+░▒▓███▓▒▒░░░   ·
+░╱ ░╲╱ ░╲ ╱░
+ ·  ╲╱     ·
+--
+ NN S  NN   S
+  NN    N N
+   NN     NN   S
+    CCCFF
+   CCCVVEFFFF
+S  CCVVV     F
+AAAACCCCFFFFFF
+AAACCCCCCAAAA    S
+   CCCCCC CC
+  CCCCCCCC
+  CCCCCCCC
+ CCCCCCCCCC
+ CCCCCCCCCC
+CCCCCCCCCCCC
+CCCCCCCCCCCC
+TTTTTTTTTTTT   T
+TT TTT TT TT
+ T  TT     T
+[defeated]
+
+
+
+
+
+
+
+             ╲╷    ╲╷
+              ╲┤    ╲ │
+               ╲╲     ╲╲
+                ▟██▜╲
+               ▐██╲─×╲▄▄▄
+              ▟███▓▒░░
+             ▟████▓▒▒░░    ╼──
+            ▟█████▓▓▒▒░░
+           ░▒▓███▓▒▒░░░   ·
+           ░╱ ░╲╱ ░╲ ╱░
+            ·  ╲╱     ·
+--
+
+
+
+
+
+
+
+             NN    NN
+              NN    N N
+               NN     NN
+                CCCFF
+               CCCVVEFFFF
+              CCCCCCCC
+             CCCCCCCCCC    AAA
+            CCCCCCCCCCCC
+           TTTTTTTTTTTT   T
+           TT TTT TT TT
+            T  TT     T

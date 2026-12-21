@@ -7,6 +7,7 @@ pub use button::{button_width, draw_solid_button};
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use gloam_core::card::{CardDef, CardId, CardKind, CardRef, Segment};
+use gloam_core::character::{Character, Pose};
 use gloam_core::combat::Combat;
 use gloam_core::effect::{CustomIntent, Effect};
 use gloam_core::enemy::{EnemyKind, EnemyMove};
@@ -139,7 +140,6 @@ pub enum Tone {
 /// The colour of one labelled part of a character's picture (see
 /// [`gloam_core::character::CharacterSpec::art_parts`]).
 pub fn player_part_color(character: gloam_core::character::Character, part: char) -> Color {
-    use gloam_core::character::Character;
     let rgb = Color::Rgb;
     match (character, part) {
         (Character::Haunter, 'N') => rgb(214, 196, 160),
@@ -162,6 +162,7 @@ pub fn player_part_color(character: gloam_core::character::Character, part: char
         (Character::Witch, 'F') => rgb(225, 188, 164),
         (Character::Witch, 'M') => rgb(191, 100, 79),
         (Character::Witch, 'S') => rgb(229, 210, 173),
+        (Character::Witch, 'P') => rgb(226, 240, 164),
         (Character::Witch, _) => rgb(98, 148, 82),
     }
 }
@@ -177,8 +178,29 @@ pub fn player_lines_blinking(
     tone: Tone,
     blink: bool,
 ) -> Vec<Line<'static>> {
-    let art = character.art();
-    let parts = character.art_parts();
+    player_lines_posed(character, Pose::Normal, tone, blink)
+}
+
+/// The width of a character's portrait standing there: the room it is centred in.
+pub fn portrait_width(character: gloam_core::character::Character) -> usize {
+    character
+        .art()
+        .iter()
+        .map(|row| row.chars().count())
+        .max()
+        .unwrap_or(0)
+}
+
+/// A character's picture in one pose, each part in its own colour. The eyes are shut
+/// when `blink` is set.
+pub fn player_lines_posed(
+    character: gloam_core::character::Character,
+    pose: Pose,
+    tone: Tone,
+    blink: bool,
+) -> Vec<Line<'static>> {
+    let frame = character.frame(pose);
+    let (art, parts) = (&frame.art, &frame.parts);
     art.iter()
         .zip(parts)
         .map(|(row, labels)| {
@@ -201,7 +223,8 @@ pub fn player_lines_blinking(
                     Tone::Flash(f) => color = f,
                     Tone::Bright => color = theme::mix(color, Color::Rgb(255, 255, 255), 0.35),
                 }
-                let glow = matches!(label, 'E' | 'G');
+                let glow =
+                    matches!(label, 'E' | 'G') || (character == Character::Witch && label == 'P');
                 let style = if glow { bold(color) } else { fg(color) };
                 if run_style != Some(style) {
                     flush(&mut spans, &mut run, run_style);

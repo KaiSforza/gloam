@@ -43,6 +43,45 @@ fn the_art_is_labelled_cell_for_cell_tall_and_not_too_wide() {
 }
 
 #[test]
+fn every_pose_is_labelled_cell_for_cell_and_has_eyes() {
+    for ch in Character::ALL {
+        for pose in Pose::ALL {
+            let f = ch.frame(pose);
+            let who = format!("{ch:?} {pose:?}");
+            assert_eq!(f.art.len(), POSE_ROWS, "{who}");
+            assert_eq!(f.parts.len(), POSE_ROWS, "{who}");
+            assert!(f.art.iter().any(|l| !l.trim().is_empty()), "{who} is blank");
+            let mut eyes = 0;
+            for (y, (a, p)) in f.art.iter().zip(&f.parts).enumerate() {
+                assert_eq!(a.chars().count(), p.chars().count(), "{who} row {y}");
+                // The combat panel is 30 wide and a pose may reach 8 past it.
+                assert!(a.chars().count() <= 32, "{who} row {y} is too wide");
+                for (x, (c, l)) in a.chars().zip(p.chars()).enumerate() {
+                    assert_eq!(c == ' ', l == ' ', "{who} ({x},{y}): {c:?} vs {l:?}");
+                    if c == '◉' {
+                        assert_eq!(l, 'E', "{who} ({x},{y})");
+                    }
+                    if l == 'E' {
+                        assert!(matches!(c, '◉' | '×' | '─'), "{who} ({x},{y}): {c:?}");
+                        eyes += 1;
+                    }
+                }
+            }
+            assert!(eyes >= 1, "{who} has no eyes");
+        }
+    }
+}
+
+#[test]
+fn the_normal_pose_is_the_portrait() {
+    for ch in Character::ALL {
+        assert_eq!(ch.art(), &ch.frame(Pose::Normal).art[..], "{ch:?}");
+        assert_eq!(ch.art_parts(), &ch.frame(Pose::Normal).parts[..], "{ch:?}");
+        assert!(ch.poses().width() >= ch.art().iter().map(|r| r.chars().count()).max().unwrap());
+    }
+}
+
+#[test]
 fn the_haunter_has_two_horns_and_a_short_muzzle() {
     let art = Character::Haunter.art();
     let parts = Character::Haunter.art_parts();
