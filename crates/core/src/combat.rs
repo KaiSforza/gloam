@@ -1008,8 +1008,12 @@ impl Combat {
         if self.check_end() {
             return;
         }
-        let kept = self.player.statuses.get(Status::Steadfast).max(0);
-        self.player.block = self.player.block.min(kept);
+        // Block gained before the first turn (a relic at the start of the fight) is kept: there
+        // is no old Block to lose yet.
+        if self.turn > 1 {
+            let kept = self.player.statuses.get(Status::Steadfast).max(0);
+            self.player.block = self.player.block.min(kept);
+        }
         // Energized adds, Drained takes away; either way it is spent. You never start
         // below 0.
         let charge = self.player.statuses.get(Status::Energized);

@@ -3814,3 +3814,31 @@ fn other_crawler_fights_still_open_with_harden() {
         );
     });
 }
+
+#[test]
+fn block_a_relic_gives_at_the_start_of_the_fight_is_there_on_turn_one() {
+    // Dew Vial's Block (Mush is planted at the start of the fight) used to be wiped by the
+    // clearing of old Block at the start of turn 1.
+    let c = Combat::with_character(
+        seed(),
+        0,
+        &[CardId::SeedBed; 10],
+        64,
+        64,
+        &[EnemyKind::MarshCrawler, EnemyKind::CandleWraith],
+        &[
+            RelicId::TinTerrarium,
+            RelicId::OrrinsTaper,
+            RelicId::AnvilTooth,
+            RelicId::DewVial,
+        ],
+        crate::character::Character::Witch,
+    );
+    assert_eq!(c.turn, 1);
+    assert_eq!(c.player.block, 3);
+    // The next turn does clear it, as always.
+    let mut c = c;
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.turn, 2);
+    assert_eq!(c.player.block, 0);
+}
