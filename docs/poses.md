@@ -28,13 +28,17 @@ is always an eye: `◉`, or `×` and `─` when it is shut.
 | `blocking`  | You gain Block.                                                       |
 | `hit`       | A hit takes away your HP. A hit that Block soaks up does not.         |
 | `shopping`  | The shop. Only a bust fits there, so the rows from the third on show. |
-| `victory`   | The fight is won and has finished playing out.                        |
-| `defeated`  | The fight is lost and has finished playing out.                       |
-| `resting`   | Not shown yet: no screen draws you at the fire.                       |
-| `talking`   | Not shown yet: no screen draws you speaking with an Ancient.          |
+| `victory`   | A fight won and played out; the act-complete and victory screens.     |
+| `defeated`  | A fight lost and played out; the game-over screen.                    |
+| `resting`   | The rest site, beside the menu.                                       |
+| `talking`   | Events, beside the menu.                                              |
 
-With animations off the poses stay out of the way: you are always `normal`, except after
-the fight, when `victory` and `defeated` show.
+On the menu screens (rest, events, act complete, victory, game over) the figure stands
+left of the menu with its feet on the menu's bottom edge, and the two are centred together
+when the terminal is wide enough; if it isn't, the figure is left out.
+
+With animations off the poses stay out of the way in a fight: you are always `normal`,
+except after it, when `victory` and `defeated` show.
 
 ## Adding to them
 

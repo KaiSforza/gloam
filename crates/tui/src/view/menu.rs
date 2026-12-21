@@ -7,10 +7,11 @@ use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::view::pick_title;
 use crate::widgets::{
-    CARD_H, CARD_W, CardLook, TIP_W, TipSide, centered, draw_card, draw_card_tooltip,
-    draw_info_tooltip, plain_segments, relic_tooltip_lines,
+    CARD_H, CARD_W, CardLook, TIP_W, TipSide, Tone, centered, draw_card, draw_card_tooltip,
+    draw_info_tooltip, plain_segments, player_lines_posed, relic_tooltip_lines,
 };
 use gloam_core::card::CardRef;
+use gloam_core::character::Pose as CharacterPose;
 use gloam_core::event_room::{Gain as EventGain, PickKind};
 use gloam_core::rewards::RoomKind;
 use gloam_core::run::Run;
@@ -383,7 +384,18 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
 
     let height =
         (head.len() as u16 + 3 + entries.len() as u16 * ROWS_PER_ENTRY + 2).min(area.height);
-    let rect = centered(area, MENU_W, height.max(10));
+    let mut rect = centered(area, MENU_W, height.max(10));
+    // You are there too, off to the left of the menu, in the pose the place calls for.
+    let pose = match app.screen() {
+        Screen::Rest => Some(CharacterPose::Resting),
+        Screen::Event => Some(CharacterPose::Talking),
+        Screen::ActComplete | Screen::Victory => Some(CharacterPose::Victory),
+        Screen::GameOver => Some(CharacterPose::Defeated),
+        _ => None,
+    };
+    if let Some(pose) = pose {
+        rect = draw_figure(f, area, rect, app.run.character, pose);
+    }
     // Rest sites and shops wear their room's icon, as on the map.
     let mut heading = vec![Span::styled(format!(" {title} "), bold(theme::TEXT))];
     let room = match app.screen() {
@@ -470,6 +482,43 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
             ),
         );
     }
+}
+
+/// Draw the character in `pose` to the left of the menu `rect`, with its feet on the
+/// menu's bottom edge, and slide the menu right to make room so the two are centred
+/// together. Returns where the menu is now. With no room it leaves everything alone.
+fn draw_figure(
+    f: &mut Frame,
+    area: Rect,
+    rect: Rect,
+    character: gloam_core::character::Character,
+    pose: CharacterPose,
+) -> Rect {
+    const GAP: u16 = 3;
+    let frame = character.frame(pose);
+    let width = frame
+        .art
+        .iter()
+        .map(|row| row.chars().count())
+        .max()
+        .unwrap_or(0) as u16;
+    let pair = width + GAP + rect.width;
+    if width == 0 || area.width < pair {
+        return rect;
+    }
+    let left = area.x + (area.width - pair) / 2;
+    let rows = frame.art.len() as u16;
+    let top = rect.bottom().saturating_sub(rows).max(area.y);
+    let shown = (rect.bottom() - top) as usize;
+    let lines: Vec<Line<'static>> = player_lines_posed(character, pose, Tone::Normal, false)
+        .into_iter()
+        .skip(frame.art.len().saturating_sub(shown))
+        .collect();
+    f.render_widget(
+        Paragraph::new(lines),
+        Rect::new(left, top, width, shown as u16),
+    );
+    Rect::new(left + width + GAP, rect.y, rect.width, rect.height)
 }
 
 /// What the highlighted entry gives or takes, shown beside its row. One card or relic is

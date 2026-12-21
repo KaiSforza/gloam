@@ -3110,6 +3110,24 @@ fn upgrading_a_card_at_a_rest_site() {
 }
 
 #[test]
+fn you_rest_by_the_fire_in_your_resting_pose() {
+    use gloam_core::character::Pose;
+    let mut app = at_a_rest_site();
+    let screen = render(&mut app);
+    let frame = app.run.character.frame(Pose::Resting);
+    let row = frame
+        .art
+        .iter()
+        .find(|r| r.contains('─') && !r.contains('╭'))
+        .map(|r| r.trim())
+        .expect("the resting pose has its eyes shut");
+    assert!(screen.contains(row), "no {row:?} on the screen:\n{screen}");
+    // The standing pose is not there.
+    let standing = app.run.character.art()[4].trim();
+    assert!(!screen.contains(standing), "{standing:?}");
+}
+
+#[test]
 fn upgrade_picker_can_be_backed_out_of() {
     let mut app = at_a_rest_site();
     ch(&mut app, '2');
