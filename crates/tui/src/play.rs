@@ -37,6 +37,8 @@ pub struct GameFile {
 }
 
 pub struct Game {
+    /// Playing a saved game back: warnings that ask for a second thought do not apply.
+    replaying: bool,
     pub app: App,
     pub file: GameFile,
 }
@@ -110,6 +112,7 @@ impl Game {
                 character: character.name().to_string(),
                 commands: Vec::new(),
             },
+            replaying: false,
         }
     }
 
@@ -119,10 +122,13 @@ impl Game {
         let character = parse_character(&file.character)
             .ok_or(format!("unknown character {:?}", file.character))?;
         let mut game = Game::new(seed, character);
+        // A game that was played is played back as it was, whatever has since been warned about.
+        game.replaying = true;
         for (i, c) in file.commands.iter().enumerate() {
             game.step(c)
                 .map_err(|e| format!("command {} ({c:?}) no longer works: {e}", i + 1))?;
         }
+        game.replaying = false;
         game.file = file;
         Ok(game)
     }
@@ -150,7 +156,21 @@ impl Game {
         if self.is_over() {
             return Err("the run is over; start another game".into());
         }
-        let words: Vec<&str> = command.split_whitespace().collect();
+        let mut words: Vec<&str> = command.split_whitespace().collect();
+        // `end anyway` is `end` without the second thought about cards left in hand.
+        let anyway = words == ["end", "anyway"];
+        if anyway {
+            words.pop();
+        }
+        // `choose gold`, `choose card`, `choose relic`, `choose incense`, `choose leave`: a word names
+        // the line, so the numbers moving as lines are taken can't pick the wrong one.
+        if let (Some(&"choose"), [word]) = (words.first(), &words[1..])
+            && word.parse::<usize>().is_err()
+        {
+            let n = self.line_named(word)?;
+            self.choose(n)?;
+            return Ok(String::new());
+        }
         let nums: Vec<usize> = words
             .iter()
             .skip(1)
@@ -187,6 +207,22 @@ impl Game {
                 let ui = self.combat()?;
                 if ui.is_over() {
                     return Err("the fight is over; use continue".into());
+                }
+                // Cards still in hand that cost Energy and could be played now are lost.
+                // Ending anyway is a plain choice, but it should be one.
+                if !anyway && !self.replaying {
+                    let c = &ui.combat;
+                    let left: Vec<String> = (0..c.hand.len())
+                        .filter(|&i| c.can_play(i) && c.cost_of(&c.hand[i]) > 0)
+                        .map(|i| format!("{}. {}", i + 1, c.hand[i].def().display_name()))
+                        .collect();
+                    if !left.is_empty() {
+                        return Err(format!(
+                            "you can still play {} with Energy {}; `end anyway` ends the turn like this",
+                            left.join(", "),
+                            c.player.energy
+                        ));
+                    }
                 }
                 key(&mut self.app, KeyCode::Char('e'));
             }
@@ -415,6 +451,48 @@ impl Game {
             return Err("you can't discard it right now".into());
         }
         Ok(())
+    }
+
+    /// The number of the line on this screen that `word` names.
+    fn line_named(&self, word: &str) -> Result<usize, String> {
+        use crate::app::Choice;
+        let wanted = |c: Choice| match word {
+            "gold" => matches!(c, Choice::Gold | Choice::RewardGoldInstead),
+            "card" | "cards" => matches!(c, Choice::RewardCards),
+            "incense" => matches!(c, Choice::RewardIncense),
+            "relic" => matches!(c, Choice::RewardRelic),
+            "leave" | "continue" | "proceed" | "back" => matches!(
+                c,
+                Choice::Proceed
+                    | Choice::Leave
+                    | Choice::NextAct
+                    | Choice::CloseCards
+                    | Choice::BackFromPick
+            ),
+            _ => false,
+        };
+        if !matches!(
+            word,
+            "gold"
+                | "card"
+                | "cards"
+                | "incense"
+                | "relic"
+                | "leave"
+                | "continue"
+                | "proceed"
+                | "back"
+        ) {
+            return Err(format!(
+                "{word:?} is not a number; use choose N, or choose gold, card, relic, incense or leave"
+            ));
+        }
+        self.app
+            .entries()
+            .iter()
+            .position(|e| wanted(e.choice))
+            .map(|i| i + 1)
+            .ok_or(format!("no \"{word}\" line on this screen"))
     }
 
     fn choose(&mut self, n: usize) -> Result<(), String> {
@@ -662,12 +740,46 @@ fn enemy_text(ui: &CombatUi, i: usize, e: &Enemy) -> String {
             format!("attacks {dmg}")
         });
     }
+    // What the move puts on you and on itself, so a Thorns or a Strength is not a surprise.
+    let (mut shield, mut puts, mut gains) = (0, Vec::new(), Vec::new());
+    for effect in e.intent.effects() {
+        match effect {
+            gloam_core::effect::Effect::Block(n) => shield += n,
+            gloam_core::effect::Effect::Apply { status, amount } => {
+                puts.push(format!("{amount:+} {}", status.name()))
+            }
+            gloam_core::effect::Effect::AddToDiscard { card, count } => {
+                puts.push(format!("{count} {} into your discard", card.def().name))
+            }
+            gloam_core::effect::Effect::ApplySelf { status, amount } => {
+                gains.push(format!("{amount:+} {}", status.name()))
+            }
+            gloam_core::effect::Effect::ApplyAllies { status, amount } => {
+                gains.push(format!("{amount:+} {} to the others", status.name()))
+            }
+            _ => {}
+        }
+    }
+    let with = |word: &str, list: &[String]| {
+        if list.is_empty() {
+            word.to_string()
+        } else {
+            format!("{word} ({})", list.join(", "))
+        }
+    };
     for (on, word) in [
-        (it.block, "blocks"),
-        (it.debuff, "debuffs you"),
-        (it.buff, "buffs itself"),
-        (it.steal, "steals a card"),
-        (it.summon, "summons"),
+        (
+            it.block,
+            if shield > 0 {
+                format!("blocks {shield}")
+            } else {
+                "blocks".to_string()
+            },
+        ),
+        (it.debuff, with("debuffs you", &puts)),
+        (it.buff, with("buffs itself", &gains)),
+        (it.steal, "steals a card".to_string()),
+        (it.summon, "summons".to_string()),
     ] {
         if on {
             intent.push(word.to_string());

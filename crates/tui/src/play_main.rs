@@ -17,6 +17,7 @@ gloam-play: play Gloam as text.
   gloam-play show FILE         Print the game as it is now.
   gloam-play do FILE CMD...    Do commands, one per argument, then print the game.
                                An argument of - reads commands from stdin, one a line.
+  gloam-play resume FILE       Do the commands a batch left undone when it paused.
   gloam-play result FILE       Print the RESULT line (JSON) for the game so far.
   gloam-play help              Print the commands you can give.
 
@@ -103,6 +104,9 @@ fn do_commands(path: &str, args: &[String]) -> Result<(), String> {
             commands.push(a.clone());
         }
     }
+    // A batch started now makes any batch left waiting stale.
+    let queue_path = format!("{path}.queue");
+    let _ = std::fs::remove_file(&queue_path);
     let mut failure = None;
     let mut paused = false;
     for (n, c) in commands.iter().enumerate() {
@@ -161,6 +165,14 @@ fn run() -> Result<(), String> {
             read(args.get(1).ok_or("result needs a FILE")?)?.result()
         ),
         Some("do") => do_commands(args.get(1).ok_or("do needs a FILE")?, &args[2..])?,
+        Some("resume") => {
+            let path = args.get(1).ok_or("resume needs a FILE")?;
+            let queue = format!("{path}.queue");
+            let text = std::fs::read_to_string(&queue)
+                .map_err(|_| "nothing is waiting: a batch only waits after a pause".to_string())?;
+            let commands: Vec<String> = text.lines().map(str::to_string).collect();
+            do_commands(path, &commands)?
+        }
         Some(other) => return Err(format!("unknown command {other:?}\n\n{USAGE}")),
     }
     Ok(())

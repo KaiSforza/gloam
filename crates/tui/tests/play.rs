@@ -56,7 +56,7 @@ fn play_out(character: Character) -> Game {
             // A choice that can't be taken: try the next one, or give up on a loop.
             let _ = e;
             assert!(
-                g.apply("choose 1").is_ok() || g.apply("end").is_ok(),
+                g.apply("choose 1").is_ok() || g.apply("end anyway").is_ok(),
                 "stuck on {c}"
             );
         }
@@ -329,4 +329,92 @@ fn a_failed_command_is_printed_on_the_screen_not_only_on_stderr() {
         stdout.contains("! stopped at choose 99") && stdout.contains("did not run"),
         "{stdout}"
     );
+}
+
+#[test]
+fn ending_with_playable_cards_asks_first_and_anyway_ends() {
+    let mut g = Game::new(seed(), Character::Haunter);
+    g.apply("choose 1").unwrap();
+    g.apply("node 1").unwrap();
+    // A card that costs Energy is in hand and Energy is left.
+    let c = &g.app.combat.as_ref().unwrap().combat;
+    assert!((0..c.hand.len()).any(|i| c.can_play(i) && c.cost_of(&c.hand[i]) > 0));
+    let e = g.apply("end").unwrap_err();
+    assert!(
+        e.contains("you can still play") && e.contains("end anyway"),
+        "{e}"
+    );
+    assert_eq!(g.app.combat.as_ref().unwrap().combat.turn, 1);
+    g.apply("end anyway").unwrap();
+    assert_eq!(g.app.combat.as_ref().unwrap().combat.turn, 2);
+    // Saved with the way it was said, and it plays back.
+    assert_eq!(
+        g.file.commands.last().map(String::as_str),
+        Some("end anyway")
+    );
+    let again = Game::load(g.file.clone()).unwrap();
+    assert_eq!(again.view(), g.view());
+    // An older file that says plain `end` with cards left still plays back.
+    let mut old = g.file.clone();
+    *old.commands.last_mut().unwrap() = "end".to_string();
+    assert!(Game::load(old).is_ok());
+}
+
+#[test]
+fn a_reward_can_be_chosen_by_name_so_the_numbers_do_not_matter() {
+    let mut g = Game::new(seed(), Character::Haunter);
+    g.apply("choose 1").unwrap();
+    g.apply("node 1").unwrap();
+    for e in g.app.combat.as_mut().unwrap().combat.enemies.iter_mut() {
+        e.hp = 0;
+    }
+    // The fight ends when the turn does.
+    g.apply("end anyway").unwrap();
+    assert!(g.app.combat.as_ref().unwrap().is_over(), "{}", g.view());
+    g.apply("continue").unwrap();
+    let before = g.app.run.gold;
+    // The gold line is first; take it by name, and the card line moves up.
+    g.apply("choose gold").unwrap();
+    assert!(g.app.run.gold > before);
+    assert!(
+        g.apply("choose gold")
+            .unwrap_err()
+            .contains("no \"gold\" line")
+    );
+    assert!(
+        g.apply("choose dance")
+            .unwrap_err()
+            .contains("not a number")
+    );
+    g.apply("choose leave").unwrap();
+    assert_eq!(g.app.screen(), Screen::Map);
+}
+
+#[test]
+fn what_a_move_puts_on_you_and_itself_is_in_the_intent() {
+    let mut g = Game::new(seed(), Character::Haunter);
+    g.apply("choose 1").unwrap();
+    g.apply("node 1").unwrap();
+    let mut seen = Vec::new();
+    for mv in gloam_core::enemy::EnemyMove::all() {
+        let c = &mut g.app.combat.as_mut().unwrap().combat;
+        c.enemies[0].kind = mv.owner();
+        c.enemies[0].intent = mv;
+        let view = g.view();
+        seen.push(
+            view.lines()
+                .find(|l| l.starts_with(" 1. "))
+                .unwrap()
+                .to_string(),
+        );
+    }
+    assert!(
+        seen.iter().any(|l| l.contains("buffs itself (+")),
+        "{seen:#?}"
+    );
+    assert!(
+        seen.iter().any(|l| l.contains("debuffs you (+")),
+        "{seen:#?}"
+    );
+    assert!(seen.iter().all(|l| !l.contains("()")), "{seen:#?}");
 }

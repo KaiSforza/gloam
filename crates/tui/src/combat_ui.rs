@@ -7,6 +7,7 @@ use gloam_core::encounter::EncounterId;
 use gloam_core::enemy::EnemyKind;
 use gloam_core::event::{Combatant, Event};
 use gloam_core::rewards::RoomKind;
+use gloam_core::status::Status;
 
 const LOG_LIMIT: usize = 1000;
 
@@ -124,8 +125,16 @@ pub fn describe(kinds: &[EnemyKind], event: &Event) -> Option<String> {
             who: w,
             status,
             delta,
-            ..
+            total,
         } => {
+            // Spore only goes down when Mush's hit spends half of it.
+            if *status == Status::Spore && *delta < 0 {
+                return Some(format!(
+                    "{}: {delta} Spore (Mush's hit spent half of {}).",
+                    who(kinds, *w),
+                    total - delta
+                ));
+            }
             let sign = if *delta >= 0 { "+" } else { "" };
             format!("{}: {sign}{delta} {}.", who(kinds, *w), status.name())
         }
