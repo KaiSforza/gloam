@@ -3654,8 +3654,8 @@ fn the_library_describes_every_enemy_and_its_moves() {
         key(&mut app, KeyCode::Down);
     }
     let text = render(&mut app);
-    assert!(text.contains("Steal a card from your draw pile"), "{text}");
-    assert!(text.contains("Kill it to get the card back"), "{text}");
+    assert!(text.contains("Steal a card from"), "{text}");
+    assert!(text.contains("get the card back"), "{text}");
     // And the boss.
     let boss = EnemyKind::ALL
         .iter()
@@ -3972,9 +3972,9 @@ fn a_dying_enemy_crumbles_before_it_is_gone() {
     assert!(app.animating(), "still crumbling");
     settle(&mut app);
     let text = render(&mut app);
-    // The cluster's art has a seam the Sporeling's doesn't.
+    // The cluster's art has a rim the Sporeling's doesn't.
     assert!(
-        text.contains("╱◉  ◉╲") && !text.contains("╭──╮╭──╮"),
+        text.contains("│◉◉▒▒│") && !text.contains("╭─┴───┴──╮"),
         "{text}"
     );
 }
@@ -4805,12 +4805,14 @@ fn enemy_portraits_fit_their_panels_and_bosses_have_full_height_art() {
     for kind in gloam_core::enemy::EnemyKind::ALL {
         let art = enemy_art(kind);
         let heights = match kind {
-            MotherMire | Lampwright | Sexton | CairnKing | AshenTempest | SlagTitan => 8..=9,
-            _ => 1..=8,
+            MotherMire | Lampwright | Sexton | CairnKing | AshenTempest | SlagTitan => 8..=18,
+            // elites are up to 15 rows, everything else up to 11
+            DrownedWarden | TwinBell | HexedStag => 1..=15,
+            _ => 1..=11,
         };
         assert!(heights.contains(&art.len()), "{kind:?}: {} rows", art.len());
         for &row in art {
-            assert!(Line::raw(row).width() <= 26, "{kind:?}: {row}");
+            assert!(Line::raw(row).width() <= 28, "{kind:?}: {row}");
         }
     }
 }

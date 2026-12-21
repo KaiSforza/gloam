@@ -541,11 +541,15 @@ fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
 
     let art = enemy_art(kind);
     let art_h = art.len() as u16;
-    let art_rect = Rect::new(inner.x, inner.y + 1, inner.width, art_h);
+    // The picture stands on the left (the big ones are 18 rows), the text beside it.
+    let pic_w = 30.min(inner.width);
+    let art_w = art.iter().map(|r| r.chars().count()).max().unwrap_or(0) as u16;
+    let art_rect = Rect::new(inner.x + 1, inner.y + 1, pic_w, art_h.min(inner.height));
     f.render_widget(
-        Paragraph::new(enemy_lines(art, kind, Tone::Normal)).alignment(Alignment::Center),
-        centered(art_rect, 30.min(inner.width), art_h),
+        Paragraph::new(enemy_lines(art, kind, Tone::Normal)),
+        centered(art_rect, art_w.min(pic_w), art_h.min(inner.height)),
     );
+    let text_x = inner.x + pic_w + 3;
 
     let (lo, hi) = kind.hp_range();
     let home = enemy_home(kind);
@@ -589,10 +593,10 @@ fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
     f.render_widget(
         Paragraph::new(lines).wrap(Wrap { trim: false }),
         Rect::new(
-            inner.x + 2,
-            inner.y + art_h + 3,
-            inner.width.saturating_sub(4),
-            inner.height.saturating_sub(art_h + 3),
+            text_x,
+            inner.y + 1,
+            (inner.x + inner.width).saturating_sub(text_x + 2),
+            inner.height.saturating_sub(2),
         ),
     );
 }

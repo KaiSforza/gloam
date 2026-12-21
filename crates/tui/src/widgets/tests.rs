@@ -274,7 +274,7 @@ fn art_fits() {
         }
     }
     for (who, line) in all_art() {
-        assert!(line.chars().count() <= 26, "{who}: {line}");
+        assert!(line.chars().count() <= 28, "{who}: {line}");
     }
 }
 

@@ -13,9 +13,22 @@ const ENEMIES = [
     ["gutter_rat" "Gutter Rat" "Act 1, normal"
         "A sewer rat that has seen things: eyes at different heights, one ear chewed, ragged teeth, bumps down its back, three and a half legs, a kinked tail with a bitten tip. The head is turned towards you."]
     ["twin_bell" "Twin Bell" "Act 1, elite"
-        "Two bells hung from one chain, the near one turned towards you with a frown, a few teeth and a hex on its crown, the far one half behind it. See the open question on this one."]
+        "One bell on a rotten beam, turned towards you, the face on the left and a broad flank with a hex on the right, a frown in the rim and a clapper like a tongue. The fight has two of them."]
     ["hexed_stag" "The Hexed Stag" "Act 1, elite"
         "An actual deer, seen three-quarters on: a long muzzle with the lips pulled back from its teeth, two furious eyes in dark sockets under slanted brows, a crown of spears that runs off the top, a hex on its flank, and steam off its breath and back."]
+    ["mire_leech" "Mire Leech" "Act 1, normal" "A fat leech rearing its head, a lure-lamp dangling in front of its face; angry brows, close-set eyes and teeth, three body segments on little suckers."]
+    ["bog_wisp" "Bog Wisp" "Act 1, normal" "A teardrop of marsh light narrowing to a point, glaring brows, close-set eyes and teeth, cold sparks drifting off it."]
+    ["lantern_toad" "Lantern Toad" "Act 1, normal" "A squat toad with eyes on top of its head, a wide mouth of teeth and warts, and a lantern hung from a pole on its back."]
+    ["rot_hound" "Rot Hound" "Act 1, normal" "A dog gone to the mire: points for ears, a snarl of teeth on the left, a spined back, ribs showing through rotten fur, flies."]
+    ["cinder_moth" "Cinder Moth" "Act 1, normal" "A scowling moth with burnt-edged wings spread to the right, antennae, and embers where the wings have charred through."]
+    ["hollow_pilgrim" "Hollow Pilgrim" "Act 1, normal" "A robed walker with a staff; the hood holds only two eyes and teeth, and a hollow ring marks the chest."]
+    ["spore_cluster" "Spore Cluster" "Act 1, normal" "Three puffballs grown together: a big snarling one, a small one on top and a small one to the right, spores drifting off."]
+    ["sporeling" "Sporeling" "Act 1, normal" "A puffball the size of a fist that still has a face."]
+    ["marsh_crawler" "Marsh Crawler" "Act 1, normal" "A many-legged crawler: snarling head with feelers on the left, a shell of three plates with spines, a row of legs."]
+    ["candle_wraith" "Candle Wraith" "Act 1, normal" "A candle that has burned itself a face, a tall flame for hair, one hooked arm, wax dripping into a pool."]
+    ["tallow_brute" "Tallow Brute" "Act 1, normal" "A hulking figure of rendered fat, a small angry head sunk between its shoulders, a candle club over one shoulder."]
+    ["mire_midge" "Mire Midge" "Act 1, normal" "A small round bloodsucker with a long stinger pointing at you, two thin wings and a scowl."]
+    ["drowned_warden" "The Drowned Warden" "Act 1, elite" "A jailer pulled out of the marsh in his armour: water runs out of the helm, eyes burn in the slit, a spiked shield is held out to the right."]
     ["mother_mire" "Mother Mire" "Act 1, boss"
         "The mother of the leeches: a reed crown, three close-set eyes and a bared mouth on the left, a hunched body that narrows into a skirt of roots, bubbles rising off it."]
     ["lampwright" "The Lampwright" "Act 1, boss"

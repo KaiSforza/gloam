@@ -33,3 +33,8 @@ export def stairs [row: int, col: int, dir: string, n: int] {
         if $dir == "dr" { [($row + $i) ($col + $i) "╰╮"] } else { [($row + $i) ($col - $i - 1) "╭╯"] }
     }
 }
+
+# A vertical run of one character in a column, from row to row (inclusive).
+export def vline [from: int, to: int, col: int, ch: string = "│"] {
+    $from..$to | each {|r| [$r $col $ch] }
+}

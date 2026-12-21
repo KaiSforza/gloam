@@ -20,7 +20,17 @@ impl EnemySpec for BogWisp {
         (8, 11)
     }
     fn art(&self) -> &'static [&'static str] {
-        &["  ╭─╮", " ╭╯ ╰╮", "░│◉ ◉│░", " ╰╮ ╭╯", "  ╰╮░", "   ╰╮ ·"]
+        &[
+            "              ◦",
+            "        ╭╮",
+            "       ╭╯╰╮    ◌",
+            "      ╭╯  ╰╮",
+            "     ╭╯╲░╱▒╰╮",
+            "     │◉▒◉░▒░│  ◦",
+            "     │▼▲▼▲▒░│",
+            "     ╰─┬──┬─╯ ◌",
+            "       ╵  ╵",
+        ]
     }
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[
