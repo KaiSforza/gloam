@@ -39,7 +39,7 @@ impl EnemySpec for CinderHound {
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[
             MoveDef::new("Howl", |s| {
-                s.apply_self(Status::Strength, 3)
+                s.apply_self(Status::Strength, 2)
                     .add_to_discard(CardId::Burn, 1);
             }),
             MoveDef::new("Bite", |s| {

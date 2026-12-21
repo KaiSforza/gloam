@@ -218,7 +218,7 @@ keywords (Retain, ...) stay; a few upgrades drop Exhaust. Upgraded cards show a 
 | Creeping Rot | Apply 4 Poison.                | Apply 6 Poison.                |
 | Septic Cut   | Deal 4 damage. Apply 3 Poison. | Deal 5 damage. Apply 4 Poison. |
 | Curdle       | Costs 2.                       | Costs 1.                       |
-| Wither       | 2x the target's Poison.        | 3x the target's Poison.        |
+| Wither       | Costs 2.                       | Costs 1.                       |
 | Plague Cloud | Apply 3 Poison to ALL.         | Apply 4 Poison to ALL.         |
 | Miasma       | Costs 1.                       | Costs 0.                       |
 | Fangs        | Costs 1.                       | Costs 0.                       |

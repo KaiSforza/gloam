@@ -17,8 +17,11 @@ impl CardSpec for Wither {
     fn def(&self) -> CardDef {
         CardDef::new("Wither", 2, CardKind::Attack, CardTarget::Enemy, vec![]).exhaust()
     }
-    fn script(&self, up: u32, s: &mut Script) {
-        s.damage_from_status(Status::Poison, if up > 0 { 3 } else { 2 });
+    fn script(&self, _up: u32, s: &mut Script) {
+        s.damage_from_status(Status::Poison, 2);
+    }
+    fn upgrade(&self, d: &mut CardDef) {
+        d.cost = 1;
     }
     fn art(&self) -> [&'static str; 5] {
         ["    ╷ ╷", "  ╷ │ │ ╷", "  │ │ │ │", "  ╰╮│ │╭╯", "   ╰╧═╧╯"]

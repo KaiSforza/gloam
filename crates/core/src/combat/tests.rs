@@ -3811,7 +3811,7 @@ fn three_cycles_of_digs_give_six_strength() {
 }
 
 #[test]
-fn the_cairn_king_entombs_for_26() {
+fn the_cairn_king_entombs_for_22() {
     let attack = crate::enemy::cairn_king::ENTOMB
         .effects()
         .into_iter()
@@ -3819,7 +3819,7 @@ fn the_cairn_king_entombs_for_26() {
             Effect::Damage { amount, hits } => Some((amount, hits)),
             _ => None,
         });
-    assert_eq!(attack, Some((26, 1)));
+    assert_eq!(attack, Some((22, 1)));
 }
 
 #[test]

@@ -64,7 +64,7 @@ impl EnemySpec for CairnKing {
                 s.damage(8, 3);
             }),
             MoveDef::new("Entomb", |s| {
-                s.damage(26, 1).add_to_discard(CardId::Gnaw, 2);
+                s.damage(22, 1).add_to_discard(CardId::Gnaw, 2);
             }),
         ];
         MOVES

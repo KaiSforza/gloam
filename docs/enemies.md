@@ -173,7 +173,7 @@ Library says which fights an enemy turns up in.
 | ----------------- | ------- | ------------------------------------------------------ |
 | Soot Sprite       | 20-24   | Flit (5 x2), Smudge (adds Haze)                        |
 | Hail Wisp         | 30-36   | Chill (8 Block + Frail 2), Pelt (4 x3)                 |
-| Cinder Hound      | 46-52   | Howl (+3 Str, adds Burn), Bite (9 x2)                  |
+| Cinder Hound      | 46-52   | Howl (+2 Str, adds Burn), Bite (9 x2)                  |
 | Ash Wretch        | 52-58   | Cough (Frail 2), Lash (16), Smother (Block + Haze)     |
 | Thunderhead       | 130-140 | Gather Storm (+2 Str), Downpour (5 x4), Lightning (28) |
 | Cinder Colossus   | 150-160 | Stoke (+3 Thorns), Embers (8 + Burn), Stomp (20)       |
@@ -224,7 +224,7 @@ The Barrow's new enemies:
 | Winding Sheet   | 26-30   | Wrap (Frail 2 + Weak), Smother (9)                                            |
 | Hollow Penitent | 34-40   | Vow (Ritual 1), Strike (8)                                                    |
 | The Reliquary   | 105-115 | Open (18 Block), Spectral Blast (8 x2), Curse (2 Doubt)                       |
-| The Cairn King  | 205-215 | Crown Guard (20 Block, +1 Thorns), Decree (14), Landslide (8 x3), Entomb (26) |
+| The Cairn King  | 205-215 | Crown Guard (20 Block, +1 Thorns), Decree (14), Landslide (8 x3), Entomb (22) |
 
 The Ashfall's new enemies:
 
