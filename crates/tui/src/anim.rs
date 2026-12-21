@@ -12,6 +12,7 @@
 
 use crate::icons;
 use crate::theme;
+use death::Exit;
 use gloam_core::card::{Card, CardRef, CardTarget};
 use gloam_core::character::Pose;
 use gloam_core::enemy::{EnemyKind, EnemyMove};
@@ -413,6 +414,7 @@ enum SlotStep {
         at: Ms,
         dur: Ms,
         kind: EnemyKind,
+        exit: Exit,
     },
     /// An empty slot.
     Hidden {
@@ -440,8 +442,13 @@ impl SlotStep {
 pub enum SlotView {
     /// Whatever the game state says.
     Normal,
-    /// The enemy that is leaving, `dissolve` of the way gone (0 = intact).
-    Ghost { kind: EnemyKind, dissolve: f32 },
+    /// The enemy that is leaving, `dissolve` of the way gone (0 = intact), by dying (in its
+    /// act's way, see `death`) or by running off.
+    Ghost {
+        kind: EnemyKind,
+        dissolve: f32,
+        exit: Exit,
+    },
     /// Nothing there yet.
     Vacant,
     /// The new enemy fading in.
@@ -1312,13 +1319,23 @@ impl Anim {
                         .map(|e| e.kind)
                         .or_else(|| ctx.kinds.get(*enemy).copied());
                     if let Some(kind) = kind {
-                        let dur = self.s(450);
+                        // An enemy that runs away does not die: it runs off the stage.
+                        let (exit, ms) = match ev {
+                            Event::EnemyFled { .. } => (Exit::Flees, death::FLEE_MS),
+                            _ => (Exit::Dies, death::duration_ms(kind)),
+                        };
+                        let dur = self.s(ms);
                         let now = self.now;
                         let steps = self.slots.entry(*enemy).or_default();
                         if steps.is_empty() {
                             steps.push(SlotStep::Prior { at: now, kind });
                         }
-                        steps.push(SlotStep::Dying { at: t, dur, kind });
+                        steps.push(SlotStep::Dying {
+                            at: t,
+                            dur,
+                            kind,
+                            exit,
+                        });
                         self.end = self.end.max(t + dur);
                     }
                     t += self.s(150);
@@ -1570,12 +1587,19 @@ impl Anim {
             SlotStep::Prior { kind, .. } => SlotView::Ghost {
                 kind,
                 dissolve: 0.0,
+                exit: Exit::Dies,
             },
-            SlotStep::Dying { at, dur, kind } => {
+            SlotStep::Dying {
+                at,
+                dur,
+                kind,
+                exit,
+            } => {
                 if now < at + dur {
                     SlotView::Ghost {
                         kind,
                         dissolve: (now - at) as f32 / dur.max(1) as f32,
+                        exit,
                     }
                 } else {
                     SlotView::Normal
@@ -1897,6 +1921,8 @@ pub fn dissolve(art: &[&str], p: f32) -> Vec<String> {
         })
         .collect()
 }
+
+pub mod death;
 
 #[cfg(test)]
 mod tests;

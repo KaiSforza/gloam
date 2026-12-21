@@ -1,5 +1,6 @@
 //! The combat screen: enemies on top, you on the left, your hand below.
 
+use crate::anim::death::{self, Exit, flee_hop, flee_shift};
 use crate::anim::{Anchors, Anim, EnemySnap, SlotView, dissolve as dissolve_art};
 use crate::app::{Hit, HitRegion};
 use crate::combat_ui::CombatUi;
@@ -178,6 +179,7 @@ fn draw_stage(
                 hurts: through.get(i).copied().unwrap_or(false),
                 lift: anim.lift(who),
                 blink: anim.blink(who),
+                stage_right: area.right(),
             },
         );
         if c.enemies[i].is_alive() && view == SlotView::Normal {
@@ -616,6 +618,16 @@ struct EnemyView<'a> {
     lift: usize,
     /// Its eyes are shut.
     blink: bool,
+    /// The right edge of the stage: where an enemy that runs away runs to.
+    stage_right: u16,
+}
+
+/// The art of a dying enemy `p` of the way through the death of its act, in its colours.
+fn dying_art(kind: EnemyKind, p: f32, tone: Tone) -> Vec<Line<'static>> {
+    let art = enemy_art(kind);
+    let lines = death::frame(art, death::style(kind), death::is_boss(kind), p);
+    let refs: Vec<&str> = lines.iter().map(String::as_str).collect();
+    enemy_lines(&refs, kind, tone)
 }
 
 /// Art with part of it crumbled away (or none, when the dissolve is 0), in its colours.
@@ -647,11 +659,32 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
     // starts to crumble it is drawn whole, with its bar draining as the hits land.
     let mut standing = None;
     match v.slot {
-        SlotView::Ghost { kind, dissolve } if dissolve > 0.0 => {
-            // The enemy that is leaving, crumbling away.
+        SlotView::Ghost {
+            kind,
+            dissolve,
+            exit,
+        } if dissolve > 0.0 => {
             let tone = v.flash.map_or(Tone::Normal, Tone::Flash);
-            let art = center_block(crumbled_art(kind, dissolve, tone, false), w);
-            f.render_widget(Paragraph::new(stack(Vec::new(), art, 0)), rect);
+            match exit {
+                // An enemy that dies, in the way of its act.
+                Exit::Dies => {
+                    let art = center_block(dying_art(kind, dissolve, tone), w);
+                    f.render_widget(Paragraph::new(stack(Vec::new(), art, 0)), rect);
+                }
+                // An enemy that runs away hops off to the right, over whatever is beside it.
+                Exit::Flees => {
+                    let wide = Rect::new(
+                        rect.x,
+                        rect.y,
+                        v.stage_right.saturating_sub(rect.x).max(rect.width),
+                        rect.height,
+                    );
+                    let run = flee_shift(dissolve, wide.width);
+                    let art = indent(center_block(crumbled_art(kind, 0.0, tone, false), w), run);
+                    let hop = usize::from(flee_hop(dissolve));
+                    f.render_widget(Paragraph::new(stack(Vec::new(), art, hop)), wide);
+                }
+            }
             return;
         }
         SlotView::Ghost { kind, .. } => standing = Some(kind),

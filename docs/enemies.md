@@ -268,3 +268,27 @@ each). Their big blow lands every fourth move.
 Single and multi-hit attacks, block, buffs and debuffs, buffs on allies, status cards,
 card theft and return, scaling (Ritual), Thorns, spawning into empty slots, splitting on
 death, linked enemies (enrage), phases, and a periodic telegraphed attack.
+
+## How enemies leave the stage
+
+Each act has its own way for an enemy to die (`crates/tui/src/anim/death.rs`), chosen by
+the act the enemy belongs to. Bosses get a longer, more detailed version of their act's way.
+Nothing takes more than a second and a half.
+
+| Act | Ancient           | Way               | Enemy  | Boss    | A boss also                         |
+| --- | ----------------- | ----------------- | ------ | ------- | ----------------------------------- |
+| 1   | The Lamplighter   | flickers and goes | 700 ms | 1100 ms | flares up, then leaves a few embers |
+| 2   | The Gravewarden   | falls to pieces   | 900 ms | 1300 ms | shakes and cracks, throws up dust   |
+| 3   | Mother Ashweather | burns to ash      | 800 ms | 1200 ms | glows with embers, which rise after |
+
+- **Flicker:** the picture gutters between whole, low and lower, and is dark between
+  flickers.
+- **Pieces:** the picture breaks into chunks (3 by 2 cells) that fall at their own times, drift
+  sideways a little and land on the ground line as rubble, which then fades.
+- **Ash:** each cell burns down on its own timer (`█ ▓ ▒ ░ ·`) and the ash drifts up and to
+  the right.
+- **Running away:** an enemy that flees (`EnemyFled`) does not die. It hops off to the right
+  across the stage in half a second. A minion that runs when its summoner falls does the same.
+
+The same enemy always dies the same way: the frames are made from the art and the
+progress, with a fixed scatter. `scripts/enemy-art/death.nu` draws them as a mock-up.

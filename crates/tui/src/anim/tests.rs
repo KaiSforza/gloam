@@ -697,18 +697,25 @@ fn a_dying_enemy_dissolves_and_then_a_new_one_appears() {
         a.slot(1),
         SlotView::Ghost {
             kind: EnemyKind::SporeCluster,
-            dissolve: 0.0
+            dissolve: 0.0,
+            exit: Exit::Dies,
         }
     );
     a.tick(220, &an);
     match a.slot(1) {
-        SlotView::Ghost { kind, dissolve } => {
+        SlotView::Ghost {
+            kind,
+            dissolve,
+            exit,
+        } => {
             assert_eq!(kind, EnemyKind::SporeCluster);
+            assert_eq!(exit, Exit::Dies);
             assert!(dissolve > 0.2 && dissolve < 0.8, "{dissolve}");
         }
         other => panic!("{other:?}"),
     }
-    a.tick(260, &an);
+    // A Mire enemy takes 700 ms to go out.
+    a.tick(500, &an);
     assert_eq!(a.slot(1), SlotView::Vacant, "an empty moment between");
     a.tick(100, &an);
     assert!(
@@ -719,6 +726,37 @@ fn a_dying_enemy_dissolves_and_then_a_new_one_appears() {
     a.tick(700, &an);
     assert_eq!(a.slot(1), SlotView::Normal);
     assert_eq!(a.slot(0), SlotView::Normal);
+}
+
+#[test]
+fn an_enemy_that_runs_away_runs_off_instead_of_dying() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    a.schedule_combat(&[Event::EnemyFled { enemy: 0 }], &ctx(&an, &[], &[]));
+    assert!(matches!(
+        a.slot(0),
+        SlotView::Ghost {
+            exit: Exit::Flees,
+            ..
+        }
+    ));
+    a.tick(250, &an);
+    match a.slot(0) {
+        SlotView::Ghost { dissolve, exit, .. } => {
+            assert_eq!(exit, Exit::Flees);
+            assert!(dissolve > 0.3 && dissolve < 0.7, "{dissolve}");
+        }
+        other => panic!("{other:?}"),
+    }
+    a.tick(300, &an);
+    assert_eq!(a.slot(0), SlotView::Normal, "gone after half a second");
+}
+
+#[test]
+fn a_boss_takes_longer_to_die_than_a_normal_enemy() {
+    use crate::anim::death::duration_ms;
+    assert!(duration_ms(EnemyKind::MotherMire) > duration_ms(EnemyKind::MireLeech));
+    assert!(duration_ms(EnemyKind::MotherMire) < 1500);
 }
 
 #[test]
