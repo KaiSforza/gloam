@@ -249,7 +249,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         } else {
             let affordable = gold >= item.price;
             let (color, name) = if affordable {
-                (theme::ACCENT, bold(theme::TEXT))
+                (theme::incense_color(item.item), bold(theme::TEXT))
             } else {
                 (theme::DIM, fg(theme::DIM))
             };
@@ -408,7 +408,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
                         st.rect(x, INCENSE_Y, TILE_W, SLOT_H),
                         TipSide::Beside,
                         &format!("{} {}", item.item.icon(), item.item.name()),
-                        theme::ACCENT,
+                        theme::incense_color(item.item),
                         lines,
                     );
                 }

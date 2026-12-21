@@ -283,7 +283,10 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
     for (slot, held) in held.iter().enumerate() {
         match held {
             Some(id) => {
-                spans.push(Span::styled(format!("{} ", id.icon()), bold(theme::ACCENT)));
+                spans.push(Span::styled(
+                    format!("{} ", id.icon()),
+                    bold(theme::incense_color(*id)),
+                ));
                 hits.push(HitRegion {
                     rect: Rect::new(slot_x, area.y, 2, 1),
                     hit: Hit::Incense(slot),
@@ -522,7 +525,7 @@ fn draw_hover(f: &mut Frame, app: &App) {
                 anchor,
                 TipSide::Below,
                 &format!("{} {}", id.icon(), id.name()),
-                theme::ACCENT,
+                theme::incense_color(id),
                 incense_tooltip_lines(id, width),
             );
         }
@@ -551,7 +554,11 @@ fn draw_hover(f: &mut Frame, app: &App) {
     }
 }
 
-/// The menu over one incense: what it does, then burn or throw it, discard it, or go back.
+/// How wide the incense menu is.
+const MENU_W: u16 = 34;
+
+/// The menu over one incense: what it does, then burn or throw it, discard it, or go back. It
+/// hangs under the incense in the top bar.
 fn draw_incense_menu(f: &mut Frame, area: Rect, app: &mut App) {
     let Some(menu) = app.incense_menu else {
         return;
@@ -560,30 +567,40 @@ fn draw_incense_menu(f: &mut Frame, area: Rect, app: &mut App) {
         return;
     };
     let rows = app.incense_rows(menu.slot);
-    let text = wrap_text(id.description(), 40);
-    let h = (text.len() + rows.len() + 5) as u16;
-    let r = centered(area, 46, h);
+    // A small menu hanging under its incense in the top bar, not in the middle of the screen.
+    let w: u16 = MENU_W;
+    let text = wrap_text(id.description(), (w - 4) as usize);
+    let h = (text.len() + rows.len() + 4) as u16;
+    let anchor = app
+        .hits
+        .iter()
+        .find(|hit| hit.hit == Hit::Incense(menu.slot))
+        .map_or(Rect::new(area.x, area.y, 2, 1), |hit| hit.rect);
+    let x = anchor.x.min(area.right().saturating_sub(w));
+    let y = (anchor.bottom()).min(area.bottom().saturating_sub(h));
+    let r = Rect::new(x, y, w.min(area.width), h.min(area.height));
     f.render_widget(Clear, r);
+    let color = theme::incense_color(id);
     let block = Block::bordered()
         .border_type(BorderType::Double)
         .border_style(bold(theme::SELECT))
-        .title(Line::styled(
-            format!(" {} {} ", id.icon(), id.name()),
-            bold(theme::TEXT),
-        ));
+        .title(Line::from(vec![
+            Span::styled(format!(" {} ", id.icon()), bold(color)),
+            Span::styled(format!("{} ", id.name()), bold(theme::TEXT)),
+        ]));
     let inner = block.inner(r);
     f.render_widget(block, r);
-    let mut y = inner.y + 1;
+    let mut y = inner.y;
     for line in &text {
         f.render_widget(
             Paragraph::new(Line::styled(line.clone(), fg(theme::TEXT))),
-            Rect::new(inner.x + 2, y, inner.width.saturating_sub(4), 1),
+            Rect::new(inner.x + 1, y, inner.width.saturating_sub(2), 1),
         );
         y += 1;
     }
     y += 1;
     for (i, (_, label, enabled)) in rows.iter().enumerate() {
-        let rect = Rect::new(inner.x + 1, y, inner.width.saturating_sub(2), 1);
+        let rect = Rect::new(inner.x, y, inner.width, 1);
         let style = if i == menu.sel {
             Style::new()
                 .fg(Color::Black)

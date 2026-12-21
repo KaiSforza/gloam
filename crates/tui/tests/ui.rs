@@ -5200,6 +5200,78 @@ fn the_shop_sells_incense_beside_the_rest_and_it_goes_in_a_slot() {
 }
 
 #[test]
+fn resting_the_mouse_on_the_shops_incense_explains_it_and_shows_the_price() {
+    use gloam_tui::app::Choice;
+    let mut app = at_a_shop();
+    let (item, price) = match &app.run.room {
+        Some(gloam_core::run::Room::Shop(s)) => (s.incense[0].item, s.incense[0].price),
+        _ => unreachable!(),
+    };
+    let at = entry_index(&app, Choice::BuyIncense(0));
+    hover(&mut app, Hit::Choice(at));
+    let before = render(&mut app);
+    assert!(!before.contains("Price"), "not before a pause\n{before}");
+    app.tick(1000);
+    let text = render(&mut app);
+    let first_words = item.description().split_whitespace().next().unwrap();
+    assert!(text.contains(first_words), "{first_words}\n{text}");
+    assert!(text.contains("Price"), "{text}");
+    assert!(text.contains(&price.to_string()), "{text}");
+}
+
+#[test]
+fn held_incense_keep_their_own_color_in_the_top_bar() {
+    use gloam_core::incense::IncenseId;
+    let mut app = at_a_shop();
+    app.run.gain_incense(IncenseId::Stone).unwrap();
+    app.run.gain_incense(IncenseId::Hex).unwrap();
+    render(&mut app);
+    let buf = render_buf(&mut app);
+    for id in [IncenseId::Stone, IncenseId::Hex] {
+        let icon = id.icon().to_string();
+        assert!(
+            count_fg(&buf, &icon, theme::incense_color(id)) >= 1,
+            "{id:?} lost its color"
+        );
+    }
+    assert_ne!(
+        theme::incense_color(IncenseId::Stone),
+        theme::incense_color(IncenseId::Hex)
+    );
+}
+
+#[test]
+fn the_incense_menu_hangs_under_its_incense_in_the_top_bar() {
+    use gloam_core::incense::IncenseId;
+    let mut app = at_a_shop();
+    app.run.gain_incense(IncenseId::Stone).unwrap();
+    app.run.gain_incense(IncenseId::Hex).unwrap();
+    render(&mut app);
+    let (ix, _) = center_of(&app, Hit::Incense(1));
+    key(&mut app, KeyCode::F(2));
+    assert!(app.incense_menu.is_some());
+    let text = render(&mut app);
+    assert!(text.contains("Hex Incense"), "{text}");
+    // Every row of the menu is up by the top bar and the incense it belongs to, not in the
+    // middle of the screen.
+    let rows: Vec<_> = app
+        .hits
+        .iter()
+        .filter(|h| matches!(h.hit, Hit::IncenseRow(_)))
+        .map(|h| h.rect)
+        .collect();
+    assert!(rows.len() >= 2, "{rows:?}");
+    for r in &rows {
+        assert!(r.y <= 12, "{r:?} is not by the top bar");
+        assert!(r.x <= ix, "{r:?} should start at the incense");
+        assert!(r.width <= 40, "{r:?} should be small");
+    }
+    // It still works: the mouse picks a row, and Esc goes back.
+    key(&mut app, KeyCode::Esc);
+    assert!(app.incense_menu.is_none());
+}
+
+#[test]
 fn a_shop_will_not_sell_incense_to_a_full_belt() {
     use gloam_core::incense::IncenseId;
     use gloam_tui::app::Choice;

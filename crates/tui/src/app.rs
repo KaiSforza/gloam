@@ -499,11 +499,11 @@ pub struct Entry {
 }
 
 impl Entry {
-    /// A reward card, or anything with a card or relic to show beside it.
+    /// A reward card, an incense for sale, or anything with a card or relic to show beside it.
     pub fn explains_itself(&self) -> bool {
         matches!(
             self.choice,
-            Choice::RewardCard(_) | Choice::ShopRemoval | Choice::Register
+            Choice::RewardCard(_) | Choice::ShopRemoval | Choice::Register | Choice::BuyIncense(_)
         ) || !self.previews.is_empty()
     }
 
