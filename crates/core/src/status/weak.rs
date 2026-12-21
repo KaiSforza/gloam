@@ -14,13 +14,10 @@ impl StatusSpec for Weak {
                  counting down by 1 at the end of its owner's turn."
     }
     fn glyph(&self) -> char {
-        Status::Strength.glyph()
+        '󰔳' // nf-md-trending_down
     }
     fn tone(&self) -> Tone {
-        Tone::Dim
-    }
-    fn broken(&self) -> bool {
-        true
+        Tone::Bad
     }
     fn is_debuff(&self) -> bool {
         true
