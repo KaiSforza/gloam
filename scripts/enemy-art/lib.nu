@@ -38,3 +38,15 @@ export def stairs [row: int, col: int, dir: string, n: int] {
 export def vline [from: int, to: int, col: int, ch: string = "│"] {
     $from..$to | each {|r| [$r $col $ch] }
 }
+
+# A skull, 6 wide and 5 tall: hollow sockets, a nose, a jaw of square teeth hanging as bars. The
+# Barrow's enemies are drawn around these, not with the pointed teeth of the Mire.
+export def skull [row: int, col: int] {
+    [
+        [$row $col "╔════╗"]
+        [($row + 1) $col "║◉░░◉║"]
+        [($row + 2) $col "║░▼▼░║"]
+        [($row + 3) $col "╚╦╦╦╦╝"]
+        [($row + 4) ($col + 1) "║║║║"]
+    ]
+}

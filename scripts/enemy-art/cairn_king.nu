@@ -18,7 +18,7 @@ verify "The Cairn King" (paint 18 26 (
         # the head: eyes close together on the left, brows, a bared mouth, the right side dark
         [2 3 "║"] [3 3 "║"] [4 3 "║"] [5 3 "║"]
         [2 16 "║"] [3 16 "║"] [4 16 "║"] [5 16 "║"]
-        [2 6 "╲"] [2 9 "╲"] [3 6 "◉"] [3 9 "◉"] [5 5 "▼▲▼▲▼▲"]
+        [3 6 "◉"] [3 9 "◉"] [5 5 "▄▀▄▀▄▀"]
         # shoulders, then two more tiers of stones
         [6 0 "╔══╩════════════╩═══╗"]
         [7 0 "║"] [8 0 "║"] [9 0 "║"] [7 20 "║"] [8 20 "║"] [9 20 "║"]
