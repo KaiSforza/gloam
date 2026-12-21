@@ -314,7 +314,13 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         st.text(f, 4, 17 + i as u16, l, fg(theme::DIM));
     }
     // Only a bust fits here: the head and the hand holding out a coin.
-    let shopper = player_lines_posed(app.run.character, Pose::Shopping, Tone::Normal, false);
+    let shopper = player_lines_posed(
+        app.run.character,
+        Pose::Shopping,
+        Tone::Normal,
+        false,
+        app.anim.clock(),
+    );
     f.render_widget(
         Paragraph::new(shopper.into_iter().skip(2).collect::<Vec<_>>()),
         st.rect(2, FLOOR_Y - 9, 20, 9),

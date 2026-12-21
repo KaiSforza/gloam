@@ -1,7 +1,7 @@
 [normal]
- ╲╷    ╲╷
-  ╲┤    ╲ │
-   ╲╲     ╲╲
+ ╭╴ ╭╴
+   ▟▀ ▟▀
+    ▐█ ▐█
     ▟██▜╲
    ▐██╲─◉╲▄▄▄
    ▐█▓▒░     ╲
@@ -18,9 +18,9 @@
 ░╱ ░╲╱ ░╲ ╱░
  ·  ╲╱     ·
 --
- NN    NN
-  NN    N N
-   NN     NN
+ NN NN
+   NN NN
+    NN NN
     CCCFF
    CCCVVEFFFF
    CCVVV     F
@@ -37,9 +37,9 @@ TTTTTTTTTTTT   T
 TT TTT TT TT
  T  TT     T
 [sway]
-  ╲╷    ╲╷
-   ╲┤    ╲ │
-    ╲╲     ╲╲
+ ╭╴ ╭╴
+   ▟▀ ▟▀
+    ▐█ ▐█
     ▟██▜╲
    ▐██╲─◉╲▄▄▄
    ▐█▓▒░     ╲
@@ -56,9 +56,9 @@ TT TTT TT TT
  ░╲ ░╱╲ ░ ╱░
   ·  ╲╱     ·
 --
-  NN    NN
-   NN    N N
-    NN     NN
+ NN NN
+   NN NN
+    NN NN
     CCCFF
    CCCVVEFFFF
    CCVVV     F
@@ -75,9 +75,9 @@ TTTTTTTTTTTT   T
  TT TTT T TT
   T  TT     T
 [attacking]
- ╲╷    ╲╷
-  ╲┤    ╲ │
-   ╲╲     ╲╲
+  ╭╴ ╭╴
+    ▟▀ ▟▀
+     ▐█ ▐█
      ▟██▜╲
     ▐██╲─◉╲▄▄▄▄
     ▐█▓▒░     ╲      ·
@@ -94,9 +94,9 @@ TTTTTTTTTTTT   T
 ░╱ ░╲╱ ░╲ ╱░
  ·  ╲╱     ·
 --
- NN    NN
-  NN    N N
-   NN     NN
+  NN NN
+    NN NN
+     NN NN
      CCCFF
     CCCVVEFFFFF
     CCVVV     F      S
@@ -113,9 +113,9 @@ TTTTTTTTTTTT   T
 TT TTT TT TT
  T  TT     T
 [casting]
- ╲╷    ╲╷
-  ╲┤    ╲ │
-   ╲╲     ╲╲       ·
+ ╭╴ ╭╴
+   ▟▀ ▟▀
+    ▐█ ▐█          ·
     ▟██▜╲        ✦
    ▐██╲─◉╲▄▄▄   ╱
    ▐█▓▒░       ╱  ·
@@ -132,9 +132,9 @@ TT TTT TT TT
 ░╱ ░╲╱ ░╲ ╱░
  ·  ╲╱     ·
 --
- NN    NN
-  NN    N N
-   NN     NN       S
+ NN NN
+   NN NN
+    NN NN          S
     CCCFF        S
    CCCVVEFFFF   A
    CCVVV       A  S
@@ -151,9 +151,9 @@ TTTTTTTTTTTT   T
 TT TTT TT TT
  T  TT     T
 [buffing]
- ╲╷    ╲╷     ✦
-✦ ╲┤    ╲ │
-   ╲╲     ╲╲
+ ╭╴ ╭╴        ✦
+✦  ▟▀ ▟▀
+    ▐█ ▐█
     ▟██▜╲      ·
    ▐██╲─◉╲▄▄▄
    ▐█▓▒░     ╱
@@ -170,9 +170,9 @@ TT TTT TT TT
 ░╱ ░╲╱ ░╲ ╱░
  ·  ╲╱     ·
 --
- NN    NN     S
-S NN    N N
-   NN     NN
+ NN NN        S
+S  NN NN
+    NN NN
     CCCFF      S
    CCCVVEFFFF
    CCVVV     A
@@ -189,9 +189,9 @@ TTTTTTTTTTTT   T
 TT TTT TT TT
  T  TT     T
 [blocking]
- ╲╷    ╲╷
-  ╲┤    ╲ │
-   ╲╲     ╲╲
+ ╭╴ ╭╴
+   ▟▀ ▟▀
+    ▐█ ▐█
     ▟██▜╲ ▄██▄
    ▐██╲─◉╲▐█▓▒
    ▐█▓▒░  ▐█▓▒
@@ -208,9 +208,9 @@ TT TTT TT TT
 ░╱ ░╲╱ ░╲ ╱░
  ·  ╲╱     ·
 --
- NN    NN
-  NN    N N
-   NN     NN
+ NN NN
+   NN NN
+    NN NN
     CCCFF AAAA
    CCCVVEFAAAA
    CCVVV  AAAA
@@ -227,9 +227,9 @@ TTTTTTTTTTTT   T
 TT TTT TT TT
  T  TT     T
 [hit]
-╲╷    ╲╷
- ╲┤    ╲ │
-   ╲╲     ╲╲
+ ╭╴ ╭╴
+   ▟▀ ▟▀
+    ▐█ ▐█
     ▟██▜╲
    ▐██╲─×╲▄▄▄ ✸
    ▐█▓▒░     ╲
@@ -246,9 +246,9 @@ TT TTT TT TT
   ░╱ ░╲╱ ░╲ ╱░
    ·  ╲╱     ·
 --
-NN    NN
- NN    N N
-   NN     NN
+ NN NN
+   NN NN
+    NN NN
     CCCFF
    CCCVVEFFFF S
    CCVVV     F
@@ -269,9 +269,9 @@ NN    NN
 
 
 
- ╲╷    ╲╷         Z
-  ╲┤    ╲ │     z
-   ╲╲     ╲╲
+ ╭╴ ╭╴            Z
+   ▟▀ ▟▀        z
+    ▐█ ▐█
     ▟██▜╲
    ▐██╲──╲▄▄▄
    ▐█▓▒░     ╲
@@ -288,9 +288,9 @@ NN    NN
 
 
 
- NN    NN         S
-  NN    N N     S
-   NN     NN
+ NN NN            S
+   NN NN        S
+    NN NN
     CCCFF
    CCCVVEFFFF
    CCVVV     F
@@ -303,9 +303,9 @@ TTTTTTTTTTTTTTTT
 TT TTT TT TTTT TT TT
  T  TT     TTT     T
 [shopping]
- ╲╷    ╲╷
-  ╲┤    ╲ │
-   ╲╲     ╲╲
+ ╭╴ ╭╴
+   ▟▀ ▟▀
+    ▐█ ▐█
     ▟██▜╲
    ▐██╲─◉╲▄▄▄
    ▐█▓▒░     ╲
@@ -322,9 +322,9 @@ TT TTT TT TTTT TT TT
 ░╱ ░╲╱ ░╲ ╱░
  ·  ╲╱     ·
 --
- NN    NN
-  NN    N N
-   NN     NN
+ NN NN
+   NN NN
+    NN NN
     CCCFF
    CCCVVEFFFF
    CCVVV     F
@@ -341,9 +341,9 @@ TTTTTTTTTTTT   T
 TT TTT TT TT
  T  TT     T
 [talking]
- ╲╷    ╲╷
-  ╲┤    ╲ │
-   ╲╲     ╲╲
+ ╭╴ ╭╴
+   ▟▀ ▟▀
+    ▐█ ▐█
     ▟██▜╲
    ▐██╲─◉╲▄▄▄ · ·
    ▐█▓▒░     ╲
@@ -360,9 +360,9 @@ TT TTT TT TT
 ░╱ ░╲╱ ░╲ ╱░
  ·  ╲╱     ·
 --
- NN    NN
-  NN    N N
-   NN     NN
+ NN NN
+   NN NN
+    NN NN
     CCCFF
    CCCVVEFFFF S S
    CCVVV     F
@@ -379,9 +379,9 @@ TTTTTTTTTTTT   T
 TT TTT TT TT
  T  TT     T
 [victory]
- ╲╷ ✦  ╲╷   ✦
-  ╲┤    ╲ │
-   ╲╲     ╲╲   ·
+ ╭╴ ╭╴      ✦
+   ▟▀ ▟▀
+    ▐█ ▐█      ·
     ▟██▜╲
    ▐██╲─◉╲▄▄▄
 ·  ▐█▓▒░     ╲
@@ -398,9 +398,9 @@ TT TTT TT TT
 ░╱ ░╲╱ ░╲ ╱░
  ·  ╲╱     ·
 --
- NN S  NN   S
-  NN    N N
-   NN     NN   S
+ NN NN      S
+   NN NN
+    NN NN      S
     CCCFF
    CCCVVEFFFF
 S  CCVVV     F
@@ -424,9 +424,9 @@ TT TTT TT TT
 
 
 
-             ╲╷    ╲╷
-              ╲┤    ╲ │
-               ╲╲     ╲╲
+             ╭╴ ╭╴
+               ▟▀ ▟▀
+                ▐█ ▐█
                 ▟██▜╲
                ▐██╲─×╲▄▄▄
               ▟███▓▒░░
@@ -443,9 +443,9 @@ TT TTT TT TT
 
 
 
-             NN    NN
-              NN    N N
-               NN     NN
+             NN NN
+               NN NN
+                NN NN
                 CCCFF
                CCCVVEFFFF
               CCCCCCCC

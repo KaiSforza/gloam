@@ -394,7 +394,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         _ => None,
     };
     if let Some(pose) = pose {
-        rect = draw_figure(f, area, rect, app.run.character, pose);
+        rect = draw_figure(f, area, rect, app.run.character, pose, app.anim.clock());
     }
     // Rest sites and shops wear their room's icon, as on the map.
     let mut heading = vec![Span::styled(format!(" {title} "), bold(theme::TEXT))];
@@ -493,6 +493,7 @@ fn draw_figure(
     rect: Rect,
     character: gloam_core::character::Character,
     pose: CharacterPose,
+    flame: Option<u64>,
 ) -> Rect {
     const GAP: u16 = 3;
     let frame = character.frame(pose);
@@ -510,7 +511,7 @@ fn draw_figure(
     let rows = frame.art.len() as u16;
     let top = rect.bottom().saturating_sub(rows).max(area.y);
     let shown = (rect.bottom() - top) as usize;
-    let lines: Vec<Line<'static>> = player_lines_posed(character, pose, Tone::Normal, false)
+    let lines: Vec<Line<'static>> = player_lines_posed(character, pose, Tone::Normal, false, flame)
         .into_iter()
         .skip(frame.art.len().saturating_sub(shown))
         .collect();

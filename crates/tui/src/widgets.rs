@@ -178,7 +178,26 @@ pub fn player_lines_blinking(
     tone: Tone,
     blink: bool,
 ) -> Vec<Line<'static>> {
-    player_lines_posed(character, Pose::Normal, tone, blink)
+    player_lines_posed(character, Pose::Normal, tone, blink, None)
+}
+
+/// How bright the Keeper's flame burns `ms` into the animation, 0 to 1: a slow breath
+/// with a random shimmer on it, never the same twice. It is only a shade (the colour
+/// runs from a little under its own to a little over), as with the lamp the Lamplighter
+/// holds, so the flame is never out.
+pub fn flame_level(ms: u64) -> f32 {
+    let step = |n: u64| -> f32 {
+        let mut z = n.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        ((z ^ (z >> 31)) % 1000) as f32 / 1000.0
+    };
+    // Random levels every 90 ms, eased from one to the next.
+    let (n, into) = (ms / 90, (ms % 90) as f32 / 90.0);
+    let eased = into * into * (3.0 - 2.0 * into);
+    let jitter = step(n) + (step(n + 1) - step(n)) * eased;
+    let breath = 0.5 + 0.5 * (ms as f32 / 1_700.0 * std::f32::consts::TAU).sin();
+    (0.65 * jitter + 0.35 * breath).clamp(0.0, 1.0)
 }
 
 /// The width of a character's portrait standing there: the room it is centred in.
@@ -192,12 +211,14 @@ pub fn portrait_width(character: gloam_core::character::Character) -> usize {
 }
 
 /// A character's picture in one pose, each part in its own colour. The eyes are shut
-/// when `blink` is set.
+/// when `blink` is set. With `flame` (the animation clock in ms) the Keeper's lamp
+/// flickers.
 pub fn player_lines_posed(
     character: gloam_core::character::Character,
     pose: Pose,
     tone: Tone,
     blink: bool,
+    flame: Option<u64>,
 ) -> Vec<Line<'static>> {
     let frame = character.frame(pose);
     let (art, parts) = (&frame.art, &frame.parts);
@@ -217,8 +238,21 @@ pub fn player_lines_posed(
             for (c, label) in row.chars().zip(labels.chars()) {
                 let c = if blink && label == 'E' { '─' } else { c };
                 let mut color = player_part_color(character, label);
+                // The lamp's flame gutters: dim and small, then bright and full.
+                let level = (character == Character::Keeper && label == 'G' && c == '✦')
+                    .then_some(flame)
+                    .flatten()
+                    .map(flame_level);
                 match tone {
-                    Tone::Normal => {}
+                    Tone::Normal => {
+                        // As the Lamplighter's lamp: always lit, only ever a little
+                        // dimmer or brighter, never the flame itself changing.
+                        if let Some(l) = level {
+                            let dim = theme::mix(color, Color::Rgb(18, 18, 26), 0.3);
+                            let hot = theme::mix(color, Color::Rgb(255, 255, 255), 0.3);
+                            color = theme::mix(dim, hot, l);
+                        }
+                    }
                     Tone::Dim => color = theme::mix(color, theme::DIM, 0.65),
                     Tone::Flash(f) => color = f,
                     Tone::Bright => color = theme::mix(color, Color::Rgb(255, 255, 255), 0.35),

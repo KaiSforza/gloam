@@ -106,6 +106,7 @@ fn draw_stage(
             statuses: anim.statuses(who, &c.player.statuses),
             lift: anim.lift(who),
             blink: anim.blink(who),
+            flame: anim.clock(),
             pose: if ui.is_over() && !anim.busy() {
                 // The fight is done and has played out: you stand over it, or lie in it.
                 if c.player.hp > 0 {
@@ -307,6 +308,8 @@ struct PlayerShown {
     blink: bool,
     /// What it is doing.
     pose: Pose,
+    /// The animation clock, for a flickering lamp.
+    flame: Option<u64>,
 }
 
 /// How far a pose may reach past the panel on the right, as when it strikes.
@@ -327,13 +330,14 @@ fn draw_player(
         lift,
         blink,
         pose,
+        flame,
     } = shown;
     let p = &c.player;
     let tone = flash.map_or(Tone::Normal, Tone::Flash);
     // Every pose stands where the character stands when it is standing there; a pose
     // that reaches out (a strike) carries on past the panel's edge.
     let pad = rect.width.saturating_sub(portrait_width(character) as u16) / 2;
-    let art = indent(player_lines_posed(character, pose, tone, blink), pad);
+    let art = indent(player_lines_posed(character, pose, tone, blink, flame), pad);
     let wide = Rect::new(
         rect.x,
         rect.y,

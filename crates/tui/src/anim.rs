@@ -474,9 +474,13 @@ const HIT_AFTER_LUNGE_MS: Ms = 120;
 const ENEMY_GAP_MS: Ms = 200;
 /// How long a hit knocks its target back.
 const RECOIL_MS: Ms = 260;
-/// A character's idle blink: eyes shut for a moment every so often (each one out of step).
-const BLINK_PERIOD_MS: u64 = 3600;
-const BLINK_MS: u64 = 160;
+/// A character's idle blink: eyes shut for a moment every so often, never on a beat. Time
+/// is cut into slots, and this share of them has a blink (some of those a double).
+const BLINK_SLOT_MS: u64 = 2000;
+const BLINK_CHANCE: u64 = 62;
+const BLINK_DOUBLE: u64 = 25;
+/// The shortest a blink lasts; each is up to 90 ms longer.
+const BLINK_MS: u64 = 120;
 /// Standing there, a character settles into its other stance for this long, then back.
 const SWAY_MS: u64 = 1100;
 
@@ -1711,11 +1715,29 @@ impl Anim {
         if !self.enabled() {
             return false;
         }
-        let offset = match who {
+        // Time is cut into slots; each slot gets (or doesn't get) a blink at a place and
+        // length of its own, now and then a quick double, so no two look alike.
+        let seed = match who {
             Combatant::Player => 0,
-            Combatant::Enemy(i) => (i as u64 + 1) * 1130,
+            Combatant::Enemy(i) => (i as u64 + 1) * 0x5851_F42D,
         };
-        (self.idle_ms + offset) % BLINK_PERIOD_MS < BLINK_MS
+        let (slot, at) = (self.idle_ms / BLINK_SLOT_MS, self.idle_ms % BLINK_SLOT_MS);
+        let mut z = (slot ^ seed).wrapping_add(0x9E37_79B9_7F4A_7C15);
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^= z >> 31;
+        if z % 100 >= BLINK_CHANCE {
+            return false;
+        }
+        let start = (z >> 8) % 1300;
+        let len = BLINK_MS + (z >> 20) % 90;
+        let shut = |from: u64| (from..from + len).contains(&at);
+        shut(start) || ((z >> 32) % 100 < BLINK_DOUBLE && shut(start + len + 140))
+    }
+
+    /// The animation clock, for what flickers; none with animations off.
+    pub fn clock(&self) -> Option<u64> {
+        self.enabled().then_some(self.idle_ms)
     }
 
     /// A color the panel border flashes, if any.
