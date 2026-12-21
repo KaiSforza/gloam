@@ -236,16 +236,14 @@ fn thorns_cards_give_block_and_thorns() {
     assert_eq!(hide.effects, vec![thorns(3)]);
     assert_eq!(CardId::BriarHide.character(), Some(Character::Haunter));
     let wick = CardId::BarbedWick.def();
-    assert_eq!(wick.effects, vec![Effect::Block(4), thorns(2)]);
+    assert!(for_a_turn(&wick.effects, 4), "{:?}", wick.effects);
     assert_eq!(CardId::BarbedWick.character(), Some(Character::Keeper));
     assert_eq!(CardId::BarbedWick.rarity(), CardRarity::Uncommon);
     let upgraded = CardId::BrambleVeil.upgraded_def().effects;
     assert!(for_a_turn(&upgraded, 7), "{upgraded:?}");
     assert_eq!(CardId::BriarHide.upgraded_def().effects, vec![thorns(4)]);
-    assert_eq!(
-        CardId::BarbedWick.upgraded_def().effects,
-        vec![Effect::Block(6), thorns(2)]
-    );
+    let wick_up = CardId::BarbedWick.upgraded_def().effects;
+    assert!(for_a_turn(&wick_up, 6), "{wick_up:?}");
 }
 
 #[test]

@@ -1,6 +1,6 @@
+use super::bramble_veil::THORNS_FOR_A_TURN;
 use super::{CardDef, CardId, CardKind, CardRarity, CardSpec, CardTarget, Script};
 use crate::character::Character;
-use crate::status::Status;
 
 pub struct BarbedWick;
 
@@ -19,7 +19,7 @@ impl CardSpec for BarbedWick {
     }
     fn script(&self, up: u32, s: &mut Script) {
         s.block(if up > 0 { 6 } else { 4 })
-            .apply_self(Status::Thorns, 2);
+            .custom(&THORNS_FOR_A_TURN, 2);
     }
     fn art(&self) -> [&'static str; 5] {
         ["   ╲ ╱ ", "  ─ ▲ ─", "  ╱ │ ╲", "  ─ ┃ ─", "   ╱┃╲ "]

@@ -4,9 +4,10 @@ use crate::effect::CustomIntent;
 
 pub struct BrambleVeil;
 
-/// Bramble Veil's own effect: Thorns that last through the enemies' turn and no longer. (The
-/// rare power Briar Hide gives Thorns for the rest of the fight, so this must not.)
-const THORNS_FOR_A_TURN: Custom = Custom {
+/// Thorns that last through the enemies' turn and no longer, for the Skills that give Thorns
+/// (Bramble Veil, Barbed Wick). The Powers (Briar Hide, Nettle Cap) give Thorns for the rest of
+/// the fight, so a Skill you can play again and again must not.
+pub(super) static THORNS_FOR_A_TURN: Custom = Custom {
     name: "thorns_for_a_turn",
     text: |n| format!("Gain {n} Thorns until your next turn."),
     needs_mush: false,

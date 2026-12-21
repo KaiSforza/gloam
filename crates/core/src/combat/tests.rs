@@ -2656,6 +2656,25 @@ fn bramble_veil_gives_thorns_only_until_your_next_turn() {
 }
 
 #[test]
+fn barbed_wick_gives_thorns_only_until_your_next_turn_too() {
+    let mut c = fight(&[LEECH]);
+    set_hand(&mut c, &[CardId::BarbedWick]);
+    play(&mut c, 0, None);
+    assert_eq!(c.player.statuses.get(Status::Thorns), 2);
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.player.statuses.get(Status::Thorns), 0);
+}
+
+#[test]
+fn the_thorns_powers_still_last_the_whole_fight() {
+    let mut c = fight(&[LEECH]);
+    set_hand(&mut c, &[CardId::BriarHide]);
+    play(&mut c, 0, None);
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.player.statuses.get(Status::Thorns), 3);
+}
+
+#[test]
 fn bramble_veil_keeps_the_thorns_you_already_had() {
     let mut c = fight(&[LEECH]);
     c.player.statuses.add(Status::Thorns, 3);

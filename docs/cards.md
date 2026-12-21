@@ -71,7 +71,7 @@ too.
 |              |          |      | turn.                                                 |
 | Lamp Oil     | Uncommon | 1    | Gain 5 Block. Gain 3 Energized. Exhaust.              |
 | Guttering    | Uncommon | 1    | Gain 4 Block. Gain 2 Energy. Lose 3 HP. Exhaust.      |
-| Barbed Wick  | Uncommon | 1    | Gain 4 Block. Gain 2 Thorns.                          |
+| Barbed Wick  | Uncommon | 1    | Gain 4 Block. Gain 2 Thorns until your next turn.     |
 | Wick Trimmer | Rare     | 2    | Power. Your Attacks cost 1 less.                      |
 | Open Flue    | Rare     | 1    | Power. Turn start: a random card in your hand costs 1 |
 |              |          |      | less.                                                 |
