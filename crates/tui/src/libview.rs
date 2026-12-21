@@ -1,7 +1,12 @@
-//! Filtering the relics and enemies in the library.
+//! The library's side filters: check boxes with three states, and the lists they narrow.
+//!
+//! A box is off (it does nothing), in (only things with a ticked value stay) or out (things
+//! with that value go). Boxes of one group combine as "any of the ins, none of the outs"; the
+//! groups combine with each other (all must hold). A sort is a group of radio buttons.
 
-use crate::cardview::next_of;
+use crate::cardview::{CardSort, KINDS, RARITIES as CARD_RARITIES, kind_label, rarity_label};
 use gloam_core::ancient::Ancient;
+use gloam_core::card::CardRef;
 use gloam_core::character::Character;
 use gloam_core::encounter::EncounterId;
 use gloam_core::enemy::EnemyKind;
@@ -18,63 +23,266 @@ const RARITIES: [Rarity; 5] = [
 
 const TIERS: [RoomKind; 3] = [RoomKind::Normal, RoomKind::Elite, RoomKind::Boss];
 
-/// How the relics on show are narrowed.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct RelicView {
-    /// Only this rarity, if set.
-    pub rarity: Option<Rarity>,
-    /// Only relics this character can get (their own and everyone's), if set.
-    pub who: Option<Character>,
-    /// Only relics this ancient offers, if set.
-    pub ancient: Option<Ancient>,
+/// What one check box says.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mark {
+    /// No opinion.
+    Off,
+    /// Keep only things that have this (or another ticked value).
+    In,
+    /// Drop things that have this.
+    Out,
 }
 
-impl RelicView {
-    /// Step option `which` (0 rarity, 1 character, 2 ancient).
-    pub fn cycle(&mut self, which: usize) {
-        match which {
-            0 => self.rarity = next_of(&RARITIES, self.rarity),
-            1 => self.who = next_of(&Character::ALL, self.who),
-            _ => self.ancient = next_of(&Ancient::ALL, self.ancient),
+/// The marks of one group of boxes (at most 32).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Marks {
+    ins: u32,
+    outs: u32,
+}
+
+impl Marks {
+    pub fn get(&self, i: usize) -> Mark {
+        let bit = 1u32 << i;
+        if self.ins & bit != 0 {
+            Mark::In
+        } else if self.outs & bit != 0 {
+            Mark::Out
+        } else {
+            Mark::Off
         }
     }
 
-    /// The label for option `which`, and whether it narrows the list.
-    pub fn label(&self, which: usize) -> (String, bool) {
-        match which {
-            0 => (
-                format!(
-                    "Rarity: {}",
-                    self.rarity.map_or("All", crate::theme::relic_rarity_name)
-                ),
-                self.rarity.is_some(),
-            ),
-            1 => (
-                format!("For: {}", self.who.map_or("All", |c| c.name())),
-                self.who.is_some(),
-            ),
-            _ => (
-                format!("Ancient: {}", self.ancient.map_or("All", Ancient::short)),
-                self.ancient.is_some(),
-            ),
+    /// Off, then in, then out, then off again.
+    pub fn cycle(&mut self, i: usize) {
+        let bit = 1u32 << i;
+        match self.get(i) {
+            Mark::Off => self.ins |= bit,
+            Mark::In => {
+                self.ins &= !bit;
+                self.outs |= bit;
+            }
+            Mark::Out => self.outs &= !bit,
         }
     }
 
+    pub fn clear(&mut self) {
+        *self = Marks::default();
+    }
+
+    pub fn is_active(&self) -> bool {
+        self.ins | self.outs != 0
+    }
+
+    /// Whether a thing whose value is box `i` stays.
+    pub fn allows(&self, i: usize) -> bool {
+        let bit = 1u32 << i;
+        (self.ins == 0 || self.ins & bit != 0) && self.outs & bit == 0
+    }
+}
+
+/// A titled group of boxes (or radio buttons) in the filter column.
+pub struct Group {
+    pub title: &'static str,
+    pub labels: Vec<String>,
+    /// One choice among several (a sort), not boxes.
+    pub radio: bool,
+}
+
+/// What a tab offers in its filter column.
+pub trait Filters {
+    fn groups(&self) -> Vec<Group>;
+    /// The state of item `item` of group `group`. A radio button is `In` when chosen.
+    fn mark(&self, group: usize, item: usize) -> Mark;
+    /// Press an item: step a box, or choose a radio button.
+    fn press(&mut self, group: usize, item: usize);
+    /// Put every box back to off. A sort stays.
+    fn clear(&mut self);
+}
+
+/// Every pressable item of `groups` in order, as (group, item).
+pub fn items(groups: &[Group]) -> Vec<(usize, usize)> {
+    groups
+        .iter()
+        .enumerate()
+        .flat_map(|(g, grp)| (0..grp.labels.len()).map(move |i| (g, i)))
+        .collect()
+}
+
+/// The group that names a thing's value, for a group of marks.
+fn index_of<T: PartialEq>(all: &[T], value: &T) -> usize {
+    all.iter().position(|x| x == value).unwrap_or(0)
+}
+
+fn labels<T: Copy>(all: &[T], name: impl Fn(T) -> &'static str) -> Vec<String> {
+    all.iter().map(|x| name(*x).to_string()).collect()
+}
+
+fn character_labels(extra: &str) -> Vec<String> {
+    let mut v = labels(&Character::ALL, |c| c.name());
+    v.push(extra.to_string());
+    v
+}
+
+/// The box for a thing that belongs to a character, or to everyone (the last box).
+fn character_index(owner: Option<Character>) -> usize {
+    owner.map_or(Character::ALL.len(), |c| index_of(&Character::ALL, &c))
+}
+
+// ---- cards ---------------------------------------------------------------
+
+/// How the library's cards are narrowed and ordered.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct CardFilter {
+    pub sort: CardSort,
+    pub kind: Marks,
+    pub rarity: Marks,
+    pub who: Marks,
+}
+
+impl Filters for CardFilter {
+    fn groups(&self) -> Vec<Group> {
+        vec![
+            Group {
+                title: "Sort",
+                labels: CardSort::ALL.iter().map(|s| s.name().to_string()).collect(),
+                radio: true,
+            },
+            Group {
+                title: "Type",
+                labels: labels(&KINDS, kind_label),
+                radio: false,
+            },
+            Group {
+                title: "Rarity",
+                labels: labels(&CARD_RARITIES, rarity_label),
+                radio: false,
+            },
+            Group {
+                title: "Character",
+                labels: character_labels("Any"),
+                radio: false,
+            },
+        ]
+    }
+
+    fn mark(&self, group: usize, item: usize) -> Mark {
+        match group {
+            0 if CardSort::ALL[item] == self.sort => Mark::In,
+            0 => Mark::Off,
+            1 => self.kind.get(item),
+            2 => self.rarity.get(item),
+            _ => self.who.get(item),
+        }
+    }
+
+    fn press(&mut self, group: usize, item: usize) {
+        match group {
+            0 => self.sort = CardSort::ALL[item],
+            1 => self.kind.cycle(item),
+            2 => self.rarity.cycle(item),
+            _ => self.who.cycle(item),
+        }
+    }
+
+    fn clear(&mut self) {
+        self.kind.clear();
+        self.rarity.clear();
+        self.who.clear();
+    }
+}
+
+impl CardFilter {
+    /// Keep what the boxes allow, in the chosen order (equal cards keep their order).
+    pub fn apply(&self, cards: Vec<CardRef>) -> Vec<CardRef> {
+        let kept = cards
+            .into_iter()
+            .filter(|c| self.kind.allows(index_of(&KINDS, &c.def().kind)))
+            .filter(|c| self.rarity.allows(index_of(&CARD_RARITIES, &c.id.rarity())))
+            .filter(|c| self.who.allows(character_index(c.id.character())))
+            .collect();
+        // The deck viewer's sorting does the ordering.
+        crate::cardview::CardView {
+            sort: self.sort,
+            ..Default::default()
+        }
+        .apply(kept)
+    }
+}
+
+// ---- relics --------------------------------------------------------------
+
+/// Which relics the library shows.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct RelicFilter {
+    pub rarity: Marks,
+    /// Whose relic it is: a character's own, or everyone's (the last box).
+    pub who: Marks,
+    /// Which ancient offers it: one of the three, or none (the last box).
+    pub ancient: Marks,
+}
+
+impl Filters for RelicFilter {
+    fn groups(&self) -> Vec<Group> {
+        let mut ancients = labels(&Ancient::ALL, Ancient::short);
+        ancients.push("Nobody".to_string());
+        vec![
+            Group {
+                title: "Rarity",
+                labels: labels(&RARITIES, crate::theme::relic_rarity_name),
+                radio: false,
+            },
+            Group {
+                title: "Belongs to",
+                labels: character_labels("Everyone"),
+                radio: false,
+            },
+            Group {
+                title: "Offered by",
+                labels: ancients,
+                radio: false,
+            },
+        ]
+    }
+
+    fn mark(&self, group: usize, item: usize) -> Mark {
+        match group {
+            0 => self.rarity.get(item),
+            1 => self.who.get(item),
+            _ => self.ancient.get(item),
+        }
+    }
+
+    fn press(&mut self, group: usize, item: usize) {
+        match group {
+            0 => self.rarity.cycle(item),
+            1 => self.who.cycle(item),
+            _ => self.ancient.cycle(item),
+        }
+    }
+
+    fn clear(&mut self) {
+        *self = RelicFilter::default();
+    }
+}
+
+impl RelicFilter {
     pub fn apply(&self) -> Vec<RelicId> {
         RelicId::ALL
             .into_iter()
-            .filter(|r| self.rarity.is_none_or(|x| r.rarity() == x))
+            .filter(|r| self.rarity.allows(index_of(&RARITIES, &r.rarity())))
+            .filter(|r| self.who.allows(character_index(r.character())))
             .filter(|r| {
-                self.who
-                    .is_none_or(|c| r.character().is_none_or(|own| own == c))
-            })
-            .filter(|r| {
-                self.ancient
-                    .is_none_or(|a| Ancient::of_relic(*r) == Some(a))
+                self.ancient.allows(
+                    Ancient::of_relic(*r)
+                        .map_or(Ancient::ALL.len(), |a| index_of(&Ancient::ALL, &a)),
+                )
             })
             .collect()
     }
 }
+
+// ---- enemies -------------------------------------------------------------
 
 /// What the enemies are ordered by.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -96,16 +304,6 @@ impl EnemySort {
             EnemySort::Hp => "HP",
         }
     }
-}
-
-/// How the enemies on show are narrowed and ordered.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct EnemyView {
-    /// Only enemies met in this ancient's act, if set.
-    pub ancient: Option<Ancient>,
-    /// Only normal enemies, elites or bosses, if set.
-    pub tier: Option<RoomKind>,
-    pub sort: EnemySort,
 }
 
 pub fn tier_name(tier: RoomKind) -> &'static str {
@@ -147,44 +345,69 @@ pub fn enemy_tier(kind: EnemyKind) -> RoomKind {
     }
 }
 
-impl EnemyView {
-    /// Step option `which` (0 place, 1 tier, 2 sort).
-    pub fn cycle(&mut self, which: usize) {
-        match which {
-            0 => self.ancient = next_of(&Ancient::ALL, self.ancient),
-            1 => self.tier = next_of(&TIERS, self.tier),
-            _ => {
-                let at = EnemySort::ALL
+/// How the library's enemies are narrowed and ordered.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct EnemyFilter {
+    pub sort: EnemySort,
+    /// The ancient whose act they are met in.
+    pub place: Marks,
+    /// Normal enemies, elites or bosses.
+    pub tier: Marks,
+}
+
+impl Filters for EnemyFilter {
+    fn groups(&self) -> Vec<Group> {
+        vec![
+            Group {
+                title: "Sort",
+                labels: EnemySort::ALL
                     .iter()
-                    .position(|s| *s == self.sort)
-                    .unwrap_or(0);
-                self.sort = EnemySort::ALL[(at + 1) % EnemySort::ALL.len()];
-            }
+                    .map(|s| s.name().to_string())
+                    .collect(),
+                radio: true,
+            },
+            Group {
+                title: "Place",
+                labels: labels(&Ancient::ALL, Ancient::place),
+                radio: false,
+            },
+            Group {
+                title: "Tier",
+                labels: labels(&TIERS, tier_name),
+                radio: false,
+            },
+        ]
+    }
+
+    fn mark(&self, group: usize, item: usize) -> Mark {
+        match group {
+            0 if EnemySort::ALL[item] == self.sort => Mark::In,
+            0 => Mark::Off,
+            1 => self.place.get(item),
+            _ => self.tier.get(item),
         }
     }
 
-    pub fn label(&self, which: usize) -> (String, bool) {
-        match which {
-            0 => (
-                format!("Place: {}", self.ancient.map_or("All", Ancient::place)),
-                self.ancient.is_some(),
-            ),
-            1 => (
-                format!("Tier: {}", self.tier.map_or("All", tier_name)),
-                self.tier.is_some(),
-            ),
-            _ => (
-                format!("Sort: {}", self.sort.name()),
-                self.sort != EnemySort::Default,
-            ),
+    fn press(&mut self, group: usize, item: usize) {
+        match group {
+            0 => self.sort = EnemySort::ALL[item],
+            1 => self.place.cycle(item),
+            _ => self.tier.cycle(item),
         }
     }
 
+    fn clear(&mut self) {
+        self.place.clear();
+        self.tier.clear();
+    }
+}
+
+impl EnemyFilter {
     pub fn apply(&self) -> Vec<EnemyKind> {
         let mut kinds: Vec<EnemyKind> = EnemyKind::ALL
             .into_iter()
-            .filter(|k| self.ancient.is_none_or(|a| enemy_home(*k) == a))
-            .filter(|k| self.tier.is_none_or(|t| enemy_tier(*k) == t))
+            .filter(|k| self.place.allows(index_of(&Ancient::ALL, &enemy_home(*k))))
+            .filter(|k| self.tier.allows(index_of(&TIERS, &enemy_tier(*k))))
             .collect();
         match self.sort {
             EnemySort::Default => {}

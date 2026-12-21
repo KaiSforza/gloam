@@ -1,7 +1,8 @@
 //! The library: every card, relic and enemy in the game.
 
-use crate::app::{App, Hit, HitRegion, LIB_COLS, LIB_ROWS, LibTab};
+use crate::app::{App, Hit, HitRegion, LIB_CARD_COLS, LIB_ROWS, LibFocus, LibTab};
 use crate::icons;
+use crate::libview::Mark;
 use crate::libview::{enemy_home, enemy_tier, tier_name};
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
@@ -21,6 +22,8 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Paragraph, Wrap};
 
 const TAB_W: u16 = 14;
+/// The filter column, with its frame.
+const FILTER_W: u16 = 24;
 const LIST_W: u16 = 40;
 
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
@@ -38,23 +41,37 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         inner.width.saturating_sub(2),
         inner.height.saturating_sub(5),
     );
+    // A tab with filters has them in a column on the left.
+    let body = if app.lib_filters().is_some() {
+        let side = Rect::new(content.x, content.y, FILTER_W, content.height);
+        draw_filters(f, side, app);
+        let x = content.x + FILTER_W + 2;
+        Rect::new(
+            x,
+            content.y,
+            content.right().saturating_sub(x),
+            content.height,
+        )
+    } else {
+        content
+    };
     match app.library.tab {
-        LibTab::Cards => draw_cards(f, content, app),
-        LibTab::Relics => draw_relics(f, content, app),
-        LibTab::Enemies => draw_enemies(f, content, app),
-        LibTab::Ancients => draw_ancients(f, content, app),
+        LibTab::Cards => draw_cards(f, body, app),
+        LibTab::Relics => draw_relics(f, body, app),
+        LibTab::Enemies => draw_enemies(f, body, app),
+        LibTab::Ancients => draw_ancients(f, body, app),
     }
     f.render_widget(
         Paragraph::new(Line::styled(
             match app.library.tab {
+                _ if app.library.focus == LibFocus::Filters => {
+                    "up/down move   space or Enter: in, out, off   c clear   f or right back to the list   Esc back"
+                }
                 LibTab::Cards => {
-                    "Tab or 1-4 switch   arrows move   wheel scrolls   s sort   f type   r rarity   u upgraded cards   Esc back"
+                    "Tab or 1-4 switch   arrows move   wheel scrolls   f filters   c clear   u upgraded cards   Esc back"
                 }
-                LibTab::Relics => {
-                    "Tab or 1-4 switch   arrows move   wheel scrolls   r rarity   f for   a ancient   Esc back"
-                }
-                LibTab::Enemies => {
-                    "Tab or 1-4 switch   arrows move   wheel scrolls   p place   t tier   s sort   Esc back"
+                LibTab::Relics | LibTab::Enemies => {
+                    "Tab or 1-4 switch   arrows move   wheel scrolls   f filters   c clear   Esc back"
                 }
                 LibTab::Ancients => "Tab or 1-4 switch   arrows move   Esc back",
             },
@@ -99,21 +116,6 @@ fn draw_tabs(f: &mut Frame, inner: Rect, app: &mut App) {
             hit: Hit::LibTab(i),
         });
     }
-    // The ancients have nothing to filter or sort.
-    let chips = if app.library.tab == LibTab::Ancients {
-        0
-    } else {
-        3
-    };
-    let labels: Vec<(String, bool)> = (0..chips)
-        .map(|i| match app.library.tab {
-            LibTab::Cards => app.library.view.label(i),
-            LibTab::Relics => app.library.relics.label(i),
-            LibTab::Enemies | LibTab::Ancients => app.library.enemies.label(i),
-        })
-        .collect();
-    let x = inner.x + 2 + LibTab::ALL.len() as u16 * (TAB_W + 1);
-    super::grid::view_chips(f, x, inner.y, &labels, &mut app.hits);
     let w = 12;
     let back = Rect::new(inner.right().saturating_sub(w), inner.y, w, 3);
     button(f, back, "Back (Esc)".to_string(), false);
@@ -123,21 +125,94 @@ fn draw_tabs(f: &mut Frame, inner: Rect, app: &mut App) {
     });
 }
 
+// ---- filters --------------------------------------------------------------
+
+/// The filter column: groups of boxes (off, in, out) and radio buttons for the sort.
+fn draw_filters(f: &mut Frame, area: Rect, app: &mut App) {
+    let focused = app.library.focus == LibFocus::Filters;
+    let block = Block::bordered()
+        .border_type(BorderType::Rounded)
+        .border_style(fg(if focused { theme::ACCENT } else { theme::DIM }))
+        .title(Line::styled(" Filters ", bold(theme::TEXT)));
+    let inner = block.inner(area);
+    f.render_widget(block, area);
+    let Some(filters) = app.lib_filters() else {
+        return;
+    };
+    let groups = filters.groups();
+    let mut y = inner.y;
+    let mut index = 0;
+    let mut regions = Vec::new();
+    for (g, group) in groups.iter().enumerate() {
+        if y >= inner.bottom().saturating_sub(1) {
+            break;
+        }
+        f.render_widget(
+            Paragraph::new(Line::styled(group.title, bold(theme::ACCENT))),
+            Rect::new(inner.x + 1, y, inner.width.saturating_sub(1), 1),
+        );
+        y += 1;
+        for (i, label) in group.labels.iter().enumerate() {
+            let mark = filters.mark(g, i);
+            let row = Rect::new(inner.x, y, inner.width, 1);
+            let (glyph, mut style) = match (group.radio, mark) {
+                (true, Mark::In) => ("(•)", bold(theme::SELECT)),
+                (true, _) => ("( )", fg(theme::TEXT)),
+                (false, Mark::Off) => ("[ ]", fg(theme::TEXT)),
+                (false, Mark::In) => ("[✓]", bold(theme::GOOD)),
+                (false, Mark::Out) => ("[✗]", bold(theme::BAD).add_modifier(Modifier::CROSSED_OUT)),
+            };
+            let here = focused && index == app.library.filter_cursor;
+            if here {
+                style = Style::new()
+                    .fg(Color::Black)
+                    .bg(theme::SELECT)
+                    .add_modifier(Modifier::BOLD);
+            }
+            let pad = (inner.width as usize).saturating_sub(label.chars().count() + 5);
+            f.render_widget(
+                Paragraph::new(Line::styled(
+                    format!(" {glyph} {label}{}", " ".repeat(pad)),
+                    style,
+                )),
+                row,
+            );
+            regions.push(HitRegion {
+                rect: row,
+                hit: Hit::LibFilter(index),
+            });
+            index += 1;
+            y += 1;
+        }
+        y += 1;
+    }
+    app.hits.extend(regions);
+    f.render_widget(
+        Paragraph::new(Line::styled("c: clear filters", fg(theme::DIM))),
+        Rect::new(
+            inner.x + 1,
+            inner.bottom().saturating_sub(1),
+            inner.width.saturating_sub(1),
+            1,
+        ),
+    );
+}
+
 // ---- cards --------------------------------------------------------------
 
 fn draw_cards(f: &mut Frame, area: Rect, app: &mut App) {
     let step = CARD_W + 1;
-    let grid_w = LIB_COLS as u16 * step - 1;
+    let grid_w = LIB_CARD_COLS as u16 * step - 1;
     let x0 = area.x;
     let upgraded = app.library.upgraded;
     let cards = app.library_cards();
-    let first = app.library.scroll * LIB_COLS;
-    for slot in 0..LIB_COLS * LIB_ROWS {
+    let first = app.library.scroll * LIB_CARD_COLS;
+    for slot in 0..LIB_CARD_COLS * LIB_ROWS {
         let i = first + slot;
         let Some(&card) = cards.get(i) else {
             break;
         };
-        let (col, row) = (slot % LIB_COLS, slot / LIB_COLS);
+        let (col, row) = (slot % LIB_CARD_COLS, slot / LIB_CARD_COLS);
         let rect = Rect::new(
             x0 + col as u16 * step,
             area.y + row as u16 * CARD_H,
@@ -170,7 +245,7 @@ fn draw_cards(f: &mut Frame, area: Rect, app: &mut App) {
     }
 
     // Under the grid: where you are, and whether upgrades are showing.
-    let rows = cards.len().div_ceil(LIB_COLS);
+    let rows = cards.len().div_ceil(LIB_CARD_COLS);
     let mut status = vec![Span::styled(
         format!(
             "{} of {}   rows {}-{} of {rows}   ",

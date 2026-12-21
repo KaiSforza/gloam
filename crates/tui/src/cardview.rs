@@ -16,7 +16,7 @@ pub enum CardSort {
 }
 
 impl CardSort {
-    const ALL: [CardSort; 5] = [
+    pub(crate) const ALL: [CardSort; 5] = [
         CardSort::Default,
         CardSort::Name,
         CardSort::Cost,
@@ -35,7 +35,7 @@ impl CardSort {
     }
 }
 
-const KINDS: [CardKind; 5] = [
+pub(crate) const KINDS: [CardKind; 5] = [
     CardKind::Attack,
     CardKind::Skill,
     CardKind::Power,
@@ -43,7 +43,7 @@ const KINDS: [CardKind; 5] = [
     CardKind::Curse,
 ];
 
-const RARITIES: [CardRarity; 7] = [
+pub(crate) const RARITIES: [CardRarity; 7] = [
     CardRarity::Starter,
     CardRarity::Common,
     CardRarity::Uncommon,

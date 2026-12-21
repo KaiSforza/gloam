@@ -6,7 +6,7 @@ use crate::cardview::CardView;
 use crate::combat_ui::CombatUi;
 use crate::historyview::HistoryView;
 use crate::icons;
-use crate::libview::{EnemyView, RelicView};
+use crate::libview::{self, CardFilter, EnemyFilter, Filters, RelicFilter};
 use crate::store::{RunSummary, SavedRun};
 use crate::theme;
 use gloam_core::ancient::{Gain, Tier};
@@ -181,6 +181,8 @@ pub enum Hit {
     LibBack,
     /// A filter or sort chip above the cards: 0 sort, 1 type, 2 rarity.
     View(usize),
+    /// A box or radio button of the library's filter column (index into its items).
+    LibFilter(usize),
     /// A character's panel in the start-run dialog (index into `Character::ALL`).
     CharPick(usize),
     /// The start-run dialog's seed field.
@@ -239,6 +241,8 @@ pub struct MainMenu {
 
 pub const LIB_COLS: usize = 7;
 pub const LIB_ROWS: usize = 2;
+/// Cards across in the library, which has a filter column beside them.
+pub const LIB_CARD_COLS: usize = 5;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LibTab {
@@ -289,11 +293,22 @@ pub struct LibraryState {
     /// Show cards in their upgraded form.
     pub upgraded: bool,
     /// How the cards are filtered and sorted.
-    pub view: CardView,
+    pub cards: CardFilter,
     /// Which relics are shown.
-    pub relics: RelicView,
+    pub relics: RelicFilter,
     /// Which enemies are shown, and in what order.
-    pub enemies: EnemyView,
+    pub enemies: EnemyFilter,
+    /// Whether the keys move in the list or in the filter column.
+    pub focus: LibFocus,
+    /// The highlighted item of the filter column (index into [`libview::items`]).
+    pub filter_cursor: usize,
+}
+
+/// Which part of the library the keys act on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LibFocus {
+    List,
+    Filters,
 }
 
 /// How many runs the history lists at once.
@@ -660,9 +675,11 @@ impl App {
                 cursor: 0,
                 scroll: 0,
                 upgraded: false,
-                view: CardView::default(),
-                relics: RelicView::default(),
-                enemies: EnemyView::default(),
+                cards: CardFilter::default(),
+                relics: RelicFilter::default(),
+                enemies: EnemyFilter::default(),
+                focus: LibFocus::List,
+                filter_cursor: 0,
             },
             deck_view: CardView::default(),
             history: HistoryState::default(),
@@ -1860,9 +1877,11 @@ impl App {
             cursor: 0,
             scroll: 0,
             upgraded: false,
-            view: CardView::default(),
-            relics: RelicView::default(),
-            enemies: EnemyView::default(),
+            cards: CardFilter::default(),
+            relics: RelicFilter::default(),
+            enemies: EnemyFilter::default(),
+            focus: LibFocus::List,
+            filter_cursor: 0,
         };
         self.mode = Mode::Library;
     }
@@ -2113,7 +2132,7 @@ impl App {
 
     fn lib_columns(&self) -> usize {
         if self.library.tab == LibTab::Cards {
-            LIB_COLS
+            LIB_CARD_COLS
         } else {
             1
         }
@@ -2133,7 +2152,7 @@ impl App {
 
     /// The library's cards, filtered and sorted.
     pub fn library_cards(&self) -> Vec<CardRef> {
-        self.library.view.apply(
+        self.library.cards.apply(
             CardId::ALL
                 .iter()
                 .map(|&id| CardRef {
@@ -2164,33 +2183,79 @@ impl App {
         }
     }
 
-    /// Which option a key steps on the open library tab.
-    fn lib_chip_key(&self, c: char) -> Option<usize> {
-        match (self.library.tab, c) {
-            (LibTab::Cards, 's') | (LibTab::Relics, 'r') | (LibTab::Enemies, 'p') => Some(0),
-            (LibTab::Cards, 'f') | (LibTab::Relics, 'f') | (LibTab::Enemies, 't') => Some(1),
-            (LibTab::Cards, 'r') | (LibTab::Relics, 'a') | (LibTab::Enemies, 's') => Some(2),
-            _ => None,
+    /// The open tab's filter column, if it has one.
+    pub fn lib_filters(&self) -> Option<&dyn Filters> {
+        match self.library.tab {
+            LibTab::Cards => Some(&self.library.cards),
+            LibTab::Relics => Some(&self.library.relics),
+            LibTab::Enemies => Some(&self.library.enemies),
+            LibTab::Ancients => None,
         }
     }
 
-    /// Step the sort (0), type filter (1) or rarity filter (2) of whatever
-    /// list of cards is showing: the library's, or the deck's.
+    fn lib_filters_mut(&mut self) -> Option<&mut dyn Filters> {
+        match self.library.tab {
+            LibTab::Cards => Some(&mut self.library.cards),
+            LibTab::Relics => Some(&mut self.library.relics),
+            LibTab::Enemies => Some(&mut self.library.enemies),
+            LibTab::Ancients => None,
+        }
+    }
+
+    /// The pressable items of the open tab's filter column, as (group, item).
+    pub fn lib_filter_items(&self) -> Vec<(usize, usize)> {
+        self.lib_filters()
+            .map_or_else(Vec::new, |f| libview::items(&f.groups()))
+    }
+
+    /// Press the filter item at `index` (a box steps, a radio button is chosen). The list
+    /// starts again from its first entry.
+    fn lib_press_filter(&mut self, index: usize) {
+        let Some(&(g, i)) = self.lib_filter_items().get(index) else {
+            return;
+        };
+        if let Some(f) = self.lib_filters_mut() {
+            f.press(g, i);
+        }
+        self.library.filter_cursor = index;
+        self.library.cursor = 0;
+        self.library.scroll = 0;
+    }
+
+    /// Put every filter box of the open tab back to off.
+    fn lib_clear_filters(&mut self) {
+        if let Some(f) = self.lib_filters_mut() {
+            f.clear();
+        }
+        self.library.cursor = 0;
+        self.library.scroll = 0;
+    }
+
+    /// Step the sort (0), type filter (1) or rarity filter (2) of the deck viewer.
     fn cycle_view(&mut self, which: usize) {
-        if self.mode == Mode::Library {
-            match self.library.tab {
-                LibTab::Cards => self.library.view.cycle(which),
-                LibTab::Relics => self.library.relics.cycle(which),
-                LibTab::Enemies => self.library.enemies.cycle(which),
-                // Three ancients; nothing to filter.
-                LibTab::Ancients => {}
-            }
-            self.library.cursor = 0;
-            self.library.scroll = 0;
-        } else if self.overlay == Some(Overlay::Deck) {
+        if self.overlay == Some(Overlay::Deck) {
             self.deck_view.cycle(which);
             self.overlay_cursor = 0;
         }
+    }
+
+    /// Move the highlight in the filter column.
+    fn lib_filter_move(&mut self, delta: i32) {
+        let n = self.lib_filter_items().len();
+        if n > 0 {
+            self.library.filter_cursor =
+                (self.library.filter_cursor as i32 + delta).clamp(0, n as i32 - 1) as usize;
+        }
+    }
+
+    /// Give the keys to the filter column (when the tab has one) or back to the list.
+    fn lib_focus(&mut self, focus: LibFocus) {
+        if focus == LibFocus::Filters && self.lib_filters().is_none() {
+            return;
+        }
+        self.library.focus = focus;
+        let n = self.lib_filter_items().len();
+        self.library.filter_cursor = self.library.filter_cursor.min(n.saturating_sub(1));
     }
 
     fn lib_scroll_to_cursor(&mut self) {
@@ -2207,6 +2272,8 @@ impl App {
             tab,
             cursor: 0,
             scroll: 0,
+            focus: LibFocus::List,
+            filter_cursor: 0,
             ..self.library
         };
     }
@@ -2238,18 +2305,47 @@ impl App {
             KeyCode::Char('2') => self.lib_set_tab(LibTab::Relics),
             KeyCode::Char('3') => self.lib_set_tab(LibTab::Enemies),
             KeyCode::Char('4') => self.lib_set_tab(LibTab::Ancients),
+            KeyCode::Char('c') => self.lib_clear_filters(),
+            // `f` flips between the list and the filter column.
+            KeyCode::Char('f') => self.lib_focus(match self.library.focus {
+                LibFocus::List => LibFocus::Filters,
+                LibFocus::Filters => LibFocus::List,
+            }),
+            _ if self.library.focus == LibFocus::Filters => self.on_library_filter_key(key),
+            // Left from the first card column (or from any list with a filter column).
+            KeyCode::Left | KeyCode::Char('h')
+                if self.lib_filters().is_some()
+                    && (!cards || self.library.cursor.is_multiple_of(self.lib_columns())) =>
+            {
+                self.lib_focus(LibFocus::Filters)
+            }
             KeyCode::Left | KeyCode::Char('h') if cards => self.lib_move(-1),
             KeyCode::Right | KeyCode::Char('l') if cards => self.lib_move(1),
             KeyCode::Left | KeyCode::Char('h') => self.lib_cycle_tab(-1),
-            KeyCode::Right | KeyCode::Char('l') => self.lib_cycle_tab(1),
+            KeyCode::Right | KeyCode::Char('l') if self.lib_filters().is_none() => {
+                self.lib_cycle_tab(1)
+            }
             KeyCode::Up | KeyCode::Char('k') => self.lib_move(-cols),
             KeyCode::Down | KeyCode::Char('j') => self.lib_move(cols),
             KeyCode::Home => self.lib_move(-(self.library.cursor as i32)),
             KeyCode::End => self.lib_move(self.library_len() as i32),
-            KeyCode::Char(c) => {
-                if let Some(i) = self.lib_chip_key(c) {
-                    self.cycle_view(i);
-                }
+            _ => {}
+        }
+    }
+
+    /// Keys while the filter column has the focus: up and down move, space or Enter presses,
+    /// right goes back to the list.
+    fn on_library_filter_key(&mut self, key: KeyEvent) {
+        match key.code {
+            KeyCode::Up | KeyCode::Char('k') => self.lib_filter_move(-1),
+            KeyCode::Down | KeyCode::Char('j') => self.lib_filter_move(1),
+            KeyCode::Home => self.lib_filter_move(i32::MIN / 2),
+            KeyCode::End => self.lib_filter_move(i32::MAX / 2),
+            KeyCode::Enter | KeyCode::Char(' ') => {
+                self.lib_press_filter(self.library.filter_cursor)
+            }
+            KeyCode::Right | KeyCode::Char('l') | KeyCode::Left | KeyCode::Char('h') => {
+                self.lib_focus(LibFocus::List)
             }
             _ => {}
         }
@@ -3057,15 +3153,27 @@ impl App {
 
     fn on_library_mouse(&mut self, m: MouseEvent) {
         match m.kind {
-            MouseEventKind::Moved | MouseEventKind::Drag(_) => {
-                if let Some(Hit::LibItem(i)) = self.hit_at(m.column, m.row) {
+            MouseEventKind::Moved | MouseEventKind::Drag(_) => match self.hit_at(m.column, m.row) {
+                Some(Hit::LibItem(i)) => {
                     self.library.cursor = i;
+                    self.library.focus = LibFocus::List;
                 }
-            }
+                Some(Hit::LibFilter(i)) => {
+                    self.library.focus = LibFocus::Filters;
+                    self.library.filter_cursor = i;
+                }
+                _ => {}
+            },
             MouseEventKind::Down(MouseButton::Left) => match self.hit_at(m.column, m.row) {
                 Some(Hit::LibTab(i)) => self.lib_set_tab(LibTab::ALL[i.min(LibTab::ALL.len() - 1)]),
-                Some(Hit::LibItem(i)) => self.library.cursor = i,
-                Some(Hit::View(i)) => self.cycle_view(i),
+                Some(Hit::LibItem(i)) => {
+                    self.library.cursor = i;
+                    self.library.focus = LibFocus::List;
+                }
+                Some(Hit::LibFilter(i)) => {
+                    self.library.focus = LibFocus::Filters;
+                    self.lib_press_filter(i);
+                }
                 Some(Hit::LibBack) => self.close_library(),
                 _ => {}
             },
@@ -3200,6 +3308,7 @@ impl App {
             | Hit::LibTab(_)
             | Hit::LibItem(_)
             | Hit::View(_)
+            | Hit::LibFilter(_)
             | Hit::HistRow(_)
             | Hit::HistChip(_)
             | Hit::CharPick(_)

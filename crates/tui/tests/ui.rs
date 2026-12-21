@@ -2564,16 +2564,16 @@ fn the_card_grid_scrolls_by_rows() {
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.library.scroll, 0);
     key(&mut app, KeyCode::Down); // row 1
-    assert_eq!((app.library.cursor, app.library.scroll), (7, 0));
+    assert_eq!((app.library.cursor, app.library.scroll), (5, 0));
     key(&mut app, KeyCode::Down); // row 2: scrolls
-    assert_eq!((app.library.cursor, app.library.scroll), (14, 1));
+    assert_eq!((app.library.cursor, app.library.scroll), (10, 1));
     key(&mut app, KeyCode::Up);
     key(&mut app, KeyCode::Up);
     assert_eq!((app.library.cursor, app.library.scroll), (0, 0));
     key(&mut app, KeyCode::End);
     let last = CardId::ALL.len() - 1;
     assert_eq!(app.library.cursor, last);
-    assert_eq!(app.library.scroll, last / 7 - 1);
+    assert_eq!(app.library.scroll, last / 5 - 1);
 }
 
 #[test]
@@ -2703,7 +2703,7 @@ fn the_price_of_a_relic_is_red_in_the_library() {
         (
             RelicId::ChaliceOfRot,
             "Apply 6 Poison to ALL enemies at the start of combat.",
-            "You can't heal at rest sites.",
+            "You can't heal at",
         ),
         (
             RelicId::OverfullSatchel,
@@ -5325,6 +5325,22 @@ fn the_piles_are_not_filtered_and_do_not_show_their_order() {
     assert_eq!(names, sorted, "listed by name, not in draw order");
 }
 
+fn press_filter(app: &mut App, group: usize, item: usize) {
+    if app.library.focus != gloam_tui::app::LibFocus::Filters {
+        ch(app, 'f');
+    }
+    let at = app
+        .lib_filter_items()
+        .iter()
+        .position(|&x| x == (group, item))
+        .expect("a filter item");
+    key(app, KeyCode::Home);
+    for _ in 0..at {
+        key(app, KeyCode::Down);
+    }
+    key(app, KeyCode::Enter);
+}
+
 #[test]
 fn the_library_cards_can_be_sorted_and_filtered() {
     let mut app = App::main_menu(seed());
@@ -5332,19 +5348,36 @@ fn the_library_cards_can_be_sorted_and_filtered() {
     key(&mut app, KeyCode::Enter);
     let all = app.library_len();
     let text = render(&mut app);
-    assert!(text.contains("Sort: Default"), "{text}");
-    ch(&mut app, 'r');
+    assert!(
+        text.contains("Filters") && text.contains("(•) Default"),
+        "{text}"
+    );
+    // Starter cards only.
+    press_filter(&mut app, 2, 0);
     assert!(app.library_len() < all);
-    assert!(render(&mut app).contains("Rarity: Starter"));
+    assert!(render(&mut app).contains("[✓] Starter"));
     // Nothing is selected past the end of the shorter list.
     key(&mut app, KeyCode::End);
     assert!(app.library.cursor < app.library_len());
-    ch(&mut app, 's');
-    ch(&mut app, 'f');
-    assert_eq!(app.library.view.sort.name(), "Name");
-    // The other tabs have no chips.
+    // Sorting by name changes the order, not the number.
+    let n = app.library_len();
+    press_filter(&mut app, 0, 1);
+    assert_eq!(app.library.cards.sort.name(), "Name");
+    assert_eq!(app.library_len(), n);
+    ch(&mut app, 'c');
+    assert_eq!(app.library_len(), all);
+    assert_eq!(
+        app.library.cards.sort.name(),
+        "Name",
+        "a sort is not a filter"
+    );
+    // The other tabs have their own columns.
     ch(&mut app, '2');
-    assert!(!render(&mut app).contains("Sort:"));
+    let text = render(&mut app);
+    assert!(
+        text.contains("Belongs to") && !text.contains("(•) Name"),
+        "{text}"
+    );
 }
 
 #[test]
@@ -6324,22 +6357,20 @@ fn the_relic_list_filters_by_rarity_and_ancient() {
     ch(&mut app, '2');
     let text = render(&mut app);
     assert!(
-        text.contains("Rarity: All") && text.contains("Ancient: All"),
+        text.contains("Rarity") && text.contains("Belongs to") && text.contains("Offered by"),
         "{text}"
     );
-    for _ in 0..5 {
-        ch(&mut app, 'r');
-    }
+    assert!(text.contains("[ ] Ancient"), "{text}");
+    // Ancient relics only.
+    press_filter(&mut app, 0, 4);
     assert_eq!(app.library_len(), 26);
     let text = render(&mut app);
-    assert!(text.contains("Rarity: Ancient"), "{text}");
+    assert!(text.contains("[✓] Ancient"), "{text}");
     assert!(!text.contains("Pale Wick"), "{text}");
     // Sethe's own relics.
-    ch(&mut app, 'a');
-    ch(&mut app, 'a');
+    press_filter(&mut app, 2, 1);
     assert_eq!(app.library_len(), 10);
     let text = render(&mut app);
-    assert!(text.contains("Ancient: Sethe"), "{text}");
     assert!(
         text.contains("Blood Ledger") && !text.contains("Oil Purse"),
         "{text}"
@@ -6349,24 +6380,87 @@ fn the_relic_list_filters_by_rarity_and_ancient() {
         "{text}"
     );
     // The Keeper's relics only.
-    ch(&mut app, 'r');
-    ch(&mut app, 'a');
-    ch(&mut app, 'a');
-    ch(&mut app, 'f');
-    ch(&mut app, 'f');
+    ch(&mut app, 'c');
+    press_filter(&mut app, 1, 1);
     let text = render(&mut app);
-    assert!(text.contains("For: The Keeper"), "{text}");
+    assert!(text.contains("[✓] The Keeper"), "{text}");
     assert!(
         text.contains("Soot Lens") && !text.contains("Pale Wick"),
         "{text}"
     );
     // Something that matches nothing says so: Orrin offers no rares.
-    for _ in 0..4 {
-        ch(&mut app, 'r');
-    }
-    ch(&mut app, 'a');
+    ch(&mut app, 'c');
+    press_filter(&mut app, 0, 3);
+    press_filter(&mut app, 2, 0);
     let text = render(&mut app);
     assert!(text.contains("No relic matches"), "{text}");
+}
+
+#[test]
+fn a_box_can_also_keep_things_out() {
+    let mut app = App::main_menu(seed());
+    ch(&mut app, '2');
+    key(&mut app, KeyCode::Enter);
+    ch(&mut app, '2');
+    let all = app.library_len();
+    // Starter relics: in, then out, then off again.
+    press_filter(&mut app, 0, 0);
+    let only = app.library_len();
+    press_filter(&mut app, 0, 0);
+    let text = render(&mut app);
+    assert!(text.contains("[✗] Starter"), "{text}");
+    assert_eq!(app.library_len(), all - only);
+    press_filter(&mut app, 0, 0);
+    assert_eq!(app.library_len(), all, "off again");
+}
+
+#[test]
+fn the_filter_column_works_with_the_mouse() {
+    let mut app = App::main_menu(seed());
+    ch(&mut app, '2');
+    key(&mut app, KeyCode::Enter);
+    let all = app.library_len();
+    render(&mut app);
+    // The sixth item is the first Type box (five sort buttons come first).
+    let (x, y) = center_of(&app, Hit::LibFilter(5));
+    mouse(&mut app, MouseEventKind::Down(MouseButton::Left), x, y);
+    assert_eq!(app.library.focus, gloam_tui::app::LibFocus::Filters);
+    assert!(app.library_len() < all, "the box was ticked");
+    let text = render(&mut app);
+    assert!(text.contains("[✓]"), "{text}");
+    // Clicking a card hands the keys back to the list.
+    let (cx, cy) = center_of(&app, Hit::LibItem(0));
+    mouse(&mut app, MouseEventKind::Down(MouseButton::Left), cx, cy);
+    assert_eq!(app.library.focus, gloam_tui::app::LibFocus::List);
+}
+
+#[test]
+fn the_keys_move_between_the_list_and_the_filter_column() {
+    use gloam_tui::app::LibFocus;
+    let mut app = App::main_menu(seed());
+    ch(&mut app, '2');
+    key(&mut app, KeyCode::Enter);
+    // Left from the first card goes to the filters; right comes back.
+    key(&mut app, KeyCode::Left);
+    assert_eq!(app.library.focus, LibFocus::Filters);
+    key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Down);
+    assert_eq!(app.library.filter_cursor, 2);
+    key(&mut app, KeyCode::Right);
+    assert_eq!(app.library.focus, LibFocus::List);
+    // From a card further in, left moves along the row.
+    key(&mut app, KeyCode::Right);
+    key(&mut app, KeyCode::Left);
+    assert_eq!(app.library.focus, LibFocus::List);
+    ch(&mut app, 'f');
+    assert_eq!(app.library.focus, LibFocus::Filters);
+    ch(&mut app, 'f');
+    assert_eq!(app.library.focus, LibFocus::List);
+    // The ancients have no column.
+    ch(&mut app, '4');
+    ch(&mut app, 'f');
+    assert_eq!(app.library.focus, LibFocus::List);
+    assert!(!render(&mut app).contains("Filters"));
 }
 
 #[test]
@@ -6377,13 +6471,12 @@ fn the_enemy_list_filters_by_place_and_tier_and_says_where_they_live() {
     ch(&mut app, '3');
     let text = render(&mut app);
     assert!(
-        text.contains("Place: All") && text.contains("Tier: All"),
+        text.contains("Place") && text.contains("Tier") && text.contains("( ) Name"),
         "{text}"
     );
-    ch(&mut app, 'p');
-    ch(&mut app, 'p');
+    // The Barrow.
+    press_filter(&mut app, 1, 1);
     let text = render(&mut app);
-    assert!(text.contains("Place: The Barrow"), "{text}");
     assert!(
         text.contains("Grave Digger") && !text.contains("Mire Leech"),
         "{text}"
@@ -6392,10 +6485,12 @@ fn the_enemy_list_filters_by_place_and_tier_and_says_where_they_live() {
         text.contains("Met in act 2, The Barrow (Sethe, Gravewarden)"),
         "{text}"
     );
-    ch(&mut app, 't');
-    ch(&mut app, 't');
+    // Elites, then bosses.
+    press_filter(&mut app, 2, 1);
     assert_eq!(app.library_len(), 3, "three elites in the barrow");
-    ch(&mut app, 't');
+    press_filter(&mut app, 2, 1);
+    press_filter(&mut app, 2, 1);
+    press_filter(&mut app, 2, 2);
     assert_eq!(
         app.library_enemies(),
         vec![
@@ -6408,14 +6503,12 @@ fn the_enemy_list_filters_by_place_and_tier_and_says_where_they_live() {
         text.contains("The Sexton") && text.contains("Boss"),
         "{text}"
     );
-    // Every place has two.
-    for _ in 0..2 {
-        ch(&mut app, 'p');
-    }
-    ch(&mut app, 's');
-    ch(&mut app, 's');
+    // Every place has two, by HP.
+    ch(&mut app, 'c');
+    press_filter(&mut app, 2, 2);
+    press_filter(&mut app, 0, 2);
     let text = render(&mut app);
-    assert!(text.contains("Sort: HP"), "{text}");
+    assert!(text.contains("(•) HP"), "{text}");
     assert_eq!(app.library_len(), 6, "two bosses for each act");
 }
 

@@ -1,21 +1,65 @@
 use super::*;
+use gloam_core::card::CardId;
 
 #[test]
 fn no_filter_shows_everything() {
-    assert_eq!(RelicView::default().apply(), RelicId::ALL.to_vec());
-    assert_eq!(EnemyView::default().apply(), EnemyKind::ALL.to_vec());
+    assert_eq!(RelicFilter::default().apply(), RelicId::ALL.to_vec());
+    assert_eq!(EnemyFilter::default().apply(), EnemyKind::ALL.to_vec());
+    let cards: Vec<CardRef> = CardId::ALL
+        .iter()
+        .map(|&id| CardRef {
+            id,
+            upgraded: false,
+        })
+        .collect();
+    assert_eq!(CardFilter::default().apply(cards.clone()), cards);
 }
 
 #[test]
-fn relics_filter_by_rarity_character_and_ancient() {
-    let mut v = RelicView::default();
-    v.cycle(0);
-    v.cycle(0);
-    assert_eq!(v.rarity, Some(Rarity::Common));
+fn a_box_steps_off_in_out_and_off_again() {
+    let mut m = Marks::default();
+    assert_eq!(m.get(3), Mark::Off);
+    m.cycle(3);
+    assert_eq!(m.get(3), Mark::In);
+    m.cycle(3);
+    assert_eq!(m.get(3), Mark::Out);
+    m.cycle(3);
+    assert_eq!(m.get(3), Mark::Off);
+    assert!(!m.is_active());
+}
+
+#[test]
+fn ins_are_any_of_and_outs_are_none_of() {
+    let mut m = Marks::default();
+    assert!(m.allows(0) && m.allows(4));
+    m.cycle(1);
+    m.cycle(2);
+    // Two ins: either stays, the rest go.
+    assert!(m.allows(1) && m.allows(2) && !m.allows(0));
+    // An out on a third value changes nothing for the others.
+    m.cycle(5);
+    m.cycle(5);
+    assert_eq!(m.get(5), Mark::Out);
+    assert!(m.allows(1) && !m.allows(5) && !m.allows(0));
+    // Only outs: everything but them stays.
+    let mut o = Marks::default();
+    o.cycle(0);
+    o.cycle(0);
+    assert!(!o.allows(0) && o.allows(1) && o.allows(6));
+    o.clear();
+    assert!(o.allows(0));
+}
+
+#[test]
+fn relics_filter_by_rarity_belonging_and_ancient() {
+    let mut v = RelicFilter::default();
+    v.press(0, 1);
     assert!(v.apply().iter().all(|r| r.rarity() == Rarity::Common));
-    v.rarity = Some(Rarity::Ancient);
+    // Ancient rarity alone, then only those the Gravewarden offers.
+    let mut v = RelicFilter::default();
+    v.press(0, 4);
     assert_eq!(v.apply().len(), 26);
-    v.ancient = Some(Ancient::Gravewarden);
+    v.press(2, 1);
     let got = v.apply();
     assert_eq!(got.len(), 10);
     assert!(got.contains(&RelicId::BloodiedBanner));
@@ -23,53 +67,91 @@ fn relics_filter_by_rarity_character_and_ancient() {
         got.iter()
             .all(|r| Ancient::of_relic(*r) == Some(Ancient::Gravewarden))
     );
-    // "For" keeps what the character can get, theirs and everyone's.
-    let keeper = RelicView {
-        who: Some(Character::Keeper),
-        ..RelicView::default()
-    }
-    .apply();
+    // Out on everyone's relics keeps only the characters'.
+    let mut v = RelicFilter::default();
+    v.press(1, Character::ALL.len());
+    v.press(1, Character::ALL.len());
+    let own = v.apply();
+    assert!(own.iter().all(|r| r.character().is_some()));
+    assert!(own.contains(&RelicId::PaleWick));
+    // A character's own, by in.
+    let mut v = RelicFilter::default();
+    v.press(1, 1);
+    let keeper = v.apply();
     assert!(keeper.contains(&RelicId::SootLens) && !keeper.contains(&RelicId::PaleWick));
-    assert!(keeper.contains(&RelicId::AdderFang));
+    assert!(
+        keeper
+            .iter()
+            .all(|r| r.character() == Some(Character::ALL[1]))
+    );
 }
 
 #[test]
-fn cycling_goes_through_every_value_and_back_to_all() {
-    let mut v = RelicView::default();
-    for _ in 0..RARITIES.len() {
-        v.cycle(0);
-        assert!(v.rarity.is_some());
+fn cards_filter_by_type_rarity_and_character() {
+    let all: Vec<CardRef> = CardId::ALL
+        .iter()
+        .map(|&id| CardRef {
+            id,
+            upgraded: false,
+        })
+        .collect();
+    let mut f = CardFilter::default();
+    f.press(1, 0);
+    let attacks = f.apply(all.clone());
+    assert!(!attacks.is_empty() && attacks.iter().all(|c| c.def().kind == KINDS[0]));
+    // Attacks, but not the Witch's.
+    f.press(3, 2);
+    f.press(3, 2);
+    let some = f.apply(all.clone());
+    assert!(some.len() < attacks.len());
+    assert!(
+        some.iter()
+            .all(|c| c.id.character() != Some(Character::ALL[2]))
+    );
+    // Clearing puts every box back; the sort stays.
+    f.press(0, 1);
+    f.clear();
+    assert_eq!(f.sort, CardSort::ALL[1]);
+    assert!(!f.kind.is_active() && !f.who.is_active());
+    assert_eq!(f.apply(all.clone()).len(), all.len());
+}
+
+#[test]
+fn a_radio_group_has_exactly_one_chosen() {
+    let mut f = EnemyFilter::default();
+    f.press(0, 2);
+    let chosen: Vec<usize> = (0..3).filter(|&i| f.mark(0, i) == Mark::In).collect();
+    assert_eq!(chosen, vec![2]);
+    assert!(f.groups()[0].radio);
+}
+
+#[test]
+fn every_item_can_be_reached_in_order() {
+    for g in [
+        CardFilter::default().groups(),
+        RelicFilter::default().groups(),
+        EnemyFilter::default().groups(),
+    ] {
+        let all = items(&g);
+        assert_eq!(all.len(), g.iter().map(|x| x.labels.len()).sum::<usize>());
+        assert!(g.iter().all(|x| x.labels.len() <= 32));
+        assert_eq!(all[0], (0, 0));
     }
-    v.cycle(0);
-    assert_eq!(v.rarity, None);
-    let mut e = EnemyView::default();
-    for _ in 0..Ancient::ALL.len() {
-        e.cycle(0);
-    }
-    e.cycle(0);
-    assert_eq!(e.ancient, None);
 }
 
 #[test]
 fn every_enemy_has_a_place_and_a_tier() {
+    let place = |a| {
+        let mut f = EnemyFilter::default();
+        f.press(1, index_of(&Ancient::ALL, &a));
+        f
+    };
     for a in Ancient::ALL {
-        let here = EnemyView {
-            ancient: Some(a),
-            ..EnemyView::default()
-        }
-        .apply();
-        assert!(here.len() >= 5, "{a:?}");
+        assert!(place(a).apply().len() >= 5, "{a:?}");
     }
     let total: usize = Ancient::ALL
         .into_iter()
-        .map(|a| {
-            EnemyView {
-                ancient: Some(a),
-                ..EnemyView::default()
-            }
-            .apply()
-            .len()
-        })
+        .map(|a| place(a).apply().len())
         .sum();
     assert_eq!(total, EnemyKind::ALL.len());
     assert_eq!(enemy_tier(EnemyKind::MotherMire), RoomKind::Boss);
@@ -86,13 +168,10 @@ fn every_enemy_has_a_place_and_a_tier() {
 fn each_place_has_a_full_cast() {
     for a in Ancient::ALL {
         let count = |t: RoomKind| {
-            EnemyView {
-                ancient: Some(a),
-                tier: Some(t),
-                ..EnemyView::default()
-            }
-            .apply()
-            .len()
+            let mut f = EnemyFilter::default();
+            f.press(1, index_of(&Ancient::ALL, &a));
+            f.press(2, index_of(&TIERS, &t));
+            f.apply().len()
         };
         // The Spore Cluster's Sporeling is one of the Mire's.
         assert!((10..=13).contains(&count(RoomKind::Normal)), "{a:?}");
@@ -103,26 +182,15 @@ fn each_place_has_a_full_cast() {
 
 #[test]
 fn enemies_sort_by_name_and_hp() {
-    let by_name = EnemyView {
-        sort: EnemySort::Name,
-        ..EnemyView::default()
-    }
-    .apply();
-    let mut names: Vec<_> = by_name.iter().map(|k| k.name()).collect();
-    let sorted = {
-        let mut n = names.clone();
-        n.sort();
-        n
-    };
+    let mut f = EnemyFilter::default();
+    f.press(0, 1);
+    let names: Vec<_> = f.apply().iter().map(|k| k.name()).collect();
+    let mut sorted = names.clone();
+    sorted.sort();
     assert_eq!(names, sorted);
-    names.clear();
-    let by_hp = EnemyView {
-        sort: EnemySort::Hp,
-        ..EnemyView::default()
-    }
-    .apply();
+    f.press(0, 2);
     assert!(
-        by_hp
+        f.apply()
             .windows(2)
             .all(|w| w[0].hp_range().1 <= w[1].hp_range().1)
     );

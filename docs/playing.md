@@ -57,23 +57,22 @@ can offer). Everything is visible from the start; nothing has to be discovered f
 Prices are not shown.
 
 Tab or `1`-`4` switch tabs, arrows move, the wheel scrolls the list, Esc or
-right-click goes back.
+right-click goes back. The cards are five across.
 
-Each tab has three chips along the top. Click one, or press its key, to step it; one that
-is narrowing the list or changing its order is lit. They combine, and the count under the
-cursor follows what is shown.
+Cards, Relics and Enemies have a filter column on the left. Every item in it is a box
+with three states: off (it does nothing), in (keep only things with it; several ins mean
+any of them) and out (drop things with it). Click a box, or press space or Enter on it,
+to step through off, in and out. Groups combine, so "Attack in, Rare out" is the attacks
+that are not rare. The Sort group is radio buttons instead: one is always chosen. `f`
+moves the keys into the column and back (or press Left from the first card); up and down
+move, Right goes back to the list. `c` puts every box back to off, and a sort stays. The
+count under the cursor follows what is shown.
 
-| Tab     | Chip    | Key | Steps through                                    |
-| ------- | ------- | --- | ------------------------------------------------ |
-| Cards   | Sort    | s   | Default, name, cost, type, rarity                |
-| Cards   | Type    | f   | All, Attack, Skill, Power, Status, Curse         |
-| Cards   | Rarity  | r   | All, then each card rarity                       |
-| Relics  | Rarity  | r   | All, Starter, Common, Uncommon, Rare, Ancient    |
-| Relics  | For     | f   | All, Haunter, The Keeper (theirs and everyone's) |
-| Relics  | Ancient | a   | All, Orrin, Sethe, Ashweather (what they offer)  |
-| Enemies | Place   | p   | All, The Mire, The Barrow, The Ashfall           |
-| Enemies | Tier    | t   | All, Normal, Elite, Boss                         |
-| Enemies | Sort    | s   | Default, name, HP                                |
+| Tab     | Sort                              | Boxes                            |
+| ------- | --------------------------------- | -------------------------------- |
+| Cards   | Default, name, cost, type, rarity | Type, rarity, character (or any) |
+| Relics  |                                   | Rarity, belongs to, offered by   |
+| Enemies | Default, name, HP                 | Place, tier                      |
 
 ### Run history
 
@@ -130,10 +129,10 @@ shows every card upgraded, and the piles have a tab each (`Tab` or `1`-`3`). Esc
 Close button or a click on empty space closes them. A pile is listed by name, not in the
 order you will draw.
 
-The library's cards and your deck can be sorted and filtered: `s` steps the sort
-(default, name, cost, type, rarity), `f` the type (all, attack, skill, power, status)
-and `r` the rarity. The three buttons above the cards do the same when clicked, and
-light up when they change what you see. The piles have no filters.
+Your deck can be sorted and filtered: `s` steps the sort (default, name, cost, type,
+rarity), `f` the type (all, attack, skill, power, status) and `r` the rarity. The three
+buttons above the cards do the same when clicked, and light up when they change what you
+see. The piles have no filters. (The library has its own filter column, above.)
 
 Choosing a card from your deck (to upgrade or remove) is the same grid. For an upgrade,
 Enter on a card shows it centered beside what it becomes, with an arrow between them and
