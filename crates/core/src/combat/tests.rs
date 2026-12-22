@@ -48,7 +48,7 @@ fn witch_starts_with_mush_and_her_own_cards() {
 }
 
 #[test]
-fn the_terrarium_grows_a_living_mush_and_grows_a_dead_one_back_at_1_1() {
+fn the_terrarium_grows_a_living_mush_and_grows_a_dead_one_back_at_3_3() {
     let mut c = fight(&[LEECH]);
     c.relics = vec![RelicId::TinTerrarium];
     c.plant_mush(5);
@@ -56,7 +56,7 @@ fn the_terrarium_grows_a_living_mush_and_grows_a_dead_one_back_at_1_1() {
     assert_eq!(c.mush().map(|mush| (mush.hp, mush.max_hp)), Some((6, 6)));
     c.remove_mush();
     c.start_player_turn();
-    assert_eq!(c.mush().map(|mush| (mush.hp, mush.max_hp)), Some((1, 1)));
+    assert_eq!(c.mush().map(|mush| (mush.hp, mush.max_hp)), Some((3, 3)));
 }
 
 #[test]
@@ -242,7 +242,7 @@ fn hollow_acorn_sends_its_seed_to_discard_when_the_hand_is_full() {
     c.relics.push(RelicId::HollowAcorn);
     c.plant_mush(2);
     set_hand(&mut c, &[CardId::Stem; MAX_HAND]);
-    c.enemy_attack_hit(0, 2);
+    c.enemy_attack_hit(0, 3);
     assert_eq!(c.hand.len(), MAX_HAND);
     let card = c.discard.last().unwrap();
     assert_eq!(card.id, CardId::AcornSeedBed);
@@ -2767,6 +2767,31 @@ fn thorns_from_your_own_cards_bite_mush_while_he_is_out_and_you_when_he_is_not()
     c.remove_mush();
     play(&mut c, 0, Some(0));
     assert_eq!(c.player.hp, hp - 2, "no Mush, no one in the way");
+}
+
+#[test]
+fn your_block_takes_the_thorns_bite_before_mush_does() {
+    let mut c = fight(&[LEECH]);
+    c.enemies[0].hp = 100;
+    c.enemies[0].max_hp = 100;
+    c.enemies[0].statuses.add(Status::Thorns, 4);
+    c.plant_mush(5);
+    c.player.block = 3;
+    let hp = c.player.hp;
+    set_hand(&mut c, &[CardId::Cut]);
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.player.hp, hp);
+    assert_eq!(c.player.block, 0);
+    assert_eq!(c.mush().unwrap().hp, 4, "Block took 3 of the 4");
+}
+
+#[test]
+fn a_mush_that_comes_back_mid_fight_is_at_least_3_hp() {
+    let mut c = fight(&[LEECH]);
+    c.plant_mush(5);
+    c.remove_mush();
+    c.grow_mush(1);
+    assert_eq!(c.mush().map(|m| (m.hp, m.max_hp)), Some((3, 3)));
 }
 
 #[test]

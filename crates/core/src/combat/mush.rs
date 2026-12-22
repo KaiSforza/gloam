@@ -3,6 +3,9 @@ use crate::card::{CardDef, Effect};
 use crate::event::{Combatant, Event};
 use crate::status::Status;
 
+/// A Mush that comes back mid-fight (after he died) is at least this big.
+const MIN_REPLANT_HP: i32 = 3;
+
 /// The Witch's companion. Mush only exists for the current combat.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Mush {
@@ -33,6 +36,7 @@ impl Combat {
             self.relics
                 .iter()
                 .fold(hp, |hp, id| id.def().mush_replant_hp(hp))
+                .max(MIN_REPLANT_HP)
         };
         self.mush = Some(Mush {
             hp,
@@ -228,7 +232,13 @@ impl Combat {
         if !self.enemies[enemy].is_alive() {
             return;
         }
-        let thorns = self.enemies[enemy].statuses.get(Status::Thorns);
+        let mut thorns = self.enemies[enemy].statuses.get(Status::Thorns);
+        // Your Block takes the bite first, like it does for an enemy'"'"'s hit.
+        let blocked = thorns.min(self.player.block);
+        if blocked > 0 && self.mush.is_some() {
+            self.hit(Combatant::Player, blocked, false);
+            thorns -= blocked;
+        }
         let before = self.mush;
         let Some(mush) = &mut self.mush else { return };
         let loss = thorns.min(mush.hp - 1);

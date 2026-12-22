@@ -131,7 +131,8 @@ still say “Grow Mush”, because they have no tooltip.
   Ring of Rot triggers on each card heal that restores any HP.
 - Thorns trigger on every enemy attack hit, including hits Mush absorbs.
 - Thorns on an enemy you hit (with Mush or with your own cards) bite Mush while he is out,
-  not you: once per card, never lethal (he is left at 1 HP). With no Mush, they bite you.
+  not you: your Block takes the bite first, then Mush, once per card, never lethal (he is left
+  at 1 HP). With no Mush, they bite you. A Mush that comes back mid-fight is at least 3 HP.
 - Black Morel removes Mush without counting as an enemy killing him.
 
 ### Draft upgrades
