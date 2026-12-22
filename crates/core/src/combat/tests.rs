@@ -4423,3 +4423,77 @@ fn block_a_relic_gives_at_the_start_of_the_fight_is_there_on_turn_one() {
     assert_eq!(c.turn, 2);
     assert_eq!(c.player.block, 0);
 }
+
+/// A Slag Titan about to Forge Armor, against a player who shrugs off everything.
+fn titan_forging() -> Combat {
+    use crate::enemy::slag_titan::FORGE;
+    let mut c = fight(&[EnemyKind::SlagTitan]);
+    c.player.hp = 9999;
+    c.player.max_hp = 9999;
+    c.enemies[0].intent = FORGE;
+    c
+}
+
+fn titan_strength(c: &Combat) -> i32 {
+    c.enemies[0].statuses.get(Status::Strength)
+}
+
+#[test]
+fn forge_armor_strength_lasts_for_one_move_only() {
+    use crate::enemy::slag_titan::FIST;
+    let mut c = titan_forging();
+    end_turn_bare(&mut c);
+    assert_eq!(c.enemies[0].block, 22);
+    assert_eq!(c.enemies[0].intent, FIST);
+    assert_eq!(titan_strength(&c), 3);
+    assert_eq!(c.enemies[0].statuses.get(Status::Surge), 3);
+    // The intent for the next move already has the +3, and it is what lands.
+    let shown = c.intent(0).attack.unwrap();
+    assert_eq!(shown, (21, 1));
+    c.player.block = 0;
+    let before = c.player.hp;
+    end_turn_bare(&mut c);
+    assert_eq!(before - c.player.hp, 21);
+    // Spent: back to what it had.
+    assert_eq!(titan_strength(&c), 0);
+    assert_eq!(c.enemies[0].statuses.get(Status::Surge), 0);
+    // So the following attack is plain.
+    assert_eq!(c.intent_for(0, FIST).attack, Some((18, 1)));
+}
+
+#[test]
+fn forge_armor_twice_in_a_row_does_not_stack() {
+    use crate::enemy::slag_titan::{FIST, FORGE};
+    let mut c = titan_forging();
+    end_turn_bare(&mut c);
+    assert_eq!(titan_strength(&c), 3);
+    // Forge again right away.
+    c.enemies[0].intent = FORGE;
+    end_turn_bare(&mut c);
+    assert_eq!(titan_strength(&c), 3);
+    assert_eq!(c.enemies[0].statuses.get(Status::Surge), 3);
+    c.enemies[0].intent = FIST;
+    end_turn_bare(&mut c);
+    assert_eq!(titan_strength(&c), 0);
+}
+
+#[test]
+fn forge_armor_leaves_permanent_strength_alone() {
+    use crate::enemy::slag_titan::FIST;
+    let mut c = titan_forging();
+    // Strength from a phase is permanent, and so is what a Surge sits on top of.
+    c.apply_status(Combatant::Enemy(0), Status::Strength, 2);
+    end_turn_bare(&mut c);
+    assert_eq!(titan_strength(&c), 5);
+    assert_eq!(c.intent(0).attack, Some((23, 1)));
+    c.enemies[0].intent = FIST;
+    end_turn_bare(&mut c);
+    assert_eq!(titan_strength(&c), 2);
+    assert_eq!(c.enemies[0].statuses.get(Status::Surge), 0);
+}
+
+#[test]
+fn surge_reads_clearly() {
+    let text = Status::Surge.describe(3);
+    assert_eq!(text, "Surge: +3 Strength until its next move is over.");
+}

@@ -31,6 +31,7 @@ mod spore;
 mod steadfast;
 mod strength;
 mod stunned;
+mod surge;
 mod tally;
 mod thorns;
 mod vulnerable;
@@ -148,6 +149,9 @@ pub enum Status {
     Ritual,
     /// Skips its next turn. Whatever just appeared starts this way.
     Stunned,
+    /// This much Strength, only until the end of its next move (it is added to Strength
+    /// and taken from it again together).
+    Surge,
     /// The next hits of your cards or Mush do 1 damage each; each hit uses up one stack.
     Ward,
     /// Summoned: runs away with the last non-minion, and is no kill for kill-based relics.
@@ -181,7 +185,7 @@ pub enum Status {
 }
 
 impl Status {
-    pub const ALL: [Status; 31] = [
+    pub const ALL: [Status; 32] = [
         Status::Strength,
         Status::Dexterity,
         Status::Energized,
@@ -198,6 +202,7 @@ impl Status {
         Status::Thorns,
         Status::Ritual,
         Status::Stunned,
+        Status::Surge,
         Status::Ward,
         Status::Minion,
         Status::Power,
@@ -234,6 +239,7 @@ impl Status {
             Status::Thorns => &thorns::Thorns,
             Status::Ritual => &ritual::Ritual,
             Status::Stunned => &stunned::Stunned,
+            Status::Surge => &surge::Surge,
             Status::Ward => &ward::Ward,
             Status::Minion => &minion::Minion,
             Status::Power => &power::Power,

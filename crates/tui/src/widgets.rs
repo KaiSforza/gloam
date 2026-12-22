@@ -1195,6 +1195,7 @@ fn intent_sentence(c: &Combat, i: usize, mv: EnemyMove) -> String {
             Effect::Custom(custom, _) => match custom.intent {
                 CustomIntent::Steal => "steal a card".to_string(),
                 CustomIntent::Summon => "summon an ally".to_string(),
+                CustomIntent::Buff => "gain a buff".to_string(),
                 CustomIntent::Nothing => continue,
             },
             _ => continue,

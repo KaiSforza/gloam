@@ -6,6 +6,7 @@
 use crate::card::{Card, CardDef, CardId, CardKind, CardRef, CardTarget, Effect};
 use crate::character::Character;
 use crate::effect::{CustomIntent, Script};
+use crate::enemy::slag_titan::SURGE;
 use crate::enemy::{AiCtx, Enemy, EnemyKind, EnemyMove};
 use crate::event::{Combatant, Event};
 use crate::incense::{IncenseId, SLOTS};
@@ -624,6 +625,7 @@ impl Combat {
                     CustomIntent::Nothing => {}
                     CustomIntent::Steal => intent.steal = true,
                     CustomIntent::Summon => intent.summon = true,
+                    CustomIntent::Buff => intent.buff = true,
                 },
                 _ => {}
             }
@@ -976,7 +978,18 @@ impl Combat {
             } else {
                 None
             };
+            // A Surge that was already there is spent by this move, unless the move
+            // renews it.
+            let surge_before = self.enemies[i].statuses.get(Status::Surge);
+            let renews = self.enemies[i]
+                .intent
+                .effects()
+                .into_iter()
+                .any(|e| matches!(e, Effect::Custom(custom, _) if custom.name == SURGE.name));
             self.enemy_act(i);
+            if surge_before > 0 && !renews {
+                self.end_surge(i);
+            }
             let hurt = self.player.hp < hp_before
                 || self.mush().map_or(0, |mush| mush.hp) < mush_hp_before;
             if let Some(rec) = &mut self.recorder {
@@ -1034,6 +1047,23 @@ impl Combat {
     pub(crate) fn gain_thorns_this_turn(&mut self, amount: i32) {
         self.temp_thorns += amount;
         self.apply_status(Combatant::Player, Status::Thorns, amount);
+    }
+
+    /// Forge Armor: `amount` Strength for the enemy's next move only. A Surge it already
+    /// has is replaced, never added to.
+    pub(crate) fn gain_surge(&mut self, enemy: usize, amount: i32) {
+        self.end_surge(enemy);
+        self.apply_status(Combatant::Enemy(enemy), Status::Surge, amount);
+        self.apply_status(Combatant::Enemy(enemy), Status::Strength, amount);
+    }
+
+    /// Take a Surge back off an enemy, and the Strength it gave.
+    fn end_surge(&mut self, enemy: usize) {
+        let surge = self.enemies[enemy].statuses.get(Status::Surge);
+        if surge != 0 {
+            self.apply_status(Combatant::Enemy(enemy), Status::Surge, -surge);
+            self.apply_status(Combatant::Enemy(enemy), Status::Strength, -surge);
+        }
     }
 
     // ---- turn flow ------------------------------------------------------

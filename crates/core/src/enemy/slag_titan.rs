@@ -1,11 +1,26 @@
 use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, MoveDef, phase_for};
 use crate::card::CardId;
 use crate::combat::Combat;
+use crate::effect::{Custom, CustomIntent};
 use crate::event::{Combatant, Event};
 use crate::seed::Rng;
 use crate::status::Status;
 
 pub struct SlagTitan;
+
+/// Forge Armor's own effect: Strength for the Titan's next move only (it never stacks).
+pub const SURGE: Custom = Custom {
+    name: "surge",
+    text: |n| format!("Gain {n} Strength until its next move is over"),
+    needs_mush: false,
+    needs_enemies: false,
+    intent: CustomIntent::Buff,
+    run: |c, source, _, n| {
+        if let Combatant::Enemy(i) = source {
+            c.gain_surge(i, n);
+        }
+    },
+};
 
 pub const FIST: EnemyMove = EnemyMove::new(EnemyKind::SlagTitan, 0);
 pub const FORGE: EnemyMove = EnemyMove::new(EnemyKind::SlagTitan, 1);
@@ -58,7 +73,7 @@ impl EnemySpec for SlagTitan {
                 s.damage(18, 1).add_to_discard(CardId::Burn, 1);
             }),
             MoveDef::new("Forge Armor", |s| {
-                s.block(22).apply_self(Status::Strength, 3);
+                s.block(22).custom(&SURGE, 3);
             }),
             MoveDef::new("Quake", |s| {
                 s.damage(9, 3).apply(Status::Vulnerable, 1);

@@ -288,6 +288,11 @@ The new groups:
 The Cairn King and The Slag Titan have three phases like the other bosses (+2 Strength
 each). Their big blow lands every fourth move.
 
+The Slag Titan's Forge Armor gives 22 Block and a Surge: +3 Strength for its next move
+only. The Surge shows on its status row, the intent for that move already counts it, it
+is taken off again once that move is over, and a second Forge Armor renews it instead of
+stacking. The +2 Strength from phases stays for the rest of the fight.
+
 ## Engine features these cover
 
 Single and multi-hit attacks, block, buffs and debuffs, buffs on allies, status cards,

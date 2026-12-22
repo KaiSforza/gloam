@@ -106,6 +106,8 @@ pub enum CustomIntent {
     Steal,
     /// The enemy will bring in another enemy.
     Summon,
+    /// The enemy will strengthen itself.
+    Buff,
 }
 
 /// One card's (or enemy's) own code for an effect the shared [`Effect`]s do not cover. It
