@@ -3382,9 +3382,14 @@ impl App {
                 }
             }
             Hit::Anywhere => self.finish_fight(),
-            Hit::Pile(_) => {
+            Hit::Pile(kind) => {
                 if self.combat.is_some() {
                     self.open_overlay(Overlay::Piles);
+                    self.overlay_tab = match kind {
+                        PileKind::Draw => 0,
+                        PileKind::Discard => 1,
+                        PileKind::Exhaust => 2,
+                    };
                 }
             }
             Hit::Energy | Hit::Message => {}

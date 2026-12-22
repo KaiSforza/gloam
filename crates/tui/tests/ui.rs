@@ -1652,6 +1652,26 @@ fn the_pile_and_deck_counts_are_clickable() {
 }
 
 #[test]
+fn a_pile_opens_on_the_tab_that_was_clicked() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    for (kind, tab) in [
+        (PileKind::Draw, 0),
+        (PileKind::Discard, 1),
+        (PileKind::Exhaust, 2),
+    ] {
+        render(&mut app);
+        if !app.hits.iter().any(|h| h.hit == Hit::Pile(kind)) {
+            continue; // the exhaust pile only shows once it has cards
+        }
+        click_hit(&mut app, Hit::Pile(kind));
+        assert_eq!(app.overlay, Some(Overlay::Piles));
+        assert_eq!(app.overlay_tab, tab, "{kind:?}");
+        click(&mut app, 2, 0);
+    }
+}
+
+#[test]
 fn the_end_turn_button_is_big() {
     let mut app = App::new(seed());
     into_fight(&mut app);
