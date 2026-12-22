@@ -57,11 +57,14 @@ fn character_relics_are_bound_to_their_owner() {
         RelicId::HollowAcorn,
     ];
     for id in RelicId::ALL {
-        let bound =
-            id.rarity() == Rarity::Starter || keepers.contains(&id) || witches.contains(&id);
+        let bound = id.rarity() == Rarity::Starter
+            || keepers.contains(&id)
+            || witches.contains(&id)
+            || id == RelicId::CinderUrn;
         assert_eq!(id.character().is_some(), bound, "{id:?}");
     }
     assert_eq!(RelicId::PaleWick.character(), Some(Character::Haunter));
+    assert_eq!(RelicId::CinderUrn.character(), Some(Character::Haunter));
     for id in keepers {
         assert_eq!(id.character(), Some(Character::Keeper), "{id:?}");
     }
@@ -83,7 +86,7 @@ fn each_character_is_only_offered_their_own_relics() {
         );
     }
     assert_eq!(RelicId::offerable_for(Character::Haunter).len(), 34);
-    assert_eq!(RelicId::offerable_for(Character::Keeper).len(), 38);
+    assert_eq!(RelicId::offerable_for(Character::Keeper).len(), 37);
 }
 
 #[test]

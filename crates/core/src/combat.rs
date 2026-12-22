@@ -1481,7 +1481,7 @@ impl Combat {
             self.events.push(Event::CardReturned { card });
         }
         let tally = self.player.statuses.get(Status::Tally);
-        if tally > 0 {
+        if tally > 0 && !self.enemies[dead].minion {
             self.events.push(Event::PowerTriggered {
                 status: Status::Tally,
             });
@@ -1567,7 +1567,7 @@ impl Combat {
             }
             let (lo, hi) = kind.hp_range();
             let hp = self.rng_ai.range(lo, hi);
-            let enemy = Enemy {
+            let mut enemy = Enemy {
                 kind,
                 hp,
                 max_hp: hp,
@@ -1579,6 +1579,9 @@ impl Combat {
                 phase: 1,
                 minion,
             };
+            if minion {
+                enemy.statuses.add(Status::Minion, 1);
+            }
             if slot < self.enemies.len() {
                 self.enemies[slot] = enemy;
             } else {

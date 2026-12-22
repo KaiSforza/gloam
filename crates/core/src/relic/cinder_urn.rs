@@ -22,7 +22,7 @@ impl Relic for CinderUrn {
         Rarity::Uncommon
     }
     fn character(&self) -> Option<Character> {
-        None
+        Some(Character::Haunter)
     }
     fn icon(&self) -> char {
         '\u{f065a}' // nf-md-pot_steam

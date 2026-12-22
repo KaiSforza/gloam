@@ -78,7 +78,9 @@ impl EnemySpec for Sexton {
     }
     fn next_move(&self, prev: EnemyMove, ctx: &AiCtx, rng: &mut Rng) -> EnemyMove {
         match ctx.turns % 4 {
-            2 => return DIG,
+            // Dig comes in three of every four cycles: the second cycle of each sixteen
+            // turns has none, so he gains 25% less Strength from it.
+            2 if (ctx.turns / 4) % 4 != 1 => return DIG,
             3 => return INTERMENT,
             _ => {}
         }

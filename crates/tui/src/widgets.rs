@@ -64,7 +64,11 @@ pub fn status_lines(statuses: &Statuses, width: u16) -> Vec<Line<'static>> {
             entry.push(Span::styled(glyph.to_string(), bold(color)));
         }
         entry.push(Span::styled(
-            format!(" {n}"),
+            if s.counted() {
+                format!(" {n}")
+            } else {
+                format!(" {}", s.name())
+            },
             fg(if negative { theme::BAD } else { theme::TEXT }),
         ));
         let w: u16 = entry
@@ -1108,14 +1112,6 @@ pub fn enemy_tooltip_lines(c: &Combat, i: usize, width: usize) -> Vec<Line<'stat
     for l in wrap_text(e.kind.blurb(), width) {
         lines.push(Line::styled(l, fg(theme::DIM)));
     }
-    if e.minion {
-        for l in wrap_text(
-            "Minion: runs away when the last enemy that isn't a minion falls.",
-            width,
-        ) {
-            lines.push(Line::styled(l, fg(theme::POWER)));
-        }
-    }
     if e.is_alive() {
         lines.push(Line::raw(""));
         let sentence = if e.statuses.get(Status::Stunned) > 0 {
@@ -1130,7 +1126,11 @@ pub fn enemy_tooltip_lines(c: &Combat, i: usize, width: usize) -> Vec<Line<'stat
     for (s, n) in e.statuses.iter() {
         lines.push(Line::raw(""));
         lines.push(Line::styled(
-            format!("{} {} {n}", icons::status_glyphs(s), s.name_at(n)),
+            if s.counted() {
+                format!("{} {} {n}", icons::status_glyphs(s), s.name_at(n))
+            } else {
+                format!("{} {}", icons::status_glyphs(s), s.name())
+            },
             bold(theme::status_color_at(s, n)),
         ));
         for l in wrap_text(&status_text(s, n), width) {
@@ -1231,7 +1231,11 @@ pub fn player_tooltip_lines(c: &Combat, width: usize) -> Vec<Line<'static>> {
         any = true;
         lines.push(Line::raw(""));
         lines.push(Line::styled(
-            format!("{} {} {n}", icons::status_glyphs(s), s.name_at(n)),
+            if s.counted() {
+                format!("{} {} {n}", icons::status_glyphs(s), s.name_at(n))
+            } else {
+                format!("{} {}", icons::status_glyphs(s), s.name())
+            },
             bold(theme::status_color_at(s, n)),
         ));
         for l in wrap_text(&status_text(s, n), width) {

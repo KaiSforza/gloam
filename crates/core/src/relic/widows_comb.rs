@@ -14,7 +14,7 @@ impl Relic for WidowsComb {
         "Widow's Comb"
     }
     fn description(&self) -> &'static str {
-        "When a poisoned enemy dies, its Poison spreads to all other enemies."
+        "When a poisoned enemy dies, all its Poison spreads to one random other enemy."
     }
     fn rarity(&self) -> Rarity {
         Rarity::Rare
@@ -31,16 +31,8 @@ impl Relic for WidowsComb {
         if poison <= 0 {
             return;
         }
-        let others: Vec<usize> = c
-            .living_enemies()
-            .into_iter()
-            .filter(|&i| i != dead)
-            .collect();
-        if others.is_empty() {
-            return;
-        }
-        c.relic_triggered(self.id());
-        for i in others {
+        if let Some(i) = c.random_living_enemy().filter(|&i| i != dead) {
+            c.relic_triggered(self.id());
             c.apply_status(Combatant::Enemy(i), Status::Poison, poison);
         }
     }

@@ -184,6 +184,12 @@ fn cinder_urn_hits_a_random_enemy_for_each_exhaust() {
 }
 
 #[test]
+fn cinder_urn_is_only_for_the_haunter() {
+    use crate::character::Character;
+    assert_eq!(RelicId::CinderUrn.character(), Some(Character::Haunter));
+}
+
+#[test]
 fn ash_ledger_cuts_one_card_in_hand_for_each_exhaust() {
     let mut c = fight(&[RelicId::AshLedger]);
     set_hand(&mut c, &[CardId::Cut, CardId::Cut, CardId::Cut]);

@@ -1833,14 +1833,38 @@ fn guttering_trades_hp_for_energy() {
 fn rekindle_and_stoke_cut_what_is_in_hand() {
     let mut c = keeper_with(&[CardId::Rekindle, CardId::LanternSwing, CardId::Pyre]);
     play(&mut c, 0, None);
-    assert_eq!(c.cost_of(&c.hand[0]), 2);
-    assert_eq!(c.cost_of(&c.hand[1]), 2);
+    let cut: Vec<i32> = c.hand.iter().map(|x| c.cost_of(x) - x.def().cost).collect();
+    assert_eq!(
+        cut.iter().filter(|&&d| d == -1).count(),
+        1,
+        "one card, by 1"
+    );
+    assert_eq!(cut.iter().filter(|&&d| d == 0).count(), 1);
 
     let mut c = keeper_with(&[CardId::Stoke, CardId::LanternSwing]);
     play(&mut c, 0, None);
     assert!(
         c.hand.iter().any(|x| c.cost_of(x) == 2),
         "the costly card is cut"
+    );
+}
+
+#[test]
+fn upgraded_rekindle_cuts_one_card_by_two() {
+    let mut c = keeper_with(&[CardId::Rekindle, CardId::LanternSwing]);
+    c.hand[0].upgraded = true;
+    let base = c.hand[1].def().cost;
+    assert!(base >= 2);
+    play(&mut c, 0, None);
+    assert_eq!(c.hand.len(), 1);
+    assert_eq!(c.cost_of(&c.hand[0]), base - 2);
+    assert_eq!(
+        CardId::Rekindle.def().description(),
+        "Gain 5 Block. A random card in your hand costs 1 less this turn."
+    );
+    assert_eq!(
+        CardId::Rekindle.upgraded_def().description(),
+        "Gain 5 Block. A random card in your hand costs 2 less this turn."
     );
 }
 
@@ -2485,6 +2509,20 @@ fn widows_comb_spreads_poison_from_a_dying_enemy() {
     assert!(glowed(&events, RelicId::WidowsComb));
     assert_eq!(poison_of(&c, 1), 7);
     assert_eq!(poison_of(&c, 2), 0);
+}
+
+#[test]
+fn widows_comb_gives_all_the_poison_to_just_one_enemy() {
+    for _ in 0..8 {
+        let mut c = fight_relics(&[RelicId::WidowsComb], &[LEECH, LEECH, LEECH]);
+        c.enemies[0].hp = 1;
+        c.enemies[0].statuses.add(Status::Poison, 5);
+        set_hand(&mut c, &[CardId::Cut]);
+        play(&mut c, 0, Some(0));
+        let got: Vec<i32> = (1..3).map(|i| poison_of(&c, i)).collect();
+        assert_eq!(got.iter().sum::<i32>(), 5, "{got:?}");
+        assert!(got.contains(&5) && got.contains(&0), "{got:?}");
+    }
 }
 
 #[test]
@@ -3519,6 +3557,17 @@ fn summoned_enemies_are_minions_and_flee_when_the_last_other_enemy_falls() {
     c.apply(Action::EndTurn).unwrap();
     assert!(c.enemies[0].is_alive() && c.enemies[0].minion);
     assert!(!c.enemies[1].minion);
+    assert_eq!(
+        c.enemies[0].statuses.get(Status::Minion),
+        1,
+        "it wears the label"
+    );
+    assert_eq!(c.enemies[1].statuses.get(Status::Minion), 0);
+    assert!(
+        c.enemies
+            .iter()
+            .all(|e| e.minion == (e.statuses.get(Status::Minion) > 0))
+    );
     assert!(!c.is_over(), "she is still up");
 
     let kills = c.kills;
@@ -3921,6 +3970,24 @@ fn reapers_tally_is_a_status() {
 }
 
 #[test]
+fn reapers_tally_ignores_minions() {
+    let mut c = fight_relics(&[RelicId::ReapersTally], &[LEECH, LEECH, LEECH]);
+    c.enemies[0].minion = true;
+    c.enemies[0].statuses.add(Status::Minion, 1);
+    c.enemies[0].hp = 1;
+    c.enemies[1].hp = 1;
+    set_hand(&mut c, &[CardId::Cut, CardId::Cut]);
+    play(&mut c, 0, Some(0));
+    assert_eq!(
+        c.player.statuses.get(Status::Strength),
+        0,
+        "a minion is no kill"
+    );
+    play(&mut c, 0, Some(1));
+    assert_eq!(c.player.statuses.get(Status::Strength), 1);
+}
+
+#[test]
 fn cost_relics_are_statuses() {
     let mut c = fight_relics(&[RelicId::KeepersLantern, RelicId::SootLens], &[LEECH]);
     assert_eq!(c.player.statuses.get(Status::Soot), 1);
@@ -4121,10 +4188,34 @@ fn the_sexton_digs_before_every_interment() {
             crate::enemy::sexton::INTERMENT,
             crate::enemy::sexton::TITHE,
             crate::enemy::sexton::KNELL,
-            crate::enemy::sexton::DIG,
+            // The second cycle of sixteen turns skips its Dig.
+            crate::enemy::sexton::TITHE,
             crate::enemy::sexton::INTERMENT
         ]
     );
+}
+
+#[test]
+fn the_sexton_digs_in_three_of_every_four_cycles() {
+    let mut c = sexton_fight();
+    let mut seen = vec![c.enemies[0].intent];
+    (0..31).for_each(|_| {
+        end_turn_bare(&mut c);
+        seen.push(c.enemies[0].intent);
+    });
+    let digs = |range: std::ops::Range<usize>| {
+        seen[range]
+            .iter()
+            .filter(|&&m| m == crate::enemy::sexton::DIG)
+            .count()
+    };
+    assert_eq!(digs(0..16), 3);
+    assert_eq!(digs(16..32), 3);
+    let interments = seen
+        .iter()
+        .filter(|&&m| m == crate::enemy::sexton::INTERMENT)
+        .count();
+    assert_eq!(interments, 8, "an Interment ends every cycle of four");
 }
 
 /// Intents seen on the third and fourth moves of a Sexton cycle in a phase.
@@ -4214,10 +4305,10 @@ fn the_sexton_tithe_scythe_and_knell_have_the_new_numbers() {
 }
 
 #[test]
-fn three_cycles_of_digs_give_six_strength() {
+fn three_cycles_give_four_strength_the_second_has_no_dig() {
     let mut c = sexton_fight();
     (0..12).for_each(|_| end_turn_bare(&mut c));
-    assert_eq!(c.enemies[0].statuses.get(Status::Strength), 6);
+    assert_eq!(c.enemies[0].statuses.get(Status::Strength), 4);
 }
 
 #[test]

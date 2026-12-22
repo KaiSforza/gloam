@@ -5106,6 +5106,30 @@ fn a_stunned_enemy_shows_that_as_its_intent_not_its_next_move() {
 }
 
 #[test]
+fn a_minion_wears_a_minion_label_with_a_hover() {
+    use gloam_core::enemy::EnemyKind;
+    use gloam_core::status::Status;
+    let mut app = fight_against(&[EnemyKind::RotHound, EnemyKind::RotHound]);
+    let before = render(&mut app);
+    assert!(!before.contains("Minion"), "{before}");
+    {
+        let e = &mut app.combat.as_mut().unwrap().combat.enemies[0];
+        e.minion = true;
+        e.statuses.add(Status::Minion, 1);
+    }
+    let text = render(&mut app);
+    assert!(
+        text.contains("Minion"),
+        "the label is on its status row\n{text}"
+    );
+    hover(&mut app, Hit::Enemy(0));
+    app.tick(700);
+    let text = render(&mut app);
+    assert!(text.contains("It runs away when the last"), "{text}");
+    assert!(text.contains("kill-based relics"), "{text}");
+}
+
+#[test]
 fn a_run_is_kept_as_it_goes_and_resumes_from_the_main_menu() {
     use gloam_tui::app::SaveOp;
     let mut a = App::new(seed());

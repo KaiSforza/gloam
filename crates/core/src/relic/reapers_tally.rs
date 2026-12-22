@@ -13,7 +13,7 @@ impl Relic for ReapersTally {
         "Reaper's Tally"
     }
     fn description(&self) -> &'static str {
-        "Whenever an enemy dies, gain 1 Strength."
+        "Whenever an enemy dies, gain 1 Strength. Minions don't count."
     }
     fn rarity(&self) -> Rarity {
         Rarity::Ancient

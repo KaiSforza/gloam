@@ -11,10 +11,10 @@ impl StatusSpec for Tally {
         "Tally"
     }
     fn explain(&self) -> &'static str {
-        "Whenever an enemy dies, gain Strength."
+        "Whenever an enemy dies, gain Strength. Minions don't count."
     }
     fn describe(&self, n: i32) -> String {
-        format!("Enemy dies: gain {n} Strength.")
+        format!("Enemy dies: gain {n} Strength. Minions don't count.")
     }
     fn glyph(&self) -> char {
         '\u{f0cb}'

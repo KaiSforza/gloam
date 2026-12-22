@@ -41,7 +41,9 @@ to the end of the Mother Mire section are act 1. All enemies and groups are buil
 - **Minions:** an enemy brought in by a *Summon* move (Mother Mire's Leeches) is a minion.
   When the last enemy that isn't a minion falls, the minions run away and you win the
   fight. They don't count as kills. The Leeches she starts with, and the Sporelings a
-  cluster leaves, are not minions. Hovering a minion says so.
+  cluster leaves, are not minions. A minion carries a **Minion** label on its status row
+  (hover it for the rules); it can't be removed. Killing one gives nothing to Reaper's
+  Tally.
 - **Sizes:** normal enemies are six lines tall, elites seven, and the boss eight. They
   all stand on the same ground line.
 - **Stunned:** anything that spawns (Sporelings, Mother Mire's Leeches) is **Stunned** and
@@ -164,8 +166,10 @@ Library says which fights an enemy turns up in.
 - **Resting elites:** for now the Pallbearers are left out of the draw for the Barrow's
   elite fights (they are still in the library), so that the Mortsafe turns up one fight
   in three while it is being tried.
-- **The Sexton** (boss, flanked by two Wake Mourners): every cycle of four moves has Dig
-  third (14 Block, +2 Strength) and Interment (24, no Frail) fourth, and he has three
+- **The Sexton** (boss, flanked by two Wake Mourners): every cycle of four moves has
+  Interment (24, no Frail) fourth, and Dig (14 Block, +2 Strength) third, except in the
+  second cycle of every sixteen turns, which has no Dig (3 Digs in 4 cycles, so +4
+  Strength by turn 12 instead of +6). He has three
   phases like Mother Mire (+2 Strength each time). Tithe adds a Gnaw; Knell is 14 Block
   and Weak 1.
   - Phase 1: Tithe and Knell, then Dig and Interment.

@@ -50,7 +50,7 @@ the live list. Ideas not yet built are in [relic-ideas][ideas].
 | Ash Ledger         | uncommon | any     | Whenever you exhaust a card, a random card  |
 |                    |          |         | in your hand costs 1 less this turn         |
 | Bottomless Flask   | uncommon | Keeper  | X is 1 higher                               |
-| Cinder Urn         | uncommon | any     | When you exhaust a card: 3 damage to a      |
+| Cinder Urn         | uncommon | Haunter | When you exhaust a card: 3 damage to a      |
 |                    |          |         | random enemy                                |
 | Clay Planter       | uncommon | Witch   | If Mush is gone, Grow Mush 8 instead        |
 | Cutpurse's Glove   | uncommon | any     | The first 0-cost card each turn draws a     |
@@ -94,8 +94,8 @@ the live list. Ideas not yet built are in [relic-ideas][ideas].
 | Wayfarer's Whistle | rare     | any     | Draw 1 extra card each turn                 |
 | Wide Loom          | rare     | any     | Every other combat, a second card reward    |
 |                    |          |         | follows the first                           |
-| Widow's Comb       | rare     | any     | A poisoned enemy that dies spreads its      |
-|                    |          |         | Poison to the others                        |
+| Widow's Comb       | rare     | any     | A poisoned enemy that dies gives all its    |
+|                    |          |         | Poison to one random other enemy            |
 | Ashfall Hourglass  | ancient  | any     | Start of combat: +2 Dexterity, +1 Strength. |
 |                    |          |         | 25% HP                                      |
 | Ash Crown          | ancient  | Keeper  | +1 Energy each turn. Cards that cost 0 cost |
@@ -131,7 +131,7 @@ the live list. Ideas not yet built are in [relic-ideas][ideas].
 | Rain Charm         | ancient  | any     | Start of your turn: gain 3 Block. 10% max   |
 |                    |          |         | HP                                          |
 | Reaper's Tally     | ancient  | any     | Whenever an enemy dies: gain 1 Strength.    |
-|                    |          |         | 10% max HP                                  |
+|                    |          |         | Minions don't count. 10% max HP             |
 | Sexton's Spade     | ancient  | any     | Enemies start each combat with 2            |
 |                    |          |         | Vulnerable. 8% max HP                       |
 | Tithe Chest        | ancient  | any     | Pickup: gain 250 gold, lose 10 max HP       |
@@ -166,8 +166,11 @@ the live list. Ideas not yet built are in [relic-ideas][ideas].
 - **Quiet Bell:** triggers whenever the draw pile runs out and the discard is shuffled
   back in, even mid-turn.
 - **Cutpurse's Glove:** "0-cost" means the card's cost is 0. Once per turn.
-- **Widow's Comb:** spreads the dead enemy's full Poison to every other living enemy. It
-  also works when Poison itself kills. Nothing happens if it was the last enemy.
+- **Widow's Comb:** gives the dead enemy's full Poison to one random other living enemy.
+  It also works when Poison itself kills. Nothing happens if it was the last enemy.
+- **Reaper's Tally:** killing a minion (a summoned enemy, marked *Minion* on its status
+  row) gives no Strength.
+- **Cinder Urn:** only the Haunter is offered it.
 - **Grave Salt:** triggers for every enemy that dies, including ones that split or
   summon. Mush is not an enemy.
 - **Banked Flame:** at the end of your turn, before the hand is discarded; all of the

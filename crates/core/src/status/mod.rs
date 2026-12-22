@@ -16,6 +16,7 @@ mod first_light;
 mod frail;
 mod hedge_of_gills;
 mod miasma;
+mod minion;
 mod murk;
 mod open_the_flue;
 mod poison;
@@ -87,6 +88,10 @@ pub trait StatusSpec: Send + Sync {
     fn is_debuff(&self) -> bool {
         false
     }
+    /// Whether its stack count means anything and is shown (a label like Minion has none).
+    fn counted(&self) -> bool {
+        true
+    }
     /// Duration statuses lose one stack at the end of their owner's turn.
     fn decays(&self) -> bool {
         false
@@ -145,6 +150,9 @@ pub enum Status {
     Stunned,
     /// The next hits of your cards or Mush do 1 damage each; each hit uses up one stack.
     Ward,
+    /// Summoned: runs away with the last non-minion, and is no kill for kill-based relics.
+    /// Given once when it appears; a label, so it never changes.
+    Minion,
     // ---- Given by relics, so you can see what they are doing. ----
     /// Your next Attack deals this much extra damage with every hit; spent by it.
     Power,
@@ -173,7 +181,7 @@ pub enum Status {
 }
 
 impl Status {
-    pub const ALL: [Status; 30] = [
+    pub const ALL: [Status; 31] = [
         Status::Strength,
         Status::Dexterity,
         Status::Energized,
@@ -191,6 +199,7 @@ impl Status {
         Status::Ritual,
         Status::Stunned,
         Status::Ward,
+        Status::Minion,
         Status::Power,
         Status::Steadfast,
         Status::Tally,
@@ -226,6 +235,7 @@ impl Status {
             Status::Ritual => &ritual::Ritual,
             Status::Stunned => &stunned::Stunned,
             Status::Ward => &ward::Ward,
+            Status::Minion => &minion::Minion,
             Status::Power => &power::Power,
             Status::Steadfast => &steadfast::Steadfast,
             Status::Tally => &tally::Tally,
@@ -281,6 +291,11 @@ impl Status {
 
     pub fn is_debuff(self) -> bool {
         self.spec().is_debuff()
+    }
+
+    /// Whether its stack count is worth showing.
+    pub fn counted(self) -> bool {
+        self.spec().counted()
     }
 
     /// Duration statuses lose one stack at the end of their owner's turn.

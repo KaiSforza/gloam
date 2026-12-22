@@ -67,8 +67,8 @@ too.
 | Cinder Pass  | Common   | 0    | Gain 3 Block. Your next card costs 2 less.            |
 | Stoke        | Common   | 0    | A random card in your hand costs 1 less this turn.    |
 |              |          |      | Draw 1.                                               |
-| Rekindle     | Uncommon | 1    | Gain 5 Block. Cards in your hand cost 1 less this     |
-|              |          |      | turn.                                                 |
+| Rekindle     | Uncommon | 1    | Gain 5 Block. A random card in your hand costs 1      |
+|              |          |      | less this turn.                                       |
 | Lamp Oil     | Uncommon | 1    | Gain 5 Block. Gain 3 Energized. Exhaust.              |
 | Guttering    | Uncommon | 1    | Gain 4 Block. Gain 2 Energy. Lose 3 HP. Exhaust.      |
 | Barbed Wick  | Uncommon | 1    | Gain 4 Block. Gain 2 Thorns until your next turn.     |

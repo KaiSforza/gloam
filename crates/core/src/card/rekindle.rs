@@ -16,11 +16,8 @@ impl CardSpec for Rekindle {
     fn def(&self) -> CardDef {
         CardDef::new("Rekindle", 1, CardKind::Skill, CardTarget::None, vec![])
     }
-    fn script(&self, _up: u32, s: &mut Script) {
-        s.block(5).cut_cost_hand(1);
-    }
-    fn upgrade(&self, d: &mut CardDef) {
-        d.cost = 0;
+    fn script(&self, up: u32, s: &mut Script) {
+        s.block(5).cut_cost_random(if up > 0 { 2 } else { 1 });
     }
     fn art(&self) -> [&'static str; 5] {
         ["  ╻ ╻ ╻", "  ┃ ┃ ┃", "╭─┴─┴─┴─╮", "│ ▓ ▓ ▓ │", "╰───────╯"]

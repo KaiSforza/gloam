@@ -737,7 +737,13 @@ fn card_line(card: &CardRef) -> String {
 fn statuses_text(s: &Statuses) -> String {
     let all: Vec<String> = s
         .iter()
-        .map(|(st, n)| format!("{} {n}", st.name_at(n)))
+        .map(|(st, n)| {
+            if st.counted() {
+                format!("{} {n}", st.name_at(n))
+            } else {
+                st.name().to_string()
+            }
+        })
         .collect();
     if all.is_empty() {
         String::new()
