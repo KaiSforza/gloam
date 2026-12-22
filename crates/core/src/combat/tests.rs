@@ -2753,6 +2753,23 @@ fn thorns_bite_mush_once_per_card_and_never_you_or_kill_him() {
 }
 
 #[test]
+fn thorns_from_your_own_cards_bite_mush_while_he_is_out_and_you_when_he_is_not() {
+    let mut c = fight(&[LEECH]);
+    c.enemies[0].hp = 100;
+    c.enemies[0].max_hp = 100;
+    c.enemies[0].statuses.add(Status::Thorns, 2);
+    c.plant_mush(5);
+    let hp = c.player.hp;
+    set_hand(&mut c, &[CardId::Cut, CardId::Cut]);
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.player.hp, hp, "Mush takes it");
+    assert_eq!(c.mush().unwrap().hp, 3);
+    c.remove_mush();
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.player.hp, hp - 2, "no Mush, no one in the way");
+}
+
+#[test]
 fn the_mortsafe_locks_first_and_wards_itself_for_two_hits() {
     let mut c = fight(&[EnemyKind::Mortsafe]);
     assert_eq!(c.enemies[0].intent, crate::enemy::mortsafe::LOCK);

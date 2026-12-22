@@ -224,7 +224,10 @@ impl Combat {
 
     /// Thorns on a target of Mush's attack bite Mush, once per card and not you. They never
     /// kill him.
-    fn recoil_on_mush(&mut self, enemy: usize) {
+    pub(super) fn recoil_on_mush(&mut self, enemy: usize) {
+        if !self.enemies[enemy].is_alive() {
+            return;
+        }
         let thorns = self.enemies[enemy].statuses.get(Status::Thorns);
         let before = self.mush;
         let Some(mush) = &mut self.mush else { return };

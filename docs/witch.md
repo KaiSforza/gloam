@@ -130,8 +130,8 @@ still say “Grow Mush”, because they have no tooltip.
 - Hedge of Gills triggers only when an attack hit costs Mush HP.
   Ring of Rot triggers on each card heal that restores any HP.
 - Thorns trigger on every enemy attack hit, including hits Mush absorbs.
-- Thorns on an enemy you hit with Mush bite Mush, not you: once per card, never lethal
-  (he is left at 1 HP).
+- Thorns on an enemy you hit (with Mush or with your own cards) bite Mush while he is out,
+  not you: once per card, never lethal (he is left at 1 HP). With no Mush, they bite you.
 - Black Morel removes Mush without counting as an enemy killing him.
 
 ### Draft upgrades

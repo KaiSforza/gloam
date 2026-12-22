@@ -1230,11 +1230,14 @@ impl Combat {
                         self.spend_ward(t, d);
                         let lost = self.hit(Combatant::Enemy(t), d, false);
                         self.fangs_bite(t, lost);
-                        self.reflect_thorns(t);
+                        if self.mush().is_none() {
+                            self.reflect_thorns(t);
+                        }
                         if self.player.hp <= 0 {
                             return;
                         }
                     }
+                    self.recoil_on_mush(t);
                 }
             }
             Effect::DamageFromStatus { status, multiplier } => {
@@ -1255,7 +1258,10 @@ impl Combat {
                     self.spend_ward(t, d);
                     let lost = self.hit(Combatant::Enemy(t), d, false);
                     self.fangs_bite(t, lost);
-                    self.reflect_thorns(t);
+                    if self.mush().is_none() {
+                        self.reflect_thorns(t);
+                    }
+                    self.recoil_on_mush(t);
                 }
             }
             Effect::DoubleStatus { status } => {
