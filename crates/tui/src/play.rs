@@ -862,13 +862,35 @@ fn combat_text(ui: &CombatUi) -> Vec<String> {
         if matches!(c.phase, Phase::PlayerTurn) && !c.can_play(i) {
             flags.push("can't play");
         }
+        // What an attack would really do to each living enemy (their Spore and Vulnerable
+        // counted), since the card text cannot know which one you will aim at.
+        let mut vs = String::new();
+        if def.target == CardTarget::Enemy {
+            let each: Vec<String> = c
+                .living_enemies()
+                .into_iter()
+                .filter_map(|e| {
+                    let (shown, _, hits) = c.card_damage_preview(&def, e)?;
+                    let times = if hits > 1 {
+                        format!("x{hits}")
+                    } else {
+                        String::new()
+                    };
+                    Some(format!("{}: {shown}{times}", e + 1))
+                })
+                .collect();
+            if !each.is_empty() {
+                vs = format!("  [damage vs {}]", each.join(", "));
+            }
+        }
         out.push(format!(
-            " {}. {} [{}] {}: {}{}",
+            " {}. {} [{}] {}: {}{}{}",
             i + 1,
             def.display_name(),
             cost,
             kind_word(def.kind),
             plain(&ui.card_segments(i)),
+            vs,
             if flags.is_empty() {
                 String::new()
             } else {

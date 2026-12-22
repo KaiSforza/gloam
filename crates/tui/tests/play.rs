@@ -151,6 +151,8 @@ fn fights_list_hands_and_enemies_and_ask_for_targets() {
         "{v}"
     );
     assert!(v.contains("Energy") && v.contains("Piles: draw"), "{v}");
+    // An attack says what it would do to each living enemy.
+    assert!(v.contains("[damage vs 1:"), "{v}");
     // A card that needs a target, with several enemies, asks which.
     let ui = g.app.combat.as_ref().unwrap();
     let aimed = (0..ui.combat.hand.len())
