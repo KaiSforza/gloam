@@ -17,7 +17,7 @@ impl CardSpec for Cap {
         CardDef::new("Cap", 1, CardKind::Skill, CardTarget::None, vec![])
     }
     fn script(&self, up: u32, s: &mut Script) {
-        s.block(if up > 0 { 8 } else { 5 });
+        s.block(if up > 0 { 9 } else { 6 });
     }
     fn art(&self) -> [&'static str; 5] {
         [

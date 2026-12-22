@@ -78,7 +78,7 @@ still say “Grow Mush”, because they have no tooltip.
 | Card       | Type   | Cost | Card face                     |
 | ---------- | ------ | ---- | ----------------------------- |
 | Stem       | Attack | 1    | Deal 6 damage.                |
-| Cap        | Skill  | 1    | Gain 5 Block.                 |
+| Cap        | Skill  | 1    | Gain 6 Block.                 |
 | Seed Bed   | Skill  | 1    | Grow 2.                       |
 | Spore Shot | Attack | 1    | Deal 4 damage. Apply 2 Spore. |
 | Mush Jab   | Attack | 1    | Mush attacks for 1 + his HP.  |
@@ -144,7 +144,7 @@ and sacrifice cards that already have it.
 | Card           | Upgrade                                              |
 | -------------- | ---------------------------------------------------- |
 | Stem           | Damage: 6 → 8.                                       |
-| Cap            | Block: 5 → 8.                                        |
+| Cap            | Block: 6 → 9.                                        |
 | Seed Bed       | Growth: 2 → 3.                                       |
 | Spore Shot     | Damage: 4 → 5. Spore: 2 → 3.                         |
 | Mush Jab       | Base damage: 1 → 2.                                  |

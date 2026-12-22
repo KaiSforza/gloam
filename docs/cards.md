@@ -88,12 +88,12 @@ too.
 | Spark Dance  | Uncommon | X    | X times: Deal 2 damage 2 times.                     |
 | Wildfire     | Uncommon | X    | X times: Deal 2 damage to ALL enemies.              |
 | Pyre         | Uncommon | 3    | Deal 22 damage. Gain 6 Block. Exhaust.              |
-| Cold Furnace | Uncommon | 4    | Deal 24 damage to ALL enemies. Gain 8 Block.        |
+| Cold Furnace | Uncommon | 4    | Deal 20 damage to ALL enemies. Gain 8 Block.        |
 | Long Night   | Rare     | 4    | Deal 42 damage. Gain 10 Block. Exhaust.             |
 | Final Wick   | Rare     | 4    | Deal 36 damage. Costs 1 less for each card played   |
 |              |          |      | this turn.                                          |
 | Fan Flame    | Rare     | 2    | Power. Gain 2 Strength.                             |
-| Burn Bright  | Rare     | X    | X times: Gain 1 Strength.                           |
+| Burn Bright  | Rare     | X    | X times: Gain 1 Strength. Exhaust.                  |
 
 ## Poison
 

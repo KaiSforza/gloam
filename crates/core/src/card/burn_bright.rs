@@ -15,7 +15,9 @@ impl CardSpec for BurnBright {
         Some(Character::Keeper)
     }
     fn def(&self) -> CardDef {
-        CardDef::new("Burn Bright", 0, CardKind::Skill, CardTarget::None, vec![]).x_cost(true)
+        CardDef::new("Burn Bright", 0, CardKind::Skill, CardTarget::None, vec![])
+            .x_cost(true)
+            .exhaust()
     }
     fn script(&self, up: u32, s: &mut Script) {
         s.apply_self(Status::Strength, if up > 0 { 2 } else { 1 });

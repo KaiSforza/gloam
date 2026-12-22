@@ -1628,7 +1628,10 @@ fn the_keepers_cards_read_clearly() {
         text(CardId::Wildfire),
         "X times: Deal 2 damage to ALL enemies."
     );
-    assert_eq!(text(CardId::BurnBright), "X times: Gain 1 Strength.");
+    assert_eq!(
+        text(CardId::BurnBright),
+        "X times: Gain 1 Strength. Exhaust."
+    );
     assert_eq!(text(CardId::FanTheFlame), "Gain 2 Strength.");
     assert_eq!(text(CardId::WickTrimmer), "Your Attacks cost 1 less.");
     assert_eq!(

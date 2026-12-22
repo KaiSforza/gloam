@@ -23,7 +23,7 @@ impl CardSpec for ColdFurnace {
         )
     }
     fn script(&self, up: u32, s: &mut Script) {
-        s.damage(if up > 0 { 30 } else { 24 }, 1)
+        s.damage(if up > 0 { 26 } else { 20 }, 1)
             .block(if up > 0 { 10 } else { 8 });
     }
     fn art(&self) -> [&'static str; 5] {
