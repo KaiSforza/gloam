@@ -187,6 +187,21 @@ fn rolls_are_deterministic_and_from_the_pool() {
 }
 
 #[test]
+fn the_pallbearers_rest_and_the_mortsafe_is_drawn_often() {
+    let seed = Seed::from_bits(9);
+    let mut r = seed.stream(Stream::Encounters);
+    let rolls: Vec<EncounterId> = (0..300)
+        .map(|_| EncounterId::roll_elite(Ancient::Gravewarden, &mut r))
+        .collect();
+    assert!(!rolls.contains(&EncounterId::Pallbearers));
+    let mortsafe = rolls
+        .iter()
+        .filter(|&&e| e == EncounterId::MortsafeEnc)
+        .count();
+    assert!((70..=130).contains(&mortsafe), "{mortsafe} of 300");
+}
+
+#[test]
 fn only_boss_encounters_have_a_map_icon_and_the_two_of_an_act_differ() {
     for e in EncounterId::ALL {
         assert_eq!(e.boss_icon().is_some(), e.tier() == RoomKind::Boss, "{e:?}");

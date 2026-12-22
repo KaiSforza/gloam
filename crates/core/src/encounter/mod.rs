@@ -365,8 +365,18 @@ impl EncounterId {
         *rng.pick(Self::bosses(ancient)).expect("pool is non-empty")
     }
 
+    /// Elites that are left out of the draw for now (they are still elites, in the library and
+    /// everywhere else). The Pallbearers rest while the Mortsafe, a new elite and the first
+    /// with Ward, is being tried: with them out, it turns up one fight in three in the Barrow.
+    const RESTING_ELITES: [EncounterId; 1] = [E::Pallbearers];
+
     pub fn roll_elite(ancient: Ancient, rng: &mut Rng) -> EncounterId {
-        *rng.pick(Self::elites(ancient)).expect("pool is non-empty")
+        let pool: Vec<EncounterId> = Self::elites(ancient)
+            .iter()
+            .copied()
+            .filter(|e| !Self::RESTING_ELITES.contains(e))
+            .collect();
+        *rng.pick(&pool).expect("pool is non-empty")
     }
 }
 
