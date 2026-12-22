@@ -31,6 +31,7 @@ pub mod creeping_rot;
 pub mod crooked_stem;
 pub mod curdle;
 pub mod cut;
+pub mod deep_roots;
 pub mod deep_sleep;
 pub mod doubt;
 pub mod dusk_cloak;
@@ -60,9 +61,11 @@ pub mod lantern_swing;
 pub mod last_spore;
 pub mod lost_lullaby;
 pub mod miasma;
+pub mod moss_shield;
 pub mod mulch;
 pub mod mush_jab;
 pub mod mushroom_milk;
+pub mod needle_rot;
 pub mod needle_storm;
 pub mod nettle_cap;
 pub mod nightcap;
@@ -71,6 +74,7 @@ pub mod plague_cloud;
 #[cfg(test)]
 mod probe;
 pub mod puffball;
+pub mod pustule;
 pub mod pyre;
 pub mod rain_jar;
 pub mod reckless_dash;
@@ -339,16 +343,27 @@ impl CardDef {
                     text(format!(" damage{times}{to_all}.")),
                 ]
             }
-            Effect::DamageFromStatus { status, multiplier } => {
+            Effect::DamageFromStatus {
+                status,
+                multiplier,
+                base,
+            } => {
                 let by = if multiplier == 1 {
                     String::new()
                 } else {
                     format!("{multiplier}x ")
                 };
-                vec![text(format!(
-                    "Deal damage equal to {by}the target's {}.",
-                    status.name()
-                ))]
+                if base > 0 {
+                    vec![text(format!(
+                        "Deal damage equal to {by}{} + {base}.",
+                        status.name()
+                    ))]
+                } else {
+                    vec![text(format!(
+                        "Deal damage equal to {by}the target's {}.",
+                        status.name()
+                    ))]
+                }
             }
             Effect::Block(n) => vec![
                 text("Gain "),
@@ -620,8 +635,12 @@ impl CardDef {
             Effect::Damage { amount, hits } => {
                 Some((calc_attack(amount, player, target), amount, hits))
             }
-            Effect::DamageFromStatus { status, multiplier } => {
-                let base = target.get(status) * multiplier;
+            Effect::DamageFromStatus {
+                status,
+                multiplier,
+                base,
+            } => {
+                let base = target.get(status) * multiplier + base;
                 Some((calc_attack(base, player, target), base, 1))
             }
             _ => None,
@@ -832,6 +851,10 @@ pub enum CardId {
     MushroomMilk,
     RotSling,
     HedgeOfGills,
+    DeepRoots,
+    NeedleRot,
+    Pustule,
+    MossShield,
     GiantParasol,
     BlackMorel,
     RingOfRot,
@@ -863,7 +886,7 @@ pub enum CardId {
 }
 
 impl CardId {
-    pub const ALL: [CardId; 95] = [
+    pub const ALL: [CardId; 99] = [
         CardId::Cut,
         CardId::Shroud,
         CardId::Fade,
@@ -950,6 +973,10 @@ impl CardId {
         CardId::MushroomMilk,
         CardId::RotSling,
         CardId::HedgeOfGills,
+        CardId::DeepRoots,
+        CardId::NeedleRot,
+        CardId::Pustule,
+        CardId::MossShield,
         CardId::GiantParasol,
         CardId::BlackMorel,
         CardId::RingOfRot,
@@ -963,7 +990,7 @@ impl CardId {
 
     /// Cards that can appear as combat rewards and in shops: everything but
     /// the starters and cards that only exist by being created.
-    pub const REWARD_POOL: [CardId; 73] = [
+    pub const REWARD_POOL: [CardId; 77] = [
         CardId::VenomKiss,
         CardId::Flurry,
         CardId::Gale,
@@ -1029,6 +1056,10 @@ impl CardId {
         CardId::MushroomMilk,
         CardId::RotSling,
         CardId::HedgeOfGills,
+        CardId::DeepRoots,
+        CardId::NeedleRot,
+        CardId::Pustule,
+        CardId::MossShield,
         CardId::GiantParasol,
         CardId::BlackMorel,
         CardId::RingOfRot,
@@ -1128,6 +1159,10 @@ impl CardId {
             CardId::MushroomMilk => &mushroom_milk::MushroomMilk,
             CardId::RotSling => &rot_sling::RotSling,
             CardId::HedgeOfGills => &hedge_of_gills::HedgeOfGills,
+            CardId::DeepRoots => &deep_roots::DeepRoots,
+            CardId::NeedleRot => &needle_rot::NeedleRot,
+            CardId::Pustule => &pustule::Pustule,
+            CardId::MossShield => &moss_shield::MossShield,
             CardId::GiantParasol => &giant_parasol::GiantParasol,
             CardId::BlackMorel => &black_morel::BlackMorel,
             CardId::RingOfRot => &ring_of_rot::RingOfRot,

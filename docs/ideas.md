@@ -31,6 +31,16 @@ Stem and Spore Shot would grow too. Open questions:
 - Does it apply to every hit of a multi-hit card?
 - Spore Sieve, Nightcap, Puffball and Fairy Ring need a second look if it does.
 
+## More Witch cards (saved)
+
+Left over from the first batch (Deep Roots, Needle Rot, Pustule and Moss Shield are built):
+
+- **Spore Bloom** (Power, 1): whenever you apply Spore, Grow 1, at most once a card. Links
+  her Spore cards to Mush's HP.
+- **Mycelial Mat** (Power, 2): at the start of your turn, Grow 2.
+- **Rotting Gaze** (Skill, 1): apply 3 Spore and 1 Weak, draw 1. Judged a bit much.
+- **Spore Tide** (Skill, 1, Exhaust): double the Spore on an enemy, a "Curdle" for the Witch.
+
 ## The combat screen
 
 The hand now hangs low, its cards overlap, and the stage has about 15 rows more (see

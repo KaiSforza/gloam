@@ -7,6 +7,7 @@ use std::collections::BTreeMap;
 mod ashen;
 mod bracing;
 mod dawnward;
+mod deep_roots;
 mod dexterity;
 mod energized;
 mod fairy_ring;
@@ -63,6 +64,10 @@ pub trait StatusSpec: Send + Sync {
     /// What it does at `n` stacks.
     fn describe(&self, _n: i32) -> String {
         self.explain().to_string()
+    }
+    /// What a power does at `n` stacks, for card text.
+    fn power_text(&self, n: i32) -> String {
+        self.describe(n)
     }
     /// A Nerd Font glyph, distinct from every other status's.
     /// The name at `n` stacks, for the ones that read differently below zero.
@@ -160,6 +165,7 @@ pub enum Status {
     Spore,
     FairyRing,
     HedgeOfGills,
+    DeepRoots,
     RingOfRot,
     /// A test status: not in any list.
     #[cfg(test)]
@@ -167,7 +173,7 @@ pub enum Status {
 }
 
 impl Status {
-    pub const ALL: [Status; 29] = [
+    pub const ALL: [Status; 30] = [
         Status::Strength,
         Status::Dexterity,
         Status::Energized,
@@ -196,6 +202,7 @@ impl Status {
         Status::Spore,
         Status::FairyRing,
         Status::HedgeOfGills,
+        Status::DeepRoots,
         Status::RingOfRot,
     ];
 
@@ -230,6 +237,7 @@ impl Status {
             Status::Spore => &spore::Spore,
             Status::FairyRing => &fairy_ring::FairyRing,
             Status::HedgeOfGills => &hedge_of_gills::HedgeOfGills,
+            Status::DeepRoots => &deep_roots::DeepRoots,
             Status::RingOfRot => &ring_of_rot::RingOfRot,
             #[cfg(test)]
             Status::ProbeHush => &probe::ProbeHush,
@@ -268,7 +276,7 @@ impl Status {
 
     /// What a power does at `n` stacks, for card text.
     pub fn power_text(self, n: i32) -> String {
-        self.describe(n)
+        self.spec().power_text(n)
     }
 
     pub fn is_debuff(self) -> bool {

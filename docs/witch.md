@@ -83,7 +83,7 @@ still say “Grow Mush”, because they have no tooltip.
 | Spore Shot | Attack | 1    | Deal 4 damage. Apply 2 Spore. Gain 7 Block. |
 | Mush Jab   | Attack | 1    | Mush attacks for 1 + his HP.                |
 
-### Common (9)
+### Common (10)
 
 | Card         | Type   | Cost | Card face                                   |
 | ------------ | ------ | ---- | ------------------------------------------- |
@@ -96,21 +96,24 @@ still say “Grow Mush”, because they have no tooltip.
 | Compost Dart | Attack | 0    | Deal 3 damage. If target has Spore, grow 1. |
 | Root Stitch  | Skill  | 1    | Grow 5. Gain 4 Block.                       |
 | Crooked Stem | Attack | 1    | Deal 5 damage. Apply 1 Weak.                |
+| Needle Rot   | Attack | 1    | Deal 4 damage 2 times. Apply 4 Spore.       |
 
-### Uncommon (8)
+### Uncommon (10)
 
-| Card           | Type   | Cost | Card face                                       |
-| -------------- | ------ | ---- | ----------------------------------------------- |
-| Sporeglass     | Attack | 1    | Mush deals 5 damage. Apply ½ his HP as Spore.   |
-| Root Cellar    | Skill  | 2    | Grow 5.                                         |
-| Nightcap       | Skill  | 1    | Apply 3 Spore. Gain 5 Block.                    |
-| Capstone       | Skill  | 1    | Gain Block equal to Mush HP.                    |
-| Fairy Ring     | Power  | 1    | Your turn end: with Mush, apply 1 Spore to all. |
-| Mushroom Milk  | Skill  | 0    | Heal Mush 3. Draw 1. Exhaust.                   |
-| Rot Sling      | Attack | 2    | Deal 9 damage and 2 Spore to all.               |
-| Hedge of Gills | Power  | 1    | Attack hurts Mush: give attacker 2 Spore.       |
+| Card           | Type   | Cost | Card face                                        |
+| -------------- | ------ | ---- | ------------------------------------------------ |
+| Sporeglass     | Attack | 1    | Mush deals 5 damage. Apply ½ his HP as Spore.    |
+| Root Cellar    | Skill  | 2    | Grow 5.                                          |
+| Nightcap       | Skill  | 1    | Apply 3 Spore. Gain 5 Block.                     |
+| Capstone       | Skill  | 1    | Gain Block equal to Mush HP.                     |
+| Fairy Ring     | Power  | 1    | Your turn end: with Mush, apply 1 Spore to all.  |
+| Mushroom Milk  | Skill  | 0    | Heal Mush 3. Draw 1. Exhaust.                    |
+| Rot Sling      | Attack | 2    | Deal 9 damage and 2 Spore to all.                |
+| Hedge of Gills | Power  | 1    | Attack hurts Mush: give attacker 2 Spore.        |
+| Pustule        | Attack | 1    | Deal damage equal to Spore + 4. Halve its Spore. |
+| Moss Shield    | Skill  | 1    | Gain Block equal to all enemies' Spore.          |
 
-### Rare (5)
+### Rare (6)
 
 | Card          | Type   | Cost | Card face                                             |
 | ------------- | ------ | ---- | ----------------------------------------------------- |
@@ -119,6 +122,7 @@ still say “Grow Mush”, because they have no tooltip.
 | Ring of Rot   | Power  | 2    | Card heals Mush: apply 2 Spore to all.                |
 | Last Spore    | Skill  | 1    | Retain. Grow 5. Full heal, +8 Block. Exhaust.         |
 | Nettle Cap    | Power  | 1    | Gain 2 Thorns. Grow 1.                                |
+| Deep Roots    | Power  | 2    | If Mush would die, he survives at 3 HP. Once.         |
 
 - **Requires Mush:** Understory, Capstone, Mushroom Milk, Giant Parasol,
   and mushroom attacks. Unmarked attacks come from the Witch.
@@ -131,9 +135,17 @@ still say “Grow Mush”, because they have no tooltip.
   Ring of Rot triggers on each card heal that restores any HP.
 - Thorns trigger on every enemy attack hit, including hits Mush absorbs.
 - Thorns on an enemy you hit (with Mush or with your own cards) bite Mush while he is out,
-  not you: your Block takes the bite first, then Mush, once per card, never lethal (he is left
-  at 1 HP). With no Mush, they bite you. A Mush that comes back mid-fight is at least 3 HP.
+  not you: your Block takes the bite first, then Mush, once per card, never lethal (he is
+  left at 1 HP). With no Mush, they bite you. A Mush that comes back mid-fight is at least
+  3 HP.
 - Black Morel removes Mush without counting as an enemy killing him.
+- Deep Roots saves Mush from a hit (or Wildfire Incense) that would kill him: he is left
+  at 3 HP (max HP raised to 3 if lower), nothing spills onto you, and one stack is used.
+  He did not die, so Cap Hook and Hollow Acorn do not trigger. Black Morel ignores it.
+- Pustule is one normal attack for Spore + 4 (Strength, Weak, Vulnerable, Ward and Thorns
+  apply), then halves the target's Spore, rounded down.
+- Moss Shield adds up the Spore on every living enemy, uncapped; Dexterity and Frail
+  apply. It is playable without Mush or enemies.
 
 ### Draft upgrades
 
@@ -173,6 +185,10 @@ and sacrifice cards that already have it.
 | Ring of Rot    | Spore per trigger: 2 → 3.                            |
 | Last Spore     | Block: 8 → 12.                                       |
 | Nettle Cap     | Thorns: 2 → 3.                                       |
+| Needle Rot     | Damage: 4 → 5. Spore: 4 → 5.                         |
+| Pustule        | Flat damage: 4 → 6. Still adds the target's Spore.   |
+| Moss Shield    | Block: +4 on top of the Spore total.                 |
+| Deep Roots     | Stacks: 1 → 2 (saves Mush twice). Cost stays 2.      |
 
 ## Witch-only relics (10)
 
@@ -330,6 +346,15 @@ Compost Dart     Root Stitch      Crooked Stem
 │  ╵ ▒░  ·   │   │  ╲  │  ╱   │   │ ╭╯ ╭─╯     │
 │  ░▒░ ░     │   │  ═╪═╧═╪══  │   │ ╰╴ ╰╴      │
 ╰────────────╯   ╰────────────╯   ╰────────────╯
+
+Needle Rot
+╭────────────╮
+│  ╷  ╷  ╷   │
+│  │  │  │   │
+│  ╽  ╽  ╽   │
+│ ▒░▒░▒░▒░   │
+│  ░ ▒ ░ ·   │
+╰────────────╯
 ```
 
 #### Uncommon
@@ -353,14 +378,23 @@ Capstone         Fairy Ring       Mushroom Milk
 │ ╚═══╧════╝ │   │    ╵ ╵     │   │    ╰┴┴╯    │
 ╰────────────╯   ╰────────────╯   ╰────────────╯
 
-Rot Sling        Hedge of Gills
-╭────────────╮   ╭────────────╮
-│ ╲   ╱      │   │ ▲   ▲   ▲  │
-│  ╲ ╱  ╭─╮  │   │ ╭╮ ╭╮ ╭╮   │
-│   ╳───╰┬╯  │   │╱▓▓╲▓▓╲▓▓╲  │
-│   │  ·  ◦  │   │╰┬┬┴┬┬┴┬┬╯  │
-│   ╵ · ◦    │   │ ││ ││ ││   │
-╰────────────╯   ╰────────────╯
+Rot Sling        Hedge of Gills   Pustule
+╭────────────╮   ╭────────────╮   ╭────────────╮
+│ ╲   ╱      │   │ ▲   ▲   ▲  │   │  ╭───╮     │
+│  ╲ ╱  ╭─╮  │   │ ╭╮ ╭╮ ╭╮   │   │ ╱ ◦ ▒ ╲    │
+│   ╳───╰┬╯  │   │╱▓▓╲▓▓╲▓▓╲  │   │ │▒ ● ░│    │
+│   │  ·  ◦  │   │╰┬┬┴┬┬┴┬┬╯  │   │ ╲ ░ ◦ ╱    │
+│   ╵ · ◦    │   │ ││ ││ ││   │   │  ╰─┬─╯     │
+╰────────────╯   ╰────────────╯   ╰────────────╯
+
+Moss Shield
+╭────────────╮
+│ ╭───────╮  │
+│ │▒░▒░▒░▒│  │
+│ │░▒░▒░▒░│  │
+│  ╲▒░▒░▒╱   │
+│   ╰───╯    │
+╰────────────╯
 ```
 
 #### Rare
@@ -375,12 +409,12 @@ Giant Parasol    Black Morel      Ring of Rot
 │  ╵ ╰┬╯  ╵  │   │    ╵ ╰╴    │   │  ╰─────╯   │
 ╰────────────╯   ╰────────────╯   ╰────────────╯
 
-Last Spore
-╭────────────╮
-│     ✦      │
-│     ◦      │
-│    ╭─╮     │
-│   ╰─┬─╯    │
-│   ▒▒┴▒▒    │
-╰────────────╯
+Last Spore       Deep Roots
+╭────────────╮   ╭────────────╮
+│     ✦      │   │   ╭───╮    │
+│     ◦      │   │   │ ◉ │    │
+│    ╭─╮     │   │  ╱╰─┬─╯╲   │
+│   ╰─┬─╯    │   │ ╱ ╱ │ ╲ ╲  │
+│   ▒▒┴▒▒    │   │ ╵ ╵ ╵ ╵ ╵  │
+╰────────────╯   ╰────────────╯
 ```

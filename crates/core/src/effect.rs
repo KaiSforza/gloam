@@ -34,6 +34,8 @@ pub enum Effect {
     DamageFromStatus {
         status: Status,
         multiplier: i32,
+        /// Flat damage added on top (even with none of the status).
+        base: i32,
     },
     Block(i32),
     /// Apply a status to the target(s): for an enemy's move, to you.
@@ -162,8 +164,12 @@ impl Script {
     pub fn damage(&mut self, amount: i32, hits: u32) -> &mut Self {
         self.effect(Effect::Damage { amount, hits })
     }
-    pub fn damage_from_status(&mut self, status: Status, multiplier: i32) -> &mut Self {
-        self.effect(Effect::DamageFromStatus { status, multiplier })
+    pub fn damage_from_status(&mut self, status: Status, multiplier: i32, base: i32) -> &mut Self {
+        self.effect(Effect::DamageFromStatus {
+            status,
+            multiplier,
+            base,
+        })
     }
     pub fn block(&mut self, amount: i32) -> &mut Self {
         self.effect(Effect::Block(amount))

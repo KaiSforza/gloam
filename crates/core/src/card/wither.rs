@@ -18,7 +18,7 @@ impl CardSpec for Wither {
         CardDef::new("Wither", 2, CardKind::Attack, CardTarget::Enemy, vec![]).exhaust()
     }
     fn script(&self, _up: u32, s: &mut Script) {
-        s.damage_from_status(Status::Poison, 2);
+        s.damage_from_status(Status::Poison, 2, 0);
     }
     fn upgrade(&self, d: &mut CardDef) {
         d.cost = 1;

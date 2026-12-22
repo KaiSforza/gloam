@@ -105,7 +105,7 @@ fn all_lists_every_card_exactly_once() {
     for id in CardId::ALL {
         assert!(seen.insert(id), "{id:?} listed twice");
     }
-    assert_eq!(seen.len(), 95);
+    assert_eq!(seen.len(), 99);
 }
 
 #[test]
@@ -195,7 +195,7 @@ fn every_offered_rarity_has_cards() {
         .iter()
         .map(|&r| CardId::of_rarity(r, Character::Witch).len())
         .collect();
-    assert_eq!(witch, vec![9, 8, 5]);
+    assert_eq!(witch, vec![10, 10, 6]);
     assert_eq!(
         counts.iter().chain(&keeper).chain(&witch).sum::<usize>(),
         CardId::REWARD_POOL.len()

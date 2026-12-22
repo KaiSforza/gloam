@@ -237,6 +237,164 @@ fn black_morel_sacrifice_does_not_trigger_acorn_or_cap_hook() {
 }
 
 #[test]
+fn deep_roots_saves_mush_once_at_3_hp_and_nothing_spills() {
+    let mut c = fight(&[LEECH]);
+    c.relics = vec![RelicId::HollowAcorn, RelicId::CapHook];
+    c.plant_mush(5);
+    set_hand(&mut c, &[CardId::DeepRoots]);
+    play(&mut c, 0, None);
+    assert_eq!(c.player.statuses.get(Status::DeepRoots), 1);
+    let hp = c.player.hp;
+    c.take_events();
+    c.enemy_attack_hit(0, 20);
+    assert_eq!(c.mush().map(|m| (m.hp, m.max_hp)), Some((3, 5)));
+    assert_eq!(c.player.hp, hp);
+    assert_eq!(c.player.statuses.get(Status::DeepRoots), 0);
+    assert!(c.hand.is_empty());
+    assert!(c.take_events().contains(&Event::PowerTriggered {
+        status: Status::DeepRoots
+    }));
+    c.enemy_attack_hit(0, 20);
+    assert!(c.mush().is_none());
+    assert_eq!(c.player.hp, hp - 17);
+}
+
+#[test]
+fn deep_roots_raises_a_small_max_hp_and_saves_from_incense_fire() {
+    let mut c = fight(&[LEECH]);
+    c.plant_mush(1);
+    c.apply_status(Combatant::Player, Status::DeepRoots, 1);
+    c.hurt_mush(5);
+    assert_eq!(c.mush().map(|m| (m.hp, m.max_hp)), Some((3, 3)));
+    assert_eq!(c.player.statuses.get(Status::DeepRoots), 0);
+}
+
+#[test]
+fn deep_roots_does_not_stop_black_morel() {
+    let mut c = fight(&[LEECH]);
+    c.plant_mush(5);
+    c.apply_status(Combatant::Player, Status::DeepRoots, 1);
+    set_hand(&mut c, &[CardId::BlackMorel]);
+    play(&mut c, 0, Some(0));
+    assert!(c.mush().is_none());
+    assert_eq!(c.player.statuses.get(Status::DeepRoots), 1);
+}
+
+#[test]
+fn deep_roots_upgrade_keeps_its_cost_and_saves_mush_twice() {
+    let def = CardId::DeepRoots.def();
+    assert_eq!((def.cost, def.kind), (2, CardKind::Power));
+    assert!(def.description().ends_with("Once."));
+    let up = CardId::DeepRoots.upgraded_def();
+    assert_eq!(up.cost, 2);
+    assert!(up.description().ends_with("Twice."));
+
+    let mut c = fight(&[LEECH]);
+    c.plant_mush(5);
+    set_hand(&mut c, &[CardId::DeepRoots]);
+    c.hand[0].upgraded = true;
+    play(&mut c, 0, None);
+    assert_eq!(c.player.statuses.get(Status::DeepRoots), 2);
+    c.enemy_attack_hit(0, 20);
+    assert_eq!(c.mush().map(|m| m.hp), Some(3));
+    assert_eq!(c.player.statuses.get(Status::DeepRoots), 1);
+    c.enemy_attack_hit(0, 20);
+    assert_eq!(c.mush().map(|m| m.hp), Some(3));
+    assert_eq!(c.player.statuses.get(Status::DeepRoots), 0);
+    c.enemy_attack_hit(0, 20);
+    assert!(c.mush().is_none());
+}
+
+#[test]
+fn needle_rot_hits_twice_then_applies_spore() {
+    let mut c = fight(&[LEECH]);
+    let hp = c.enemies[0].hp;
+    set_hand(&mut c, &[CardId::NeedleRot]);
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, hp - 8);
+    assert_eq!(c.enemies[0].statuses.get(Status::Spore), 4);
+    assert_eq!(c.player.energy, 2);
+}
+
+#[test]
+fn needle_rot_upgraded_is_5_twice_and_5_spore() {
+    let mut c = fight(&[LEECH]);
+    let hp = c.enemies[0].hp;
+    set_hand(&mut c, &[CardId::NeedleRot]);
+    c.hand[0].upgraded = true;
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, hp - 10);
+    assert_eq!(c.enemies[0].statuses.get(Status::Spore), 5);
+}
+
+#[test]
+fn pustule_hits_for_spore_plus_4_and_halves_the_spore() {
+    let mut c = fight(&[LEECH]);
+    c.apply_status(Combatant::Enemy(0), Status::Spore, 6);
+    let hp = c.enemies[0].hp;
+    set_hand(&mut c, &[CardId::Pustule]);
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, hp - 10);
+    assert_eq!(c.enemies[0].statuses.get(Status::Spore), 3);
+}
+
+#[test]
+fn pustule_without_spore_still_hits_for_its_base() {
+    let mut c = fight(&[LEECH]);
+    let hp = c.enemies[0].hp;
+    set_hand(&mut c, &[CardId::Pustule]);
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, hp - 4);
+    assert_eq!(c.enemies[0].statuses.get(Status::Spore), 0);
+}
+
+#[test]
+fn pustule_upgraded_adds_6_and_odd_spore_rounds_down() {
+    let mut c = fight(&[LEECH]);
+    c.apply_status(Combatant::Enemy(0), Status::Spore, 5);
+    let hp = c.enemies[0].hp;
+    set_hand(&mut c, &[CardId::Pustule]);
+    c.hand[0].upgraded = true;
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, hp - 11);
+    assert_eq!(c.enemies[0].statuses.get(Status::Spore), 2);
+}
+
+#[test]
+fn pustule_preview_includes_the_flat_damage() {
+    let mut target = Statuses::default();
+    target.add(Status::Spore, 6);
+    let def = CardId::Pustule.def();
+    assert_eq!(
+        def.damage_preview(&Statuses::default(), &target),
+        Some((10, 10, 1))
+    );
+}
+
+#[test]
+fn moss_shield_blocks_for_all_spore_on_all_enemies() {
+    let mut c = fight(&[LEECH, LEECH]);
+    c.apply_status(Combatant::Enemy(0), Status::Spore, 7);
+    c.apply_status(Combatant::Enemy(1), Status::Spore, 9);
+    set_hand(&mut c, &[CardId::MossShield]);
+    play(&mut c, 0, None);
+    assert_eq!(c.player.block, 16);
+}
+
+#[test]
+fn moss_shield_with_no_spore_is_zero_and_upgrade_adds_4() {
+    let mut c = fight(&[LEECH, LEECH]);
+    set_hand(&mut c, &[CardId::MossShield]);
+    play(&mut c, 0, None);
+    assert_eq!(c.player.block, 0);
+    c.apply_status(Combatant::Enemy(1), Status::Spore, 3);
+    set_hand(&mut c, &[CardId::MossShield]);
+    c.hand[0].upgraded = true;
+    play(&mut c, 0, None);
+    assert_eq!(c.player.block, 7);
+}
+
+#[test]
 fn hollow_acorn_sends_its_seed_to_discard_when_the_hand_is_full() {
     let mut c = fight(&[LEECH]);
     c.relics.push(RelicId::HollowAcorn);

@@ -1240,12 +1240,16 @@ impl Combat {
                     self.recoil_on_mush(t);
                 }
             }
-            Effect::DamageFromStatus { status, multiplier } => {
+            Effect::DamageFromStatus {
+                status,
+                multiplier,
+                base: flat,
+            } => {
                 for &t in targets {
                     if !self.enemies[t].is_alive() {
                         continue;
                     }
-                    let base = self.enemies[t].statuses.get(status) * multiplier;
+                    let base = self.enemies[t].statuses.get(status) * multiplier + flat;
                     if base <= 0 {
                         continue;
                     }

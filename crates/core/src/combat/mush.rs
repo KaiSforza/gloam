@@ -6,6 +6,9 @@ use crate::status::Status;
 /// A Mush that comes back mid-fight (after he died) is at least this big.
 const MIN_REPLANT_HP: i32 = 3;
 
+/// Deep Roots leaves Mush at this many HP.
+const DEEP_ROOTS_HP: i32 = 3;
+
 /// The Witch's companion. Mush only exists for the current combat.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Mush {
@@ -81,12 +84,32 @@ impl Combat {
         let loss = mush.hp.min(amount);
         mush.hp -= loss;
         mush.hurt_by_attack |= loss > 0;
-        let killed = mush.hp == 0;
+        let mut killed = mush.hp == 0;
+        if killed && self.deep_roots_saves() {
+            killed = false;
+        }
         self.report_mush_change(before);
         if killed {
             self.mush = None;
             self.each_relic(|r, c| r.on_mush_killed(c));
         }
+    }
+
+    /// Deep Roots: a killing blow leaves Mush at 3 HP instead, once. True if it saved him.
+    fn deep_roots_saves(&mut self) -> bool {
+        if self.player.statuses.get(Status::DeepRoots) == 0 {
+            return false;
+        }
+        let Some(mush) = &mut self.mush else {
+            return false;
+        };
+        mush.hp = DEEP_ROOTS_HP;
+        mush.max_hp = mush.max_hp.max(DEEP_ROOTS_HP);
+        self.events.push(Event::PowerTriggered {
+            status: Status::DeepRoots,
+        });
+        self.apply_status(Combatant::Player, Status::DeepRoots, -1);
+        true
     }
 
     pub(crate) fn mush_hurt_last_turn(&self) -> bool {
@@ -138,7 +161,10 @@ impl Combat {
         let hp_loss = mush.hp.min(amount);
         mush.hp -= hp_loss;
         mush.hurt_by_attack |= hp_loss > 0;
-        let killed = mush.hp == 0;
+        let mut killed = mush.hp == 0;
+        if killed && self.deep_roots_saves() {
+            killed = false;
+        }
         self.report_mush_change(before);
         if hp_loss > 0 {
             self.spore_from_power(Status::HedgeOfGills, &[enemy]);

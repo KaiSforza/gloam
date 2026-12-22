@@ -6434,6 +6434,51 @@ fn witch_can_grow_mush_and_charge_his_attack_with_spore_from_the_picker() {
 }
 
 #[test]
+fn deep_roots_shows_as_a_status_with_its_uses_until_it_saves_mush() {
+    use gloam_core::status::Status;
+    let mut app = menu_app();
+    key(&mut app, KeyCode::Enter);
+    render(&mut app);
+    click_hit(&mut app, Hit::CharPick(2));
+    render(&mut app);
+    click_hit(&mut app, Hit::CharBegin);
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::DeepRoots]);
+    app.combat.as_mut().unwrap().combat.hand[0].upgraded = true;
+    key(&mut app, KeyCode::Enter);
+    settle(&mut app);
+    let glyph = gloam_tui::icons::status_glyphs(Status::DeepRoots);
+    let text = render(&mut app);
+    assert!(text.contains(&glyph), "the status icon shows\n{text}");
+    hover(&mut app, Hit::Player);
+    app.tick(700);
+    let text = render(&mut app);
+    assert!(
+        text.contains("Deep Roots 2") && text.contains("Uses left: 2"),
+        "{text}"
+    );
+    app.combat.as_mut().unwrap().combat.enemies.truncate(1);
+    for left in [1, 0] {
+        let c = &mut app.combat.as_mut().unwrap().combat;
+        c.enemies[0].intent = gloam_core::enemy::mire_leech::BITE;
+        ch(&mut app, 'e');
+        settle(&mut app);
+        let c = &app.combat.as_ref().unwrap().combat;
+        assert_eq!(c.player.statuses.get(Status::DeepRoots), left);
+        assert!(c.mush().is_some(), "he was saved, not killed");
+        if left == 1 {
+            let text = render(&mut app);
+            assert!(text.contains(&glyph), "one use is still shown\n{text}");
+        }
+    }
+    hover(&mut app, Hit::Player);
+    app.tick(700);
+    let text = render(&mut app);
+    assert!(!text.contains(&glyph), "and it is gone once spent\n{text}");
+    assert!(text.contains("No buffs or debuffs"), "{text}");
+}
+
+#[test]
 fn the_start_run_dialog_works_from_the_keyboard() {
     use gloam_core::character::Character;
     let mut app = menu_app();
