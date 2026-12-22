@@ -421,6 +421,12 @@ pub fn enemy_palette(kind: EnemyKind) -> EnemyPalette {
             (244, 230, 170),
             (150, 255, 220),
         ),
+        EnemyKind::Mortsafe => p(
+            (150, 156, 164),
+            (98, 104, 114),
+            (200, 188, 150),
+            (255, 180, 90),
+        ),
         EnemyKind::Pallbearer => p(
             (168, 150, 126),
             (110, 96, 78),

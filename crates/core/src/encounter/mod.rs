@@ -39,6 +39,7 @@ pub mod lampwright;
 pub mod leech_pair;
 pub mod midge_cloud;
 pub mod mimic_den;
+pub mod mortsafe;
 pub mod mother_mire;
 pub mod obsidian_sentinel;
 pub mod ossuary_knight;
@@ -102,6 +103,7 @@ pub enum EncounterId {
     FuneralProcession,
     BarrowWatch,
     OssuaryKnightEnc,
+    MortsafeEnc,
     Pallbearers,
     SextonsWake,
     // Ashweather's: the ashfall.
@@ -139,7 +141,7 @@ pub enum EncounterId {
 use EncounterId as E;
 
 impl EncounterId {
-    pub const ALL: [EncounterId; 50] = [
+    pub const ALL: [EncounterId; 51] = [
         E::LeechPair,
         E::WispSwarm,
         E::HoundAndWisp,
@@ -161,6 +163,7 @@ impl EncounterId {
         E::FuneralProcession,
         E::BarrowWatch,
         E::OssuaryKnightEnc,
+        E::MortsafeEnc,
         E::Pallbearers,
         E::SextonsWake,
         E::Ashfall,
@@ -244,7 +247,12 @@ impl EncounterId {
     pub fn elites(ancient: Ancient) -> &'static [EncounterId] {
         match ancient {
             Ancient::Lamplighter => &[E::DrownedWarden, E::TwinBells, E::HexedStag],
-            Ancient::Gravewarden => &[E::OssuaryKnightEnc, E::Pallbearers, E::ReliquaryEnc],
+            Ancient::Gravewarden => &[
+                E::OssuaryKnightEnc,
+                E::Pallbearers,
+                E::ReliquaryEnc,
+                E::MortsafeEnc,
+            ],
             Ancient::Ashweather => &[E::ThunderheadEnc, E::CinderColossusEnc, E::SentinelEnc],
         }
     }
@@ -286,6 +294,7 @@ impl EncounterId {
             E::FuneralProcession => &funeral_procession::FuneralProcession,
             E::BarrowWatch => &barrow_watch::BarrowWatch,
             E::OssuaryKnightEnc => &ossuary_knight::OssuaryKnightEnc,
+            E::MortsafeEnc => &mortsafe::MortsafeEnc,
             E::Pallbearers => &pallbearers::Pallbearers,
             E::SextonsWake => &sextons_wake::SextonsWake,
             E::Ashfall => &ashfall::Ashfall,

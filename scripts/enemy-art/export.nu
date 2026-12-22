@@ -14,7 +14,7 @@ const DONE = [
     mire_leech bog_wisp lantern_toad rot_hound cinder_moth hollow_pilgrim spore_cluster sporeling
     marsh_crawler candle_wraith tallow_brute mire_midge drowned_warden
     grave_digger shroud_widow cairn_crawler wake_mourner ossuary_knight pallbearer barrow_crow
-    gravel_ghoul tomb_wight coffin_mimic bone_piper winding_sheet hollow_penitent reliquary
+    gravel_ghoul tomb_wight coffin_mimic bone_piper winding_sheet hollow_penitent reliquary mortsafe
     soot_sprite hail_wisp cinder_hound ash_wretch thunderhead cinder_colossus ember_imp slag_beetle gale_harrier soot_hag charred_zealot static_wisp smoke_drake obsidian_sentinel
 ]
 

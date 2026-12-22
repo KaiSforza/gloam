@@ -32,6 +32,7 @@ mod stunned;
 mod tally;
 mod thorns;
 mod vulnerable;
+mod ward;
 mod weak;
 mod wick_trimmer;
 
@@ -137,6 +138,8 @@ pub enum Status {
     Ritual,
     /// Skips its next turn. Whatever just appeared starts this way.
     Stunned,
+    /// The next hits of your cards or Mush do 1 damage each; each hit uses up one stack.
+    Ward,
     // ---- Given by relics, so you can see what they are doing. ----
     /// Your next Attack deals this much extra damage with every hit; spent by it.
     Power,
@@ -164,7 +167,7 @@ pub enum Status {
 }
 
 impl Status {
-    pub const ALL: [Status; 28] = [
+    pub const ALL: [Status; 29] = [
         Status::Strength,
         Status::Dexterity,
         Status::Energized,
@@ -181,6 +184,7 @@ impl Status {
         Status::Thorns,
         Status::Ritual,
         Status::Stunned,
+        Status::Ward,
         Status::Power,
         Status::Steadfast,
         Status::Tally,
@@ -214,6 +218,7 @@ impl Status {
             Status::Thorns => &thorns::Thorns,
             Status::Ritual => &ritual::Ritual,
             Status::Stunned => &stunned::Stunned,
+            Status::Ward => &ward::Ward,
             Status::Power => &power::Power,
             Status::Steadfast => &steadfast::Steadfast,
             Status::Tally => &tally::Tally,

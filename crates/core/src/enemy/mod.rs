@@ -34,6 +34,7 @@ pub mod lantern_toad;
 pub mod marsh_crawler;
 pub mod mire_leech;
 pub mod mire_midge;
+pub mod mortsafe;
 pub mod mother_mire;
 pub mod obsidian_sentinel;
 pub mod ossuary_knight;
@@ -96,6 +97,7 @@ pub enum EnemyKind {
     CairnCrawler,
     WakeMourner,
     OssuaryKnight,
+    Mortsafe,
     Pallbearer,
     Sexton,
     SootSprite,
@@ -233,7 +235,7 @@ pub fn phase_for(hp: i32, max_hp: i32) -> u8 {
 }
 
 impl EnemyKind {
-    pub const ALL: [EnemyKind; 50] = [
+    pub const ALL: [EnemyKind; 51] = [
         EnemyKind::MireLeech,
         EnemyKind::BogWisp,
         EnemyKind::RotHound,
@@ -256,6 +258,7 @@ impl EnemyKind {
         EnemyKind::CairnCrawler,
         EnemyKind::WakeMourner,
         EnemyKind::OssuaryKnight,
+        EnemyKind::Mortsafe,
         EnemyKind::Pallbearer,
         EnemyKind::Sexton,
         EnemyKind::SootSprite,
@@ -311,6 +314,7 @@ impl EnemyKind {
             EnemyKind::CairnCrawler => &cairn_crawler::CairnCrawler,
             EnemyKind::WakeMourner => &wake_mourner::WakeMourner,
             EnemyKind::OssuaryKnight => &ossuary_knight::OssuaryKnight,
+            EnemyKind::Mortsafe => &mortsafe::Mortsafe,
             EnemyKind::Pallbearer => &pallbearer::Pallbearer,
             EnemyKind::Sexton => &sexton::Sexton,
             EnemyKind::SootSprite => &soot_sprite::SootSprite,

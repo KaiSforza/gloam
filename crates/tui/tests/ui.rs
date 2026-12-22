@@ -4807,8 +4807,8 @@ fn enemy_portraits_fit_their_panels_and_bosses_have_full_height_art() {
         let heights = match kind {
             MotherMire | Lampwright | Sexton | CairnKing | AshenTempest | SlagTitan => 8..=18,
             // elites are up to 15 rows, everything else up to 11
-            DrownedWarden | TwinBell | HexedStag | OssuaryKnight | Pallbearer | Reliquary
-            | Thunderhead | CinderColossus | ObsidianSentinel => 1..=15,
+            DrownedWarden | TwinBell | HexedStag | OssuaryKnight | Mortsafe | Pallbearer
+            | Reliquary | Thunderhead | CinderColossus | ObsidianSentinel => 1..=15,
             _ => 1..=11,
         };
         assert!(heights.contains(&art.len()), "{kind:?}: {} rows", art.len());
@@ -6805,7 +6805,7 @@ fn the_enemy_list_filters_by_place_and_tier_and_says_where_they_live() {
     );
     // Elites, then bosses.
     press_filter(&mut app, 2, 1);
-    assert_eq!(app.library_len(), 3, "three elites in the barrow");
+    assert_eq!(app.library_len(), 4, "four elites in the barrow");
     press_filter(&mut app, 2, 1);
     press_filter(&mut app, 2, 1);
     press_filter(&mut app, 2, 2);

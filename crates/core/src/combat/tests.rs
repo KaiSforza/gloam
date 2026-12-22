@@ -2644,6 +2644,66 @@ fn thorny_fight(intent: EnemyMove) -> Combat {
 }
 
 #[test]
+fn a_ward_turns_the_next_hits_into_1_damage_and_then_wears_off() {
+    let mut c = fight(&[LEECH]);
+    c.enemies[0].hp = 50;
+    c.enemies[0].statuses.add(Status::Ward, 2);
+    set_hand(&mut c, &[CardId::Cut, CardId::Cut, CardId::Cut]);
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, 49);
+    assert_eq!(c.enemies[0].statuses.get(Status::Ward), 1);
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, 48);
+    assert_eq!(c.enemies[0].statuses.get(Status::Ward), 0);
+    // The third hit is a full one.
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, 42);
+}
+
+#[test]
+fn each_hit_of_a_multi_hit_card_uses_up_a_ward() {
+    let mut c = fight(&[LEECH]);
+    c.enemies[0].hp = 50;
+    c.enemies[0].statuses.add(Status::Ward, 2);
+    set_hand(&mut c, &[CardId::Flurry]);
+    play(&mut c, 0, Some(0));
+    // Flurry hits 3 times for 3: two warded (1 each) and one full.
+    assert_eq!(c.enemies[0].hp, 50 - 1 - 1 - 3);
+    assert_eq!(c.enemies[0].statuses.get(Status::Ward), 0);
+}
+
+#[test]
+fn poison_ignores_a_ward() {
+    let mut c = fight(&[LEECH]);
+    c.enemies[0].hp = 50;
+    c.enemies[0].statuses.add(Status::Ward, 2);
+    c.enemies[0].statuses.add(Status::Poison, 5);
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.enemies[0].statuses.get(Status::Ward), 2);
+    assert!(c.enemies[0].hp <= 45, "{}", c.enemies[0].hp);
+}
+
+#[test]
+fn a_warded_enemys_damage_preview_reads_1() {
+    let mut c = fight(&[LEECH]);
+    c.enemies[0].statuses.add(Status::Ward, 1);
+    let def = CardId::Cut.def();
+    let (shown, printed, hits) = def
+        .damage_preview(&c.player.statuses, &c.enemies[0].statuses)
+        .unwrap();
+    assert_eq!((shown, printed, hits), (1, 6, 1));
+}
+
+#[test]
+fn the_mortsafe_locks_first_and_wards_itself_for_two_hits() {
+    let mut c = fight(&[EnemyKind::Mortsafe]);
+    assert_eq!(c.enemies[0].intent, crate::enemy::mortsafe::LOCK);
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.enemies[0].statuses.get(Status::Ward), 2);
+    assert_eq!(c.enemies[0].intent, crate::enemy::mortsafe::RATTLE);
+}
+
+#[test]
 fn bramble_veil_gives_thorns_only_until_your_next_turn() {
     let mut c = fight(&[LEECH]);
     c.enemies[0].hp = 50;

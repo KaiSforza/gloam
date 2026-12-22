@@ -210,6 +210,7 @@ impl Combat {
                     return;
                 };
                 let spore = self.enemies[enemy].statuses.get(Status::Spore);
+                self.spend_ward(enemy, damage);
                 self.events.push(Event::MushAttacked { enemy });
                 let lost = self.hit(Combatant::Enemy(enemy), damage, false);
                 if spore > 0 {

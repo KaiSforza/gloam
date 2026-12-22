@@ -1,3 +1,6 @@
+
+
+
 # Gloam: Enemies
 
 Act 1 is the Mire, act 2 the Barrow and act 3 the Ashfall (see Acts below). The tables up
@@ -137,6 +140,7 @@ Library says which fights an enemy turns up in.
 | Cairn Crawler  | 44-50   | Harden (10 Block, +1 Thorns), Heave (13)                    |
 | Wake Mourner   | 28-32   | Wail (allies +1 Str, you Weak), Strike (8)                  |
 | Ossuary Knight | 100-110 | Raise Shield (16 Block, +2 Str), Cleave (18), Flurry (6 x3) |
+| The Mortsafe   | 96-104  | Lock (10 Block, +2 Ward), Rattle (6 x3), Crush (20)         |
 | Pallbearer     | 52-58   | Dirge (8 Block, allies +1 Str), Heave (14)                  |
 | The Sexton     | 190-200 | Tithe (7), Knell, Dig, Scythe (4 x3), Interment (24)        |
 
@@ -147,6 +151,11 @@ Library says which fights an enemy turns up in.
 - **Wake Mourner:** Wail strengthens its allies. It is the one to kill first.
 - **Pallbearers:** two of them. Each Dirge hardens and strengthens the other.
 - **Ossuary Knight:** a fixed cycle: Raise Shield, Cleave, Flurry.
+- **The Mortsafe:** a fixed cycle: Lock, Rattle, Crush. Lock gives it **Ward 2**: the
+  next two hits from your cards or Mush do only 1 damage each, and each hit uses up one
+  Ward. So a big hit into a Ward is wasted: pop it with cheap hits first (Cut, Stem, Mush
+  Jab) and then hit hard. Every hit of a multi-hit card uses a Ward up. Poison, Thorns and
+  relic damage are not hits and ignore it. It comes back every third move.
 - **The Sexton** (boss, flanked by two Wake Mourners): every cycle of four moves has Dig
   third (14 Block, +2 Strength) and Interment (24, no Frail) fourth, and he has three
   phases like Mother Mire (+2 Strength each time). Tithe adds a Gnaw; Knell is 14 Block
@@ -164,6 +173,7 @@ Library says which fights an enemy turns up in.
 | Funeral Procession | normal | Wake Mourner, Cairn Crawler, Wake Mourner |
 | Barrow Watch       | normal | Grave Digger, Cairn Crawler, Grave Digger |
 | Ossuary Knight     | elite  | Ossuary Knight, alone                     |
+| The Mortsafe       | elite  | The Mortsafe, alone                       |
 | Pallbearers        | elite  | 2 Pallbearers                             |
 | The Sexton's Wake  | boss   | Wake Mourner, The Sexton, Wake Mourner    |
 
@@ -205,7 +215,8 @@ Library says which fights an enemy turns up in.
 
 ## More of each place
 
-Every place has 10 or more normal enemies, 3 elites and 2 bosses. Which of the two bosses
+Every place has 10 or more normal enemies, 3 or 4 elites (4 in the Barrow) and 2
+bosses. Which of the two bosses
 ends the act is decided by the seed. The first cast is above; these are the rest.
 
 - **The Lampwright** (act 1 boss, 104-112 HP, flanked by two Bog Wisps): Snuff (8 + Weak),
@@ -272,7 +283,8 @@ death, linked enemies (enrage), phases, and a periodic telegraphed attack.
 ## How enemies leave the stage
 
 Each act has its own way for an enemy to die (`crates/tui/src/anim/death.rs`), chosen by
-the act the enemy belongs to. Bosses get a longer, more detailed version of their act's way.
+the act the enemy belongs to. Bosses get a longer, more detailed version of their act's
+way.
 Nothing takes more than a second and a half.
 
 | Act | Ancient           | Way               | Enemy  | Boss    | A boss also                         |
@@ -283,12 +295,13 @@ Nothing takes more than a second and a half.
 
 - **Flicker:** the picture gutters between whole, low and lower, and is dark between
   flickers.
-- **Pieces:** the picture breaks into chunks (3 by 2 cells) that fall at their own times, drift
-  sideways a little and land on the ground line as rubble, which then fades.
-- **Ash:** each cell burns down on its own timer (`█ ▓ ▒ ░ ·`) and the ash drifts up and to
-  the right.
-- **Running away:** an enemy that flees (`EnemyFled`) does not die. It hops off to the right
-  across the stage in half a second. A minion that runs when its summoner falls does the same.
+- **Pieces:** the picture breaks into chunks (3 by 2 cells) that fall at their own times,
+  drift sideways a little and land on the ground line as rubble, which then fades.
+- **Ash:** each cell burns down on its own timer (`█ ▓ ▒ ░ ·`) and the ash drifts up and
+  to the right.
+- **Running away:** an enemy that flees (`EnemyFled`) does not die. It hops off to the
+  right across the stage in half a second. A minion that runs when its summoner falls
+  does the same.
 
 The same enemy always dies the same way: the frames are made from the art and the
 progress, with a fixed scatter. `scripts/enemy-art/death.nu` draws them as a mock-up.

@@ -24,7 +24,9 @@ fn each_act_has_enough_to_choose_from() {
     for a in Ancient::ALL {
         assert!(EncounterId::normals(a).len() >= 5, "{a:?}");
         assert!(EncounterId::easy(a).len() >= 3, "{a:?}");
-        assert_eq!(EncounterId::elites(a).len(), 3, "{a:?}");
+        // The Barrow has a fourth elite, the Mortsafe.
+        let elites = if a == Ancient::Gravewarden { 4 } else { 3 };
+        assert_eq!(EncounterId::elites(a).len(), elites, "{a:?}");
         assert_eq!(EncounterId::bosses(a).len(), 2, "{a:?}");
     }
 }

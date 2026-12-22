@@ -212,7 +212,13 @@ pub fn calc_attack(base: i32, attacker: &Statuses, defender: &Statuses) -> i32 {
         num *= 3;
         den *= 2;
     }
-    d * num / den
+    let hit = d * num / den;
+    // A Ward turns a hit that would hurt into 1 damage (the hit itself spends it).
+    if hit > 1 && defender.get(Status::Ward) > 0 {
+        1
+    } else {
+        hit
+    }
 }
 
 /// Block gained after Dexterity and Frail.
@@ -1202,6 +1208,7 @@ impl Combat {
                             &self.player.statuses,
                             &self.enemies[t].statuses,
                         );
+                        self.spend_ward(t, d);
                         let lost = self.hit(Combatant::Enemy(t), d, false);
                         self.fangs_bite(t, lost);
                         self.reflect_thorns(t);
@@ -1226,6 +1233,7 @@ impl Combat {
                         &self.player.statuses,
                         &self.enemies[t].statuses,
                     );
+                    self.spend_ward(t, d);
                     let lost = self.hit(Combatant::Enemy(t), d, false);
                     self.fangs_bite(t, lost);
                     self.reflect_thorns(t);
@@ -1454,6 +1462,14 @@ impl Combat {
     fn update_phase(&mut self, i: usize) {
         let spec = self.enemies[i].kind.spec();
         spec.on_hurt(self, i);
+    }
+
+    /// A hit of yours (a card or Mush) lands on a warded enemy: it uses up one Ward. The damage
+    /// was already cut to 1 by [`calc_attack`].
+    pub(crate) fn spend_ward(&mut self, enemy: usize, damage: i32) {
+        if damage > 0 && self.enemies[enemy].statuses.get(Status::Ward) > 0 {
+            self.apply_status(Combatant::Enemy(enemy), Status::Ward, -1);
+        }
     }
 
     /// Thorns: attacking this enemy hurts you (your Block soaks it up).
