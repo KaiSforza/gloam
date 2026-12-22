@@ -156,9 +156,9 @@ Library says which fights an enemy turns up in.
   Ward. So a big hit into a Ward is wasted: pop it with cheap hits first (Cut, Stem, Mush
   Jab) and then hit hard. Every hit of a multi-hit card uses a Ward up. Poison, Thorns and
   relic damage are not hits and ignore it. It comes back every third move.
-- **Resting elites:** for now the Pallbearers are left out of the draw for the Barrow's elite
-  fights (they are still in the library), so that the Mortsafe turns up one fight in three
-  while it is being tried.
+- **Resting elites:** for now the Pallbearers are left out of the draw for the Barrow's
+  elite fights (they are still in the library), so that the Mortsafe turns up one fight
+  in three while it is being tried.
 - **The Sexton** (boss, flanked by two Wake Mourners): every cycle of four moves has Dig
   third (14 Block, +2 Strength) and Interment (24, no Frail) fourth, and he has three
   phases like Mother Mire (+2 Strength each time). Tithe adds a Gnaw; Knell is 14 Block
