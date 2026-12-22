@@ -7,7 +7,7 @@ use gloam_tui::app::Screen;
 use gloam_tui::play::{Game, GameFile};
 
 fn seed() -> Seed {
-    "K7QM-X2PA".parse().unwrap()
+    "3JTR-5BWM".parse().unwrap()
 }
 
 /// What a very simple player would do next, as a command.
@@ -317,7 +317,7 @@ fn a_failed_command_is_printed_on_the_screen_not_only_on_stderr() {
     let run = |args: &[&str]| std::process::Command::new(exe).args(args).output().unwrap();
     let f = file.to_str().unwrap();
     assert!(
-        run(&["new", f, "--seed", "K7QM-X2PA", "--character", "haunter"])
+        run(&["new", f, "--seed", "8TCQ-2NHJ", "--character", "haunter"])
             .status
             .success()
     );

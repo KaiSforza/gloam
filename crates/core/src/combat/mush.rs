@@ -217,11 +217,22 @@ impl Combat {
                     self.apply_status(Combatant::Enemy(enemy), Status::Spore, spore / 2 - spore);
                 }
                 self.fangs_bite(enemy, lost);
-                self.reflect_thorns(enemy);
-                if self.player.hp <= 0 {
-                    return;
-                }
             }
+            self.recoil_on_mush(enemy);
+        }
+    }
+
+    /// Thorns on a target of Mush's attack bite Mush, once per card and not you. They never
+    /// kill him.
+    fn recoil_on_mush(&mut self, enemy: usize) {
+        let thorns = self.enemies[enemy].statuses.get(Status::Thorns);
+        let before = self.mush;
+        let Some(mush) = &mut self.mush else { return };
+        let loss = thorns.min(mush.hp - 1);
+        if loss > 0 {
+            mush.hp -= loss;
+            mush.hurt_by_attack = true;
+            self.report_mush_change(before);
         }
     }
 

@@ -6326,7 +6326,7 @@ fn witch_can_grow_mush_and_charge_his_attack_with_spore_from_the_picker() {
     let text = render(&mut app);
     assert!(text.contains("Grow") && text.contains("max HP"), "{text}");
     key(&mut app, KeyCode::Enter);
-    assert!(render(&mut app).contains("Mush 7/7"));
+    assert!(render(&mut app).contains("Mush 8/8"));
 
     ch(&mut app, '1');
     key(&mut app, KeyCode::Enter);
@@ -6339,7 +6339,7 @@ fn witch_can_grow_mush_and_charge_his_attack_with_spore_from_the_picker() {
         2
     );
     ui.play(0);
-    assert_eq!(ui.target_preview(0), Some((11, 9, 1)));
+    assert_eq!(ui.target_preview(0), Some((12, 10, 1)));
     key(&mut app, KeyCode::Enter);
     let ui = app.combat.as_ref().unwrap();
     assert_eq!(

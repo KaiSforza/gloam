@@ -75,13 +75,13 @@ still say “Grow Mush”, because they have no tooltip.
 
 ### Starters (5)
 
-| Card       | Type   | Cost | Card face                     |
-| ---------- | ------ | ---- | ----------------------------- |
-| Stem       | Attack | 1    | Deal 6 damage.                |
-| Cap        | Skill  | 1    | Gain 6 Block.                 |
-| Seed Bed   | Skill  | 1    | Grow 2.                       |
-| Spore Shot | Attack | 1    | Deal 4 damage. Apply 2 Spore. |
-| Mush Jab   | Attack | 1    | Mush attacks for 1 + his HP.  |
+| Card       | Type   | Cost | Card face                                   |
+| ---------- | ------ | ---- | ------------------------------------------- |
+| Stem       | Attack | 1    | Deal 6 damage.                              |
+| Cap        | Skill  | 1    | Gain 6 Block.                               |
+| Seed Bed   | Skill  | 1    | Grow 2.                                     |
+| Spore Shot | Attack | 1    | Deal 4 damage. Apply 2 Spore. Gain 7 Block. |
+| Mush Jab   | Attack | 1    | Mush attacks for 1 + his HP.                |
 
 ### Common (9)
 
@@ -130,6 +130,8 @@ still say “Grow Mush”, because they have no tooltip.
 - Hedge of Gills triggers only when an attack hit costs Mush HP.
   Ring of Rot triggers on each card heal that restores any HP.
 - Thorns trigger on every enemy attack hit, including hits Mush absorbs.
+- Thorns on an enemy you hit with Mush bite Mush, not you: once per card, never lethal
+  (he is left at 1 HP).
 - Black Morel removes Mush without counting as an enemy killing him.
 
 ### Draft upgrades
@@ -145,8 +147,8 @@ and sacrifice cards that already have it.
 | -------------- | ---------------------------------------------------- |
 | Stem           | Damage: 6 → 8.                                       |
 | Cap            | Block: 6 → 9.                                        |
-| Seed Bed       | Growth: 2 → 3.                                       |
-| Spore Shot     | Damage: 4 → 5. Spore: 2 → 3.                         |
+| Seed Bed       | Growth: 3 → 4.                                       |
+| Spore Shot     | Damage: 4 → 5. Spore: 2 → 3. Block: 7 → 9.           |
 | Mush Jab       | Base damage: 1 → 2.                                  |
 | Bark Tea       | Block: 4 → 6.                                        |
 | Mulch          | Growth: 2 → 3.                                       |

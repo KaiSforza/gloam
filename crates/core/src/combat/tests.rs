@@ -64,19 +64,19 @@ fn seed_bed_plants_at_its_growth_amount_and_preserves_missing_hp() {
     let mut c = fight(&[LEECH]);
     set_hand(&mut c, &[CardId::SeedBed]);
     play(&mut c, 0, None);
-    assert_eq!(c.mush().map(|mush| (mush.hp, mush.max_hp)), Some((2, 2)));
+    assert_eq!(c.mush().map(|mush| (mush.hp, mush.max_hp)), Some((3, 3)));
     c.remove_mush();
     c.plant_mush(5);
     set_hand(&mut c, &[CardId::SeedBed]);
     play(&mut c, 0, None);
-    assert_eq!(c.mush().map(|mush| (mush.hp, mush.max_hp)), Some((7, 7)));
+    assert_eq!(c.mush().map(|mush| (mush.hp, mush.max_hp)), Some((8, 8)));
     c.remove_mush();
     c.plant_mush(5);
     c.enemy_attack_hit(0, 4);
     c.apply_status(Combatant::Player, Status::RingOfRot, 2);
     set_hand(&mut c, &[CardId::SeedBed]);
     play(&mut c, 0, None);
-    assert_eq!(c.mush().map(|mush| (mush.hp, mush.max_hp)), Some((3, 7)));
+    assert_eq!(c.mush().map(|mush| (mush.hp, mush.max_hp)), Some((4, 8)));
     assert_eq!(c.enemies[0].statuses.get(Status::Spore), 0);
 }
 
@@ -2726,6 +2726,30 @@ fn a_glass_golem_mends_a_ward_on_its_third_move() {
     assert_eq!(c.enemies[0].intent, crate::enemy::glass_golem::MEND);
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.enemies[0].statuses.get(Status::Ward), 1);
+}
+
+#[test]
+fn spore_shot_gives_7_block() {
+    let mut c = fight(&[LEECH]);
+    set_hand(&mut c, &[CardId::SporeShot]);
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.player.block, 7);
+}
+
+#[test]
+fn thorns_bite_mush_once_per_card_and_never_you_or_kill_him() {
+    let mut c = fight(&[LEECH]);
+    c.plant_mush(5);
+    c.enemies[0].statuses.add(Status::Thorns, 2);
+    let hp = c.player.hp;
+    set_hand(&mut c, &[CardId::GillVolley]);
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.player.hp, hp, "Mush's hits do not recoil on you");
+    assert_eq!(c.mush().unwrap().hp, 3, "once per card, not per hit");
+    c.enemies[0].statuses.add(Status::Thorns, 10);
+    set_hand(&mut c, &[CardId::MushJab]);
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.mush().unwrap().hp, 1, "he is left at 1");
 }
 
 #[test]

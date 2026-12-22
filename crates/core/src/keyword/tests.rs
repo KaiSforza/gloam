@@ -64,7 +64,7 @@ fn the_game_words_cards_use_are_all_keywords() {
     assert!(words(CardId::MushJab).contains(&Keyword::Mush));
     assert!(words(CardId::MushroomMilk).contains(&Keyword::Heal));
     // A grown Mush is just "Grow 2": the word explains itself.
-    assert_eq!(CardRef::new(CardId::SeedBed).def().description(), "Grow 2.");
+    assert_eq!(CardRef::new(CardId::SeedBed).def().description(), "Grow 3.");
 }
 
 #[test]
