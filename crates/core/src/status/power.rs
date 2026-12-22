@@ -11,10 +11,10 @@ impl StatusSpec for Power {
         "Power"
     }
     fn explain(&self) -> &'static str {
-        "Your next Attack deals extra damage with every hit."
+        "The next Attack deals extra damage with every hit."
     }
     fn describe(&self, n: i32) -> String {
-        format!("Your next Attack deals {n} extra damage with every hit.")
+        format!("The next Attack deals {n} extra damage with every hit.")
     }
     fn glyph(&self) -> char {
         '\u{f1e2}'
