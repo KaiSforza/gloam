@@ -10,7 +10,8 @@ use crate::view::controls::{CONTROLS_H, draw_controls};
 use crate::view::hand::{blit, layout};
 use crate::widgets::{
     CARD_H, CARD_W, CardLook, CardRows, EYE, TipSide, Tone, card_rows, centered, draw_card_tooltip,
-    enemy_art, enemy_lines, player_lines_posed, portrait_width, render_card, status_lines,
+    enemy_art, enemy_lines, plain_segments, player_lines_posed, portrait_width, render_card,
+    status_lines,
 };
 use gloam_core::card::CardRef;
 use gloam_core::character::{Character, Pose};
@@ -56,6 +57,7 @@ pub fn draw(
 
     draw_stage(f, stage, run.character, ui, hits, anchors, anim);
     draw_message(f, stage, ui, hits);
+    draw_offers(f, stage, ui, hits);
     // The hand comes after the controls, so a card lifted over them is in front.
     draw_controls(f, mid, ui, hits, anchors, anim);
     draw_hand(f, hand, ui, hits, anchors, anim, tip_ok);
@@ -768,6 +770,43 @@ fn draw_message(f: &mut Frame, stage: Rect, ui: &CombatUi, hits: &mut Vec<HitReg
     });
 }
 
+/// The three cards an incense offers, side by side under the message, over the stage.
+fn draw_offers(f: &mut Frame, stage: Rect, ui: &CombatUi, hits: &mut Vec<HitRegion>) {
+    let Some(choices) = ui.offered() else {
+        return;
+    };
+    let gap = 2;
+    let total = CARD_W * 3 + gap * 2;
+    let x0 = stage.x + stage.width.saturating_sub(total) / 2;
+    // Below the message when the stage is tall enough, else centered.
+    let free = stage.height.saturating_sub(CARD_H);
+    let y = stage.y + free.min(4).max(free / 2);
+    let bounds = f.area();
+    for (i, id) in choices.into_iter().enumerate() {
+        let x = x0 + i as u16 * (CARD_W + gap);
+        let r = Rect::new(x, y, CARD_W, CARD_H).intersection(bounds);
+        if r.width < CARD_W || r.height < CARD_H {
+            continue;
+        }
+        let card = CardRef::new(id);
+        render_card(
+            f.buffer_mut(),
+            r,
+            card,
+            CardLook {
+                selected: i == ui.offer_cursor,
+                playable: true,
+            },
+            &plain_segments(card),
+            None,
+        );
+        hits.push(HitRegion {
+            rect: r,
+            hit: Hit::Offer(i),
+        });
+    }
+}
+
 /// The keys of a fight, one line each, for the settings menu.
 pub(super) fn key_lines() -> Vec<(&'static str, &'static str)> {
     vec![
@@ -811,6 +850,13 @@ fn mode_bar(ui: &CombatUi) -> Option<(String, Color)> {
                 "  DISCARD   Choose {what} to throw away: this is not a play.   ←/→ select, Enter discards  "
             ),
             theme::BAD,
+        ));
+    }
+    if ui.offered().is_some() {
+        return Some((
+            "  CHOOSE   Take 1 of these cards for this combat.   ←/→ select, Enter takes  "
+                .to_string(),
+            theme::SELECT,
         ));
     }
     None

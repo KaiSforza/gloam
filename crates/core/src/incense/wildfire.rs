@@ -1,4 +1,5 @@
 use super::{Incense, IncenseId, Reach, WILDFIRE_ENEMY_DAMAGE, WILDFIRE_OWN_DAMAGE};
+use crate::character::Character;
 use crate::combat::Combat;
 use crate::event::Combatant;
 
@@ -12,13 +13,16 @@ impl Incense for Wildfire {
         "Wildfire Incense"
     }
     fn description(&self) -> &'static str {
-        "Burn: deal 14 damage to ALL enemies, and 6 to you and Mush."
+        "Burn: deal 14 damage to all enemies and 7 damage to allies."
     }
     fn icon(&self) -> char {
         '\u{f1e2}' // nf-fa-bomb
     }
     fn reach(&self) -> Reach {
         Reach::AllUnits
+    }
+    fn character(&self) -> Option<Character> {
+        Some(Character::Keeper)
     }
     fn weight(&self) -> u32 {
         1

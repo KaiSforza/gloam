@@ -49,6 +49,9 @@ Numbers start at 1, as listed on screen.
 | `choose N`       | most screens  | Take option N: the ancient, rewards, shops, rests,  |
 |                  |               | events, choosing a card to upgrade or remove, the   |
 |                  |               | end of an act or a run.                             |
+| `choose N`       | fight, when   | Take card N (1 to 3) of the three an incense offers |
+|                  | an incense    | (Talon, Mantle, Sigil). Nothing else works until.   |
+|                  | offers 3      |                                                     |
 | `node N`         | map           | Walk to node N of the ones you can reach.           |
 | `play H [T]`     | fight         | Play hand card H, on enemy T when it needs a target |
 |                  |               | (T may be left out when one enemy is alive).        |

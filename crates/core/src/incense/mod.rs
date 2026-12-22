@@ -18,14 +18,17 @@ use crate::combat::Combat;
 use crate::seed::Rng;
 
 mod bloody;
-mod crate_;
 mod fervor;
+mod grace;
 mod hex;
 mod kindred;
 mod life;
+mod mantle;
 mod needle;
 mod seedling;
+mod sigil;
 mod stone;
+mod talon;
 mod venom;
 mod wildfire;
 
@@ -39,7 +42,8 @@ pub const LIFE_HEAL_PERCENT: i32 = 20;
 pub const BLOODY_DAMAGE: i32 = 10;
 pub const KINDRED_HEAL: i32 = 8;
 pub const WILDFIRE_ENEMY_DAMAGE: i32 = 14;
-pub const WILDFIRE_OWN_DAMAGE: i32 = 6;
+pub const WILDFIRE_OWN_DAMAGE: i32 = 7;
+pub const GRACE_DEXTERITY: i32 = 3;
 pub const NEEDLE_DAMAGE: i32 = 20;
 pub const VENOM_POISON: i32 = 10;
 pub const HEX_STACKS: i32 = 3;
@@ -101,7 +105,10 @@ pub enum IncenseId {
     Fervor,
     Life,
     Bloody,
-    Crate,
+    Talon,
+    Mantle,
+    Sigil,
+    Grace,
     Kindred,
     Wildfire,
     Needle,
@@ -111,12 +118,15 @@ pub enum IncenseId {
 }
 
 impl IncenseId {
-    pub const ALL: [IncenseId; 11] = [
+    pub const ALL: [IncenseId; 14] = [
         IncenseId::Stone,
         IncenseId::Fervor,
         IncenseId::Life,
         IncenseId::Bloody,
-        IncenseId::Crate,
+        IncenseId::Talon,
+        IncenseId::Mantle,
+        IncenseId::Sigil,
+        IncenseId::Grace,
         IncenseId::Kindred,
         IncenseId::Wildfire,
         IncenseId::Needle,
@@ -132,7 +142,10 @@ impl IncenseId {
             IncenseId::Fervor => &fervor::Fervor,
             IncenseId::Life => &life::Life,
             IncenseId::Bloody => &bloody::Bloody,
-            IncenseId::Crate => &crate_::Crate,
+            IncenseId::Talon => &talon::Talon,
+            IncenseId::Mantle => &mantle::Mantle,
+            IncenseId::Sigil => &sigil::Sigil,
+            IncenseId::Grace => &grace::Grace,
             IncenseId::Kindred => &kindred::Kindred,
             IncenseId::Wildfire => &wildfire::Wildfire,
             IncenseId::Needle => &needle::Needle,

@@ -1,7 +1,7 @@
 //! Burning, throwing and discarding incense.
 
 use super::*;
-use crate::card::{CardRarity, haunter_starter_deck};
+use crate::card::{CardKind, haunter_starter_deck};
 use crate::character::Character;
 use crate::incense::IncenseId as I;
 
@@ -107,16 +107,41 @@ fn bloody_incense_hurts_every_enemy_through_nothing_but_their_block() {
 }
 
 #[test]
-fn crate_incense_adds_three_cards_of_three_rarities() {
-    let mut c = fight(Character::Haunter, &[LEECH], &[I::Crate]);
-    c.hand.clear();
+fn the_card_incense_offer_three_cards_of_their_kind_and_you_take_one() {
+    for character in Character::ALL {
+        for (id, kind) in [
+            (I::Talon, CardKind::Attack),
+            (I::Mantle, CardKind::Skill),
+            (I::Sigil, CardKind::Power),
+        ] {
+            let mut c = fight(character, &[LEECH], &[id]);
+            c.hand.clear();
+            burn(&mut c, 0).unwrap();
+            let Phase::Choosing { choices } = c.phase else {
+                panic!("{character:?} {id:?} offered nothing");
+            };
+            assert!(choices.iter().all(|x| x.def().kind == kind));
+            assert!(
+                choices[0] != choices[1] && choices[1] != choices[2] && choices[0] != choices[2]
+            );
+            assert_eq!(c.apply(Action::EndTurn), Err(ActionError::WrongPhase));
+            assert_eq!(
+                c.apply(Action::ChooseCard { index: 3 }),
+                Err(ActionError::BadHandIndex)
+            );
+            c.apply(Action::ChooseCard { index: 1 }).unwrap();
+            assert_eq!(c.phase, Phase::PlayerTurn);
+            assert_eq!(c.hand.len(), 1);
+            assert_eq!(c.hand[0].id, choices[1]);
+        }
+    }
+}
+
+#[test]
+fn grace_incense_gives_3_dexterity() {
+    let mut c = fight(Character::Keeper, &[LEECH], &[I::Grace]);
     burn(&mut c, 0).unwrap();
-    assert_eq!(c.hand.len(), 3);
-    let rarities: Vec<CardRarity> = c.hand.iter().map(|x| x.id.rarity()).collect();
-    assert_eq!(
-        rarities,
-        vec![CardRarity::Common, CardRarity::Uncommon, CardRarity::Rare]
-    );
+    assert_eq!(c.player.statuses.get(Status::Dexterity), 3);
 }
 
 #[test]
@@ -147,8 +172,8 @@ fn wildfire_incense_burns_everyone() {
     burn(&mut c, 0).unwrap();
     assert_eq!(c.enemies[0].hp, hp[0] - 14);
     assert_eq!(c.enemies[1].hp, hp[1] - 14);
-    assert_eq!(c.player.hp, 80 - 4, "Block took 2 of the 6");
-    assert_eq!(c.mush().map(|m| m.hp), Some(4));
+    assert_eq!(c.player.hp, 80 - 5, "Block took 2 of the 7");
+    assert_eq!(c.mush().map(|m| m.hp), Some(3));
 }
 
 #[test]

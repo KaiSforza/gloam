@@ -391,6 +391,7 @@ fn main() {
         let discarding = matches!(
             ui.combat.phase,
             gloam_core::combat::Phase::Discarding { .. }
+                | gloam_core::combat::Phase::Choosing { .. }
         );
         if ui.targeting.is_some() || discarding {
             press(&mut app, KeyCode::Enter);

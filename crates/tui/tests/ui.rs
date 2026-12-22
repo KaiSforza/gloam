@@ -1004,6 +1004,68 @@ fn clicking_a_card_plays_it() {
     assert_eq!(ui.combat.player.block, 5);
 }
 
+/// Burn a Talon in the first fight, so that it is offering three cards.
+fn into_choosing(app: &mut App) -> [CardId; 3] {
+    into_fight(app);
+    app.combat.as_mut().unwrap().combat.incense[0] = Some(gloam_core::incense::IncenseId::Talon);
+    app.combat.as_mut().unwrap().use_incense(0);
+    let Phase::Choosing { choices } = app.combat.as_ref().unwrap().combat.phase else {
+        panic!("not choosing");
+    };
+    choices
+}
+
+#[test]
+fn an_offered_card_is_taken_by_key() {
+    let mut app = App::new(seed());
+    let choices = into_choosing(&mut app);
+    let hand = app.combat.as_ref().unwrap().combat.hand.len();
+    let text = render(&mut app);
+    assert!(text.contains("CHOOSE"), "{text}");
+    // Nothing else acts, and Esc does nothing.
+    key(&mut app, KeyCode::Esc);
+    ch(&mut app, 'e');
+    key(&mut app, KeyCode::Enter);
+    let ui = app.combat.as_ref().unwrap();
+    assert_eq!(ui.combat.hand.len(), hand + 1, "Enter takes the first");
+    assert_eq!(ui.combat.hand.last().unwrap().id, choices[0]);
+    // Another round: right moves, a number takes.
+    let mut app = App::new(seed());
+    let choices = into_choosing(&mut app);
+    key(&mut app, KeyCode::Right);
+    key(&mut app, KeyCode::Right);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(
+        app.combat.as_ref().unwrap().combat.hand.last().unwrap().id,
+        choices[2]
+    );
+    let mut app = App::new(seed());
+    let choices = into_choosing(&mut app);
+    ch(&mut app, '2');
+    let ui = app.combat.as_ref().unwrap();
+    assert_eq!(ui.combat.hand.last().unwrap().id, choices[1]);
+    assert_eq!(ui.combat.phase, Phase::PlayerTurn);
+}
+
+#[test]
+fn an_offered_card_is_taken_by_click() {
+    let mut app = App::new(seed());
+    let choices = into_choosing(&mut app);
+    let hand = app.combat.as_ref().unwrap().combat.hand.len();
+    render(&mut app);
+    // The hand and the end-turn button do nothing meanwhile.
+    click_hit(&mut app, Hit::Card(0));
+    click_hit(&mut app, Hit::EndTurn);
+    assert!(matches!(
+        app.combat.as_ref().unwrap().combat.phase,
+        Phase::Choosing { .. }
+    ));
+    click_hit(&mut app, Hit::Offer(1));
+    let ui = app.combat.as_ref().unwrap();
+    assert_eq!(ui.combat.hand.len(), hand + 1);
+    assert_eq!(ui.combat.hand.last().unwrap().id, choices[1]);
+}
+
 #[test]
 fn clicking_a_card_then_an_enemy_attacks_it() {
     let mut app = App::new(seed());
@@ -1102,7 +1164,7 @@ fn bot_step(app: &mut App) -> bool {
         }
         Screen::Combat => {
             let ui = app.combat.as_mut().unwrap();
-            if ui.is_over() || ui.targeting.is_some() {
+            if ui.is_over() || ui.targeting.is_some() || ui.offered().is_some() {
                 key(app, KeyCode::Enter);
             } else {
                 let discarding = matches!(ui.combat.phase, Phase::Discarding { .. });

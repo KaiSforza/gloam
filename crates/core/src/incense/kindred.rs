@@ -1,4 +1,5 @@
 use super::{Incense, IncenseId, KINDRED_HEAL, Reach};
+use crate::character::Character;
 use crate::combat::Combat;
 
 pub struct Kindred;
@@ -18,6 +19,9 @@ impl Incense for Kindred {
     }
     fn reach(&self) -> Reach {
         Reach::AllAllies
+    }
+    fn character(&self) -> Option<Character> {
+        Some(Character::Witch)
     }
     fn weight(&self) -> u32 {
         2

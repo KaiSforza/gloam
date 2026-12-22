@@ -21,17 +21,23 @@ Using an incense costs no energy and no card.
 | Fervor Incense   | Burn: gain 3 Strength for this combat.                       | 60    |
 | Life Incense     | Burn: heal 20% of your max HP.                               | 50    |
 | Bloody Incense   | Burn: deal 10 damage to ALL enemies.                         | 55    |
-| Crate Incense    | Burn: add one random common, uncommon and rare card to hand. | 70    |
-| Kindred Incense  | Burn: you and Mush each heal 8.                              | 45    |
-| Wildfire Incense | Burn: 14 damage to ALL enemies, and 6 to you and Mush.       | 60    |
+| Grace Incense    | Burn: gain 3 Dexterity for this combat.                      | 60    |
+| Talon Incense    | Burn: choose 1 of 3 Attacks to add to your hand this combat. | 70    |
+| Mantle Incense   | Burn: choose 1 of 3 Skills to add to your hand this combat.  | 70    |
+| Sigil Incense    | Burn: choose 1 of 3 Powers to add to your hand this combat.  | 70    |
+| Kindred Incense  | Burn: you and Mush each heal 8. The Witch's only.            | 45    |
+| Wildfire Incense | Burn: 14 damage to ALL enemies, 7 to allies. The Keeper's.   | 60    |
 | Needle Incense   | Throw: deal 20 damage to an enemy.                           | 55    |
-| Venom Incense    | Throw: apply 10 Poison to an enemy (Adder Fang applies).     | 55    |
+| Venom Incense    | Throw: apply 10 Poison to an enemy. The Haunter's only.      | 55    |
 | Hex Incense      | Throw: apply 3 Weak and 3 Vulnerable to an enemy.            | 50    |
 | Seedling Incense | Throw: Grow Mush 8. He has to be out. The Witch's only.      | 45    |
 
 Their damage is not an attack: Strength and Weak don't change it, Block does. Venom
-Incense counts as Poison from a card for relics that change Poison. Crate Incense cards
-are for that combat only.
+Incense counts as Poison from a card for relics that change Poison. Wildfire's damage to
+allies is 7: it hits you too (and Mush, when he is out). The cards that Talon, Mantle and
+Sigil offer come from your character's own card pool, three different ones; the one you
+take is in your hand for that combat only. While the three are offered nothing else can
+be done: no cards, no end of turn, no other incense.
 
 ## Where they come from
 
@@ -55,7 +61,11 @@ incense.
 - Throwing at an enemy asks for a target, like a card does; `Esc` keeps the incense.
 - On the rewards screen an incense is an entry like a card.
 
-The harness has `burn S`, `throw S [T]`, `drop S` and `incense`; see [harness].
+- Talon, Mantle and Sigil show the three cards over the fight: `←`/`→` move, `Enter`, a
+  number `1` to `3` or a click takes one. `Esc` does nothing.
+
+The harness has `burn S`, `throw S [T]`, `drop S`, `incense` and (to take an offered
+card) `choose N`; see [harness].
 
 ## Code
 
@@ -68,6 +78,7 @@ reach, weight, price and what it does. `IncenseId` is the small key a run saves,
 ## Assumptions
 
 Nobody has weighed in on these yet: drop rates, the three slots' keys, the shop stock,
-Seedling being the Witch's only, and the full-belt rule.
+the owners (Venom the Haunter's, Kindred and Seedling the Witch's, Wildfire the Keeper's),
+and the full-belt rule.
 
 [harness]: harness.md

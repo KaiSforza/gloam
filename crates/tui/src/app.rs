@@ -151,6 +151,8 @@ pub enum Hit {
     Energy,
     /// The aiming or discarding message in combat: it blocks what is under it.
     Message,
+    /// One of the three cards an incense offers in combat.
+    Offer(usize),
     /// The last lines of the combat log.
     Log,
     /// The deck count.
@@ -3021,6 +3023,16 @@ impl App {
             }
             return;
         }
+        if ui.offered().is_some() {
+            match code {
+                KeyCode::Left | KeyCode::Char('h') => ui.move_offer(-1),
+                KeyCode::Right | KeyCode::Char('l') => ui.move_offer(1),
+                KeyCode::Char(c @ '1'..='3') => ui.choose(c as usize - '1' as usize),
+                KeyCode::Enter | KeyCode::Char(' ') => ui.choose_selected(),
+                _ => {}
+            }
+            return;
+        }
         if ui.targeting.is_some() {
             match code {
                 KeyCode::Left | KeyCode::Char('h') | KeyCode::Up | KeyCode::Char('k') => {
@@ -3274,7 +3286,9 @@ impl App {
         match self.screen() {
             Screen::Combat => {
                 if let Some(ui) = self.combat.as_mut() {
-                    if ui.targeting.is_some() {
+                    if ui.offered().is_some() {
+                        ui.move_offer(delta);
+                    } else if ui.targeting.is_some() {
                         ui.move_target(delta);
                     } else {
                         ui.move_selection(delta);
@@ -3328,6 +3342,11 @@ impl App {
                     t.cursor = i;
                 }
             }
+            Some(Hit::Offer(i)) => {
+                if let Some(ui) = self.combat.as_mut() {
+                    ui.offer_cursor = i.min(2);
+                }
+            }
             Some(Hit::Choice(i)) | Some(Hit::Node(i)) => self.cursor = i,
             _ => {}
         }
@@ -3348,6 +3367,11 @@ impl App {
             Hit::Enemy(i) => {
                 if let Some(ui) = self.combat.as_mut() {
                     ui.click_enemy(i);
+                }
+            }
+            Hit::Offer(i) => {
+                if let Some(ui) = self.combat.as_mut() {
+                    ui.choose(i);
                 }
             }
             Hit::EndTurn => {

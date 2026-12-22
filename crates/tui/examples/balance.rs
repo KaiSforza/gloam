@@ -99,6 +99,7 @@ fn play_run(mut g: Game, name: &str) {
                         "continue".to_string()
                     }
                     Phase::Discarding { .. } => "discard 1".to_string(),
+                    Phase::Choosing { .. } => "choose 1".to_string(),
                     Phase::PlayerTurn => combat_move(c),
                 }
             }

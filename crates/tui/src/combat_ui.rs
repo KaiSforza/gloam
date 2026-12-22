@@ -31,6 +31,8 @@ pub struct CombatUi {
     /// no card is lifted and the whole hand rests.
     pub focused: bool,
     pub targeting: Option<Targeting>,
+    /// Which of the three offered cards is highlighted while choosing.
+    pub offer_cursor: usize,
     pub log: Vec<String>,
     /// The kind in each enemy slot as the log last left it, so a line about a hit is
     /// worded with who was hit, not whoever took the slot afterwards.
@@ -203,6 +205,7 @@ impl CombatUi {
             selected: 0,
             focused: false,
             targeting: None,
+            offer_cursor: 0,
             log: vec![format!("{} bars the way.", encounter.name())],
             slot_kinds: Vec::new(),
             events: Vec::new(),
@@ -264,6 +267,32 @@ impl CombatUi {
         self.focused = true;
     }
 
+    /// The three cards an incense offers, while the player is choosing one.
+    pub fn offered(&self) -> Option<[gloam_core::card::CardId; 3]> {
+        match self.combat.phase {
+            Phase::Choosing { choices } => Some(choices),
+            _ => None,
+        }
+    }
+
+    pub fn move_offer(&mut self, delta: i32) {
+        self.offer_cursor = (self.offer_cursor as i32 + delta).clamp(0, 2) as usize;
+    }
+
+    pub fn choose_selected(&mut self) {
+        self.choose(self.offer_cursor);
+    }
+
+    /// Take the offered card at `index`.
+    pub fn choose(&mut self, index: usize) {
+        self.targeting = None;
+        if self.offered().is_none() || index > 2 {
+            return;
+        }
+        self.offer_cursor = 0;
+        self.run(Action::ChooseCard { index });
+    }
+
     pub fn play_selected(&mut self) {
         self.play(self.selected);
     }
@@ -323,6 +352,10 @@ impl CombatUi {
         if matches!(self.combat.phase, Phase::Discarding { .. }) {
             self.log
                 .push("! Choose a card to discard first.".to_string());
+            return;
+        }
+        if self.offered().is_some() {
+            self.log.push("! Choose a card to take first.".to_string());
             return;
         }
         self.run(Action::EndTurn);

@@ -25,6 +25,9 @@ fn next_command(g: &Game) -> String {
             ) {
                 return "discard 1".into();
             }
+            if ui.offered().is_some() {
+                return "choose 1".into();
+            }
             let n = (0..ui.combat.hand.len()).find(|&i| ui.combat.can_play(i));
             match n {
                 Some(i) => format!("play {} 1", i + 1),
@@ -253,6 +256,42 @@ fn a_card_to_discard_and_a_card_to_play_are_told_apart() {
     assert_eq!(g.app.combat.as_ref().unwrap().combat.hand.len(), hand);
     g.apply("discard 1").unwrap();
     assert_eq!(g.app.combat.as_ref().unwrap().combat.hand.len(), hand - 1);
+}
+
+#[test]
+fn an_incense_that_offers_cards_waits_for_choose() {
+    use gloam_core::incense::IncenseId;
+    let mut g = Game::new(seed(), Character::Haunter);
+    g.apply("choose 1").unwrap();
+    g.apply("node 1").unwrap();
+    g.app.combat.as_mut().unwrap().combat.incense[0] = Some(IncenseId::Talon);
+    let hand = g.app.combat.as_ref().unwrap().combat.hand.len();
+    g.apply("burn 1").unwrap();
+    let v = g.view();
+    assert!(v.contains("Do: choose N (1-3)"), "{v}");
+    assert!(v.contains("Offered"), "{v}");
+    for cmd in [
+        "end",
+        "end anyway",
+        "play 1",
+        "discard 1",
+        "burn 2",
+        "drop 1",
+    ] {
+        let e = g.apply(cmd).unwrap_err();
+        assert!(e.contains("choose a card first: choose N"), "{cmd}: {e}");
+    }
+    assert!(g.apply("choose 4").is_err());
+    let gloam_core::combat::Phase::Choosing { choices } =
+        g.app.combat.as_ref().unwrap().combat.phase
+    else {
+        panic!("not choosing");
+    };
+    g.apply("choose 2").unwrap();
+    let c = &g.app.combat.as_ref().unwrap().combat;
+    assert_eq!(c.hand.len(), hand + 1);
+    assert_eq!(c.hand.last().unwrap().id, choices[1]);
+    assert!(!g.view().contains("Offered"));
 }
 
 #[test]

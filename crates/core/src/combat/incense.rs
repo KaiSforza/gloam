@@ -1,7 +1,7 @@
 //! What burning, throwing and discarding incense does in a fight.
 
 use super::{ActionError, Combat, Phase};
-use crate::card::{CardId, CardRarity};
+use crate::card::{CardId, CardKind};
 use crate::event::{Combatant, Event};
 use crate::incense::Reach;
 
@@ -83,13 +83,30 @@ impl Combat {
         }
     }
 
-    /// A random card of `rarity` from the character's pool.
-    pub(crate) fn random_card_of(&mut self, rarity: CardRarity) -> Option<CardId> {
-        let pool = CardId::of_rarity(rarity, self.character?);
-        if pool.is_empty() {
-            return None;
+    /// Offer three different cards of `kind` from the character's pool; the player takes
+    /// one into their hand for this combat.
+    pub(crate) fn offer_cards(&mut self, kind: CardKind) {
+        let Some(character) = self.character else {
+            return;
+        };
+        let mut pool: Vec<CardId> = CardId::reward_pool_for(character)
+            .into_iter()
+            .filter(|c| c.def().kind == kind)
+            .collect();
+        self.rng_shuffle.shuffle(&mut pool);
+        if let [a, b, c, ..] = pool[..] {
+            self.phase = Phase::Choosing { choices: [a, b, c] };
         }
-        let at = self.rng_shuffle.below(pool.len() as u32) as usize;
-        Some(pool[at])
+    }
+
+    /// Take one of the cards an incense offered.
+    pub(super) fn choose_offered_card(&mut self, index: usize) -> Result<(), ActionError> {
+        let Phase::Choosing { choices } = self.phase else {
+            return Err(ActionError::WrongPhase);
+        };
+        let card = *choices.get(index).ok_or(ActionError::BadHandIndex)?;
+        self.phase = Phase::PlayerTurn;
+        self.add_to_hand(card);
+        Ok(())
     }
 }

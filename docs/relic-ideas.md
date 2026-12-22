@@ -41,9 +41,9 @@ is spent when taken. Banked, not built: Reliquary Key (below).
 - **Reliquary Key:** banked for later. After an elite, choose 1 of 3 relics instead of
   getting 1. You called it too strong. A weaker form from your notes: shop relics can be
   re-rolled once.
-- **Crate of Odds:** dropped as a relic. It moves to Incense (see `ideas.md`) as Crate
-  Incense: add 3 random cards to your hand for that combat, one common, one uncommon,
-  one rare.
+- **Crate of Odds:** dropped as a relic. It moved to Incense (see `ideas.md`) as Crate
+  Incense, which is now Talon, Mantle and Sigil Incense: choose 1 of 3 Attacks, Skills
+  or Powers to add to your hand for that combat.
 - **Crucible's old form:** upgrading an ancient relic. Replaced by the starter swap
   above, which needs far less work.
 

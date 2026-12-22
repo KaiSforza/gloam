@@ -10,7 +10,7 @@
 //! - in a fight: `play H [T]`, `discard H`, `burn S`, `throw S [T]`, `end`, `continue`
 //!   (once it is over);
 //! - on the map: `node N`;
-//! - everywhere else: `choose N`;
+//! - everywhere else: `choose N` (also in a fight, when an incense offers 3 cards);
 //! - incense, any time but the enemies' turn: `drop S`;
 //! - looking only: `deck`, `relics`, `incense`, `piles`, `map`, `log [N]`, `help`.
 
@@ -52,7 +52,8 @@ seed and commands):
   continue     leave a finished fight
   node N       go to map node N
   choose N     pick option N on any other screen (rewards, shops, rests, events,
-               the ancient, choosing a card, ...)
+               the ancient, choosing a card, ...), or in a fight when an incense
+               offers 3 cards: take card N (1-3)
   burn S       burn the incense in slot S (it works on you, or on everyone it
                reaches), in a fight on your turn
   throw S [T]  throw the incense in slot S at enemy T (or at Mush, if it is aimed
@@ -179,6 +180,15 @@ impl Game {
                     .map_err(|_| format!("{w:?} is not a number"))
             })
             .collect::<Result<_, _>>()?;
+        if self
+            .app
+            .combat
+            .as_ref()
+            .is_some_and(|ui| ui.offered().is_some())
+            && words.first() != Some(&"choose")
+        {
+            return Err("choose a card first: choose N".into());
+        }
         let before_log = self.app.combat.as_ref().map(|ui| ui.log.len());
         let before_intents = self.intents();
         self.app.notice = None;
@@ -496,6 +506,13 @@ impl Game {
     }
 
     fn choose(&mut self, n: usize) -> Result<(), String> {
+        if let Some(ui) = self.app.combat.as_mut().filter(|ui| ui.offered().is_some()) {
+            if n == 0 || n > 3 {
+                return Err("card 1 to 3".into());
+            }
+            ui.choose(n - 1);
+            return Ok(());
+        }
         let screen = self.app.screen();
         if matches!(screen, Screen::Combat | Screen::Map) {
             return Err(match screen {
@@ -873,6 +890,25 @@ fn combat_text(ui: &CombatUi) -> Vec<String> {
         c.discard.len(),
         c.exhaust.len()
     ));
+    if let Phase::Choosing { choices } = c.phase {
+        out.push("Offered (take one for this combat):".into());
+        for (i, id) in choices.into_iter().enumerate() {
+            let def = id.def();
+            let cost = if def.x_cost || def.unplayable {
+                def.cost_label()
+            } else {
+                def.cost.to_string()
+            };
+            out.push(format!(
+                " {}. {} [{}] {}: {}",
+                i + 1,
+                def.display_name(),
+                cost,
+                kind_word(def.kind),
+                plain(&def.segments(&p.statuses, None)),
+            ));
+        }
+    }
     out.push(match c.phase {
         Phase::PlayerTurn if c.incense.iter().any(Option::is_some) => {
             "Do: play H [T], burn S, throw S [T], drop S, end".into()
@@ -881,6 +917,7 @@ fn combat_text(ui: &CombatUi) -> Vec<String> {
         Phase::Discarding { count } => {
             format!("Discard {count} more card(s): discard H")
         }
+        Phase::Choosing { .. } => "Do: choose N (1-3)".into(),
         Phase::Won => "VICTORY. Do: continue".into(),
         Phase::Lost => "DEFEAT. Do: continue".into(),
     });

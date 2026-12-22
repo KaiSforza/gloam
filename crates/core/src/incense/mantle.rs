@@ -1,21 +1,21 @@
 use super::{Incense, IncenseId, Reach};
-use crate::card::CardRarity;
+use crate::card::CardKind;
 use crate::combat::Combat;
 
-pub struct Crate;
+pub struct Mantle;
 
-impl Incense for Crate {
+impl Incense for Mantle {
     fn id(&self) -> IncenseId {
-        IncenseId::Crate
+        IncenseId::Mantle
     }
     fn name(&self) -> &'static str {
-        "Crate Incense"
+        "Mantle Incense"
     }
     fn description(&self) -> &'static str {
-        "Burn: add 3 random cards to your hand for this combat: one common, one uncommon, one rare."
+        "Burn: choose 1 of 3 Skills to add to your hand for this combat."
     }
     fn icon(&self) -> char {
-        '\u{f187}' // nf-fa-archive
+        '\u{f132}' // nf-fa-shield
     }
     fn reach(&self) -> Reach {
         Reach::Yourself
@@ -28,10 +28,6 @@ impl Incense for Crate {
     }
 
     fn take_effect(&self, c: &mut Combat, _enemy: Option<usize>) {
-        for rarity in [CardRarity::Common, CardRarity::Uncommon, CardRarity::Rare] {
-            if let Some(card) = c.random_card_of(rarity) {
-                c.add_to_hand(card);
-            }
-        }
+        c.offer_cards(CardKind::Skill);
     }
 }

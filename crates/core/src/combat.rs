@@ -55,6 +55,10 @@ pub enum Phase {
     Discarding {
         count: u32,
     },
+    /// An incense offers three cards; the player picks one to add to their hand.
+    Choosing {
+        choices: [CardId; 3],
+    },
     Won,
     Lost,
 }
@@ -77,6 +81,10 @@ pub enum Action {
     /// Throw the incense in `slot` away unused.
     DiscardIncense {
         slot: usize,
+    },
+    /// Take the card at `index` of the three an incense offered.
+    ChooseCard {
+        index: usize,
     },
     EndTurn,
 }
@@ -669,6 +677,7 @@ impl Combat {
             Action::Discard { hand_index } => self.discard_choice(hand_index)?,
             Action::UseIncense { slot, target } => self.use_incense(slot, target)?,
             Action::DiscardIncense { slot } => self.discard_incense(slot)?,
+            Action::ChooseCard { index } => self.choose_offered_card(index)?,
             Action::EndTurn => self.end_turn()?,
         }
         Ok(mem::take(&mut self.events))

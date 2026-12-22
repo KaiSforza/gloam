@@ -1,4 +1,5 @@
 use super::{Incense, IncenseId, Reach, VENOM_POISON};
+use crate::character::Character;
 use crate::combat::Combat;
 use crate::event::Combatant;
 use crate::status::Status;
@@ -20,6 +21,9 @@ impl Incense for Venom {
     }
     fn reach(&self) -> Reach {
         Reach::Enemy
+    }
+    fn character(&self) -> Option<Character> {
+        Some(Character::Haunter)
     }
     fn weight(&self) -> u32 {
         2
