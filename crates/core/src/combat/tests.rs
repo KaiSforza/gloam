@@ -3583,6 +3583,32 @@ fn summoned_enemies_are_minions_and_flee_when_the_last_other_enemy_falls() {
 }
 
 #[test]
+fn mother_mire_dying_does_not_scare_off_her_opening_leeches() {
+    let mut c = boss_fight();
+    c.enemies[1].hp = 1;
+    c.enemies[1].block = 0;
+    set_hand(&mut c, &[CardId::Cut]);
+    play(&mut c, 0, Some(1));
+    assert!(!c.enemies[1].is_alive());
+    assert!(
+        !c.is_over(),
+        "the opening Leeches are no minions; they fight on"
+    );
+    assert!(c.enemies[0].is_alive() && c.enemies[2].is_alive());
+    assert_eq!(c.enemies[0].statuses.get(Status::Minion), 0);
+
+    // Once they fall too, the fight is won.
+    c.enemies[0].hp = 1;
+    c.enemies[2].hp = 1;
+    c.enemies[0].block = 0;
+    c.enemies[2].block = 0;
+    set_hand(&mut c, &[CardId::Cut, CardId::Cut]);
+    play(&mut c, 0, Some(0));
+    play(&mut c, 0, Some(2));
+    assert_eq!(c.phase, Phase::Won);
+}
+
+#[test]
 fn spore_splits_are_not_minions() {
     let mut c = fight(&[EnemyKind::SporeCluster]);
     c.enemies[0].hp = 1;
