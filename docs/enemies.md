@@ -262,7 +262,7 @@ The Ashfall's new enemies:
 | Smoke Drake       | 58-64   | Smog (Weak + 2 Haze), Tail (14), Breath (9 x2)         |
 | Glass Golem       | 44-50   | Splinter (5 x3), Shatter (14), Mend (8 Block, +1 Ward) |
 | Obsidian Sentinel | 140-150 | Guard (+4 Thorns), Slash (22), Shatter (10 x2)         |
-| The Slag Titan    | 275-285 | Molten Fist, Forge Armor, Quake (9 x3), Meltdown (36)  |
+| The Slag Titan    | 275-285 | Molten Fist, Forge Armor, Quake (9 x3), Meltdown (29)  |
 
 The new groups:
 

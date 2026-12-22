@@ -64,7 +64,7 @@ impl EnemySpec for SlagTitan {
                 s.damage(9, 3).apply(Status::Vulnerable, 1);
             }),
             MoveDef::new("Meltdown", |s| {
-                s.damage(36, 1).add_to_discard(CardId::Burn, 3);
+                s.damage(29, 1).add_to_discard(CardId::Burn, 3);
             }),
         ];
         MOVES
