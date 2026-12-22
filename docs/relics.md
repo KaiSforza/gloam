@@ -178,7 +178,7 @@ the live list. Ideas not yet built are in [relic-ideas][ideas].
 - **Banked Ember:** the first card that would be exhausted goes to the discard pile
   instead, with no exhaust trigger. It never saves a Status or Curse card, and the Ember
   stays unspent until a real card is saved.
-- **Mortuary Bell:** a Status card (Burn, Gnaw) exhausts the moment it is drawn, so it
+- **Mortuary Bell:** a Status card (Burn; not a Curse like Gnaw) exhausts the moment it is drawn, so it
   also triggers the exhaust relics above.
 - **Pewter Rod:** shaves each attack hit (and Thorns, and Burn) by 1 after your Block, and
   before Mush takes the rest. Poison and HP loss are not hits.

@@ -12,7 +12,7 @@ impl Relic for MortuaryBell {
         "Mortuary Bell"
     }
     fn description(&self) -> &'static str {
-        "Status cards you draw (Burn, Gnaw) are exhausted at once."
+        "Status cards you draw (Burn) are exhausted at once. Curses, like Gnaw, are not."
     }
     fn rarity(&self) -> Rarity {
         Rarity::Common
