@@ -27,6 +27,7 @@ pub mod drowned_warden;
 pub mod funeral_procession;
 pub mod gale_flight;
 pub mod ghoul_feast;
+pub mod golem_and_imp;
 pub mod graveside;
 pub mod hags_circle;
 pub mod hailstorm;
@@ -47,6 +48,7 @@ pub mod pallbearers;
 pub mod pilgrims_procession;
 pub mod reliquary;
 pub mod sextons_wake;
+pub mod shade_and_wisp;
 pub mod sheet_and_penitent;
 pub mod slag_titan;
 pub mod smokestack;
@@ -104,6 +106,8 @@ pub enum EncounterId {
     BarrowWatch,
     OssuaryKnightEnc,
     MortsafeEnc,
+    ShadeAndWisp,
+    GolemAndImp,
     Pallbearers,
     SextonsWake,
     // Ashweather's: the ashfall.
@@ -141,7 +145,7 @@ pub enum EncounterId {
 use EncounterId as E;
 
 impl EncounterId {
-    pub const ALL: [EncounterId; 51] = [
+    pub const ALL: [EncounterId; 53] = [
         E::LeechPair,
         E::WispSwarm,
         E::HoundAndWisp,
@@ -164,6 +168,8 @@ impl EncounterId {
         E::BarrowWatch,
         E::OssuaryKnightEnc,
         E::MortsafeEnc,
+        E::ShadeAndWisp,
+        E::GolemAndImp,
         E::Pallbearers,
         E::SextonsWake,
         E::Ashfall,
@@ -206,6 +212,7 @@ impl EncounterId {
                 E::CrawlerAndWraith,
                 E::BruteAndMidges,
                 E::WraithVigil,
+                E::ShadeAndWisp,
             ],
             Ancient::Gravewarden => &[
                 E::WidowsWeb,
@@ -228,6 +235,7 @@ impl EncounterId {
                 E::GaleFlight,
                 E::HagsCircle,
                 E::Smokestack,
+                E::GolemAndImp,
             ],
         }
     }
@@ -295,6 +303,8 @@ impl EncounterId {
             E::BarrowWatch => &barrow_watch::BarrowWatch,
             E::OssuaryKnightEnc => &ossuary_knight::OssuaryKnightEnc,
             E::MortsafeEnc => &mortsafe::MortsafeEnc,
+            E::ShadeAndWisp => &shade_and_wisp::ShadeAndWisp,
+            E::GolemAndImp => &golem_and_imp::GolemAndImp,
             E::Pallbearers => &pallbearers::Pallbearers,
             E::SextonsWake => &sextons_wake::SextonsWake,
             E::Ashfall => &ashfall::Ashfall,

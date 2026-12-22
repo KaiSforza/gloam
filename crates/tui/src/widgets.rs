@@ -421,6 +421,18 @@ pub fn enemy_palette(kind: EnemyKind) -> EnemyPalette {
             (244, 230, 170),
             (150, 255, 220),
         ),
+        EnemyKind::ReedShade => p(
+            (150, 190, 150),
+            (86, 120, 92),
+            (210, 240, 190),
+            (190, 255, 160),
+        ),
+        EnemyKind::GlassGolem => p(
+            (120, 124, 150),
+            (70, 72, 96),
+            (200, 210, 255),
+            (255, 150, 90),
+        ),
         EnemyKind::Mortsafe => p(
             (150, 156, 164),
             (98, 104, 114),

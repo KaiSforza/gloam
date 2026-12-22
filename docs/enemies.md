@@ -24,6 +24,7 @@ to the end of the Mother Mire section are act 1. All enemies and groups are buil
 | Candle Wraith  | 18-22 | Hex (4 Block + Frail), Rake (3 x2)  | Frail, multi-hit        |
 | Tallow Brute   | 38-44 | Cleave (11), Roar (8 Block, +1 Str) | A big hitter            |
 | Mire Midge     | 6-9   | Sting (3), Drone (Weak)             | Crowds of four          |
+| Reed Shade     | 13-17 | Lash (6), Snare (3 + Weak)          | Ward 1 from the start   |
 
 - **Lantern Toad:** Croak gives every *other* living enemy 1 Strength and the toad 6
   Block. It never croaks twice in a row.
@@ -76,6 +77,7 @@ group: the Toad's Strength on a multi-hit Hound was too dangerous.
 | Midge Cloud          | easy   | 4 Mire Midges                               |
 | Brute and Midges     | normal | Mire Midge, Tallow Brute, Mire Midge        |
 | Wraith Vigil         | normal | Candle Wraith, Marsh Crawler, Candle Wraith |
+| Shade and Wisp       | normal | Reed Shade + Bog Wisp                       |
 | The Drowned Warden   | elite  | The Drowned Warden, alone                   |
 | Twin Bells           | elite  | 2 Twin Bells                                |
 | The Hexed Stag       | elite  | The Hexed Stag, alone                       |
@@ -150,6 +152,9 @@ Library says which fights an enemy turns up in.
   King, the second Crawler opens with Heave, so only one Crawler heaves on Entomb turn.
 - **Wake Mourner:** Wail strengthens its allies. It is the one to kill first.
 - **Pallbearers:** two of them. Each Dirge hardens and strengthens the other.
+- **Reed Shade and Glass Golem:** these two begin the fight with a **Ward** (1 and 2): the
+  first hits from your cards or Mush do 1 damage each, so open with cheap hits. The Glass
+  Golem mends one Ward back on every third move. Both come in small groups (two).
 - **Ossuary Knight:** a fixed cycle: Raise Shield, Cleave, Flurry.
 - **The Mortsafe:** a fixed cycle: Lock, Rattle, Crush. Lock gives it **Ward 2**: the
   next two hits from your cards or Mush do only 1 damage each, and each hit uses up one
@@ -242,17 +247,18 @@ The Barrow's new enemies:
 
 The Ashfall's new enemies:
 
-| Enemy             | HP      | Moves                                                 |
-| ----------------- | ------- | ----------------------------------------------------- |
-| Ember Imp         | 24-28   | Spark (6), Cackle (+1 Str, adds Burn)                 |
-| Slag Beetle       | 54-60   | Armor (14 Block, +2 Thorns), Ram (16)                 |
-| Gale Harrier      | 38-44   | Screech (Frail 2 + Vuln), Dive (6 x3)                 |
-| Soot Hag          | 44-50   | Hex (Frail 1 + Weak 1), Claw (12)                     |
-| Charred Zealot    | 48-54   | Fervor (Ritual 2), Smite (9)                          |
-| Static Wisp       | 22-26   | Charge (6 Block, allies +2 Str), Zap (5 x2)           |
-| Smoke Drake       | 58-64   | Smog (Weak + 2 Haze), Tail (14), Breath (9 x2)        |
-| Obsidian Sentinel | 140-150 | Guard (+4 Thorns), Slash (22), Shatter (10 x2)        |
-| The Slag Titan    | 275-285 | Molten Fist, Forge Armor, Quake (9 x3), Meltdown (36) |
+| Enemy             | HP      | Moves                                                  |
+| ----------------- | ------- | ------------------------------------------------------ |
+| Ember Imp         | 24-28   | Spark (6), Cackle (+1 Str, adds Burn)                  |
+| Slag Beetle       | 54-60   | Armor (14 Block, +2 Thorns), Ram (16)                  |
+| Gale Harrier      | 38-44   | Screech (Frail 2 + Vuln), Dive (6 x3)                  |
+| Soot Hag          | 44-50   | Hex (Frail 1 + Weak 1), Claw (12)                      |
+| Charred Zealot    | 48-54   | Fervor (Ritual 2), Smite (9)                           |
+| Static Wisp       | 22-26   | Charge (6 Block, allies +2 Str), Zap (5 x2)            |
+| Smoke Drake       | 58-64   | Smog (Weak + 2 Haze), Tail (14), Breath (9 x2)         |
+| Glass Golem       | 44-50   | Splinter (5 x3), Shatter (14), Mend (8 Block, +1 Ward) |
+| Obsidian Sentinel | 140-150 | Guard (+4 Thorns), Slash (22), Shatter (10 x2)         |
+| The Slag Titan    | 275-285 | Molten Fist, Forge Armor, Quake (9 x3), Meltdown (36)  |
 
 The new groups:
 
@@ -270,6 +276,7 @@ The new groups:
 | Gale Flight       | normal | Gale Harrier, Gale Harrier, Ember Imp        |
 | Hag's Circle      | normal | Soot Hag, Charred Zealot, Soot Hag           |
 | Smokestack        | normal | Smoke Drake + Charred Zealot                 |
+| Golem and Imp     | normal | Glass Golem + Ember Imp                      |
 | Obsidian Sentinel | elite  | Obsidian Sentinel, alone                     |
 | The Slag Titan    | boss   | Cinder Hound, The Slag Titan, Cinder Hound   |
 | The Lampwright    | boss   | Bog Wisp, The Lampwright, Bog Wisp           |

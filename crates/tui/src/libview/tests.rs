@@ -174,7 +174,7 @@ fn each_place_has_a_full_cast() {
             f.apply().len()
         };
         // The Spore Cluster's Sporeling is one of the Mire's.
-        assert!((10..=13).contains(&count(RoomKind::Normal)), "{a:?}");
+        assert!((10..=15).contains(&count(RoomKind::Normal)), "{a:?}");
         // Three elites in the Mire and the Ashfall, four in the Barrow (the Mortsafe).
         let elites = if a == Ancient::Gravewarden { 4 } else { 3 };
         assert_eq!(count(RoomKind::Elite), elites, "{a:?}");

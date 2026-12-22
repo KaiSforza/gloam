@@ -200,6 +200,16 @@ pub struct Combat {
     pub(crate) events: Vec<Event>,
 }
 
+/// The statuses an enemy of this kind starts a fight with (a Ward, for the ones that begin
+/// warded).
+fn start_statuses(kind: EnemyKind) -> Statuses {
+    let mut statuses = Statuses::default();
+    for &(status, amount) in kind.start_statuses() {
+        statuses.add(status, amount);
+    }
+    statuses
+}
+
 /// Outgoing attack damage after Strength, Weak and the target's Vulnerable.
 pub fn calc_attack(base: i32, attacker: &Statuses, defender: &Statuses) -> i32 {
     let d = (base + attacker.get(Status::Strength)).max(0);
@@ -377,7 +387,7 @@ impl Combat {
                     hp,
                     max_hp: hp,
                     block: 0,
-                    statuses: Statuses::default(),
+                    statuses: start_statuses(kind),
                     intent: kind.opening_move(lineup, slot, &mut rng_ai),
                     turns: 0,
                     stolen: None,
@@ -1538,7 +1548,7 @@ impl Combat {
                 hp,
                 max_hp: hp,
                 block: 0,
-                statuses: Statuses::default(),
+                statuses: start_statuses(kind),
                 intent: kind.first_move(&mut self.rng_ai),
                 turns: 0,
                 stolen: None,

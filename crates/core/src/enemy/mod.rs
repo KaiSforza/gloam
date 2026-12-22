@@ -4,7 +4,7 @@ use crate::card::Card;
 use crate::combat::Combat;
 use crate::effect::{Effect, Script};
 use crate::seed::Rng;
-use crate::status::Statuses;
+use crate::status::{Status, Statuses};
 
 pub mod ash_wretch;
 pub mod ashen_tempest;
@@ -22,6 +22,7 @@ pub mod coffin_mimic;
 pub mod drowned_warden;
 pub mod ember_imp;
 pub mod gale_harrier;
+pub mod glass_golem;
 pub mod grave_digger;
 pub mod gravel_ghoul;
 pub mod gutter_rat;
@@ -39,6 +40,7 @@ pub mod mother_mire;
 pub mod obsidian_sentinel;
 pub mod ossuary_knight;
 pub mod pallbearer;
+pub mod reed_shade;
 pub mod reliquary;
 pub mod rot_hound;
 pub mod sexton;
@@ -98,6 +100,8 @@ pub enum EnemyKind {
     WakeMourner,
     OssuaryKnight,
     Mortsafe,
+    ReedShade,
+    GlassGolem,
     Pallbearer,
     Sexton,
     SootSprite,
@@ -190,6 +194,10 @@ pub trait EnemySpec: Send + Sync {
     fn blurb(&self) -> &'static str;
     /// Inclusive starting HP range.
     fn hp_range(&self) -> (i32, i32);
+    /// Statuses it starts the fight with (a Ward, for the ones that begin warded).
+    fn start_statuses(&self) -> &'static [(Status, i32)] {
+        &[]
+    }
     /// The portrait, as box-drawing and block characters. Elites are a little taller
     /// and bosses taller still; the rest are six lines.
     fn art(&self) -> &'static [&'static str];
@@ -235,7 +243,7 @@ pub fn phase_for(hp: i32, max_hp: i32) -> u8 {
 }
 
 impl EnemyKind {
-    pub const ALL: [EnemyKind; 51] = [
+    pub const ALL: [EnemyKind; 53] = [
         EnemyKind::MireLeech,
         EnemyKind::BogWisp,
         EnemyKind::RotHound,
@@ -259,6 +267,8 @@ impl EnemyKind {
         EnemyKind::WakeMourner,
         EnemyKind::OssuaryKnight,
         EnemyKind::Mortsafe,
+        EnemyKind::ReedShade,
+        EnemyKind::GlassGolem,
         EnemyKind::Pallbearer,
         EnemyKind::Sexton,
         EnemyKind::SootSprite,
@@ -315,6 +325,8 @@ impl EnemyKind {
             EnemyKind::WakeMourner => &wake_mourner::WakeMourner,
             EnemyKind::OssuaryKnight => &ossuary_knight::OssuaryKnight,
             EnemyKind::Mortsafe => &mortsafe::Mortsafe,
+            EnemyKind::ReedShade => &reed_shade::ReedShade,
+            EnemyKind::GlassGolem => &glass_golem::GlassGolem,
             EnemyKind::Pallbearer => &pallbearer::Pallbearer,
             EnemyKind::Sexton => &sexton::Sexton,
             EnemyKind::SootSprite => &soot_sprite::SootSprite,
@@ -365,6 +377,11 @@ impl EnemyKind {
     /// Inclusive starting HP range.
     pub fn hp_range(self) -> (i32, i32) {
         self.spec().hp_range()
+    }
+
+    /// The statuses it starts a fight with.
+    pub fn start_statuses(self) -> &'static [(Status, i32)] {
+        self.spec().start_statuses()
     }
 
     /// The boss icon for the map, if it is a boss.

@@ -2695,6 +2695,40 @@ fn a_warded_enemys_damage_preview_reads_1() {
 }
 
 #[test]
+fn some_enemies_start_the_fight_warded() {
+    let c = fight(&[EnemyKind::ReedShade, EnemyKind::BogWisp]);
+    assert_eq!(c.enemies[0].statuses.get(Status::Ward), 1);
+    assert_eq!(c.enemies[1].statuses.get(Status::Ward), 0);
+    let c = fight(&[EnemyKind::GlassGolem, EnemyKind::EmberImp]);
+    assert_eq!(c.enemies[0].statuses.get(Status::Ward), 2);
+    assert_eq!(c.enemies[1].statuses.get(Status::Ward), 0);
+}
+
+#[test]
+fn the_first_hit_on_a_reed_shade_does_1_and_the_next_is_full() {
+    let mut c = fight(&[EnemyKind::ReedShade]);
+    let hp = c.enemies[0].hp;
+    set_hand(&mut c, &[CardId::Cut, CardId::Cut]);
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, hp - 1);
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, hp - 1 - 6);
+}
+
+#[test]
+fn a_glass_golem_mends_a_ward_on_its_third_move() {
+    let mut c = fight(&[EnemyKind::GlassGolem]);
+    c.enemies[0].statuses.add(Status::Ward, -2);
+    assert_eq!(c.enemies[0].intent, crate::enemy::glass_golem::SPLINTER);
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.enemies[0].intent, crate::enemy::glass_golem::SHATTER);
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.enemies[0].intent, crate::enemy::glass_golem::MEND);
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.enemies[0].statuses.get(Status::Ward), 1);
+}
+
+#[test]
 fn the_mortsafe_locks_first_and_wards_itself_for_two_hits() {
     let mut c = fight(&[EnemyKind::Mortsafe]);
     assert_eq!(c.enemies[0].intent, crate::enemy::mortsafe::LOCK);
