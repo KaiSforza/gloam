@@ -10,7 +10,7 @@ impl StatusSpec for Spore {
         "Spore"
     }
     fn explain(&self) -> &'static str {
-        "A Mush hit adds all Spore to its base damage, then halves Spore, rounded down. Spore does not tick or decay."
+        "Adds all Spore to each hit of Mush's attacks and of the Witch's card attacks on this enemy. Then Mush's hit, or the card's attack, halves Spore, rounded down. Spore does not tick or decay."
     }
     fn glyph(&self) -> char {
         '󰂵'

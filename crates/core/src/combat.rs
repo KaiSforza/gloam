@@ -1217,13 +1217,15 @@ impl Combat {
             }
             Effect::Damage { amount, hits } => {
                 for &t in targets {
+                    // Spore adds to every hit, read once; it halves after the last.
+                    let spore = self.enemies[t].statuses.get(Status::Spore);
                     for _ in 0..hits {
                         if !self.enemies[t].is_alive() {
                             break;
                         }
                         let extra = self.bonus_damage;
                         let d = calc_attack(
-                            amount + extra,
+                            amount + extra + spore,
                             &self.player.statuses,
                             &self.enemies[t].statuses,
                         );
@@ -1236,6 +1238,9 @@ impl Combat {
                         if self.player.hp <= 0 {
                             return;
                         }
+                    }
+                    if spore > 0 && self.enemies[t].is_alive() {
+                        self.apply_status(Combatant::Enemy(t), Status::Spore, spore / 2 - spore);
                     }
                     self.recoil_on_mush(t);
                 }

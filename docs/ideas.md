@@ -20,17 +20,6 @@ and be fairly rare, so they can be strong. Open questions:
 - A third colour in the card pool and the library, and a "no character" filter.
 - Which ones are too strong for a starter deck but fine as a late find?
 
-## The Witch's Spore
-
-Spore should also add to the damage of the Witch's own attacks, not only to Mush's hits.
-That fixes one of her problems: with enough Spore she works without a healthy Mush, since
-Stem and Spore Shot would grow too. Open questions:
-
-- Does her own attack spend (halve) the Spore like Mush's hit does? If not, it is free
-  damage on every hit and may be too much.
-- Does it apply to every hit of a multi-hit card?
-- Spore Sieve, Nightcap, Puffball and Fairy Ring need a second look if it does.
-
 ## More Witch cards (saved)
 
 Left over from the first batch (Deep Roots, Needle Rot, Pustule and Moss Shield are built):

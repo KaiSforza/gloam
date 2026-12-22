@@ -129,10 +129,10 @@ pub fn describe(kinds: &[EnemyKind], event: &Event) -> Option<String> {
             delta,
             total,
         } => {
-            // Spore only goes down when Mush's hit spends half of it.
+            // Spore only goes down when an attack spends half of it.
             if *status == Status::Spore && *delta < 0 {
                 return Some(format!(
-                    "{}: {delta} Spore (Mush's hit spent half of {}).",
+                    "{}: {delta} Spore (the attack spent half of {}).",
                     who(kinds, *w),
                     total - delta
                 ));

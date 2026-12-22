@@ -328,7 +328,7 @@ impl CardDef {
             Effect::HealMushFully => vec![text("Full heal,")],
             Effect::RemoveMush => vec![text("Remove him.")],
             Effect::Damage { amount, hits } => {
-                let shown = calc_attack(amount, player, target);
+                let shown = calc_attack(amount + target.get(Status::Spore), player, target);
                 let times = if hits == 1 {
                     String::new()
                 } else {
@@ -456,7 +456,7 @@ impl CardDef {
                     sentences.push(vec![
                         text("Deal "),
                         Segment::Number {
-                            shown: calc_attack(amount, player, target),
+                            shown: calc_attack(amount + target.get(Status::Spore), player, target),
                             base: amount,
                         },
                         text(format!(" damage and {spore} Spore to ALL enemies.")),
@@ -633,7 +633,8 @@ impl CardDef {
     pub fn damage_preview(&self, player: &Statuses, target: &Statuses) -> Option<(i32, i32, u32)> {
         self.effects.iter().find_map(|e| match *e {
             Effect::Damage { amount, hits } => {
-                Some((calc_attack(amount, player, target), amount, hits))
+                let spore = target.get(Status::Spore);
+                Some((calc_attack(amount + spore, player, target), amount, hits))
             }
             Effect::DamageFromStatus {
                 status,

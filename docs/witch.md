@@ -48,8 +48,13 @@ Witch-only relics, including her starter.
   base damage, apply normal attack modifiers and Block, then halve the
   Spore, rounding down. A hit absorbed by Block still halves it.
 - Check each hit and each target separately. A mushroom attack that also
-  applies Spore does so **after** its damage and halving. Witch attacks,
-  including Stem, never spend Spore.
+  applies Spore does so **after** its damage and halving.
+- **On a Witch card's damage** (Stem, Spore Shot, Needle Rot...), every hit on a
+  target adds that target's full Spore, read once at the start of the card's hits on
+  it. After all the hits, the Spore halves once, rounding down. A card that hits all
+  enemies does this for each. A card that also applies Spore does so afterwards, so
+  it uses the Spore that was there before. Pustule (it reads Spore itself), Poison,
+  Thorns and relic damage do not add Spore.
 - Example: Mush hits an enemy with **4 Spore** for **6 + 4 = 10** before
   damage modifiers and Block. The enemy has **2 Spore** afterward. Further
   Mush hits with the same base damage deal 8 and then 7, leaving 1 and then

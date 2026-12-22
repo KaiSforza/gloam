@@ -110,11 +110,100 @@ fn stem_leaves_spore_and_sporeglass_reapplies_it_after_damage() {
     c.apply_spore(0, 4);
     set_hand(&mut c, &[CardId::Stem, CardId::Sporeglass]);
     play(&mut c, 0, Some(0));
-    assert_eq!(c.enemies[0].block, 24);
-    assert_eq!(c.enemies[0].statuses.get(Status::Spore), 4);
+    assert_eq!(c.enemies[0].block, 20); // 6 + 4 Spore
+    assert_eq!(c.enemies[0].statuses.get(Status::Spore), 2);
     play(&mut c, 0, Some(0));
-    assert_eq!(c.enemies[0].block, 15);
-    assert_eq!(c.enemies[0].statuses.get(Status::Spore), 5); // half of 4 + ceil(5/2)
+    assert_eq!(c.enemies[0].block, 13); // Sporeglass: Mush hits for 5 + 2 Spore
+    assert_eq!(c.enemies[0].statuses.get(Status::Spore), 4); // half of 2, then +3
+}
+
+#[test]
+fn stem_adds_the_spore_and_halves_it_once() {
+    let mut c = fight(&[LEECH]);
+    c.apply_status(Combatant::Enemy(0), Status::Spore, 6);
+    c.enemies[0].hp = 100;
+    let hp = c.enemies[0].hp;
+    set_hand(&mut c, &[CardId::Stem]);
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, hp - 12);
+    assert_eq!(c.enemies[0].statuses.get(Status::Spore), 3);
+}
+
+#[test]
+fn a_two_hit_card_gives_every_hit_the_full_spore_and_halves_once() {
+    let mut c = fight(&[LEECH]);
+    c.apply_status(Combatant::Enemy(0), Status::Spore, 5);
+    c.enemies[0].hp = 100;
+    let hp = c.enemies[0].hp;
+    set_hand(&mut c, &[CardId::NeedleRot]);
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, hp - 18); // two hits of 4 + 5
+    // Halved once (5 -> 2), then the card's own 4.
+    assert_eq!(c.enemies[0].statuses.get(Status::Spore), 6);
+}
+
+#[test]
+fn spore_shot_uses_the_old_spore_then_adds_its_own() {
+    let mut c = fight(&[LEECH]);
+    c.apply_status(Combatant::Enemy(0), Status::Spore, 4);
+    c.enemies[0].hp = 100;
+    let hp = c.enemies[0].hp;
+    set_hand(&mut c, &[CardId::SporeShot]);
+    play(&mut c, 0, Some(0));
+    let spore = c.enemies[0].statuses.get(Status::Spore);
+    let dealt = hp - c.enemies[0].hp;
+    let base = CardId::SporeShot
+        .def()
+        .damage_preview(&Statuses::default(), &Statuses::default());
+    let base = base.map_or(0, |(_, b, _)| b);
+    assert_eq!(dealt, base + 4);
+    assert!(
+        spore > 2,
+        "the old 4 halved to 2, then the card's own went on"
+    );
+}
+
+#[test]
+fn puffball_hits_every_enemy_with_its_own_spore() {
+    let mut c = fight(&[LEECH, LEECH]);
+    c.apply_status(Combatant::Enemy(0), Status::Spore, 4);
+    c.apply_status(Combatant::Enemy(1), Status::Spore, 8);
+    c.enemies[0].hp = 100;
+    c.enemies[1].hp = 100;
+    let hp = (c.enemies[0].hp, c.enemies[1].hp);
+    set_hand(&mut c, &[CardId::Puffball]);
+    play(&mut c, 0, None);
+    let base = CardId::Puffball
+        .def()
+        .damage_preview(&Statuses::default(), &Statuses::default());
+    let base = base.map_or(0, |(_, b, _)| b);
+    assert_eq!(hp.0 - c.enemies[0].hp, base + 4);
+    assert_eq!(hp.1 - c.enemies[1].hp, base + 8);
+}
+
+#[test]
+fn spore_goes_in_before_strength_and_vulnerable() {
+    let mut c = fight(&[LEECH]);
+    c.apply_status(Combatant::Enemy(0), Status::Spore, 6);
+    c.apply_status(Combatant::Enemy(0), Status::Vulnerable, 2);
+    c.apply_status(Combatant::Player, Status::Strength, 2);
+    c.enemies[0].hp = 100;
+    let hp = c.enemies[0].hp;
+    set_hand(&mut c, &[CardId::Stem]);
+    play(&mut c, 0, Some(0));
+    assert_eq!(hp - c.enemies[0].hp, (6 + 6 + 2) * 3 / 2);
+}
+
+#[test]
+fn a_card_preview_shows_the_spore() {
+    let mut target = Statuses::default();
+    target.add(Status::Spore, 6);
+    assert_eq!(
+        CardId::Stem
+            .def()
+            .damage_preview(&Statuses::default(), &target),
+        Some((12, 6, 1))
+    );
 }
 
 #[test]
