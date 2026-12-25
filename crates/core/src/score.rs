@@ -171,6 +171,8 @@ pub struct RunRecord {
     /// The relics held at the end, by name.
     pub relics: Vec<String>,
     pub history: Vec<HistoryEntry>,
+    /// How the run was played.
+    pub mode: crate::run::RunMode,
 }
 
 /// The best `n` entries, highest score first.

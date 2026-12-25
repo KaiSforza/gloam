@@ -4,6 +4,7 @@
 //! random paths from the bottom to the top (paths may share nodes, split and
 //! merge, but never cross). A boss node sits above the top floor.
 
+use crate::quick::PLAN;
 use crate::rewards::RoomKind;
 use crate::seed::Rng;
 use std::collections::BTreeSet;
@@ -214,6 +215,34 @@ impl Map {
         }
         settle_rooms(&mut nodes, &parents, treasure_floor, rng);
         Map { nodes }
+    }
+
+    /// The Quick Play route: one node per stop of [`PLAN`](crate::quick::PLAN), then the
+    /// boss on the floor above.
+    pub fn quick() -> Map {
+        let n = PLAN.len();
+        let mut nodes: Vec<Node> = PLAN
+            .iter()
+            .enumerate()
+            .map(|(i, s)| Node {
+                floor: i,
+                col: WIDTH / 2,
+                kind: s.kind,
+                next: vec![i + 1],
+            })
+            .collect();
+        nodes.push(Node {
+            floor: n,
+            col: WIDTH / 2,
+            kind: NodeKind::Boss,
+            next: Vec::new(),
+        });
+        Map { nodes }
+    }
+
+    /// The floor the boss stands on: 15 for a normal map, 7 for a quick one.
+    pub fn floor_count(&self) -> usize {
+        self.nodes.last().map_or(0, |n| n.floor)
     }
 
     pub fn boss(&self) -> NodeId {

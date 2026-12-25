@@ -27,6 +27,18 @@ fn won_fight(r: &mut Run, kind: RoomKind) {
     r.finish_combat(&c, kind);
 }
 
+#[test]
+fn a_quick_run_is_won_with_one_boss() {
+    let q = Run::with_mode(seed(1), Character::Haunter, RunMode::Quick);
+    assert_eq!(q.bosses_to_win(), 1);
+    assert_eq!(run().bosses_to_win(), 3);
+    let mut q = q;
+    q.offers.clear();
+    q.room = Some(Room::Boss);
+    won_fight(&mut q, RoomKind::Boss);
+    assert!(q.won);
+}
+
 // ---- characters ------------------------------------------------------------
 
 #[test]

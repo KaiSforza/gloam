@@ -18,6 +18,7 @@ use crate::event_room::{EventId, EventRoom};
 use crate::history::{HistoryEntry, HistoryKind};
 use crate::incense::{IncenseId, SLOTS};
 use crate::map::{Map, NodeId, NodeKind};
+use crate::quick::{BOSS_ACT, PLAN};
 use crate::relic::{RelicId, roll_treasure_relic};
 use crate::rewards::{
     CARD_CHOICES, CardOdds, Rewards, RoomKind, maybe_upgraded_at, roll_cards_boosted, roll_cards_of,
@@ -129,6 +130,17 @@ pub struct Run {
     pub history: Vec<HistoryEntry>,
     /// Enough bosses have fallen: the run is won.
     pub won: bool,
+    /// How the run is played. Saves from before modes existed are Normal.
+    #[serde(default)]
+    pub mode: RunMode,
+}
+
+/// The kind of run: the full three acts, or the short Quick Play route.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum RunMode {
+    #[default]
+    Normal,
+    Quick,
 }
 
 impl Run {
@@ -138,6 +150,10 @@ impl Run {
     }
 
     pub fn with_character(seed: Seed, character: Character) -> Run {
+        Run::with_mode(seed, character, RunMode::Normal)
+    }
+
+    pub fn with_mode(seed: Seed, character: Character, mode: RunMode) -> Run {
         let hp = character.spec().starting_hp();
         let mut run = Run {
             seed,
@@ -169,9 +185,18 @@ impl Run {
             stats: RunStats::default(),
             history: Vec::new(),
             won: false,
+            mode,
         };
         run.begin_act();
         run
+    }
+
+    /// Bosses that must fall to win the run.
+    pub fn bosses_to_win(&self) -> u32 {
+        match self.mode {
+            RunMode::Normal => BOSSES_TO_WIN,
+            RunMode::Quick => 1,
+        }
     }
 
     /// How full the ancient leaves your health, in percent of max HP.
@@ -191,7 +216,10 @@ impl Run {
         self.ancient = Ancient::for_act(self.act);
         let mut rng = self.seed.stream_n(Stream::Events, self.act);
         self.offers = self.ancient.roll_offers(self, &mut rng);
-        self.map = Map::generate(&mut self.seed.stream_n(Stream::Map, self.act));
+        self.map = match self.mode {
+            RunMode::Normal => Map::generate(&mut self.seed.stream_n(Stream::Map, self.act)),
+            RunMode::Quick => Map::quick(),
+        };
         self.position = None;
         self.visited.clear();
         self.room = None;
@@ -230,6 +258,7 @@ impl Run {
                 .collect(),
             relics: self.relics.iter().map(|r| r.name().to_string()).collect(),
             history: self.history.clone(),
+            mode: self.mode,
         }
     }
 
@@ -722,20 +751,22 @@ impl Run {
     /// use when it ends, and which group was picked.
     pub fn start_room_combat(&mut self) -> Result<(Combat, RoomKind, EncounterId), RunError> {
         let mut rng = self.seed.stream_n(Stream::Encounters, 10_000 + self.fights);
+        let floor = self.position.map_or(usize::MAX, |p| self.map.node(p).floor);
+        // Quick Play takes each stop's enemies from the plan; a normal run from its act.
+        let (ancient, easy) = match (self.mode, PLAN.get(floor)) {
+            (RunMode::Quick, Some(stop)) => (Ancient::for_act(stop.act), stop.easy),
+            _ => (self.ancient, floor < EASY_FLOORS),
+        };
         let (kind, encounter) = match self.room {
             Some(Room::Fight) => {
-                let floor = self.position.map_or(usize::MAX, |p| self.map.node(p).floor);
-                let group = if floor < EASY_FLOORS {
-                    EncounterId::roll_easy(self.ancient, &mut rng)
+                let group = if easy {
+                    EncounterId::roll_easy(ancient, &mut rng)
                 } else {
-                    EncounterId::roll_normal(self.ancient, &mut rng)
+                    EncounterId::roll_normal(ancient, &mut rng)
                 };
                 (RoomKind::Normal, group)
             }
-            Some(Room::Elite) => (
-                RoomKind::Elite,
-                EncounterId::roll_elite(self.ancient, &mut rng),
-            ),
+            Some(Room::Elite) => (RoomKind::Elite, EncounterId::roll_elite(ancient, &mut rng)),
             Some(Room::Boss) => (RoomKind::Boss, self.act_boss()),
             _ => return Err(RunError::WrongRoom),
         };
@@ -746,8 +777,16 @@ impl Run {
     /// The boss that ends this act. It is fixed by the seed and the act, so the map can
     /// show it from the first step.
     pub fn act_boss(&self) -> EncounterId {
-        let mut rng = self.seed.stream_n(Stream::Encounters, 90_000 + self.act);
-        EncounterId::roll_boss(self.ancient, &mut rng)
+        let act = match self.mode {
+            RunMode::Normal => self.act,
+            RunMode::Quick => BOSS_ACT,
+        };
+        let ancient = match self.mode {
+            RunMode::Normal => self.ancient,
+            RunMode::Quick => Ancient::for_act(BOSS_ACT),
+        };
+        let mut rng = self.seed.stream_n(Stream::Encounters, 90_000 + act);
+        EncounterId::roll_boss(ancient, &mut rng)
     }
 
     /// Carry the result of a finished fight back into the run. A win rolls
@@ -765,7 +804,7 @@ impl Run {
                     RoomKind::Elite => self.stats.elites += 1,
                     RoomKind::Boss => {
                         self.stats.bosses += 1;
-                        if self.stats.bosses >= BOSSES_TO_WIN {
+                        if self.stats.bosses >= self.bosses_to_win() {
                             self.won = true;
                         }
                     }
