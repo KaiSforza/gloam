@@ -402,6 +402,10 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         super::ancient::draw(f, area, app);
         return;
     }
+    if app.screen() == Screen::QuickPool {
+        super::quick_pool::draw(f, area, app);
+        return;
+    }
     let (title, head) = header(app);
     let entries = app.entries();
     let cursor = app.cursor.min(entries.len().saturating_sub(1));

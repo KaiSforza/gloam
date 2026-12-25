@@ -18,6 +18,7 @@ mod menu;
 mod new_run;
 mod overlay;
 mod picker;
+mod quick_pool;
 mod shop;
 mod title;
 

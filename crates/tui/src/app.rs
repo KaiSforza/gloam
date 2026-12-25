@@ -203,6 +203,10 @@ pub enum Hit {
     HistRow(usize),
     /// A chip above the history: 0 sort, 1 result, 2 seed search.
     HistChip(usize),
+    /// A card of Quick Play's pool (index into `Run::quick_pool`): a click toggles it.
+    PoolCard(usize),
+    /// Quick Play's pool Confirm button.
+    PoolConfirm,
 }
 
 /// Which button of the quit dialog is highlighted.
@@ -251,6 +255,8 @@ pub struct MainMenu {
 
 pub const LIB_COLS: usize = 7;
 pub const LIB_ROWS: usize = 2;
+/// Columns of Quick Play's card pool grid.
+pub const POOL_COLS: usize = 5;
 /// Cards across in the library, which has a filter column beside them.
 pub const LIB_CARD_COLS: usize = 5;
 
@@ -3136,6 +3142,17 @@ impl App {
             return self.on_pick_key(code);
         }
         let len = self.entries().len();
+        if self.screen() == Screen::QuickPool {
+            // The pool is a grid: the arrows step by card and by row.
+            let cols = POOL_COLS as i32;
+            match code {
+                KeyCode::Left | KeyCode::Char('h') => return self.move_cursor(-1, len),
+                KeyCode::Right | KeyCode::Char('l') => return self.move_cursor(1, len),
+                KeyCode::Up | KeyCode::Char('k') => return self.move_cursor(-cols, len),
+                KeyCode::Down | KeyCode::Char('j') => return self.move_cursor(cols, len),
+                _ => {}
+            }
+        }
         match code {
             KeyCode::Up | KeyCode::Left | KeyCode::Char('k') | KeyCode::Char('h') => {
                 self.move_cursor(-1, len)
@@ -3546,7 +3563,8 @@ impl App {
                     ui.offer_cursor = i.min(2);
                 }
             }
-            Some(Hit::Choice(i)) | Some(Hit::Node(i)) => self.cursor = i,
+            Some(Hit::Choice(i)) | Some(Hit::Node(i)) | Some(Hit::PoolCard(i)) => self.cursor = i,
+            Some(Hit::PoolConfirm) => self.cursor = self.run.quick_pool.len(),
             _ => {}
         }
     }
@@ -3630,6 +3648,19 @@ impl App {
             Hit::Choice(i) => {
                 self.cursor = i;
                 self.activate_cursor();
+            }
+            Hit::PoolCard(i) => {
+                if self.screen() == Screen::QuickPool {
+                    self.cursor = i;
+                    self.activate_cursor();
+                }
+            }
+            Hit::PoolConfirm => {
+                if self.screen() == Screen::QuickPool {
+                    // Confirm is the entry after the cards.
+                    self.cursor = self.run.quick_pool.len();
+                    self.activate_cursor();
+                }
             }
             Hit::Node(i) => {
                 self.cursor = i;

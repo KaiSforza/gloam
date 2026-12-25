@@ -7322,12 +7322,12 @@ fn the_pool_toggles_up_to_three_and_confirms() {
     assert_eq!(entries[20].choice, Choice::PoolConfirm);
     let pool = app.run.quick_pool.clone();
     let text = render(&mut app);
-    assert!(text.contains("[ ]"), "{text}");
+    assert!(text.contains("Take up to 3 (0 selected)"), "{text}");
     for i in 0..3 {
         choose(&mut app, Choice::PoolToggle(i));
     }
     assert_eq!(app.quick_selected, vec![0, 1, 2]);
-    assert!(render(&mut app).contains("[x]"));
+    assert!(render(&mut app).contains("Take up to 3 (3 selected)"));
     // A fourth does nothing, and a second press deselects.
     choose(&mut app, Choice::PoolToggle(3));
     assert_eq!(app.quick_selected, vec![0, 1, 2]);
@@ -7340,6 +7340,78 @@ fn the_pool_toggles_up_to_three_and_confirms() {
     assert_eq!(app.run.deck[deck + 1].id, pool[2]);
     assert!(app.quick_selected.is_empty());
     assert_eq!(app.screen(), Screen::Map);
+}
+
+#[test]
+fn the_pool_draws_20_cards_in_a_grid_at_150x40() {
+    let mut app = quick_app();
+    assert_eq!(app.screen(), Screen::QuickPool);
+    let text = render_at(&mut app, 150, 40);
+    for id in app.run.quick_pool.clone() {
+        let name = CardRef::from(id).def().display_name();
+        assert!(text.contains(&name), "missing {name}\n{text}");
+    }
+    assert!(text.contains("Confirm"), "{text}");
+    for i in 0..20 {
+        center_of(&app, Hit::PoolCard(i));
+    }
+    center_of(&app, Hit::PoolConfirm);
+    // No two cards overlap, and all stay on the screen.
+    let rects: Vec<_> = (0..20)
+        .map(|i| {
+            let (x, y) = center_of(&app, Hit::PoolCard(i));
+            assert!(x < 150 && y < 40);
+            (x, y)
+        })
+        .collect();
+    let mut seen = rects.clone();
+    seen.sort();
+    seen.dedup();
+    assert_eq!(seen.len(), 20);
+}
+
+#[test]
+fn clicking_a_pool_card_selects_it_and_again_deselects() {
+    let mut app = quick_app();
+    render(&mut app);
+    click_hit(&mut app, Hit::PoolCard(4));
+    assert_eq!(app.quick_selected, vec![4]);
+    assert!(render(&mut app).contains("Take up to 3 (1 selected)"));
+    click_hit(&mut app, Hit::PoolCard(4));
+    assert!(app.quick_selected.is_empty());
+}
+
+#[test]
+fn a_fourth_click_does_nothing_and_confirm_takes_the_selected_cards() {
+    let mut app = quick_app();
+    let pool = app.run.quick_pool.clone();
+    let deck = app.run.deck.len();
+    render(&mut app);
+    for i in [2, 7, 11, 15] {
+        click_hit(&mut app, Hit::PoolCard(i));
+    }
+    assert_eq!(app.quick_selected, vec![2, 7, 11]);
+    render(&mut app);
+    click_hit(&mut app, Hit::PoolConfirm);
+    assert_eq!(app.run.deck.len(), deck + 3);
+    assert_eq!(app.run.deck[deck].id, pool[2]);
+    assert_eq!(app.run.deck[deck + 2].id, pool[11]);
+    assert_eq!(app.screen(), Screen::Map);
+}
+
+#[test]
+fn the_pool_grid_moves_by_card_and_row_with_the_arrows() {
+    let mut app = quick_app();
+    app.cursor = 0;
+    key(&mut app, KeyCode::Right);
+    assert_eq!(app.cursor, 1);
+    key(&mut app, KeyCode::Down);
+    assert_eq!(app.cursor, 6);
+    key(&mut app, KeyCode::Left);
+    key(&mut app, KeyCode::Up);
+    assert_eq!(app.cursor, 0);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.quick_selected, vec![0]);
 }
 
 #[test]
