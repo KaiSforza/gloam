@@ -13,6 +13,7 @@ const USAGE: &str = "\
 gloam-play: play Gloam as text.
 
   gloam-play new FILE [--seed SEED] [--character haunter|keeper|witch]
+                          [--mode normal|quick]
       Start a game, kept in FILE. Prints how it begins.
   gloam-play show FILE         Print the game as it is now.
   gloam-play do FILE CMD...    Do commands, one per argument, then print the game.
@@ -49,6 +50,7 @@ fn new_game(args: &[String]) -> Result<(), String> {
     let mut seed = None;
     let mut typed_seed: Option<String> = None;
     let mut character = gloam_core::character::Character::Haunter;
+    let mut mode = "normal".to_string();
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -61,6 +63,9 @@ fn new_game(args: &[String]) -> Result<(), String> {
                 let v = it.next().ok_or("--character needs a value")?;
                 character = parse_character(v)
                     .ok_or(format!("unknown character {v:?} (haunter or keeper)"))?;
+            }
+            "--mode" | "-m" => {
+                mode = it.next().ok_or("--mode needs a value")?.to_lowercase();
             }
             other if path.is_none() && !other.starts_with('-') => path = Some(other.to_string()),
             other => return Err(format!("unexpected {other:?}")),
@@ -80,7 +85,7 @@ fn new_game(args: &[String]) -> Result<(), String> {
             "{path} already exists; pick another name or delete it"
         ));
     }
-    let game = Game::new(seed.unwrap_or_else(Seed::random), character);
+    let game = Game::new_with_mode(seed.unwrap_or_else(Seed::random), character, &mode)?;
     write(&path, &game)?;
     finish(&game);
     Ok(())

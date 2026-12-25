@@ -19,14 +19,15 @@ by those (nothing else is random, and nothing depends on time), so a game is sav
 writing the commands down and loaded by playing them again. Every call replays the file,
 adds your commands, and prints the game as it is now. Games never touch the real saves.
 
-| Call                             | Does                                           |
-| -------------------------------- | ---------------------------------------------- |
-| `gloam-play new FILE [--seed S]` | Start a game in FILE (`-c haunter\             |
-| `gloam-play show FILE`           | Print the game as it is now.                   |
-| `gloam-play do FILE CMD...`      | Do commands, one per argument, then print.     |
-| `gloam-play do FILE -`           | The same, with commands from stdin, one a line |
-| `gloam-play result FILE`         | Print the `RESULT` line for the game so far.   |
-| `gloam-play help`                | Print the commands.                            |
+| Call                               | Does                                             |
+| ---------------------------------- | ------------------------------------------------ |
+| `gloam-play new FILE [--seed S]`   | Start a game in FILE (`-c haunter\               |
+| `gloam-play new FILE --mode quick` | Start a Quick Play game (the default is normal). |
+| `gloam-play show FILE`             | Print the game as it is now.                     |
+| `gloam-play do FILE CMD...`        | Do commands, one per argument, then print.       |
+| `gloam-play do FILE -`             | The same, with commands from stdin, one a line   |
+| `gloam-play result FILE`           | Print the `RESULT` line for the game so far.     |
+| `gloam-play help`                  | Print the commands.                              |
 
 Quote each command so it is one argument:
 
@@ -49,6 +50,10 @@ Numbers start at 1, as listed on screen.
 | `choose N`       | most screens  | Take option N: the ancient, rewards, shops, rests,  |
 |                  |               | events, choosing a card to upgrade or remove, the   |
 |                  |               | end of an act or a run.                             |
+| `choose N`       | Quick Play    | Toggle card N of the pool (up to 3), or take offer  |
+|                  | pool, shop    | N of the free shop. See [Quick Play][qp].           |
+| `choose done`    | Quick Play    | Confirm the pool (0 to 3 cards) and set out.        |
+|                  | pool          |                                                     |
 | `choose N`       | fight, when   | Take card N (1 to 3) of the three an incense offers |
 |                  | an incense    | (Talon, Mantle, Sigil). Nothing else works until.   |
 |                  | offers 3      |                                                     |
@@ -100,3 +105,5 @@ no clock runs here.
 - Combat is replayed from the start of the file each call, so very long games get slower
   to continue (still fast: a whole run is a few hundred commands).
 - If the rules change, old files may stop replaying. The call says which command failed.
+
+[qp]: quick-play.md

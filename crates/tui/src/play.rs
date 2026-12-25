@@ -32,8 +32,15 @@ use serde::{Deserialize, Serialize};
 pub struct GameFile {
     pub seed: String,
     pub character: String,
+    /// "normal" or "quick". Files from before Quick Play have none: they are normal.
+    #[serde(default = "normal_mode")]
+    pub mode: String,
     /// Every command that changed the game, in order.
     pub commands: Vec<String>,
+}
+
+fn normal_mode() -> String {
+    "normal".to_string()
 }
 
 pub struct Game {
@@ -53,7 +60,8 @@ seed and commands):
   node N       go to map node N
   choose N     pick option N on any other screen (rewards, shops, rests, events,
                the ancient, choosing a card, ...), or in a fight when an incense
-               offers 3 cards: take card N (1-3)
+               offers 3 cards: take card N (1-3). Quick Play: N toggles a pool
+               card (up to 3) or takes a shop offer; `choose done` confirms the pool
   burn S       burn the incense in slot S (it works on you, or on everyone it
                reaches), in a fight on your turn
   throw S [T]  throw the incense in slot S at enemy T (or at Mush, if it is aimed
@@ -103,18 +111,30 @@ fn key(app: &mut App, code: KeyCode) {
 
 impl Game {
     pub fn new(seed: Seed, character: Character) -> Game {
+        Game::new_with_mode(seed, character, "normal").expect("normal is a mode")
+    }
+
+    /// A new game in `mode`: "normal" or "quick".
+    pub fn new_with_mode(seed: Seed, character: Character, mode: &str) -> Result<Game, String> {
+        let quick = match mode {
+            "normal" => false,
+            "quick" => true,
+            other => return Err(format!("unknown mode {other:?} (normal or quick)")),
+        };
         let mut app = App::main_menu(seed);
         app.menu.character = character;
+        app.menu.quick = quick;
         app.start_run();
-        Game {
+        Ok(Game {
             app,
             file: GameFile {
                 seed: seed.to_string(),
                 character: character.name().to_string(),
+                mode: mode.to_string(),
                 commands: Vec::new(),
             },
             replaying: false,
-        }
+        })
     }
 
     /// Play a game again from its file.
@@ -122,7 +142,7 @@ impl Game {
         let seed: Seed = file.seed.parse().map_err(|e| format!("bad seed: {e}"))?;
         let character = parse_character(&file.character)
             .ok_or(format!("unknown character {:?}", file.character))?;
-        let mut game = Game::new(seed, character);
+        let mut game = Game::new_with_mode(seed, character, &file.mode)?;
         // A game that was played is played back as it was, whatever has since been warned about.
         game.replaying = true;
         for (i, c) in file.commands.iter().enumerate() {
@@ -467,6 +487,7 @@ impl Game {
     fn line_named(&self, word: &str) -> Result<usize, String> {
         use crate::app::Choice;
         let wanted = |c: Choice| match word {
+            "done" => matches!(c, Choice::PoolConfirm),
             "gold" => matches!(c, Choice::Gold | Choice::RewardGoldInstead),
             "card" | "cards" => matches!(c, Choice::RewardCards),
             "incense" => matches!(c, Choice::RewardIncense),
@@ -483,7 +504,8 @@ impl Game {
         };
         if !matches!(
             word,
-            "gold"
+            "done"
+                | "gold"
                 | "card"
                 | "cards"
                 | "incense"
@@ -494,7 +516,7 @@ impl Game {
                 | "back"
         ) {
             return Err(format!(
-                "{word:?} is not a number; use choose N, or choose gold, card, relic, incense or leave"
+                "{word:?} is not a number; use choose N, or choose gold, card, relic, incense, done or leave"
             ));
         }
         self.app
@@ -1021,7 +1043,7 @@ fn map_text(app: &App) -> String {
         }
     };
     let mut rows = Vec::new();
-    for floor in (0..gloam_core::map::FLOORS).rev() {
+    for floor in (0..run.map.floor_count()).rev() {
         let nodes: Vec<String> = run.map.floor_nodes(floor).into_iter().map(mark).collect();
         rows.push(format!("{:>2}: {}", floor + 1, nodes.join(" | ")));
     }

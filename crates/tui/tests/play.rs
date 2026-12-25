@@ -3,7 +3,7 @@
 
 use gloam_core::character::Character;
 use gloam_core::seed::Seed;
-use gloam_tui::app::Screen;
+use gloam_tui::app::{Choice, Screen};
 use gloam_tui::play::{Game, GameFile};
 
 fn seed() -> Seed {
@@ -35,6 +35,33 @@ fn next_command(g: &Game) -> String {
             }
         }
         Screen::Map => "node 1".into(),
+        Screen::QuickPool => {
+            // Toggle three cards, then set out.
+            if app.quick_selected.len() >= 3 {
+                "choose done".into()
+            } else {
+                let n = (0..app.run.quick_pool.len())
+                    .find(|i| !app.quick_selected.contains(i))
+                    .unwrap();
+                format!("choose {}", n + 1)
+            }
+        }
+        Screen::QuickShop => {
+            // Take what is on offer that can be taken, then leave.
+            // The shop stays open after the third pick: it is for the player to leave.
+            let entries = app.entries();
+            let taken = entries
+                .iter()
+                .filter(|e| e.title.starts_with("TAKEN"))
+                .count();
+            match entries
+                .iter()
+                .position(|e| matches!(e.choice, Choice::TakeOffer(_)) && e.enabled)
+            {
+                Some(i) if taken < 3 => format!("choose {}", i + 1),
+                _ => "choose leave".into(),
+            }
+        }
         screen => {
             let entries = app.entries();
             let leave = matches!(screen, Screen::Shop | Screen::Rest);
@@ -49,7 +76,14 @@ fn next_command(g: &Game) -> String {
 }
 
 fn play_out(character: Character) -> Game {
-    let mut g = Game::new(seed(), character);
+    finish_game(Game::new(seed(), character))
+}
+
+fn play_out_quick(character: Character) -> Game {
+    finish_game(Game::new_with_mode(seed(), character, "quick").unwrap())
+}
+
+fn finish_game(mut g: Game) -> Game {
     for _ in 0..6000 {
         if g.is_over() {
             return g;
@@ -93,6 +127,100 @@ fn a_game_file_plays_back_to_the_same_game() {
         assert_eq!(g.result(), again.result(), "{who:?}");
         assert_eq!(g.file.commands, again.file.commands, "{who:?}");
     }
+}
+
+#[test]
+fn a_whole_quick_run_can_be_played_with_commands_alone() {
+    for who in Character::ALL {
+        let mut g = Game::new_with_mode(seed(), who, "quick").unwrap();
+        g.apply("choose 1").unwrap();
+        assert_eq!(g.app.screen(), Screen::QuickPool, "{who:?}");
+        for n in 1..=3 {
+            g.apply(&format!("choose {n}")).unwrap();
+        }
+        g.apply("choose done").unwrap();
+        assert_eq!(g.app.screen(), Screen::Map, "{who:?}");
+        let g = finish_game(g);
+        assert!(
+            g.is_over() || g.app.run.dead,
+            "{who:?} never ended\n{}",
+            g.view()
+        );
+        let result = g.result();
+        println!("{result}");
+        assert!(
+            result.contains("\"outcome\":\"won\"") || result.contains("\"outcome\":\"lost\""),
+            "{result}"
+        );
+        assert!(g.app.run.stats.rooms >= 1, "{who:?} fought nothing");
+    }
+}
+
+#[test]
+fn a_quick_game_file_plays_back_the_same() {
+    for who in Character::ALL {
+        let g = play_out_quick(who);
+        assert_eq!(g.file.mode, "quick");
+        let text = serde_json::to_string(&g.file).unwrap();
+        let again = Game::load(serde_json::from_str::<GameFile>(&text).unwrap()).unwrap();
+        assert_eq!(g.view(), again.view(), "{who:?}");
+        assert_eq!(g.result(), again.result(), "{who:?}");
+        assert_eq!(g.file.commands, again.file.commands, "{who:?}");
+    }
+}
+
+#[test]
+fn an_old_game_file_with_no_mode_is_a_normal_run() {
+    let old = r#"{"seed":"3JTR-5BWM","character":"The Keeper","commands":[]}"#;
+    let file: GameFile = serde_json::from_str(old).unwrap();
+    assert_eq!(file.mode, "normal");
+    assert!(Game::load(file).is_ok());
+}
+
+#[test]
+fn show_lists_the_pool_and_the_offers() {
+    let mut g = Game::new_with_mode(seed(), Character::Witch, "quick").unwrap();
+    g.apply("choose 1").unwrap();
+    let v = g.view();
+    assert!(v.contains("QuickPool"), "{v}");
+    assert!(
+        v.contains("20. ") && v.contains("21. Confirm") && !v.contains("22. "),
+        "{v}"
+    );
+    assert!(v.contains("Confirm (0/3)"), "{v}");
+    g.apply("choose 2").unwrap();
+    assert!(g.view().contains("2. [x] "), "{}", g.view());
+    g.apply("choose 2").unwrap();
+    assert!(!g.view().contains("[x]"));
+    g.apply("choose done").unwrap();
+    assert!(g.app.screen() == Screen::Map);
+    // Get to the shop by playing on.
+    for _ in 0..6000 {
+        if g.app.screen() == Screen::QuickShop || g.is_over() {
+            break;
+        }
+        let c = next_command(&g);
+        if g.apply(&c).is_err() {
+            let _ = g.apply("choose 1");
+        }
+    }
+    if g.app.screen() == Screen::QuickShop {
+        let v = g.view();
+        assert!(v.contains("QuickShop") && v.contains("6. "), "{v}");
+        g.apply("choose 1").ok();
+        assert!(g.view().contains("TAKEN") || g.app.screen() != Screen::QuickShop);
+        g.apply("choose leave").ok();
+    }
+}
+
+#[test]
+fn the_map_of_a_quick_run_lists_its_floors() {
+    let mut g = Game::new_with_mode(seed(), Character::Haunter, "quick").unwrap();
+    let m = g.apply("map").unwrap();
+    assert!(
+        m.contains(" 1: ") && m.contains(" 7: ") && !m.contains(" 8: "),
+        "{m}"
+    );
 }
 
 #[test]
