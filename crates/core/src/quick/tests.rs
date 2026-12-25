@@ -1,8 +1,10 @@
 use super::*;
 use crate::ancient::Ancient;
+use crate::card::{CardId, CardRarity};
+use crate::character::Character;
 use crate::encounter::EncounterId;
 use crate::map::Map;
-use crate::run::{Room, Run, RunMode};
+use crate::run::{Room, Run, RunError, RunMode};
 use crate::seed::{Seed, Stream};
 
 fn quick_run() -> Run {
@@ -94,6 +96,118 @@ fn quick_fights_use_the_plans_acts() {
         EncounterId::roll_boss(Ancient::for_act(BOSS_ACT), &mut rng)
     );
     assert_eq!(r.act_boss(), enc);
+}
+
+fn pool_of(character: Character, n: u32) -> Vec<CardId> {
+    roll_pool(
+        character,
+        &mut Seed::from_bits(n as u64).stream(Stream::Rewards),
+    )
+}
+
+#[test]
+fn pool_has_20_distinct_cards_for_each_character() {
+    for character in Character::ALL {
+        for n in 0..50 {
+            let pool = pool_of(character, n);
+            assert_eq!(pool.len(), POOL_SIZE);
+            let mut sorted = pool.clone();
+            sorted.sort_by_key(|c| format!("{c:?}"));
+            sorted.dedup();
+            assert_eq!(sorted.len(), POOL_SIZE, "{character:?} {n}");
+            for c in &pool {
+                assert!(
+                    matches!(
+                        c.rarity(),
+                        CardRarity::Common | CardRarity::Uncommon | CardRarity::Rare
+                    ),
+                    "{c:?}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn the_same_seed_gives_the_same_pool() {
+    assert_eq!(pool_of(Character::Witch, 7), pool_of(Character::Witch, 7));
+    let a = quick_run();
+    let b = quick_run();
+    assert_eq!(a.quick_pool, b.quick_pool);
+    assert_eq!(a.quick_pool.len(), POOL_SIZE);
+}
+
+#[test]
+fn a_rarity_with_no_cards_left_falls_back() {
+    let mut pools = [
+        (CardRarity::Common, Vec::new()),
+        (
+            CardRarity::Uncommon,
+            CardId::of_rarity(CardRarity::Uncommon, Character::Witch),
+        ),
+        (
+            CardRarity::Rare,
+            CardId::of_rarity(CardRarity::Rare, Character::Witch),
+        ),
+    ];
+    let mut rng = Seed::from_bits(3).stream(Stream::Rewards);
+    let mut n = 0;
+    while let Some(c) = pick_card(&mut pools, &mut rng) {
+        assert_ne!(c.rarity(), CardRarity::Common);
+        n += 1;
+    }
+    assert!(n >= 10, "{n}");
+}
+
+#[test]
+fn confirming_adds_the_picked_cards_to_the_deck() {
+    let mut r = quick_run();
+    assert!(r.pool_pending());
+    let want: Vec<_> = [4, 0, 9].iter().map(|&i| r.quick_pool[i]).collect();
+    let before = r.deck.len();
+    r.confirm_pool(&[4, 0, 9]).unwrap();
+    assert_eq!(r.deck.len(), before + 3);
+    let added: Vec<_> = r.deck[before..].iter().map(|c| c.id).collect();
+    assert_eq!(added, want);
+    assert!(!r.pool_pending());
+    assert!(r.quick_pool.is_empty());
+    assert_eq!(r.confirm_pool(&[]), Err(RunError::NoPoolPending));
+}
+
+#[test]
+fn confirm_allows_0_to_3_and_refuses_4() {
+    let mut r = quick_run();
+    assert_eq!(r.confirm_pool(&[0, 1, 2, 3]), Err(RunError::TooManyPicks));
+    assert!(r.pool_pending());
+    let before = r.deck.len();
+    r.confirm_pool(&[]).unwrap();
+    assert_eq!(r.deck.len(), before);
+    assert!(!r.pool_pending());
+}
+
+#[test]
+fn confirm_refuses_a_bad_or_repeated_index() {
+    let mut r = quick_run();
+    assert_eq!(r.confirm_pool(&[20]), Err(RunError::BadChoice));
+    assert_eq!(r.confirm_pool(&[1, 1]), Err(RunError::BadChoice));
+    assert!(r.pool_pending());
+    assert_eq!(r.deck.len(), Character::Haunter.starter_deck().len());
+}
+
+#[test]
+fn the_map_is_blocked_while_the_pool_is_pending() {
+    let mut r = quick_run();
+    assert!(r.available_nodes().is_empty());
+    assert_eq!(r.enter_node(0), Err(RunError::PoolPending));
+    r.confirm_pool(&[]).unwrap();
+    assert_eq!(r.available_nodes(), vec![0]);
+    assert!(r.enter_node(0).is_ok());
+}
+
+#[test]
+fn a_normal_run_has_no_pool() {
+    let r = Run::new("K7QM-X2PA".parse().unwrap());
+    assert!(!r.pool_pending());
 }
 
 #[test]

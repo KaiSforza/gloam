@@ -574,6 +574,9 @@ pub fn run_error_text(e: RunError) -> &'static str {
         RunError::NeedsCard => "Choose a card first.",
         RunError::IncenseFull => "Your incense is full: discard one first.",
         RunError::NoIncense => "There is no incense there.",
+        RunError::PoolPending => "Choose your cards from the pool first.",
+        RunError::NoPoolPending => "There is no card pool to pick from.",
+        RunError::TooManyPicks => "You may take at most 3 cards.",
     }
 }
 

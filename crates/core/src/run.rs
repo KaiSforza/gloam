@@ -9,7 +9,7 @@
 //! the player enters the next room (or act), which forfeits what is left.
 
 use crate::ancient::{Ancient, Boon, Cost, Gain, percent_of};
-use crate::card::{CardKind, CardRef};
+use crate::card::{CardId, CardKind, CardRef};
 use crate::character::Character;
 use crate::combat::{Combat, Phase};
 use crate::encounter::{EASY_FLOORS, EncounterId};
@@ -18,7 +18,7 @@ use crate::event_room::{EventId, EventRoom};
 use crate::history::{HistoryEntry, HistoryKind};
 use crate::incense::{IncenseId, SLOTS};
 use crate::map::{Map, NodeId, NodeKind};
-use crate::quick::{BOSS_ACT, PLAN};
+use crate::quick::{BOSS_ACT, PLAN, POOL_PICKS, roll_pool};
 use crate::relic::{RelicId, roll_treasure_relic};
 use crate::rewards::{
     CARD_CHOICES, CardOdds, Rewards, RoomKind, maybe_upgraded_at, roll_cards_boosted, roll_cards_of,
@@ -74,6 +74,12 @@ pub enum RunError {
     IncenseFull,
     /// There is no incense in that slot.
     NoIncense,
+    /// Confirm your picks from the card pool first.
+    PoolPending,
+    /// There is no card pool to pick from.
+    NoPoolPending,
+    /// You may take at most 3 cards from the pool.
+    TooManyPicks,
 }
 
 /// The room the player is currently in, until it is finished.
@@ -133,6 +139,9 @@ pub struct Run {
     /// How the run is played. Saves from before modes existed are Normal.
     #[serde(default)]
     pub mode: RunMode,
+    /// Quick Play: the cards on offer before the first stop. Empty once confirmed.
+    #[serde(default)]
+    pub quick_pool: Vec<CardId>,
 }
 
 /// The kind of run: the full three acts, or the short Quick Play route.
@@ -186,9 +195,46 @@ impl Run {
             history: Vec::new(),
             won: false,
             mode,
+            quick_pool: Vec::new(),
         };
         run.begin_act();
+        if mode == RunMode::Quick {
+            let mut rng = seed.stream_n(Stream::Rewards, 50_000);
+            run.quick_pool = roll_pool(character, &mut rng);
+        }
         run
+    }
+
+    /// Quick Play: the card pool is waiting for the player's picks.
+    pub fn pool_pending(&self) -> bool {
+        !self.quick_pool.is_empty()
+    }
+
+    /// Take the pool cards at `picks` (0 to [`POOL_PICKS`], no repeats) and close the pool.
+    pub fn confirm_pool(&mut self, picks: &[usize]) -> Result<(), RunError> {
+        if !self.pool_pending() {
+            return Err(RunError::NoPoolPending);
+        }
+        if picks.len() > POOL_PICKS {
+            return Err(RunError::TooManyPicks);
+        }
+        let valid = picks
+            .iter()
+            .enumerate()
+            .all(|(n, &i)| i < self.quick_pool.len() && !picks[..n].contains(&i));
+        if !valid {
+            return Err(RunError::BadChoice);
+        }
+        for &i in picks {
+            let card = CardRef::from(self.quick_pool[i]);
+            self.deck.push(card);
+            self.log(
+                HistoryEntry::new(HistoryKind::CardTaken, card.def().display_name())
+                    .nums(card.upgraded as i64, 0),
+            );
+        }
+        self.quick_pool.clear();
+        Ok(())
     }
 
     /// Bosses that must fall to win the run.
@@ -295,7 +341,7 @@ impl Run {
     /// pending, and once the boss is beaten. Unclaimed rewards don't block the
     /// map: the player may head on and forfeit them.
     pub fn available_nodes(&self) -> Vec<NodeId> {
-        if self.dead || !self.offers.is_empty() || self.room.is_some() {
+        if self.dead || !self.offers.is_empty() || self.pool_pending() || self.room.is_some() {
             return Vec::new();
         }
         match self.position {
@@ -311,6 +357,9 @@ impl Run {
         }
         if !self.offers.is_empty() {
             return Err(RunError::BoonPending);
+        }
+        if self.pool_pending() {
+            return Err(RunError::PoolPending);
         }
         if self.room.is_some() {
             return Err(RunError::RoomPending);
