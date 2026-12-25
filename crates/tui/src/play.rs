@@ -645,8 +645,14 @@ impl Game {
             "ongoing"
         };
         // No clock runs here, so the speed bonus is left out rather than always full.
-        let score = gloam_core::score::score(&run.stats, run.won, hp, u64::MAX / 2);
-        let json = serde_json::json!({
+        let score = gloam_core::score::score_for(
+            &run.stats,
+            run.won,
+            hp,
+            u64::MAX / 2,
+            run.bosses_to_win(),
+        );
+        let mut json = serde_json::json!({
             "outcome": outcome,
             "seed": run.seed.to_string(),
             "character": run.character.name(),
@@ -663,6 +669,10 @@ impl Game {
             "score": score.total,
             "commands": self.file.commands.len(),
         });
+        if run.mode == gloam_core::run::RunMode::Quick {
+            // Gold is not given or used in Quick Play.
+            json.as_object_mut().map(|o| o.remove("gold"));
+        }
         format!("RESULT {json}")
     }
 }
@@ -706,15 +716,20 @@ fn header(app: &App) -> String {
         .iter()
         .map(|slot| slot.map_or("-".to_string(), |id| id.name().to_string()))
         .collect();
+    // Gold is not given or used in Quick Play.
+    let gold = if run.mode == gloam_core::run::RunMode::Quick {
+        String::new()
+    } else {
+        format!(" · {} gold", run.gold)
+    };
     format!(
-        "== {:?}  {} · seed {} · act {}{floor} · HP {}/{} · {} gold · {} cards · relics: {} · incense: [{}]",
+        "== {:?}  {} · seed {} · act {}{floor} · HP {}/{}{gold} · {} cards · relics: {} · incense: [{}]",
         app.screen(),
         run.character.name(),
         run.seed,
         run.act,
         hp,
         run.max_hp,
-        run.gold,
         run.deck.len(),
         if relics.is_empty() {
             "none".to_string()
@@ -1075,7 +1090,10 @@ fn entry_line(i: usize, e: &Entry, gold: i32) -> Vec<String> {
         // Say why, when it is the money.
         match e.price {
             Some(p) if gold < p => line.push_str(&format!("  (can't: costs {p}, you have {gold})")),
-            _ => line.push_str("  (can't: not available now)"),
+            _ => match e.why_not {
+                Some(why) => line.push_str(&format!("  (can't: {why})")),
+                None => line.push_str("  (can't: not available now)"),
+            },
         }
     }
     let mut out = vec![line];

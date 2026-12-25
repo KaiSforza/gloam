@@ -94,7 +94,8 @@ and a sort stays. On the Cards tab, the count under the cards follows what is sh
 Every run in `gloam.db`, newest first: date (UTC), result, score, time, act, rooms and
 seed. The run under the cursor is explained beside the list: its stats, the score
 breakdown, the relics and the final deck. Arrows, PgUp/PgDn, Home/End or the wheel
-scroll; hovering or clicking a row selects it.
+scroll; hovering or clicking a row selects it. A Quick Play run has a "Quick" tag after
+its seed.
 
 Three chips above the list do the same as keys: `s` sorts (newest, oldest, score,
 fastest), `f` narrows by result (all, won, died) and `/` searches seeds (type part of

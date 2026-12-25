@@ -4774,6 +4774,7 @@ fn the_best_list_keeps_the_top_five() {
             secs: 1,
             bosses: 0,
             rooms: 1,
+            mode: gloam_core::run::RunMode::Normal,
         });
     }
     assert_eq!(app.scores.len(), 5);
@@ -5886,6 +5887,7 @@ fn summary(id: i64, seed: &str, won: bool, score: i64) -> gloam_tui::store::RunS
         hp: 12,
         max_hp: 70,
         gold: 33,
+        mode: gloam_core::run::RunMode::Normal,
         lines: vec![("Rooms climbed".into(), "20 x 10".into(), 200)],
         deck: vec![
             ("Cut".into(), false),
@@ -5934,6 +5936,19 @@ fn the_main_menu_opens_the_run_history_and_it_comes_back() {
     );
     key(&mut app, KeyCode::Esc);
     assert_eq!(app.screen(), Screen::Title);
+}
+
+#[test]
+fn quick_runs_are_tagged_in_the_history() {
+    let mut normal = at_history(some_runs());
+    assert!(!render(&mut normal).contains("Quick"));
+    let mut runs = some_runs();
+    runs[1].mode = gloam_core::run::RunMode::Quick; // BBBB-2222, the middle one
+    let mut app = at_history(runs);
+    let text = render(&mut app);
+    let tagged: Vec<&str> = text.lines().filter(|l| l.contains("Quick")).collect();
+    assert_eq!(tagged.len(), 1, "{text}");
+    assert!(tagged[0].contains("BBBB-2222"), "{text}");
 }
 
 #[test]
@@ -7551,4 +7566,163 @@ fn a_quick_run_resumes_from_a_save_mid_pool() {
     assert!(b.quick_selected.is_empty());
     choose(&mut b, Choice::PoolConfirm);
     assert_eq!(b.screen(), Screen::Map);
+}
+
+// ---- quick play: the final fixes -------------------------------------------
+
+/// The line of the top bar (it names the floor).
+fn top_bar(text: &str) -> String {
+    text.lines()
+        .find(|l| l.contains("Floor"))
+        .unwrap_or_else(|| {
+            panic!(
+                "no top bar
+{text}"
+            )
+        })
+        .to_string()
+}
+
+#[test]
+fn quick_play_hides_gold_from_the_status_bar_and_normal_keeps_it() {
+    let mut quick = quick_app();
+    choose(&mut quick, Choice::PoolConfirm);
+    assert_eq!(quick.screen(), Screen::Map);
+    let bar = top_bar(&render(&mut quick));
+    assert!(!bar.to_lowercase().contains("gold"), "{bar}");
+    assert!(bar.contains("HP"), "{bar}");
+    let mut normal = App::new(seed());
+    normal.run.offers.clear();
+    let bar = top_bar(&render(&mut normal));
+    assert!(bar.contains("Gold"), "{bar}");
+}
+
+#[test]
+fn quick_play_spoils_show_no_gold() {
+    let mut quick = quick_app();
+    choose(&mut quick, Choice::PoolConfirm);
+    let card = quick.run.deck[0].id;
+    quick.run.rewards = Some(gloam_core::rewards::Rewards {
+        gold: None,
+        cards: Some(vec![CardRef::from(card)]),
+        extra_cards: None,
+        relic: None,
+        incense: None,
+    });
+    quick.rewards_open = true;
+    assert_eq!(quick.screen(), Screen::Rewards);
+    let text = render(&mut quick);
+    assert!(!text.to_lowercase().contains("gold"), "{text}");
+}
+
+#[test]
+fn a_quick_win_says_one_boss_and_a_normal_win_still_says_three() {
+    let mut normal = won_run();
+    let text = render(&mut normal);
+    assert!(text.contains("3 bosses have fallen"), "{text}");
+    assert!(text.contains("3 bosses beaten"), "{text}");
+    let mut quick = won_run();
+    quick.run.mode = RunMode::Quick;
+    quick.run.stats.bosses = 1;
+    let text = render(&mut quick);
+    assert!(text.contains("1 boss has fallen"), "{text}");
+    assert!(text.contains("1 boss beaten"), "{text}");
+    assert!(!text.contains("3 bosses"), "{text}");
+}
+
+/// A Quick run on the map with a free shop of these offers.
+fn quick_shop_app(kinds: &[OfferKind]) -> App {
+    let mut app = quick_app();
+    choose(&mut app, Choice::PoolConfirm);
+    let card = app.run.deck[0];
+    app.run.room = Some(Room::QuickShop(QuickShop {
+        offers: kinds
+            .iter()
+            .map(|k| {
+                let mut o = offer(*k, card);
+                if *k == OfferKind::RareCards {
+                    o.cards = vec![card];
+                }
+                o
+            })
+            .collect(),
+        taken: 0,
+    }));
+    app
+}
+
+#[test]
+fn a_rare_choice_left_unclaimed_is_spent_and_does_not_come_back() {
+    let mut app = quick_shop_app(&[OfferKind::RareCards, OfferKind::Heal, OfferKind::Vitality]);
+    choose(&mut app, Choice::TakeOffer(0));
+    assert_eq!(app.screen(), Screen::Rewards);
+    choose(&mut app, Choice::Proceed);
+    assert_eq!(app.screen(), Screen::QuickShop);
+    assert!(app.run.rewards.is_none(), "the offer is spent");
+    // Another offer does not bring it back.
+    choose(&mut app, Choice::TakeOffer(1));
+    assert_eq!(app.screen(), Screen::QuickShop);
+    assert!(!app.rewards_open && app.run.rewards.is_none());
+    // Nor does Esc on the spoils leave it behind.
+    let mut app = quick_shop_app(&[OfferKind::RareCards, OfferKind::Heal]);
+    choose(&mut app, Choice::TakeOffer(0));
+    key(&mut app, KeyCode::Esc);
+    assert_eq!(app.screen(), Screen::QuickShop);
+    assert!(app.run.rewards.is_none());
+    choose(&mut app, Choice::TakeOffer(1));
+    assert_eq!(app.screen(), Screen::QuickShop);
+}
+
+#[test]
+fn the_rare_choice_as_the_third_offer_opens_and_closes_cleanly() {
+    let mut app = quick_shop_app(&[OfferKind::Heal, OfferKind::Vitality, OfferKind::RareCards]);
+    choose(&mut app, Choice::TakeOffer(0));
+    choose(&mut app, Choice::TakeOffer(1));
+    assert_eq!(app.screen(), Screen::QuickShop);
+    choose(&mut app, Choice::TakeOffer(2));
+    assert_eq!(app.screen(), Screen::Rewards, "the third pick opens it");
+    let deck = app.run.deck.len();
+    choose(&mut app, Choice::RewardCards);
+    choose(&mut app, Choice::RewardCard(0));
+    assert_eq!(app.run.deck.len(), deck + 1);
+    assert_eq!(app.screen(), Screen::QuickShop);
+    assert!(app.run.rewards.is_none() && !app.rewards_open);
+}
+
+#[test]
+fn taking_another_offer_never_opens_stray_rewards() {
+    let mut app = quick_shop_app(&[OfferKind::Heal, OfferKind::Vitality]);
+    let card = app.run.deck[0].id;
+    // Something left over in the rewards that is not the rare choice just taken.
+    app.run.rewards = Some(gloam_core::rewards::Rewards {
+        gold: None,
+        cards: Some(vec![CardRef::from(card)]),
+        extra_cards: None,
+        relic: None,
+        incense: None,
+    });
+    app.rewards_open = false;
+    choose(&mut app, Choice::TakeOffer(0));
+    assert_eq!(app.screen(), Screen::QuickShop);
+}
+
+#[test]
+fn a_full_shop_shows_the_rest_as_unavailable_with_a_reason() {
+    let mut app = quick_shop_app(&[
+        OfferKind::Heal,
+        OfferKind::Vitality,
+        OfferKind::RandomUpgrade,
+        OfferKind::TwoCards,
+    ]);
+    for i in 0..2 {
+        choose(&mut app, Choice::TakeOffer(i));
+    }
+    assert!(app.entries()[3].enabled, "two taken: still open");
+    choose(&mut app, Choice::TakeOffer(2));
+    let entries = app.entries();
+    assert!(!entries[3].enabled);
+    assert!(entries[3].why_not.is_some());
+    assert!(entries.last().unwrap().enabled, "Leave stays");
+    let text = render(&mut app);
+    assert!(text.contains("3 offers"), "{text}");
 }

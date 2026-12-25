@@ -54,7 +54,19 @@ Rules worth knowing:
 - The Heal offer ignores the Chalice of Rot: that relic only blocks the rest-site heal.
 - The rare-card offer counts as one of the 3 picks as soon as it is opened. Leaving its
   screen without taking a card loses the offer; it does not come back.
-- The shop stays open after the third pick until you leave it; a fourth pick is refused.
+- The shop stays open after the third pick until you leave it; the other offers are then
+  shown as unavailable ("you already took 3 offers") and a fourth pick is refused.
+
+## Gold
+
+Gold is not given or used in Quick Play. Fights offer a card (and a relic for elites),
+never gold; the status bar, the spoils, the harness header and the result do not show
+it. A relic that pays gold may still add to a hidden total that nothing can spend.
+
+## Records
+
+A finished Quick run is stored with `mode = 'quick'` in `gloam.db` (older databases get
+the column with every old run as `normal`). The run history marks it with a "Quick" tag.
 
 ## Harness commands
 

@@ -114,8 +114,11 @@ pub fn kind_color(kind: NodeKind) -> Color {
     }
 }
 
-fn kind_blurb(kind: NodeKind) -> &'static str {
+fn kind_blurb(kind: NodeKind, quick: bool) -> &'static str {
     match kind {
+        NodeKind::Fight if quick => "A fight against a group of enemies. Reward: a card.",
+        NodeKind::Elite if quick => "A dangerous fight. Rewards: a card and a relic.",
+        NodeKind::Shop if quick => "A free shop: take 3 offers, nothing costs anything.",
         NodeKind::Fight => "A fight against a group of enemies. Rewards: gold and a card.",
         NodeKind::Elite => "A dangerous fight. Rewards: gold, a card and a relic.",
         NodeKind::Rest => "A quiet place. Heal, or upgrade a card.",
@@ -432,7 +435,8 @@ fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
                 bold(theme::TEXT),
             ),
         ]));
-        lines.push(Line::styled(kind_blurb(node.kind), fg(theme::DIM)));
+        let quick = run.mode == gloam_core::run::RunMode::Quick;
+        lines.push(Line::styled(kind_blurb(node.kind, quick), fg(theme::DIM)));
     } else {
         lines.push(Line::styled("The path is closed.", fg(theme::DIM)));
     }

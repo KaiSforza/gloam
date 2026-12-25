@@ -1617,3 +1617,42 @@ fn marrow_bead_still_heals_without_the_chalice() {
     won_fight(&mut r, RoomKind::Normal);
     assert_eq!(r.hp, 34);
 }
+
+#[test]
+fn a_quick_fight_offers_no_gold_but_a_normal_one_can() {
+    for kind in [RoomKind::Normal, RoomKind::Elite] {
+        let mut q = Run::with_mode(seed(1), Character::Haunter, RunMode::Quick);
+        q.offers.clear();
+        won_fight(&mut q, kind);
+        let rw = q.rewards.as_ref().unwrap();
+        assert_eq!(rw.gold, None, "{kind:?}");
+        assert!(rw.cards.is_some() || rw.relic.is_some());
+    }
+    let mut r = ready();
+    won_fight(&mut r, RoomKind::Normal);
+    assert!(r.rewards.unwrap().gold.is_some());
+}
+
+#[test]
+fn a_quick_record_keeps_its_mode() {
+    let q = Run::with_mode(seed(1), Character::Haunter, RunMode::Quick);
+    assert_eq!(q.record(10).mode, RunMode::Quick);
+    assert_eq!(q.record(10).entry.mode, RunMode::Quick);
+    assert_eq!(run().record(10).entry.mode, RunMode::Normal);
+}
+
+#[test]
+fn a_quick_win_says_one_boss() {
+    let mut q = Run::with_mode(seed(1), Character::Haunter, RunMode::Quick);
+    q.offers.clear();
+    q.room = Some(Room::Boss);
+    won_fight(&mut q, RoomKind::Boss);
+    let rec = q.record(60);
+    let line = rec
+        .score
+        .lines
+        .iter()
+        .find(|l| l.label == "Victory")
+        .unwrap();
+    assert_eq!(line.detail, "1 boss beaten");
+}

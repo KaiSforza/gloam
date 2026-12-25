@@ -7,7 +7,7 @@
 //!
 //! The run in progress, if any, is kept too: a single row in `saved_run`.
 
-use gloam_core::run::Run;
+use gloam_core::run::{Run, RunMode};
 use gloam_core::score::{RunRecord, ScoreEntry};
 use rusqlite::{Connection, params};
 use serde::{Deserialize, Serialize};
@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// The database version this code writes (`PRAGMA user_version`).
-const VERSION: i32 = 2;
+const VERSION: i32 = 3;
 
 /// The layout of a saved run. Raise it whenever the run's data changes in a
 /// way an older save can't be read as; such saves are then left behind.
@@ -50,6 +50,26 @@ CREATE TABLE IF NOT EXISTS saved_run (
     state    TEXT    NOT NULL
 );
 ";
+
+/// Added in version 3: how the run was played (`normal` or `quick`). Older rows
+/// are Normal runs.
+const MODE_SCHEMA: &str = "
+ALTER TABLE runs ADD COLUMN mode TEXT NOT NULL DEFAULT 'normal';
+";
+
+fn mode_text(mode: RunMode) -> &'static str {
+    match mode {
+        RunMode::Normal => "normal",
+        RunMode::Quick => "quick",
+    }
+}
+
+fn mode_from_text(text: &str) -> RunMode {
+    match text {
+        "quick" => RunMode::Quick,
+        _ => RunMode::Normal,
+    }
+}
 
 const SCHEMA: &str = "
 CREATE TABLE runs (
@@ -123,6 +143,8 @@ pub struct RunSummary {
     pub hp: i32,
     pub max_hp: i32,
     pub gold: i32,
+    /// How the run was played.
+    pub mode: RunMode,
     /// The score breakdown: label, detail, points.
     pub lines: Vec<(String, String, i64)>,
     /// The final deck: card name, upgraded.
@@ -189,6 +211,9 @@ impl Store {
         if version < 2 {
             db.execute_batch(SAVED_SCHEMA)?;
         }
+        if version < 3 {
+            db.execute_batch(MODE_SCHEMA)?;
+        }
         db.pragma_update(None, "user_version", VERSION)?;
         Ok(Store { db })
     }
@@ -203,8 +228,8 @@ impl Store {
         // endless mode is gone, so it is always 0.
         tx.execute(
             "INSERT INTO runs (finished_at, seed, won, endless, score, secs, act, rooms,
-                               enemies, elites, bosses, hp, max_hp, gold)
-             VALUES (?1, ?2, ?3, 0, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
+                               enemies, elites, bosses, hp, max_hp, gold, mode)
+             VALUES (?1, ?2, ?3, 0, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
             params![
                 now,
                 run.entry.seed,
@@ -219,6 +244,7 @@ impl Store {
                 run.hp,
                 run.max_hp,
                 run.gold,
+                mode_text(run.mode),
             ],
         )?;
         let id = tx.last_insert_rowid();
@@ -310,7 +336,7 @@ impl Store {
     /// The best `n` runs, highest score first (faster first on a tie).
     pub fn best(&self, n: usize) -> rusqlite::Result<Vec<ScoreEntry>> {
         let mut stmt = self.db.prepare(
-            "SELECT seed, won, score, secs, bosses, rooms FROM runs
+            "SELECT seed, won, score, secs, bosses, rooms, mode FROM runs
              ORDER BY score DESC, secs ASC, id ASC LIMIT ?1",
         )?;
         let rows = stmt.query_map([n as i64], |r| {
@@ -321,6 +347,7 @@ impl Store {
                 secs: r.get::<_, i64>(3)? as u64,
                 bosses: r.get(4)?,
                 rooms: r.get(5)?,
+                mode: mode_from_text(&r.get::<_, String>(6)?),
             })
         })?;
         rows.collect()
@@ -331,7 +358,7 @@ impl Store {
     pub fn runs(&self) -> rusqlite::Result<Vec<RunSummary>> {
         let mut stmt = self.db.prepare(
             "SELECT id, finished_at, seed, won, score, secs, act, rooms, enemies,
-                    elites, bosses, hp, max_hp, gold
+                    elites, bosses, hp, max_hp, gold, mode
              FROM runs ORDER BY id DESC",
         )?;
         let mut runs: Vec<RunSummary> = stmt
@@ -351,6 +378,7 @@ impl Store {
                     hp: r.get(11)?,
                     max_hp: r.get(12)?,
                     gold: r.get(13)?,
+                    mode: mode_from_text(&r.get::<_, String>(14)?),
                     lines: Vec::new(),
                     deck: Vec::new(),
                     relics: Vec::new(),

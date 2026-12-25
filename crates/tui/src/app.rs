@@ -22,7 +22,7 @@ use gloam_core::quick::{POOL_PICKS, SHOP_PICKS};
 use gloam_core::quick_shop::{OfferKind, VITALITY};
 use gloam_core::relic::RelicId;
 use gloam_core::run::{REST_HEAL_PERCENT, Room, Run, RunError, RunMode};
-use gloam_core::score::{RunRecord, Score, ScoreEntry, best, score};
+use gloam_core::score::{RunRecord, Score, ScoreEntry, best, score_for};
 use gloam_core::seed::Seed;
 use ratatui::crossterm::event::{
     Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
@@ -519,6 +519,8 @@ pub struct Entry {
     pub detail: String,
     pub price: Option<i32>,
     pub enabled: bool,
+    /// Why it can't be chosen right now, when it is not the price.
+    pub why_not: Option<&'static str>,
     pub color: Color,
     /// A color for the title's first character (an icon), when it has its own.
     pub icon_color: Option<Color>,
@@ -541,6 +543,7 @@ impl Entry {
             detail: detail.into(),
             price: None,
             enabled: true,
+            why_not: None,
             color: theme::TEXT,
             icon_color: None,
         }
@@ -573,6 +576,13 @@ impl Entry {
 
     fn enabled(mut self, enabled: bool) -> Entry {
         self.enabled = enabled;
+        self
+    }
+
+    /// Turn it off, saying why.
+    fn disabled_because(mut self, why: &'static str) -> Entry {
+        self.enabled = false;
+        self.why_not = Some(why);
         self
     }
 }
@@ -1118,11 +1128,12 @@ impl App {
 
     /// The run's score as it stands, with the time it took.
     pub fn score(&self) -> Score {
-        score(
+        score_for(
             &self.run.stats,
             self.run.won,
             self.run.hp,
             self.run_ms / 1000,
+            self.run.bosses_to_win(),
         )
     }
 
@@ -1573,11 +1584,16 @@ impl App {
                             Choice::Continue,
                             "Continue run",
                             format!(
-                                "Act {}, {}/{} HP, {} gold, {} played. Seed {}.",
+                                "Act {}, {}/{} HP, {}{} played. Seed {}.",
                                 r.act,
                                 r.hp,
                                 r.max_hp,
-                                r.gold,
+                                // Gold is not used in Quick Play.
+                                if r.mode == RunMode::Quick {
+                                    String::new()
+                                } else {
+                                    format!("{} gold, ", r.gold)
+                                },
                                 gloam_core::score::format_time(saved.run_ms / 1000),
                                 r.seed
                             ),
@@ -1717,6 +1733,9 @@ impl App {
                 let mut entry = Entry::new(Choice::TakeOffer(i), title, detail)
                     .color(if o.taken { theme::DIM } else { theme::ACCENT })
                     .enabled(!o.taken);
+                if !o.taken && shop.taken >= SHOP_PICKS {
+                    entry = entry.disabled_because("you already took 3 offers");
+                }
                 if let Some(r) = o.relic {
                     entry = entry.preview(Some(Preview::Relic(r)));
                 } else if !o.cards.is_empty() {
@@ -1727,6 +1746,16 @@ impl App {
         }
         v.push(Entry::new(Choice::Leave, "Leave", "Leave the shop."));
         v
+    }
+
+    /// Walk away from the spoils. In Quick Play's shop the rare-card choice is an
+    /// offer that is spent once opened, so what is left of it is gone.
+    fn leave_rewards(&mut self) {
+        self.rewards_open = false;
+        self.reward_cards_open = false;
+        if matches!(self.run.room, Some(Room::QuickShop(_))) {
+            self.run.rewards = None;
+        }
     }
 
     /// Shut the card picker and put the cursor back on the way into it.
@@ -1943,8 +1972,7 @@ impl App {
             Choice::RewardIncense => self.run.claim_incense(),
             Choice::RewardRelic => self.run.claim_relic(),
             Choice::Proceed => {
-                self.rewards_open = false;
-                self.reward_cards_open = false;
+                self.leave_rewards();
                 Ok(())
             }
             Choice::ReviewRewards => {
@@ -2004,9 +2032,16 @@ impl App {
                     self.picking = Some(Pick::QuickOffer(i));
                     Ok(())
                 } else {
+                    let rare = matches!(
+                        &self.run.room,
+                        Some(Room::QuickShop(shop))
+                            if shop.offers.get(i).is_some_and(|o| o.kind == OfferKind::RareCards)
+                    );
                     let r = self.run.take_offer(i, None);
-                    // A rare-card choice arrives as rewards.
-                    self.rewards_open = self.run.rewards.is_some();
+                    // Only the rare-card choice just taken arrives as rewards.
+                    if rare && r.is_ok() {
+                        self.rewards_open = self.run.rewards.is_some();
+                    }
                     r
                 }
             }
@@ -3175,7 +3210,7 @@ impl App {
                 self.close_card_picker();
             }
             KeyCode::Esc if self.screen() == Screen::Rewards => {
-                self.rewards_open = false;
+                self.leave_rewards();
             }
             KeyCode::Char('r')
                 if matches!(self.screen(), Screen::ActComplete | Screen::Victory) =>

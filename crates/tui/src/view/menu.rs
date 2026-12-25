@@ -61,20 +61,12 @@ fn header(app: &App) -> (String, Vec<Line<'static>>) {
         Screen::Rewards => (
             "Spoils".to_string(),
             vec![Line::styled(
-                format!("Gold {}   Deck {} cards", run.gold, run.deck.len()),
+                if run.mode == gloam_core::run::RunMode::Quick {
+                    format!("Deck {} cards", run.deck.len())
+                } else {
+                    format!("Gold {}   Deck {} cards", run.gold, run.deck.len())
+                },
                 fg(theme::GOLD),
-            )],
-        ),
-        Screen::QuickPool => (
-            "Choose your cards".to_string(),
-            vec![Line::styled(
-                format!(
-                    "Take up to {} of these {} cards for your deck. {} selected.",
-                    gloam_core::quick::POOL_PICKS,
-                    run.quick_pool.len(),
-                    app.quick_selected.len()
-                ),
-                fg(theme::DIM),
             )],
         ),
         Screen::QuickShop => {
@@ -143,10 +135,15 @@ fn header(app: &App) -> (String, Vec<Line<'static>>) {
         Screen::Victory => {
             let mut head = vec![
                 Line::styled(
-                    format!(
-                        "{} bosses have fallen. The Mire loosens its grip for good.",
-                        gloam_core::score::BOSSES_TO_WIN
-                    ),
+                    {
+                        let n = run.bosses_to_win();
+                        let (bosses, have) = if n == 1 {
+                            ("boss", "has")
+                        } else {
+                            ("bosses", "have")
+                        };
+                        format!("{n} {bosses} {have} fallen. The Mire loosens its grip for good.")
+                    },
                     bold(theme::GOOD),
                 ),
                 Line::styled(format!("Seed {}", run.seed), bold(theme::SELECT)),
@@ -171,7 +168,9 @@ fn header(app: &App) -> (String, Vec<Line<'static>>) {
         | Screen::Title
         | Screen::NewRun
         | Screen::Library
-        | Screen::History => (String::new(), Vec::new()),
+        | Screen::History
+        // The pool is a grid of its own, drawn without this header.
+        | Screen::QuickPool => (String::new(), Vec::new()),
     }
 }
 

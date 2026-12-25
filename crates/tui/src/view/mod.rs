@@ -36,7 +36,7 @@ use crate::widgets::{
 };
 use crate::{MIN_HEIGHT, MIN_WIDTH};
 use gloam_core::card::CardRef;
-use gloam_core::run::Run;
+use gloam_core::run::{Run, RunMode};
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
@@ -324,10 +324,15 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
         sep(),
         Span::styled(format!("HP {hp}/{}", run.max_hp), fg(theme::HP)),
         sep(),
-        Span::styled(format!("Gold {}", run.gold), fg(theme::GOLD)),
-        sep(),
-        Span::styled("Relics ", fg(theme::DIM)),
     ]);
+    // Gold is not given or used in Quick Play.
+    if run.mode != RunMode::Quick {
+        spans.extend([
+            Span::styled(format!("Gold {}", run.gold), fg(theme::GOLD)),
+            sep(),
+        ]);
+    }
+    spans.push(Span::styled("Relics ", fg(theme::DIM)));
     // Where the gold, deck and relics sit, for things that fly to them.
     let mut x = area.x;
     for span in &spans {

@@ -3,6 +3,11 @@
 A run is **won** by beating **3 bosses** (the boss of each of the first three acts).
 Dying ends it too. Both are scored.
 
+**Quick Play** is won by beating **1 boss** (the Ancient's boss at the end of its short
+route). It is scored with the same table below, and its Victory line says "1 boss
+beaten". Quick runs are stored with a `mode` of `quick` and shown with a "Quick" tag in
+the run history, so they are not mixed up with Normal runs.
+
 After the third boss falls you get a victory screen with the score. That boss drops no
 rewards. **Finish the run** to keep the score and return to the main menu. The run
 ends there; there is no way to carry on past the third boss (yet).

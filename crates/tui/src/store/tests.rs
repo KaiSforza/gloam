@@ -212,3 +212,55 @@ fn a_directory_is_given_a_database_file_and_missing_ones_are_made() {
     assert!(deep.exists());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn a_quick_run_keeps_its_mode_in_the_records() {
+    use gloam_core::run::RunMode;
+    let mut store = Store::open_in_memory().unwrap();
+    let mut quick = Run::with_mode(
+        "K7QM-X2PA".parse().unwrap(),
+        gloam_core::character::Character::Haunter,
+        RunMode::Quick,
+    );
+    quick.offers.clear();
+    store.save(&quick.record(30)).unwrap();
+    store.save(&a_run().record(60)).unwrap();
+    let runs = store.runs().unwrap();
+    assert_eq!(runs[0].mode, RunMode::Normal, "newest first");
+    assert_eq!(runs[1].mode, RunMode::Quick);
+    let modes: Vec<RunMode> = store.best(5).unwrap().iter().map(|e| e.mode).collect();
+    assert!(modes.contains(&RunMode::Quick) && modes.contains(&RunMode::Normal));
+    let text: String = store
+        .conn()
+        .query_row("SELECT mode FROM runs WHERE id = 1", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(text, "quick");
+}
+
+#[test]
+fn a_database_from_before_modes_opens_and_reads_as_normal() {
+    use gloam_core::run::RunMode;
+    let dir = std::env::temp_dir().join(format!("gloam-mode-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("old.db");
+    {
+        let old = Connection::open(&path).unwrap();
+        old.execute_batch(SCHEMA).unwrap();
+        old.execute_batch(SAVED_SCHEMA).unwrap();
+        old.execute_batch(
+            "INSERT INTO runs (finished_at, seed, won, endless, score, secs, act, rooms,
+                               enemies, elites, bosses, hp, max_hp, gold)
+             VALUES (1, 'K7QM-X2PA', 0, 0, 50, 60, 1, 5, 2, 0, 0, 10, 60, 7);",
+        )
+        .unwrap();
+        old.pragma_update(None, "user_version", 2).unwrap();
+    }
+    let mut store = Store::open(&path).unwrap();
+    assert_eq!(store.runs().unwrap()[0].mode, RunMode::Normal);
+    assert_eq!(store.best(1).unwrap()[0].mode, RunMode::Normal);
+    store.save(&a_run().record(9)).unwrap();
+    assert_eq!(store.count().unwrap(), 2);
+    drop(store);
+    let _ = std::fs::remove_dir_all(&dir);
+}

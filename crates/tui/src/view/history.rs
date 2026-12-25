@@ -4,6 +4,7 @@ use crate::app::{App, HISTORY_ROWS, Hit, HitRegion};
 use crate::historyview::format_date;
 use crate::store::RunSummary;
 use crate::theme::{self, bold, fg};
+use gloam_core::run::RunMode;
 use gloam_core::score::format_time;
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
@@ -116,7 +117,7 @@ fn draw_list(
             ("Died", theme::BAD)
         };
         let text = format!(
-            "{} {:<16}  {:<6} {:>6}  {:>7}  {:>3} {:>5}  {}",
+            "{} {:<16}  {:<6} {:>6}  {:>7}  {:>3} {:>5}  {}{}",
             if selected { ">" } else { " " },
             format_date(run.finished_at),
             result,
@@ -125,6 +126,11 @@ fn draw_list(
             run.act,
             run.rooms,
             run.seed,
+            if run.mode == RunMode::Quick {
+                "  Quick"
+            } else {
+                ""
+            },
         );
         let style = if selected {
             Style::new()
@@ -211,10 +217,15 @@ fn draw_detail(f: &mut Frame, area: Rect, run: &RunSummary) {
             ),
         ),
         stat("HP", format!("{}/{}", run.hp.max(0), run.max_hp)),
-        stat("Gold", run.gold.to_string()),
         Line::raw(""),
         Line::styled("Score", bold(theme::TEXT)),
     ];
+    // Gold is not used in Quick Play; its runs are marked instead.
+    if run.mode == RunMode::Quick {
+        lines.insert(1, stat("Mode", "Quick Play".to_string()));
+    } else {
+        lines.insert(6, stat("Gold", run.gold.to_string()));
+    }
     for (label, detail, points) in &run.lines {
         lines.push(Line::from(vec![
             Span::styled(format!("  {label:<16}"), fg(theme::TEXT)),

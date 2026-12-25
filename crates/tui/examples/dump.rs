@@ -304,6 +304,7 @@ fn main() {
                 hp: 20,
                 max_hp: 70,
                 gold: 120,
+                mode: gloam_core::run::RunMode::Normal,
                 lines: vec![("Rooms climbed".into(), "20 x 10".into(), 200)],
                 deck: vec![
                     ("Cut".into(), false),

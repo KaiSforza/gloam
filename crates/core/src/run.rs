@@ -24,7 +24,7 @@ use crate::relic::{RelicId, roll_treasure_relic};
 use crate::rewards::{
     CARD_CHOICES, CardOdds, Rewards, RoomKind, maybe_upgraded_at, roll_cards_boosted, roll_cards_of,
 };
-use crate::score::{BOSSES_TO_WIN, RunRecord, RunStats, ScoreEntry, score};
+use crate::score::{BOSSES_TO_WIN, RunRecord, RunStats, ScoreEntry, score_for};
 use crate::seed::{Seed, Stream};
 use crate::shop::Shop;
 
@@ -290,7 +290,7 @@ impl Run {
 
     /// The whole run as it stands, scored with `secs` seconds on the clock.
     pub fn record(&self, secs: u64) -> RunRecord {
-        let score = score(&self.stats, self.won, self.hp, secs);
+        let score = score_for(&self.stats, self.won, self.hp, secs, self.bosses_to_win());
         RunRecord {
             entry: ScoreEntry {
                 seed: self.seed.to_string(),
@@ -299,6 +299,7 @@ impl Run {
                 secs,
                 bosses: self.stats.bosses,
                 rooms: self.stats.rooms,
+                mode: self.mode,
             },
             score,
             stats: self.stats,
@@ -408,6 +409,15 @@ impl Run {
                     },
                 },
             );
+            if self.mode == RunMode::Quick
+                && let Some(r) = &mut self.rewards
+            {
+                // No gold in Quick Play: an empty chest has nothing to claim.
+                r.gold = None;
+                if r.is_empty() {
+                    self.rewards = None;
+                }
+            }
             return Ok(kind);
         }
         self.room = Some(match kind {
@@ -962,6 +972,10 @@ impl Run {
                 let fight = self.fights.saturating_sub(1);
                 let mut rng = self.seed.stream_n(Stream::Rewards, fight);
                 let mut rewards = Rewards::roll(kind, self.character, &self.relics, &mut rng);
+                if self.mode == RunMode::Quick {
+                    // Gold is not given or used in Quick Play.
+                    rewards.gold = None;
+                }
                 // Wide Loom: every so often a second card choice follows the first.
                 let every = self
                     .relics

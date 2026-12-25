@@ -16,6 +16,7 @@ fn run(id: i64, seed: &str, won: bool, score: i64, secs: u64) -> RunSummary {
         hp: 0,
         max_hp: 70,
         gold: 0,
+        mode: gloam_core::run::RunMode::Normal,
         lines: Vec::new(),
         deck: Vec::new(),
         relics: Vec::new(),

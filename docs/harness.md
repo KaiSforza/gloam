@@ -82,7 +82,8 @@ confirm, exactly as in the game. Looking commands are not kept in the file.
 ## What it prints
 
 The first line is the header: the screen, character, seed, act, floor, HP, gold, deck
-size and relics. Then the screen itself, ending with what you can do.
+size and relics (Quick Play has no gold, so it leaves gold out here and in `RESULT`).
+Then the screen itself, ending with what you can do.
 
 - **Fights** list the enemies (HP, Block, statuses, and the move they will make next
   with its real damage), your hand (cost now, kind, rules text with your statuses

@@ -65,8 +65,19 @@ pub fn format_time(secs: u64) -> String {
     }
 }
 
-/// Score a run. `won` runs also earn the victory, HP-left and speed bonuses.
+/// Score a Normal run. `won` runs also earn the victory, HP-left and speed bonuses.
 pub fn score(stats: &RunStats, won: bool, hp_left: i32, secs: u64) -> Score {
+    score_for(stats, won, hp_left, secs, BOSSES_TO_WIN)
+}
+
+/// Score a run that is won with `bosses_to_win` bosses (fewer in Quick Play).
+pub fn score_for(
+    stats: &RunStats,
+    won: bool,
+    hp_left: i32,
+    secs: u64,
+    bosses_to_win: u32,
+) -> Score {
     let mut lines = vec![
         ScoreLine {
             label: "Rooms climbed",
@@ -92,7 +103,10 @@ pub fn score(stats: &RunStats, won: bool, hp_left: i32, secs: u64) -> Score {
     if won {
         lines.push(ScoreLine {
             label: "Victory",
-            detail: format!("{BOSSES_TO_WIN} bosses beaten"),
+            detail: format!(
+                "{bosses_to_win} {} beaten",
+                if bosses_to_win == 1 { "boss" } else { "bosses" }
+            ),
             points: VICTORY_BONUS,
         });
         lines.push(ScoreLine {
@@ -119,6 +133,8 @@ pub struct ScoreEntry {
     pub secs: u64,
     pub bosses: u32,
     pub rooms: u32,
+    /// How the run was played. Not in the one-line text form (always Normal there).
+    pub mode: crate::run::RunMode,
 }
 
 impl ScoreEntry {
@@ -151,6 +167,7 @@ impl ScoreEntry {
             secs: f.next()?.parse().ok()?,
             bosses: f.next()?.parse().ok()?,
             rooms: f.next()?.parse().ok()?,
+            mode: crate::run::RunMode::Normal,
         };
         f.next().is_none().then_some(entry)
     }

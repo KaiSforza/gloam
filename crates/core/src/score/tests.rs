@@ -61,6 +61,7 @@ fn entries_round_trip_and_reject_junk() {
         secs: 1234,
         bosses: 3,
         rooms: 31,
+        mode: crate::run::RunMode::Normal,
     };
     assert_eq!(ScoreEntry::parse(&e.to_line()), Some(e));
     for junk in [
@@ -83,10 +84,32 @@ fn the_best_list_is_sorted_and_trimmed() {
         secs,
         bosses: 0,
         rooms: 0,
+        mode: crate::run::RunMode::Normal,
     };
     let top = best(vec![mk(5, 9), mk(50, 9), mk(50, 3), mk(7, 1)], 3);
     assert_eq!(
         top.iter().map(|e| (e.score, e.secs)).collect::<Vec<_>>(),
         vec![(50, 3), (50, 9), (7, 1)]
+    );
+}
+
+#[test]
+fn the_victory_line_names_the_bosses_the_run_needed() {
+    let detail = |s: Score| {
+        s.lines
+            .iter()
+            .find(|l| l.label == "Victory")
+            .unwrap()
+            .detail
+            .clone()
+    };
+    assert_eq!(detail(score(&stats(), true, 40, 600)), "3 bosses beaten");
+    assert_eq!(
+        detail(score_for(&stats(), true, 40, 600, 3)),
+        "3 bosses beaten"
+    );
+    assert_eq!(
+        detail(score_for(&stats(), true, 40, 600, 1)),
+        "1 boss beaten"
     );
 }
