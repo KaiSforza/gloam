@@ -65,6 +65,34 @@ fn header(app: &App) -> (String, Vec<Line<'static>>) {
                 fg(theme::GOLD),
             )],
         ),
+        Screen::QuickPool => (
+            "Choose your cards".to_string(),
+            vec![Line::styled(
+                format!(
+                    "Take up to {} of these {} cards for your deck. {} selected.",
+                    gloam_core::quick::POOL_PICKS,
+                    run.quick_pool.len(),
+                    app.quick_selected.len()
+                ),
+                fg(theme::DIM),
+            )],
+        ),
+        Screen::QuickShop => {
+            let taken = match &run.room {
+                Some(gloam_core::run::Room::QuickShop(shop)) => shop.taken,
+                _ => 0,
+            };
+            (
+                "The free shop".to_string(),
+                vec![Line::styled(
+                    format!(
+                        "Nothing costs gold. Take {} offers: {taken} taken.",
+                        gloam_core::quick::SHOP_PICKS
+                    ),
+                    fg(theme::GOLD),
+                )],
+            )
+        }
         Screen::Rest => (
             "A quiet place".to_string(),
             vec![Line::styled(

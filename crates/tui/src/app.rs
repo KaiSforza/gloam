@@ -18,8 +18,10 @@ use gloam_core::enemy::EnemyKind;
 use gloam_core::event_room::{Gain as EventGain, PickKind};
 use gloam_core::incense::{IncenseId, SLOTS};
 use gloam_core::map::NodeId;
+use gloam_core::quick::{POOL_PICKS, SHOP_PICKS};
+use gloam_core::quick_shop::{OfferKind, VITALITY};
 use gloam_core::relic::RelicId;
-use gloam_core::run::{REST_HEAL_PERCENT, Room, Run, RunError};
+use gloam_core::run::{REST_HEAL_PERCENT, Room, Run, RunError, RunMode};
 use gloam_core::score::{RunRecord, Score, ScoreEntry, best, score};
 use gloam_core::seed::Seed;
 use ratatui::crossterm::event::{
@@ -243,6 +245,8 @@ pub struct MainMenu {
     pub editing: Option<String>,
     /// Who the next run is played as.
     pub character: gloam_core::character::Character,
+    /// The next run is a Quick Play run.
+    pub quick: bool,
 }
 
 pub const LIB_COLS: usize = 7;
@@ -391,8 +395,12 @@ pub enum Screen {
     Combat,
     Ancient,
     Rewards,
+    /// Quick Play: the pool of cards to take up to three from.
+    QuickPool,
     Rest,
     Shop,
+    /// Quick Play's free shop.
+    QuickShop,
     Event,
     ActComplete,
     Map,
@@ -405,6 +413,8 @@ pub enum Pick {
     ShopRemoval,
     /// A card for an event option (index into the event's options).
     Event(usize),
+    /// A card of the deck for a Quick Play shop offer (index into its offers).
+    QuickOffer(usize),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -443,8 +453,16 @@ pub enum Choice {
     /// Record the won run and go back to the main menu.
     FinishRun,
     Quit,
+    /// Quick Play: select or deselect a card of the pool.
+    PoolToggle(usize),
+    /// Quick Play: take the selected cards (0 to 3) and set out.
+    PoolConfirm,
+    /// Quick Play: take an offer of the free shop.
+    TakeOffer(usize),
     // Main menu.
     StartRun,
+    /// Start a Quick Play run (the same dialog as Start run).
+    QuickPlay,
     /// Pick up the saved run.
     Continue,
     OpenLibrary,
@@ -613,6 +631,8 @@ pub struct App {
     pub rewards_open: bool,
     /// The card picker is open over the spoils.
     pub reward_cards_open: bool,
+    /// Quick Play: the pool cards toggled so far, in the order they were picked.
+    pub quick_selected: Vec<usize>,
     pub notice: Option<String>,
     /// Asking whether to quit. Nothing else reacts while this is open.
     pub confirm_quit: bool,
@@ -693,6 +713,7 @@ impl App {
             show_upgrades: false,
             rewards_open: false,
             reward_cards_open: false,
+            quick_selected: Vec::new(),
             notice: None,
             confirm_quit: false,
             incense_menu: None,
@@ -705,6 +726,7 @@ impl App {
                 seed,
                 editing: None,
                 character: gloam_core::character::Character::default(),
+                quick: false,
             },
             library: LibraryState {
                 tab: LibTab::Cards,
@@ -1160,7 +1182,12 @@ impl App {
 
     /// Begin a fresh run with the menu's seed.
     pub fn start_run(&mut self) {
-        self.begin(Run::with_character(self.menu.seed, self.menu.character), 0);
+        let mode = if self.menu.quick {
+            RunMode::Quick
+        } else {
+            RunMode::Normal
+        };
+        self.begin(Run::with_mode(self.menu.seed, self.menu.character, mode), 0);
     }
 
     /// Pick up the saved run, if there is one.
@@ -1184,6 +1211,7 @@ impl App {
         self.pick_preview = None;
         self.overlay = None;
         self.rewards_open = self.run.rewards.is_some();
+        self.quick_selected.clear();
         self.notice = None;
         self.confirm_quit = false;
         self.confirm_sel = ConfirmSel::No;
@@ -1237,10 +1265,13 @@ impl App {
             Screen::Ancient
         } else if self.run.rewards.is_some() && self.rewards_open {
             Screen::Rewards
+        } else if self.run.pool_pending() {
+            Screen::QuickPool
         } else {
             match self.run.room {
                 Some(Room::Rest) => Screen::Rest,
                 Some(Room::Shop(_)) => Screen::Shop,
+                Some(Room::QuickShop(_)) => Screen::QuickShop,
                 Some(Room::Event(_)) => Screen::Event,
                 _ if self.run.is_finished_victory() => Screen::Victory,
                 _ if self.run.act_complete => Screen::ActComplete,
@@ -1363,6 +1394,8 @@ impl App {
                 })
                 .collect(),
             Screen::Rewards => self.reward_entries(self.cards_open()),
+            Screen::QuickPool => self.pool_entries(),
+            Screen::QuickShop => self.quick_shop_entries(),
             Screen::Rest => {
                 let heal = (run.max_hp * REST_HEAL_PERCENT / 100)
                     .max(1)
@@ -1552,6 +1585,14 @@ impl App {
                     ("Start run", "Choose who to play, then begin.")
                 };
                 v.push(Entry::new(Choice::StartRun, start, start_detail).color(theme::GOOD));
+                v.push(
+                    Entry::new(
+                        Choice::QuickPlay,
+                        "Quick Play",
+                        "A short run: pick your cards, seven stops, a free shop, one boss.",
+                    )
+                    .color(theme::GOOD),
+                );
                 v.extend([
                     Entry::new(
                         Choice::OpenLibrary,
@@ -1576,6 +1617,110 @@ impl App {
                 Vec::new()
             }
         }
+    }
+
+    /// Quick Play's card pool: every card (selected ones marked), then Confirm.
+    fn pool_entries(&self) -> Vec<Entry> {
+        let full = self.quick_selected.len() >= POOL_PICKS;
+        let mut v: Vec<Entry> = self
+            .run
+            .quick_pool
+            .iter()
+            .enumerate()
+            .map(|(i, id)| {
+                let card = CardRef::from(*id);
+                let def = card.def();
+                let on = self.quick_selected.contains(&i);
+                let title = format!(
+                    "[{}] {}  [{}]",
+                    if on { 'x' } else { ' ' },
+                    def.display_name(),
+                    def.cost
+                );
+                let color = if on {
+                    theme::GOOD
+                } else {
+                    theme::kind_color(def.kind)
+                };
+                Entry::new(Choice::PoolToggle(i), title, def.description())
+                    .preview(Some(Preview::Card(card)))
+                    .color(color)
+                    .enabled(on || !full)
+            })
+            .collect();
+        let n = self.quick_selected.len();
+        v.push(
+            Entry::new(
+                Choice::PoolConfirm,
+                format!("Confirm ({n}/{POOL_PICKS})"),
+                match n {
+                    0 => "Take no cards and set out.".to_string(),
+                    1 => "Add the selected card to your deck and set out.".to_string(),
+                    _ => format!("Add the {n} selected cards to your deck and set out."),
+                },
+            )
+            .color(theme::SELECT),
+        );
+        v
+    }
+
+    /// Quick Play's free shop: what each offer gives (taken ones marked), then Leave.
+    fn quick_shop_entries(&self) -> Vec<Entry> {
+        let mut v = Vec::new();
+        if let Some(Room::QuickShop(shop)) = &self.run.room {
+            for (i, o) in shop.offers.iter().enumerate() {
+                let name = o.kind.name();
+                let title = if o.taken {
+                    format!("TAKEN  {name}")
+                } else {
+                    name.to_string()
+                };
+                let card_names = || {
+                    o.cards
+                        .iter()
+                        .map(|c| c.def().display_name())
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                };
+                let detail = match o.kind {
+                    OfferKind::Relic => match o.relic {
+                        Some(r) => format!("{}: {}", r.name(), r.description()),
+                        None => "A relic.".to_string(),
+                    },
+                    OfferKind::RareCards => format!("Pick 1 of 3 rare cards: {}.", card_names()),
+                    OfferKind::TwoCards => {
+                        format!("Two uncommon cards, both added: {}.", card_names())
+                    }
+                    OfferKind::RandomUpgrade => {
+                        "One random card of your deck is upgraded.".to_string()
+                    }
+                    OfferKind::PickUpgrade => "Choose a card of your deck to upgrade.".to_string(),
+                    OfferKind::Removal => "Choose a card to remove from your deck.".to_string(),
+                    OfferKind::Incense => match o.incense {
+                        Some(id) => format!("{}: {}", id.name(), id.description()),
+                        None => "An incense.".to_string(),
+                    },
+                    OfferKind::Heal => {
+                        format!("Heal to full ({} / {}).", self.run.hp, self.run.max_hp)
+                    }
+                    OfferKind::Vitality => format!(
+                        "+{VITALITY} max HP and heal {VITALITY} ({} / {}).",
+                        self.run.hp, self.run.max_hp
+                    ),
+                };
+                let mut entry = Entry::new(Choice::TakeOffer(i), title, detail)
+                    .color(if o.taken { theme::DIM } else { theme::ACCENT })
+                    .enabled(!o.taken);
+                if let Some(r) = o.relic {
+                    entry = entry.preview(Some(Preview::Relic(r)));
+                } else if !o.cards.is_empty() {
+                    entry = entry.previews(o.cards.iter().map(|c| Preview::Card(*c)).collect());
+                }
+                v.push(entry);
+            }
+        }
+        v.push(Entry::new(Choice::Leave, "Leave", "Leave the shop."));
+        v
     }
 
     /// Shut the card picker and put the cursor back on the way into it.
@@ -1823,10 +1968,47 @@ impl App {
                     self.run.event_choose(i)
                 }
             }
+            Choice::PoolToggle(i) => {
+                if let Some(at) = self.quick_selected.iter().position(|&s| s == i) {
+                    self.quick_selected.remove(at);
+                } else if self.quick_selected.len() < POOL_PICKS {
+                    self.quick_selected.push(i);
+                }
+                Ok(())
+            }
+            Choice::PoolConfirm => {
+                let picks = self.quick_selected.clone();
+                let r = self.run.confirm_pool(&picks);
+                if r.is_ok() {
+                    self.quick_selected.clear();
+                }
+                r
+            }
+            Choice::TakeOffer(i) => {
+                let needs_card = match &self.run.room {
+                    Some(Room::QuickShop(shop)) => {
+                        shop.offers
+                            .get(i)
+                            .is_some_and(|o| o.kind.needs_deck_card() && !o.taken)
+                            && shop.taken < SHOP_PICKS
+                    }
+                    _ => false,
+                };
+                if needs_card {
+                    self.picking = Some(Pick::QuickOffer(i));
+                    Ok(())
+                } else {
+                    let r = self.run.take_offer(i, None);
+                    // A rare-card choice arrives as rewards.
+                    self.rewards_open = self.run.rewards.is_some();
+                    r
+                }
+            }
             Choice::Pick(i) => {
                 self.pick_preview = None;
                 let pick = self.picking.take();
                 match pick {
+                    Some(Pick::QuickOffer(offer)) => self.run.take_offer(offer, Some(i)),
                     Some(Pick::RestUpgrade) => self.run.rest_upgrade(i).map(|_| ()),
                     Some(Pick::ShopRemoval) => self.run.buy_removal(i).map(|_| ()),
                     Some(Pick::Event(option)) => self.run.event_pick(option, i),
@@ -1853,7 +2035,8 @@ impl App {
                 self.quit = true;
                 Ok(())
             }
-            Choice::StartRun => {
+            Choice::StartRun | Choice::QuickPlay => {
+                self.menu.quick = choice == Choice::QuickPlay;
                 // A saved run would be lost: make sure.
                 if self.resume.is_some() {
                     self.confirm_new = true;
@@ -1905,6 +2088,9 @@ impl App {
                 | Choice::OpenHistory
                 | Choice::OpenSettings
                 | Choice::StartRun
+                | Choice::QuickPlay
+                | Choice::PoolToggle(_)
+                | Choice::TakeOffer(_)
         ) {
             self.cursor = 0;
         }
@@ -2437,6 +2623,13 @@ impl App {
         match self.picking? {
             Pick::RestUpgrade => Some(PickKind::Upgrade),
             Pick::ShopRemoval => Some(PickKind::Remove),
+            Pick::QuickOffer(offer) => match &self.run.room {
+                Some(Room::QuickShop(shop)) => match shop.offers.get(offer)?.kind {
+                    OfferKind::PickUpgrade => Some(PickKind::Upgrade),
+                    _ => Some(PickKind::Remove),
+                },
+                _ => None,
+            },
             Pick::Event(option) => self
                 .run
                 .event_options()

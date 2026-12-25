@@ -1155,9 +1155,9 @@ fn bot_step(app: &mut App) -> bool {
         | Screen::Rest
         | Screen::Event
         | Screen::ActComplete => key(app, KeyCode::Enter),
-        Screen::Shop => {
-            // Walk to the last entry (Leave) and take it.
-            for _ in 0..20 {
+        Screen::Shop | Screen::QuickPool | Screen::QuickShop => {
+            // Walk to the last entry (Leave, or Confirm) and take it.
+            for _ in 0..30 {
                 key(app, KeyCode::Down);
             }
             key(app, KeyCode::Enter);
@@ -2598,7 +2598,7 @@ fn quitting_from_the_menu_needs_no_confirmation() {
 
     let mut app = menu_app();
     render(&mut app);
-    click_hit(&mut app, Hit::Choice(4));
+    click_hit(&mut app, Hit::Choice(5));
     assert!(app.quit);
 }
 
@@ -2615,6 +2615,7 @@ fn the_menu_cursor_follows_the_mouse() {
 fn the_library_opens_from_the_menu_and_returns_to_it() {
     let mut app = menu_app();
     key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.mode, Mode::Library);
     assert_eq!(app.screen(), Screen::Library);
@@ -2626,15 +2627,16 @@ fn the_library_opens_from_the_menu_and_returns_to_it() {
     assert!(text.contains("Cut") && text.contains("Shroud"), "{text}");
     key(&mut app, KeyCode::Esc);
     assert_eq!(app.screen(), Screen::Title);
-    assert_eq!(app.cursor, 1, "the highlight stays on Library");
+    assert_eq!(app.cursor, 2, "the highlight stays on Library");
     assert!(!app.quit);
 }
 
 #[test]
 fn the_library_has_cards_relics_and_enemies() {
     let mut app = menu_app();
-    ch(&mut app, '2'); // third entry: Library
+    ch(&mut app, '3'); // third entry: Library
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     ch(&mut app, '2');
     assert_eq!(app.library.tab, LibTab::Relics);
     let text = render(&mut app);
@@ -2675,8 +2677,9 @@ fn the_library_has_cards_relics_and_enemies() {
 #[test]
 fn every_card_can_be_reached_and_seen_in_the_library() {
     let mut app = menu_app();
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     for (i, id) in gloam_core::card::CardId::ALL.into_iter().enumerate() {
         let text = render(&mut app);
         assert!(
@@ -2697,8 +2700,9 @@ fn every_card_can_be_reached_and_seen_in_the_library() {
 #[test]
 fn the_card_grid_scrolls_by_rows() {
     let mut app = menu_app();
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     assert_eq!(app.library.scroll, 0);
     key(&mut app, KeyCode::Down); // row 1
     assert_eq!((app.library.cursor, app.library.scroll), (5, 0));
@@ -2717,7 +2721,7 @@ fn the_card_grid_scrolls_by_rows() {
 fn the_library_works_with_the_mouse() {
     let mut app = menu_app();
     render(&mut app);
-    click_hit(&mut app, Hit::Choice(1));
+    click_hit(&mut app, Hit::Choice(2));
     render(&mut app);
     click_hit(&mut app, Hit::LibTab(2));
     assert_eq!(app.library.tab, LibTab::Enemies);
@@ -2734,7 +2738,8 @@ fn the_library_works_with_the_mouse() {
 
     // Right-click also goes back.
     render(&mut app);
-    click_hit(&mut app, Hit::Choice(1));
+    click_hit(&mut app, Hit::Choice(2));
+    assert_eq!(app.screen(), Screen::Library);
     mouse(&mut app, MouseEventKind::Down(MouseButton::Right), 5, 5);
     assert_eq!(app.screen(), Screen::Title);
 }
@@ -2742,8 +2747,9 @@ fn the_library_works_with_the_mouse() {
 #[test]
 fn tab_cycles_the_library_tabs() {
     let mut app = menu_app();
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     for want in &LibTab::ALL[1..] {
         key(&mut app, KeyCode::Tab);
         assert_eq!(app.library.tab, *want);
@@ -2758,8 +2764,9 @@ fn tab_cycles_the_library_tabs() {
 fn the_characters_tab_shows_each_character_whole() {
     use gloam_core::character::Character;
     let mut app = App::main_menu(seed());
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     ch(&mut app, '5');
     assert_eq!(app.library.tab, LibTab::Characters);
     assert_eq!(app.library_len(), Character::ALL.len());
@@ -2803,8 +2810,9 @@ fn the_characters_tab_shows_each_character_whole() {
 #[test]
 fn enter_on_an_ancient_opens_their_whole_picture_and_a_key_closes_it() {
     let mut app = App::main_menu(seed());
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     ch(&mut app, '4');
     key(&mut app, KeyCode::Down);
     assert!(!app.library.art);
@@ -2856,8 +2864,9 @@ fn enter_on_an_ancient_opens_their_whole_picture_and_a_key_closes_it() {
 #[test]
 fn the_ancients_picture_opens_from_its_button_and_from_a_second_click() {
     let mut app = App::main_menu(seed());
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     ch(&mut app, '4');
     render(&mut app);
     let (x, y) = center_of(&app, Hit::LibArt);
@@ -2891,8 +2900,9 @@ fn the_ancients_picture_opens_from_its_button_and_from_a_second_click() {
 #[test]
 fn pointing_at_a_row_of_a_long_list_does_not_scroll_it_under_the_pointer() {
     let mut app = App::main_menu(seed());
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     ch(&mut app, '7');
     // Jump to the end, so the list is scrolled a long way.
     key(&mut app, KeyCode::End);
@@ -2915,8 +2925,9 @@ fn pointing_at_a_row_of_a_long_list_does_not_scroll_it_under_the_pointer() {
 #[test]
 fn the_library_lists_the_ancients_with_what_they_offer() {
     let mut app = App::main_menu(seed());
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     ch(&mut app, '4');
     assert_eq!(app.library.tab, LibTab::Ancients);
     assert_eq!(app.library_len(), 3);
@@ -2957,8 +2968,9 @@ fn the_library_lists_the_ancients_with_what_they_offer() {
 #[test]
 fn a_max_hp_price_built_into_a_relic_reads_like_the_ancients_own() {
     let mut app = App::main_menu(seed());
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     ch(&mut app, '4');
     // Orrin's Tithe Chest and Sethe's Bloodied Banner, beside Brazier Coal's (10% max HP).
     for (who, price, gone) in [
@@ -2990,8 +3002,9 @@ fn color_of(buf: &Buffer, needle: &str) -> Option<ratatui::style::Color> {
 fn the_price_of_a_relic_is_red_in_the_library() {
     use gloam_core::relic::RelicId;
     let mut app = App::main_menu(seed());
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     ch(&mut app, '2');
     for (id, good, price) in [
         (
@@ -3016,8 +3029,9 @@ fn the_price_of_a_relic_is_red_in_the_library() {
 #[test]
 fn library_relics_show_their_icon_and_no_shop_price() {
     let mut app = App::main_menu(seed());
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     ch(&mut app, '2');
     let relic = app.library_relics()[0];
     let text = render(&mut app);
@@ -3507,8 +3521,9 @@ fn the_upgrade_preview_resets_when_the_viewer_reopens() {
 #[test]
 fn u_shows_the_library_upgraded() {
     let mut app = App::main_menu(seed());
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     let text = render(&mut app);
     assert!(text.contains("Deal 6") && !text.contains("Cut+"), "{text}");
     assert!(text.contains("u: show upgraded cards"), "{text}");
@@ -3533,8 +3548,9 @@ fn u_shows_the_library_upgraded() {
 #[test]
 fn the_library_panel_follows_the_selected_card() {
     let mut app = App::main_menu(seed());
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     let text = render(&mut app);
     assert!(
         text.contains("Upgrade:") && text.contains("Deal 8 damage."),
@@ -3553,8 +3569,9 @@ fn the_library_panel_follows_the_selected_card() {
 fn the_library_lists_every_relic_including_ancient_relics() {
     use gloam_core::relic::RelicId;
     let mut app = App::main_menu(seed());
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     ch(&mut app, '2');
     let text = render(&mut app);
     assert!(
@@ -3718,8 +3735,9 @@ fn stealing_is_logged_and_the_card_comes_back() {
 fn the_library_describes_every_enemy_and_its_moves() {
     use gloam_core::enemy::EnemyKind;
     let mut app = App::main_menu(seed());
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     ch(&mut app, '3');
     for (i, k) in EnemyKind::ALL.iter().enumerate() {
         app.library.cursor = i;
@@ -3815,7 +3833,7 @@ fn the_menu_steps_through_animation_speeds() {
     let mut app = App::main_menu(seed());
     let text = render(&mut app);
     assert!(text.contains("Settings"), "{text}");
-    ch(&mut app, '4'); // Settings
+    ch(&mut app, '5'); // Settings
     key(&mut app, KeyCode::Enter);
     assert!(app.options.is_some());
     let text = render(&mut app);
@@ -5755,8 +5773,9 @@ fn press_filter(app: &mut App, group: usize, item: usize) {
 #[test]
 fn the_library_cards_can_be_sorted_and_filtered() {
     let mut app = App::main_menu(seed());
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     let all = app.library_len();
     let text = render(&mut app);
     assert!(
@@ -6748,7 +6767,7 @@ fn continuing_and_a_first_run_ask_nothing() {
 fn settings_open_from_the_menu_with_the_mouse() {
     let mut app = menu_app();
     render(&mut app);
-    click_hit(&mut app, Hit::Choice(3));
+    click_hit(&mut app, Hit::Choice(4));
     assert!(app.options.is_some());
     render(&mut app);
     click_hit(&mut app, Hit::OptRow(0));
@@ -6815,8 +6834,9 @@ fn enemies_differ_from_each_other_in_colour() {
 #[test]
 fn the_relic_list_filters_by_rarity_and_ancient() {
     let mut app = App::main_menu(seed());
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     ch(&mut app, '2');
     let text = render(&mut app);
     assert!(
@@ -6862,8 +6882,9 @@ fn the_relic_list_filters_by_rarity_and_ancient() {
 #[test]
 fn a_box_can_also_keep_things_out() {
     let mut app = App::main_menu(seed());
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     ch(&mut app, '2');
     let all = app.library_len();
     // Starter relics: in, then out, then off again.
@@ -6880,8 +6901,9 @@ fn a_box_can_also_keep_things_out() {
 #[test]
 fn the_filter_column_works_with_the_mouse() {
     let mut app = App::main_menu(seed());
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     let all = app.library_len();
     render(&mut app);
     // The sixth item is the first Type box (five sort buttons come first).
@@ -6907,8 +6929,9 @@ fn the_filter_column_works_with_the_mouse() {
 fn the_keys_move_between_the_list_and_the_filter_column() {
     use gloam_tui::app::LibFocus;
     let mut app = App::main_menu(seed());
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     // Left from the first card goes to the filters; right comes back.
     key(&mut app, KeyCode::Left);
     assert_eq!(app.library.focus, LibFocus::Filters);
@@ -6935,8 +6958,9 @@ fn the_keys_move_between_the_list_and_the_filter_column() {
 #[test]
 fn the_enemy_list_filters_by_place_and_tier_and_says_where_they_live() {
     let mut app = App::main_menu(seed());
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     ch(&mut app, '3');
     let text = render(&mut app);
     assert!(
@@ -7106,8 +7130,9 @@ fn clicking_the_log_opens_it() {
 fn the_incense_tab_lists_every_incense_and_filters_them() {
     use gloam_core::incense::IncenseId;
     let mut app = App::main_menu(seed());
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     ch(&mut app, '6');
     assert_eq!(app.library.tab, LibTab::Incense);
     assert_eq!(app.library_len(), IncenseId::ALL.len());
@@ -7147,8 +7172,9 @@ fn the_incense_tab_lists_every_incense_and_filters_them() {
 fn the_effects_tab_explains_every_status_and_card_word() {
     use gloam_tui::libview::EffectItem;
     let mut app = App::main_menu(seed());
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     ch(&mut app, '7');
     assert_eq!(app.library.tab, LibTab::Effects);
     let all = EffectItem::all();
@@ -7191,8 +7217,9 @@ fn the_effects_tab_explains_every_status_and_card_word() {
 #[test]
 fn every_filter_label_fits_in_the_filter_column() {
     let mut app = App::main_menu(seed());
-    ch(&mut app, '2');
+    ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Library);
     for tab in ['1', '2', '3', '6', '7'] {
         ch(&mut app, tab);
         let groups = app.lib_filters().unwrap().groups();
@@ -7222,4 +7249,234 @@ fn every_filter_label_fits_in_the_filter_column() {
             "{tab}: a label needs {widest} + 5 columns"
         );
     }
+}
+
+// ---- quick play -----------------------------------------------------------
+
+use gloam_core::card::CardRef;
+use gloam_core::quick_shop::{Offer, OfferKind, QuickShop};
+use gloam_core::run::{Room, RunMode};
+use gloam_tui::app::{Choice, Pick};
+
+/// Choose the entry with `choice` from the current list.
+fn choose(app: &mut App, choice: Choice) {
+    let at = app
+        .entries()
+        .iter()
+        .position(|e| e.choice == choice)
+        .unwrap_or_else(|| panic!("no entry for {choice:?}"));
+    app.cursor = at;
+    key(app, KeyCode::Enter);
+}
+
+/// A Quick Play run started from the title, past the ancient, on the card pool.
+fn quick_app() -> App {
+    let mut app = App::main_menu(seed());
+    choose(&mut app, Choice::QuickPlay);
+    assert_eq!(app.mode, Mode::NewRun);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Ancient);
+    key(&mut app, KeyCode::Enter); // first boon
+    app.tick(view::PLANT_MS);
+    app
+}
+
+fn offer(kind: OfferKind, card: CardRef) -> Offer {
+    Offer {
+        kind,
+        taken: false,
+        relic: None,
+        incense: None,
+        cards: if kind == OfferKind::TwoCards {
+            vec![card, card]
+        } else {
+            Vec::new()
+        },
+    }
+}
+
+#[test]
+fn quick_play_starts_from_the_title() {
+    let mut app = App::main_menu(seed());
+    let text = render(&mut app);
+    assert!(text.contains("Quick Play"), "{text}");
+    choose(&mut app, Choice::QuickPlay);
+    assert_eq!(app.mode, Mode::NewRun);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.run.mode, RunMode::Quick);
+    assert_eq!(app.run.seed, seed());
+    assert_eq!(app.screen(), Screen::Ancient);
+    // The plain start still plays a normal run.
+    let mut normal = App::main_menu(seed());
+    choose(&mut normal, Choice::StartRun);
+    key(&mut normal, KeyCode::Enter);
+    assert_eq!(normal.run.mode, RunMode::Normal);
+}
+
+#[test]
+fn the_pool_toggles_up_to_three_and_confirms() {
+    let mut app = quick_app();
+    assert_eq!(app.screen(), Screen::QuickPool);
+    let entries = app.entries();
+    assert_eq!(entries.len(), 21, "20 cards and Confirm");
+    assert_eq!(entries[20].choice, Choice::PoolConfirm);
+    let pool = app.run.quick_pool.clone();
+    let text = render(&mut app);
+    assert!(text.contains("[ ]"), "{text}");
+    for i in 0..3 {
+        choose(&mut app, Choice::PoolToggle(i));
+    }
+    assert_eq!(app.quick_selected, vec![0, 1, 2]);
+    assert!(render(&mut app).contains("[x]"));
+    // A fourth does nothing, and a second press deselects.
+    choose(&mut app, Choice::PoolToggle(3));
+    assert_eq!(app.quick_selected, vec![0, 1, 2]);
+    choose(&mut app, Choice::PoolToggle(0));
+    assert_eq!(app.quick_selected, vec![1, 2]);
+    let deck = app.run.deck.len();
+    choose(&mut app, Choice::PoolConfirm);
+    assert_eq!(app.run.deck.len(), deck + 2);
+    assert_eq!(app.run.deck[deck].id, pool[1]);
+    assert_eq!(app.run.deck[deck + 1].id, pool[2]);
+    assert!(app.quick_selected.is_empty());
+    assert_eq!(app.screen(), Screen::Map);
+}
+
+#[test]
+fn the_pool_confirms_with_nothing_taken() {
+    let mut app = quick_app();
+    let deck = app.run.deck.len();
+    choose(&mut app, Choice::PoolConfirm);
+    assert_eq!(app.run.deck.len(), deck);
+    assert_eq!(app.screen(), Screen::Map);
+}
+
+#[test]
+fn the_quick_shop_shows_its_offers_and_takes_three() {
+    let mut app = quick_app();
+    choose(&mut app, Choice::PoolConfirm);
+    let card = app.run.deck[0];
+    let kinds = [
+        OfferKind::Heal,
+        OfferKind::Vitality,
+        OfferKind::RandomUpgrade,
+        OfferKind::PickUpgrade,
+        OfferKind::Removal,
+        OfferKind::TwoCards,
+    ];
+    app.run.room = Some(Room::QuickShop(QuickShop {
+        offers: kinds.iter().map(|k| offer(*k, card)).collect(),
+        taken: 0,
+    }));
+    assert_eq!(app.screen(), Screen::QuickShop);
+    let entries = app.entries();
+    assert_eq!(entries.len(), 7, "six offers and Leave");
+    assert_eq!(entries[6].choice, Choice::Leave);
+    let text = render(&mut app);
+    for k in kinds {
+        assert!(text.contains(k.name()), "{} missing\n{text}", k.name());
+    }
+
+    let max = app.run.max_hp;
+    choose(&mut app, Choice::TakeOffer(1)); // Vitality
+    assert_eq!(app.run.max_hp, max + 8);
+    assert!(render(&mut app).contains("TAKEN"));
+    // Taking it again is refused.
+    choose(&mut app, Choice::TakeOffer(1));
+    assert_eq!(app.run.max_hp, max + 8);
+
+    // Removal asks for a card of the deck, and Back spends nothing.
+    let deck = app.run.deck.len();
+    choose(&mut app, Choice::TakeOffer(4));
+    assert_eq!(app.picking, Some(Pick::QuickOffer(4)));
+    assert_eq!(
+        app.pick_kind(),
+        Some(gloam_core::event_room::PickKind::Remove)
+    );
+    choose(&mut app, Choice::BackFromPick);
+    assert!(app.picking.is_none());
+    assert_eq!(app.run.deck.len(), deck);
+    choose(&mut app, Choice::TakeOffer(4));
+    choose(&mut app, Choice::Pick(0));
+    assert_eq!(app.run.deck.len(), deck - 1);
+    assert_eq!(app.screen(), Screen::QuickShop);
+
+    choose(&mut app, Choice::TakeOffer(0)); // Heal: the third
+    assert_eq!(app.run.hp, app.run.max_hp);
+    // A fourth is refused, with a word about it.
+    app.notice = None;
+    let deck = app.run.deck.len();
+    choose(&mut app, Choice::TakeOffer(5));
+    assert!(app.notice.is_some());
+    assert_eq!(app.run.deck.len(), deck);
+
+    // Leaving still works after the third pick.
+    choose(&mut app, Choice::Leave);
+    assert_eq!(app.screen(), Screen::Map);
+}
+
+#[test]
+fn the_rare_card_offer_opens_the_rewards_and_comes_back_to_the_shop() {
+    let mut app = quick_app();
+    choose(&mut app, Choice::PoolConfirm);
+    let card = app.run.deck[0];
+    app.run.room = Some(Room::QuickShop(QuickShop {
+        offers: vec![offer(OfferKind::RareCards, card)],
+        taken: 0,
+    }));
+    if let Some(Room::QuickShop(shop)) = &mut app.run.room {
+        shop.offers[0].cards = vec![card];
+    }
+    choose(&mut app, Choice::TakeOffer(0));
+    assert_eq!(app.screen(), Screen::Rewards);
+    choose(&mut app, Choice::RewardCards);
+    choose(&mut app, Choice::RewardCard(0));
+    assert_eq!(app.screen(), Screen::QuickShop);
+}
+
+#[test]
+fn the_quick_map_has_eight_nodes_and_fits_150x40() {
+    let mut app = quick_app();
+    choose(&mut app, Choice::PoolConfirm);
+    assert_eq!(app.screen(), Screen::Map);
+    let text = render_at(&mut app, 150, 40);
+    assert!(text.contains("Floor 0/7"), "{text}");
+    let map = &app.run.map;
+    assert_eq!(map.nodes.len(), 8);
+    for node in &map.nodes {
+        if node.kind == gloam_core::map::NodeKind::Boss {
+            continue;
+        }
+        let token = view::map::token(node.kind, false);
+        assert!(text.contains(&token), "{token} missing\n{text}");
+    }
+    let nodes = app
+        .hits
+        .iter()
+        .filter(|h| matches!(h.hit, Hit::MapNode(_)))
+        .count();
+    assert_eq!(nodes, 8, "every node is on screen\n{text}");
+}
+
+#[test]
+fn a_quick_run_resumes_from_a_save_mid_pool() {
+    use gloam_tui::app::SaveOp;
+    let mut a = quick_app();
+    choose(&mut a, Choice::PoolToggle(4));
+    let pool = a.run.quick_pool.clone();
+    let saved = match a.pending_save.take() {
+        Some(SaveOp::Write(s)) => *s,
+        other => panic!("{other:?}"),
+    };
+    let saved: gloam_tui::store::SavedRun =
+        serde_json::from_str(&serde_json::to_string(&saved).unwrap()).unwrap();
+    let mut b = App::main_menu(Seed::from_bits(99));
+    b.resume = Some(saved);
+    choose(&mut b, Choice::Continue);
+    assert_eq!(b.run.mode, RunMode::Quick);
+    assert_eq!(b.screen(), Screen::QuickPool);
+    assert_eq!(b.run.quick_pool, pool);
+    assert!(b.quick_selected.is_empty());
+    choose(&mut b, Choice::PoolConfirm);
+    assert_eq!(b.screen(), Screen::Map);
 }

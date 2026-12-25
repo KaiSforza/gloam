@@ -301,7 +301,7 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
         Span::raw(format!(
             "Act {}  Floor {floor}/{}",
             run.act,
-            gloam_core::map::FLOORS
+            run.map.floor_count()
         )),
     ]);
     // What kind of room you are in, as its map icon.
@@ -725,6 +725,7 @@ pub(crate) fn pick_title(pick: Pick) -> &'static str {
         Pick::RestUpgrade => "Upgrade which card?",
         Pick::ShopRemoval => "Pay to remove which card?",
         Pick::Event(_) => "Choose a card",
+        Pick::QuickOffer(_) => "Choose a card for the offer",
     }
 }
 

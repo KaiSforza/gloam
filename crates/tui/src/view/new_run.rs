@@ -23,8 +23,15 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     let mut y = area.y + 2;
 
     f.render_widget(
-        Paragraph::new(Line::styled("Choose who walks the Mire", bold(theme::TEXT)))
-            .alignment(Alignment::Center),
+        Paragraph::new(Line::styled(
+            if app.menu.quick {
+                "Quick Play: choose who walks the Mire"
+            } else {
+                "Choose who walks the Mire"
+            },
+            bold(theme::TEXT),
+        ))
+        .alignment(Alignment::Center),
         Rect::new(area.x, y, area.width, 1),
     );
     y += 2;

@@ -7,7 +7,7 @@
 use crate::app::{App, Hit, HitRegion};
 use crate::theme::{self, bold, fg};
 use gloam_core::enemy::ICON_W;
-use gloam_core::map::{FLOORS, Map, NodeId, NodeKind, WIDTH};
+use gloam_core::map::{Map, NodeId, NodeKind, WIDTH};
 use gloam_core::run::{Room, Run};
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
@@ -21,10 +21,14 @@ const MAP_W: u16 = (WIDTH as u16 - 1) * COL_STEP + 3 + 8;
 /// The boss icon is one row tall and gloam_core::enemy::ICON_W wide.
 const BOSS_H: u16 = 1;
 /// Rows of map inside the frame: the boss, a connector, two rows a floor, a connector
-/// and the ancient's emblem.
-const MAP_ROWS: u16 = BOSS_H + FLOORS as u16 * 2 + 1 + super::emblem::H;
+/// and the ancient's emblem. `floors` is the map's [`Map::floor_count`].
+fn map_rows(floors: usize) -> u16 {
+    BOSS_H + floors as u16 * 2 + 1 + super::emblem::H
+}
 /// The whole frame (it must fit the 150x40 minimum below the top bar).
-const MAP_H: u16 = MAP_ROWS + 2;
+fn map_h(floors: usize) -> u16 {
+    map_rows(floors) + 2
+}
 
 pub const UP: u8 = 1;
 pub const DOWN: u8 = 2;
@@ -136,19 +140,20 @@ pub fn token(kind: NodeKind, visited: bool) -> String {
 fn node_pos(map: &Map, id: NodeId, origin: Rect) -> (u16, u16) {
     let n = map.node(id);
     let x = origin.x + 4 + n.col as u16 * COL_STEP;
-    let y = if n.floor >= FLOORS {
+    let floors = map.floor_count();
+    let y = if n.floor >= floors {
         origin.y
     } else {
-        origin.y + ((FLOORS - n.floor) as u16) * 2 + BOSS_H - 1
+        origin.y + ((floors - n.floor) as u16) * 2 + BOSS_H - 1
     };
     (x, y)
 }
 
 /// Where the ancient's emblem sits: centered under the middle column, two rows below
 /// the first floor.
-fn emblem_pos(origin: Rect, width: u16) -> (u16, u16) {
+fn emblem_pos(origin: Rect, width: u16, floors: usize) -> (u16, u16) {
     let middle = origin.x + 4 + (WIDTH as u16 / 2) * COL_STEP + 1;
-    let first_floor = origin.y + FLOORS as u16 * 2 + BOSS_H - 1;
+    let first_floor = origin.y + floors as u16 * 2 + BOSS_H - 1;
     (middle - width / 2, first_floor + 2)
 }
 
@@ -164,7 +169,11 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
 pub fn draw_overlay(f: &mut Frame, area: Rect, app: &mut App) {
     use crate::view::grid::button;
     f.render_widget(Clear, area);
-    let rect = crate::widgets::centered(area, MAP_W + 2, area.height.min(MAP_H));
+    let rect = crate::widgets::centered(
+        area,
+        MAP_W + 2,
+        area.height.min(map_h(app.run.map.floor_count())),
+    );
     draw_map(f, rect, app, false);
 
     let x = rect.right() + 3;
@@ -264,7 +273,7 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App, interactive: bool) {
     }
     // The ancient's emblem, with a line from it to every place you may begin.
     let ew = super::emblem::width(run.ancient);
-    let (ex, ey) = emblem_pos(origin, ew);
+    let (ex, ey) = emblem_pos(origin, ew, map.floor_count());
     let middle = ex + ew / 2;
     for &id in &map.start_nodes() {
         let (x, y) = node_pos(map, id, origin);
