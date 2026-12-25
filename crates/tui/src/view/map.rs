@@ -461,7 +461,7 @@ fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
     let mut return_row = None;
     if let Some(room) = &run.left_room {
         let what = match room {
-            Room::Shop(_) => "the shop",
+            Room::Shop(_) | Room::QuickShop(_) => "the shop",
             _ => "the rest site",
         };
         lines.push(Line::raw(""));

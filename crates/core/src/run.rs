@@ -18,7 +18,8 @@ use crate::event_room::{EventId, EventRoom};
 use crate::history::{HistoryEntry, HistoryKind};
 use crate::incense::{IncenseId, SLOTS};
 use crate::map::{Map, NodeId, NodeKind};
-use crate::quick::{BOSS_ACT, PLAN, POOL_PICKS, roll_pool};
+use crate::quick::{BOSS_ACT, PLAN, POOL_PICKS, SHOP_PICKS, roll_pool};
+use crate::quick_shop::{OfferKind, QuickShop, VITALITY};
 use crate::relic::{RelicId, roll_treasure_relic};
 use crate::rewards::{
     CARD_CHOICES, CardOdds, Rewards, RoomKind, maybe_upgraded_at, roll_cards_boosted, roll_cards_of,
@@ -80,6 +81,12 @@ pub enum RunError {
     NoPoolPending,
     /// You may take at most 3 cards from the pool.
     TooManyPicks,
+    /// You are not in the Quick Play shop.
+    NoQuickShop,
+    /// That offer has already been taken.
+    OfferTaken,
+    /// You have taken all the offers you may.
+    ShopFull,
 }
 
 /// The room the player is currently in, until it is finished.
@@ -90,6 +97,8 @@ pub enum Room {
     Boss,
     Rest,
     Shop(Shop),
+    /// Quick Play's free shop.
+    QuickShop(QuickShop),
     Event(EventRoom),
 }
 
@@ -407,6 +416,10 @@ impl Run {
             NodeKind::Elite => Room::Elite,
             NodeKind::Boss => Room::Boss,
             NodeKind::Rest => Room::Rest,
+            NodeKind::Shop if self.mode == RunMode::Quick => {
+                let mut rng = self.seed.stream_n(Stream::Shop, 1000 + id as u32);
+                Room::QuickShop(QuickShop::roll(self, &mut rng))
+            }
             NodeKind::Shop => {
                 let mut rng = self
                     .seed
@@ -438,7 +451,7 @@ impl Run {
     /// room is entered.
     pub fn leave_room(&mut self) -> Result<(), RunError> {
         match self.room {
-            Some(Room::Rest) | Some(Room::Shop(_)) => {
+            Some(Room::Rest) | Some(Room::Shop(_)) | Some(Room::QuickShop(_)) => {
                 self.left_room = self.room.take();
                 Ok(())
             }
@@ -648,6 +661,89 @@ impl Run {
                 .note("shop"),
         );
         Ok(card)
+    }
+
+    // ---- quick play shop --------------------------------------------------
+
+    /// Take the free offer at `index`. Offers that work on a card of your deck
+    /// (a picked upgrade, a removal) need `deck_index`. A refused offer is not spent.
+    /// A rare-card choice opens as rewards and counts as taken at once.
+    pub fn take_offer(&mut self, index: usize, deck_index: Option<usize>) -> Result<(), RunError> {
+        let Some(Room::QuickShop(shop)) = &self.room else {
+            return Err(RunError::NoQuickShop);
+        };
+        let offer = shop.offers.get(index).ok_or(RunError::BadChoice)?.clone();
+        if offer.taken {
+            return Err(RunError::OfferTaken);
+        }
+        if shop.taken >= SHOP_PICKS {
+            return Err(RunError::ShopFull);
+        }
+        match offer.kind {
+            OfferKind::Relic => {
+                let relic = offer.relic.ok_or(RunError::Unavailable)?;
+                self.gain_relic(relic);
+                self.log(HistoryEntry::new(HistoryKind::RelicTaken, relic.name()));
+            }
+            OfferKind::RareCards => {
+                self.rewards = Some(Rewards {
+                    gold: None,
+                    cards: Some(offer.cards).filter(|c| !c.is_empty()),
+                    extra_cards: None,
+                    relic: None,
+                    incense: None,
+                });
+            }
+            OfferKind::TwoCards => {
+                for card in offer.cards {
+                    self.deck.push(card);
+                    self.log(
+                        HistoryEntry::new(HistoryKind::CardTaken, card.def().display_name())
+                            .nums(card.upgraded as i64, 0),
+                    );
+                }
+            }
+            OfferKind::RandomUpgrade => {
+                if self.upgrade_random_cards(None, 1) == 0 {
+                    return Err(RunError::Unavailable);
+                }
+            }
+            OfferKind::PickUpgrade => {
+                let i = deck_index.ok_or(RunError::NeedsCard)?;
+                let card = self.deck.get_mut(i).ok_or(RunError::BadChoice)?;
+                if !card.upgradable() {
+                    return Err(RunError::AlreadyUpgraded);
+                }
+                card.upgraded = true;
+                let name = card.def().display_name();
+                self.log(HistoryEntry::new(HistoryKind::CardUpgraded, name));
+            }
+            OfferKind::Removal => {
+                let i = deck_index.ok_or(RunError::NeedsCard)?;
+                let card = self.deck.get(i).ok_or(RunError::BadChoice)?;
+                if !card.removable() {
+                    return Err(RunError::Eternal);
+                }
+                let card = self.deck.remove(i);
+                self.log(
+                    HistoryEntry::new(HistoryKind::CardRemoved, card.def().display_name())
+                        .nums(0, 0)
+                        .note("quick shop"),
+                );
+            }
+            OfferKind::Incense => {
+                let id = offer.incense.ok_or(RunError::Unavailable)?;
+                self.gain_incense(id)?;
+                self.log(HistoryEntry::new(HistoryKind::IncenseTaken, id.name()));
+            }
+            OfferKind::Heal => self.hp = self.max_hp,
+            OfferKind::Vitality => self.gain_max_hp(VITALITY),
+        }
+        if let Some(Room::QuickShop(shop)) = &mut self.room {
+            shop.offers[index].taken = true;
+            shop.taken += 1;
+        }
+        Ok(())
     }
 
     // ---- ancients -------------------------------------------------------

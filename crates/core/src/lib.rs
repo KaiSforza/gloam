@@ -14,6 +14,7 @@ pub mod incense;
 pub mod keyword;
 pub mod map;
 pub mod quick;
+pub mod quick_shop;
 pub mod relic;
 pub mod rewards;
 pub mod run;

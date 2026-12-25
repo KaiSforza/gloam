@@ -577,6 +577,9 @@ pub fn run_error_text(e: RunError) -> &'static str {
         RunError::PoolPending => "Choose your cards from the pool first.",
         RunError::NoPoolPending => "There is no card pool to pick from.",
         RunError::TooManyPicks => "You may take at most 3 cards.",
+        RunError::NoQuickShop => "There is no shop here.",
+        RunError::OfferTaken => "That offer is already taken.",
+        RunError::ShopFull => "You have taken all three offers.",
     }
 }
 
