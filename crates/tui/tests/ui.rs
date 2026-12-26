@@ -7616,18 +7616,16 @@ fn quick_play_spoils_show_no_gold() {
 }
 
 #[test]
-fn a_quick_win_says_one_boss_and_a_normal_win_still_says_three() {
+fn a_quick_win_says_three_bosses_like_a_normal_one() {
     let mut normal = won_run();
     let text = render(&mut normal);
     assert!(text.contains("3 bosses have fallen"), "{text}");
     assert!(text.contains("3 bosses beaten"), "{text}");
     let mut quick = won_run();
     quick.run.mode = RunMode::Quick;
-    quick.run.stats.bosses = 1;
     let text = render(&mut quick);
-    assert!(text.contains("1 boss has fallen"), "{text}");
-    assert!(text.contains("1 boss beaten"), "{text}");
-    assert!(!text.contains("3 bosses"), "{text}");
+    assert!(text.contains("3 bosses have fallen"), "{text}");
+    assert!(text.contains("3 bosses beaten"), "{text}");
 }
 
 /// A Quick run on the map with a free shop of these offers.

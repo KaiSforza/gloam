@@ -224,10 +224,10 @@ impl Map {
         let mut nodes: Vec<Node> = PLAN
             .iter()
             .enumerate()
-            .map(|(i, s)| Node {
+            .map(|(i, &kind)| Node {
                 floor: i,
                 col: WIDTH / 2,
-                kind: s.kind,
+                kind,
                 next: vec![i + 1],
             })
             .collect();

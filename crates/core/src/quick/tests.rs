@@ -60,8 +60,8 @@ fn a_normal_map_has_fifteen_floors() {
 #[test]
 fn the_plan_matches_the_map() {
     let m = Map::quick();
-    for (i, s) in PLAN.iter().enumerate() {
-        assert_eq!(m.node(i).kind, s.kind);
+    for (i, k) in PLAN.iter().enumerate() {
+        assert_eq!(m.node(i).kind, *k);
     }
 }
 
@@ -73,29 +73,141 @@ fn a_quick_run_builds_the_quick_map() {
 }
 
 #[test]
-fn quick_fights_use_the_plans_acts() {
+fn quick_fights_use_the_acts_pools() {
     let mut r = quick_run();
-    for seed in 0..5 {
-        r.fights = seed;
-        for floor in [0, 1] {
-            let enc = fight_at(&mut r, floor);
+    for act in 1..=3 {
+        let ancient = Ancient::for_act(act);
+        assert_eq!(r.ancient, ancient);
+        for seed in 0..5 {
+            r.fights = seed;
+            for floor in [0, 1] {
+                let enc = fight_at(&mut r, floor);
+                assert!(
+                    EncounterId::easy(ancient).contains(&enc),
+                    "{act} {floor}: {enc:?}"
+                );
+            }
+            let enc = fight_at(&mut r, 3);
             assert!(
-                EncounterId::easy(Ancient::for_act(1)).contains(&enc),
-                "{floor}: {enc:?}"
+                EncounterId::normals(ancient).contains(&enc),
+                "{act}: {enc:?}"
+            );
+            let enc = fight_at(&mut r, 4);
+            assert!(
+                EncounterId::elites(ancient).contains(&enc),
+                "{act}: {enc:?}"
             );
         }
-        let enc = fight_at(&mut r, 3);
-        assert!(EncounterId::normals(Ancient::for_act(2)).contains(&enc));
-        let enc = fight_at(&mut r, 4);
-        assert!(EncounterId::elites(Ancient::for_act(2)).contains(&enc));
+        let enc = fight_at(&mut r, 7);
+        let mut rng = r.seed.stream_n(Stream::Encounters, 90_000 + act);
+        assert_eq!(enc, EncounterId::roll_boss(ancient, &mut rng));
+        assert_eq!(r.act_boss(), enc);
+        r.act_complete = true;
+        r.offers.clear();
+        if act < 3 {
+            r.next_act().unwrap();
+            r.offers.clear();
+        }
     }
-    let enc = fight_at(&mut r, 7);
-    let mut rng = r.seed.stream_n(Stream::Encounters, 90_000 + BOSS_ACT);
-    assert_eq!(
-        enc,
-        EncounterId::roll_boss(Ancient::for_act(BOSS_ACT), &mut rng)
+}
+
+/// Beat the boss of the act the run is in (the run must be on its map).
+fn beat_boss(r: &mut Run) {
+    r.position = Some(7);
+    r.room = Some(Room::Boss);
+    let mut c = r
+        .start_combat(&[crate::enemy::EnemyKind::MireLeech])
+        .unwrap();
+    c.phase = crate::combat::Phase::Won;
+    r.finish_combat(&c, crate::rewards::RoomKind::Boss);
+}
+
+#[test]
+fn a_quick_run_has_three_acts_each_with_its_own_boss() {
+    let mut r = quick_run();
+    r.confirm_pool(&[]).unwrap();
+    let mut bosses = Vec::new();
+    for act in 1..=3u32 {
+        assert_eq!(r.act, act);
+        assert_eq!(r.ancient, Ancient::for_act(act));
+        assert_eq!(r.map, Map::quick());
+        assert_eq!(r.position, None);
+        bosses.push(r.act_boss());
+        beat_boss(&mut r);
+        assert_eq!(r.stats.bosses, act);
+        assert!(r.act_complete);
+        assert_eq!(r.won, act == 3, "act {act}");
+        if act < 3 {
+            r.next_act().unwrap();
+            assert!(!r.act_complete);
+            assert_eq!(r.act, act + 1);
+            assert_eq!(r.position, None);
+            assert!(r.visited.is_empty());
+            assert!(!r.offers.is_empty(), "a fresh ancient");
+            r.offers.clear();
+            assert_eq!(r.available_nodes(), vec![0]);
+        }
+    }
+    assert!(r.is_finished_victory());
+    assert_ne!(bosses[0], bosses[1]);
+    assert_ne!(bosses[1], bosses[2]);
+}
+
+#[test]
+fn each_act_gets_different_shop_offers() {
+    let mut r = quick_run();
+    r.confirm_pool(&[]).unwrap();
+    let mut seen = Vec::new();
+    for act in 1..=3 {
+        r.position = Some(1);
+        r.enter_node(2).unwrap();
+        let Some(Room::QuickShop(s)) = r.room.clone() else {
+            panic!("no quick shop in act {act}");
+        };
+        seen.push(s.offers);
+        r.act_complete = true;
+        r.room = None;
+        r.next_act().unwrap();
+        r.offers.clear();
+    }
+    assert_ne!(seen[0], seen[1]);
+    assert_ne!(seen[1], seen[2]);
+    assert_ne!(seen[0], seen[2]);
+}
+
+#[test]
+fn the_streams_of_a_quick_stop_differ_per_act() {
+    let mut r = quick_run();
+    r.confirm_pool(&[]).unwrap();
+    let mut chests = Vec::new();
+    for _ in 1..=3 {
+        r.position = Some(4);
+        r.enter_node(5).unwrap();
+        chests.push(r.rewards.clone());
+        r.act_complete = true;
+        r.next_act().unwrap();
+        r.offers.clear();
+    }
+    assert!(
+        chests[0] != chests[1] || chests[1] != chests[2],
+        "{chests:?}"
     );
-    assert_eq!(r.act_boss(), enc);
+}
+
+#[test]
+fn the_pool_is_offered_only_at_the_start() {
+    let mut r = quick_run();
+    assert!(r.pool_pending());
+    r.confirm_pool(&[1]).unwrap();
+    for _ in 1..=2 {
+        r.act_complete = true;
+        r.next_act().unwrap();
+        assert!(!r.pool_pending());
+        assert!(r.quick_pool.is_empty());
+        assert_eq!(r.confirm_pool(&[0]), Err(RunError::NoPoolPending));
+        r.offers.clear();
+        assert_eq!(r.available_nodes(), vec![0]);
+    }
 }
 
 fn pool_of(character: Character, n: u32) -> Vec<CardId> {

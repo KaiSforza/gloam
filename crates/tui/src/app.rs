@@ -1611,7 +1611,7 @@ impl App {
                     Entry::new(
                         Choice::QuickPlay,
                         "Quick Play",
-                        "A short run: pick your cards, seven stops, a free shop, one boss.",
+                        "A short run: pick your cards, then three short acts with a free shop each.",
                     )
                     .color(theme::GOOD),
                 );

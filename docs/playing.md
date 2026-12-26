@@ -29,8 +29,9 @@ case and the dash don't matter.
 | Start run    | Opens the start-run dialog (below). With a saved run it reads        |
 |              | Start new run and first asks whether you are sure, since it replaces |
 |              | that run. The question starts on No; Esc and `n` also keep the run.  |
-| Quick Play   | A short run: the same start-run dialog, then pick cards, seven stops |
-|              | and a free shop, and one boss. Replaces a saved run like Start run.  |
+| Quick Play   | A short run: the same start-run dialog, then pick cards and play     |
+|              | three short acts, each with a free shop. Replaces a saved run like   |
+|              | Start run.                                                           |
 | Library      | Browse every card, relic and enemy (below).                          |
 | Run history  | Every finished run kept in the database (below).                     |
 | Settings     | Animations (Off, Fast or Normal) and how long explanations take.     |

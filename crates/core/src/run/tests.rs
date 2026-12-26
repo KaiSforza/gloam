@@ -28,15 +28,15 @@ fn won_fight(r: &mut Run, kind: RoomKind) {
 }
 
 #[test]
-fn a_quick_run_is_won_with_one_boss() {
+fn a_quick_run_is_won_with_three_bosses_like_a_normal_one() {
     let q = Run::with_mode(seed(1), Character::Haunter, RunMode::Quick);
-    assert_eq!(q.bosses_to_win(), 1);
+    assert_eq!(q.bosses_to_win(), 3);
     assert_eq!(run().bosses_to_win(), 3);
     let mut q = q;
     q.offers.clear();
     q.room = Some(Room::Boss);
     won_fight(&mut q, RoomKind::Boss);
-    assert!(q.won);
+    assert!(!q.won);
 }
 
 // ---- characters ------------------------------------------------------------
@@ -1642,11 +1642,13 @@ fn a_quick_record_keeps_its_mode() {
 }
 
 #[test]
-fn a_quick_win_says_one_boss() {
+fn a_quick_win_says_three_bosses() {
     let mut q = Run::with_mode(seed(1), Character::Haunter, RunMode::Quick);
     q.offers.clear();
+    q.stats.bosses = 2;
     q.room = Some(Room::Boss);
     won_fight(&mut q, RoomKind::Boss);
+    assert!(q.won);
     let rec = q.record(60);
     let line = rec
         .score
@@ -1654,5 +1656,5 @@ fn a_quick_win_says_one_boss() {
         .iter()
         .find(|l| l.label == "Victory")
         .unwrap();
-    assert_eq!(line.detail, "1 boss beaten");
+    assert_eq!(line.detail, "3 bosses beaten");
 }

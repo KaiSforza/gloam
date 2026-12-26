@@ -70,7 +70,7 @@ pub fn score(stats: &RunStats, won: bool, hp_left: i32, secs: u64) -> Score {
     score_for(stats, won, hp_left, secs, BOSSES_TO_WIN)
 }
 
-/// Score a run that is won with `bosses_to_win` bosses (fewer in Quick Play).
+/// Score a run that is won with `bosses_to_win` bosses.
 pub fn score_for(
     stats: &RunStats,
     won: bool,

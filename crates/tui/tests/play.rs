@@ -30,11 +30,16 @@ fn next_command(g: &Game) -> String {
             }
             let n = (0..ui.combat.hand.len()).find(|&i| ui.combat.can_play(i));
             match n {
-                Some(i) => format!("play {} 1", i + 1),
+                Some(i) => {
+                    let target = ui.combat.living_enemies().first().map_or(0, |&e| e) + 1;
+                    format!("play {} {target}", i + 1)
+                }
                 None => "end".into(),
             }
         }
         Screen::Map => "node 1".into(),
+        // Onward, the last entry: the rewards before it lead back here.
+        Screen::ActComplete => format!("choose {}", app.entries().len()),
         Screen::QuickPool => {
             // Toggle three cards, then set out.
             if app.quick_selected.len() >= 3 {
@@ -49,6 +54,10 @@ fn next_command(g: &Game) -> String {
         Screen::QuickShop => {
             // Take what is on offer that can be taken, then leave.
             // The shop stays open after the third pick: it is for the player to leave.
+            if app.picking.is_some() {
+                // A deck card for an offer: the first one, shown, then confirmed.
+                return "choose 1".into();
+            }
             let entries = app.entries();
             let taken = entries
                 .iter()
@@ -68,7 +77,12 @@ fn next_command(g: &Game) -> String {
             let n = if leave {
                 entries.len()
             } else {
-                entries.iter().position(|e| e.enabled).unwrap_or(0) + 1
+                // Not an incense with no slot for it: that needs a discard first.
+                entries
+                    .iter()
+                    .position(|e| e.enabled && !e.detail.contains("incense is full"))
+                    .unwrap_or(0)
+                    + 1
             };
             format!("choose {n}")
         }
@@ -153,6 +167,49 @@ fn a_whole_quick_run_can_be_played_with_commands_alone() {
             "{result}"
         );
         assert!(g.app.run.stats.rooms >= 1, "{who:?} fought nothing");
+    }
+}
+
+#[test]
+fn a_sturdy_bot_plays_all_three_quick_acts_for_every_character() {
+    for who in Character::ALL {
+        let mut g = Game::new_with_mode(seed(), who, "quick").unwrap();
+        // The simple bot would die early; make it too sturdy to, so it reaches the end.
+        g.app.run.max_hp = 9999;
+        g.app.run.hp = 9999;
+        let mut acts_seen = std::collections::BTreeSet::new();
+        let mut act_complete_screens = 0;
+        for _ in 0..20_000 {
+            if g.is_over() {
+                break;
+            }
+            // Keep it standing, even through a fight the simple bot plays badly.
+            g.app.run.hp = 9999;
+            if let Some(ui) = g.app.combat.as_mut()
+                && ui.combat.player.hp > 0
+            {
+                ui.combat.player.hp = 9999;
+            }
+            acts_seen.insert(g.app.run.act);
+            if g.app.screen() == Screen::ActComplete {
+                act_complete_screens += 1;
+            }
+            let c = next_command(&g);
+            if g.apply(&c).is_err() {
+                assert!(
+                    g.apply("choose 1").is_ok() || g.apply("end anyway").is_ok(),
+                    "{who:?} stuck on {c}\n{}",
+                    g.view()
+                );
+            }
+        }
+        assert!(g.is_over(), "{who:?} never ended\n{}", g.view());
+        assert!(!g.app.run.dead, "{who:?} died\n{}", g.view());
+        assert!(g.app.run.won, "{who:?}");
+        assert_eq!(g.app.run.stats.bosses, 3, "{who:?}");
+        assert_eq!(acts_seen.into_iter().collect::<Vec<_>>(), vec![1, 2, 3]);
+        assert!(act_complete_screens >= 2, "{who:?}");
+        assert!(g.result().contains("\"outcome\":\"won\""), "{}", g.result());
     }
 }
 
