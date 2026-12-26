@@ -67,6 +67,28 @@ fn pewter_rod_never_makes_a_hit_negative() {
 }
 
 #[test]
+fn pewter_rod_cannot_keep_you_alive_through_a_killing_hit() {
+    let mut c = fight(&[RelicId::PewterRod]);
+    // The hit is shaved first, then it takes what HP is left: 7 - 1 = 6 is more than 1 HP.
+    c.player.hp = 1;
+    c.player.block = 0;
+    c.hit(Combatant::Player, 7, false);
+    assert_eq!(c.player.hp, 0, "a 7 damage hit kills you at 1 HP");
+    // And a hit that would take exactly your HP after the shave still kills.
+    let mut c = fight(&[RelicId::PewterRod]);
+    c.player.hp = 5;
+    c.player.block = 0;
+    c.hit(Combatant::Player, 6, false);
+    assert_eq!(c.player.hp, 0);
+    // A hit that is not enough after the shave leaves you standing.
+    let mut c = fight(&[RelicId::PewterRod]);
+    c.player.hp = 5;
+    c.player.block = 0;
+    c.hit(Combatant::Player, 5, false);
+    assert_eq!(c.player.hp, 1);
+}
+
+#[test]
 fn sagging_plate_caps_what_the_enemy_turn_takes_in_total() {
     let mut c = fight(&[RelicId::SaggingPlate]);
     c.in_enemy_phase = true;

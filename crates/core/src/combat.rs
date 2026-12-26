@@ -1447,13 +1447,17 @@ impl Combat {
         unblockable: bool,
         reducible: bool,
     ) -> i32 {
-        let (hp, block, _) = self.parts(target);
+        let (_, block, _) = self.parts(target);
         let blocked = if unblockable { 0 } else { amount.min(*block) };
         *block -= blocked;
-        let mut hp_loss = (amount - blocked).min(*hp);
+        let mut hp_loss = amount - blocked;
         if target == Combatant::Player {
+            // Relics shave the whole hit first; only then does it take what HP is left
+            // (clamping first let Pewter Rod keep you alive through a killing hit).
             hp_loss = self.player_hp_loss(hp_loss, reducible && !unblockable);
         }
+        let (hp, _, _) = self.parts(target);
+        hp_loss = hp_loss.min(*hp);
         let (hp, _, _) = self.parts(target);
         *hp -= hp_loss;
         let hp_left = *hp;
