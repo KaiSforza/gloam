@@ -4,9 +4,8 @@
 
 use crate::backend::Backend;
 use crate::game::Game;
-use crate::glyphs;
 use gloam_middle::play_text::{
-    INNATE_HINT, MENU_DO, combat_text, entry_line, header, map_choices, pick_card_hint,
+    INNATE_HINT, MENU_DO, combat_text, header, map_choices, pick_card_hint, plain_entry_line,
 };
 use gloam_middle::session::{Pick, Screen, Session};
 
@@ -93,8 +92,7 @@ pub fn entry_text(session: &Session) -> Vec<String> {
         out.push(INNATE_HINT.into());
     }
     for (i, e) in entries.iter().enumerate() {
-        // TEMPORARY (H4): the glyphs come out of the harness text then.
-        out.extend(entry_line(i, e, session.run.gold, &glyphs::entry_icon));
+        out.extend(plain_entry_line(i, e, session.run.gold));
     }
     out.push(MENU_DO.into());
     out

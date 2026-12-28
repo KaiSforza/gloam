@@ -117,6 +117,11 @@ impl Entry {
         }
     }
 
+    /// The title with no icon: the words only (text front ends draw none).
+    pub fn plain_title(&self) -> &str {
+        &self.title
+    }
+
     pub fn icon_color(mut self, color: Tone) -> Entry {
         self.icon_color = Some(color);
         self

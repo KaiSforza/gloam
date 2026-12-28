@@ -543,7 +543,7 @@ Piles: draw 8, discard 3, exhausted 0
 VICTORY. Do: continue
 > continue
 == Rewards  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 67/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
- 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 1. Add a card to your deck — Choose one of 3 cards, or none.
  2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
 Do: choose N, deck, relics
 > choose 1
@@ -783,7 +783,7 @@ Piles: draw 0, discard 14, exhausted 0
 VICTORY. Do: continue
 > continue
 == Rewards  The Keeper · seed 5MNP-2XYZ · act 1 floor 2 · HP 61/70 · 16 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
- 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 1. Add a card to your deck — Choose one of 3 cards, or none.
  2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
 Do: choose N, deck, relics
 > choose 1
@@ -1069,7 +1069,7 @@ Piles: draw 1, discard 11, exhausted 1
 VICTORY. Do: continue
 > continue
 == Rewards  The Keeper · seed 5MNP-2XYZ · act 1 floor 4 · HP 65/78 · 17 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
- 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 1. Add a card to your deck — Choose one of 3 cards, or none.
  2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
 Do: choose N, deck, relics
 > choose 1
@@ -1746,21 +1746,21 @@ Piles: draw 10, discard 5, exhausted 1
 VICTORY. Do: continue
 > continue
 == Rewards  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 33/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
- 1.  Add a card to your deck — Choose one of 3 cards, or none.
- 2.  Grace Incense — Burn: gain 3 Dexterity for this combat.
- 3.  Relic: Heartwood — Upon pickup, gain 7 max HP.
+ 1. Add a card to your deck — Choose one of 3 cards, or none.
+ 2. Grace Incense — Burn: gain 3 Dexterity for this combat.
+ 3. Relic: Heartwood — Upon pickup, gain 7 max HP.
       Heartwood: Upon pickup, gain 7 max HP.
  4. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
 Do: choose N, deck, relics
 > choose 3
 == Rewards  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 40/85 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood · incense: [Hex Incense | - | -]
- 1.  Add a card to your deck — Choose one of 3 cards, or none.
- 2.  Grace Incense — Burn: gain 3 Dexterity for this combat.
+ 1. Add a card to your deck — Choose one of 3 cards, or none.
+ 2. Grace Incense — Burn: gain 3 Dexterity for this combat.
  3. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
 Do: choose N, deck, relics
 > choose 2
 == Rewards  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 40/85 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood · incense: [Hex Incense | Grace Incense | -]
- 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 1. Add a card to your deck — Choose one of 3 cards, or none.
  2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
 Do: choose N, deck, relics
 > choose 1
@@ -1777,7 +1777,7 @@ Choose where to go next:
 Do: node N, map, deck
 > node 1
 == Rewards  The Keeper · seed 5MNP-2XYZ · act 1 floor 6 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood · incense: [Hex Incense | Grace Incense | -]
- 1.  Relic: Quiet Bell — When your discard pile is reshuffled, gain 4 Block.
+ 1. Relic: Quiet Bell — When your discard pile is reshuffled, gain 4 Block.
       Quiet Bell: When your discard pile is reshuffled, gain 4 Block.
  2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
 Do: choose N, deck, relics
@@ -1788,8 +1788,8 @@ Choose where to go next:
 Do: node N, map, deck
 > node 1
 == Rest  The Keeper · seed 5MNP-2XYZ · act 1 floor 7 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
- 1.  Rest — Heal 29 HP (40 / 85).
- 2.  Upgrade a card — Improve a card in your deck for the rest of the run.
+ 1. Rest — Heal 29 HP (40 / 85).
+ 2. Upgrade a card — Improve a card in your deck for the rest of the run.
  3. Leave — Move on without doing anything.
 Do: choose N, deck, relics
 > choose leave
@@ -2460,7 +2460,7 @@ Piles: draw 14, discard 1, exhausted 1
 VICTORY. Do: continue
 > continue
 == Rewards  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 7/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
- 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 1. Add a card to your deck — Choose one of 3 cards, or none.
  2. Continue — Review unclaimed rewards before leaving this act.
 Do: choose N, deck, relics
 > choose 1

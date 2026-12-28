@@ -409,20 +409,20 @@ Piles: draw 6, discard 2, exhausted 0
 VICTORY. Do: continue
 > continue
 == Rewards  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 66/70 · 107 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
- 1.  16 gold — Take the gold.
- 2.  Add a card to your deck — Choose one of 3 cards, or none.
- 3.  Grace Incense — Burn: gain 3 Dexterity for this combat.
+ 1. 16 gold — Take the gold.
+ 2. Add a card to your deck — Choose one of 3 cards, or none.
+ 3. Grace Incense — Burn: gain 3 Dexterity for this combat.
  4. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
 Do: choose N, deck, relics
 > choose 1
 == Rewards  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 66/70 · 123 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
- 1.  Add a card to your deck — Choose one of 3 cards, or none.
- 2.  Grace Incense — Burn: gain 3 Dexterity for this combat.
+ 1. Add a card to your deck — Choose one of 3 cards, or none.
+ 2. Grace Incense — Burn: gain 3 Dexterity for this combat.
  3. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
 Do: choose N, deck, relics
 > choose 2
 == Rewards  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 66/70 · 123 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
- 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 1. Add a card to your deck — Choose one of 3 cards, or none.
  2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
 Do: choose N, deck, relics
 > choose 1
@@ -448,37 +448,37 @@ Do: choose N, deck, relics
 > choose 1
 == Event  The Keeper · seed 4A2B-C4D7 · act 1 floor 2 · HP 66/70 · 123 gold · 13 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
 Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
- 1.  Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
- 2.  Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
- 3.  Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
- 4.  Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
- 5.  Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
- 6.  Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
- 7.  Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
- 8.  Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
- 9.  Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
- 10.  Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
- 11.  Kindling  [0] — Gain 1 Energized. Draw 1.  →  Gain 1 Energized. Draw 2.  [0]
- 12.  Flare  [0] — Deal 4 damage. Gain 1 Energy.  →  Deal 6 damage. Gain 1 Energy.  [0]
- 13.  Guttering+  [1] — Already upgraded.  (can't: not available now)
+ 1. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 2. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 3. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 4. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 5. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 6. Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 7. Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 8. Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 9. Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 10. Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 11. Kindling  [0] — Gain 1 Energized. Draw 1.  →  Gain 1 Energized. Draw 2.  [0]
+ 12. Flare  [0] — Deal 4 damage. Gain 1 Energy.  →  Deal 6 damage. Gain 1 Energy.  [0]
+ 13. Guttering+  [1] — Already upgraded.  (can't: not available now)
  14. Back — Choose something else.
 Do: choose N, deck, relics
 > choose 1
 == Event  The Keeper · seed 4A2B-C4D7 · act 1 floor 2 · HP 66/70 · 123 gold · 13 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
 Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
- 1.  Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
- 2.  Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
- 3.  Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
- 4.  Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
- 5.  Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
- 6.  Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
- 7.  Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
- 8.  Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
- 9.  Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
- 10.  Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
- 11.  Kindling  [0] — Gain 1 Energized. Draw 1.  →  Gain 1 Energized. Draw 2.  [0]
- 12.  Flare  [0] — Deal 4 damage. Gain 1 Energy.  →  Deal 6 damage. Gain 1 Energy.  [0]
- 13.  Guttering+  [1] — Already upgraded.  (can't: not available now)
+ 1. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 2. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 3. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 4. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 5. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 6. Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 7. Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 8. Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 9. Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 10. Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 11. Kindling  [0] — Gain 1 Energized. Draw 1.  →  Gain 1 Energized. Draw 2.  [0]
+ 12. Flare  [0] — Deal 4 damage. Gain 1 Energy.  →  Deal 6 damage. Gain 1 Energy.  [0]
+ 13. Guttering+  [1] — Already upgraded.  (can't: not available now)
  14. Back — Choose something else.
 Do: choose N, deck, relics
 > choose 1
@@ -502,17 +502,17 @@ Do: node N, map, deck
       Cinder Pass [0] skill: Gain 3 Block. Your next card costs 2 less.
  5. Stoke+  [0]  [50 gold] — A random card in your hand costs 1 less this turn. Draw 2.
       Stoke+ [0] skill: A random card in your hand costs 1 less this turn. Draw 2.
- 6.  Mourning Veil  [145 gold] — At the end of each of your turns, gain 2 Block.  (can't: costs 145, you have 123)
+ 6. Mourning Veil  [145 gold] — At the end of each of your turns, gain 2 Block.  (can't: costs 145, you have 123)
       Mourning Veil: At the end of each of your turns, gain 2 Block.
- 7.  Whetstone Chip  [170 gold] — Each hit of the first Attack you play each combat deals 4 extra damage.  (can't: costs 170, you have 123)
+ 7. Whetstone Chip  [170 gold] — Each hit of the first Attack you play each combat deals 4 extra damage.  (can't: costs 170, you have 123)
       Whetstone Chip: Each hit of the first Attack you play each combat deals 4 extra damage.
- 8.  Stone Incense  [35 gold] — Burn: gain 14 Block.
- 9.  Needle Incense  [60 gold] — Throw: deal 20 damage to an enemy.
+ 8. Stone Incense  [35 gold] — Burn: gain 14 Block.
+ 9. Needle Incense  [60 gold] — Throw: deal 20 damage to an enemy.
  10. Blood Price  [1]  [85 gold] — Deal 15 damage. Lose 4 HP.
       Blood Price [1] attack: Deal 15 damage. Lose 4 HP.
  11. Second Breath  [1]  [90 gold] — Choose an incense you hold. Burn or throw it, and keep it. Exhaust.
       Second Breath [1] skill: Choose an incense you hold. Burn or throw it, and keep it. Exhaust.
- 12.  Remove a card  [75 gold] — Pay to remove a card from your deck.
+ 12. Remove a card  [75 gold] — Pay to remove a card from your deck.
  13. Register — Gold spent at shops this run.
  14. Leave — Leave the shop.
 Do: choose N, deck, relics
@@ -532,17 +532,17 @@ Do: choose N, deck, relics
       Cinder Pass [0] skill: Gain 3 Block. Your next card costs 2 less.
  5. Stoke+  [0]  [50 gold] — A random card in your hand costs 1 less this turn. Draw 2.
       Stoke+ [0] skill: A random card in your hand costs 1 less this turn. Draw 2.
- 6.  Mourning Veil  [145 gold] — At the end of each of your turns, gain 2 Block.  (can't: costs 145, you have 123)
+ 6. Mourning Veil  [145 gold] — At the end of each of your turns, gain 2 Block.  (can't: costs 145, you have 123)
       Mourning Veil: At the end of each of your turns, gain 2 Block.
- 7.  Whetstone Chip  [170 gold] — Each hit of the first Attack you play each combat deals 4 extra damage.  (can't: costs 170, you have 123)
+ 7. Whetstone Chip  [170 gold] — Each hit of the first Attack you play each combat deals 4 extra damage.  (can't: costs 170, you have 123)
       Whetstone Chip: Each hit of the first Attack you play each combat deals 4 extra damage.
- 8.  Stone Incense  [35 gold] — Burn: gain 14 Block.
- 9.  Needle Incense  [60 gold] — Throw: deal 20 damage to an enemy.
+ 8. Stone Incense  [35 gold] — Burn: gain 14 Block.
+ 9. Needle Incense  [60 gold] — Throw: deal 20 damage to an enemy.
  10. Blood Price  [1]  [85 gold] — Deal 15 damage. Lose 4 HP.
       Blood Price [1] attack: Deal 15 damage. Lose 4 HP.
  11. Second Breath  [1]  [90 gold] — Choose an incense you hold. Burn or throw it, and keep it. Exhaust.
       Second Breath [1] skill: Choose an incense you hold. Burn or throw it, and keep it. Exhaust.
- 12.  Remove a card  [75 gold] — Pay to remove a card from your deck.
+ 12. Remove a card  [75 gold] — Pay to remove a card from your deck.
  13. Register — Gold spent at shops this run.
  14. Leave — Leave the shop.
 Do: choose N, deck, relics
@@ -558,17 +558,17 @@ Do: choose N, deck, relics
       Cinder Pass [0] skill: Gain 3 Block. Your next card costs 2 less.
  5. Stoke+  [0]  [50 gold] — A random card in your hand costs 1 less this turn. Draw 2.  (can't: costs 50, you have 33)
       Stoke+ [0] skill: A random card in your hand costs 1 less this turn. Draw 2.
- 6.  Mourning Veil  [145 gold] — At the end of each of your turns, gain 2 Block.  (can't: costs 145, you have 33)
+ 6. Mourning Veil  [145 gold] — At the end of each of your turns, gain 2 Block.  (can't: costs 145, you have 33)
       Mourning Veil: At the end of each of your turns, gain 2 Block.
- 7.  Whetstone Chip  [170 gold] — Each hit of the first Attack you play each combat deals 4 extra damage.  (can't: costs 170, you have 33)
+ 7. Whetstone Chip  [170 gold] — Each hit of the first Attack you play each combat deals 4 extra damage.  (can't: costs 170, you have 33)
       Whetstone Chip: Each hit of the first Attack you play each combat deals 4 extra damage.
- 8.  Stone Incense  [35 gold] — Burn: gain 14 Block.  (can't: costs 35, you have 33)
- 9.  Needle Incense  [60 gold] — Throw: deal 20 damage to an enemy.  (can't: costs 60, you have 33)
+ 8. Stone Incense  [35 gold] — Burn: gain 14 Block.  (can't: costs 35, you have 33)
+ 9. Needle Incense  [60 gold] — Throw: deal 20 damage to an enemy.  (can't: costs 60, you have 33)
  10. Blood Price  [1]  [85 gold] — Deal 15 damage. Lose 4 HP.  (can't: costs 85, you have 33)
       Blood Price [1] attack: Deal 15 damage. Lose 4 HP.
  11. SOLD  Second Breath  [90 gold] — Choose an incense you hold. Burn or throw it, and keep it. Exhaust.  (can't: costs 90, you have 33)
       Second Breath [1] skill: Choose an incense you hold. Burn or throw it, and keep it. Exhaust.
- 12.  Remove a card  [75 gold] — Pay to remove a card from your deck.  (can't: costs 75, you have 33)
+ 12. Remove a card  [75 gold] — Pay to remove a card from your deck.  (can't: costs 75, you have 33)
  13. Register — Gold spent at shops this run.
  14. Leave — Leave the shop.
 Do: choose N, deck, relics

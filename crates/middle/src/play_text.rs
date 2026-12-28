@@ -427,7 +427,16 @@ pub fn preview_line(p: &Preview) -> Option<String> {
 /// One numbered menu entry, then its preview lines. `icon` draws the relic or incense
 /// glyph that leads some titles.
 pub fn entry_line(i: usize, e: &Entry, gold: i32, icon: &dyn Fn(IconKind) -> char) -> Vec<String> {
-    let mut line = format!(" {}. {}", i + 1, e.full_title(icon));
+    entry_line_of(i, e, gold, e.full_title(icon))
+}
+
+/// [`entry_line`] with no icon: the title is the words only.
+pub fn plain_entry_line(i: usize, e: &Entry, gold: i32) -> Vec<String> {
+    entry_line_of(i, e, gold, e.plain_title().to_string())
+}
+
+fn entry_line_of(i: usize, e: &Entry, gold: i32, title: String) -> Vec<String> {
+    let mut line = format!(" {}. {title}", i + 1);
     if let Some(p) = e.price {
         line.push_str(&format!("  [{p} gold]"));
     }

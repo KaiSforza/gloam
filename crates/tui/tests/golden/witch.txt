@@ -357,20 +357,20 @@ Piles: draw 7, discard 2, exhausted 0
 VICTORY. Do: continue
 > continue
 == Rewards  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 107 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
- 1.  17 gold — Take the gold.
- 2.  Add a card to your deck — Choose one of 3 cards, or none.
- 3.  Talon Incense — Burn: choose 1 of 3 Attacks to add to your hand for this combat.
+ 1. 17 gold — Take the gold.
+ 2. Add a card to your deck — Choose one of 3 cards, or none.
+ 3. Talon Incense — Burn: choose 1 of 3 Attacks to add to your hand for this combat.
  4. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
 Do: choose N, deck, relics
 > choose 1
 == Rewards  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 124 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
- 1.  Add a card to your deck — Choose one of 3 cards, or none.
- 2.  Talon Incense — Burn: choose 1 of 3 Attacks to add to your hand for this combat.
+ 1. Add a card to your deck — Choose one of 3 cards, or none.
+ 2. Talon Incense — Burn: choose 1 of 3 Attacks to add to your hand for this combat.
  3. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
 Do: choose N, deck, relics
 > choose 2
 == Rewards  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 124 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | - | -]
- 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 1. Add a card to your deck — Choose one of 3 cards, or none.
  2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
 Do: choose N, deck, relics
 > choose 1
@@ -584,20 +584,20 @@ Piles: draw 8, discard 1, exhausted 0
 VICTORY. Do: continue
 > continue
 == Rewards  The Witch · seed 4NP5-QR6S · act 1 floor 2 · HP 64/64 · 132 gold · 13 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | - | -]
- 1.  13 gold — Take the gold.
- 2.  Add a card to your deck — Choose one of 3 cards, or none.
- 3.  Needle Incense — Throw: deal 20 damage to an enemy.
+ 1. 13 gold — Take the gold.
+ 2. Add a card to your deck — Choose one of 3 cards, or none.
+ 3. Needle Incense — Throw: deal 20 damage to an enemy.
  4. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
 Do: choose N, deck, relics
 > choose 1
 == Rewards  The Witch · seed 4NP5-QR6S · act 1 floor 2 · HP 64/64 · 145 gold · 13 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | - | -]
- 1.  Add a card to your deck — Choose one of 3 cards, or none.
- 2.  Needle Incense — Throw: deal 20 damage to an enemy.
+ 1. Add a card to your deck — Choose one of 3 cards, or none.
+ 2. Needle Incense — Throw: deal 20 damage to an enemy.
  3. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
 Do: choose N, deck, relics
 > choose 2
 == Rewards  The Witch · seed 4NP5-QR6S · act 1 floor 2 · HP 64/64 · 145 gold · 13 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | Needle Incense | -]
- 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 1. Add a card to your deck — Choose one of 3 cards, or none.
  2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
 Do: choose N, deck, relics
 > choose 1
@@ -625,17 +625,17 @@ Do: node N, map, deck
       Pustule [1] attack: Deal damage equal to Spore + 4. Halve its Spore.
  5. Rain Jar  [1]  [25 gold] — Grow 3. Draw 1.
       Rain Jar [1] skill: Grow 3. Draw 1.
- 6.  Dust Mote  [335 gold] — When you reshuffle, add a random Ethereal card to the draw pile.  (can't: costs 335, you have 145)
+ 6. Dust Mote  [335 gold] — When you reshuffle, add a random Ethereal card to the draw pile.  (can't: costs 335, you have 145)
       Dust Mote: When you reshuffle, add a random Ethereal card to the draw pile.
- 7.  Cork Waterer  [120 gold] — At turn start, heal Mush for 3 if an attack cost him HP last turn.
+ 7. Cork Waterer  [120 gold] — At turn start, heal Mush for 3 if an attack cost him HP last turn.
       Cork Waterer: At turn start, heal Mush for 3 if an attack cost him HP last turn.
- 8.  Fervor Incense  [50 gold] — Burn: gain 3 Strength for this combat.
- 9.  Stone Incense  [40 gold] — Burn: gain 14 Block.
+ 8. Fervor Incense  [50 gold] — Burn: gain 3 Strength for this combat.
+ 9. Stone Incense  [40 gold] — Burn: gain 14 Block.
  10. Temper  [1]  [110 gold] — Upgrade all cards in your hand for this fight. Exhaust.
       Temper [1] skill: Upgrade all cards in your hand for this fight. Exhaust.
  11. Hired Knife  [2]  [75 gold] — Deal 18 damage. If this kills, gain 25 gold.
       Hired Knife [2] attack: Deal 18 damage. If this kills, gain 25 gold.
- 12.  Remove a card  [75 gold] — Pay to remove a card from your deck.
+ 12. Remove a card  [75 gold] — Pay to remove a card from your deck.
  13. Register — Gold spent at shops this run.
  14. Leave — Leave the shop.
 Do: choose N, deck, relics
@@ -654,17 +654,17 @@ Do: choose N, deck, relics
       Pustule [1] attack: Deal damage equal to Spore + 4. Halve its Spore.
  5. Rain Jar  [1]  [25 gold] — Grow 3. Draw 1.
       Rain Jar [1] skill: Grow 3. Draw 1.
- 6.  Dust Mote  [335 gold] — When you reshuffle, add a random Ethereal card to the draw pile.  (can't: costs 335, you have 145)
+ 6. Dust Mote  [335 gold] — When you reshuffle, add a random Ethereal card to the draw pile.  (can't: costs 335, you have 145)
       Dust Mote: When you reshuffle, add a random Ethereal card to the draw pile.
- 7.  Cork Waterer  [120 gold] — At turn start, heal Mush for 3 if an attack cost him HP last turn.
+ 7. Cork Waterer  [120 gold] — At turn start, heal Mush for 3 if an attack cost him HP last turn.
       Cork Waterer: At turn start, heal Mush for 3 if an attack cost him HP last turn.
- 8.  Fervor Incense  [50 gold] — Burn: gain 3 Strength for this combat.
- 9.  Stone Incense  [40 gold] — Burn: gain 14 Block.
+ 8. Fervor Incense  [50 gold] — Burn: gain 3 Strength for this combat.
+ 9. Stone Incense  [40 gold] — Burn: gain 14 Block.
  10. Temper  [1]  [110 gold] — Upgrade all cards in your hand for this fight. Exhaust.
       Temper [1] skill: Upgrade all cards in your hand for this fight. Exhaust.
  11. Hired Knife  [2]  [75 gold] — Deal 18 damage. If this kills, gain 25 gold.
       Hired Knife [2] attack: Deal 18 damage. If this kills, gain 25 gold.
- 12.  Remove a card  [75 gold] — Pay to remove a card from your deck.
+ 12. Remove a card  [75 gold] — Pay to remove a card from your deck.
  13. Register — Gold spent at shops this run.
  14. Leave — Leave the shop.
 Do: choose N, deck, relics
@@ -680,17 +680,17 @@ Do: choose N, deck, relics
       Pustule [1] attack: Deal damage equal to Spore + 4. Halve its Spore.
  5. Rain Jar  [1]  [25 gold] — Grow 3. Draw 1.
       Rain Jar [1] skill: Grow 3. Draw 1.
- 6.  Dust Mote  [335 gold] — When you reshuffle, add a random Ethereal card to the draw pile.  (can't: costs 335, you have 25)
+ 6. Dust Mote  [335 gold] — When you reshuffle, add a random Ethereal card to the draw pile.  (can't: costs 335, you have 25)
       Dust Mote: When you reshuffle, add a random Ethereal card to the draw pile.
  7. SOLD  Cork Waterer  [120 gold] — At turn start, heal Mush for 3 if an attack cost him HP last turn.  (can't: costs 120, you have 25)
       Cork Waterer: At turn start, heal Mush for 3 if an attack cost him HP last turn.
- 8.  Fervor Incense  [50 gold] — Burn: gain 3 Strength for this combat.  (can't: costs 50, you have 25)
- 9.  Stone Incense  [40 gold] — Burn: gain 14 Block.  (can't: costs 40, you have 25)
+ 8. Fervor Incense  [50 gold] — Burn: gain 3 Strength for this combat.  (can't: costs 50, you have 25)
+ 9. Stone Incense  [40 gold] — Burn: gain 14 Block.  (can't: costs 40, you have 25)
  10. Temper  [1]  [110 gold] — Upgrade all cards in your hand for this fight. Exhaust.  (can't: costs 110, you have 25)
       Temper [1] skill: Upgrade all cards in your hand for this fight. Exhaust.
  11. Hired Knife  [2]  [75 gold] — Deal 18 damage. If this kills, gain 25 gold.  (can't: costs 75, you have 25)
       Hired Knife [2] attack: Deal 18 damage. If this kills, gain 25 gold.
- 12.  Remove a card  [75 gold] — Pay to remove a card from your deck.  (can't: costs 75, you have 25)
+ 12. Remove a card  [75 gold] — Pay to remove a card from your deck.  (can't: costs 75, you have 25)
  13. Register — Gold spent at shops this run.
  14. Leave — Leave the shop.
 Do: choose N, deck, relics
@@ -710,8 +710,8 @@ Choose where to go next:
 Do: node N, map, deck
 > node 1
 == Rest  The Witch · seed 4NP5-QR6S · act 1 floor 4 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Talon Incense | Needle Incense | -]
- 1.  Rest — Heal 0 HP (64 / 64).
- 2.  Upgrade a card — Improve a card in your deck for the rest of the run.
+ 1. Rest — Heal 0 HP (64 / 64).
+ 2. Upgrade a card — Improve a card in your deck for the rest of the run.
  3. Leave — Move on without doing anything.
 Do: choose N, deck, relics
 > choose leave
@@ -729,20 +729,20 @@ Do: choose N, deck, relics
 > choose 1
 == Event  The Witch · seed 4NP5-QR6S · act 1 floor 5 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Talon Incense | Needle Incense | -]
 Choose a card (Transform); an upgrade shows first, choose again to confirm.
- 1.  Stem  [1] — Deal 6 damage.
- 2.  Stem  [1] — Deal 6 damage.
- 3.  Stem  [1] — Deal 6 damage.
- 4.  Stem  [1] — Deal 6 damage.
- 5.  Cap  [1] — Gain 6 Block.
- 6.  Cap  [1] — Gain 6 Block.
- 7.  Cap  [1] — Gain 6 Block.
- 8.  Cap  [1] — Gain 6 Block.
- 9.  Cap  [1] — Gain 6 Block.
- 10.  Seed Bed  [1] — Grow 3.
- 11.  Spore Shot  [1] — Deal 4 damage. Apply 2 Spore. Gain 7 Block.
- 12.  Mush Jab  [1] — Mush deals 1 + his HP damage.
- 13.  Sporeglass  [1] — Mush deals 5 damage. Apply ½ his HP as Spore.
- 14.  Hedge of Gills  [1] — Attack hurts Mush: give attacker 2 Spore.
+ 1. Stem  [1] — Deal 6 damage.
+ 2. Stem  [1] — Deal 6 damage.
+ 3. Stem  [1] — Deal 6 damage.
+ 4. Stem  [1] — Deal 6 damage.
+ 5. Cap  [1] — Gain 6 Block.
+ 6. Cap  [1] — Gain 6 Block.
+ 7. Cap  [1] — Gain 6 Block.
+ 8. Cap  [1] — Gain 6 Block.
+ 9. Cap  [1] — Gain 6 Block.
+ 10. Seed Bed  [1] — Grow 3.
+ 11. Spore Shot  [1] — Deal 4 damage. Apply 2 Spore. Gain 7 Block.
+ 12. Mush Jab  [1] — Mush deals 1 + his HP damage.
+ 13. Sporeglass  [1] — Mush deals 5 damage. Apply ½ his HP as Spore.
+ 14. Hedge of Gills  [1] — Attack hurts Mush: give attacker 2 Spore.
  15. Back — Choose something else.
 Do: choose N, deck, relics
 > choose 3
@@ -1652,20 +1652,20 @@ Piles: draw 5, discard 5, exhausted 1
 VICTORY. Do: continue
 > continue
 == Rewards  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 33 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
- 1.  16 gold — Take the gold.
- 2.  Add a card to your deck — Choose one of 3 cards, or none.
- 3.  Needle Incense — Throw: deal 20 damage to an enemy.
+ 1. 16 gold — Take the gold.
+ 2. Add a card to your deck — Choose one of 3 cards, or none.
+ 3. Needle Incense — Throw: deal 20 damage to an enemy.
  4. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
 Do: choose N, deck, relics
 > choose 1
 == Rewards  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 49 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
- 1.  Add a card to your deck — Choose one of 3 cards, or none.
- 2.  Needle Incense — Throw: deal 20 damage to an enemy.
+ 1. Add a card to your deck — Choose one of 3 cards, or none.
+ 2. Needle Incense — Throw: deal 20 damage to an enemy.
  3. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
 Do: choose N, deck, relics
 > choose 2
 == Rewards  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 49 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Needle Incense | - | -]
- 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 1. Add a card to your deck — Choose one of 3 cards, or none.
  2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
 Do: choose N, deck, relics
 > choose 1

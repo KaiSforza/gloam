@@ -12,8 +12,6 @@
 mod action;
 mod backend;
 mod game;
-// TEMPORARY (H4 deletes it, with the glyphs in the recorded transcripts).
-mod glyphs;
 mod looks;
 mod result;
 mod text;

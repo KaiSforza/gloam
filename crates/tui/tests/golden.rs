@@ -79,13 +79,31 @@ fn transcript_saved_at(character: &str, mode: &str, seed: &str, list: &str, at: 
     out
 }
 
+/// TEMPORARY (removed in H5, with the old harness in tui): this harness still draws the
+/// Nerd Font entry icons, which the recorded text no longer has since H4. Delete each
+/// private-use character and the one space after it, as scripts/golden-strip-check.nu does.
+fn strip_icons(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        if matches!(c, ''..='' | '󰀀'..='󿿽') {
+            if chars.peek() == Some(&' ') {
+                chars.next();
+            }
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
 fn golden(name: &str, character: &str, mode: &str, seed: &str, list: &str) {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("tests/golden")
         .join(format!("{name}.txt"));
     let want = std::fs::read_to_string(&path)
         .unwrap_or_else(|e| panic!("{}: {e} (run scripts/golden.nu)", path.display()));
-    let got = transcript(character, mode, seed, list);
+    let got = strip_icons(&transcript(character, mode, seed, list));
     if got != want {
         let line = got
             .lines()

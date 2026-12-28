@@ -108,7 +108,8 @@ what you can do.
   each command the log lines it caused are printed.
 - **The map** lists the rooms you can go to and what each one leads to.
 - **Everything else** lists the options with prices, text, and for cards and relics what
-  they are.
+  they are. Titles are the words only: the harness text has no icon glyphs (it had
+  Nerd Font ones before H4).
 
 When the run is over a `RESULT` line is printed: one line of JSON with the outcome
 (`won`, `lost` or `ongoing`), seed, character, act, HP, gold, deck and relic counts,

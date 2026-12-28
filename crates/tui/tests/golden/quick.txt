@@ -666,7 +666,7 @@ Piles: draw 2, discard 9, exhausted 1
 VICTORY. Do: continue
 > continue
 == Rewards  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 60/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
- 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 1. Add a card to your deck — Choose one of 3 cards, or none.
  2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
 Do: choose N, deck, relics
 > choose 1
@@ -968,7 +968,7 @@ Piles: draw 10, discard 2, exhausted 1
 VICTORY. Do: continue
 > continue
 == Rewards  The Haunter · seed 4K1M-7PQR · act 1 floor 2 · HP 60/70 · 16 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
- 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 1. Add a card to your deck — Choose one of 3 cards, or none.
  2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
 Do: choose N, deck, relics
 > choose 1
@@ -1014,45 +1014,45 @@ Do: choose N, deck, relics
 > choose 2
 == QuickShop  The Haunter · seed 4K1M-7PQR · act 1 floor 3 · HP 68/78 · 17 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
 Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
- 1.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
- 2.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
- 3.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
- 4.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
- 5.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
- 6.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
- 7.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
- 8.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
- 9.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
- 10.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
- 11.  Fade  [1] — Gain 7 Block. Discard 1.  →  Gain 10 Block. Discard 1.  [1]
- 12.  Sting  [0] — Deal 3 damage. Apply 1 Weak.  →  Deal 4 damage. Apply 2 Weak.  [0]
- 13.  Shuffle Step  [0] — Draw 2. Discard 1.  →  Draw 3. Discard 1.  [0]
- 14.  Cold Rush  [0] — Gain 1 Energy. Draw 2. Exhaust.  →  Gain 1 Energy. Draw 3. Exhaust.  [0]
- 15.  Gale  [1] — Deal 4 damage to ALL enemies.  →  Deal 6 damage to ALL enemies.  [1]
- 16.  Gale  [1] — Deal 4 damage to ALL enemies.  →  Deal 6 damage to ALL enemies.  [1]
- 17.  Deep Sleep+  [2] — Already upgraded.  (can't: not available now)
+ 1. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 2. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 3. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 4. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 5. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 6. Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 7. Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 8. Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 9. Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 10. Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 11. Fade  [1] — Gain 7 Block. Discard 1.  →  Gain 10 Block. Discard 1.  [1]
+ 12. Sting  [0] — Deal 3 damage. Apply 1 Weak.  →  Deal 4 damage. Apply 2 Weak.  [0]
+ 13. Shuffle Step  [0] — Draw 2. Discard 1.  →  Draw 3. Discard 1.  [0]
+ 14. Cold Rush  [0] — Gain 1 Energy. Draw 2. Exhaust.  →  Gain 1 Energy. Draw 3. Exhaust.  [0]
+ 15. Gale  [1] — Deal 4 damage to ALL enemies.  →  Deal 6 damage to ALL enemies.  [1]
+ 16. Gale  [1] — Deal 4 damage to ALL enemies.  →  Deal 6 damage to ALL enemies.  [1]
+ 17. Deep Sleep+  [2] — Already upgraded.  (can't: not available now)
  18. Back — Choose something else.
 Do: choose N, deck, relics
 > choose 1
 == QuickShop  The Haunter · seed 4K1M-7PQR · act 1 floor 3 · HP 68/78 · 17 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
 Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
- 1.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
- 2.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
- 3.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
- 4.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
- 5.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
- 6.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
- 7.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
- 8.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
- 9.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
- 10.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
- 11.  Fade  [1] — Gain 7 Block. Discard 1.  →  Gain 10 Block. Discard 1.  [1]
- 12.  Sting  [0] — Deal 3 damage. Apply 1 Weak.  →  Deal 4 damage. Apply 2 Weak.  [0]
- 13.  Shuffle Step  [0] — Draw 2. Discard 1.  →  Draw 3. Discard 1.  [0]
- 14.  Cold Rush  [0] — Gain 1 Energy. Draw 2. Exhaust.  →  Gain 1 Energy. Draw 3. Exhaust.  [0]
- 15.  Gale  [1] — Deal 4 damage to ALL enemies.  →  Deal 6 damage to ALL enemies.  [1]
- 16.  Gale  [1] — Deal 4 damage to ALL enemies.  →  Deal 6 damage to ALL enemies.  [1]
- 17.  Deep Sleep+  [2] — Already upgraded.  (can't: not available now)
+ 1. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 2. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 3. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 4. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 5. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 6. Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 7. Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 8. Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 9. Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 10. Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 11. Fade  [1] — Gain 7 Block. Discard 1.  →  Gain 10 Block. Discard 1.  [1]
+ 12. Sting  [0] — Deal 3 damage. Apply 1 Weak.  →  Deal 4 damage. Apply 2 Weak.  [0]
+ 13. Shuffle Step  [0] — Draw 2. Discard 1.  →  Draw 3. Discard 1.  [0]
+ 14. Cold Rush  [0] — Gain 1 Energy. Draw 2. Exhaust.  →  Gain 1 Energy. Draw 3. Exhaust.  [0]
+ 15. Gale  [1] — Deal 4 damage to ALL enemies.  →  Deal 6 damage to ALL enemies.  [1]
+ 16. Gale  [1] — Deal 4 damage to ALL enemies.  →  Deal 6 damage to ALL enemies.  [1]
+ 17. Deep Sleep+  [2] — Already upgraded.  (can't: not available now)
  18. Back — Choose something else.
 Do: choose N, deck, relics
 > choose 1
