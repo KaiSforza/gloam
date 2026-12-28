@@ -1,7 +1,9 @@
 //! What a command did, for a front end to show: the game state is already changed, this
 //! says what happened so a screen can animate or announce it.
 
+use crate::session::Mode;
 use gloam_core::card::CardRef;
+use gloam_core::map::NodeKind;
 
 /// What was taken from the spoils.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -25,7 +27,7 @@ pub enum BuyKind {
     Offer,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum GameEvent {
     /// A reward was claimed. `index` is the card's place in the choice for a card, else 0.
     Claimed { kind: ClaimKind, index: usize },
@@ -37,4 +39,21 @@ pub enum GameEvent {
     Picked,
     /// The player walked out of the room (or the event).
     Left,
+    /// A room of the map was entered.
+    Entered(NodeKind),
+    /// The player walked back into the room they had left.
+    Returned,
+    /// The next act began.
+    ActChanged,
+    /// The main menu's New run needs a yes first: a saved run would be lost.
+    AskNewRun,
+    /// A run began again from the saved one.
+    RunResumed,
+    /// The run was given up (or ended) and the main menu is showing.
+    LeftRun,
+    /// The library or the history opened (the mode says which).
+    Opened(Mode),
+    /// What the fight's rules said while a combat command was done (also still queued in
+    /// the fight for the animator).
+    Combat(gloam_core::event::Event),
 }

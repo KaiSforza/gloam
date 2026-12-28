@@ -11,8 +11,11 @@ use gloam_core::quick_shop::OfferKind;
 use gloam_core::run::{Room, Run, RunMode};
 use gloam_core::seed::Seed;
 
+mod combat;
 mod entries;
 mod event;
+mod map;
+mod menu;
 mod pick;
 mod quick;
 mod rewards;
@@ -88,6 +91,18 @@ pub trait Fight {
     /// Wrap the game half of a new fight.
     fn from_session(session: CombatSession) -> Self;
     fn session(&self) -> &CombatSession;
+    fn session_mut(&mut self) -> &mut CombatSession;
+
+    /// Highlight the card at `index` of the hand. A front end that tracks where the player
+    /// is pointing notes it here.
+    fn select_card(&mut self, index: usize) {
+        self.session_mut().select(index);
+    }
+
+    /// Play the card at `index` of the hand (see [`CombatSession::play`]).
+    fn play_card(&mut self, index: usize) {
+        self.session_mut().play(index);
+    }
 }
 
 impl Fight for CombatSession {
@@ -96,6 +111,10 @@ impl Fight for CombatSession {
     }
 
     fn session(&self) -> &CombatSession {
+        self
+    }
+
+    fn session_mut(&mut self) -> &mut CombatSession {
         self
     }
 }
@@ -321,15 +340,18 @@ impl<C: Fight> Session<C> {
         top
     }
 
-    /// Do what the player chose and say what happened. The commands of the ancient, the
-    /// spoils, the rest site, shop, events, deck picks and Quick Play are done here; any
-    /// other gives no events and is left to the caller.
+    /// Do what the player chose and say what happened. Every command is done here but
+    /// the settings menu (which is a screen's own state): that gives no events and is left
+    /// to the caller.
     pub fn apply(&mut self, cmd: Command) -> Vec<GameEvent> {
         self.apply_rewards(cmd)
             .or_else(|| self.apply_shop(cmd))
             .or_else(|| self.apply_event(cmd))
             .or_else(|| self.apply_pick(cmd))
             .or_else(|| self.apply_quick(cmd))
+            .or_else(|| self.apply_map(cmd))
+            .or_else(|| self.apply_menu(cmd))
+            .or_else(|| self.apply_combat(cmd))
             .unwrap_or_default()
     }
 

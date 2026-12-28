@@ -391,7 +391,8 @@ fn an_option_that_offers_a_card_choice_opens_the_rewards() {
 #[test]
 fn an_unrelated_command_is_left_alone() {
     let mut s = at_rest();
-    assert!(s.apply(Command::Quit).is_empty());
-    assert!(!s.quit);
+    // The settings are a screen's own: the session does nothing.
+    assert!(s.apply(Command::OpenSettings).is_empty());
+    assert_eq!(s.mode, gloam_middle::session::Mode::Run);
     assert!(s.notice.is_none());
 }

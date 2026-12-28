@@ -1,0 +1,432 @@
+//! The map, the acts, the main menu and a fight's input, driven by commands on a bare
+//! session.
+
+use gloam_core::card::{Card, CardId, haunter_starter_deck};
+use gloam_core::character::Character;
+use gloam_core::combat::{Combat, Phase, PickPurpose};
+use gloam_core::encounter::EncounterId;
+use gloam_core::enemy::EnemyKind;
+use gloam_core::incense::IncenseId;
+use gloam_core::map::NodeKind;
+use gloam_core::rewards::RoomKind;
+use gloam_core::run::RunError;
+use gloam_core::seed::Seed;
+use gloam_middle::combat_session::CombatSession;
+use gloam_middle::command::{CombatCommand, Command};
+use gloam_middle::event::GameEvent;
+use gloam_middle::session::{Mode, Screen, Session};
+use gloam_middle::text::run_error_text;
+
+type S = Session<CombatSession>;
+
+fn seed() -> Seed {
+    "K7QM-X2PA".parse().unwrap()
+}
+
+fn on_the_map() -> S {
+    let mut s: S = Session::new(seed());
+    s.start_run();
+    s.run.offers.clear();
+    assert_eq!(s.screen(), Screen::Map);
+    s
+}
+
+// ---- the map ----------------------------------------------------------------------
+
+#[test]
+fn entering_a_node_walks_to_it_and_says_which_kind() {
+    let mut s = on_the_map();
+    let nodes = s.available_nodes();
+    assert!(!nodes.is_empty());
+    let kind = s.run.map.node(nodes[0]).kind;
+    let events = s.apply(Command::EnterNode(nodes[0]));
+    assert_eq!(events, vec![GameEvent::Entered(kind)]);
+    assert_eq!(s.run.position, Some(nodes[0]));
+    assert!(s.notice.is_none());
+}
+
+#[test]
+fn entering_a_fight_node_starts_the_fight() {
+    let mut s = on_the_map();
+    let fight = s
+        .available_nodes()
+        .into_iter()
+        .find(|&n| s.run.map.node(n).kind == NodeKind::Fight)
+        .expect("the first floor has a fight");
+    s.apply(Command::EnterNode(fight));
+    assert!(s.combat.is_some());
+    assert_eq!(s.screen(), Screen::Combat);
+    assert!(s.checkpoint.is_some());
+}
+
+#[test]
+fn entering_a_node_that_cannot_be_entered_leaves_a_notice() {
+    let mut s = on_the_map();
+    let node = s.available_nodes()[0];
+    s.run.dead = true;
+    assert!(s.apply(Command::EnterNode(node)).is_empty());
+    assert_eq!(s.notice.as_deref(), Some(run_error_text(RunError::RunOver)));
+    assert_eq!(s.run.position, None);
+}
+
+#[test]
+fn returning_to_a_room_needs_one_that_was_left() {
+    let mut s = on_the_map();
+    assert!(s.apply(Command::ReturnToRoom).is_empty());
+    assert!(s.notice.is_none());
+}
+
+// ---- acts --------------------------------------------------------------------------
+
+#[test]
+fn the_next_act_begins_when_the_act_is_complete() {
+    let mut s = on_the_map();
+    s.run.room = None;
+    s.run.act_complete = true;
+    assert_eq!(s.screen(), Screen::ActComplete);
+    s.rewards_open = true;
+    let act = s.run.act;
+    assert_eq!(s.apply(Command::NextAct), vec![GameEvent::ActChanged]);
+    assert_eq!(s.run.act, act + 1);
+    assert!(!s.rewards_open);
+    assert!(s.notice.is_none());
+}
+
+#[test]
+fn the_next_act_is_refused_before_the_act_is_complete() {
+    let mut s = on_the_map();
+    s.rewards_open = true;
+    assert!(s.apply(Command::NextAct).is_empty());
+    assert_eq!(
+        s.notice.as_deref(),
+        Some(run_error_text(RunError::ActNotComplete))
+    );
+    assert_eq!(s.run.act, 1);
+    // As before: the spoils close even when the act did not change.
+    assert!(!s.rewards_open);
+}
+
+// ---- the main menu -----------------------------------------------------------------
+
+#[test]
+fn start_run_and_quick_play_open_the_new_run_dialog() {
+    let mut s: S = Session::new(seed());
+    s.menu.editing = Some("AB".into());
+    assert!(s.apply(Command::StartRun).is_empty());
+    assert_eq!(s.mode, Mode::NewRun);
+    assert!(!s.menu.quick);
+    assert!(s.menu.editing.is_none());
+    s.mode = Mode::Menu;
+    assert!(s.apply(Command::QuickPlay).is_empty());
+    assert_eq!(s.mode, Mode::NewRun);
+    assert!(s.menu.quick);
+    s.mode = Mode::Menu;
+    s.apply(Command::StartRun);
+    assert!(!s.menu.quick, "Start run turns Quick Play off again");
+}
+
+#[test]
+fn a_saved_run_is_asked_about_before_a_new_one() {
+    let mut s: S = Session::new(seed());
+    let mut other: S = Session::new(seed());
+    other.start_run();
+    s.resume = Some(other.snapshot());
+    assert_eq!(s.apply(Command::QuickPlay), vec![GameEvent::AskNewRun]);
+    assert!(s.confirm_new);
+    assert_eq!(s.mode, Mode::Menu);
+    assert!(s.menu.quick);
+    assert!(s.resume.is_some());
+}
+
+#[test]
+fn continue_picks_up_the_saved_run() {
+    let mut s: S = Session::new(seed());
+    assert!(s.apply(Command::Continue).is_empty(), "nothing to continue");
+    assert_eq!(s.mode, Mode::Menu);
+    let mut other: S = Session::new(seed());
+    other.start_run();
+    other.run_ms = 5000;
+    s.resume = Some(other.snapshot());
+    assert_eq!(s.apply(Command::Continue), vec![GameEvent::RunResumed]);
+    assert_eq!(s.mode, Mode::Run);
+    assert_eq!(s.run_ms, 5000);
+    assert!(s.resume.is_none());
+}
+
+#[test]
+fn library_and_history_are_screens_of_the_menu() {
+    let mut s: S = Session::new(seed());
+    assert_eq!(
+        s.apply(Command::OpenLibrary),
+        vec![GameEvent::Opened(Mode::Library)]
+    );
+    assert_eq!(s.screen(), Screen::Library);
+    s.mode = Mode::Menu;
+    assert_eq!(
+        s.apply(Command::OpenHistory),
+        vec![GameEvent::Opened(Mode::History)]
+    );
+    assert_eq!(s.screen(), Screen::History);
+}
+
+#[test]
+fn settings_are_a_screens_own_state() {
+    let mut s: S = Session::new(seed());
+    assert!(s.apply(Command::OpenSettings).is_empty());
+    assert_eq!(s.mode, Mode::Menu);
+}
+
+#[test]
+fn quit_asks_to_close() {
+    let mut s: S = Session::new(seed());
+    assert!(!s.quit);
+    assert!(s.apply(Command::Quit).is_empty());
+    assert!(s.quit);
+}
+
+#[test]
+fn back_to_menu_gives_up_the_run_and_keeps_its_seed() {
+    let mut s = on_the_map();
+    assert_eq!(s.apply(Command::BackToMenu), vec![GameEvent::LeftRun]);
+    assert_eq!(s.mode, Mode::Menu);
+    assert_eq!(s.menu.seed, s.run.seed);
+    assert!(s.resume.is_none());
+    assert!(s.combat.is_none());
+}
+
+#[test]
+fn finishing_a_won_run_goes_back_to_the_menu() {
+    let mut s = on_the_map();
+    s.run.won = true;
+    s.run.room = None;
+    s.run.act = 3;
+    s.run.act_complete = true;
+    assert_eq!(s.apply(Command::FinishRun), vec![GameEvent::LeftRun]);
+    assert_eq!(s.screen(), Screen::Title);
+    assert_eq!(s.menu.seed, seed());
+    assert!(s.resume.is_none());
+}
+
+// ---- a fight's input ---------------------------------------------------------------
+
+const LEECH: EnemyKind = EnemyKind::MireLeech;
+
+fn fight_with(enemies: &[EnemyKind], incense: &[IncenseId], hand: &[CardId]) -> S {
+    let mut c = Combat::with_character(
+        Seed::from_bits(1),
+        0,
+        &haunter_starter_deck(),
+        70,
+        70,
+        enemies,
+        &[],
+        Character::Haunter,
+    );
+    for (slot, id) in incense.iter().enumerate() {
+        c.incense[slot] = Some(*id);
+    }
+    c.hand = hand
+        .iter()
+        .enumerate()
+        .map(|(i, &id)| Card {
+            uid: 500 + i as u32,
+            id,
+            upgraded: false,
+        })
+        .collect();
+    let mut s: S = Session::new(seed());
+    s.start_run();
+    s.run.offers.clear();
+    s.combat = Some(CombatSession::new(
+        c,
+        RoomKind::Normal,
+        EncounterId::LeechPair,
+    ));
+    s
+}
+
+fn fight(s: &S) -> &CombatSession {
+    s.combat.as_ref().unwrap()
+}
+
+fn combat(cmd: CombatCommand) -> Command {
+    Command::Combat(cmd)
+}
+
+#[test]
+fn a_fight_command_with_no_fight_does_nothing() {
+    let mut s = on_the_map();
+    assert!(s.apply(combat(CombatCommand::EndTurn)).is_empty());
+    assert!(s.apply(combat(CombatCommand::Play(0))).is_empty());
+}
+
+#[test]
+fn select_highlights_a_card_and_stays_in_the_hand() {
+    let mut s = fight_with(&[LEECH], &[], &[CardId::Cut, CardId::Cut, CardId::Cut]);
+    assert!(s.apply(combat(CombatCommand::Select(2))).is_empty());
+    assert_eq!(fight(&s).selected, 2);
+    s.apply(combat(CombatCommand::Select(9)));
+    assert_eq!(
+        fight(&s).selected,
+        2,
+        "past the end it stops at the last card"
+    );
+}
+
+#[test]
+fn play_aims_a_card_at_an_enemy_and_confirm_plays_it() {
+    let mut s = fight_with(&[LEECH, LEECH], &[], &[CardId::Cut, CardId::Cut]);
+    let hp = fight(&s).combat.enemies[1].hp;
+    // Asking for a target is no event: nothing has happened yet.
+    assert!(s.apply(combat(CombatCommand::Play(0))).is_empty());
+    assert!(fight(&s).targeting.is_some());
+    assert!(s.apply(combat(CombatCommand::Target(1))).is_empty());
+    assert_eq!(fight(&s).targeting.unwrap().cursor, 1);
+    let events = s.apply(combat(CombatCommand::ConfirmTarget));
+    assert!(!events.is_empty());
+    assert!(events.iter().all(|e| matches!(e, GameEvent::Combat(_))));
+    assert!(fight(&s).combat.enemies[1].hp < hp);
+    assert_eq!(fight(&s).combat.hand.len(), 1);
+    assert!(fight(&s).targeting.is_none());
+}
+
+#[test]
+fn target_skips_an_enemy_that_is_gone_and_a_fight_not_aiming() {
+    let mut s = fight_with(&[LEECH, LEECH], &[], &[CardId::Cut]);
+    s.apply(combat(CombatCommand::Target(1)));
+    assert!(fight(&s).targeting.is_none());
+    s.apply(combat(CombatCommand::PlaySelected));
+    let first = fight(&s).targeting.unwrap().cursor;
+    s.apply(combat(CombatCommand::Target(7)));
+    assert_eq!(fight(&s).targeting.unwrap().cursor, first);
+}
+
+#[test]
+fn play_selected_plays_the_highlighted_card() {
+    let mut s = fight_with(&[LEECH], &[], &[CardId::Cut, CardId::Shroud]);
+    s.apply(combat(CombatCommand::Select(1)));
+    let events = s.apply(combat(CombatCommand::PlaySelected));
+    // Shroud needs no target: it is played at once.
+    assert!(!events.is_empty());
+    assert_eq!(fight(&s).combat.hand.len(), 1);
+    assert_eq!(fight(&s).combat.hand[0].id, CardId::Cut);
+}
+
+#[test]
+fn end_turn_hands_the_turn_over() {
+    let mut s = fight_with(&[LEECH], &[], &[CardId::Cut]);
+    let events = s.apply(combat(CombatCommand::EndTurn));
+    assert!(!events.is_empty());
+    assert!(events.iter().all(|e| matches!(e, GameEvent::Combat(_))));
+    // Events stay queued for the animator.
+    assert!(!fight(&s).queued_events().is_empty());
+}
+
+#[test]
+fn only_the_new_events_are_reported() {
+    let mut s = fight_with(&[LEECH], &[], &[CardId::Shroud, CardId::Shroud]);
+    let first = s.apply(combat(CombatCommand::Play(0)));
+    let second = s.apply(combat(CombatCommand::Play(0)));
+    let queued = fight(&s).queued_events().len();
+    assert!(first.len() + second.len() <= queued);
+    assert!(!first.is_empty() && !second.is_empty());
+}
+
+#[test]
+fn use_incense_burns_one_that_needs_no_target() {
+    let mut s = fight_with(&[LEECH], &[IncenseId::Stone], &[CardId::Cut]);
+    let events = s.apply(combat(CombatCommand::UseIncense {
+        slot: 0,
+        target: None,
+    }));
+    assert!(!events.is_empty());
+    assert_eq!(fight(&s).combat.player.block, 14);
+    assert!(fight(&s).combat.incense[0].is_none());
+}
+
+#[test]
+fn use_incense_aims_a_thrown_one_and_a_target_throws_it() {
+    let mut s = fight_with(&[LEECH, LEECH], &[IncenseId::Needle], &[CardId::Cut]);
+    assert!(
+        s.apply(combat(CombatCommand::UseIncense {
+            slot: 0,
+            target: None
+        }))
+        .is_empty()
+    );
+    assert!(fight(&s).targeting.is_some(), "it asks for a target");
+    s.apply(combat(CombatCommand::ConfirmTarget));
+    assert!(fight(&s).combat.incense[0].is_none());
+
+    let mut t = fight_with(&[LEECH, LEECH], &[IncenseId::Needle], &[CardId::Cut]);
+    let events = t.apply(combat(CombatCommand::UseIncense {
+        slot: 0,
+        target: Some(1),
+    }));
+    assert!(!events.is_empty());
+    // 20 damage fells a leech; the other is untouched.
+    assert!(!fight(&t).combat.enemies[1].is_alive());
+    assert!(fight(&t).combat.enemies[0].is_alive());
+    assert!(fight(&t).targeting.is_none());
+}
+
+#[test]
+fn choose_offered_takes_one_of_the_three_cards() {
+    let mut s = fight_with(&[LEECH], &[], &[CardId::Cut]);
+    s.combat.as_mut().unwrap().combat.phase = Phase::Choosing {
+        choices: [CardId::Shroud, CardId::Fade, CardId::Sting],
+    };
+    let events = s.apply(combat(CombatCommand::ChooseOffered(1)));
+    assert!(!events.is_empty());
+    assert_eq!(fight(&s).combat.phase, Phase::PlayerTurn);
+    assert!(fight(&s).combat.hand.iter().any(|c| c.id == CardId::Fade));
+}
+
+#[test]
+fn choose_offered_without_an_offer_does_nothing() {
+    let mut s = fight_with(&[LEECH], &[], &[CardId::Cut]);
+    assert!(s.apply(combat(CombatCommand::ChooseOffered(1))).is_empty());
+    assert_eq!(fight(&s).combat.hand.len(), 1);
+}
+
+#[test]
+fn discard_throws_away_the_chosen_card() {
+    let mut s = fight_with(&[LEECH], &[], &[CardId::Cut, CardId::Shroud]);
+    s.combat.as_mut().unwrap().combat.phase = Phase::Discarding { count: 1 };
+    let events = s.apply(combat(CombatCommand::Discard(1)));
+    assert!(!events.is_empty());
+    assert_eq!(fight(&s).combat.hand.len(), 1);
+    assert_eq!(fight(&s).combat.hand[0].id, CardId::Cut);
+    assert_eq!(fight(&s).combat.phase, Phase::PlayerTurn);
+}
+
+#[test]
+fn pick_card_picks_from_the_hand_while_asked() {
+    let mut s = fight_with(&[LEECH], &[], &[CardId::Cut, CardId::Shroud]);
+    s.combat.as_mut().unwrap().combat.phase = Phase::PickingCard {
+        purpose: PickPurpose::CostCut { amount: 1 },
+    };
+    // Cutting a cost is no event of the rules.
+    s.apply(combat(CombatCommand::PickCard(0)));
+    assert_eq!(fight(&s).combat.phase, Phase::PlayerTurn);
+    assert_eq!(fight(&s).combat.hand.len(), 2, "nothing was played");
+}
+
+#[test]
+fn pick_incense_picks_a_held_one_while_asked() {
+    let mut s = fight_with(&[LEECH], &[IncenseId::Stone], &[CardId::Cut]);
+    s.combat.as_mut().unwrap().combat.phase = Phase::PickingIncense;
+    let events = s.apply(combat(CombatCommand::PickIncense(0)));
+    assert!(!events.is_empty());
+    assert_eq!(fight(&s).combat.phase, Phase::PlayerTurn);
+    assert_eq!(fight(&s).combat.player.block, 14);
+    assert_eq!(fight(&s).combat.incense[0], Some(IncenseId::Stone), "kept");
+}
+
+#[test]
+fn discard_incense_throws_one_away() {
+    let mut s = fight_with(&[LEECH], &[IncenseId::Stone], &[CardId::Cut]);
+    s.apply(combat(CombatCommand::DiscardIncense(0)));
+    assert!(fight(&s).combat.incense[0].is_none());
+    assert_eq!(fight(&s).combat.player.block, 0, "unused");
+}

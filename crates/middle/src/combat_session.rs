@@ -67,6 +67,11 @@ impl CombatSession {
         std::mem::take(&mut self.events)
     }
 
+    /// The events not yet handed to the animator, without handing them over.
+    pub fn queued_events(&self) -> &[Event] {
+        &self.events
+    }
+
     fn log_events(&mut self, events: &[Event]) {
         self.events.extend_from_slice(events);
         let mut kinds = self.slot_kinds.clone();

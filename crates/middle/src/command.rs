@@ -1,5 +1,7 @@
 //! What a player can choose: every action of the game that a screen offers.
 
+use gloam_core::map::NodeId;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Command {
     Boon(usize),
@@ -55,4 +57,45 @@ pub enum Command {
     OpenSettings,
     /// Abandon the run (or leave the game-over screen) for the main menu.
     BackToMenu,
+    /// Walk to a room of the map that can be entered now.
+    EnterNode(NodeId),
+    /// Walk back into the shop or rest site that was just left.
+    ReturnToRoom,
+    /// An input to the fight in progress.
+    Combat(CombatCommand),
+}
+
+/// What a player can do in a fight. Each calls the matching method of the fight's
+/// [`CombatSession`](crate::combat_session::CombatSession).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CombatCommand {
+    /// Highlight the card at this place in the hand.
+    Select(usize),
+    /// Play the card at this place (while discarding, discard it; while a card is being
+    /// picked, pick it): the phase of the fight decides. A card aimed at an enemy asks
+    /// for a target first.
+    Play(usize),
+    /// [`CombatCommand::Play`] for the highlighted card.
+    PlaySelected,
+    /// While aiming, move the highlight to this enemy (if it is alive).
+    Target(usize),
+    /// While aiming, play the card (or throw the incense) at the highlighted enemy.
+    ConfirmTarget,
+    EndTurn,
+    /// Burn the incense in `slot`. One aimed at an enemy asks for a target first; with a
+    /// `target` it is aimed and thrown at once.
+    UseIncense {
+        slot: usize,
+        target: Option<usize>,
+    },
+    /// Pick a card of the hand while the game asks for one.
+    PickCard(usize),
+    /// Pick the incense in `slot` while the game asks for one.
+    PickIncense(usize),
+    /// Take the offered card at this place (0 to 2).
+    ChooseOffered(usize),
+    /// Discard the card at this place of the hand while the game asks for it.
+    Discard(usize),
+    /// Throw the incense in `slot` away unused.
+    DiscardIncense(usize),
 }

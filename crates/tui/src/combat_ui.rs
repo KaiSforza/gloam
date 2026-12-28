@@ -41,6 +41,19 @@ impl gloam_middle::session::Fight for CombatUi {
     fn session(&self) -> &CombatSession {
         &self.session
     }
+
+    fn session_mut(&mut self) -> &mut CombatSession {
+        &mut self.session
+    }
+
+    // The mouse and keys also say where the player points: these keep `focused`.
+    fn select_card(&mut self, index: usize) {
+        self.select(index);
+    }
+
+    fn play_card(&mut self, index: usize) {
+        self.play(index);
+    }
 }
 
 impl CombatUi {

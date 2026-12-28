@@ -19,6 +19,7 @@ use gloam_core::relic::RelicId;
 use gloam_core::run::RunError;
 use gloam_core::score::{RunRecord, Score, ScoreEntry, best, score_for};
 use gloam_core::seed::Seed;
+use gloam_middle::command::CombatCommand;
 use gloam_middle::event::{ClaimKind, GameEvent};
 use ratatui::crossterm::event::{
     Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
@@ -630,18 +631,13 @@ impl App {
         self.incense_menu = None;
         match act {
             IncenseAct::Back => {}
-            IncenseAct::Use => {
-                if let Some(ui) = self.combat.as_mut() {
-                    ui.use_incense(m.slot);
-                }
-            }
-            IncenseAct::Pick => {
-                if let Some(ui) = self.combat.as_mut() {
-                    ui.pick_incense(m.slot);
-                }
-            }
-            IncenseAct::Discard => match self.combat.as_mut() {
-                Some(ui) => ui.discard_incense(m.slot),
+            IncenseAct::Use => self.combat_command(CombatCommand::UseIncense {
+                slot: m.slot,
+                target: None,
+            }),
+            IncenseAct::Pick => self.combat_command(CombatCommand::PickIncense(m.slot)),
+            IncenseAct::Discard => match self.combat.as_ref() {
+                Some(_) => self.combat_command(CombatCommand::DiscardIncense(m.slot)),
                 None => {
                     if let Err(e) = self.run.discard_incense(m.slot) {
                         self.notice = Some(run_error_text(e).to_string());
@@ -916,9 +912,30 @@ impl App {
 
     /// Pick up the saved run, if there is one.
     pub fn continue_run(&mut self) {
-        if self.resume.is_some() {
-            self.begin_ui();
-            self.session.continue_run();
+        for event in self.session.apply(Choice::Continue) {
+            self.on_game_event(event, None);
+        }
+    }
+
+    /// What a screen does about something the session says happened.
+    fn on_game_event(&mut self, event: GameEvent, claimed_spot: Option<Rect>) {
+        match event {
+            GameEvent::Claimed { kind, .. } => self.animate_claim(kind, claimed_spot),
+            GameEvent::AskNewRun => self.confirm_sel = ConfirmSel::No,
+            GameEvent::RunResumed => self.begin_ui(),
+            GameEvent::LeftRun => self.leave_run_ui(),
+            GameEvent::Opened(Mode::Library) => self.reset_library(),
+            GameEvent::Opened(_) => self.reset_history(),
+            // The fight's events are queued for the animator in the fight itself.
+            // Nothing else on screen reacts to these yet.
+            GameEvent::Entered(_)
+            | GameEvent::Returned
+            | GameEvent::Combat(_)
+            | GameEvent::Bought { .. }
+            | GameEvent::PoolChanged
+            | GameEvent::Picked
+            | GameEvent::ActChanged
+            | GameEvent::Left => {}
         }
     }
 
@@ -941,7 +958,13 @@ impl App {
         if self.screen() == Screen::Victory {
             self.record_run();
         }
-        self.session.back_to_menu();
+        for event in self.session.apply(Choice::BackToMenu) {
+            self.on_game_event(event, None);
+        }
+    }
+
+    /// The run is over: nothing of its screens stays open, and its save goes.
+    fn leave_run_ui(&mut self) {
         self.pending_save = Some(SaveOp::Clear);
         self.overlay = None;
         self.confirm_quit = false;
@@ -1027,89 +1050,19 @@ impl App {
         } else {
             None
         };
-        // The game's commands are done by the session; the rest below.
-        for event in self.session.apply(choice) {
-            match event {
-                GameEvent::Claimed { kind, .. } => self.animate_claim(kind, claimed_spot),
-                // Nothing on screen reacts to these yet.
-                GameEvent::Bought { .. }
-                | GameEvent::PoolChanged
-                | GameEvent::Picked
-                | GameEvent::Left => {}
-            }
+        // A run that ends is scored first: the score list is not the session's.
+        match choice {
+            Choice::BackToMenu if self.screen() == Screen::Victory => self.record_run(),
+            Choice::FinishRun => self.record_run(),
+            _ => {}
         }
-        let result: Result<(), RunError> = match choice {
-            Choice::Boon(_)
-            | Choice::Gold
-            | Choice::RewardGoldInstead
-            | Choice::RewardCards
-            | Choice::CloseCards
-            | Choice::RewardCard(_)
-            | Choice::RewardIncense
-            | Choice::RewardRelic
-            | Choice::Proceed
-            | Choice::ReviewRewards => Ok(()),
-            Choice::RestHeal
-            | Choice::RestUpgrade
-            | Choice::ShopRemoval
-            | Choice::EventOption(_)
-            | Choice::Pick(_)
-            | Choice::BackFromPick
-            | Choice::BuyCard(_)
-            | Choice::BuyRelic(_)
-            | Choice::BuyIncense(_)
-            | Choice::BuyGray(_)
-            | Choice::Leave
-            | Choice::Register => Ok(()),
-            Choice::PoolToggle(_) | Choice::PoolConfirm | Choice::TakeOffer(_) => Ok(()),
-            Choice::NextAct => {
-                let r = self.run.next_act();
-                self.rewards_open = false;
-                r
-            }
-            Choice::Quit => {
-                self.quit = true;
-                Ok(())
-            }
-            Choice::StartRun | Choice::QuickPlay => {
-                self.menu.quick = choice == Choice::QuickPlay;
-                // A saved run would be lost: make sure.
-                if self.resume.is_some() {
-                    self.confirm_new = true;
-                    self.confirm_sel = ConfirmSel::No;
-                } else {
-                    self.begin_new_run_dialog();
-                }
-                Ok(())
-            }
-            Choice::Continue => {
-                self.continue_run();
-                Ok(())
-            }
-            Choice::BackToMenu => {
-                self.back_to_menu();
-                Ok(())
-            }
-            Choice::FinishRun => {
-                self.record_run();
-                self.back_to_menu();
-                Ok(())
-            }
-            Choice::OpenLibrary => {
-                self.open_library();
-                Ok(())
-            }
-            Choice::OpenHistory => {
-                self.open_history();
-                Ok(())
-            }
-            Choice::OpenSettings => {
-                self.open_options();
-                Ok(())
-            }
-        };
-        if let Err(e) = result {
-            self.notice = Some(run_error_text(e).to_string());
+        // The game's commands are done by the session; what a screen adds is below.
+        for event in self.session.apply(choice) {
+            self.on_game_event(event, claimed_spot);
+        }
+        // The settings are a screen's own state, not the game's.
+        if choice == Choice::OpenSettings {
+            self.open_options();
         }
         // Buying keeps you in the shop and keeps your place in the list; the
         // main menu keeps its highlight too.
@@ -1134,7 +1087,8 @@ impl App {
 
     // ---- main menu and library -------------------------------------------
 
-    fn open_library(&mut self) {
+    /// The library opens afresh (the session has put it on screen).
+    fn reset_library(&mut self) {
         self.library = LibraryState {
             tab: LibTab::Cards,
             cursor: 0,
@@ -1151,7 +1105,6 @@ impl App {
             picked: None,
             list_top: 0,
         };
-        self.mode = Mode::Library;
     }
 
     fn close_library(&mut self) {
@@ -1160,13 +1113,13 @@ impl App {
 
     // ---- run history ------------------------------------------------------
 
-    fn open_history(&mut self) {
+    /// The history opens afresh (the session has put it on screen).
+    fn reset_history(&mut self) {
         self.history = HistoryState {
             rows: std::mem::take(&mut self.history.rows),
             ..HistoryState::default()
         };
         self.history_wanted = true;
-        self.mode = Mode::History;
     }
 
     fn close_history(&mut self) {
@@ -1692,15 +1645,11 @@ impl App {
         let Some(&id) = nodes.get(self.cursor) else {
             return;
         };
-        match self.run.enter_node(id) {
-            Ok(kind) => {
-                // A chest is opened on the rewards screen at once.
-                self.rewards_open =
-                    kind == gloam_core::map::NodeKind::Treasure && self.run.rewards.is_some();
+        for event in self.session.apply(Choice::EnterNode(id)) {
+            if matches!(event, GameEvent::Entered(_)) {
                 self.cursor = 0;
-                self.sync();
             }
-            Err(e) => self.notice = Some(run_error_text(e).to_string()),
+            self.on_game_event(event, None);
         }
     }
 
@@ -2229,12 +2178,11 @@ impl App {
 
     /// Walk back into the shop or rest site that was just left.
     fn return_to_room(&mut self) {
-        if self.run.left_room.is_none() {
-            return;
-        }
-        match self.run.return_to_room() {
-            Ok(()) => self.cursor = 0,
-            Err(e) => self.notice = Some(run_error_text(e).to_string()),
+        for event in self.session.apply(Choice::ReturnToRoom) {
+            if event == GameEvent::Returned {
+                self.cursor = 0;
+            }
+            self.on_game_event(event, None);
         }
     }
 
@@ -2248,17 +2196,23 @@ impl App {
             }
             return;
         }
-        if ui.offered().is_some() {
+        // Moving a highlight is the screen's; what changes the fight is a command.
+        let cmd = if ui.offered().is_some() {
             match code {
                 KeyCode::Left | KeyCode::Char('h') => ui.move_offer(-1),
                 KeyCode::Right | KeyCode::Char('l') => ui.move_offer(1),
-                KeyCode::Char(c @ '1'..='3') => ui.choose(c as usize - '1' as usize),
-                KeyCode::Enter | KeyCode::Char(' ') => ui.choose_selected(),
+                KeyCode::Char(c @ '1'..='3') => {
+                    return self
+                        .combat_command(CombatCommand::ChooseOffered(c as usize - '1' as usize));
+                }
+                KeyCode::Enter | KeyCode::Char(' ') => {
+                    let at = ui.offer_cursor;
+                    return self.combat_command(CombatCommand::ChooseOffered(at));
+                }
                 _ => {}
             }
             return;
-        }
-        if ui.targeting.is_some() {
+        } else if ui.targeting.is_some() {
             match code {
                 KeyCode::Left | KeyCode::Char('h') | KeyCode::Up | KeyCode::Char('k') => {
                     ui.move_target(-1)
@@ -2268,29 +2222,46 @@ impl App {
                 | KeyCode::Down
                 | KeyCode::Char('j')
                 | KeyCode::Tab => ui.move_target(1),
-                KeyCode::Enter | KeyCode::Char(' ') => ui.confirm_target(),
+                KeyCode::Enter | KeyCode::Char(' ') => {
+                    return self.combat_command(CombatCommand::ConfirmTarget);
+                }
                 KeyCode::Esc | KeyCode::Backspace => ui.cancel_targeting(),
                 _ => {}
             }
             return;
-        }
-        match code {
-            KeyCode::Left | KeyCode::Char('h') => ui.move_selection(-1),
-            KeyCode::Right | KeyCode::Char('l') => ui.move_selection(1),
-            KeyCode::Char(c) if c.is_ascii_digit() => {
-                let n = if c == '0' {
-                    9
-                } else {
-                    c as usize - '1' as usize
-                };
-                ui.select(n);
+        } else {
+            match code {
+                KeyCode::Left | KeyCode::Char('h') => {
+                    ui.move_selection(-1);
+                    None
+                }
+                KeyCode::Right | KeyCode::Char('l') => {
+                    ui.move_selection(1);
+                    None
+                }
+                KeyCode::Char(c) if c.is_ascii_digit() => {
+                    let n = if c == '0' {
+                        9
+                    } else {
+                        c as usize - '1' as usize
+                    };
+                    Some(CombatCommand::Select(n))
+                }
+                KeyCode::Enter | KeyCode::Char(' ') | KeyCode::Up | KeyCode::Char('k') => {
+                    Some(CombatCommand::PlaySelected)
+                }
+                KeyCode::Char('e') => Some(CombatCommand::EndTurn),
+                _ => None,
             }
-            KeyCode::Enter | KeyCode::Char(' ') | KeyCode::Up | KeyCode::Char('k') => {
-                ui.play_selected()
-            }
-            KeyCode::Char('e') => ui.end_turn(),
-            _ => {}
+        };
+        if let Some(cmd) = cmd {
+            self.combat_command(cmd);
         }
+    }
+
+    /// Do a fight input. The fight's events stay queued in it for the animator.
+    fn combat_command(&mut self, cmd: CombatCommand) {
+        let _ = self.session.apply(Choice::Combat(cmd));
     }
 
     fn hit_at(&self, x: u16, y: u16) -> Option<Hit> {
@@ -2410,16 +2381,11 @@ impl App {
     }
 
     /// Open the start-run dialog.
-    fn begin_new_run_dialog(&mut self) {
-        self.menu.editing = None;
-        self.mode = Mode::NewRun;
-    }
-
     fn answer_new_run(&mut self, yes: bool) {
         self.confirm_new = false;
         self.confirm_sel = ConfirmSel::No;
         if yes {
-            self.begin_new_run_dialog();
+            self.session.begin_new_run_dialog();
         }
     }
 
@@ -2586,10 +2552,8 @@ impl App {
         };
         match hit {
             Hit::Card(i) => {
-                if let Some(ui) = self.combat.as_mut()
-                    && !ui.is_over()
-                {
-                    ui.play(i);
+                if self.combat.as_ref().is_some_and(|ui| !ui.is_over()) {
+                    self.combat_command(CombatCommand::Play(i));
                 }
             }
             Hit::Enemy(i) => {
@@ -2598,15 +2562,11 @@ impl App {
                 }
             }
             Hit::Offer(i) => {
-                if let Some(ui) = self.combat.as_mut() {
-                    ui.choose(i);
-                }
+                self.combat_command(CombatCommand::ChooseOffered(i));
             }
             Hit::EndTurn => {
-                if let Some(ui) = self.combat.as_mut()
-                    && !ui.is_over()
-                {
-                    ui.end_turn();
+                if self.combat.as_ref().is_some_and(|ui| !ui.is_over()) {
+                    self.combat_command(CombatCommand::EndTurn);
                 }
             }
             Hit::Anywhere => self.finish_fight(),
