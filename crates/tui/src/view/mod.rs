@@ -365,7 +365,7 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
 
     // The deck count and the options gear, at the right edge.
     let gear = format!(" {} ", icons::GEAR);
-    let deck = format!(" {} Deck {} ", gloam_middle::glyph::DECK, run.deck.len());
+    let deck = format!(" {} Deck {} ", icons::DECK, run.deck.len());
     let gear_w = gear.chars().count() as u16;
     let deck_w = deck.chars().count() as u16;
     let gear_rect = Rect::new(area.right().saturating_sub(gear_w), area.y, gear_w, 1);

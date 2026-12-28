@@ -77,19 +77,25 @@ takes it:
 | Plain text of the harness                      | `middle/src/play_text.rs`               |
 | Library, card and history views (the data)     | `middle/src/{library,cards,history}.rs` |
 | Save format, `Storage`, `Effect`               | `middle/src/{save,storage}.rs`          |
-| Menu glyphs inside entry titles                | `middle/src/glyph.rs`                   |
 | Drawing, layout, widgets, hit regions          | `tui/src/{view,widgets}*`               |
 | Keys, mouse, cursor, overlays                  | `tui/src/app.rs`                        |
 | Animation                                      | `tui/src/anim*`                         |
 | Colours (a `Tone` to a colour)                 | `tui/src/theme.rs`                      |
 | Art: cards, enemies, characters, ancients      | `tui/src/art`                           |
-| Map icons, relic, incense and status icons     | `tui/src/{art,icons*}`                  |
+| Map, relic, incense, status and menu icons     | `tui/src/{art,icons*}`                  |
 | SQLite                                         | `tui/src/store.rs`                      |
 | `gloam-play`, the text harness                 | `tui/src/{play,play_main}.rs`           |
 
 Words that a player reads are built in `middle` as lines of `Span`s with a `Tone` (a
 role such as `Good` or `Gold`), not a colour. The tui maps each `Tone` to a colour in
 `theme.rs`; the harness drops them.
+
+All glyphs and art live in `tui`, none in `core` or `middle`. An `Entry` that leads with
+an icon names it as an `IconKind` (a relic, an incense, the deck, gold, resting,
+upgrading, removing); `Entry::full_title` and `play_text::entry_line` take the front
+end's lookup (`tui::icons::entry_icon`) and put the character before the words. A test
+(`middle/tests/no_glyphs.rs`) fails if a private-use character or a symbol other than a
+few wording marks (`·`, `—`, `→`) turns up in `middle/src`.
 
 ## Tests
 

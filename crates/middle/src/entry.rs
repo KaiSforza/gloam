@@ -13,6 +13,16 @@ use gloam_core::relic::RelicId;
 pub enum IconKind {
     Relic(RelicId),
     Incense(IncenseId),
+    /// A card of the deck: a card to add, or to pick out of the deck.
+    Deck,
+    Gold,
+    /// Rest to heal.
+    Heal,
+    Upgrade,
+    /// Pay to remove a card.
+    Remove,
+    /// A relic for sale, which has no icon of its own to show yet.
+    Star,
 }
 
 /// What a menu entry gives or takes, shown beside it when it is looked at.
@@ -62,7 +72,7 @@ pub struct Entry {
     pub color: Tone,
     /// A tone for the title's first character (an icon), when it has its own.
     pub icon_color: Option<Tone>,
-    /// The relic or incense whose icon leads the title.
+    /// The icon that leads the title (the front end draws it).
     pub icon: Option<IconKind>,
 }
 
@@ -93,7 +103,7 @@ impl Entry {
         }
     }
 
-    /// The icon of a relic or incense leads the title.
+    /// This icon leads the title.
     pub fn icon(mut self, icon: IconKind) -> Entry {
         self.icon = Some(icon);
         self

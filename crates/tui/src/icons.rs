@@ -19,8 +19,14 @@ pub const INTENT_BLOCK: char = ''; // shield
 pub const INTENT_DEBUFF: char = ''; // arrow-down
 pub const INTENT_STUNNED: char = ''; // debian swirl, nf-linux-debian
 pub const INTENT_BUFF: char = ''; // arrow-up
-// Gold, the rest and shop choices, and the deck are in `gloam_middle::glyph`: menu entry
-// titles carry them.
+/// What leads a menu entry's title: the deck, gold, resting, upgrading, removing, and a
+/// relic for sale.
+pub const DECK: char = '\u{f24d}'; // clone
+pub const GOLD: char = '\u{ede8}'; // nf-fa-coins
+pub const HEAL: char = '\u{f004}'; // heart
+pub const UPGRADE: char = '\u{f062}'; // arrow-up
+pub const REMOVE: char = '\u{f1f8}'; // trash
+pub const STAR: char = '\u{f005}'; // star
 pub const MAP: char = ''; // map
 pub const LOG: char = ''; // file-text-o
 pub const GEAR: char = ''; // cog = '\u{f013}'; // cog
@@ -53,6 +59,12 @@ pub fn entry_icon(kind: IconKind) -> char {
     match kind {
         IconKind::Relic(id) => relic(id),
         IconKind::Incense(id) => incense(id),
+        IconKind::Deck => DECK,
+        IconKind::Gold => GOLD,
+        IconKind::Heal => HEAL,
+        IconKind::Upgrade => UPGRADE,
+        IconKind::Remove => REMOVE,
+        IconKind::Star => STAR,
     }
 }
 

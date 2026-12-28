@@ -336,6 +336,8 @@ fn the_rewards_and_victory_screens_offer_these_entries() {
     assert_eq!(
         icons,
         [
+            IconKind::Gold,
+            IconKind::Deck,
             IconKind::Incense(IncenseId::Venom),
             IconKind::Relic(RelicId::ThriftyScribe)
         ]
@@ -352,10 +354,10 @@ fn the_rewards_and_victory_screens_offer_these_entries() {
     assert_eq!(got.join("\n"), EXPECTED_ENTRIES);
 }
 
-/// The titles as the app gave them before the entries moved here (the glyphs are the
-/// private-use icons of the nerd font; a relic's or incense's own icon is a `*`, for the
+/// The titles as the app gave them before the entries moved here (every lead icon
+/// is a *, for the front end draws them; a relic's or incense's own icon is a `*`, for the
 /// front end draws that one).
-const EXPECTED_ENTRIES: &str = "rewards: \u{ede8} 15 gold | \u{f24d} Add a card to your deck | \
+const EXPECTED_ENTRIES: &str = "rewards: * 15 gold | * Add a card to your deck | \
 * Venom Incense | * Relic: Thrifty Scribe | Continue to the map\n\
 picker: Cut  [1] | Shroud  [1] | Back\n\
 victory: Finish the run";

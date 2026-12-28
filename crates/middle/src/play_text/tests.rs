@@ -200,11 +200,15 @@ fn entry_line_puts_the_icon_the_front_end_draws_before_the_title() {
     let draw = |k: IconKind| match k {
         IconKind::Relic(_) => 'R',
         IconKind::Incense(_) => 'I',
+        IconKind::Gold => 'G',
+        _ => '?',
     };
     assert_eq!(
         entry_line(0, &e, 0, &draw)[0],
         " 1. R Relic: Whetstone Chip"
     );
+    let gold = Entry::new(Command::Gold, "15 gold", "").icon(IconKind::Gold);
+    assert_eq!(entry_line(0, &gold, 0, &draw)[0], " 1. G 15 gold");
 }
 
 #[test]

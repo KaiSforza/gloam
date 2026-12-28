@@ -82,7 +82,7 @@ impl Stage {
             bold(theme::BAD)
         };
         let mut spans = vec![Span::styled(
-            format!("{} {}", gloam_middle::glyph::GOLD, price.now),
+            format!("{} {}", icons::GOLD, price.now),
             style,
         )];
         if let Some(was) = price.was {
@@ -356,7 +356,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         3,
         FLOOR_Y + 1,
         18,
-        &format!("{} {gold} gold", gloam_middle::glyph::GOLD),
+        &format!("{} {gold} gold", icons::GOLD),
         bold(theme::GOLD),
     );
 
@@ -509,10 +509,7 @@ fn draw_gray_tile(f: &mut Frame, rect: Rect, card: gloam_core::card::CardRef, ok
 fn price_lines(price: Price, gold: i32) -> Vec<Line<'static>> {
     let mut spans = vec![
         Span::styled("Price  ", fg(theme::DIM)),
-        Span::styled(
-            format!("{} {}", gloam_middle::glyph::GOLD, price.now),
-            bold(theme::GOLD),
-        ),
+        Span::styled(format!("{} {}", icons::GOLD, price.now), bold(theme::GOLD)),
     ];
     if let Some(was) = price.was {
         spans.push(Span::styled(
@@ -569,11 +566,7 @@ fn draw_register(f: &mut Frame, st: &Stage, spent: u32, selected: bool) {
         ("╭─────────────╮", '│', '│', "╰──┬───────┬──╯")
     };
     let body = fg(theme::TEXT);
-    let shown = format!(
-        " ▐ {} {:>5} ▌ ",
-        gloam_middle::glyph::GOLD,
-        spent.min(99_999)
-    );
+    let shown = format!(" ▐ {} {:>5} ▌ ", icons::GOLD, spent.min(99_999));
     let lines: Vec<Line<'static>> = vec![
         Line::styled("        spent at shops", fg(theme::DIM)),
         Line::styled(format!("        {top}"), body),
@@ -595,10 +588,7 @@ fn draw_register(f: &mut Frame, st: &Stage, spent: u32, selected: bool) {
         Line::styled(" │▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔│", body),
         Line::styled(" ╰──╮ ╭──────────────────╮ ╭──╯", body),
         Line::styled(
-            format!(
-                "    ╰─╯  ░ {c} {c} {c} {c} {c} ░   ╰─╯",
-                c = gloam_middle::glyph::GOLD
-            ),
+            format!("    ╰─╯  ░ {c} {c} {c} {c} {c} ░   ╰─╯", c = icons::GOLD),
             fg(theme::GOLD),
         ),
         Line::styled("         ╰──────────────╯", body),

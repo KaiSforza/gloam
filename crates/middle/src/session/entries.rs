@@ -3,7 +3,6 @@
 use super::{Pick, Screen, Session};
 use crate::command::Command;
 use crate::entry::{Entry, IconKind, Preview};
-use crate::glyph;
 use crate::tone::{Tone, kind_tone};
 use gloam_core::ancient::Tier;
 use gloam_core::card::CardRef;
@@ -23,7 +22,7 @@ impl Session {
                 .enumerate()
                 .map(|(i, card)| {
                     let def = card.def();
-                    let title = format!("{} {}  [{}]", glyph::DECK, def.display_name(), def.cost);
+                    let title = format!("{}  [{}]", def.display_name(), def.cost);
                     let color = if def.upgraded {
                         Tone::Good
                     } else {
@@ -68,6 +67,7 @@ impl Session {
                     }
                     Entry::new(Command::Pick(i), title, def.description()).color(color)
                 })
+                .map(|e| e.icon(IconKind::Deck))
                 .collect();
             // The Locket's pick can't be put off: no Back.
             if self.picking != Some(Pick::Innate) {
@@ -109,24 +109,26 @@ impl Session {
                 vec![
                     Entry::new(
                         Command::RestHeal,
-                        format!("{} Rest", glyph::HEAL),
+                        "Rest",
                         if cursed {
                             "The Chalice of Rot forbids healing.".to_string()
                         } else {
                             format!("Heal {heal} HP ({} / {}).", run.hp, run.max_hp)
                         },
                     )
+                    .icon(IconKind::Heal)
                     .color(Tone::Good)
                     .enabled(!cursed),
                     Entry::new(
                         Command::RestUpgrade,
-                        format!("{} Upgrade a card", glyph::UPGRADE),
+                        "Upgrade a card",
                         if run.has_upgradable_card() {
                             "Improve a card in your deck for the rest of the run."
                         } else {
                             "Every card in your deck is already upgraded."
                         },
                     )
+                    .icon(IconKind::Upgrade)
                     .color(Tone::Keyword)
                     .enabled(run.has_upgradable_card()),
                     Entry::new(Command::Leave, "Leave", "Move on without doing anything."),
@@ -183,14 +185,19 @@ impl Session {
                         let title = if it.sold {
                             format!("SOLD  {}", it.item.name())
                         } else {
-                            format!("{} {}", glyph::RELIC, it.item.name())
+                            it.item.name().to_string()
                         };
+                        let entry = Entry::new(Command::BuyRelic(i), title, it.item.description());
                         v.push(
-                            Entry::new(Command::BuyRelic(i), title, it.item.description())
-                                .preview(Some(Preview::Relic(it.item)))
-                                .color(Tone::Accent)
-                                .price(it.price)
-                                .enabled(!it.sold && run.gold >= it.price),
+                            (if it.sold {
+                                entry
+                            } else {
+                                entry.icon(IconKind::Star)
+                            })
+                            .preview(Some(Preview::Relic(it.item)))
+                            .color(Tone::Accent)
+                            .price(it.price)
+                            .enabled(!it.sold && run.gold >= it.price),
                         );
                     }
                     for (i, it) in shop.incense.iter().enumerate() {
@@ -230,9 +237,10 @@ impl Session {
                     v.push(
                         Entry::new(
                             Command::ShopRemoval,
-                            format!("{} Remove a card", glyph::REMOVE),
+                            "Remove a card",
                             "Pay to remove a card from your deck.",
                         )
+                        .icon(IconKind::Remove)
                         .price(shop.removal_price)
                         .enabled(!shop.removal_used && run.gold >= shop.removal_price),
                     );
@@ -495,12 +503,9 @@ impl Session {
             }
             if let Some(g) = rw.gold {
                 v.push(
-                    Entry::new(
-                        Command::Gold,
-                        format!("{} {g} gold", glyph::GOLD),
-                        "Take the gold.",
-                    )
-                    .color(Tone::Gold),
+                    Entry::new(Command::Gold, format!("{g} gold"), "Take the gold.")
+                        .icon(IconKind::Gold)
+                        .color(Tone::Gold),
                 );
             }
             if let Some(cards) = &rw.cards {
@@ -512,9 +517,10 @@ impl Session {
                 v.push(
                     Entry::new(
                         Command::RewardCards,
-                        format!("{} Add a card to your deck", glyph::DECK),
+                        "Add a card to your deck",
                         format!("Choose one of {} cards, or none.{more}", cards.len()),
                     )
+                    .icon(IconKind::Deck)
                     .color(Tone::Text),
                 );
                 let instead = run.gold_for_skipping_cards();
@@ -522,9 +528,10 @@ impl Session {
                     v.push(
                         Entry::new(
                             Command::RewardGoldInstead,
-                            format!("{} {instead} gold instead of a card", glyph::GOLD),
+                            format!("{instead} gold instead of a card"),
                             "Take the gold and leave the cards.",
                         )
+                        .icon(IconKind::Gold)
                         .color(Tone::Gold),
                     );
                 }

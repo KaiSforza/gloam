@@ -2008,14 +2008,11 @@ fn the_spoils_are_a_short_list_with_icons_and_the_way_out_at_the_bottom() {
         .session
         .entries()
         .iter()
-        .map(|e| e.title.clone())
+        .map(|e| e.full_title(&gloam_tui::icons::entry_icon))
         .collect();
+    assert!(titles[0].starts_with(gloam_tui::icons::GOLD), "{titles:?}");
     assert!(
-        titles[0].starts_with(gloam_middle::glyph::GOLD),
-        "{titles:?}"
-    );
-    assert!(
-        titles[1].starts_with(gloam_middle::glyph::DECK) && titles[1].contains("Add a card"),
+        titles[1].starts_with(gloam_tui::icons::DECK) && titles[1].contains("Add a card"),
         "{titles:?}"
     );
     assert!(text.contains("Add a card to your deck"), "{text}");
@@ -3266,7 +3263,12 @@ fn rest_sites_offer_an_upgrade() {
     for want in ["Rest", "Upgrade a card", "Leave"] {
         assert!(text.contains(want), "{want} missing\n{text}");
     }
-    let titles: Vec<String> = app.session.entries().into_iter().map(|e| e.title).collect();
+    let titles: Vec<String> = app
+        .session
+        .entries()
+        .into_iter()
+        .map(|e| e.full_title(&gloam_tui::icons::entry_icon))
+        .collect();
     assert_eq!(
         titles,
         vec!["\u{f004} Rest", "\u{f062} Upgrade a card", "Leave"]
