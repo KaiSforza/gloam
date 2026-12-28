@@ -129,7 +129,9 @@ impl Combat {
 
     /// One attack hit from `enemy`, then your Thorns bite it back (blocked or not).
     pub(super) fn enemy_attack_hit(&mut self, enemy: usize, amount: i32) {
+        self.in_enemy_hit = true;
         self.resolve_enemy_hit(enemy, amount);
+        self.in_enemy_hit = false;
         let thorns = self.player.statuses.get(Status::Thorns);
         if thorns > 0 && self.enemies[enemy].is_alive() {
             self.events.push(Event::PowerTriggered {

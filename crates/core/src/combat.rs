@@ -191,6 +191,8 @@ pub struct Combat {
     pub(crate) pending_spawns: Vec<(usize, EnemyKind, bool)>,
     /// The enemies are taking their turns.
     in_enemy_phase: bool,
+    /// An enemy's attack hit is being resolved (Last Stand guards these, not your own HP loss).
+    in_enemy_hit: bool,
     /// Cards to draw fewer at the start of the next turn.
     draw_penalty: u32,
     /// Extra Energy for the next turn from a relic (Banked Flame, Opening Spark). Not a
@@ -462,6 +464,7 @@ impl Combat {
             glove_used: false,
             pending_spawns: Vec::new(),
             in_enemy_phase: false,
+            in_enemy_hit: false,
             draw_penalty: 0,
             relic_energy: 0,
             cost_cuts: Vec::new(),
@@ -760,6 +763,9 @@ impl Combat {
             CardTarget::None => vec![],
         };
 
+        // Echo Chamber is read before this card counts as played (Echo Chamber itself
+        // does not echo).
+        let echo = self.cards_played == 0 && self.player.statuses.get(Status::EchoChamber) > 0;
         self.hand.remove(idx);
         self.player.energy -= cost;
         self.cost_paid = cost;
@@ -806,6 +812,23 @@ impl Combat {
                 self.resolve_effect(*effect, &targets);
             }
         }
+        // Echo Chamber: the first card of the turn is resolved a second time, free. Not when
+        // the first pass opened a pick screen or a discard, or left nothing to hit.
+        if echo && self.echo_applies(&def, &targets) {
+            self.events.push(Event::PowerTriggered {
+                status: Status::EchoChamber,
+            });
+            let targets: Vec<usize> = match def.target {
+                CardTarget::AllEnemies => self.living_enemies(),
+                _ => targets.clone(),
+            };
+            self.card_killed = false;
+            for _ in 0..repeats {
+                for effect in &def.effects {
+                    self.resolve_effect(*effect, &targets);
+                }
+            }
+        }
         self.bonus_damage = 0;
 
         // Where the card goes: powers stay in play, exhausting cards leave
@@ -826,6 +849,20 @@ impl Combat {
             self.check_end();
         }
         Ok(())
+    }
+
+    /// Whether Echo Chamber replays `def` after its first resolution: the fight goes on,
+    /// no pick screen or discard was opened, and a single target is still alive.
+    fn echo_applies(&self, def: &CardDef, targets: &[usize]) -> bool {
+        if self.phase != Phase::PlayerTurn || self.pending_discard > 0 {
+            return false;
+        }
+        let alive = |t: &usize| self.enemies.get(*t).is_some_and(Enemy::is_alive);
+        match def.target {
+            CardTarget::Enemy => targets.iter().all(alive),
+            CardTarget::AllEnemies => !self.living_enemies().is_empty(),
+            CardTarget::None => !self.living_enemies().is_empty(),
+        }
     }
 
     /// Move a card to the exhaust pile and tell the relics.
@@ -981,9 +1018,13 @@ impl Combat {
 
         // End of turn: retained cards stay, ethereal ones are exhausted, the
         // rest are discarded. None of this triggers discard effects.
+        // Still Water keeps the whole hand, but Ethereal cards still go.
+        let keep_hand = self.player.statuses.get(Status::StillWater) > 0;
         for card in mem::take(&mut self.hand) {
             let def = self.def_of(&card);
-            if def.retain {
+            if def.ethereal && keep_hand && !def.retain {
+                self.exhaust_card(card);
+            } else if def.retain || keep_hand {
                 self.hand.push(card);
             } else if def.ethereal {
                 self.exhaust_card(card);
@@ -1170,6 +1211,8 @@ impl Combat {
             draw += id.def().bonus_draw(self);
         }
         // Torpor and its kin, from the turn before.
+        // Still Water: fewer cards every turn (never below none).
+        draw -= self.player.statuses.get(Status::StillWater).max(0);
         let draw = (draw.max(0) as u32).saturating_sub(mem::take(&mut self.draw_penalty));
         self.draw_cards(draw);
         // Powers that act on the fresh hand.
@@ -1524,6 +1567,7 @@ impl Combat {
             // Relics shave the whole hit first; only then does it take what HP is left
             // (clamping first let Pewter Rod keep you alive through a killing hit).
             hp_loss = self.player_hp_loss(hp_loss, reducible && !unblockable);
+            hp_loss = self.last_stand(hp_loss);
         }
         let (hp, _, _) = self.parts(target);
         hp_loss = hp_loss.min(*hp);

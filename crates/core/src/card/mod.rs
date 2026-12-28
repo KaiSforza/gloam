@@ -38,6 +38,7 @@ pub mod deep_roots;
 pub mod deep_sleep;
 pub mod doubt;
 pub mod dusk_cloak;
+pub mod echo_chamber;
 pub mod ember_rain;
 pub mod etching_needle;
 pub mod fade;
@@ -64,6 +65,7 @@ pub mod kindling;
 pub mod lamp_oil;
 pub mod lantern_swing;
 pub mod last_spore;
+pub mod last_stand;
 pub mod lost_lullaby;
 pub mod miasma;
 pub mod moss_shield;
@@ -104,6 +106,7 @@ pub mod spark_dance;
 pub mod spore_shot;
 pub mod sporeglass;
 pub mod stem;
+pub mod still_water;
 pub mod sting;
 pub mod stoke;
 pub mod swift_shadow;
@@ -887,6 +890,9 @@ pub enum CardId {
     HiredKnife,
     Censer,
     SecondBreath,
+    LastStand,
+    EchoChamber,
+    StillWater,
     /// Test cards: not in any list.
     #[cfg(test)]
     ProbeEnergyNext,
@@ -909,7 +915,7 @@ pub enum CardId {
 }
 
 impl CardId {
-    pub const ALL: [CardId; 106] = [
+    pub const ALL: [CardId; 109] = [
         CardId::Cut,
         CardId::Shroud,
         CardId::Fade,
@@ -1016,11 +1022,14 @@ impl CardId {
         CardId::HiredKnife,
         CardId::Censer,
         CardId::SecondBreath,
+        CardId::LastStand,
+        CardId::EchoChamber,
+        CardId::StillWater,
     ];
 
     /// The gray cards: no character, never in [`CardId::REWARD_POOL`]. Found in shops,
     /// Ancient relics and events.
-    pub const GRAY: [CardId; 7] = [
+    pub const GRAY: [CardId; 10] = [
         CardId::BloodPrice,
         CardId::Temper,
         CardId::BorrowedHand,
@@ -1028,6 +1037,9 @@ impl CardId {
         CardId::HiredKnife,
         CardId::Censer,
         CardId::SecondBreath,
+        CardId::LastStand,
+        CardId::EchoChamber,
+        CardId::StillWater,
     ];
 
     /// Cards that can appear as combat rewards and in shops: everything but
@@ -1221,6 +1233,9 @@ impl CardId {
             CardId::HiredKnife => &hired_knife::HiredKnife,
             CardId::Censer => &censer::Censer,
             CardId::SecondBreath => &second_breath::SecondBreath,
+            CardId::LastStand => &last_stand::LastStand,
+            CardId::EchoChamber => &echo_chamber::EchoChamber,
+            CardId::StillWater => &still_water::StillWater,
             #[cfg(test)]
             CardId::ProbeEnergyNext => &probe::ENERGY_NEXT,
             #[cfg(test)]

@@ -4890,3 +4890,249 @@ fn hired_knife_upgraded_deals_24_and_pays_35() {
     assert_eq!(c.enemies[0].hp, 0);
     assert_eq!(c.gold_gained, 35);
 }
+
+// ---- Last Stand, Echo Chamber, Still Water ---------------------------
+
+fn enemy_hits_you(c: &mut Combat, amount: i32) {
+    c.enemy_attack_hit(0, amount);
+}
+
+#[test]
+fn last_stand_leaves_you_at_1_hp_when_a_hit_would_kill_you() {
+    let mut c = keeper_with(&[]);
+    c.player.statuses.add(Status::LastStand, 1);
+    c.player.hp = 10;
+    c.player.block = 0;
+    enemy_hits_you(&mut c, 50);
+    assert_eq!(c.player.hp, 1);
+    assert_eq!(c.player.statuses.get(Status::LastStand), 0, "spent");
+    assert_ne!(c.phase, Phase::Lost);
+}
+
+#[test]
+fn last_stand_works_once_per_fight() {
+    let mut c = keeper_with(&[]);
+    c.player.statuses.add(Status::LastStand, 1);
+    c.player.hp = 10;
+    enemy_hits_you(&mut c, 50);
+    assert_eq!(c.player.hp, 1);
+    enemy_hits_you(&mut c, 50);
+    assert_eq!(c.player.hp, 0, "the next lethal hit kills");
+}
+
+#[test]
+fn last_stand_also_saves_from_a_hit_that_takes_exactly_your_hp() {
+    let mut c = keeper_with(&[]);
+    c.player.statuses.add(Status::LastStand, 1);
+    c.player.hp = 10;
+    enemy_hits_you(&mut c, 10);
+    assert_eq!(c.player.hp, 1);
+}
+
+#[test]
+fn last_stand_does_not_stop_self_inflicted_hp_loss() {
+    let mut c = keeper_with(&[CardId::BloodPrice]);
+    c.player.statuses.add(Status::LastStand, 1);
+    c.player.hp = 4;
+    c.enemies[0].hp = 100;
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.player.hp, 0);
+    assert_eq!(c.player.statuses.get(Status::LastStand), 1, "not spent");
+}
+
+#[test]
+fn last_stand_is_not_used_when_the_hit_does_not_kill() {
+    let mut c = keeper_with(&[]);
+    c.player.statuses.add(Status::LastStand, 1);
+    c.player.hp = 10;
+    enemy_hits_you(&mut c, 9);
+    assert_eq!(c.player.hp, 1);
+    assert_eq!(c.player.statuses.get(Status::LastStand), 1, "kept");
+    c.player.hp = 10;
+    enemy_hits_you(&mut c, 4);
+    assert_eq!(c.player.hp, 6);
+    assert_eq!(c.player.statuses.get(Status::LastStand), 1, "kept");
+}
+
+#[test]
+fn last_stand_with_pewter_rod_still_leaves_you_alive_only_through_one_of_them() {
+    // The Rod shaves 6 to 5, which leaves 1 HP: the Rod saved you, Last Stand is kept.
+    let mut c = keeper_fight(&[RelicId::PewterRod], &[LEECH]);
+    c.player.statuses.add(Status::LastStand, 1);
+    c.player.hp = 6;
+    c.player.block = 0;
+    enemy_hits_you(&mut c, 6);
+    assert_eq!(c.player.hp, 1);
+    assert_eq!(c.player.statuses.get(Status::LastStand), 1);
+    // Shaved 7 to 6 is still lethal at 5 HP: Last Stand saves you, once.
+    let mut c = keeper_fight(&[RelicId::PewterRod], &[LEECH]);
+    c.player.statuses.add(Status::LastStand, 1);
+    c.player.hp = 5;
+    c.player.block = 0;
+    enemy_hits_you(&mut c, 7);
+    assert_eq!(c.player.hp, 1);
+    assert_eq!(c.player.statuses.get(Status::LastStand), 0);
+    enemy_hits_you(&mut c, 7);
+    assert_eq!(c.player.hp, 0, "the Rod does not save a second time");
+}
+
+#[test]
+fn playing_last_stand_puts_it_in_play_and_the_upgrade_costs_1() {
+    let mut c = keeper_with(&[CardId::LastStand]);
+    c.player.energy = 3;
+    play(&mut c, 0, None);
+    assert_eq!(c.player.statuses.get(Status::LastStand), 1);
+    assert_eq!(c.player.energy, 1);
+    assert_eq!(c.in_play.len(), 1);
+    assert_eq!(CardId::LastStand.upgraded_def().cost, 1);
+}
+
+fn with_echo(hand: &[CardId], energy: i32) -> Combat {
+    let mut c = keeper_with(hand);
+    c.player.statuses.add(Status::EchoChamber, 1);
+    c.player.energy = energy;
+    c.enemies[0].hp = 100;
+    c
+}
+
+#[test]
+fn echo_chamber_plays_the_first_card_each_turn_twice() {
+    let mut c = with_echo(&[CardId::Cut, CardId::Cut], 3);
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, 88, "two hits of 6");
+    assert_eq!(c.player.energy, 2, "paid once");
+    // The next turn it is doubled again.
+    end_harmlessly(&mut c);
+    set_hand(&mut c, &[CardId::Cut]);
+    c.enemies[0].hp = 100;
+    c.enemies[0].block = 0;
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, 88);
+}
+
+#[test]
+fn echo_chamber_does_not_double_the_second_card() {
+    let mut c = with_echo(&[CardId::Cut, CardId::Cut], 3);
+    play(&mut c, 0, Some(0));
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, 82, "12 then a single 6");
+    assert_eq!(c.player.energy, 1);
+}
+
+#[test]
+fn echo_chamber_does_not_echo_itself_when_played_first() {
+    let mut c = keeper_with(&[CardId::EchoChamber, CardId::Cut]);
+    c.player.energy = 4;
+    c.enemies[0].hp = 100;
+    play(&mut c, 0, None);
+    assert_eq!(c.player.statuses.get(Status::EchoChamber), 1);
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, 94, "Cut is the second card");
+}
+
+#[test]
+fn echo_chamber_second_play_is_free_and_exhausts_once() {
+    let mut c = with_echo(&[CardId::ProbeXExhaust], 3);
+    play(&mut c, 0, None);
+    assert_eq!(c.player.block, 6, "3 Block, twice");
+    assert_eq!(c.player.energy, 0, "paid once");
+    assert_eq!(c.exhaust.len(), 1);
+    assert!(c.discard.is_empty() && c.hand.is_empty());
+}
+
+#[test]
+fn echo_chamber_doubles_an_x_cost_card_with_the_same_x() {
+    let mut c = with_echo(&[CardId::ProbeX], 2);
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, 100 - 12, "X=2: two hits of 3, twice");
+    assert_eq!(c.player.energy, 0);
+}
+
+#[test]
+fn echo_chamber_does_not_double_a_card_that_opens_a_pick_screen() {
+    let mut c = with_echo(&[CardId::EtchingNeedle, CardId::Cut], 3);
+    play(&mut c, 0, None);
+    assert!(matches!(c.phase, Phase::PickingCard { .. }));
+    c.apply(Action::PickCard(0)).unwrap();
+    assert_eq!(c.phase, Phase::PlayerTurn, "one pick only");
+    assert_eq!(c.player.energy, 2);
+
+    let mut c = fight_as(
+        crate::character::Character::Haunter,
+        &[CardId::BorrowedHand],
+    );
+    c.player.statuses.add(Status::EchoChamber, 1);
+    play(&mut c, 0, None);
+    assert!(matches!(c.phase, Phase::Choosing { .. }));
+    c.apply(Action::ChooseCard { index: 0 }).unwrap();
+    assert_eq!(c.phase, Phase::PlayerTurn, "one offer only");
+    assert_eq!(c.hand.len(), 1, "one borrowed card");
+    assert_eq!(c.exhaust.len(), 1);
+}
+
+#[test]
+fn echo_chamber_does_not_double_a_discard_card() {
+    let hand = [CardId::ShuffleStep, CardId::Cut, CardId::Cut, CardId::Cut];
+    let mut c = with_echo(&hand, 3);
+    let before = c.draw.len();
+    play(&mut c, 0, None);
+    assert_eq!(c.draw.len(), before - 2, "drew 2 once");
+    assert!(matches!(c.phase, Phase::Discarding { count: 1 }));
+}
+
+fn with_still_water(hand: &[CardId], stacks: i32) -> Combat {
+    let mut c = keeper_with(hand);
+    c.player.statuses.add(Status::StillWater, stacks);
+    c
+}
+
+#[test]
+fn still_water_keeps_the_hand_at_end_of_turn() {
+    let mut c = with_still_water(&[CardId::Cut, CardId::Cut], 2);
+    let kept: Vec<u32> = c.hand.iter().map(|x| x.uid).collect();
+    end_harmlessly(&mut c);
+    assert!(kept.iter().all(|u| c.hand.iter().any(|x| x.uid == *u)));
+    assert!(c.discard.is_empty(), "nothing was discarded");
+}
+
+#[test]
+fn still_water_still_exhausts_ethereal_cards() {
+    let mut c = with_still_water(&[CardId::FleetingCut, CardId::Cut], 2);
+    let (fleeting, cut) = (c.hand[0].uid, c.hand[1].uid);
+    end_harmlessly(&mut c);
+    assert!(c.exhaust.iter().any(|x| x.uid == fleeting));
+    assert!(!c.hand.iter().any(|x| x.uid == fleeting));
+    assert!(c.hand.iter().any(|x| x.uid == cut));
+}
+
+#[test]
+fn still_water_draws_two_fewer_and_never_below_zero() {
+    let mut c = with_still_water(&[CardId::Cut], 2);
+    end_harmlessly(&mut c);
+    assert_eq!(c.hand.len(), 1 + HAND_SIZE as usize - 2);
+    let mut c = with_still_water(&[CardId::Cut], 99);
+    end_harmlessly(&mut c);
+    assert_eq!(c.hand.len(), 1, "drew nothing, and did not wrap around");
+}
+
+#[test]
+fn still_water_respects_the_ten_card_hand_cap() {
+    let mut c = with_still_water(&[CardId::Cut; 9], 2);
+    end_harmlessly(&mut c);
+    assert_eq!(c.hand.len(), MAX_HAND);
+}
+
+#[test]
+fn still_water_upgraded_draws_one_fewer() {
+    let mut c = keeper_with(&[CardId::StillWater]);
+    c.hand[0].upgraded = true;
+    c.player.energy = 3;
+    play(&mut c, 0, None);
+    assert_eq!(c.player.statuses.get(Status::StillWater), 1);
+    end_harmlessly(&mut c);
+    assert_eq!(c.hand.len(), HAND_SIZE as usize - 1);
+    let mut c = keeper_with(&[CardId::StillWater]);
+    c.player.energy = 3;
+    play(&mut c, 0, None);
+    assert_eq!(c.player.statuses.get(Status::StillWater), 2);
+}

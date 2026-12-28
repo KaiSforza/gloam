@@ -9,12 +9,14 @@ mod bracing;
 mod dawnward;
 mod deep_roots;
 mod dexterity;
+mod echo_chamber;
 mod energized;
 mod fairy_ring;
 mod fangs;
 mod first_light;
 mod frail;
 mod hedge_of_gills;
+mod last_stand;
 mod miasma;
 mod minion;
 mod murk;
@@ -29,6 +31,7 @@ mod soot;
 mod spite;
 mod spore;
 mod steadfast;
+mod still_water;
 mod strength;
 mod stunned;
 mod tally;
@@ -175,13 +178,20 @@ pub enum Status {
     HedgeOfGills,
     DeepRoots,
     RingOfRot,
+    // ---- Given by gray Power cards. ----
+    /// Once a fight, an enemy hit that would kill you leaves you at 1 HP; spent by it.
+    LastStand,
+    /// The first card you play each turn is played twice.
+    EchoChamber,
+    /// You keep your hand at end of turn; each turn you draw this many fewer cards.
+    StillWater,
     /// A test status: not in any list.
     #[cfg(test)]
     ProbeHush,
 }
 
 impl Status {
-    pub const ALL: [Status; 31] = [
+    pub const ALL: [Status; 34] = [
         Status::Strength,
         Status::Dexterity,
         Status::Energized,
@@ -213,6 +223,9 @@ impl Status {
         Status::HedgeOfGills,
         Status::DeepRoots,
         Status::RingOfRot,
+        Status::LastStand,
+        Status::EchoChamber,
+        Status::StillWater,
     ];
 
     /// The status itself.
@@ -249,6 +262,9 @@ impl Status {
             Status::HedgeOfGills => &hedge_of_gills::HedgeOfGills,
             Status::DeepRoots => &deep_roots::DeepRoots,
             Status::RingOfRot => &ring_of_rot::RingOfRot,
+            Status::LastStand => &last_stand::LastStand,
+            Status::EchoChamber => &echo_chamber::EchoChamber,
+            Status::StillWater => &still_water::StillWater,
             #[cfg(test)]
             Status::ProbeHush => &probe::ProbeHush,
         }

@@ -39,6 +39,23 @@ impl Combat {
         loss
     }
 
+    /// Last Stand: an enemy hit that would kill you (after relics have shaved it) leaves you
+    /// at 1 HP instead, and is spent. Your own HP loss is not guarded.
+    pub(super) fn last_stand(&mut self, loss: i32) -> i32 {
+        if !self.in_enemy_hit
+            || self.player.statuses.get(Status::LastStand) <= 0
+            || loss < self.player.hp
+        {
+            return loss;
+        }
+        self.events.push(Event::PowerTriggered {
+            status: Status::LastStand,
+        });
+        let stacks = self.player.statuses.get(Status::LastStand);
+        self.apply_status(Combatant::Player, Status::LastStand, -stacks);
+        (self.player.hp - 1).max(0)
+    }
+
     /// A hit that got past your Block, `leak` HP of it, after Pewter Rod and the like.
     pub(super) fn shave_hit(&mut self, leak: i32) -> i32 {
         let mut leak = leak;
