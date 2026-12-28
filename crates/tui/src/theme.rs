@@ -118,14 +118,7 @@ pub fn relic_rarity_color(rarity: gloam_core::relic::Rarity) -> Color {
 }
 
 pub fn relic_rarity_name(rarity: gloam_core::relic::Rarity) -> &'static str {
-    use gloam_core::relic::Rarity::*;
-    match rarity {
-        Starter => "Starter",
-        Common => "Common",
-        Uncommon => "Uncommon",
-        Rare => "Rare",
-        Ancient => "Ancient",
-    }
+    gloam_middle::library::relic_rarity_name(rarity)
 }
 
 /// The color of a status at `n` stacks (Strength and Energized turn red below zero).

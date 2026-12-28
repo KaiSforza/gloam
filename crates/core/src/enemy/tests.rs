@@ -242,3 +242,165 @@ fn phases_split_at_two_thirds_and_one_third() {
     assert_eq!(phase_for(1, 120), 3);
     assert_eq!(phase_for(0, 0), 1);
 }
+
+/// Recorded from the old `enemy_home` and `enemy_tier` in the library view, one row per
+/// enemy: (enemy, the ancient whose act it is met in, its room tier).
+#[test]
+fn home_and_tier_of_every_enemy() {
+    use crate::ancient::Ancient;
+    use crate::rewards::RoomKind;
+    let table = [
+        (EnemyKind::MireLeech, Ancient::Lamplighter, RoomKind::Normal),
+        (EnemyKind::BogWisp, Ancient::Lamplighter, RoomKind::Normal),
+        (EnemyKind::RotHound, Ancient::Lamplighter, RoomKind::Normal),
+        (
+            EnemyKind::LanternToad,
+            Ancient::Lamplighter,
+            RoomKind::Normal,
+        ),
+        (
+            EnemyKind::CinderMoth,
+            Ancient::Lamplighter,
+            RoomKind::Normal,
+        ),
+        (
+            EnemyKind::HollowPilgrim,
+            Ancient::Lamplighter,
+            RoomKind::Normal,
+        ),
+        (
+            EnemyKind::SporeCluster,
+            Ancient::Lamplighter,
+            RoomKind::Normal,
+        ),
+        (EnemyKind::Sporeling, Ancient::Lamplighter, RoomKind::Normal),
+        (EnemyKind::GutterRat, Ancient::Lamplighter, RoomKind::Normal),
+        (
+            EnemyKind::DrownedWarden,
+            Ancient::Lamplighter,
+            RoomKind::Elite,
+        ),
+        (EnemyKind::TwinBell, Ancient::Lamplighter, RoomKind::Elite),
+        (EnemyKind::MotherMire, Ancient::Lamplighter, RoomKind::Boss),
+        (
+            EnemyKind::MarshCrawler,
+            Ancient::Lamplighter,
+            RoomKind::Normal,
+        ),
+        (
+            EnemyKind::CandleWraith,
+            Ancient::Lamplighter,
+            RoomKind::Normal,
+        ),
+        (
+            EnemyKind::TallowBrute,
+            Ancient::Lamplighter,
+            RoomKind::Normal,
+        ),
+        (EnemyKind::MireMidge, Ancient::Lamplighter, RoomKind::Normal),
+        (EnemyKind::HexedStag, Ancient::Lamplighter, RoomKind::Elite),
+        (
+            EnemyKind::GraveDigger,
+            Ancient::Gravewarden,
+            RoomKind::Normal,
+        ),
+        (
+            EnemyKind::ShroudWidow,
+            Ancient::Gravewarden,
+            RoomKind::Normal,
+        ),
+        (
+            EnemyKind::CairnCrawler,
+            Ancient::Gravewarden,
+            RoomKind::Normal,
+        ),
+        (
+            EnemyKind::WakeMourner,
+            Ancient::Gravewarden,
+            RoomKind::Normal,
+        ),
+        (
+            EnemyKind::OssuaryKnight,
+            Ancient::Gravewarden,
+            RoomKind::Elite,
+        ),
+        (EnemyKind::Mortsafe, Ancient::Gravewarden, RoomKind::Elite),
+        (EnemyKind::ReedShade, Ancient::Lamplighter, RoomKind::Normal),
+        (EnemyKind::GlassGolem, Ancient::Ashweather, RoomKind::Normal),
+        (EnemyKind::Pallbearer, Ancient::Gravewarden, RoomKind::Elite),
+        (EnemyKind::Sexton, Ancient::Gravewarden, RoomKind::Boss),
+        (EnemyKind::SootSprite, Ancient::Ashweather, RoomKind::Normal),
+        (EnemyKind::HailWisp, Ancient::Ashweather, RoomKind::Normal),
+        (
+            EnemyKind::CinderHound,
+            Ancient::Ashweather,
+            RoomKind::Normal,
+        ),
+        (EnemyKind::AshWretch, Ancient::Ashweather, RoomKind::Normal),
+        (EnemyKind::Thunderhead, Ancient::Ashweather, RoomKind::Elite),
+        (
+            EnemyKind::CinderColossus,
+            Ancient::Ashweather,
+            RoomKind::Elite,
+        ),
+        (EnemyKind::AshenTempest, Ancient::Ashweather, RoomKind::Boss),
+        (EnemyKind::Lampwright, Ancient::Lamplighter, RoomKind::Boss),
+        (
+            EnemyKind::BarrowCrow,
+            Ancient::Gravewarden,
+            RoomKind::Normal,
+        ),
+        (
+            EnemyKind::GravelGhoul,
+            Ancient::Gravewarden,
+            RoomKind::Normal,
+        ),
+        (EnemyKind::TombWight, Ancient::Gravewarden, RoomKind::Normal),
+        (
+            EnemyKind::CoffinMimic,
+            Ancient::Gravewarden,
+            RoomKind::Normal,
+        ),
+        (EnemyKind::BonePiper, Ancient::Gravewarden, RoomKind::Normal),
+        (
+            EnemyKind::WindingSheet,
+            Ancient::Gravewarden,
+            RoomKind::Normal,
+        ),
+        (
+            EnemyKind::HollowPenitent,
+            Ancient::Gravewarden,
+            RoomKind::Normal,
+        ),
+        (EnemyKind::Reliquary, Ancient::Gravewarden, RoomKind::Elite),
+        (EnemyKind::CairnKing, Ancient::Gravewarden, RoomKind::Boss),
+        (EnemyKind::EmberImp, Ancient::Ashweather, RoomKind::Normal),
+        (EnemyKind::SlagBeetle, Ancient::Ashweather, RoomKind::Normal),
+        (
+            EnemyKind::GaleHarrier,
+            Ancient::Ashweather,
+            RoomKind::Normal,
+        ),
+        (EnemyKind::SootHag, Ancient::Ashweather, RoomKind::Normal),
+        (
+            EnemyKind::CharredZealot,
+            Ancient::Ashweather,
+            RoomKind::Normal,
+        ),
+        (EnemyKind::StaticWisp, Ancient::Ashweather, RoomKind::Normal),
+        (EnemyKind::SmokeDrake, Ancient::Ashweather, RoomKind::Normal),
+        (
+            EnemyKind::ObsidianSentinel,
+            Ancient::Ashweather,
+            RoomKind::Elite,
+        ),
+        (EnemyKind::SlagTitan, Ancient::Ashweather, RoomKind::Boss),
+    ];
+    assert_eq!(table.len(), EnemyKind::ALL.len());
+    for (kind, home, tier) in table {
+        assert_eq!(kind.home(), home, "{kind:?} home");
+        assert_eq!(kind.tier(), tier, "{kind:?} tier");
+    }
+    let listed: Vec<EnemyKind> = table.iter().map(|row| row.0).collect();
+    assert_eq!(listed, EnemyKind::ALL.to_vec());
+}

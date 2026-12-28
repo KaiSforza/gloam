@@ -54,7 +54,13 @@ pub(crate) const RARITIES: [CardRarity; 7] = [
 ];
 
 pub fn kind_label(kind: CardKind) -> &'static str {
-    crate::widgets::kind_name(kind)
+    match kind {
+        CardKind::Attack => "Attack",
+        CardKind::Skill => "Skill",
+        CardKind::Power => "Power",
+        CardKind::StatusCard => "Status",
+        CardKind::Curse => "Curse",
+    }
 }
 
 pub fn rarity_label(rarity: CardRarity) -> &'static str {

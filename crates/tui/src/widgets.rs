@@ -736,13 +736,7 @@ pub fn plain_segments(card: CardRef) -> Vec<Segment> {
 }
 
 pub fn kind_name(kind: CardKind) -> &'static str {
-    match kind {
-        CardKind::Attack => "Attack",
-        CardKind::Skill => "Skill",
-        CardKind::Power => "Power",
-        CardKind::StatusCard => "Status",
-        CardKind::Curse => "Curse",
-    }
+    gloam_middle::cards::kind_label(kind)
 }
 
 /// What the cost badge says: the label for an X or unplayable card, else the cost now.

@@ -464,5 +464,41 @@ impl Enemy {
     }
 }
 
+impl EnemyKind {
+    /// Which ancient's act an enemy is met in. What a Spore Cluster leaves behind goes
+    /// with it.
+    pub fn home(self) -> crate::ancient::Ancient {
+        let kind = if self == EnemyKind::Sporeling {
+            EnemyKind::SporeCluster
+        } else {
+            self
+        };
+        crate::encounter::EncounterId::ALL
+            .iter()
+            .find(|e| e.enemies().contains(&kind))
+            .map_or(crate::ancient::Ancient::Lamplighter, |e| e.ancient())
+    }
+
+    /// A boss stands in the middle of a boss fight; an elite is in an elite fight; the
+    /// rest are normal enemies.
+    pub fn tier(self) -> crate::rewards::RoomKind {
+        use crate::encounter::EncounterId;
+        use crate::rewards::RoomKind;
+        let boss = EncounterId::ALL
+            .iter()
+            .any(|e| e.tier() == RoomKind::Boss && e.enemies()[e.enemies().len() / 2] == self);
+        if boss {
+            RoomKind::Boss
+        } else if EncounterId::ALL
+            .iter()
+            .any(|e| e.tier() == RoomKind::Elite && e.enemies().contains(&self))
+        {
+            RoomKind::Elite
+        } else {
+            RoomKind::Normal
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests;

@@ -1,6 +1,6 @@
 //! Filtering and sorting the run history.
 
-use crate::store::RunSummary;
+use crate::save::RunSummary;
 
 pub const SORTS: [&str; 4] = ["Newest", "Oldest", "Score", "Fastest"];
 pub const OUTCOMES: [&str; 3] = ["All", "Won", "Died"];

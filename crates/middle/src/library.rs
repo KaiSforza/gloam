@@ -4,11 +4,10 @@
 //! with that value go). Boxes of one group combine as "any of the ins, none of the outs"; the
 //! groups combine with each other (all must hold). A sort is a group of radio buttons.
 
-use crate::cardview::{CardSort, KINDS, RARITIES as CARD_RARITIES, kind_label, rarity_label};
+use crate::cards::{CardSort, KINDS, RARITIES as CARD_RARITIES, kind_label, rarity_label};
 use gloam_core::ancient::Ancient;
 use gloam_core::card::CardRef;
 use gloam_core::character::Character;
-use gloam_core::encounter::EncounterId;
 use gloam_core::enemy::EnemyKind;
 use gloam_core::incense::{IncenseId, Reach};
 use gloam_core::keyword::Keyword;
@@ -205,7 +204,7 @@ impl CardFilter {
             .filter(|c| self.who.allows(character_index(c.id.character())))
             .collect();
         // The deck viewer's sorting does the ordering.
-        crate::cardview::CardView {
+        crate::cards::CardView {
             sort: self.sort,
             ..Default::default()
         }
@@ -232,7 +231,7 @@ impl Filters for RelicFilter {
         vec![
             Group {
                 title: "Rarity",
-                labels: labels(&RARITIES, crate::theme::relic_rarity_name),
+                labels: labels(&RARITIES, relic_rarity_name),
                 radio: false,
             },
             Group {
@@ -309,6 +308,16 @@ impl EnemySort {
     }
 }
 
+pub fn relic_rarity_name(rarity: Rarity) -> &'static str {
+    match rarity {
+        Rarity::Starter => "Starter",
+        Rarity::Common => "Common",
+        Rarity::Uncommon => "Uncommon",
+        Rarity::Rare => "Rare",
+        Rarity::Ancient => "Ancient",
+    }
+}
+
 pub fn tier_name(tier: RoomKind) -> &'static str {
     match tier {
         RoomKind::Normal => "Normal",
@@ -318,34 +327,14 @@ pub fn tier_name(tier: RoomKind) -> &'static str {
 }
 
 /// Which ancient's act an enemy is met in. What a Spore Cluster leaves behind goes with it.
+/// Kept for the old path; the fact is [`EnemyKind::home`].
 pub fn enemy_home(kind: EnemyKind) -> Ancient {
-    let kind = if kind == EnemyKind::Sporeling {
-        EnemyKind::SporeCluster
-    } else {
-        kind
-    };
-    EncounterId::ALL
-        .iter()
-        .find(|e| e.enemies().contains(&kind))
-        .map_or(Ancient::Lamplighter, |e| e.ancient())
+    kind.home()
 }
 
-/// A boss stands in the middle of a boss fight; an elite is in an elite fight; the rest are
-/// normal enemies.
+/// Kept for the old path; the fact is [`EnemyKind::tier`].
 pub fn enemy_tier(kind: EnemyKind) -> RoomKind {
-    let boss = EncounterId::ALL
-        .iter()
-        .any(|e| e.tier() == RoomKind::Boss && e.enemies()[e.enemies().len() / 2] == kind);
-    if boss {
-        RoomKind::Boss
-    } else if EncounterId::ALL
-        .iter()
-        .any(|e| e.tier() == RoomKind::Elite && e.enemies().contains(&kind))
-    {
-        RoomKind::Elite
-    } else {
-        RoomKind::Normal
-    }
+    kind.tier()
 }
 
 /// How the library's enemies are narrowed and ordered.
@@ -409,8 +398,8 @@ impl EnemyFilter {
     pub fn apply(&self) -> Vec<EnemyKind> {
         let mut kinds: Vec<EnemyKind> = EnemyKind::ALL
             .into_iter()
-            .filter(|k| self.place.allows(index_of(&Ancient::ALL, &enemy_home(*k))))
-            .filter(|k| self.tier.allows(index_of(&TIERS, &enemy_tier(*k))))
+            .filter(|k| self.place.allows(index_of(&Ancient::ALL, &k.home())))
+            .filter(|k| self.tier.allows(index_of(&TIERS, &k.tier())))
             .collect();
         match self.sort {
             EnemySort::Default => {}
