@@ -99,6 +99,24 @@ fn an_enemy_that_is_not_there_is_refused_and_the_aim_is_cancelled() {
 }
 
 #[test]
+fn aim_at_says_who_is_aimed_at_and_leaves_the_letting_go_to_the_driver() {
+    use gloam_middle::command::CombatCommand;
+    let mut s = fight_with(2);
+    let hp = s.combat.as_ref().unwrap().combat.enemies[1].hp;
+    s.apply(Command::Combat(CombatCommand::Play(0)));
+    assert!(targeting(&s));
+    assert_eq!(s.aim_at(Some(2)), Ok(Some(1)));
+    assert!(targeting(&s), "still waiting for the driver to let go");
+    assert_eq!(s.combat.as_ref().unwrap().combat.enemies[1].hp, hp);
+    assert_eq!(s.aim_at(None), Err(AimError::Needed { living: vec![0, 1] }));
+    assert!(!targeting(&s), "a refusal cancels");
+    assert_eq!(s.aim_at(Some(1)), Ok(None), "nothing waits");
+    let mut one = fight_with(1);
+    one.apply(Command::Combat(CombatCommand::Play(0)));
+    assert_eq!(one.aim_at(None), Ok(Some(0)));
+}
+
+#[test]
 fn aiming_with_nothing_waiting_does_nothing() {
     let mut s = fight_with(2);
     assert!(s.aim(Some(7)).is_ok(), "nothing waits for a target");

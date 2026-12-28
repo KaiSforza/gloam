@@ -74,11 +74,6 @@ impl Game<SessionBackend> {
     pub fn load(file: GameFile) -> Result<Game, String> {
         Game::replay(file, SessionBackend::new)
     }
-
-    /// The game, to change what it holds (a test sets a fight up this way).
-    pub fn session_mut(&mut self) -> &mut Session {
-        &mut self.backend.session
-    }
 }
 
 impl<B: Backend> Game<B> {
@@ -130,6 +125,11 @@ impl<B: Backend> Game<B> {
     /// The game as it is, to read.
     pub fn session(&self) -> &Session {
         self.backend.session()
+    }
+
+    /// The game, to change what it holds (a test sets a fight up this way).
+    pub fn session_mut(&mut self) -> &mut Session {
+        self.backend.session_mut()
     }
 
     /// Whether the run is over (won and recorded, or lost and left).

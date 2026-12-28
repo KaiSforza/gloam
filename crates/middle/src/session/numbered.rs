@@ -386,28 +386,36 @@ impl Session {
     /// or at the only one alive when none is named, and let it go. Nothing waiting: nothing
     /// to do. A refusal cancels the aim.
     pub fn aim(&mut self, target: Option<usize>) -> Result<(), AimError> {
+        if let Some(pick) = self.aim_at(target)? {
+            self.apply(Command::Combat(CombatCommand::Target(pick)));
+            self.apply(Command::Combat(CombatCommand::ConfirmTarget));
+        }
+        Ok(())
+    }
+
+    /// Which enemy (from 0) what waits for a target is aimed at, for a driver that points
+    /// and lets go itself (a screen with a cursor): `None` when nothing waits. A refusal
+    /// cancels the aim, as [`Session::aim`] does.
+    pub fn aim_at(&mut self, target: Option<usize>) -> Result<Option<usize>, AimError> {
         let Some(ui) = self.combat.as_ref() else {
-            return Ok(());
+            return Ok(None);
         };
         if ui.targeting.is_none() {
-            return Ok(());
+            return Ok(None);
         }
         let living = ui.combat.living_enemies();
-        let pick = match (target, living.as_slice()) {
-            (Some(t), _) if t >= 1 && living.contains(&(t - 1)) => t - 1,
-            (None, [only]) => *only,
+        match (target, living.as_slice()) {
+            (Some(t), _) if t >= 1 && living.contains(&(t - 1)) => Ok(Some(t - 1)),
+            (None, [only]) => Ok(Some(*only)),
             (Some(_), _) => {
                 self.apply(Command::Combat(CombatCommand::CancelTargeting));
-                return Err(AimError::NotThere { living });
+                Err(AimError::NotThere { living })
             }
             (None, _) => {
                 self.apply(Command::Combat(CombatCommand::CancelTargeting));
-                return Err(AimError::Needed { living });
+                Err(AimError::Needed { living })
             }
-        };
-        self.apply(Command::Combat(CombatCommand::Target(pick)));
-        self.apply(Command::Combat(CombatCommand::ConfirmTarget));
-        Ok(())
+        }
     }
 
     /// Play (while discarding, discard) hand card `hand`, aimed at enemy `target` when it

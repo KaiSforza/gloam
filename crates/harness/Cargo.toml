@@ -10,7 +10,15 @@ name = "gloam_harness"
 name = "gloam-play"
 path = "src/main.rs"
 
+[features]
+# The terminal's own game, driven by key presses (the parity oracle). Off by default: it
+# brings the terminal libraries and the score database with it.
+tui = ["dep:gloam"]
+# The graphical front end: a stub until it is built.
+gui = []
+
 [dependencies]
+gloam = { path = "../tui", optional = true }
 gloam-core = { path = "../core" }
 gloam-middle = { path = "../middle" }
 serde = { workspace = true }

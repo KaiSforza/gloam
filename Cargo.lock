@@ -507,6 +507,7 @@ dependencies = [
 name = "gloam-harness"
 version = "0.4.0"
 dependencies = [
+ "gloam",
  "gloam-core",
  "gloam-middle",
  "serde",

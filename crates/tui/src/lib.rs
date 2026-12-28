@@ -1,6 +1,10 @@
 //! Terminal front end for Gloam. All game rules live in `gloam-core`; this
 //! crate only turns input into engine actions and engine state into pixels.
 
+/// The terminal library's input types, for a driver that presses keys on an [`app::App`]
+/// (the text harness's key-driven backend) without a dependency of its own on them.
+pub use ratatui::crossterm;
+
 pub mod anim;
 pub mod app;
 pub mod art;

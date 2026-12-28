@@ -3,9 +3,11 @@
 //! A game lives in a file (its seed, character and commands so far); every call
 //! plays that file again, adds your commands, and prints what the game looks like.
 
+use gloam_core::character::Character;
 use gloam_core::seed::Seed;
 use gloam_harness::{
-    Backend, Game, GameFile, HELP, INTENTS_CHANGED, echo, finish_text, parse_character,
+    Backend, Game, GameFile, HELP, INTENTS_CHANGED, SessionBackend, echo, finish_text,
+    parse_character,
 };
 use std::io::Read;
 use std::path::Path;
@@ -23,15 +25,21 @@ gloam-play: play Gloam as text.
   gloam-play result FILE       Print the RESULT line (JSON) for the game so far.
   gloam-play help              Print the commands you can give.
 
+Any of them takes --frontend session|tui|gui (session is the default): what plays the
+game. tui and gui are there only when gloam-play was built with them.
+
 Commands are quoted so each is one argument, for example:
   gloam-play do g.json 'choose 1' 'node 1' 'play 1 1' 'end'
 A command that fails stops the rest and prints why; earlier ones still count.";
 
-fn read(path: &str) -> Result<Game, String> {
+/// How a backend starts a game: the seed, the character, whether it is a Quick Play one.
+type Make<B> = fn(Seed, Character, bool) -> B;
+
+fn read<B: Backend>(path: &str, make: Make<B>) -> Result<Game<B>, String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("can't read {path}: {e}"))?;
     let file: GameFile =
         serde_json::from_str(&text).map_err(|e| format!("{path} isn't a game: {e}"))?;
-    Game::load(file)
+    Game::replay(file, make)
 }
 
 fn write<B: Backend>(path: &str, game: &Game<B>) -> Result<(), String> {
@@ -43,11 +51,11 @@ fn finish<B: Backend>(game: &Game<B>) {
     println!("{}", finish_text(game));
 }
 
-fn new_game(args: &[String]) -> Result<(), String> {
+fn new_game<B: Backend>(args: &[String], make: Make<B>) -> Result<(), String> {
     let mut path = None;
     let mut seed = None;
     let mut typed_seed: Option<String> = None;
-    let mut character = gloam_core::character::Character::Haunter;
+    let mut character = Character::Haunter;
     let mut mode = "normal".to_string();
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -83,14 +91,14 @@ fn new_game(args: &[String]) -> Result<(), String> {
             "{path} already exists; pick another name or delete it"
         ));
     }
-    let game = Game::new_with_mode(seed.unwrap_or_else(Seed::random), character, &mode)?;
+    let game = Game::start(seed.unwrap_or_else(Seed::random), character, &mode, make)?;
     write(&path, &game)?;
     finish(&game);
     Ok(())
 }
 
-fn do_commands(path: &str, args: &[String]) -> Result<(), String> {
-    let mut game = read(path)?;
+fn do_commands<B: Backend>(path: &str, args: &[String], make: Make<B>) -> Result<(), String> {
+    let mut game = read(path, make)?;
     let mut commands = Vec::new();
     for a in args {
         if a == "-" {
@@ -144,21 +152,57 @@ fn do_commands(path: &str, args: &[String]) -> Result<(), String> {
     }
 }
 
-fn run() -> Result<(), String> {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+/// The command, on the backend `make` builds.
+fn dispatch<B: Backend>(args: &[String], make: Make<B>) -> Result<(), String> {
     match args.first().map(String::as_str) {
         None | Some("-h" | "--help") => println!("{USAGE}\n\n{HELP}"),
         Some("help") => println!("{HELP}"),
-        Some("new") => new_game(&args[1..])?,
-        Some("show") => finish(&read(args.get(1).ok_or("show needs a FILE")?)?),
+        Some("new") => new_game(&args[1..], make)?,
+        Some("show") => finish(&read(args.get(1).ok_or("show needs a FILE")?, make)?),
         Some("result") => println!(
             "{}",
-            read(args.get(1).ok_or("result needs a FILE")?)?.result()
+            read(args.get(1).ok_or("result needs a FILE")?, make)?.result()
         ),
-        Some("do") => do_commands(args.get(1).ok_or("do needs a FILE")?, &args[2..])?,
+        Some("do") => do_commands(args.get(1).ok_or("do needs a FILE")?, &args[2..], make)?,
         Some(other) => return Err(format!("unknown command {other:?}\n\n{USAGE}")),
     }
     Ok(())
+}
+
+/// Take \`--frontend NAME\` out of the arguments (anywhere in them): the name, if given.
+fn take_frontend(args: &mut Vec<String>) -> Result<Option<String>, String> {
+    let Some(at) = args.iter().position(|a| a == "--frontend") else {
+        return Ok(None);
+    };
+    if at + 1 >= args.len() {
+        return Err("--frontend needs a value (session, tui or gui)".into());
+    }
+    let name = args.remove(at + 1);
+    args.remove(at);
+    Ok(Some(name))
+}
+
+fn run() -> Result<(), String> {
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    let frontend = take_frontend(&mut args)?;
+    match frontend.as_deref().unwrap_or("session") {
+        "session" => dispatch(&args, SessionBackend::new),
+        #[cfg(feature = "tui")]
+        "tui" => dispatch(&args, gloam_harness::TuiBackend::new),
+        #[cfg(not(feature = "tui"))]
+        "tui" => Err(
+            "the tui frontend is not built into this gloam-play (build it with --features tui)"
+                .into(),
+        ),
+        #[cfg(feature = "gui")]
+        "gui" => dispatch(&args, gloam_harness::GuiBackend::new),
+        #[cfg(not(feature = "gui"))]
+        "gui" => Err(
+            "the gui frontend is not built into this gloam-play (build it with --features gui)"
+                .into(),
+        ),
+        other => Err(format!("unknown frontend {other:?} (session, tui or gui)")),
+    }
 }
 
 fn main() -> ExitCode {

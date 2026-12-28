@@ -4,7 +4,7 @@
 use gloam_core::incense::SLOTS;
 use gloam_middle::combat_session::OFFERS;
 use gloam_middle::play_text::numbers;
-use gloam_middle::session::{AimError, Awaiting, Refusal};
+use gloam_middle::session::{AimError, Awaiting, IncenseAct, Refusal};
 
 /// What `refusal` says. `typed` is the number the player gave (a hand card, an incense
 /// slot), for the refusals that repeat it.
@@ -51,6 +51,34 @@ pub(crate) fn refusal(refusal: &Refusal, typed: usize) -> String {
         Refusal::NotInShop => "not in a shop".into(),
         Refusal::NoGrayCard { n } => format!("no gray card {n} in this shop"),
     }
+}
+
+/// What a menu that won't do `act` says (the incense's own menu row is shut).
+pub(crate) fn incense_refused(act: IncenseAct) -> &'static str {
+    match act {
+        IncenseAct::Pick => "you can't pick that incense",
+        IncenseAct::Discard => "you can't discard it right now",
+        IncenseAct::Use | IncenseAct::Back => {
+            "you can't do that right now (Mush has to be out, and it is your turn)"
+        }
+    }
+}
+
+/// What a command says that a [`crate::Game`] should have turned into a number first.
+pub(crate) const BY_NUMBER: &str = "name a line by its number";
+
+/// What a failed aim of hand card `hand` says.
+pub(crate) fn aim_card(error: &AimError, target: Option<usize>, hand: usize) -> String {
+    aim(error, target, |living| {
+        format!("that card needs a target: play {hand} T, T one of {living}")
+    })
+}
+
+/// What a failed aim of the incense in `slot` says.
+pub(crate) fn aim_incense(error: &AimError, target: Option<usize>, slot: usize) -> String {
+    aim(error, target, |living| {
+        format!("that incense needs a target: throw {slot} T, T one of {living}")
+    })
 }
 
 /// What a failed aim says. `target` is the enemy the player named; `needs` words the

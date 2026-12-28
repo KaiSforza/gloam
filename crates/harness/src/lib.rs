@@ -20,6 +20,10 @@ mod text;
 mod words;
 
 pub use action::{Action, Choice, Look};
+#[cfg(feature = "gui")]
+pub use backend::GuiBackend;
+#[cfg(feature = "tui")]
+pub use backend::TuiBackend;
 pub use backend::{Backend, SessionBackend};
 pub use game::{Game, GameFile, INTENTS_CHANGED, parse_character};
 pub use looks::look;
