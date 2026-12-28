@@ -181,6 +181,10 @@ pub struct Rewards {
     /// one's place as soon as that is taken or skipped.
     #[serde(default)]
     pub extra_cards: Option<Vec<CardRef>>,
+    /// A third card choice, behind the second (Wide Loom and Grave-robber's Hook on the same
+    /// fight). It moves up as each one before it is dealt with.
+    #[serde(default)]
+    pub then_cards: Option<Vec<CardRef>>,
     pub relic: Option<RelicId>,
     /// An incense, if the fight dropped one. It needs a free slot to be taken.
     #[serde(default)]
@@ -226,6 +230,7 @@ impl Rewards {
             // A character with nothing to offer yet gets no card choice.
             cards: Some(pool).filter(|p| !p.is_empty()),
             extra_cards: None,
+            then_cards: None,
             relic,
             incense,
         }
@@ -235,12 +240,26 @@ impl Rewards {
     /// one, if there is one, comes forward.
     pub(crate) fn next_card_choice(&mut self) {
         self.cards = self.extra_cards.take();
+        self.extra_cards = self.then_cards.take();
+    }
+
+    /// Queue another card choice behind the ones already waiting.
+    pub(crate) fn push_card_choice(&mut self, choice: Vec<CardRef>) {
+        let slot = if self.cards.is_none() {
+            &mut self.cards
+        } else if self.extra_cards.is_none() {
+            &mut self.extra_cards
+        } else {
+            &mut self.then_cards
+        };
+        *slot = Some(choice);
     }
 
     pub fn is_empty(&self) -> bool {
         self.gold.is_none()
             && self.cards.is_none()
             && self.extra_cards.is_none()
+            && self.then_cards.is_none()
             && self.relic.is_none()
             && self.incense.is_none()
     }

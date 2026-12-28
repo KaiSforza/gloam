@@ -47,6 +47,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
             "Choose a card to improve. You will see what it becomes first."
         }
         (Pick::ShopRemoval, _) => "Choose a card to pay to remove from your deck.",
+        (Pick::Innate, _) => "Choose a card. It is in your opening hand every fight.",
         (_, Some(PickKind::Transform)) => "Choose a card to turn into a random one.",
         _ => "Choose a card to remove from your deck for good.",
     };
@@ -54,7 +55,11 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         Paragraph::new(vec![
             Line::styled(hint, fg(theme::TEXT)),
             Line::styled(
-                "Arrows or the mouse move, Enter picks, Esc goes back.",
+                if pick == Pick::Innate {
+                    "Arrows or the mouse move, Enter picks."
+                } else {
+                    "Arrows or the mouse move, Enter picks, Esc goes back."
+                },
                 fg(theme::DIM),
             ),
         ]),
@@ -66,11 +71,14 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         BUTTON_W,
         3,
     );
-    button(f, back_rect, "Back (Esc)", app.cursor == back);
-    app.hits.push(HitRegion {
-        rect: back_rect,
-        hit: Hit::Choice(back),
-    });
+    // The Locket's pick can't be put off: no way back.
+    if pick != Pick::Innate {
+        button(f, back_rect, "Back (Esc)", app.cursor == back);
+        app.hits.push(HitRegion {
+            rect: back_rect,
+            hit: Hit::Choice(back),
+        });
+    }
 
     let items: Vec<Item> = deck
         .iter()
@@ -81,11 +89,15 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
             dim: match kind {
                 Some(PickKind::Upgrade) => !card.upgradable(),
                 Some(PickKind::Remove | PickKind::Transform) => !card.removable(),
-                None => false,
+                None => pick == Pick::Innate && !card.can_be_made_innate(),
             },
         })
         .collect();
-    let cursor = app.cursor.min(back);
+    let cursor = app.cursor.min(if pick == Pick::Innate {
+        back.saturating_sub(1)
+    } else {
+        back
+    });
     let content = Rect::new(
         inner.x + 1,
         inner.y + 4,

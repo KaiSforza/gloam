@@ -10,7 +10,7 @@
 use crate::card::{CardId, CardRarity};
 use crate::character::Character;
 use crate::relic::{Drawback, RelicId, roll_elite_relic};
-use crate::run::Run;
+use crate::run::{Run, RunMode};
 use crate::seed::Rng;
 
 mod ashweather;
@@ -311,6 +311,7 @@ impl Boon {
         let gain_ok = match self.gain {
             Gain::Relic(r) => {
                 !run.relics.contains(&r)
+                    && (run.mode != RunMode::Quick || r.offered_in_quick_play())
                     && r.character().is_none_or(|ch| ch == run.character)
                     && !matches!(r.def().drawback(), Some(Drawback::MaxHp(n)) if run.max_hp - n < MIN_MAX_HP)
             }

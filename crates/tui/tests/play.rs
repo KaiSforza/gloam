@@ -782,3 +782,42 @@ fn pick_chooses_the_incense_for_second_breath() {
     assert!(c.player.block > block, "Stone gave Block");
     assert_eq!(c.incense[0], Some(IncenseId::Stone), "kept");
 }
+
+#[test]
+fn the_ancients_gray_card_relics_can_be_played_through_commands() {
+    use gloam_core::ancient::{Boon, Gain};
+    use gloam_core::relic::RelicId;
+    // Pedlar's Coin: a 3-card choice as spoils, taken by number.
+    let mut g = Game::new(seed(), Character::Haunter);
+    g.app.run.offers = vec![Boon::gift(Gain::Relic(RelicId::PedlarsCoin))];
+    g.apply("choose 1").unwrap();
+    let cards = g.app.run.rewards.as_ref().unwrap().cards.clone().unwrap();
+    assert_eq!(cards.len(), 3);
+    let decks = g.app.run.deck.len();
+    g.apply("choose card").unwrap();
+    g.apply("choose 2").unwrap();
+    assert_eq!(g.app.run.deck.len(), decks + 1);
+    assert_eq!(g.app.run.deck.last(), Some(&cards[1]));
+
+    // Heirloom Locket: the deck picker opens, and a card is chosen by number.
+    let mut g = Game::new(seed(), Character::Haunter);
+    g.app.run.offers = vec![Boon::gift(Gain::Relic(RelicId::HeirloomLocket))];
+    g.apply("choose 1").unwrap();
+    assert!(g.view().contains("Make which card Innate?"), "{}", g.view());
+    assert!(g.apply("node 1").is_err(), "no walking on until it is done");
+    g.apply("choose 3").unwrap();
+    assert!(g.app.run.deck[2].innate);
+    assert_eq!(g.app.run.innate_pending, 0);
+    g.apply("node 1").unwrap();
+    assert!(
+        g.app
+            .combat
+            .as_ref()
+            .unwrap()
+            .combat
+            .hand
+            .iter()
+            .any(|c| c.uid == 2),
+        "the card is in the opening hand"
+    );
+}

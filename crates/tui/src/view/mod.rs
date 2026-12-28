@@ -732,6 +732,7 @@ pub(crate) fn pick_title(pick: Pick) -> &'static str {
         Pick::ShopRemoval => "Pay to remove which card?",
         Pick::Event(_) => "Choose a card",
         Pick::QuickOffer(_) => "Choose a card for the offer",
+        Pick::Innate => "Make which card Innate?",
     }
 }
 

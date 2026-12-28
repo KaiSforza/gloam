@@ -65,6 +65,8 @@ impl AncientSpec for Gravewarden {
             deal(G::Relic(RelicId::BloodLedger), C::HpPercent(20)),
             deal(G::Relic(RelicId::GraveWax), C::HpPercent(15)),
             deal(G::Relic(RelicId::ReapersTally), C::MaxHpPercent(10)),
+            deal(G::Relic(RelicId::GraveRobbersHook), C::HpPercent(20)),
+            Boon::intrinsic(RelicId::BoneChime),
             Boon::intrinsic(RelicId::BloodiedBanner),
             Boon::intrinsic(RelicId::ObsidianCrown),
         ]

@@ -56,6 +56,7 @@ impl AncientSpec for Lamplighter {
         vec![
             gift(G::Relic(RelicId::OrrinsTaper)),
             gift(G::Relic(RelicId::OilPurse)),
+            gift(G::Relic(RelicId::PedlarsCoin)),
         ]
     }
     fn bargains(&self) -> Vec<Boon> {
@@ -64,6 +65,7 @@ impl AncientSpec for Lamplighter {
             deal(G::Relic(RelicId::BurningWick), C::HpPercent(20)),
             deal(G::Relic(RelicId::BeaconLens), C::MaxHpPercent(12)),
             deal(G::Relic(RelicId::MerchantsLamp), C::MaxHpPercent(8)),
+            deal(G::Relic(RelicId::HagglersLamp), C::MaxHpPercent(8)),
             Boon::intrinsic(RelicId::TitheChest),
             Boon::intrinsic(RelicId::OverfullSatchel),
         ]

@@ -299,7 +299,11 @@ fn card_text_fits_in_the_card() {
     let width = (CARD_W - 2) as usize;
     for id in CardId::ALL {
         for upgraded in [false, true] {
-            let card = CardRef { id, upgraded };
+            let card = CardRef {
+                id,
+                upgraded,
+                innate: false,
+            };
             let text: String = plain_segments(card)
                 .iter()
                 .map(|s| match s {
@@ -324,7 +328,11 @@ fn the_widget_renders_every_witch_card_without_losing_rules_or_title() {
         .filter(|id| id.character() == Some(Character::Witch))
     {
         for upgraded in [false, true] {
-            let card = CardRef { id, upgraded };
+            let card = CardRef {
+                id,
+                upgraded,
+                innate: false,
+            };
             terminal
                 .draw(|f| {
                     draw_card(
@@ -439,7 +447,11 @@ fn tooltips_say_what_the_upgrade_does_or_that_it_happened() {
 fn every_tooltip_fits_the_screen_and_its_lines_fit_the_box() {
     for id in CardId::ALL {
         for upgraded in [false, true] {
-            let card = CardRef { id, upgraded };
+            let card = CardRef {
+                id,
+                upgraded,
+                innate: false,
+            };
             let lines = tooltip_lines(card, (TIP_W - 4) as usize);
             assert!(lines.len() + 2 <= 30, "{card:?}: {} lines", lines.len());
             for l in &lines {

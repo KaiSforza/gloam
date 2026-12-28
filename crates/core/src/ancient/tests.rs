@@ -113,9 +113,9 @@ fn each_ancient_has_its_own_relics_and_nobody_else_offers_them() {
     }
     for a in Ancient::ALL {
         let bargains = match a {
-            Ancient::Lamplighter => 5,
-            Ancient::Gravewarden => 7,
-            Ancient::Ashweather => 7,
+            Ancient::Lamplighter => 6,
+            Ancient::Gravewarden => 9,
+            Ancient::Ashweather => 8,
         };
         let relics = |t: Tier| {
             a.pool(t)
@@ -123,8 +123,8 @@ fn each_ancient_has_its_own_relics_and_nobody_else_offers_them() {
                 .filter(|b| matches!(b.gain, Gain::Relic(_)))
                 .count()
         };
-        // Sethe has a third gift: the Crucible.
-        let gifts = if a == Ancient::Gravewarden { 3 } else { 2 };
+        // Sethe's third gift is the Crucible; the others' are Pedlar's Coin and Pressed Posy.
+        let gifts = 3;
         assert_eq!(relics(Tier::Gift), gifts, "{a:?}");
         assert_eq!(relics(Tier::Bargain), bargains, "{a:?}");
         // And that is everything they offer.
@@ -345,5 +345,100 @@ fn the_crucible_says_what_the_starter_relic_becomes() {
     assert!(
         text.contains("Pale Wick") && text.contains("Waxen Wick") && text.contains("draw 3 extra"),
         "{text}"
+    );
+}
+
+#[test]
+fn the_gray_card_relics_are_in_their_ancients_pools_with_the_right_tier_and_cost() {
+    use crate::relic::Rarity;
+    let own = |a: Ancient, tier: Tier| -> Vec<Boon> { a.pool(tier) };
+    let has = |a: Ancient, tier: Tier, relic: RelicId| -> Option<Boon> {
+        own(a, tier)
+            .into_iter()
+            .find(|b| b.gain == Gain::Relic(relic))
+    };
+    // (ancient, tier, relic, cost)
+    let table = [
+        (Ancient::Lamplighter, Tier::Gift, RelicId::PedlarsCoin, None),
+        (
+            Ancient::Lamplighter,
+            Tier::Bargain,
+            RelicId::HagglersLamp,
+            Some(Cost::MaxHpPercent(8)),
+        ),
+        (
+            Ancient::Gravewarden,
+            Tier::Bargain,
+            RelicId::GraveRobbersHook,
+            Some(Cost::HpPercent(20)),
+        ),
+        (
+            Ancient::Gravewarden,
+            Tier::Bargain,
+            RelicId::BoneChime,
+            None,
+        ),
+        (Ancient::Ashweather, Tier::Gift, RelicId::PressedPosy, None),
+        (
+            Ancient::Ashweather,
+            Tier::Bargain,
+            RelicId::HeirloomLocket,
+            Some(Cost::MaxHpPercent(10)),
+        ),
+    ];
+    for (ancient, tier, relic, cost) in table {
+        assert_eq!(relic.rarity(), Rarity::Ancient, "{relic:?}");
+        let boon = has(ancient, tier, relic).unwrap_or_else(|| panic!("{ancient:?} {relic:?}"));
+        assert_eq!(boon.cost, cost, "{relic:?}");
+        assert_eq!(boon.tier(), tier, "{relic:?}");
+        assert_eq!(Ancient::of_relic(relic), Some(ancient));
+        // Nobody else offers it, and it is not for sale or an elite drop.
+        for other in Ancient::ALL.into_iter().filter(|a| *a != ancient) {
+            assert!(has(other, Tier::Gift, relic).is_none());
+            assert!(has(other, Tier::Bargain, relic).is_none());
+        }
+        assert!(!RelicId::OFFERABLE.contains(&relic));
+    }
+    // The Bone Chime's price is its own: one fewer card drawn each turn.
+    assert!(RelicId::BoneChime.def().drawback_text().is_some());
+}
+
+#[test]
+fn the_gray_card_relics_have_the_names_and_texts_of_the_spec() {
+    let table = [
+        (
+            RelicId::PedlarsCoin,
+            "Pedlar's Coin",
+            "Choose 1 of 3 gray cards to add to your deck.",
+        ),
+        (
+            RelicId::HagglersLamp,
+            "Haggler's Lamp",
+            "Shops have 4 gray cards, and gray cards cost 40% less.",
+        ),
+        (
+            RelicId::GraveRobbersHook,
+            "Grave-robber's Hook",
+            "After each elite fight, choose 1 of 3 gray cards.",
+        ),
+        (
+            RelicId::PressedPosy,
+            "Pressed Posy",
+            "The first gray card you play each fight heals 5 HP.",
+        ),
+        (
+            RelicId::HeirloomLocket,
+            "Heirloom Locket",
+            "Choose a card in your deck. It is Innate for the run.",
+        ),
+    ];
+    for (relic, name, text) in table {
+        assert_eq!((relic.name(), relic.description()), (name, text));
+    }
+    assert_eq!(RelicId::BoneChime.name(), "Bone Chime");
+    assert!(
+        RelicId::BoneChime
+            .description()
+            .starts_with("Each fight starts with a random gray card in your hand, for that fight.")
     );
 }

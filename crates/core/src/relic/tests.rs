@@ -175,7 +175,7 @@ fn the_relic_set_matches_the_design() {
             count(Rarity::Rare),
             count(Rarity::Ancient)
         ],
-        [6, 17, 17, 13, 26]
+        [6, 17, 17, 13, 32]
     );
 }
 

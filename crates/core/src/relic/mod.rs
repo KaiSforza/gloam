@@ -54,6 +54,7 @@ pub mod barrow_dust;
 pub mod beacon_lens;
 pub mod blood_ledger;
 pub mod bloodied_banner;
+pub mod bone_chime;
 pub mod bottomless_flask;
 pub mod brazier_coal;
 pub mod burning_wick;
@@ -63,10 +64,13 @@ pub mod ember_locket;
 pub mod fogbank;
 pub mod furnace_door;
 pub mod gilded_tooth;
+pub mod grave_robbers_hook;
 pub mod grave_salt;
 pub mod grave_wax;
+pub mod hagglers_lamp;
 pub mod hailstone;
 pub mod heartwood;
+pub mod heirloom_locket;
 pub mod keepers_lantern;
 pub mod marrow_bead;
 pub mod menders_ash;
@@ -78,6 +82,8 @@ pub mod opening_spark;
 pub mod orrins_taper;
 pub mod overfull_satchel;
 pub mod pale_wick;
+pub mod pedlars_coin;
+pub mod pressed_posy;
 #[cfg(test)]
 mod probe;
 pub mod quiet_bell;
@@ -189,6 +195,8 @@ pub trait Relic: Send + Sync {
     fn on_pickup(&self, _run: &mut Run) {}
     /// After a fight is won (the run's HP has already been set from the fight).
     fn on_combat_won(&self, _run: &mut Run) {}
+    /// After an elite fight is won, once its rewards are rolled (Grave-robber's Hook).
+    fn on_elite_won(&self, _run: &mut Run) {}
     /// The gold it hands you outright, once, when you pick it up. A shop won't sell it for
     /// more than it gives back.
     fn gold_return(&self) -> i32 {
@@ -243,6 +251,9 @@ pub trait Relic: Send + Sync {
     fn on_apply_poison(&self, _c: &mut Combat, amount: i32) -> i32 {
         amount
     }
+    /// The first gray card you play each fight, after it leaves the hand (Pressed Posy).
+    /// The relic is asked once per fight: it runs only for that first card.
+    fn on_first_gray_card_played(&self, _c: &mut Combat) {}
     /// A card was just exhausted (played, or ethereal at the end of the turn).
     fn on_exhaust(&self, c: &mut Combat, _card: &Card) {
         fire(self, c, Trigger::Exhaust);
@@ -379,6 +390,13 @@ pub enum RelicId {
     RainCatcher,
     AmberGills,
     HollowAcorn,
+    // Gray cards, from the ancients.
+    PedlarsCoin,
+    HagglersLamp,
+    GraveRobbersHook,
+    BoneChime,
+    PressedPosy,
+    HeirloomLocket,
     // More, for everyone: damage, exhaust and random cards.
     PewterRod,
     SaggingPlate,
@@ -413,7 +431,7 @@ pub enum RelicId {
 }
 
 impl RelicId {
-    pub const ALL: [RelicId; 79] = [
+    pub const ALL: [RelicId; 85] = [
         RelicId::PaleWick,
         RelicId::KeepersLantern,
         RelicId::RustedSpur,
@@ -472,6 +490,12 @@ impl RelicId {
         RelicId::RainCatcher,
         RelicId::AmberGills,
         RelicId::HollowAcorn,
+        RelicId::PedlarsCoin,
+        RelicId::HagglersLamp,
+        RelicId::GraveRobbersHook,
+        RelicId::BoneChime,
+        RelicId::PressedPosy,
+        RelicId::HeirloomLocket,
         RelicId::PewterRod,
         RelicId::SaggingPlate,
         RelicId::CinderUrn,
@@ -615,6 +639,12 @@ impl RelicId {
             RelicId::RainCatcher => &rain_catcher::RainCatcher,
             RelicId::AmberGills => &amber_gills::AmberGills,
             RelicId::HollowAcorn => &hollow_acorn::HollowAcorn,
+            RelicId::PedlarsCoin => &pedlars_coin::PedlarsCoin,
+            RelicId::HagglersLamp => &hagglers_lamp::HagglersLamp,
+            RelicId::GraveRobbersHook => &grave_robbers_hook::GraveRobbersHook,
+            RelicId::BoneChime => &bone_chime::BoneChime,
+            RelicId::PressedPosy => &pressed_posy::PressedPosy,
+            RelicId::HeirloomLocket => &heirloom_locket::HeirloomLocket,
             RelicId::PewterRod => &pewter_rod::PewterRod,
             RelicId::SaggingPlate => &sagging_plate::SaggingPlate,
             RelicId::CinderUrn => &cinder_urn::CinderUrn,
@@ -647,6 +677,23 @@ impl RelicId {
 
     pub fn rarity(self) -> Rarity {
         self.def().rarity()
+    }
+
+    /// Whether Quick Play may offer it. Quick Play has no gold and no gray cards, so the
+    /// relics that give gold or gray cards, or make them cheaper, are left out.
+    pub fn offered_in_quick_play(self) -> bool {
+        !matches!(
+            self,
+            RelicId::PedlarsCoin
+                | RelicId::HagglersLamp
+                | RelicId::GraveRobbersHook
+                | RelicId::BoneChime
+                | RelicId::PressedPosy
+                | RelicId::HeirloomLocket
+                | RelicId::OilPurse
+                | RelicId::MerchantsLamp
+                | RelicId::TitheChest
+        )
     }
 
     /// Whose relic it is; `None` if every character can have it.

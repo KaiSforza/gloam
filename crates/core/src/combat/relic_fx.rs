@@ -2,7 +2,7 @@
 //! and making or moving random cards.
 
 use super::{Combat, CostUntil, MAX_HAND};
-use crate::card::{Card, CardDef, CardId, CardKind, CardRarity};
+use crate::card::{Card, CardDef, CardId, CardKind, CardRarity, gray_choice};
 use crate::event::{Combatant, Event};
 use crate::status::Status;
 
@@ -113,6 +113,16 @@ impl Combat {
             self.discard.push(card);
         }
         self.events.push(Event::CardAdded { card });
+        true
+    }
+
+    /// Bone Chime: a random gray card in your hand for this fight (in the discard pile if the
+    /// hand is full). It is only in the fight: the deck is not touched.
+    pub(crate) fn add_random_gray_card_to_hand(&mut self) -> bool {
+        let Some(id) = gray_choice(&mut self.rng_shuffle, 1).first().copied() else {
+            return false;
+        };
+        self.add_to_hand(id);
         true
     }
 

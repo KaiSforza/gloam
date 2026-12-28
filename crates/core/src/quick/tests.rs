@@ -330,3 +330,48 @@ fn an_old_run_without_a_mode_loads_as_normal() {
     let back: Run = serde_json::from_value(value).unwrap();
     assert_eq!(back.mode, RunMode::Normal);
 }
+
+#[test]
+fn quick_play_never_offers_gray_relics_or_the_gold_relics() {
+    use crate::ancient::{Gain, Tier};
+    use crate::relic::RelicId;
+    let banned = [
+        RelicId::PedlarsCoin,
+        RelicId::HagglersLamp,
+        RelicId::GraveRobbersHook,
+        RelicId::BoneChime,
+        RelicId::PressedPosy,
+        RelicId::HeirloomLocket,
+        RelicId::OilPurse,
+        RelicId::MerchantsLamp,
+        RelicId::TitheChest,
+    ];
+    for who in Character::ALL {
+        for n in 0..120u64 {
+            let mut r = Run::with_mode(Seed::from_bits(n), who, RunMode::Quick);
+            for ancient in Ancient::ALL {
+                r.ancient = ancient;
+                let mut rng = Seed::from_bits(n).stream(Stream::Events);
+                let offers = ancient.roll_offers(&r, &mut rng);
+                assert_eq!(offers.len(), 3, "{ancient:?} seed {n}: still a full offer");
+                for boon in offers {
+                    if let Gain::Relic(relic) = boon.gain {
+                        assert!(!banned.contains(&relic), "{ancient:?} seed {n}: {relic:?}");
+                    }
+                }
+            }
+        }
+    }
+    // They are all still offered in a normal run: only Quick Play leaves them out.
+    let r = Run::new(Seed::from_bits(1));
+    for relic in banned {
+        let offered = Ancient::ALL.iter().any(|a| {
+            [Tier::Gift, Tier::Bargain]
+                .into_iter()
+                .any(|t| a.pool(t).iter().any(|b| b.gain == Gain::Relic(relic)))
+        });
+        assert!(offered, "{relic:?} is in a pool");
+        assert!(!relic.offered_in_quick_play());
+    }
+    assert!(r.mode == RunMode::Normal);
+}

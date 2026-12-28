@@ -1350,11 +1350,28 @@ fn scripted(spec: &dyn CardSpec, up: u32, d: &mut CardDef) {
     }
 }
 
-/// A card as it sits in the deck: which card, and whether it is upgraded.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+/// A card as it sits in the deck: which card, whether it is upgraded, and whether a relic
+/// (Heirloom Locket) made it Innate for the run.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub struct CardRef {
     pub id: CardId,
     pub upgraded: bool,
+    /// Always in the opening hand, whatever the card says. Saves from before it existed
+    /// have none.
+    #[serde(default)]
+    pub innate: bool,
+}
+
+impl std::fmt::Debug for CardRef {
+    /// Without `innate` unless it is set, so a plain card prints as it always did.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mut s = f.debug_struct("CardRef");
+        s.field("id", &self.id).field("upgraded", &self.upgraded);
+        if self.innate {
+            s.field("innate", &self.innate);
+        }
+        s.finish()
+    }
 }
 
 impl CardRef {
@@ -1362,21 +1379,36 @@ impl CardRef {
         CardRef {
             id,
             upgraded: false,
+            innate: false,
         }
     }
 
     pub fn upgraded(id: CardId) -> CardRef {
-        CardRef { id, upgraded: true }
+        CardRef {
+            id,
+            upgraded: true,
+            innate: false,
+        }
     }
 
+    /// The card as it plays: Innate if it is by nature or by a relic.
     pub fn def(self) -> CardDef {
-        self.id.def_for(self.upgraded)
+        let mut def = self.id.def_for(self.upgraded);
+        def.innate |= self.innate;
+        def
     }
 
     /// Whether an upgrade would improve it: not if it already is, and never
     /// junk.
     pub fn upgradable(self) -> bool {
         !self.upgraded && !matches!(self.def().kind, CardKind::StatusCard | CardKind::Curse)
+    }
+
+    /// Whether the Heirloom Locket can make it Innate: not if it is already (by the card
+    /// or by the flag), and never junk.
+    pub fn can_be_made_innate(self) -> bool {
+        let def = self.def();
+        !def.innate && !matches!(def.kind, CardKind::StatusCard | CardKind::Curse)
     }
 
     /// Whether it can leave the deck (by removal or transforming). Eternal
@@ -1410,6 +1442,7 @@ impl Card {
         CardRef {
             id: self.id,
             upgraded: self.upgraded,
+            innate: false,
         }
     }
 }

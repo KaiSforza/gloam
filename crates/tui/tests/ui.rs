@@ -80,10 +80,22 @@ fn click_hit(app: &mut App, hit: Hit) {
     click(app, x, y);
 }
 
+/// Take the ancient's first boon. A gray card relic leaves a card choice (or a card to pick)
+/// waiting; that is not the point of the tests that only want to get to the map.
+fn take_first_boon(app: &mut App) {
+    key(app, KeyCode::Enter);
+    app.run.rewards = None;
+    app.run.innate_pending = 0;
+    app.picking = None;
+}
+
 /// Get through the ancient and into the first fight.
 fn into_fight(app: &mut App) {
     key(app, KeyCode::Enter); // ancient: first boon
     app.tick(view::PLANT_MS); // (with animations on, they plant their staff first)
+    app.run.rewards = None;
+    app.run.innate_pending = 0;
+    app.picking = None;
     assert_eq!(app.screen(), Screen::Map);
     // Whatever relic the ancient gave stays out of the way of the tests.
     app.run.relics.truncate(1);
@@ -135,7 +147,7 @@ fn the_ancient_screen_lists_the_boons() {
 #[test]
 fn the_map_shows_nodes_and_registers_the_available_ones() {
     let mut app = App::new(seed());
-    key(&mut app, KeyCode::Enter);
+    take_first_boon(&mut app);
     assert_eq!(app.screen(), Screen::Map);
     let text = render(&mut app);
     assert!(text.contains("Choose your path"), "{text}");
@@ -732,7 +744,7 @@ fn n_and_escape_cancel_the_quit() {
         key(&mut app, cancel);
         assert!(!app.quit && !app.confirm_quit, "{cancel:?}");
         // And the game carries on.
-        key(&mut app, KeyCode::Enter);
+        take_first_boon(&mut app);
         assert_eq!(app.screen(), Screen::Map);
     }
 }
@@ -809,7 +821,7 @@ fn the_quit_dialog_works_with_the_mouse() {
 #[test]
 fn clicking_outside_the_dialog_cancels_it_without_acting() {
     let mut app = App::new(seed());
-    key(&mut app, KeyCode::Enter);
+    take_first_boon(&mut app);
     ch(&mut app, 'q');
     render(&mut app);
     // Click right on a map node: the click only dismisses the dialog and
@@ -848,7 +860,7 @@ fn the_game_over_quit_entry_needs_no_confirmation() {
 #[test]
 fn the_deck_overlay_opens_and_closes() {
     let mut app = App::new(seed());
-    key(&mut app, KeyCode::Enter);
+    take_first_boon(&mut app);
     ch(&mut app, 'd');
     assert_eq!(app.overlay, Some(Overlay::Deck));
     let text = render(&mut app);
@@ -881,7 +893,7 @@ fn combat_overlay_shows_the_piles() {
 #[test]
 fn map_keys_choose_and_enter_a_node() {
     let mut app = App::new(seed());
-    key(&mut app, KeyCode::Enter);
+    take_first_boon(&mut app);
     let n = app.available_nodes().len();
     key(&mut app, KeyCode::Right);
     assert_eq!(app.cursor, 1.min(n - 1));
@@ -971,7 +983,7 @@ fn hovering_a_menu_entry_moves_the_cursor() {
 #[test]
 fn clicking_a_map_node_enters_it() {
     let mut app = App::new(seed());
-    key(&mut app, KeyCode::Enter);
+    take_first_boon(&mut app);
     render(&mut app);
     click_hit(&mut app, Hit::Node(1));
     assert_eq!(app.screen(), Screen::Combat);
@@ -1842,7 +1854,7 @@ fn a_hit_flashes_the_whole_figure_one_colour_and_the_unchosen_are_dim() {
 #[test]
 fn the_map_uses_box_drawing_for_its_lines() {
     let mut app = App::new(seed());
-    key(&mut app, KeyCode::Enter);
+    take_first_boon(&mut app);
     let text = render(&mut app);
     // Only the map block (left of the side panel, below the top bar).
     let map: String = text
@@ -1867,7 +1879,7 @@ fn the_map_uses_box_drawing_for_its_lines() {
 #[test]
 fn the_boss_is_a_wide_icon_and_the_ancient_stands_at_the_foot_of_the_map() {
     let mut app = App::new(seed());
-    key(&mut app, KeyCode::Enter);
+    take_first_boon(&mut app);
     let text = render(&mut app);
     let boss = app.run.map.boss();
     let region = app
@@ -6971,13 +6983,13 @@ fn the_relic_list_filters_by_rarity_and_ancient() {
     assert!(text.contains("[ ] Ancient"), "{text}");
     // Ancient relics only.
     press_filter(&mut app, 0, 4);
-    assert_eq!(app.library_len(), 26);
+    assert_eq!(app.library_len(), 32);
     let text = render(&mut app);
     assert!(text.contains("[✓] Ancient"), "{text}");
     assert!(!text.contains("Pale Wick"), "{text}");
     // Sethe's own relics.
     press_filter(&mut app, 2, 1);
-    assert_eq!(app.library_len(), 10);
+    assert_eq!(app.library_len(), 12);
     let text = render(&mut app);
     assert!(
         text.contains("Blood Ledger") && !text.contains("Oil Purse"),
@@ -7716,6 +7728,7 @@ fn quick_play_spoils_show_no_gold() {
         gold: None,
         cards: Some(vec![CardRef::from(card)]),
         extra_cards: None,
+        then_cards: None,
         relic: None,
         incense: None,
     });
@@ -7806,6 +7819,7 @@ fn taking_another_offer_never_opens_stray_rewards() {
         gold: None,
         cards: Some(vec![CardRef::from(card)]),
         extra_cards: None,
+        then_cards: None,
         relic: None,
         incense: None,
     });
@@ -7954,4 +7968,68 @@ fn a_card_that_needs_a_free_slot_or_an_incense_says_so_and_not_energy() {
         "{log:?}"
     );
     assert!(log.iter().all(|l| !l.contains("energy")), "{log:?}");
+}
+
+#[test]
+fn the_heirloom_locket_asks_for_a_card_and_will_not_be_put_off() {
+    use gloam_core::ancient::{Boon, Gain};
+    use gloam_core::relic::RelicId;
+    let mut app = App::new(seed());
+    app.run.offers = vec![Boon::gift(Gain::Relic(RelicId::HeirloomLocket))];
+    key(&mut app, KeyCode::Enter);
+    app.tick(view::PLANT_MS);
+    assert!(app.picking.is_some(), "the card picker opens by itself");
+    let text = render(&mut app);
+    assert!(text.contains("Make which card Innate?"), "{text}");
+    // Esc and a right click do not close it, and say why.
+    key(&mut app, KeyCode::Esc);
+    assert!(app.picking.is_some());
+    assert!(app.notice.as_deref().is_some_and(|n| n.contains("Locket")));
+    mouse(&mut app, MouseEventKind::Down(MouseButton::Right), 10, 10);
+    assert!(app.picking.is_some());
+    // Choosing a card closes it and marks that card.
+    key(&mut app, KeyCode::Enter);
+    assert!(app.picking.is_none());
+    assert_eq!(app.run.innate_pending, 0);
+    assert_eq!(app.run.deck.iter().filter(|c| c.innate).count(), 1);
+    assert!(app.run.deck[0].innate);
+    assert_eq!(app.screen(), Screen::Map);
+    // The deck shows it as Innate.
+    ch(&mut app, 'd');
+    let text = render(&mut app);
+    assert!(text.contains("Innate"), "{text}");
+}
+
+#[test]
+fn the_locket_picker_dims_junk_has_no_back_and_ignores_a_dimmed_card() {
+    use gloam_core::ancient::{Boon, Gain};
+    use gloam_core::card::CardRef;
+    use gloam_core::relic::RelicId;
+    let mut app = App::new(seed());
+    app.run.deck.insert(0, CardRef::new(CardId::Doubt));
+    app.run.offers = vec![Boon::gift(Gain::Relic(RelicId::HeirloomLocket))];
+    key(&mut app, KeyCode::Enter);
+    app.tick(view::PLANT_MS);
+    assert!(app.picking.is_some());
+    render(&mut app);
+    assert!(
+        !app.hits
+            .iter()
+            .any(|h| h.hit == Hit::Choice(app.run.deck.len())),
+        "no Back button"
+    );
+    assert_eq!(app.entries().len(), app.run.deck.len(), "no Back entry");
+    assert!(!app.entries()[0].enabled, "the Doubt is dimmed");
+    assert!(app.entries()[1].enabled);
+    // Card 0 is the Doubt: a no-op with a notice, and the pick stays owed.
+    app.cursor = 0;
+    key(&mut app, KeyCode::Enter);
+    assert!(app.picking.is_some());
+    assert_eq!(app.run.innate_pending, 1);
+    assert!(app.notice.is_some());
+    assert!(!app.run.deck[0].innate);
+    app.cursor = 1;
+    key(&mut app, KeyCode::Enter);
+    assert!(app.run.deck[1].innate);
+    assert_eq!(app.run.innate_pending, 0);
 }

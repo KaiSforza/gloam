@@ -423,6 +423,9 @@ pub enum Pick {
     Event(usize),
     /// A card of the deck for a Quick Play shop offer (index into its offers).
     QuickOffer(usize),
+    /// The card the Heirloom Locket makes Innate. It can't be put off: nothing else moves
+    /// until a card is chosen.
+    Innate,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -593,6 +596,7 @@ impl Entry {
 pub fn run_error_text(e: RunError) -> &'static str {
     match e {
         RunError::BoonPending => "Choose a boon first.",
+        RunError::InnatePending => "Choose a card for the Heirloom Locket first.",
         RunError::NoBoonPending => "There is nothing to choose.",
         RunError::RewardsPending => "Claim or leave your rewards first.",
         RunError::NothingToClaim => "That is already taken.",
@@ -1294,6 +1298,10 @@ impl App {
             Screen::Combat
         } else if !self.run.offers.is_empty() {
             Screen::Ancient
+        } else if self.picking == Some(Pick::Innate) {
+            // The Locket's card is picked from the deck like an event option's is: the
+            // picker is all there is to see until it is done.
+            Screen::Event
         } else if self.run.rewards.is_some() && self.rewards_open {
             Screen::Rewards
         } else if self.run.pool_pending() {
@@ -1321,6 +1329,12 @@ impl App {
         }
         if self.combat.is_some() || self.run.dead || !self.run.offers.is_empty() {
             return;
+        }
+        // The Heirloom Locket waits for a card.
+        if self.run.innate_pending > 0 && self.picking.is_none() {
+            self.picking = Some(Pick::Innate);
+            self.pick_preview = None;
+            self.cursor = 0;
         }
         if matches!(
             self.run.room,
@@ -1395,14 +1409,21 @@ impl App {
                         )
                         .enabled(false);
                     }
+                    if self.picking == Some(Pick::Innate) && !card.can_be_made_innate() {
+                        return Entry::new(Choice::Pick(i), title, "Already Innate, or only junk.")
+                            .enabled(false);
+                    }
                     Entry::new(Choice::Pick(i), title, def.description()).color(color)
                 })
                 .collect();
-            v.push(Entry::new(
-                Choice::BackFromPick,
-                "Back",
-                "Choose something else.",
-            ));
+            // The Locket's pick can't be put off: no Back.
+            if self.picking != Some(Pick::Innate) {
+                v.push(Entry::new(
+                    Choice::BackFromPick,
+                    "Back",
+                    "Choose something else.",
+                ));
+            }
             return v;
         }
         match self.screen() {
@@ -2082,8 +2103,13 @@ impl App {
                     Some(Pick::RestUpgrade) => self.run.rest_upgrade(i).map(|_| ()),
                     Some(Pick::ShopRemoval) => self.run.buy_removal(i).map(|_| ()),
                     Some(Pick::Event(option)) => self.run.event_pick(option, i),
+                    Some(Pick::Innate) => self.run.choose_innate(i),
                     None => Ok(()),
                 }
+            }
+            Choice::BackFromPick if self.picking == Some(Pick::Innate) => {
+                self.notice = Some(run_error_text(RunError::InnatePending).to_string());
+                Ok(())
             }
             Choice::BackFromPick => {
                 self.picking = None;
@@ -2463,6 +2489,7 @@ impl App {
                 .map(|&id| CardRef {
                     id,
                     upgraded: self.library.upgraded,
+                    innate: false,
                 })
                 .collect(),
         )
@@ -2693,6 +2720,7 @@ impl App {
     /// What the card being picked from the deck is for.
     pub fn pick_kind(&self) -> Option<PickKind> {
         match self.picking? {
+            Pick::Innate => None,
             Pick::RestUpgrade => Some(PickKind::Upgrade),
             Pick::ShopRemoval => Some(PickKind::Remove),
             Pick::QuickOffer(offer) => match &self.run.room {
@@ -3195,6 +3223,9 @@ impl App {
             KeyCode::Home => self.cursor = 0,
             KeyCode::End => self.cursor = back,
             KeyCode::Enter | KeyCode::Char(' ') => self.activate_cursor(),
+            KeyCode::Esc if self.picking == Some(Pick::Innate) => {
+                self.notice = Some(run_error_text(RunError::InnatePending).to_string());
+            }
             KeyCode::Esc => {
                 self.picking = None;
                 self.cursor = 0;
@@ -3422,6 +3453,8 @@ impl App {
                     ui.cancel_targeting();
                 } else if let Some(i) = self.pick_preview.take() {
                     self.cursor = i;
+                } else if self.picking == Some(Pick::Innate) {
+                    self.notice = Some(run_error_text(RunError::InnatePending).to_string());
                 } else if self.picking.take().is_some() {
                     self.cursor = 0;
                 }

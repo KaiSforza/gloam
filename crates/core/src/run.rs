@@ -9,7 +9,7 @@
 //! the player enters the next room (or act), which forfeits what is left.
 
 use crate::ancient::{Ancient, Boon, Cost, Gain, percent_of};
-use crate::card::{CardId, CardKind, CardRef};
+use crate::card::{CardId, CardKind, CardRef, gray_choice};
 use crate::character::Character;
 use crate::combat::{Combat, Phase};
 use crate::encounter::{EASY_FLOORS, EncounterId};
@@ -71,6 +71,8 @@ pub enum RunError {
     Unavailable,
     /// That option works on a card from your deck: choose one.
     NeedsCard,
+    /// The Heirloom Locket is waiting for a card to make Innate.
+    InnatePending,
     /// All three incense slots are taken: discard one first.
     IncenseFull,
     /// There is no incense in that slot.
@@ -151,6 +153,10 @@ pub struct Run {
     /// Quick Play: the cards on offer before the first stop. Empty once confirmed.
     #[serde(default)]
     pub quick_pool: Vec<CardId>,
+    /// Cards still to be made Innate (Heirloom Locket): each waits for the player to pick
+    /// one from the deck.
+    #[serde(default)]
+    pub innate_pending: u32,
 }
 
 /// The kind of run: the full three acts, or the short Quick Play route.
@@ -205,6 +211,7 @@ impl Run {
             won: false,
             mode,
             quick_pool: Vec::new(),
+            innate_pending: 0,
         };
         run.begin_act();
         if mode == RunMode::Quick {
@@ -332,6 +339,9 @@ impl Run {
         if !self.offers.is_empty() {
             return Err(RunError::BoonPending);
         }
+        if self.innate_pending > 0 {
+            return Err(RunError::InnatePending);
+        }
         if !self.act_complete {
             return Err(RunError::ActNotComplete);
         }
@@ -365,6 +375,9 @@ impl Run {
         if !self.offers.is_empty() {
             return Err(RunError::BoonPending);
         }
+        if self.innate_pending > 0 {
+            return Err(RunError::InnatePending);
+        }
         if self.pool_pending() {
             return Err(RunError::PoolPending);
         }
@@ -393,6 +406,7 @@ impl Run {
                         gold: None,
                         cards: None,
                         extra_cards: None,
+                        then_cards: None,
                         relic: Some(relic),
                         incense: None,
                     },
@@ -401,6 +415,7 @@ impl Run {
                         gold: Some(TREASURE_GOLD),
                         cards: None,
                         extra_cards: None,
+                        then_cards: None,
                         relic: None,
                         incense: None,
                     },
@@ -434,12 +449,21 @@ impl Run {
                 let mut rng = self
                     .seed
                     .stream_n(Stream::Shop, self.act * 1000 + id as u32);
+                let lamp = self.relics.contains(&RelicId::HagglersLamp);
+                let (gray_slots, gray_discount) = if lamp {
+                    (
+                        crate::relic::hagglers_lamp::GRAY_SLOTS,
+                        crate::relic::hagglers_lamp::GRAY_DISCOUNT_PCT,
+                    )
+                } else {
+                    (crate::shop::GRAY_SLOTS, 0)
+                };
                 Room::Shop(Shop::roll(
                     self.character,
                     &self.relics,
                     self.removals,
-                    crate::shop::GRAY_SLOTS,
-                    0,
+                    gray_slots,
+                    gray_discount,
                     &mut rng,
                 ))
             }
@@ -478,6 +502,9 @@ impl Run {
         }
         if !self.offers.is_empty() {
             return Err(RunError::BoonPending);
+        }
+        if self.innate_pending > 0 {
+            return Err(RunError::InnatePending);
         }
         if self.room.is_some() {
             return Err(RunError::RoomPending);
@@ -728,6 +755,7 @@ impl Run {
                     gold: None,
                     cards: Some(offer.cards).filter(|c| !c.is_empty()),
                     extra_cards: None,
+                    then_cards: None,
                     relic: None,
                     incense: None,
                 });
@@ -846,11 +874,65 @@ impl Run {
                     gold: None,
                     cards: Some(maybe_upgraded_at(cards, odds.upgraded_percent, &mut rng)),
                     extra_cards: None,
+                    then_cards: None,
                     relic: None,
                     incense: None,
                 });
             }
         }
+    }
+
+    /// Offer a pick of [`CARD_CHOICES`] distinct gray cards as a cards-only reward, the way
+    /// a card choice from an ancient arrives. Does nothing and returns `false` if rewards
+    /// are already waiting or there is no gray card to offer.
+    pub fn offer_gray_choice(&mut self) -> bool {
+        if self.rewards.is_some() {
+            return false;
+        }
+        self.queue_gray_choice()
+    }
+
+    /// Add a pick of CARD_CHOICES distinct gray cards to the rewards: on its own if
+    /// nothing waits, otherwise behind the card choices already there. False if there is
+    /// no gray card to offer.
+    pub(crate) fn queue_gray_choice(&mut self) -> bool {
+        // What has happened so far keys the roll, so two offers in a run differ.
+        let mut rng = self.seed.stream_n(
+            Stream::Rewards,
+            60_000 + self.history.len() as u32 + self.fights,
+        );
+        let cards: Vec<CardRef> = gray_choice(&mut rng, CARD_CHOICES)
+            .into_iter()
+            .map(CardRef::new)
+            .collect();
+        if cards.is_empty() {
+            return false;
+        }
+        let rewards = self.rewards.get_or_insert(Rewards {
+            gold: None,
+            cards: None,
+            extra_cards: None,
+            then_cards: None,
+            relic: None,
+            incense: None,
+        });
+        rewards.push_card_choice(cards);
+        true
+    }
+
+    /// Make the deck card at `deck_index` Innate for the rest of the run, using up one of
+    /// the picks Heirloom Locket gave.
+    pub fn choose_innate(&mut self, deck_index: usize) -> Result<(), RunError> {
+        if self.innate_pending == 0 {
+            return Err(RunError::NothingToClaim);
+        }
+        let card = self.deck.get_mut(deck_index).ok_or(RunError::BadChoice)?;
+        if !card.can_be_made_innate() {
+            return Err(RunError::BadChoice);
+        }
+        card.innate = true;
+        self.innate_pending -= 1;
+        Ok(())
     }
 
     pub(crate) fn gain_max_hp(&mut self, n: i32) {
@@ -910,6 +992,9 @@ impl Run {
         }
         if !self.offers.is_empty() {
             return Err(RunError::BoonPending);
+        }
+        if self.innate_pending > 0 {
+            return Err(RunError::InnatePending);
         }
         if self.rewards.is_some() {
             return Err(RunError::RewardsPending);
@@ -1020,6 +1105,11 @@ impl Run {
                             .filter(|p| !p.is_empty());
                 }
                 self.rewards = Some(rewards);
+                if kind == RoomKind::Elite {
+                    for relic in self.relics.clone() {
+                        relic.def().on_elite_won(self);
+                    }
+                }
                 // The run is won with the last boss, and (for now) there is nothing
                 // past it to spend rewards on.
                 if self.won {

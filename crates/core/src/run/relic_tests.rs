@@ -187,6 +187,7 @@ fn card_choice(r: &mut Run) {
         gold: None,
         cards: Some(vec![CardRef::new(CardId::Cut)]),
         extra_cards: None,
+        then_cards: None,
         relic: None,
         incense: None,
     });
@@ -258,6 +259,7 @@ fn the_scribe_also_moves_a_second_choice_forward() {
         gold: None,
         cards: Some(vec![CardRef::new(CardId::Cut)]),
         extra_cards: Some(vec![CardRef::new(CardId::Sting)]),
+        then_cards: None,
         relic: None,
         incense: None,
     });
@@ -266,4 +268,301 @@ fn the_scribe_also_moves_a_second_choice_forward() {
         r.rewards.as_ref().unwrap().cards,
         Some(vec![CardRef::new(CardId::Sting)])
     );
+}
+
+// ---- the pick-1-of-3 gray reward ----------------------------------------
+
+#[test]
+fn offer_gray_choice_deals_three_distinct_gray_cards_as_a_cards_only_reward() {
+    let mut r = run();
+    assert!(r.offer_gray_choice());
+    let rw = r.rewards.clone().expect("a reward");
+    assert_eq!(rw.gold, None);
+    assert_eq!(rw.extra_cards, None);
+    assert_eq!(rw.relic, None);
+    assert_eq!(rw.incense, None);
+    let cards = rw.cards.expect("three cards");
+    assert_eq!(cards.len(), 3);
+    assert!(cards.iter().all(|c| c.id.is_gray() && !c.upgraded));
+    assert!(cards[0].id != cards[1].id && cards[0].id != cards[2].id && cards[1].id != cards[2].id);
+    // Taking one adds it to the deck.
+    let decks = r.deck.len();
+    r.claim_card(2).unwrap();
+    assert_eq!(r.deck.len(), decks + 1);
+    assert_eq!(*r.deck.last().unwrap(), cards[2]);
+    assert_eq!(r.rewards, None);
+}
+
+#[test]
+fn offer_gray_choice_does_nothing_while_rewards_are_waiting() {
+    let mut r = run();
+    card_choice(&mut r);
+    let before = r.rewards.clone();
+    assert!(!r.offer_gray_choice());
+    assert_eq!(r.rewards, before);
+}
+
+#[test]
+fn offer_gray_choice_is_the_same_for_the_same_run() {
+    let (mut a, mut b) = (run(), run());
+    a.offer_gray_choice();
+    b.offer_gray_choice();
+    assert_eq!(a.rewards, b.rewards);
+}
+
+// ---- the Ancient relics for gray cards -----------------------------------
+
+fn gray_ids(cards: &[CardRef]) -> bool {
+    cards.iter().all(|c| c.id.is_gray())
+}
+
+fn distinct(cards: &[CardRef]) -> bool {
+    cards
+        .iter()
+        .enumerate()
+        .all(|(i, c)| cards[i + 1..].iter().all(|d| d.id != c.id))
+}
+
+fn won_fight_of(r: &mut Run, kind: RoomKind) {
+    let mut c = r.start_combat(&[EnemyKind::MireLeech]).unwrap();
+    c.phase = Phase::Won;
+    r.finish_combat(&c, kind);
+}
+
+#[test]
+fn pedlars_coin_offers_three_distinct_gray_cards_on_pickup() {
+    let mut r = run();
+    assert_eq!(r.rewards, None);
+    r.gain_relic(RelicId::PedlarsCoin);
+    let cards = r.rewards.as_ref().unwrap().cards.clone().unwrap();
+    assert_eq!(cards.len(), 3);
+    assert!(gray_ids(&cards) && distinct(&cards), "{cards:?}");
+}
+
+#[test]
+fn pedlars_coin_adds_the_chosen_gray_card_to_the_deck() {
+    let mut r = run();
+    r.gain_relic(RelicId::PedlarsCoin);
+    let cards = r.rewards.as_ref().unwrap().cards.clone().unwrap();
+    let decks = r.deck.len();
+    r.claim_card(1).unwrap();
+    assert_eq!(r.deck.len(), decks + 1);
+    assert_eq!(*r.deck.last().unwrap(), cards[1]);
+    assert_eq!(r.rewards, None);
+}
+
+#[test]
+fn grave_robbers_hook_offers_three_gray_cards_after_an_elite_but_not_a_normal_fight() {
+    let mut r = run();
+    r.gain_relic(RelicId::GraveRobbersHook);
+    won_fight_of(&mut r, RoomKind::Normal);
+    let rw = r.rewards.clone().unwrap();
+    let all: Vec<CardRef> = [rw.cards, rw.extra_cards, rw.then_cards]
+        .into_iter()
+        .flatten()
+        .flatten()
+        .collect();
+    assert!(
+        all.iter().all(|c| !c.id.is_gray()),
+        "a normal fight: {all:?}"
+    );
+    r.leave_rewards();
+
+    won_fight_of(&mut r, RoomKind::Elite);
+    let rw = r.rewards.clone().unwrap();
+    assert!(
+        !gray_ids(rw.cards.as_ref().unwrap()),
+        "the usual choice first"
+    );
+    let gray = rw
+        .extra_cards
+        .clone()
+        .expect("the gray choice waits behind it");
+    assert_eq!(gray.len(), 3);
+    assert!(gray_ids(&gray) && distinct(&gray), "{gray:?}");
+    // Skipping the usual choice brings the gray one forward.
+    r.skip_cards().unwrap();
+    assert_eq!(r.rewards.as_ref().unwrap().cards, Some(gray.clone()));
+    let decks = r.deck.len();
+    r.claim_card(0).unwrap();
+    assert_eq!(r.deck.len(), decks + 1);
+    assert_eq!(*r.deck.last().unwrap(), gray[0]);
+}
+
+#[test]
+fn grave_robbers_hook_gives_nothing_extra_after_a_boss() {
+    let mut r = run();
+    r.gain_relic(RelicId::GraveRobbersHook);
+    won_fight_of(&mut r, RoomKind::Boss);
+    let rw = r.rewards.clone().expect("rewards");
+    assert!(rw.extra_cards.is_none() && rw.then_cards.is_none());
+}
+
+#[test]
+fn grave_robbers_hook_waits_behind_wide_looms_second_choice_instead_of_replacing_it() {
+    let mut r = run();
+    r.gain_relic(RelicId::GraveRobbersHook);
+    r.gain_relic(RelicId::WideLoom);
+    won_fight_of(&mut r, RoomKind::Normal);
+    r.leave_rewards();
+    // The second fight: the Loom adds a choice, and the elite's gray one follows both.
+    won_fight_of(&mut r, RoomKind::Elite);
+    let rw = r.rewards.clone().unwrap();
+    let (first, second, third) = (
+        rw.cards.clone().unwrap(),
+        rw.extra_cards.clone().expect("the Loom's choice"),
+        rw.then_cards.clone().expect("the gray choice"),
+    );
+    assert!(!gray_ids(&first) && !gray_ids(&second));
+    assert!(gray_ids(&third) && third.len() == 3);
+    r.skip_cards().unwrap();
+    assert_eq!(r.rewards.as_ref().unwrap().cards, Some(second));
+    r.skip_cards().unwrap();
+    assert_eq!(r.rewards.as_ref().unwrap().cards, Some(third));
+}
+
+#[test]
+fn a_bone_chime_card_is_never_added_to_the_deck() {
+    let mut r = run();
+    r.gain_relic(RelicId::BoneChime);
+    let before = r.deck.clone();
+    let c = r.start_combat(&[EnemyKind::MireLeech]).unwrap();
+    assert_eq!(
+        c.hand.iter().filter(|x| x.id.is_gray()).count(),
+        1,
+        "it is in the fight"
+    );
+    let mut c = c;
+    c.phase = Phase::Won;
+    r.finish_combat(&c, RoomKind::Normal);
+    assert_eq!(r.deck, before, "and gone from the run afterwards");
+}
+
+#[test]
+fn heirloom_locket_marks_a_deck_card_innate_and_it_is_in_the_opening_hand_every_fight() {
+    let mut r = run();
+    // Without the locket the card is not always in the opening hand.
+    let missed = (0..12).any(|_| {
+        let c = r.start_combat(&[EnemyKind::MireLeech]).unwrap();
+        !c.hand.iter().any(|x| x.uid == 3)
+    });
+    assert!(
+        missed,
+        "card 3 is not in the opening hand every time already"
+    );
+
+    let mut r = run();
+    r.gain_relic(RelicId::HeirloomLocket);
+    assert_eq!(r.innate_pending, 1);
+    assert!(r.deck.iter().all(|c| !c.innate));
+    // The fight waits for the pick.
+    assert_eq!(
+        r.start_combat(&[EnemyKind::MireLeech]).err(),
+        Some(RunError::InnatePending)
+    );
+    assert_eq!(r.choose_innate(99), Err(RunError::BadChoice));
+    assert_eq!(r.innate_pending, 1, "a bad pick keeps the locket's pick");
+    r.choose_innate(3).unwrap();
+    assert_eq!(r.innate_pending, 0);
+    assert_eq!(r.deck.iter().filter(|c| c.innate).count(), 1);
+    assert!(r.deck[3].innate);
+    for fight in 0..12 {
+        let c = r.start_combat(&[EnemyKind::MireLeech]).unwrap();
+        assert!(c.hand.iter().any(|x| x.uid == 3), "fight {fight}");
+    }
+    assert_eq!(r.choose_innate(3), Err(RunError::NothingToClaim));
+}
+
+#[test]
+fn heirloom_locket_shows_the_card_as_innate() {
+    let mut r = run();
+    r.gain_relic(RelicId::HeirloomLocket);
+    assert!(!r.deck[3].def().innate);
+    r.choose_innate(3).unwrap();
+    assert!(r.deck[3].def().innate);
+    assert!(r.deck[3].def().description().contains("Innate"));
+}
+
+#[test]
+fn heirloom_locket_innate_survives_save_and_load() {
+    let mut r = run();
+    r.gain_relic(RelicId::HeirloomLocket);
+    r.choose_innate(4).unwrap();
+    let saved = serde_json::to_string(&r).unwrap();
+    let mut loaded: Run = serde_json::from_str(&saved).unwrap();
+    assert!(loaded.deck[4].innate);
+    assert_eq!(loaded.deck.iter().filter(|c| c.innate).count(), 1);
+    assert_eq!(loaded.innate_pending, 0);
+    let c = loaded.start_combat(&[EnemyKind::MireLeech]).unwrap();
+    assert!(c.hand.iter().any(|x| x.uid == 4));
+    // A save written before the locket picks still waiting for one.
+    let mut waiting = run();
+    waiting.gain_relic(RelicId::HeirloomLocket);
+    let back: Run = serde_json::from_str(&serde_json::to_string(&waiting).unwrap()).unwrap();
+    assert_eq!(back.innate_pending, 1);
+}
+
+#[test]
+fn a_save_from_before_the_locket_still_loads() {
+    let r = run();
+    let mut value = serde_json::to_value(&r).unwrap();
+    let obj = value.as_object_mut().unwrap();
+    obj.remove("innate_pending");
+    for card in obj.get_mut("deck").unwrap().as_array_mut().unwrap() {
+        card.as_object_mut().unwrap().remove("innate");
+    }
+    let loaded: Run = serde_json::from_value(value).unwrap();
+    assert_eq!(loaded.innate_pending, 0);
+    assert!(loaded.deck.iter().all(|c| !c.innate));
+}
+
+#[test]
+fn an_upgraded_innate_card_stays_innate() {
+    let mut r = run();
+    r.gain_relic(RelicId::HeirloomLocket);
+    r.choose_innate(0).unwrap();
+    r.room = Some(Room::Rest);
+    r.rest_upgrade(0).unwrap();
+    assert!(r.deck[0].upgraded && r.deck[0].innate);
+}
+
+#[test]
+fn heirloom_locket_refuses_junk_innate_cards_and_marked_cards_and_keeps_the_pick() {
+    let mut r = run();
+    r.deck = vec![
+        CardRef::new(CardId::Doubt),
+        CardRef::new(CardId::Ambush),
+        CardRef::new(CardId::Cut),
+        CardRef::new(CardId::Shroud),
+    ];
+    r.gain_relic(RelicId::HeirloomLocket);
+    assert_eq!(r.innate_pending, 1);
+    assert_eq!(r.choose_innate(0), Err(RunError::BadChoice), "a curse");
+    assert_eq!(
+        r.choose_innate(1),
+        Err(RunError::BadChoice),
+        "innate already"
+    );
+    assert_eq!(r.innate_pending, 1);
+    r.choose_innate(2).unwrap();
+    assert_eq!(r.innate_pending, 0);
+    // A card already marked can't take a second Locket.
+    r.innate_pending = 1;
+    assert_eq!(
+        r.choose_innate(2),
+        Err(RunError::BadChoice),
+        "marked already"
+    );
+    assert_eq!(r.innate_pending, 1);
+    assert!(r.deck.iter().filter(|c| c.innate).count() == 1);
+}
+
+#[test]
+fn heirloom_locket_with_nothing_to_mark_does_not_block_the_run() {
+    let mut r = run();
+    r.deck = vec![CardRef::new(CardId::Doubt), CardRef::new(CardId::Ambush)];
+    r.gain_relic(RelicId::HeirloomLocket);
+    assert!(r.relics.contains(&RelicId::HeirloomLocket));
+    assert_eq!(r.innate_pending, 0);
+    assert!(r.start_combat(&[EnemyKind::MireLeech]).is_ok());
 }

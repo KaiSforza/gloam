@@ -536,6 +536,11 @@ fn same_seed_same_run() {
     assert_eq!(a.relics, b.relics);
     assert_eq!(a.deck, b.deck);
     assert_eq!((a.hp, a.max_hp, a.gold), (b.hp, b.max_hp, b.gold));
+    // A boon may leave a choice waiting (a gray card, a card for the Locket): leave it.
+    for r in [&mut a, &mut b] {
+        r.rewards = None;
+        r.innate_pending = 0;
+    }
     let ca = a.start_combat(&[EnemyKind::RotHound]).unwrap();
     let cb = b.start_combat(&[EnemyKind::RotHound]).unwrap();
     assert_eq!(ca.hand, cb.hand);
@@ -1434,6 +1439,7 @@ fn everything_taken_or_bought_is_logged() {
             CardRef::new(CardId::Sting),
         ]),
         extra_cards: None,
+        then_cards: None,
         relic: Some(RelicId::QuietBell),
         incense: None,
     });
@@ -1455,6 +1461,7 @@ fn everything_taken_or_bought_is_logged() {
         gold: None,
         cards: Some(vec![CardRef::new(CardId::Cut)]),
         extra_cards: None,
+        then_cards: None,
         relic: None,
         incense: None,
     });
@@ -1736,4 +1743,41 @@ fn quick_play_pays_no_combat_gold() {
     q.finish_combat(&c, RoomKind::Normal);
     assert_eq!(q.rewards.as_ref().unwrap().gold, None);
     assert_eq!(q.gold, gold);
+}
+
+#[test]
+fn hagglers_lamp_makes_the_shop_stock_four_gray_cards_forty_percent_cheaper() {
+    let (plain, node) = run_before(NodeKind::Shop);
+    let mut lit = plain.clone();
+    lit.relics.push(RelicId::HagglersLamp);
+    let (mut plain, mut lit) = (plain, lit);
+    plain.enter_node(node).unwrap();
+    lit.enter_node(node).unwrap();
+    let (a, b) = (shop(&plain), shop(&lit));
+    assert_eq!(a.gray.len(), 2, "two gray cards without the lamp");
+    assert_eq!(b.gray.len(), 4, "four with it");
+    // The same cards come first, at 40% off (to the nearest 5).
+    for (x, y) in a.gray.iter().zip(&b.gray) {
+        assert_eq!(x.item, y.item);
+        let cut = (x.price * 60 / 100 + 2) / 5 * 5;
+        assert_eq!(y.price, cut, "{} -> {}", x.price, y.price);
+        assert!(y.price < x.price);
+    }
+    let ids: Vec<CardId> = b.gray.iter().map(|g| g.item.id).collect();
+    assert!(ids.iter().enumerate().all(|(i, id)| !ids[..i].contains(id)));
+    // Nothing else in the shop changes.
+    assert_eq!(a.cards, b.cards);
+    assert_eq!(a.relics, b.relics);
+    assert_eq!(a.incense, b.incense);
+}
+
+#[test]
+fn a_shop_after_the_lamp_is_bought_in_the_next_act_still_has_four() {
+    let (mut r, node) = run_before(NodeKind::Shop);
+    r.relics.push(RelicId::HagglersLamp);
+    r.enter_node(node).unwrap();
+    assert_eq!(shop(&r).gray.len(), 4);
+    r.gold = 10_000;
+    r.buy_gray(3).unwrap();
+    assert!(shop(&r).gray[3].sold);
 }

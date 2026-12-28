@@ -1200,6 +1200,8 @@ fn entry_text(app: &App) -> Vec<String> {
         out.push(format!(
             "Choose a card ({kind:?}); an upgrade shows first, choose again to confirm."
         ));
+    } else if app.picking == Some(crate::app::Pick::Innate) {
+        out.push("Make which card Innate? It is in your opening hand every fight.".into());
     }
     for (i, e) in entries.iter().enumerate() {
         out.extend(entry_line(i, e, app.run.gold));

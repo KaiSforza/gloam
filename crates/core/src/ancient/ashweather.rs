@@ -54,6 +54,7 @@ impl AncientSpec for Ashweather {
         vec![
             gift(G::Relic(RelicId::MendersAsh)),
             gift(G::Relic(RelicId::Weatherglass)),
+            gift(G::Relic(RelicId::PressedPosy)),
         ]
     }
     fn bargains(&self) -> Vec<Boon> {
@@ -63,6 +64,7 @@ impl AncientSpec for Ashweather {
             deal(G::Relic(RelicId::AshfallHourglass), C::HpPercent(25)),
             deal(G::Relic(RelicId::Hailstone), C::HpPercent(15)),
             deal(G::Relic(RelicId::Fogbank), C::MaxHpPercent(8)),
+            deal(G::Relic(RelicId::HeirloomLocket), C::MaxHpPercent(10)),
             Boon::intrinsic(RelicId::ChaliceOfRot),
             Boon::intrinsic(RelicId::AshCrown),
             Boon::intrinsic(RelicId::FurnaceDoor),

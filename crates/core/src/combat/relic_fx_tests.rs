@@ -358,3 +358,131 @@ fn an_ethereal_card_that_was_not_played_is_lost_at_the_end_of_the_turn() {
     c.apply(Action::EndTurn).unwrap();
     assert!(c.exhaust.iter().any(|x| x.uid == 1000));
 }
+
+// ---- gray card relics -------------------------------------------------
+
+fn gray_in_hand(c: &Combat) -> usize {
+    c.hand.iter().filter(|x| x.id.is_gray()).count()
+}
+
+fn play(c: &mut Combat, hand_index: usize) {
+    c.apply(Action::PlayCard {
+        hand_index,
+        target: None,
+    })
+    .unwrap();
+}
+
+#[test]
+fn bone_chime_adds_a_random_gray_card_to_the_opening_hand_for_that_fight_only() {
+    let deck = haunter_starter_deck();
+    let c = fight(&[RelicId::BoneChime]);
+    assert_eq!(gray_in_hand(&c), 1, "one gray card in the opening hand");
+    let all = c.hand.len() + c.draw.len() + c.discard.len();
+    assert_eq!(all, deck.len() + 1, "one more card than the deck holds");
+    // Without the chime there is none.
+    assert_eq!(gray_in_hand(&fight(&[])), 0);
+    // A different fight can bring a different card.
+    let seen: std::collections::HashSet<CardId> = (0..40)
+        .map(|n| {
+            Combat::with_character(
+                seed(),
+                n,
+                &deck,
+                80,
+                80,
+                &[LEECH],
+                &[RelicId::BoneChime],
+                Character::Haunter,
+            )
+            .hand
+            .iter()
+            .find(|x| x.id.is_gray())
+            .map(|x| x.id)
+            .expect("a gray card")
+        })
+        .collect();
+    assert!(seen.len() > 3, "random across fights: {seen:?}");
+}
+
+#[test]
+fn bone_chime_costs_one_draw_per_turn() {
+    let mut with = fight(&[RelicId::BoneChime]);
+    let mut without = fight(&[]);
+    // The opening hand: 5 cards drawn without it, 4 with it, plus the gray card.
+    assert_eq!(without.hand.len(), HAND_SIZE as usize);
+    assert_eq!(with.hand.len(), HAND_SIZE as usize - 1 + 1);
+    // Next turn it is still 1 fewer, and the gray card is not back in hand.
+    quiet_enemy(&mut with);
+    quiet_enemy(&mut without);
+    with.apply(Action::EndTurn).unwrap();
+    without.apply(Action::EndTurn).unwrap();
+    assert_eq!(without.hand.len(), HAND_SIZE as usize);
+    assert_eq!(with.hand.len(), HAND_SIZE as usize - 1);
+}
+
+#[test]
+fn bone_chime_with_a_full_hand_puts_the_card_in_the_discard() {
+    let mut c = fight(&[]);
+    c.hand = (0..MAX_HAND as u32).map(|i| card(i, CardId::Cut)).collect();
+    let discarded = c.discard.len();
+    c.take_events();
+    assert!(c.add_random_gray_card_to_hand());
+    assert_eq!(c.hand.len(), MAX_HAND);
+    assert_eq!(c.discard.len(), discarded + 1);
+    assert!(c.discard.last().unwrap().id.is_gray());
+    assert!(c.take_events().contains(&Event::HandFull));
+}
+
+#[test]
+fn pressed_posy_heals_5_on_the_first_gray_card_each_fight_only() {
+    let mut c = fight(&[RelicId::PressedPosy]);
+    c.player.energy = 10;
+    set_hand(
+        &mut c,
+        &[CardId::LastStand, CardId::StillWater, CardId::EchoChamber],
+    );
+    c.player.hp = 50;
+    play(&mut c, 0);
+    assert_eq!(c.player.hp, 55, "the first gray card heals 5");
+    play(&mut c, 0);
+    assert_eq!(c.player.hp, 55, "the second one does not");
+    // Not again on the next turn either.
+    quiet_enemy(&mut c);
+    c.apply(Action::EndTurn).unwrap();
+    set_hand(&mut c, &[CardId::EchoChamber]);
+    c.player.energy = 10;
+    play(&mut c, 0);
+    assert_eq!(c.player.hp, 55, "once per fight, not per turn");
+    // A new fight starts afresh.
+    let mut d = fight(&[RelicId::PressedPosy]);
+    d.player.energy = 10;
+    set_hand(&mut d, &[CardId::LastStand]);
+    d.player.hp = 40;
+    play(&mut d, 0);
+    assert_eq!(d.player.hp, 45);
+}
+
+#[test]
+fn pressed_posy_does_nothing_for_other_cards() {
+    let mut c = fight(&[RelicId::PressedPosy]);
+    c.player.energy = 10;
+    set_hand(&mut c, &[CardId::Shroud, CardId::Shroud, CardId::LastStand]);
+    c.player.hp = 50;
+    play(&mut c, 0);
+    play(&mut c, 0);
+    assert_eq!(c.player.hp, 50);
+    // The first gray card is still to come, and heals.
+    play(&mut c, 0);
+    assert_eq!(c.player.hp, 55);
+}
+
+#[test]
+fn pressed_posy_never_heals_past_max_hp() {
+    let mut c = fight(&[RelicId::PressedPosy]);
+    c.player.energy = 10;
+    set_hand(&mut c, &[CardId::LastStand]);
+    c.player.hp = 78;
+    play(&mut c, 0);
+    assert_eq!(c.player.hp, 80);
+}

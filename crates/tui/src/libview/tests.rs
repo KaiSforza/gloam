@@ -10,6 +10,7 @@ fn no_filter_shows_everything() {
         .map(|&id| CardRef {
             id,
             upgraded: false,
+            innate: false,
         })
         .collect();
     assert_eq!(CardFilter::default().apply(cards.clone()), cards);
@@ -58,10 +59,10 @@ fn relics_filter_by_rarity_belonging_and_ancient() {
     // Ancient rarity alone, then only those the Gravewarden offers.
     let mut v = RelicFilter::default();
     v.press(0, 4);
-    assert_eq!(v.apply().len(), 26);
+    assert_eq!(v.apply().len(), 32);
     v.press(2, 1);
     let got = v.apply();
-    assert_eq!(got.len(), 10);
+    assert_eq!(got.len(), 12);
     assert!(got.contains(&RelicId::BloodiedBanner));
     assert!(
         got.iter()
@@ -93,6 +94,7 @@ fn cards_filter_by_type_rarity_and_character() {
         .map(|&id| CardRef {
             id,
             upgraded: false,
+            innate: false,
         })
         .collect();
     let mut f = CardFilter::default();

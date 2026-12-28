@@ -225,6 +225,8 @@ pub struct Combat {
     pub(crate) plays: u32,
     /// Banked Ember has already saved a card.
     ember_spent: bool,
+    /// A gray card has been played this fight (Pressed Posy only answers the first).
+    gray_played: bool,
     /// HP you have lost in the enemy phase under way.
     enemy_phase_hp_lost: i32,
     /// Cards a relic made Ethereal for this fight (by uid).
@@ -391,11 +393,16 @@ impl Combat {
         let mut rng_ai = seed.stream_n(Stream::EnemyAi, fight_index);
         let mut rng_setup = seed.stream_n(Stream::Encounters, fight_index);
 
+        // Cards a relic made Innate for the run (Heirloom Locket), by uid.
+        let mut made_innate: Vec<u32> = Vec::new();
         let mut draw: Vec<Card> = deck
             .iter()
             .enumerate()
             .map(|(i, &c)| {
                 let c: CardRef = c.into();
+                if c.innate {
+                    made_innate.push(i as u32);
+                }
                 Card {
                     uid: i as u32,
                     id: c.id,
@@ -406,8 +413,9 @@ impl Combat {
         rng_shuffle.shuffle(&mut draw);
         // Innate cards go on top of the draw pile (the end of the vec), so
         // they are in the opening hand.
-        let (innate, mut rest): (Vec<Card>, Vec<Card>) =
-            draw.into_iter().partition(|c| c.def().innate);
+        let (innate, mut rest): (Vec<Card>, Vec<Card>) = draw
+            .into_iter()
+            .partition(|c| c.def().innate || made_innate.contains(&c.uid));
         rest.extend(innate);
         let draw = rest;
         let next_uid = deck.len() as u32;
@@ -482,6 +490,7 @@ impl Combat {
             temp_thorns: 0,
             plays: 0,
             ember_spent: false,
+            gray_played: false,
             enemy_phase_hp_lost: 0,
             ethereal_uids: Vec::new(),
             exhaust_uids: Vec::new(),
@@ -803,6 +812,9 @@ impl Combat {
             self.bonus_damage = power;
         }
         self.each_relic(|r, c| r.on_card_played(c, &def));
+        if card.id.is_gray() && !mem::replace(&mut self.gray_played, true) {
+            self.each_relic(|r, c| r.on_first_gray_card_played(c));
+        }
 
         self.card_killed = false;
         let repeats = if def.x_cost && def.x_repeats {

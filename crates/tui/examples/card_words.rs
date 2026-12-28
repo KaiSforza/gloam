@@ -10,7 +10,11 @@ fn main() {
     let mut words: BTreeMap<String, (usize, String)> = BTreeMap::new();
     for id in CardId::ALL {
         for upgraded in [false, true] {
-            let card = CardRef { id, upgraded };
+            let card = CardRef {
+                id,
+                upgraded,
+                innate: false,
+            };
             let text = card.def().description();
             for (keyword, piece) in split_keywords(&text) {
                 if keyword.is_some() {

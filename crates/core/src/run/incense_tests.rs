@@ -78,6 +78,7 @@ fn a_dropped_incense_is_claimed_into_a_slot() {
         gold: None,
         cards: None,
         extra_cards: None,
+        then_cards: None,
         relic: None,
         incense: Some(I::Venom),
     });
@@ -97,6 +98,7 @@ fn a_full_belt_leaves_the_drop_where_it_is_until_something_is_discarded() {
         gold: Some(10),
         cards: None,
         extra_cards: None,
+        then_cards: None,
         relic: None,
         incense: Some(I::Venom),
     });
@@ -116,6 +118,7 @@ fn claiming_with_no_drop_is_nothing_to_claim() {
         gold: Some(10),
         cards: None,
         extra_cards: None,
+        then_cards: None,
         relic: None,
         incense: None,
     });
