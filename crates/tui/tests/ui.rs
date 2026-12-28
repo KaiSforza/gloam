@@ -1164,7 +1164,15 @@ fn bot_step(app: &mut App) -> bool {
         }
         Screen::Combat => {
             let ui = app.combat.as_mut().unwrap();
-            if ui.is_over() || ui.targeting.is_some() || ui.offered().is_some() {
+            if ui.combat.phase == Phase::PickingIncense {
+                let slot = ui
+                    .combat
+                    .incense
+                    .iter()
+                    .position(|i| i.is_some_and(|i| i.reach() != gloam_core::incense::Reach::Ally))
+                    .unwrap_or(0);
+                ui.pick_incense(slot);
+            } else if ui.is_over() || ui.targeting.is_some() || ui.offered().is_some() {
                 key(app, KeyCode::Enter);
             } else {
                 let discarding = matches!(
@@ -7781,4 +7789,70 @@ fn etching_needle_picks_a_card_by_click() {
     let ui = app.combat.as_ref().unwrap();
     assert_eq!(ui.combat.phase, Phase::PlayerTurn);
     assert_eq!(ui.combat.cost_of(&ui.combat.hand[0]), 0);
+}
+
+#[test]
+fn second_breath_picks_an_incense_from_its_menu_and_keeps_it() {
+    use gloam_core::card::CardId;
+    use gloam_core::incense::IncenseId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::SecondBreath, CardId::Cut]);
+    let c = &mut app.combat.as_mut().unwrap().combat;
+    c.incense = [Some(IncenseId::Seedling), Some(IncenseId::Stone), None];
+    c.player.energy = 3;
+    app.combat.as_mut().unwrap().select(0);
+    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(
+        app.combat.as_ref().unwrap().combat.phase,
+        Phase::PickingIncense
+    );
+    let text = render(&mut app);
+    assert!(text.contains("Choose an incense"), "{text}");
+    // Esc and end turn do nothing.
+    key(&mut app, KeyCode::Esc);
+    ch(&mut app, 'e');
+    assert_eq!(
+        app.combat.as_ref().unwrap().combat.phase,
+        Phase::PickingIncense
+    );
+    // Seedling can't be picked: its menu's pick row is refused.
+    key(&mut app, KeyCode::F(1));
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(
+        app.combat.as_ref().unwrap().combat.phase,
+        Phase::PickingIncense
+    );
+    key(&mut app, KeyCode::Esc);
+    key(&mut app, KeyCode::F(2));
+    key(&mut app, KeyCode::Enter);
+    let ui = app.combat.as_ref().unwrap();
+    assert_eq!(ui.combat.phase, Phase::PlayerTurn);
+    assert_eq!(ui.combat.player.block, 14);
+    assert_eq!(ui.combat.incense[1], Some(IncenseId::Stone));
+}
+
+#[test]
+fn a_card_that_needs_a_free_slot_or_an_incense_says_so_and_not_energy() {
+    use gloam_core::card::CardId;
+    use gloam_core::incense::IncenseId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::Censer, CardId::SecondBreath]);
+    let c = &mut app.combat.as_mut().unwrap().combat;
+    c.player.energy = 3;
+    c.incense = [Some(IncenseId::Stone); 3];
+    c.incense[0] = Some(IncenseId::Seedling);
+    c.incense[1] = Some(IncenseId::Seedling);
+    c.incense[2] = Some(IncenseId::Seedling);
+    app.combat.as_mut().unwrap().play(0);
+    app.combat.as_mut().unwrap().play(1);
+    let log = &app.combat.as_ref().unwrap().log;
+    assert_eq!(
+        log.iter().filter(|l| l.contains("can't be played")).count(),
+        2,
+        "{log:?}"
+    );
+    assert!(log.iter().all(|l| !l.contains("energy")), "{log:?}");
 }

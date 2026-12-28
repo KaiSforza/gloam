@@ -323,11 +323,7 @@ impl CombatUi {
                     .push("! Mush must be alive to play that card.".into());
                 return;
             }
-            let why = if def.unplayable {
-                ActionError::Unplayable
-            } else {
-                ActionError::NotEnoughEnergy
-            };
+            let why = self.combat.unplayable_reason(hand_index);
             self.log.push(format!("! {}", action_error_text(why)));
             return;
         }
@@ -365,6 +361,10 @@ impl CombatUi {
         if matches!(self.combat.phase, Phase::PickingCard { .. }) {
             self.log
                 .push("! Choose a card in your hand first.".to_string());
+            return;
+        }
+        if self.combat.phase == Phase::PickingIncense {
+            self.log.push("! Choose an incense first.".to_string());
             return;
         }
         self.run(Action::EndTurn);
@@ -423,6 +423,12 @@ impl CombatUi {
             return;
         }
         self.run(Action::UseIncense { slot, target: None });
+    }
+
+    /// Pick the incense in `slot` while the game asks for one (Second Breath).
+    pub fn pick_incense(&mut self, slot: usize) {
+        self.targeting = None;
+        self.run(Action::PickIncense(slot));
     }
 
     /// Throw the incense in `slot` away unused.

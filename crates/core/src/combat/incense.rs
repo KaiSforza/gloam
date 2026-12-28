@@ -4,7 +4,7 @@ use super::{ActionError, Combat, CostUntil, Phase};
 use crate::card::{CardId, CardKind};
 use crate::character::Character;
 use crate::event::{Combatant, Event};
-use crate::incense::Reach;
+use crate::incense::{IncenseId, Reach};
 
 impl Combat {
     /// Burn the incense in `slot`, or throw it at `target`. Only on your turn.
@@ -16,29 +16,120 @@ impl Combat {
         if self.phase != Phase::PlayerTurn {
             return Err(ActionError::WrongPhase);
         }
+        self.fire_incense(slot, target, false)
+    }
+
+    /// Do what burning or throwing the incense in `slot` does, but keep it in its slot
+    /// (Second Breath). Only on your turn.
+    pub(super) fn use_incense_kept(
+        &mut self,
+        slot: usize,
+        target: Option<usize>,
+    ) -> Result<(), ActionError> {
+        if !matches!(self.phase, Phase::PlayerTurn | Phase::PickingIncense) {
+            return Err(ActionError::WrongPhase);
+        }
+        self.fire_incense(slot, target, true)
+    }
+
+    /// Whether Second Breath has something to use again: any incense but one aimed at
+    /// Mush.
+    pub(super) fn has_reusable_incense(&self) -> bool {
+        self.incense
+            .iter()
+            .flatten()
+            .any(|id| id.reach() != Reach::Ally)
+    }
+
+    /// Roll an incense for this character into the first free slot. `None` when all the
+    /// slots are full (or there is no character to roll for).
+    pub(crate) fn grant_incense(&mut self) -> Option<IncenseId> {
+        let character = self.character?;
+        let slot = self.incense.iter().position(Option::is_none)?;
+        let id = IncenseId::roll(character, &mut self.rng_shuffle);
+        self.incense[slot] = Some(id);
+        Some(id)
+    }
+
+    /// Ask the player to pick a held incense (Second Breath); a throw goes at `target`.
+    pub(crate) fn begin_incense_pick(&mut self, target: Option<usize>) {
+        if self.has_reusable_incense() {
+            self.incense_target = target;
+            self.phase = Phase::PickingIncense;
+        }
+    }
+
+    pub(super) fn pick_incense(&mut self, slot: usize) -> Result<(), ActionError> {
+        if self.phase != Phase::PickingIncense {
+            return Err(ActionError::WrongPhase);
+        }
         let id = self
             .incense
             .get(slot)
             .copied()
             .flatten()
             .ok_or(ActionError::NoIncense)?;
-        let thrown_at = match id.reach() {
+        // Seedling Incense is aimed at Mush: it can't be chosen.
+        if id.reach() == Reach::Ally {
+            return Err(ActionError::NoMush);
+        }
+        // The enemy the card was played on may have died since (an on-exhaust relic):
+        // a throw goes at the first living enemy instead, so the screen never dead-ends.
+        let target = self
+            .incense_target
+            .filter(|&e| self.enemies.get(e).is_some_and(|e| e.is_alive()))
+            .or_else(|| self.living_enemies().first().copied());
+        // Check the aim first, so a refusal leaves the pick screen up.
+        self.aim_incense(id, target)?;
+        self.incense_target = None;
+        // Fire first, then leave the screen: the effect may open another one.
+        self.use_incense_kept(slot, target)?;
+        if self.phase == Phase::PickingIncense {
+            self.phase = Phase::PlayerTurn;
+        }
+        Ok(())
+    }
+
+    /// Where `id` goes, or why it can't be used now.
+    fn aim_incense(
+        &self,
+        id: IncenseId,
+        target: Option<usize>,
+    ) -> Result<Option<usize>, ActionError> {
+        match id.reach() {
             Reach::Enemy => {
                 let enemy = target.ok_or(ActionError::NeedsTarget)?;
                 if !self.enemies.get(enemy).is_some_and(|e| e.is_alive()) {
                     return Err(ActionError::BadTarget);
                 }
-                Some(enemy)
+                Ok(Some(enemy))
             }
             Reach::Ally => {
                 if self.mush().is_none() {
                     return Err(ActionError::NoMush);
                 }
-                None
+                Ok(None)
             }
-            _ => None,
-        };
-        self.incense[slot] = None;
+            _ => Ok(None),
+        }
+    }
+
+    fn fire_incense(
+        &mut self,
+        slot: usize,
+        target: Option<usize>,
+        keep: bool,
+    ) -> Result<(), ActionError> {
+        let id = self
+            .incense
+            .get(slot)
+            .copied()
+            .flatten()
+            .ok_or(ActionError::NoIncense)?;
+        let thrown_at = self.aim_incense(id, target)?;
+        if !keep {
+            self.incense[slot] = None;
+        }
         self.events.push(Event::IncenseUsed {
             id,
             slot,

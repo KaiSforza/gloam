@@ -24,6 +24,7 @@ pub mod burn;
 pub mod burn_bright;
 pub mod cap;
 pub mod capstone;
+pub mod censer;
 pub mod chandelier;
 pub mod cinder_pass;
 pub mod cold_furnace;
@@ -87,6 +88,7 @@ pub mod ring_of_rot;
 pub mod root_cellar;
 pub mod root_stitch;
 pub mod rot_sling;
+pub mod second_breath;
 pub mod seed_bed;
 pub mod shroud;
 pub mod shuffle_step;
@@ -669,6 +671,13 @@ impl CardDef {
         })
     }
 
+    /// Whether the card has this custom effect.
+    pub(crate) fn has_custom(&self, which: &Custom) -> bool {
+        self.effects
+            .iter()
+            .any(|e| matches!(e, Effect::Custom(c, _) if c.name == which.name))
+    }
+
     /// Whether the card needs a chosen or implied enemy to do anything.
     pub fn needs_enemies(&self) -> bool {
         self.effects.iter().any(|e| {
@@ -876,6 +885,8 @@ pub enum CardId {
     BorrowedHand,
     EtchingNeedle,
     HiredKnife,
+    Censer,
+    SecondBreath,
     /// Test cards: not in any list.
     #[cfg(test)]
     ProbeEnergyNext,
@@ -898,7 +909,7 @@ pub enum CardId {
 }
 
 impl CardId {
-    pub const ALL: [CardId; 104] = [
+    pub const ALL: [CardId; 106] = [
         CardId::Cut,
         CardId::Shroud,
         CardId::Fade,
@@ -1003,16 +1014,20 @@ impl CardId {
         CardId::BorrowedHand,
         CardId::EtchingNeedle,
         CardId::HiredKnife,
+        CardId::Censer,
+        CardId::SecondBreath,
     ];
 
     /// The gray cards: no character, never in [`CardId::REWARD_POOL`]. Found in shops,
     /// Ancient relics and events.
-    pub const GRAY: [CardId; 5] = [
+    pub const GRAY: [CardId; 7] = [
         CardId::BloodPrice,
         CardId::Temper,
         CardId::BorrowedHand,
         CardId::EtchingNeedle,
         CardId::HiredKnife,
+        CardId::Censer,
+        CardId::SecondBreath,
     ];
 
     /// Cards that can appear as combat rewards and in shops: everything but
@@ -1204,6 +1219,8 @@ impl CardId {
             CardId::BorrowedHand => &borrowed_hand::BorrowedHand,
             CardId::EtchingNeedle => &etching_needle::EtchingNeedle,
             CardId::HiredKnife => &hired_knife::HiredKnife,
+            CardId::Censer => &censer::Censer,
+            CardId::SecondBreath => &second_breath::SecondBreath,
             #[cfg(test)]
             CardId::ProbeEnergyNext => &probe::ENERGY_NEXT,
             #[cfg(test)]

@@ -4,6 +4,7 @@
 //! happened. All randomness comes from the two RNG streams it owns.
 
 use crate::card::{Card, CardDef, CardId, CardKind, CardRef, CardTarget, Effect};
+use crate::card::{censer, second_breath};
 use crate::character::Character;
 use crate::effect::{CustomIntent, Script};
 use crate::enemy::{AiCtx, Enemy, EnemyKind, EnemyMove};
@@ -66,6 +67,8 @@ pub enum Phase {
     Choosing {
         choices: [CardId; 3],
     },
+    /// The player must pick a held incense to use again and keep (Second Breath).
+    PickingIncense,
     /// The player must pick one card in hand (Etching Needle).
     PickingCard {
         purpose: PickPurpose,
@@ -99,6 +102,8 @@ pub enum Action {
     },
     /// Pick the card at this hand index while the game asks for one (Etching Needle).
     PickCard(usize),
+    /// Pick the incense in this slot while the game asks for one (Second Breath).
+    PickIncense(usize),
     EndTurn,
 }
 
@@ -224,6 +229,8 @@ pub struct Combat {
     exhaust_uids: Vec<u32>,
     /// The cards on offer cost 0 this turn once taken (Borrowed Hand).
     offer_is_free: bool,
+    /// The enemy Second Breath was played on, for an incense that is thrown.
+    incense_target: Option<usize>,
     pub(crate) events: Vec<Event>,
 }
 
@@ -473,6 +480,7 @@ impl Combat {
             ethereal_uids: Vec::new(),
             exhaust_uids: Vec::new(),
             offer_is_free: false,
+            incense_target: None,
             events: Vec::new(),
         };
         c.each_relic(|r, c| r.on_combat_start(c));
@@ -532,8 +540,19 @@ impl Combat {
             })
     }
 
+    /// Why the card at `hand_index` can't be played right now, when `can_play` is false.
+    pub fn unplayable_reason(&self, hand_index: usize) -> ActionError {
+        match self.hand.get(hand_index) {
+            Some(c) if self.card_unplayable(&c.def()) => ActionError::Unplayable,
+            _ => ActionError::NotEnoughEnergy,
+        }
+    }
+
     fn card_unplayable(&self, def: &CardDef) -> bool {
-        def.unplayable || (def.requires_mush() && self.mush.is_none())
+        def.unplayable
+            || (def.requires_mush() && self.mush.is_none())
+            || (def.has_custom(&censer::GRANT) && self.incense.iter().all(Option::is_some))
+            || (def.has_custom(&second_breath::REUSE) && !self.has_reusable_incense())
     }
 
     /// What a card costs to play right now: its printed cost, plus what relics and
@@ -702,6 +721,7 @@ impl Combat {
             Action::DiscardIncense { slot } => self.discard_incense(slot)?,
             Action::ChooseCard { index } => self.choose_offered_card(index)?,
             Action::PickCard(index) => self.pick_card(index)?,
+            Action::PickIncense(slot) => self.pick_incense(slot)?,
             Action::EndTurn => self.end_turn()?,
         }
         Ok(mem::take(&mut self.events))

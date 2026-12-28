@@ -389,6 +389,16 @@ fn main() {
         if ui.is_over() {
             break;
         }
+        if ui.combat.phase == gloam_core::combat::Phase::PickingIncense {
+            let slot = ui
+                .combat
+                .incense
+                .iter()
+                .position(|i| i.is_some_and(|i| i.reach() != gloam_core::incense::Reach::Ally))
+                .unwrap_or(0);
+            ui.pick_incense(slot);
+            continue;
+        }
         let discarding = matches!(
             ui.combat.phase,
             gloam_core::combat::Phase::Discarding { .. }

@@ -852,6 +852,13 @@ fn mode_bar(ui: &CombatUi) -> Option<(String, Color)> {
             theme::BAD,
         ));
     }
+    if ui.combat.phase == Phase::PickingIncense {
+        return Some((
+            "  PICK   Choose an incense to use again and keep.   F1-F3 or click an incense  "
+                .to_string(),
+            theme::SELECT,
+        ));
+    }
     if let Phase::PickingCard {
         purpose: PickPurpose::CostCut { amount },
     } = ui.combat.phase

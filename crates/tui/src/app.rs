@@ -94,6 +94,8 @@ pub enum HoverTarget {
 pub enum IncenseAct {
     /// Burn it, or throw it (aimed at one enemy): in a fight, on your turn.
     Use,
+    /// Use it again and keep it, when a card asks for an incense (Second Breath).
+    Pick,
     /// Throw it away unused: any time but the enemies' turn.
     Discard,
     Back,
@@ -862,9 +864,15 @@ impl App {
         };
         let mut rows = Vec::new();
         if let Some(ui) = &self.combat {
-            let ready = ui.combat.phase == Phase::PlayerTurn
-                && (id.reach() != gloam_core::incense::Reach::Ally || ui.combat.mush().is_some());
-            rows.push((IncenseAct::Use, id.verb().to_string(), ready));
+            if ui.combat.phase == Phase::PickingIncense {
+                let ready = id.reach() != gloam_core::incense::Reach::Ally;
+                rows.push((IncenseAct::Pick, "Pick".to_string(), ready));
+            } else {
+                let ready = ui.combat.phase == Phase::PlayerTurn
+                    && (id.reach() != gloam_core::incense::Reach::Ally
+                        || ui.combat.mush().is_some());
+                rows.push((IncenseAct::Use, id.verb().to_string(), ready));
+            }
         }
         rows.push((
             IncenseAct::Discard,
@@ -915,6 +923,11 @@ impl App {
             IncenseAct::Use => {
                 if let Some(ui) = self.combat.as_mut() {
                     ui.use_incense(m.slot);
+                }
+            }
+            IncenseAct::Pick => {
+                if let Some(ui) = self.combat.as_mut() {
+                    ui.pick_incense(m.slot);
                 }
             }
             IncenseAct::Discard => match self.combat.as_mut() {

@@ -9,6 +9,7 @@
 
 use gloam_core::card::{CardKind, CardTarget};
 use gloam_core::combat::Phase;
+use gloam_core::incense::Reach;
 use gloam_core::rewards::RoomKind;
 use gloam_core::seed::Seed;
 use gloam_tui::app::{Preview, Screen};
@@ -101,6 +102,14 @@ fn play_run(mut g: Game, name: &str) {
                     Phase::Discarding { .. } => "discard 1".to_string(),
                     Phase::Choosing { .. } => "choose 1".to_string(),
                     Phase::PickingCard { .. } => "pick 1".to_string(),
+                    Phase::PickingIncense => {
+                        let slot = c
+                            .incense
+                            .iter()
+                            .position(|i| i.is_some_and(|i| i.reach() != Reach::Ally))
+                            .map_or(1, |s| s + 1);
+                        format!("pick {slot}")
+                    }
                     Phase::PlayerTurn => combat_move(c),
                 }
             }

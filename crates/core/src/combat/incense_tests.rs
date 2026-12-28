@@ -293,3 +293,210 @@ fn discarding_works_while_choosing_cards_to_discard_but_not_after_the_fight() {
         Err(ActionError::WrongPhase)
     );
 }
+
+// ---- Censer and Second Breath -------------------------------------------------
+
+fn with_hand(c: &mut Combat, cards: &[CardId]) {
+    c.hand.clear();
+    for id in cards {
+        c.add_to_hand(*id);
+    }
+    c.player.energy = 3;
+}
+
+fn play0(c: &mut Combat, target: Option<usize>) -> Result<Vec<Event>, ActionError> {
+    c.apply(Action::PlayCard {
+        hand_index: 0,
+        target,
+    })
+}
+
+#[test]
+fn censer_gives_a_random_incense_into_a_free_slot() {
+    let mut c = fight(Character::Haunter, &[LEECH], &[I::Stone]);
+    with_hand(&mut c, &[CardId::Censer]);
+    play0(&mut c, None).unwrap();
+    assert_eq!(c.incense[0], Some(I::Stone), "the held one stays put");
+    assert!(c.incense[1].is_some(), "the first free slot is filled");
+    assert!(c.incense[2].is_none(), "only one is given");
+    assert_eq!(c.exhaust.len(), 1, "Censer exhausts");
+    assert_eq!(c.phase, Phase::PlayerTurn);
+}
+
+#[test]
+fn censer_cannot_be_played_with_all_three_slots_full() {
+    let mut c = fight(
+        Character::Haunter,
+        &[LEECH],
+        &[I::Stone, I::Stone, I::Fervor],
+    );
+    with_hand(&mut c, &[CardId::Censer]);
+    assert!(!c.can_play(0));
+    assert_eq!(play0(&mut c, None), Err(ActionError::Unplayable));
+    assert_eq!(c.hand.len(), 1);
+    assert_eq!(c.player.energy, 3);
+    assert_eq!(c.grant_incense(), None);
+}
+
+#[test]
+fn censer_never_gives_another_characters_incense() {
+    for character in [Character::Haunter, Character::Witch] {
+        let mut c = fight(character, &[LEECH], &[]);
+        for _ in 0..80 {
+            c.incense = [None; SLOTS];
+            with_hand(&mut c, &[CardId::Censer]);
+            play0(&mut c, None).unwrap();
+            let id = c.incense[0].expect("one was given");
+            assert!(
+                id.character().is_none_or(|owner| owner == character),
+                "{character:?} was given {id:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn censer_upgraded_costs_0() {
+    let mut c = fight(Character::Haunter, &[LEECH], &[]);
+    with_hand(&mut c, &[CardId::Censer]);
+    assert_eq!(c.cost_of(&c.hand[0]), 1);
+    c.hand[0].upgraded = true;
+    assert_eq!(c.cost_of(&c.hand[0]), 0);
+    c.player.energy = 0;
+    play0(&mut c, None).unwrap();
+    assert!(c.incense[0].is_some());
+}
+
+#[test]
+fn second_breath_burns_an_incense_and_keeps_it() {
+    let mut c = fight(Character::Haunter, &[LEECH], &[I::Stone]);
+    with_hand(&mut c, &[CardId::SecondBreath]);
+    play0(&mut c, Some(0)).unwrap();
+    assert_eq!(c.phase, Phase::PickingIncense);
+    assert_eq!(c.player.block, 0, "nothing burns until one is picked");
+    let events = c.apply(Action::PickIncense(0)).unwrap();
+    assert_eq!(c.phase, Phase::PlayerTurn);
+    assert_eq!(c.player.block, 14);
+    assert_eq!(c.incense[0], Some(I::Stone), "it is kept");
+    assert!(events.contains(&Event::IncenseUsed {
+        id: I::Stone,
+        slot: 0,
+        target: None
+    }));
+    assert_eq!(c.exhaust.len(), 1, "Second Breath exhausts");
+}
+
+#[test]
+fn second_breath_throws_a_held_throwing_incense_at_the_enemy_it_was_played_on_and_keeps_it() {
+    let mut c = fight(Character::Haunter, &[LEECH, LEECH], &[I::Needle]);
+    with_hand(&mut c, &[CardId::SecondBreath]);
+    let (a, b) = (c.enemies[0].hp, c.enemies[1].hp);
+    play0(&mut c, Some(1)).unwrap();
+    c.apply(Action::PickIncense(0)).unwrap();
+    assert_eq!(c.enemies[0].hp, a);
+    assert_eq!(c.enemies[1].hp, b - 20);
+    assert_eq!(c.incense[0], Some(I::Needle), "it is kept");
+}
+
+#[test]
+fn second_breath_cannot_pick_seedling_incense() {
+    let mut c = fight(Character::Witch, &[LEECH], &[I::Seedling, I::Stone]);
+    c.plant_mush(5);
+    with_hand(&mut c, &[CardId::SecondBreath]);
+    play0(&mut c, Some(0)).unwrap();
+    assert_eq!(c.phase, Phase::PickingIncense);
+    assert!(c.apply(Action::PickIncense(0)).is_err());
+    assert_eq!(c.phase, Phase::PickingIncense, "still picking");
+    assert_eq!(c.mush().map(|m| m.max_hp), Some(5), "Mush was not grown");
+    c.apply(Action::PickIncense(1)).unwrap();
+    assert_eq!(c.incense, [Some(I::Seedling), Some(I::Stone), None]);
+}
+
+#[test]
+fn second_breath_cannot_be_played_with_no_valid_incense() {
+    let mut c = fight(Character::Witch, &[LEECH], &[]);
+    with_hand(&mut c, &[CardId::SecondBreath]);
+    assert!(!c.can_play(0), "no incense");
+    c.incense[0] = Some(I::Seedling);
+    c.plant_mush(5);
+    assert!(!c.can_play(0), "only Seedling");
+    assert_eq!(play0(&mut c, Some(0)), Err(ActionError::Unplayable));
+    assert_eq!(c.hand.len(), 1);
+    assert_eq!(c.phase, Phase::PlayerTurn);
+    c.incense[2] = Some(I::Stone);
+    assert!(c.can_play(0));
+}
+
+#[test]
+fn second_breath_with_a_pick_screen_up_refuses_other_actions() {
+    let mut c = fight(Character::Haunter, &[LEECH], &[I::Stone]);
+    with_hand(&mut c, &[CardId::SecondBreath, CardId::Cut, CardId::Cut]);
+    play0(&mut c, Some(0)).unwrap();
+    let before = (c.hand.clone(), c.player.energy, c.enemies[0].hp, c.incense);
+    for action in [
+        Action::PlayCard {
+            hand_index: 0,
+            target: Some(0),
+        },
+        Action::Discard { hand_index: 0 },
+        Action::EndTurn,
+        Action::ChooseCard { index: 0 },
+        Action::PickCard(0),
+        Action::UseIncense {
+            slot: 0,
+            target: None,
+        },
+        Action::DiscardIncense { slot: 0 },
+    ] {
+        assert!(c.apply(action).is_err(), "{action:?}");
+        assert_eq!(c.phase, Phase::PickingIncense, "{action:?}");
+    }
+    assert_eq!(c.apply(Action::PickIncense(2)), Err(ActionError::NoIncense));
+    assert_eq!(c.apply(Action::PickIncense(9)), Err(ActionError::NoIncense));
+    assert_eq!(c.phase, Phase::PickingIncense);
+    assert_eq!(
+        (c.hand.clone(), c.player.energy, c.enemies[0].hp, c.incense),
+        before
+    );
+    c.apply(Action::PickIncense(0)).unwrap();
+    assert_eq!(
+        c.apply(Action::PickIncense(0)),
+        Err(ActionError::WrongPhase)
+    );
+}
+
+#[test]
+fn a_kept_incense_use_does_not_clear_the_slot_but_a_normal_one_does() {
+    let mut c = fight(Character::Haunter, &[LEECH], &[I::Stone, I::Stone]);
+    c.use_incense_kept(0, None).unwrap();
+    assert_eq!(c.player.block, 14);
+    assert_eq!(c.incense[0], Some(I::Stone));
+    burn(&mut c, 1).unwrap();
+    assert_eq!(c.incense[1], None);
+}
+
+#[test]
+fn second_breath_whose_target_dies_to_cinder_urn_still_throws_at_the_other_enemy() {
+    let mut reached = false;
+    for advance in 0..40 {
+        let mut c = fight(Character::Haunter, &[LEECH, LEECH], &[I::Venom]);
+        c.relics.push(RelicId::CinderUrn);
+        c.enemies[0].hp = 3;
+        for _ in 0..advance {
+            c.random_living_enemy();
+        }
+        with_hand(&mut c, &[CardId::SecondBreath]);
+        play0(&mut c, Some(0)).unwrap();
+        if c.enemies[0].is_alive() {
+            continue;
+        }
+        reached = true;
+        assert_eq!(c.phase, Phase::PickingIncense);
+        c.apply(Action::PickIncense(0)).unwrap();
+        assert_eq!(c.phase, Phase::PlayerTurn);
+        assert_eq!(c.enemies[1].statuses.get(Status::Poison), 10);
+        assert_eq!(c.incense[0], Some(I::Venom), "kept");
+        break;
+    }
+    assert!(reached, "Cinder Urn never killed the played-on enemy");
+}

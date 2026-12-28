@@ -218,6 +218,15 @@ impl Game {
         {
             return Err("pick a card in your hand first: pick H".into());
         }
+        if self
+            .app
+            .combat
+            .as_ref()
+            .is_some_and(|ui| ui.combat.phase == Phase::PickingIncense)
+            && words.first() != Some(&"pick")
+        {
+            return Err("pick an incense first: pick S (its slot number)".into());
+        }
         let before_log = self.app.combat.as_ref().map(|ui| ui.log.len());
         let before_intents = self.intents();
         self.app.notice = None;
@@ -369,8 +378,29 @@ impl Game {
             .ok_or_else(|| "not in a fight".to_string())
     }
 
+    /// Pick the incense in `slot` (1-based) while the game asks for one, through the
+    /// same menu as burning: its first row is the pick.
+    fn pick_incense(&mut self, slot: usize) -> Result<(), String> {
+        let id = self.held_incense(slot)?;
+        if id.reach() == gloam_core::incense::Reach::Ally {
+            return Err(format!(
+                "{} can't be picked: it is aimed at Mush",
+                id.name()
+            ));
+        }
+        self.app.open_incense_menu(slot - 1);
+        key(&mut self.app, KeyCode::Enter);
+        if self.app.incense_menu.take().is_some() {
+            return Err("you can't pick that incense".into());
+        }
+        Ok(())
+    }
+
     /// Pick the hand card `hand` (1-based) while the game asks for one.
     fn pick(&mut self, hand: usize) -> Result<(), String> {
+        if self.combat()?.combat.phase == Phase::PickingIncense {
+            return self.pick_incense(hand);
+        }
         let ui = self.combat()?;
         if !matches!(ui.combat.phase, Phase::PickingCard { .. }) {
             return Err("nothing to pick now (play H plays a card)".into());
@@ -1015,6 +1045,9 @@ fn combat_text(ui: &CombatUi) -> Vec<String> {
             format!("Discard {count} more card(s): discard H")
         }
         Phase::Choosing { .. } => "Do: choose N (1-3)".into(),
+        Phase::PickingIncense => {
+            "Choose an incense to use again and keep. Do: pick S (its slot)".into()
+        }
         Phase::PickingCard {
             purpose: PickPurpose::CostCut { amount },
         } => format!("Choose a card: it costs {amount} less this fight. Do: pick H"),

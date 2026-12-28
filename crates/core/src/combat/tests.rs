@@ -28,6 +28,16 @@ fn play(c: &mut Combat, hand_index: usize, target: Option<usize>) -> Vec<Event> 
     c.apply(Action::PlayCard { hand_index, target }).unwrap()
 }
 
+/// Pick the first held incense that can be chosen (anything but Seedling).
+fn pick_any_incense(c: &Combat) -> Action {
+    let slot = c
+        .incense
+        .iter()
+        .position(|i| i.is_some_and(|i| i.reach() != crate::incense::Reach::Ally))
+        .expect("Second Breath is only played with one to pick");
+    Action::PickIncense(slot)
+}
+
 const LEECH: EnemyKind = EnemyKind::MireLeech;
 
 #[test]
@@ -1540,6 +1550,8 @@ fn every_card_can_be_played_from_a_fresh_fight() {
         let mut c = fight(&[LEECH, LEECH]);
         set_hand(&mut c, &[id, CardId::Cut, CardId::Shroud]);
         c.player.energy = 4;
+        // Something to use again, for Second Breath.
+        c.incense[0] = Some(crate::incense::IncenseId::Stone);
         let def = id.def();
         if def.requires_mush() {
             assert!(!c.can_play(0), "{id:?}");
@@ -1571,6 +1583,9 @@ fn every_card_can_be_played_from_a_fresh_fight() {
         }
         if matches!(c.phase, Phase::PickingCard { .. }) {
             c.apply(Action::PickCard(0)).unwrap();
+        }
+        if c.phase == Phase::PickingIncense {
+            c.apply(pick_any_incense(&c)).unwrap();
         }
         // A card that wins the fight leaves nothing to end.
         if c.phase != Phase::Won {
@@ -2009,6 +2024,7 @@ fn cards_are_conserved_across_random_play_with_every_card() {
                 },
                 Phase::Choosing { .. } => Action::ChooseCard { index: 0 },
                 Phase::PickingCard { .. } => Action::PickCard(0),
+                Phase::PickingIncense => pick_any_incense(&c),
                 _ => {
                     let playable: Vec<usize> =
                         (0..c.hand.len()).filter(|&i| c.can_play(i)).collect();
@@ -2767,6 +2783,9 @@ fn relics_stack_without_trouble() {
                 }
                 if matches!(c.phase, Phase::PickingCard { .. }) {
                     c.apply(Action::PickCard(0)).unwrap();
+                }
+                if c.phase == Phase::PickingIncense {
+                    c.apply(pick_any_incense(&c)).unwrap();
                 }
             }
             if !c.is_over() {
@@ -3919,6 +3938,7 @@ fn every_group_survives_random_play_and_conserves_cards() {
                         hand_index: rng.below(c.hand.len() as u64) as usize,
                     },
                     Phase::PickingCard { .. } => Action::PickCard(0),
+                    Phase::PickingIncense => pick_any_incense(&c),
                     _ => {
                         let playable: Vec<usize> =
                             (0..c.hand.len()).filter(|&i| c.can_play(i)).collect();

@@ -34,6 +34,15 @@ fn next_command(g: &Game) -> String {
             ) {
                 return "pick 1".into();
             }
+            if ui.combat.phase == gloam_core::combat::Phase::PickingIncense {
+                let slot = ui
+                    .combat
+                    .incense
+                    .iter()
+                    .position(|i| i.is_some_and(|i| i.reach() != gloam_core::incense::Reach::Ally))
+                    .map_or(1, |s| s + 1);
+                return format!("pick {slot}");
+            }
             let n = (0..ui.combat.hand.len()).find(|&i| ui.combat.can_play(i));
             match n {
                 Some(i) => {
@@ -687,4 +696,40 @@ fn pick_chooses_the_card_for_etching_needle() {
     assert_eq!(c.phase, gloam_core::combat::Phase::PlayerTurn);
     assert_eq!(c.cost_of(&c.hand[1]), 0);
     assert_eq!(c.cost_of(&c.hand[0]), 1);
+}
+
+#[test]
+fn pick_chooses_the_incense_for_second_breath() {
+    use gloam_core::card::{Card, CardId};
+    use gloam_core::incense::IncenseId;
+    let mut g = Game::new(seed(), Character::Haunter);
+    g.apply("choose 1").unwrap();
+    g.apply("node 1").unwrap();
+    let card = |uid, id| Card {
+        uid,
+        id,
+        upgraded: false,
+    };
+    let c = &mut g.app.combat.as_mut().unwrap().combat;
+    c.hand = vec![card(900, CardId::SecondBreath), card(901, CardId::Cut)];
+    c.incense = [Some(IncenseId::Stone), None, Some(IncenseId::Fervor)];
+    c.player.energy = 3;
+    let block = c.player.block;
+    g.apply("play 1 1").unwrap();
+    let v = g.view();
+    assert!(v.contains("pick S"), "{v}");
+    // The other commands are refused, with the reason.
+    for cmd in ["play 1 1", "discard 1", "end", "end anyway", "burn 1"] {
+        let e = g.apply(cmd).unwrap_err();
+        assert!(e.contains("pick"), "{cmd}: {e}");
+    }
+    let e = g.apply("pick 2").unwrap_err();
+    assert!(e.contains("empty"), "{e}");
+    let e = g.apply("pick 9").unwrap_err();
+    assert!(e.contains("slot"), "{e}");
+    g.apply("pick 1").unwrap();
+    let c = &g.app.combat.as_ref().unwrap().combat;
+    assert_eq!(c.phase, gloam_core::combat::Phase::PlayerTurn);
+    assert!(c.player.block > block, "Stone gave Block");
+    assert_eq!(c.incense[0], Some(IncenseId::Stone), "kept");
 }
