@@ -13,7 +13,7 @@ impl StatusSpec for EchoChamber {
         "The first card you play each turn is played twice."
     }
     fn glyph(&self) -> char {
-        '\u{f0c5}'
+        '\u{f01e}'
     }
     fn tone(&self) -> Tone {
         Tone::Power

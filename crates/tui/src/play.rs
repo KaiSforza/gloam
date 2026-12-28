@@ -60,9 +60,12 @@ seed and commands):
   node N       go to map node N
   choose N     pick option N on any other screen (rewards, shops, rests, events,
                the ancient, choosing a card, ...), or in a fight when an incense
-               offers 3 cards: take card N (1-3). Quick Play: N toggles a pool
-               card (up to 3) or takes a shop offer; `choose done` confirms the pool
+               offers 3 cards or Borrowed Hand does: take card N (1-3). Quick Play:
+               N toggles a pool card (up to 3) or takes a shop offer; `choose done`
+               confirms the pool
   buy gray N   in a shop, buy its gray card N (same as choose on its line)
+  pick H|S     when a card asks (Etching Needle: hand card H; Second Breath:
+               incense slot S)
   burn S       burn the incense in slot S (it works on you, or on everyone it
                reaches), in a fight on your turn
   throw S [T]  throw the incense in slot S at enemy T (or at Mush, if it is aimed

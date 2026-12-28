@@ -197,7 +197,7 @@ The upgrades are in the upgrade table below.
 - **Borrowed Hand:** three distinct cards from the reward pools of the other characters
   (never a gray card, and no card that needs Mush unless you are the Witch). The one you
   pick goes to your hand and costs 0 until the end of this turn. It is gone after the
-  fight. With a full hand it goes to the discard pile, at its usual cost.
+  fight.
 - **Censer:** can't be played while all three incense slots are full.
 - **Second Breath:** played on an enemy. You choose a held incense on a pick screen: a
   burn takes effect, a throw hits the enemy the card was played on, and the slot keeps
@@ -206,10 +206,12 @@ The upgrades are in the upgrade table below.
   by 1 (2 upgraded) until the fight ends, and never below 0. Cuts add up. With an empty
   hand nothing happens.
 - **Last Stand:** guards only enemy hits, after Block and Pewter Rod; it is spent when
-  it saves you. Poison and your own HP loss do not count.
+  it saves you. Poison, your own HP loss, Burn and Thorns do not count (they are not
+  enemy hits).
 - **Echo Chamber:** the first card each turn resolves a second time for no Energy
   (an X card with the same X). Exhaust and discard happen once. It is skipped when the
-  card opens a pick or discard screen, or when its one target is already dead.
+  card opens a pick or discard screen, or when its one target is already dead. A Power
+  played first is played twice too (Still Water then draws twice as many fewer cards).
 - **Still Water:** you keep the whole hand at end of turn. Ethereal cards still exhaust
   (unless they also Retain). You draw 2 fewer cards each turn (1 upgraded), never below
   0. The 10-card hand cap still applies.

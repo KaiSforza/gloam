@@ -39,10 +39,10 @@ that would fall below 10. Percentages are of max HP (70 at the start, so 15% is 
 | ---------- | ------- | ------------------- | ------------------------------------ | ---------- |
 | Orrin      | Gift    | Orrin's Taper       | Combat start: 1 Dexterity            | free       |
 | Orrin      | Gift    | Oil Purse           | After a fight: 8 gold                | free       |
+| Orrin      | Gift    | Pedlar's Coin       | Choose 1 of 3 gray cards             | free       |
 | Orrin      | Bargain | Burning Wick        | Combat start: 2 Strength             | 20% HP     |
 | Orrin      | Bargain | Beacon Lens         | Draw 2 extra cards a turn            | 12% max HP |
 | Orrin      | Bargain | Merchant's Lamp     | After a fight: 25 gold               | 8% max HP  |
-| Orrin      | Gift    | Pedlar's Coin       | Choose 1 of 3 gray cards             | free       |
 | Orrin      | Bargain | Haggler's Lamp      | Shops: 4 gray cards, 40% off         | 8% max HP  |
 | Orrin      | Bargain | Tithe Chest         | Gain 250 gold                        | 10 max HP  |
 | Orrin      | Bargain | Overfull Satchel    | Draw 2 extra cards a turn            | 3 HP/fight |

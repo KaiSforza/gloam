@@ -17,7 +17,6 @@ questions:
 
 - How rare: they come only from shops, relics and events. Should there be a small chance
   on a card reward too?
-- A third colour in the card pool and the library, and a "no character" filter.
 - Which ones are too strong for a starter deck but fine as a late find? None of the
   numbers have been balanced.
 
@@ -26,7 +25,17 @@ Saved from the gray card design, not built:
 - **Pawn Ticket** (0, Skill, Exhaust): lose 4 HP, gain 12 gold. Held back until gold has
   more uses in a fight.
 - A run-long Debt: an event that gives gold now and puts a Debt curse in the deck. It
-  would be an event option, not a card. See [The Salesman](#the-salesman-wip-name).
+  would be an event option, not a card. See [The Salesman][salesman].
+
+### Saved systems
+
+Ideas from the same design talk, not built:
+
+- **Pocket:** a one-card slot that carries between fights.
+- **Inscriptions:** cards that modify another card in your hand for the fight.
+- **Bounties:** a mark on an enemy that pays a reward when it dies.
+- **Hirelings:** a generic ally for a fight. Needs a decision on what the ally slot can
+  do.
 
 ## Crate split
 
@@ -138,3 +147,4 @@ for relics, a hook for powers once the hand is drawn, and exhausting the whole h
 [incense]: incense.md
 [playing]: playing.md
 [relics]: relics.md
+[salesman]: #the-salesman-wip-name
