@@ -309,6 +309,10 @@ impl CombatUi {
             self.run(Action::Discard { hand_index });
             return;
         }
+        if matches!(self.combat.phase, Phase::PickingCard { .. }) {
+            self.run(Action::PickCard(hand_index));
+            return;
+        }
         if self.combat.phase != Phase::PlayerTurn {
             return;
         }
@@ -356,6 +360,11 @@ impl CombatUi {
         }
         if self.offered().is_some() {
             self.log.push("! Choose a card to take first.".to_string());
+            return;
+        }
+        if matches!(self.combat.phase, Phase::PickingCard { .. }) {
+            self.log
+                .push("! Choose a card in your hand first.".to_string());
             return;
         }
         self.run(Action::EndTurn);

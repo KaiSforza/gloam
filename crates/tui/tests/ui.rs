@@ -1167,7 +1167,10 @@ fn bot_step(app: &mut App) -> bool {
             if ui.is_over() || ui.targeting.is_some() || ui.offered().is_some() {
                 key(app, KeyCode::Enter);
             } else {
-                let discarding = matches!(ui.combat.phase, Phase::Discarding { .. });
+                let discarding = matches!(
+                    ui.combat.phase,
+                    Phase::Discarding { .. } | Phase::PickingCard { .. }
+                );
                 let pick = (0..ui.combat.hand.len()).find(|&i| discarding || ui.combat.can_play(i));
                 match pick {
                     Some(i) => {
@@ -7723,4 +7726,59 @@ fn a_full_shop_shows_the_rest_as_unavailable_with_a_reason() {
     assert!(entries.last().unwrap().enabled, "Leave stays");
     let text = render(&mut app);
     assert!(text.contains("3 offers"), "{text}");
+}
+
+#[test]
+fn etching_needle_makes_the_hand_selectable_and_esc_does_nothing() {
+    use gloam_core::card::CardId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::EtchingNeedle, CardId::Cut, CardId::Cut]);
+    app.combat.as_mut().unwrap().combat.player.energy = 3;
+    app.combat.as_mut().unwrap().select(0);
+    key(&mut app, KeyCode::Enter);
+    assert!(matches!(
+        app.combat.as_ref().unwrap().combat.phase,
+        Phase::PickingCard { .. }
+    ));
+    let text = render(&mut app);
+    assert!(
+        text.contains("Choose a card: it costs 1 less this fight"),
+        "{text}"
+    );
+    // Nothing else acts, and Esc does nothing.
+    key(&mut app, KeyCode::Esc);
+    ch(&mut app, 'e');
+    assert!(matches!(
+        app.combat.as_ref().unwrap().combat.phase,
+        Phase::PickingCard { .. }
+    ));
+    // The hand is selectable: pick the second card.
+    app.combat.as_mut().unwrap().select(1);
+    key(&mut app, KeyCode::Enter);
+    let ui = app.combat.as_ref().unwrap();
+    assert_eq!(ui.combat.phase, Phase::PlayerTurn);
+    assert_eq!(ui.combat.cost_of(&ui.combat.hand[1]), 0);
+    assert_eq!(ui.combat.cost_of(&ui.combat.hand[0]), 1);
+}
+
+#[test]
+fn etching_needle_picks_a_card_by_click() {
+    use gloam_core::card::CardId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, &[CardId::EtchingNeedle, CardId::Cut, CardId::Cut]);
+    app.combat.as_mut().unwrap().combat.player.energy = 3;
+    app.combat.as_mut().unwrap().select(0);
+    key(&mut app, KeyCode::Enter);
+    render(&mut app);
+    click_hit(&mut app, Hit::EndTurn);
+    assert!(matches!(
+        app.combat.as_ref().unwrap().combat.phase,
+        Phase::PickingCard { .. }
+    ));
+    click_hit(&mut app, Hit::Card(0));
+    let ui = app.combat.as_ref().unwrap();
+    assert_eq!(ui.combat.phase, Phase::PlayerTurn);
+    assert_eq!(ui.combat.cost_of(&ui.combat.hand[0]), 0);
 }

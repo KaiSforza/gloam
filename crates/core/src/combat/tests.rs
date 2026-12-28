@@ -1569,6 +1569,9 @@ fn every_card_can_be_played_from_a_fresh_fight() {
         if matches!(c.phase, Phase::Choosing { .. }) {
             c.apply(Action::ChooseCard { index: 0 }).unwrap();
         }
+        if matches!(c.phase, Phase::PickingCard { .. }) {
+            c.apply(Action::PickCard(0)).unwrap();
+        }
         // A card that wins the fight leaves nothing to end.
         if c.phase != Phase::Won {
             c.apply(Action::EndTurn).unwrap();
@@ -2005,6 +2008,7 @@ fn cards_are_conserved_across_random_play_with_every_card() {
                     hand_index: rng.below(c.hand.len() as u64) as usize,
                 },
                 Phase::Choosing { .. } => Action::ChooseCard { index: 0 },
+                Phase::PickingCard { .. } => Action::PickCard(0),
                 _ => {
                     let playable: Vec<usize> =
                         (0..c.hand.len()).filter(|&i| c.can_play(i)).collect();
@@ -2760,6 +2764,9 @@ fn relics_stack_without_trouble() {
                 });
                 while matches!(c.phase, Phase::Discarding { .. }) {
                     c.apply(Action::Discard { hand_index: 0 }).unwrap();
+                }
+                if matches!(c.phase, Phase::PickingCard { .. }) {
+                    c.apply(Action::PickCard(0)).unwrap();
                 }
             }
             if !c.is_over() {
@@ -3911,6 +3918,7 @@ fn every_group_survives_random_play_and_conserves_cards() {
                     Phase::Discarding { .. } => Action::Discard {
                         hand_index: rng.below(c.hand.len() as u64) as usize,
                     },
+                    Phase::PickingCard { .. } => Action::PickCard(0),
                     _ => {
                         let playable: Vec<usize> =
                             (0..c.hand.len()).filter(|&i| c.can_play(i)).collect();
@@ -4680,4 +4688,100 @@ fn borrowed_hand_is_exhausted_and_the_borrowed_card_is_gone_after_the_fight() {
     let borrowed = c.hand[0].id;
     assert!(!deck.contains(&borrowed), "the deck never held it");
     assert!(c.hand[0].uid >= deck.len() as u32);
+}
+
+// ---- Etching Needle ----------------------------------------------------
+
+#[test]
+fn etching_needle_cuts_a_chosen_card_by_one_for_the_fight() {
+    let mut c = keeper_with(&[CardId::EtchingNeedle, CardId::ProbeHeavy]);
+    let uid = c.hand[1].uid;
+    play(&mut c, 0, None);
+    assert_eq!(
+        c.phase,
+        Phase::PickingCard {
+            purpose: PickPurpose::CostCut { amount: 1 }
+        }
+    );
+    c.apply(Action::PickCard(0)).unwrap();
+    assert_eq!(c.phase, Phase::PlayerTurn);
+    assert_eq!(c.cost_of(&card_in(&c, uid)), 2);
+    end_harmlessly(&mut c);
+    end_harmlessly(&mut c);
+    assert_eq!(c.cost_of(&card_in(&c, uid)), 2, "it lasts the whole fight");
+}
+
+#[test]
+fn etching_needle_cuts_stack_and_never_go_below_zero() {
+    let mut c = keeper_with(&[
+        CardId::EtchingNeedle,
+        CardId::EtchingNeedle,
+        CardId::EtchingNeedle,
+        CardId::EtchingNeedle,
+        CardId::ProbeHeavy,
+    ]);
+    c.player.energy = 10;
+    let uid = c.hand[4].uid;
+    for n in 1..=4 {
+        play(&mut c, 0, None);
+        let last = c.hand.len() - 1;
+        c.apply(Action::PickCard(last)).unwrap();
+        assert_eq!(c.cost_of(&card_in(&c, uid)), (3 - n).max(0), "after {n}");
+    }
+}
+
+#[test]
+fn etching_needle_upgraded_cuts_by_two() {
+    let mut c = keeper_with(&[CardId::EtchingNeedle, CardId::ProbeHeavy]);
+    c.hand[0].upgraded = true;
+    let uid = c.hand[1].uid;
+    play(&mut c, 0, None);
+    assert_eq!(
+        c.phase,
+        Phase::PickingCard {
+            purpose: PickPurpose::CostCut { amount: 2 }
+        }
+    );
+    c.apply(Action::PickCard(0)).unwrap();
+    assert_eq!(c.cost_of(&card_in(&c, uid)), 1);
+}
+
+#[test]
+fn etching_needle_with_an_empty_hand_does_nothing_and_does_not_get_stuck() {
+    let mut c = keeper_with(&[CardId::EtchingNeedle]);
+    play(&mut c, 0, None);
+    assert_eq!(c.phase, Phase::PlayerTurn);
+    end_harmlessly(&mut c);
+}
+
+#[test]
+fn other_actions_are_refused_while_picking_a_card() {
+    let mut c = keeper_with(&[CardId::EtchingNeedle, CardId::Cut, CardId::Cut]);
+    play(&mut c, 0, None);
+    let picking = c.phase;
+    assert!(matches!(picking, Phase::PickingCard { .. }));
+    let before = (c.hand.clone(), c.player.energy, c.enemies[0].hp);
+    for action in [
+        Action::PlayCard {
+            hand_index: 0,
+            target: Some(0),
+        },
+        Action::Discard { hand_index: 0 },
+        Action::EndTurn,
+        Action::ChooseCard { index: 0 },
+        Action::UseIncense {
+            slot: 0,
+            target: None,
+        },
+        Action::DiscardIncense { slot: 0 },
+    ] {
+        assert!(c.apply(action).is_err(), "{action:?}");
+        assert_eq!(c.phase, picking, "{action:?}");
+    }
+    assert_eq!(c.apply(Action::PickCard(9)), Err(ActionError::BadHandIndex));
+    assert_eq!(c.phase, picking);
+    assert_eq!((c.hand.clone(), c.player.energy, c.enemies[0].hp), before);
+    // And a pick is refused when nothing is being picked.
+    c.apply(Action::PickCard(0)).unwrap();
+    assert_eq!(c.apply(Action::PickCard(0)), Err(ActionError::WrongPhase));
 }

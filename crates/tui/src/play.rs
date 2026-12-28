@@ -18,7 +18,7 @@ use crate::app::{App, Entry, Mode, Preview, Screen};
 use crate::combat_ui::{CombatUi, enemy_label};
 use gloam_core::card::{CardKind, CardRef, CardTarget, Segment};
 use gloam_core::character::Character;
-use gloam_core::combat::Phase;
+use gloam_core::combat::{Phase, PickPurpose};
 use gloam_core::enemy::Enemy;
 use gloam_core::incense::{IncenseId, SLOTS};
 use gloam_core::map::NodeId;
@@ -209,6 +209,15 @@ impl Game {
         {
             return Err("choose a card first: choose N".into());
         }
+        if self
+            .app
+            .combat
+            .as_ref()
+            .is_some_and(|ui| matches!(ui.combat.phase, Phase::PickingCard { .. }))
+            && words.first() != Some(&"pick")
+        {
+            return Err("pick a card in your hand first: pick H".into());
+        }
         let before_log = self.app.combat.as_ref().map(|ui| ui.log.len());
         let before_intents = self.intents();
         self.app.notice = None;
@@ -274,6 +283,8 @@ impl Game {
                 key(&mut self.app, KeyCode::Enter);
             }
             (Some("choose"), [n]) => self.choose(*n)?,
+            (Some("pick"), [h]) => self.pick(*h)?,
+            (Some("pick"), _) => return Err("use: pick H".into()),
             (Some("burn"), [s]) => self.use_incense(*s, None, false)?,
             (Some("throw"), [s]) => self.use_incense(*s, None, true)?,
             (Some("throw"), [s, t]) => self.use_incense(*s, Some(*t), true)?,
@@ -356,6 +367,27 @@ impl Game {
             .combat
             .as_ref()
             .ok_or_else(|| "not in a fight".to_string())
+    }
+
+    /// Pick the hand card `hand` (1-based) while the game asks for one.
+    fn pick(&mut self, hand: usize) -> Result<(), String> {
+        let ui = self.combat()?;
+        if !matches!(ui.combat.phase, Phase::PickingCard { .. }) {
+            return Err("nothing to pick now (play H plays a card)".into());
+        }
+        let n = ui.combat.hand.len();
+        if hand == 0 || hand > n {
+            return Err(format!(
+                "hand card {hand} isn't there: your hand is cards 1 to {n}"
+            ));
+        }
+        self.app
+            .combat
+            .as_mut()
+            .expect("checked above")
+            .select(hand - 1);
+        key(&mut self.app, KeyCode::Enter);
+        Ok(())
     }
 
     fn play(&mut self, hand: usize, target: Option<usize>) -> Result<(), String> {
@@ -983,6 +1015,9 @@ fn combat_text(ui: &CombatUi) -> Vec<String> {
             format!("Discard {count} more card(s): discard H")
         }
         Phase::Choosing { .. } => "Do: choose N (1-3)".into(),
+        Phase::PickingCard {
+            purpose: PickPurpose::CostCut { amount },
+        } => format!("Choose a card: it costs {amount} less this fight. Do: pick H"),
         Phase::Won => "VICTORY. Do: continue".into(),
         Phase::Lost => "DEFEAT. Do: continue".into(),
     });

@@ -38,6 +38,7 @@ pub mod deep_sleep;
 pub mod doubt;
 pub mod dusk_cloak;
 pub mod ember_rain;
+pub mod etching_needle;
 pub mod fade;
 pub mod fairy_ring;
 pub mod fan_the_flame;
@@ -872,6 +873,7 @@ pub enum CardId {
     BloodPrice,
     Temper,
     BorrowedHand,
+    EtchingNeedle,
     /// Test cards: not in any list.
     #[cfg(test)]
     ProbeEnergyNext,
@@ -894,7 +896,7 @@ pub enum CardId {
 }
 
 impl CardId {
-    pub const ALL: [CardId; 102] = [
+    pub const ALL: [CardId; 103] = [
         CardId::Cut,
         CardId::Shroud,
         CardId::Fade,
@@ -997,11 +999,17 @@ impl CardId {
         CardId::BloodPrice,
         CardId::Temper,
         CardId::BorrowedHand,
+        CardId::EtchingNeedle,
     ];
 
     /// The gray cards: no character, never in [`CardId::REWARD_POOL`]. Found in shops,
     /// Ancient relics and events.
-    pub const GRAY: [CardId; 3] = [CardId::BloodPrice, CardId::Temper, CardId::BorrowedHand];
+    pub const GRAY: [CardId; 4] = [
+        CardId::BloodPrice,
+        CardId::Temper,
+        CardId::BorrowedHand,
+        CardId::EtchingNeedle,
+    ];
 
     /// Cards that can appear as combat rewards and in shops: everything but
     /// the starters and cards that only exist by being created.
@@ -1190,6 +1198,7 @@ impl CardId {
             CardId::BloodPrice => &blood_price::BloodPrice,
             CardId::Temper => &temper::Temper,
             CardId::BorrowedHand => &borrowed_hand::BorrowedHand,
+            CardId::EtchingNeedle => &etching_needle::EtchingNeedle,
             #[cfg(test)]
             CardId::ProbeEnergyNext => &probe::ENERGY_NEXT,
             #[cfg(test)]

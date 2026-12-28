@@ -15,7 +15,7 @@ use crate::widgets::{
 };
 use gloam_core::card::CardRef;
 use gloam_core::character::{Character, Pose};
-use gloam_core::combat::{Combat, Phase};
+use gloam_core::combat::{Combat, Phase, PickPurpose};
 use gloam_core::enemy::{EnemyKind, EnemyMove};
 use gloam_core::event::Combatant;
 use gloam_core::rewards::RoomKind;
@@ -852,6 +852,17 @@ fn mode_bar(ui: &CombatUi) -> Option<(String, Color)> {
             theme::BAD,
         ));
     }
+    if let Phase::PickingCard {
+        purpose: PickPurpose::CostCut { amount },
+    } = ui.combat.phase
+    {
+        return Some((
+            format!(
+                "  PICK   Choose a card: it costs {amount} less this fight.   ←/→ select, Enter picks  "
+            ),
+            theme::SELECT,
+        ));
+    }
     if ui.offered().is_some() {
         return Some((
             "  CHOOSE   Take 1 of these cards for this combat.   ←/→ select, Enter takes  "
@@ -913,6 +924,7 @@ fn draw_hand(
     let focus = aimed.or(ui.focused.then_some(ui.selected));
     let laid = layout(&rows, focus, ui.targeting.is_some(), area.width);
     let discarding = matches!(c.phase, Phase::Discarding { .. });
+    let picking = matches!(c.phase, Phase::PickingCard { .. });
     let mut tip: Option<(Rect, CardRef)> = None;
     // Back to front, so the card in front wins where two meet (and the last mouse area
     // pushed is the first found).
@@ -936,7 +948,7 @@ fn draw_hand(
         let aiming_elsewhere = ui
             .targeting
             .is_some_and(|t| t.incense.is_some() || t.hand_index != i);
-        let playable = (discarding || c.can_play(i)) && !aiming_elsewhere;
+        let playable = (discarding || picking || c.can_play(i)) && !aiming_elsewhere;
         // A card still flying in from the draw pile isn't there yet.
         let arrived = !anim.hidden(card.uid);
         if arrived {
@@ -954,6 +966,9 @@ fn draw_hand(
             // A discard is a different thing to do with a card: red frames.
             if discarding {
                 tint_border(f, visible, theme::BAD);
+            }
+            if picking {
+                tint_border(f, visible, theme::SELECT);
             }
             // Only a card that is there can be pointed at.
             // One column wider than the card, so the column between two cards is on the

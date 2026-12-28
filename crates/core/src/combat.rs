@@ -48,6 +48,13 @@ pub struct Player {
     pub statuses: Statuses,
 }
 
+/// What picking a card in hand does to it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PickPurpose {
+    /// It costs `amount` less until the fight ends.
+    CostCut { amount: i32 },
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Phase {
     PlayerTurn,
@@ -58,6 +65,10 @@ pub enum Phase {
     /// An incense offers three cards; the player picks one to add to their hand.
     Choosing {
         choices: [CardId; 3],
+    },
+    /// The player must pick one card in hand (Etching Needle).
+    PickingCard {
+        purpose: PickPurpose,
     },
     Won,
     Lost,
@@ -86,6 +97,8 @@ pub enum Action {
     ChooseCard {
         index: usize,
     },
+    /// Pick the card at this hand index while the game asks for one (Etching Needle).
+    PickCard(usize),
     EndTurn,
 }
 
@@ -682,6 +695,7 @@ impl Combat {
             Action::UseIncense { slot, target } => self.use_incense(slot, target)?,
             Action::DiscardIncense { slot } => self.discard_incense(slot)?,
             Action::ChooseCard { index } => self.choose_offered_card(index)?,
+            Action::PickCard(index) => self.pick_card(index)?,
             Action::EndTurn => self.end_turn()?,
         }
         Ok(mem::take(&mut self.events))
@@ -837,6 +851,28 @@ impl Combat {
         };
         self.discard_from_hand(idx);
         self.check_end();
+        Ok(())
+    }
+
+    /// Ask the player to pick a card in hand to cut by `amount` for the fight (Etching
+    /// Needle). With nothing in hand there is nothing to pick.
+    pub(crate) fn begin_card_pick(&mut self, amount: i32) {
+        if !self.hand.is_empty() {
+            self.phase = Phase::PickingCard {
+                purpose: PickPurpose::CostCut { amount },
+            };
+        }
+    }
+
+    fn pick_card(&mut self, idx: usize) -> Result<(), ActionError> {
+        let Phase::PickingCard { purpose } = self.phase else {
+            return Err(ActionError::WrongPhase);
+        };
+        let uid = self.hand.get(idx).ok_or(ActionError::BadHandIndex)?.uid;
+        self.phase = Phase::PlayerTurn;
+        match purpose {
+            PickPurpose::CostCut { amount } => self.cut_cost(uid, amount, CostUntil::EndOfCombat),
+        }
         Ok(())
     }
 

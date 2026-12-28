@@ -28,6 +28,12 @@ fn next_command(g: &Game) -> String {
             if ui.offered().is_some() {
                 return "choose 1".into();
             }
+            if matches!(
+                ui.combat.phase,
+                gloam_core::combat::Phase::PickingCard { .. }
+            ) {
+                return "pick 1".into();
+            }
             let n = (0..ui.combat.hand.len()).find(|&i| ui.combat.can_play(i));
             match n {
                 Some(i) => {
@@ -643,4 +649,42 @@ fn what_a_move_puts_on_you_and_itself_is_in_the_intent() {
         "{seen:#?}"
     );
     assert!(seen.iter().all(|l| !l.contains("()")), "{seen:#?}");
+}
+
+#[test]
+fn pick_chooses_the_card_for_etching_needle() {
+    use gloam_core::card::{Card, CardId};
+    let mut g = Game::new(seed(), Character::Haunter);
+    g.apply("choose 1").unwrap();
+    g.apply("node 1").unwrap();
+    let card = |uid, id| Card {
+        uid,
+        id,
+        upgraded: false,
+    };
+    let c = &mut g.app.combat.as_mut().unwrap().combat;
+    c.hand = vec![
+        card(900, CardId::EtchingNeedle),
+        card(901, CardId::Cut),
+        card(902, CardId::Cut),
+    ];
+    c.player.energy = 3;
+    // Nothing to pick yet.
+    let e = g.apply("pick 1").unwrap_err();
+    assert!(e.contains("nothing to pick"), "{e}");
+    g.apply("play 1").unwrap();
+    let v = g.view();
+    assert!(v.contains("pick H"), "{v}");
+    // The other commands are refused, with the reason.
+    for cmd in ["play 1 1", "discard 1", "end", "end anyway", "burn 1"] {
+        let e = g.apply(cmd).unwrap_err();
+        assert!(e.contains("pick"), "{cmd}: {e}");
+    }
+    let e = g.apply("pick 9").unwrap_err();
+    assert!(e.contains("hand"), "{e}");
+    g.apply("pick 2").unwrap();
+    let c = &g.app.combat.as_ref().unwrap().combat;
+    assert_eq!(c.phase, gloam_core::combat::Phase::PlayerTurn);
+    assert_eq!(c.cost_of(&c.hand[1]), 0);
+    assert_eq!(c.cost_of(&c.hand[0]), 1);
 }
