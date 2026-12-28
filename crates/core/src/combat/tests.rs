@@ -1830,6 +1830,29 @@ fn guttering_trades_hp_for_energy() {
 }
 
 #[test]
+fn blood_price_deals_15_and_costs_4_hp() {
+    let mut c = keeper_with(&[CardId::BloodPrice]);
+    c.enemies[0].hp = 100;
+    c.player.block = 20;
+    let hp = c.player.hp;
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, 85);
+    assert_eq!(c.player.hp, hp - 4);
+    assert_eq!(c.player.block, 20, "Block does not reduce the loss");
+}
+
+#[test]
+fn blood_price_upgraded_deals_20() {
+    let mut c = keeper_with(&[CardId::BloodPrice]);
+    c.hand[0].upgraded = true;
+    c.enemies[0].hp = 100;
+    let hp = c.player.hp;
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, 80);
+    assert_eq!(c.player.hp, hp - 4);
+}
+
+#[test]
 fn rekindle_and_stoke_cut_what_is_in_hand() {
     let mut c = keeper_with(&[CardId::Rekindle, CardId::LanternSwing, CardId::Pyre]);
     play(&mut c, 0, None);

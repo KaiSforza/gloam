@@ -15,6 +15,7 @@ pub mod bank_the_coals;
 pub mod barbed_wick;
 pub mod bark_tea;
 pub mod black_morel;
+pub mod blood_price;
 pub mod bramble_veil;
 pub mod brand;
 pub mod briar_hide;
@@ -865,6 +866,8 @@ pub enum CardId {
     BarbedWick,
     NettleCap,
     AcornSeedBed,
+    // Gray cards: no character; found in shops, Ancient relics and events.
+    BloodPrice,
     /// Test cards: not in any list.
     #[cfg(test)]
     ProbeEnergyNext,
@@ -887,7 +890,7 @@ pub enum CardId {
 }
 
 impl CardId {
-    pub const ALL: [CardId; 99] = [
+    pub const ALL: [CardId; 100] = [
         CardId::Cut,
         CardId::Shroud,
         CardId::Fade,
@@ -987,7 +990,12 @@ impl CardId {
         CardId::BarbedWick,
         CardId::NettleCap,
         CardId::AcornSeedBed,
+        CardId::BloodPrice,
     ];
+
+    /// The gray cards: no character, never in [`CardId::REWARD_POOL`]. Found in shops,
+    /// Ancient relics and events.
+    pub const GRAY: [CardId; 1] = [CardId::BloodPrice];
 
     /// Cards that can appear as combat rewards and in shops: everything but
     /// the starters and cards that only exist by being created.
@@ -1173,6 +1181,7 @@ impl CardId {
             CardId::BarbedWick => &barbed_wick::BarbedWick,
             CardId::NettleCap => &nettle_cap::NettleCap,
             CardId::AcornSeedBed => &acorn_seed_bed::AcornSeedBed,
+            CardId::BloodPrice => &blood_price::BloodPrice,
             #[cfg(test)]
             CardId::ProbeEnergyNext => &probe::ENERGY_NEXT,
             #[cfg(test)]
@@ -1201,6 +1210,11 @@ impl CardId {
     /// Whose card it is; `None` if every character can have it.
     pub fn character(self) -> Option<Character> {
         self.spec().character()
+    }
+
+    /// Whether this is a gray card (see [`CardId::GRAY`]).
+    pub fn is_gray(self) -> bool {
+        self.character().is_none() && Self::GRAY.contains(&self)
     }
 
     /// The cards that can be offered at `rarity`, in [`CardId::REWARD_POOL`]
@@ -1253,6 +1267,14 @@ impl CardId {
     pub fn art(self) -> [&'static str; 5] {
         self.spec().art()
     }
+}
+
+/// `n` distinct gray cards, at random; fewer if there are fewer gray cards.
+pub fn gray_choice(rng: &mut crate::seed::Rng, n: usize) -> Vec<CardId> {
+    let mut all = CardId::GRAY.to_vec();
+    rng.shuffle(&mut all);
+    all.truncate(n);
+    all
 }
 
 /// Fill in the effects from the card's script, if it has one.

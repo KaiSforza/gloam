@@ -20,7 +20,7 @@ fn every_id_resolves_to_its_own_spec() {
 fn cards_belong_to_a_character_unless_they_are_junk() {
     for id in CardId::ALL {
         let junk = matches!(id.def().kind, CardKind::StatusCard | CardKind::Curse);
-        assert_eq!(id.character().is_none(), junk, "{id:?}");
+        assert_eq!(id.character().is_none(), junk || id.is_gray(), "{id:?}");
     }
     for id in haunter_starter_deck() {
         assert_eq!(id.character(), Some(Character::Haunter), "{id:?}");
@@ -105,7 +105,41 @@ fn all_lists_every_card_exactly_once() {
     for id in CardId::ALL {
         assert!(seen.insert(id), "{id:?} listed twice");
     }
-    assert_eq!(seen.len(), 99);
+    assert_eq!(seen.len(), 99 + CardId::GRAY.len());
+    for id in CardId::GRAY {
+        assert!(CardId::ALL.contains(&id), "{id:?}");
+    }
+}
+
+#[test]
+fn gray_cards_are_never_in_the_reward_pool() {
+    for id in CardId::GRAY {
+        assert!(id.is_gray(), "{id:?}");
+        assert!(id.character().is_none(), "{id:?}");
+        assert!(!CardId::REWARD_POOL.contains(&id), "{id:?}");
+    }
+    for character in [Character::Haunter, Character::Keeper, Character::Witch] {
+        let pool = CardId::reward_pool_for(character);
+        assert!(pool.iter().all(|c| !c.is_gray()), "{character:?}");
+    }
+    assert!(!CardId::Cut.is_gray() && !CardId::Burn.is_gray());
+}
+
+#[test]
+fn gray_choice_returns_distinct_gray_cards() {
+    let mut rng = crate::seed::Seed::from_bits(7).stream(crate::seed::Stream::Shop);
+    let picked = gray_choice(&mut rng, 3);
+    assert!(!picked.is_empty() && picked.len() <= 3);
+    let unique: std::collections::HashSet<_> = picked.iter().collect();
+    assert_eq!(unique.len(), picked.len());
+    assert!(picked.iter().all(|c| c.is_gray()));
+    assert_eq!(gray_choice(&mut rng, 0), vec![]);
+    let all = gray_choice(&mut rng, 100);
+    assert_eq!(
+        all.len(),
+        CardId::GRAY.len(),
+        "fewer when the list is short"
+    );
 }
 
 #[test]
@@ -114,6 +148,7 @@ fn reward_pool_is_everything_but_starters_and_created_cards() {
         .into_iter()
         .filter(|c| {
             c.rarity() != CardRarity::Starter
+                && !c.is_gray()
                 && !matches!(
                     c,
                     CardId::Sliver
@@ -136,7 +171,7 @@ fn reward_pool_is_everything_but_starters_and_created_cards() {
 
 #[test]
 fn rarities_match_how_cards_are_obtained() {
-    for id in CardId::ALL {
+    for id in CardId::ALL.into_iter().filter(|c| !c.is_gray()) {
         let in_pool = CardId::REWARD_POOL.contains(&id);
         let offered = CardRarity::OFFERED.contains(&id.rarity());
         assert_eq!(in_pool, offered, "{id:?} is {:?}", id.rarity());
