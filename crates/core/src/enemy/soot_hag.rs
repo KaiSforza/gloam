@@ -20,18 +20,6 @@ impl EnemySpec for SootHag {
     fn hp_range(&self) -> (i32, i32) {
         (44, 50)
     }
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            "        ┏━━━━━━━━━┓",
-            "┏┓      ┃░▓▒◌░▒▓▒░┃",
-            "┃╹┏━━━━━┫▒▓▒░▓▒▓░▒┃·",
-            "┃ ┃░◉░◉░┃▒▓░╲▓▒░▓▒┃",
-            "┃ ┃▒░▓▒▓┃▒░▓▒╲░▒▓▒┃",
-            "┣━┫░▒▓▒░┃░▒▓▒░▓▒▓░┃",
-            "╹ ┗━┳━━━┻━━━┳━━━┳━┛",
-            "    ╹       ╹   ╹",
-        ]
-    }
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[
             MoveDef::new("Hex", |s| {

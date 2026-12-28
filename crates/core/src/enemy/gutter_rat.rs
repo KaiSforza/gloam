@@ -49,20 +49,6 @@ impl EnemySpec for GutterRat {
     fn hp_range(&self) -> (i32, i32) {
         (6, 9)
     }
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            "   ╭─╮  ╭─╴",
-            "   │▒│  │▒╲     ╭╮",
-            "  ╭┴─┴──┴─╮ ╭╮  ││",
-            "  │░◉▒▒░░▒├─┴┴──┴┴─╮",
-            "╌╌│▼▒░░▒▒▒│▒╱╱╱▒▒░░│",
-            "╌ │░▒▒▒▒◉░│░▒▒▒·▒▒·├─╮",
-            "╌╌│▼▒▼▼░▒▼│▒░░▒▒▒░░│ ╰╮",
-            "  ╰─┬──┬──┴───┬────╯  │",
-            "    │  ╵      ╵       ╰─╴",
-            "    ╵",
-        ]
-    }
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[
             MoveDef::new("Nibble", |s| {

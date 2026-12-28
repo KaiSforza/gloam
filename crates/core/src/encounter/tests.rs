@@ -154,8 +154,6 @@ fn bosses_stand_in_the_middle_and_nothing_is_wider_than_the_stage() {
         for b in EncounterId::bosses(a) {
             let boss = b.enemies();
             assert_eq!(boss.len() % 2, 1);
-            let mid = boss[boss.len() / 2];
-            assert!(mid.art().len() > 7, "{mid:?}");
         }
     }
     for e in EncounterId::ALL {
@@ -199,17 +197,4 @@ fn the_pallbearers_rest_and_the_mortsafe_is_drawn_often() {
         .filter(|&&e| e == EncounterId::MortsafeEnc)
         .count();
     assert!((70..=130).contains(&mortsafe), "{mortsafe} of 300");
-}
-
-#[test]
-fn only_boss_encounters_have_a_map_icon_and_the_two_of_an_act_differ() {
-    for e in EncounterId::ALL {
-        assert_eq!(e.boss_icon().is_some(), e.tier() == RoomKind::Boss, "{e:?}");
-    }
-    for a in Ancient::ALL {
-        let [one, two] = EncounterId::bosses(a) else {
-            panic!("{a:?} has two bosses")
-        };
-        assert_ne!(one.boss_icon(), two.boss_icon(), "{a:?}");
-    }
 }

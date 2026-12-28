@@ -20,21 +20,6 @@ impl EnemySpec for BonePiper {
     fn hp_range(&self) -> (i32, i32) {
         (30, 34)
     }
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            " ◦   ╔════╗",
-            "·    ║◉░░◉║",
-            "  ◌  ║░▼▼░║",
-            "▀·▀▀▀╚╦╦╦╦╝",
-            "      ║║║║",
-            "    ╔═╩╩╩╩═════╗",
-            "    ║▒▒░▓▒▓░▓▒▒║",
-            "    ║▓░▓▒⌬░▓▒▓░║",
-            "    ║░▓▒▓░▓▒▒░▓║",
-            "    ╚═╦══╴ ╶══╦╝",
-            "      ╵       ╵",
-        ]
-    }
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[
             MoveDef::new("Tune", |s| {

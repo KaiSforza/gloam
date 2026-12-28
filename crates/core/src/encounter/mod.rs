@@ -337,11 +337,6 @@ impl EncounterId {
         self.spec().name()
     }
 
-    /// The map icon of the boss in this encounter (the enemy that has one).
-    pub fn boss_icon(self) -> Option<crate::enemy::Icon> {
-        self.enemies().iter().find_map(|e| e.icon())
-    }
-
     pub fn tier(self) -> RoomKind {
         self.spec().tier()
     }

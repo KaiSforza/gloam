@@ -172,16 +172,9 @@ pub struct AiCtx {
     pub free_slots: usize,
 }
 
-/// A one-row icon for the map, [`ICON_W`] cells wide: its cells, one character each, and
-/// a string of the same length naming what colours them: `F` fold (thin outline), `B`
-/// body, `G` glow (lamps, fire, eyes), `M` mote (smoke, ash, sparks); a space for an
-/// empty cell. The middle cell is a glyph of the boss's own.
-pub type Icon = (&'static str, &'static str);
-pub const ICON_W: usize = 7;
-
 /// Everything an enemy is. Describe it with the required methods; make it do something
 /// when it dies or is hurt by overriding a hook. Every enemy is a unit struct in its
-/// own file under `enemy/`, with its name, numbers, moves, AI and portrait together.
+/// own file under `enemy/`, with its name, numbers, moves and AI together.
 /// [`EnemyKind`] is the small key a fight carries, and [`EnemyKind::spec`] finds the
 /// struct.
 ///
@@ -197,13 +190,6 @@ pub trait EnemySpec: Send + Sync {
     /// Statuses it starts the fight with (a Ward, for the ones that begin warded).
     fn start_statuses(&self) -> &'static [(Status, i32)] {
         &[]
-    }
-    /// The portrait, as box-drawing and block characters. Elites are a little taller
-    /// and bosses taller still; the rest are six lines.
-    fn art(&self) -> &'static [&'static str];
-    /// An icon for the map, in the format of [`Icon`]; only bosses have one.
-    fn icon(&self) -> Option<Icon> {
-        None
     }
     /// Every move this enemy can use: its name on the intent and what it does. The
     /// constants the file names its moves with count from the first of these.
@@ -382,16 +368,6 @@ impl EnemyKind {
     /// The statuses it starts a fight with.
     pub fn start_statuses(self) -> &'static [(Status, i32)] {
         self.spec().start_statuses()
-    }
-
-    /// The boss icon for the map, if it is a boss.
-    pub fn icon(self) -> Option<Icon> {
-        self.spec().icon()
-    }
-
-    /// The portrait: an enemy owns its own art.
-    pub fn art(self) -> &'static [&'static str] {
-        self.spec().art()
     }
 
     pub fn first_move(self, rng: &mut Rng) -> EnemyMove {

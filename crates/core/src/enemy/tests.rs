@@ -16,10 +16,9 @@ fn ctx() -> AiCtx {
 }
 
 #[test]
-fn every_kind_resolves_to_its_own_enemy_with_art() {
+fn every_kind_resolves_to_its_own_enemy() {
     for k in EnemyKind::ALL {
         assert_eq!(k.spec().kind(), k);
-        assert!(k.art().iter().any(|l| !l.trim().is_empty()), "{k:?}");
     }
 }
 

@@ -113,7 +113,7 @@ pub fn contains(rect: Rect, x: u16, y: u16) -> bool {
 //
 // All art is drawn with box-drawing and block characters, not ASCII.
 
-/// A card's face. Each card owns its art; this is just where the UI asks for it.
+/// A card's face. The art tables live in [crate::art].
 pub fn card_art(id: CardId) -> [&'static str; 5] {
     crate::art::card(id)
 }
@@ -121,7 +121,7 @@ pub fn card_art(id: CardId) -> [&'static str; 5] {
 /// The portrait of an enemy. Elites are a little taller and bosses taller
 /// still; the rest are six lines.
 pub fn enemy_art(kind: EnemyKind) -> &'static [&'static str] {
-    kind.art()
+    crate::art::enemy(kind)
 }
 
 /// A character's portrait: each character owns its own.

@@ -20,21 +20,6 @@ impl EnemySpec for WakeMourner {
     fn hp_range(&self) -> (i32, i32) {
         (28, 32)
     }
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            "      ╔════╗",
-            "      ║◉░░◉║",
-            "      ║·▼▼·║",
-            "      ╚╦╦╦╦╝",
-            "       ║║║║",
-            "     ╔═╩╩╩╩═════════╗",
-            "╔════╣▓▓░▓▒▓░▒▓▓░▓▒▓║ ◌",
-            "║▒◯░▒║▓░▒▓▓░▓▒▓░▒▓▓░║",
-            "╚════╣░▓▒▓░▒▓▓░▓▒▓░▒║ ◦",
-            "     ║▒▓▓░▓▒▓░▒▓▓░▓▒║",
-            "     ╚══╴ ╶══╴ ╶════╝",
-        ]
-    }
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[
             MoveDef::new("Wail", |s| {

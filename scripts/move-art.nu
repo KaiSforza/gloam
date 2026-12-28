@@ -20,8 +20,9 @@
 # no `{`/`}` inside string literals. A body that breaks that rule is reported on
 # stderr and skipped, never guessed at.
 #
-# Used for cards (Task 13). Tasks 14-16 (enemy, relic, status, ...) reuse it with
-# their own method and key function, e.g.
+# Used for cards (Task 13) and enemies (Task 14: 'art' and 'icon' with --id-fn kind; for
+# 'icon' the 'None' default arm is added by hand). Leading '//' lines inside a body are
+# hoisted above the arm. Tasks 15-16 reuse it with their own method and key function, e.g.
 #   nu scripts/move-art.nu art crates/core/src/enemy --id-fn kind
 # Adapt only if a spec's method returns more than one expression (state-dependent
 # art) or the key function is not a bare `Type::Variant`.
@@ -76,7 +77,10 @@ def main [
             return null
         }
         let m_end = (find-end $lines $m)
-        let body = ($lines | slice ($m + 1)..($m_end - 1) | each {|l| $l | str trim --right })
+        let all = ($lines | slice ($m + 1)..($m_end - 1) | each {|l| $l | str trim --right })
+        # Leading '//' lines are notes about the value; they go above the arm, not into it.
+        let notes = ($all | take while {|l| $l =~ '^\s*//' })
+        let body = ($all | skip ($notes | length))
         let text = ($body | str join "\n")
         if ($text =~ '(^|\W)(let|return)\W') or ($body | is-empty) {
             print -e $"skip ($f): body is not a single expression"
@@ -91,7 +95,8 @@ def main [
             let kept = ($lines | enumerate | where {|r| $r.index < $start or $r.index > $m_end } | get item)
             ($kept | str join "\n") + "\n" | save --force $f
         }
-        $"($arm),"
+        let note_lines = ($notes | each {|l| '        ' + ($l | str trim --left) })
+        ($note_lines ++ [$"($arm),"]) | str join "\n"
     } | compact)
     $arms | str join "\n"
 }

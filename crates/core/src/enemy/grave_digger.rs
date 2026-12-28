@@ -21,21 +21,6 @@ impl EnemySpec for GraveDigger {
     fn hp_range(&self) -> (i32, i32) {
         (40, 46)
     }
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            "  ╔════╗          ╷",
-            "  ║◉░░◉║          ║",
-            "  ║░▼▼╲║          ║",
-            "  ╚╦╦╦╦╝          ║",
-            "   ║║║║           ║",
-            " ╔═╩╩╩╩═══════╗   ║",
-            " ║▓▒░▓▒▓░▓▓▒░▓╠═══╣",
-            " ║▓░▓▓╱░▓▒▓░▓▓║ ╔═╩═╗",
-            " ║░▓▒▓░▓▓╱░▓▒▓║ ║▒▒▒║",
-            " ╚═╦═══════╦══╝ ║▒░▒║",
-            "   ╵ ▒░▒░▒ ╵    ╚═══╝",
-        ]
-    }
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[
             MoveDef::new("Chop", |s| {

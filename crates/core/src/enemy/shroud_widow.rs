@@ -20,21 +20,6 @@ impl EnemySpec for ShroudWidow {
     fn hp_range(&self) -> (i32, i32) {
         (32, 36)
     }
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            "  ╔═══════╗",
-            "◦ ║◉░◉▒▓░▒║",
-            "◌ ║░▼▒▓░▓▒║",
-            "  ║·░·░▒▒▓║",
-            " ╔╩═══════╩═════╗",
-            " ║▓░╱▒▓░▓▒▓░▒▒▓░║",
-            " ║░▓▒▓░╱▒▓░▓▒▓░▒║",
-            " ║▒▒▓░▓▒⌬░▒▒╱░▓▒║",
-            " ║▒▓░╱▒▓░▓▒▓░╱▒▓║",
-            " ║▓░▓▒▓░▒▒▓░▓▒▓░║",
-            " ╚═══╴ ╶══╴ ╶═══╝",
-        ]
-    }
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[
             MoveDef::new("Spin Web", |s| {

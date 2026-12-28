@@ -24,21 +24,6 @@ impl EnemySpec for GlassGolem {
     fn start_statuses(&self) -> &'static [(Status, i32)] {
         &[(Status::Ward, 2)]
     }
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            "  ┏━━━━━┓   ⠒",
-            "  ┃◉░◉░░┃      ⠔",
-            "  ┃▒░▒░▒┃         ✦",
-            " ┏┻━━━━━┻━━━━━━━━┓",
-            " ┃█▓▒█▓█▒▓█▓▒█▓█▒┃",
-            " ┃█▒▓█╲▒█▓█▒▓✦▓▒█┃",
-            " ┃▒█▓█▒╲█▓▒╱▓█▒▓█┃ ·",
-            " ┃▓█◇▒█▓█▒▓█╱▒█▓█┃",
-            " ┃▓█▒▓█▓▒█▓█▒▓█▓▒┃",
-            " ┗━━┳━━━━━━━━━┳━━┛",
-            "    ╹         ╹",
-        ]
-    }
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[
             MoveDef::new("Splinter", |s| {

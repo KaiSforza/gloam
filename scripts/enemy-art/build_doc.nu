@@ -71,13 +71,13 @@ const ENEMIES = [
         "A smith's golem: an anvil of a head turned left with smoke rising off it, a furnace in his chest, one fist raised to the right, sparks where the iron cracks."]
 ]
 
-# The art in the game today, from the enemy's source file.
+# The art in the game today, from the enemy's arm in the tui art table.
 def before [file: string] {
-    let path = $"crates/core/src/enemy/($file).rs"
-    if not ($path | path exists) { return [] }
-    let lines = (open --raw $path | lines)
-    let at = ($lines | enumerate | where {|r| $r.item =~ 'fn art\(' } | first | get index)
-    $lines | skip ($at + 2) | take while {|l| $l !~ '^\s*\]\s*$' }
+    let lines = (open --raw "crates/tui/src/art/enemies.rs" | lines)
+    let kind = ($file | str pascal-case)
+    let at = ($lines | enumerate | where {|r| $r.item =~ $"EnemyKind::($kind) => &\\[" })
+    if ($at | is-empty) { return [] }
+    $lines | skip ($at.0.index + 1) | take while {|l| $l !~ '^\s*\],?\s*$' }
     | each {|l| $l | str replace -r '^\s*"' '' | str replace -r '",?\s*$' '' }
 }
 

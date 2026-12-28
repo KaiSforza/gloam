@@ -148,7 +148,7 @@ fn main() {
                 println!("  |{cells}|");
             }
             for boss in EncounterId::bosses(who) {
-                let (cells, _) = boss.boss_icon().unwrap();
+                let (cells, _) = gloam_tui::art::boss_icon(*boss).unwrap();
                 println!("  {:<18} |{cells}|", boss.name());
             }
         }

@@ -1,4 +1,4 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, MoveDef, phase_for};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef, phase_for};
 use crate::card::CardId;
 use crate::combat::Combat;
 use crate::event::{Combatant, Event};
@@ -24,33 +24,6 @@ impl EnemySpec for Lampwright {
     }
     fn hp_range(&self) -> (i32, i32) {
         (104, 112)
-    }
-    /// The icon shown on the map for the whole act, so you know who waits at the end.
-    fn icon(&self) -> Option<Icon> {
-        // A lamp with pointed shoulders.
-        Some(("▗▟▌\u{f0eb}▐▙▖", "BBBGBBB"))
-    }
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            "          ╷",
-            "          │",
-            "       ╭──┴──╮    ╭─╮",
-            "       │░╲░▒▒│    │◌│",
-            "       │◉▒•░▒│    ╰─╯",
-            "       │▼▲▼▒▒│",
-            "       ╰─┬─┬─╯",
-            "         │ │",
-            "    ╭────┴─┴───╮",
-            "    │░▒▒░░▒░▒▒░▒╲",
-            "    │▒░▒▒░▒░░▒▒░▒╲",
-            "    │▒░░╌╌◇╌╌▒▒░░▒╲",
-            "╭─╮ │░▒░▒▒░░▒░▒▒░▒░╲",
-            "│◌│ │░░▒░▒▒░▒░░▒▒░▒░╲",
-            "╰─╯ │▒░▒░░▒▒░▒░▒▒░░▒░╲",
-            "    │▒▒░▒░▒▒░░▒░▒▒░▒░░╲",
-            "    ╰─┬──┬──┬───┬─────╯",
-            "      ╵  ╵  ╵   ╵",
-        ]
     }
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[

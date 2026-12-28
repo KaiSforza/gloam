@@ -22,19 +22,6 @@ impl EnemySpec for AshWretch {
     fn hp_range(&self) -> (i32, i32) {
         (52, 58)
     }
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            "     ┏━━━━┓",
-            "     ┃◉░░◉┃  ┏━━━━┓",
-            "     ┃░▒░░┃  ┃░▒✦▓┃",
-            "    ┏┻━━━━┻━━┻━━━━┫",
-            "    ┃▒░▒▓░▒░▓▒░▒▓░┃  ░",
-            "    ┃▒░▓▒░▒▓░▒░▓▒░┃▒░",
-            " ┏━━┫▒▓░▒░▓▒░▒▓░▒░┃ ░▒",
-            " ┃  ┃▓▒░▒▓░▒░▓▒░▒▓┃ ·",
-            "╺┛  ┗━╸ ╺━━╸ ╺━━━━┛",
-        ]
-    }
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[
             MoveDef::new("Cough", |s| {

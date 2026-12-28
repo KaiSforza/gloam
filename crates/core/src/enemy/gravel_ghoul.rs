@@ -20,20 +20,6 @@ impl EnemySpec for GravelGhoul {
     fn hp_range(&self) -> (i32, i32) {
         (42, 48)
     }
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            "       ╔═════════╗",
-            "       ║▒░╱▓▒░▓▓▒║",
-            "       ║░▓▓▒○▒▓▒░║",
-            " ╔═════╣▒▓▒░▓▓▒○▒║",
-            " ║◉░◉░░║▓▒░▒▓▒░▓▓║╲",
-            " ║▓▓▓▓▓║▒░▓▓▒╲▒▓▒║ ╲",
-            " ║▒▓▒▓▒║░▒▓▒░▓▓▒░║  ╲",
-            " ╚═╦═══╩═══╦══╦══╝   ╲",
-            "   ║       ║  ║       ╲",
-            "   ╵       ╵  ╵      ▒▒",
-        ]
-    }
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[
             MoveDef::new("Claw", |s| {

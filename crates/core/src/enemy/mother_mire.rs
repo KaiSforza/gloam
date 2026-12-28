@@ -1,4 +1,4 @@
-use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, Icon, MoveDef, phase_for};
+use super::{AiCtx, EnemyKind, EnemyMove, EnemySpec, MoveDef, phase_for};
 use crate::combat::Combat;
 use crate::effect::{Custom, CustomIntent};
 use crate::event::{Combatant, Event};
@@ -38,33 +38,6 @@ impl EnemySpec for MotherMire {
     }
     fn hp_range(&self) -> (i32, i32) {
         (100, 108)
-    }
-    /// The icon shown on the map for the whole act, so you know who waits at the end.
-    fn icon(&self) -> Option<Icon> {
-        // A bog-bloom, dripping at the edges.
-        Some(("░▒▓\u{f06c}▓▒░", "MMBGBMM"))
-    }
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            "  ╲╷╱    ╲╷╱    ╲╷╱",
-            "   │      │      │",
-            " ╭─┴──────┴──────┴──╮",
-            "╭╯░▒░▒▒░▒░░▒▒░▒░▒▒░░╰╮",
-            "│░▒╲░▒▒░▒╲▒▒░░▒░▒▒░▒░░╲",
-            "│▒░◉░▒◉░░◉░▒▒░▒░░▒▒░▒░▒╲",
-            "│▒░░▒░▒▒░▒░░▒▒░▒░▒▒░░▒░▒╲",
-            "│▒▒▼▼▼▼▼▼▼▼▼▼▒░░▒░▒▒░▒░░│",
-            "│░▒▓▓▓▓▓▓▓▓▓▓▒▒░▒░░▒▒░▒░│",
-            "│░▒▲▲▲▲▲▲▲▲▲▲░▒▒░▒░▒▒░░▒│",
-            "╰╮▒░▒▒◦▒░░▒▒░▒·▒▒░░▒░▒▒░│",
-            " ╰╮▒░░▒▒░▒░▒▒░░▒░▒◦░▒░░╭╯",
-            "  ╰╮░▒░▒▒░░◦░▒▒░▒░░▒▒░╭╯",
-            "   ╰╮░░▒░▒▒░▒░░·▒░▒░▒╭╯",
-            "    ╰╮▒░▒░░▒▒░▒░▒▒░░╭╯",
-            "     ╰┬──┬──┬────┬──╯",
-            "      │  │  │    │",
-            "      ╵  ╵  ╵    ╵",
-        ]
     }
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[

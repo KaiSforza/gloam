@@ -1900,7 +1900,7 @@ fn the_map_uses_box_drawing_for_its_lines() {
         "{map}"
     );
     // The act's own boss, drawn from its icon.
-    let (cells, _) = app.session.run.act_boss().boss_icon().unwrap();
+    let (cells, _) = gloam_tui::art::boss_icon(app.session.run.act_boss()).unwrap();
     assert!(map.contains(cells), "boss icon {cells:?}\n{map}");
 }
 

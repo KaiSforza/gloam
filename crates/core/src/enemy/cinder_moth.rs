@@ -20,19 +20,6 @@ impl EnemySpec for CinderMoth {
     fn hp_range(&self) -> (i32, i32) {
         (14, 18)
     }
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            "  ◦      ◦╭────────╮",
-            "   ╲    ╱ │░▒░░▒▓░░│",
-            "   ╭────┬─┤▓░░▒◦░▓░│",
-            "   │╲  ╱│ ╰────────╯  ◦",
-            "   │ ◉◉ │ ╭──────────╮",
-            "   │▼▲▼▲├─┤▒░░▓░▒░░▒▓│",
-            "   ╰┬──┬╯ │▒░░·▓░░▒░░│",
-            "    ╵  ╵  │░░▒░░▓·▒░░│",
-            "          ╰──────────╯ ·",
-        ]
-    }
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[
             MoveDef::new("Dust", |s| {

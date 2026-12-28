@@ -20,21 +20,6 @@ impl EnemySpec for CandleWraith {
     fn hp_range(&self) -> (i32, i32) {
         (18, 22)
     }
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            "      ╱╲",
-            "     ╱▒╷╲",
-            "    ╭──┴───╮",
-            "    │╲░░╱▒▒│",
-            "    │◉░◉▒░▒│",
-            "    │▼▲▼▲░▒├──╮",
-            "    │░░░▒░░│  │",
-            "    │░░░░▒░│  ╵",
-            "    │░░░░░▒│",
-            "    ╰┬─┬─┬─╯",
-            "  ░▒░╵▒╵░╵░░▒░░",
-        ]
-    }
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[
             MoveDef::new("Hex", |s| {

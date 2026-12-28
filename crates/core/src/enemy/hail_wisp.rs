@@ -20,18 +20,6 @@ impl EnemySpec for HailWisp {
     fn hp_range(&self) -> (i32, i32) {
         (30, 36)
     }
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            "        ╱╲   ·",
-            " ◦     ╱▒░╲",
-            "      ╱░▒░▒╲",
-            "◦ ◌  ╱▓◉░◉▒░╲",
-            "     ┃░▓░▒░▒┃ ◌",
-            "     ┃▒▓▓▒░░┃",
-            "     ┃░▒░▓░▒┃  ◦",
-            "     ┗━╸ ╺━━┛",
-        ]
-    }
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[
             MoveDef::new("Chill", |s| {

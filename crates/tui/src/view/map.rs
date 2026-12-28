@@ -5,8 +5,8 @@
 //! lines that share a cell merge into the right junction (`┬ ┴ ├ ┤ ┼`).
 
 use crate::app::{App, Hit, HitRegion};
+use crate::art::ICON_W;
 use crate::theme::{self, bold, fg};
-use gloam_core::enemy::ICON_W;
 use gloam_core::map::{Map, NodeId, NodeKind, WIDTH};
 use gloam_core::run::{Room, Run};
 use ratatui::Frame;
@@ -18,7 +18,7 @@ use std::collections::BTreeMap;
 
 const COL_STEP: u16 = 8;
 const MAP_W: u16 = (WIDTH as u16 - 1) * COL_STEP + 3 + 8;
-/// The boss icon is one row tall and gloam_core::enemy::ICON_W wide.
+/// The boss icon is one row tall and [ICON_W] wide.
 const BOSS_H: u16 = 1;
 /// Rows of map inside the frame: the boss, a connector, two rows a floor, a connector
 /// and the ancient's emblem. `floors` is the map's [`Map::floor_count`].
@@ -355,7 +355,7 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App, interactive: bool) {
             } else {
                 super::emblem::Paint::Faded
             };
-            let icon = run.act_boss().boss_icon().expect("a boss has an icon");
+            let icon = crate::art::boss_icon(run.act_boss()).expect("a boss has an icon");
             super::emblem::paint(f, x - 2, y, &[icon], run.ancient, how);
         } else {
             f.buffer_mut()

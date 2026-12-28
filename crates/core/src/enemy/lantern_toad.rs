@@ -20,21 +20,6 @@ impl EnemySpec for LanternToad {
     fn hp_range(&self) -> (i32, i32) {
         (22, 26)
     }
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            "              ╭─╮   ◦",
-            "              │◌│",
-            "   ╭─╮ ╭─╮    ╰┬╯  ◌",
-            "   │◉│ │◉│     │",
-            "  ╭┴─┴─┴─┴─────┴───╮",
-            "  │▒░▒░▒▒░░▒░▒▒░▒·░│",
-            "  │▼▲▼▲▼▲▼▲▼▲░·▒░▒░│",
-            "  │╌╌╌╌╌╌╌╌╌╌░▒▒░◦▒│",
-            "  │░▒▒░▒░▒▒░░▒░▒▒░▒│",
-            "  ╰─┬─┬──────┬─┬───╯",
-            "    ╵ ╵      ╵ ╵",
-        ]
-    }
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[
             MoveDef::new("Croak", |s| {

@@ -20,18 +20,6 @@ impl EnemySpec for SlagBeetle {
     fn hp_range(&self) -> (i32, i32) {
         (54, 60)
     }
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            "  ◦    ◦",
-            "   ╲  ╱ ┏━━━━━┳━━━┳━━━┓",
-            "  ┏━━━━━┫▓▒▓▒█┃▓█▓┃╲▒█┃",
-            "  ┃░◉░◉░┃▓╲█▓▒┃▒✦▓┃█▓▒┃",
-            "  ┃▓▒█▓▓┃▓▒╲▓▓┃▓▒▓┃█▓▓┃",
-            "  ┗┳━┳━┳┻━━┳━━┻━┳━┻━━┳┛",
-            "   ┃ ┃ ┃   ┃    ┃    ┃",
-            "   ╹ ╹ ╹   ╹    ╹    ╹",
-        ]
-    }
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[
             MoveDef::new("Armor", |s| {

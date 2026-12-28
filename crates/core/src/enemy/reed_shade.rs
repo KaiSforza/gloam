@@ -23,19 +23,6 @@ impl EnemySpec for ReedShade {
     fn start_statuses(&self) -> &'static [(Status, i32)] {
         &[(Status::Ward, 1)]
     }
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            "  ╲ ╷ ╷ ╷ ╱",
-            "◦ ╭─┴─┴─┴─╮",
-            "  │░◉░◉░░░│",
-            "  │▒▒░░▒▒▒│ ◌",
-            "  │▒▒░▒░▒░│",
-            "  ╰╮▒░░▒▒╭╯ ·",
-            "   ╰╮░▒░╭╯",
-            "    ╰╮ ╭╯",
-            "  ·  ╰─╯",
-        ]
-    }
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[
             MoveDef::new("Lash", |s| {

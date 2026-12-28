@@ -20,21 +20,6 @@ impl EnemySpec for HollowPilgrim {
     fn hp_range(&self) -> (i32, i32) {
         (36, 42)
     }
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            " ◇   ╭────╮",
-            " ╷   │╲░░╱│",
-            " │   │░◉◉░│   ◦",
-            " │   │▼▲▼▲│",
-            " │ ╭─┴────┴─╮  ·",
-            " │ │▒▒░░▒░░▒│",
-            " ├─┤░░▒◌░░▒░│ ◦",
-            " │ │░▒░░▒▒░░│",
-            " │ │▒░░▒░░▒▒│",
-            " │ ╰─┬────┬─╯",
-            " ╵  ╶╯   ╶╯",
-        ]
-    }
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[
             MoveDef::new("Chant", |s| {

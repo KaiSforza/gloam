@@ -21,19 +21,6 @@ impl EnemySpec for EmberImp {
     fn hp_range(&self) -> (i32, i32) {
         (24, 28)
     }
-    fn art(&self) -> &'static [&'static str] {
-        &[
-            " ⠒  ╻  ╻",
-            "   ┏┻━━┻┓  ⠔",
-            "   ┃◉░░◉┃",
-            "   ┃░▒░▒┃",
-            "  ┏┻━━━━┻━┓",
-            "╺━┫▒░▓▒░░▒┃",
-            "  ┃░▒░▓▒░░┣━━━╸✦",
-            "  ┗━┳━━━┳━┛",
-            "    ╹   ╹",
-        ]
-    }
     fn moves(&self) -> &'static [MoveDef] {
         const MOVES: &[MoveDef] = &[
             MoveDef::new("Spark", |s| {

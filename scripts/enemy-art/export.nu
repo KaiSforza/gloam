@@ -1,6 +1,6 @@
 # Put the checked mock-ups into the game: for each design file, run it, take the art it prints and
-# replace the body of `fn art` in crates/core/src/enemy/<name>.rs with it. Run from the repository
-# root, then `cargo fmt`:
+# replace that enemy's arm in the table crates/tui/src/art/enemies.rs with it. Run from the
+# repository root, then `cargo fmt`:
 #
 #     nu scripts/enemy-art/export.nu
 #
@@ -8,6 +8,7 @@
 # old art.
 
 const DIR = "scripts/enemy-art"
+const TABLE = "crates/tui/src/art/enemies.rs"
 
 const DONE = [
     gutter_rat twin_bell hexed_stag mother_mire lampwright sexton cairn_king ashen_tempest slag_titan
@@ -30,16 +31,17 @@ def rows [name: string] {
 }
 
 def main [] {
-    $DONE | each {|name|
-        let path = $"crates/core/src/enemy/($name).rs"
-        if not ($path | path exists) { error make {msg: $"no ($path)"} }
+    let table = (open --raw $TABLE | lines)
+    let out = ($DONE | reduce --fold $table {|name, lines|
+        let kind = ($name | str pascal-case)
+        let at = ($lines | enumerate | where {|r| $r.item =~ $"EnemyKind::($kind) => &\\[" })
+        if ($at | is-empty) { error make {msg: $"no arm for ($kind) in ($TABLE)"} }
+        let start = $at.0.index
+        let end = ($lines | enumerate | skip $start | where {|r| $r.item =~ '^\s*\],?$' } | first | get index)
         let art = (rows $name)
-        let lines = (open --raw $path | lines)
-        let start = ($lines | enumerate | where {|r| $r.item =~ 'fn art\(&self\)' } | first | get index)
-        let end = ($lines | enumerate | skip $start | where {|r| $r.item == "    }" } | first | get index)
-        let body = ["        &["] ++ ($art | each {|r| $"            \"($r)\"," }) ++ ["        ]"]
-        let out = ($lines | first ($start + 1)) ++ $body ++ ($lines | skip $end)
-        ($out | str join "\n") + "\n" | save -f $path
-        $"($name): ($art | length) rows"
-    } | str join "\n"
+        let body = ($art | each {|r| $"            \"($r)\"," })
+        ($lines | first ($start + 1)) ++ $body ++ ($lines | skip $end)
+    })
+    ($out | str join "\n") + "\n" | save -f $TABLE
+    $DONE | each {|name| $"($name): exported" } | str join "\n"
 }
