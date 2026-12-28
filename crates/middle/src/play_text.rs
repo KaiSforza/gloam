@@ -464,5 +464,8 @@ pub const INNATE_HINT: &str = "Make which card Innate? It is in your opening han
 /// The closing line of a menu screen.
 pub const MENU_DO: &str = "Do: choose N, deck, relics";
 
+mod intents;
+pub use intents::{IntentShape, Intents, intents, intents_moved};
+
 #[cfg(test)]
 mod tests;

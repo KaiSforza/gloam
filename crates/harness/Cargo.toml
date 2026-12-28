@@ -1,0 +1,17 @@
+[package]
+name = "gloam-harness"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "gloam_harness"
+
+[[bin]]
+name = "gloam-play"
+path = "src/main.rs"
+
+[dependencies]
+gloam-core = { path = "../core" }
+gloam-middle = { path = "../middle" }
+serde = { workspace = true }
+serde_json = { workspace = true }

@@ -20,6 +20,7 @@ mod event;
 mod incense;
 mod map;
 mod menu;
+mod numbered;
 mod persist;
 mod pick;
 mod quick;
@@ -28,6 +29,9 @@ mod shop;
 
 pub use dialogs::PickCancel;
 pub use incense::{IncenseAct, IncenseTry};
+pub use numbered::{
+    AimError, Answer, Awaiting, IncenseUse, LineName, Outcome, PickWhat, PlayVerb, Refusal, Summary,
+};
 pub use persist::{BEST_RUNS, SaveOp};
 
 /// What the app is showing at the top level.

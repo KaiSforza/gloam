@@ -504,6 +504,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "gloam-harness"
+version = "0.4.0"
+dependencies = [
+ "gloam-core",
+ "gloam-middle",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "gloam-middle"
 version = "0.4.0"
 dependencies = [
