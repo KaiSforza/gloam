@@ -3,18 +3,12 @@
 
 pub mod anim;
 pub mod app;
-pub mod combat_ui;
 pub mod icons;
 pub mod play;
 pub mod store;
 pub mod theme;
 pub mod view;
 pub mod widgets;
-
-// Moved to `gloam-middle`; the old paths keep working.
-pub use gloam_middle::cards as cardview;
-pub use gloam_middle::history as historyview;
-pub use gloam_middle::library as libview;
 
 /// The game's version and the commit it was built from, e.g. "v0.3.0 5c9e506".
 pub fn version_label() -> String {

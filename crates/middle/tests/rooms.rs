@@ -7,13 +7,12 @@ use gloam_core::relic::RelicId;
 use gloam_core::run::{Room, RunError};
 use gloam_core::seed::Seed;
 use gloam_core::shop::{Shop, ShopItem};
-use gloam_middle::combat_session::CombatSession;
 use gloam_middle::command::Command;
 use gloam_middle::event::{BuyKind, GameEvent};
 use gloam_middle::session::{Pick, Screen, Session};
 use gloam_middle::text::run_error_text;
 
-type S = Session<CombatSession>;
+type S = Session;
 
 /// A run on the map, with nothing on offer.
 fn on_the_map() -> S {

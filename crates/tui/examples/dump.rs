@@ -133,7 +133,7 @@ fn main() {
         use gloam_core::ancient::Ancient;
         for who in Ancient::ALL {
             let mut app = App::new(seed);
-            app.run.ancient = who;
+            app.session.run.ancient = who;
             println!("=== ancient: {} ===\n{}", who.name(), text(&mut app));
         }
     }
@@ -167,7 +167,7 @@ fn main() {
         use gloam_core::enemy::EnemyKind;
         use gloam_core::rewards::RoomKind;
         let mut app = App::new(seed);
-        app.run.offers.clear();
+        app.session.run.offers.clear();
         let combat = Combat::new(
             seed,
             0,
@@ -176,7 +176,7 @@ fn main() {
             70,
             &[EnemyKind::MireLeech, EnemyKind::RotHound],
         );
-        app.combat = Some(gloam_tui::combat_ui::CombatUi::new(
+        app.session.combat = Some(gloam_middle::combat_session::CombatSession::new(
             combat,
             RoomKind::Normal,
             EncounterId::LeechPair,
@@ -206,7 +206,7 @@ fn main() {
             let _ = text(&mut app);
         }
         {
-            let c = &mut app.combat.as_mut().unwrap().combat;
+            let c = &mut app.session.combat.as_mut().unwrap().combat;
             c.hand[0].id = CardId::Cut;
             c.enemies[0].hp = 40;
         }
@@ -231,19 +231,19 @@ fn main() {
         use gloam_core::seed::Stream;
         use gloam_core::shop::Shop;
         let mut app = App::new(seed);
-        app.run.offers.clear();
-        app.run.gold = 400;
-        app.run.stats.spent = 120;
+        app.session.run.offers.clear();
+        app.session.run.gold = 400;
+        app.session.run.stats.spent = 120;
         let mut rng = seed.stream_n(Stream::Shop, 1);
-        app.run.room = Some(Room::Shop(Shop::roll(
+        app.session.run.room = Some(Room::Shop(Shop::roll(
             gloam_core::character::Character::Haunter,
-            &app.run.relics,
+            &app.session.run.relics,
             1,
             2,
             0,
             &mut rng,
         )));
-        let _ = app.run.buy_card(2);
+        let _ = app.session.run.buy_card(2);
         let looks = [
             (0, "nothing"),
             (1, "a card"),
@@ -267,9 +267,9 @@ fn main() {
         use gloam_core::rewards::RoomKind;
         for enc in EncounterId::ALL {
             let mut app = App::new(seed);
-            app.run.offers.clear();
+            app.session.run.offers.clear();
             let combat = Combat::new(seed, 0, &haunter_starter_deck(), 70, 70, enc.enemies());
-            app.combat = Some(gloam_tui::combat_ui::CombatUi::new(
+            app.session.combat = Some(gloam_middle::combat_session::CombatSession::new(
                 combat,
                 RoomKind::Normal,
                 enc,
@@ -291,7 +291,7 @@ fn main() {
         h.cursor = 3;
         press(&mut h, KeyCode::Enter);
         let rows = (1..=40)
-            .map(|i| gloam_tui::store::RunSummary {
+            .map(|i| gloam_middle::save::RunSummary {
                 id: i,
                 finished_at: 1_766_052_120 + i * 86_400,
                 seed: format!("K7QM-{i:04}"),
@@ -323,8 +323,8 @@ fn main() {
         use gloam_core::event_room::{EventId, EventRoom};
         use gloam_core::run::Room;
         let mut e = App::new(seed);
-        e.run.offers.clear();
-        e.run.room = Some(Room::Event(EventRoom {
+        e.session.run.offers.clear();
+        e.session.run.room = Some(Room::Event(EventRoom {
             id: EventId::KnuckleboneHag,
             result: None,
         }));
@@ -332,8 +332,8 @@ fn main() {
         press(&mut e, KeyCode::Enter);
         println!("=== event, after ===\n{}", text(&mut e));
         let mut s = App::new(seed);
-        s.run.offers.clear();
-        s.run.room = Some(Room::Event(EventRoom {
+        s.session.run.offers.clear();
+        s.session.run.room = Some(Room::Event(EventRoom {
             id: EventId::WickShrine,
             result: None,
         }));
@@ -362,7 +362,7 @@ fn main() {
         println!("=== combat ===\n{}", text(&mut app));
     }
     if want("target") {
-        if let Some(ui) = app.combat.as_mut() {
+        if let Some(ui) = app.session.combat.as_mut() {
             ui.combat.enemies[0]
                 .statuses
                 .add(gloam_core::status::Status::Vulnerable, 1);
@@ -381,13 +381,15 @@ fn main() {
         press(&mut app, KeyCode::Esc);
     }
     // Win the fight quickly to see rewards.
-    if let Some(ui) = app.combat.as_mut() {
+    if let Some(ui) = app.session.combat.as_mut() {
         for e in &mut ui.combat.enemies {
             e.hp = 1;
         }
     }
     for _ in 0..80 {
-        let Some(ui) = app.combat.as_mut() else { break };
+        let Some(ui) = app.session.combat.as_mut() else {
+            break;
+        };
         if ui.is_over() {
             break;
         }

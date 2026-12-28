@@ -3,12 +3,13 @@
 //! icon and a count; pointing at one says what it is.
 
 use crate::anim::{Anchors, Anim};
-use crate::app::{Hit, HitRegion, PileKind};
-use crate::combat_ui::CombatUi;
+use crate::app::{Hit, HitRegion};
 use crate::icons;
 use crate::theme;
 use crate::widgets::{button_width, draw_solid_button};
 use gloam_core::combat::Phase;
+use gloam_middle::combat_session::CombatSession;
+use gloam_middle::text::PileKind;
 use ratatui::Frame;
 use ratatui::layout::Rect;
 
@@ -24,7 +25,7 @@ fn pile_text(icon: char, count: usize) -> String {
 pub fn draw_controls(
     f: &mut Frame,
     area: Rect,
-    ui: &CombatUi,
+    ui: &CombatSession,
     hits: &mut Vec<HitRegion>,
     anchors: &mut Anchors,
     anim: &Anim,

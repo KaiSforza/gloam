@@ -1,11 +1,11 @@
 //! The rest site and the shop: healing, buying and walking out.
 
-use super::{Fight, Session};
+use super::Session;
 use crate::command::Command;
 use crate::event::{BuyKind, GameEvent};
 use gloam_core::run::RunError;
 
-impl<C: Fight> Session<C> {
+impl Session {
     /// Do `cmd` if it is a rest site's or a shop's (or the way out of any room). `None`
     /// when it is some other command's: nothing was done. A refused command leaves a
     /// notice.

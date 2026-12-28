@@ -156,14 +156,14 @@ fn every_enemy_has_a_place_and_a_tier() {
         .map(|a| place(a).apply().len())
         .sum();
     assert_eq!(total, EnemyKind::ALL.len());
-    assert_eq!(enemy_tier(EnemyKind::MotherMire), RoomKind::Boss);
-    assert_eq!(enemy_tier(EnemyKind::Sexton), RoomKind::Boss);
-    assert_eq!(enemy_tier(EnemyKind::AshenTempest), RoomKind::Boss);
-    assert_eq!(enemy_tier(EnemyKind::MireLeech), RoomKind::Normal);
-    assert_eq!(enemy_tier(EnemyKind::TwinBell), RoomKind::Elite);
-    assert_eq!(enemy_home(EnemyKind::Sporeling), Ancient::Lamplighter);
-    assert_eq!(enemy_home(EnemyKind::Pallbearer), Ancient::Gravewarden);
-    assert_eq!(enemy_home(EnemyKind::Thunderhead), Ancient::Ashweather);
+    assert_eq!(EnemyKind::MotherMire.tier(), RoomKind::Boss);
+    assert_eq!(EnemyKind::Sexton.tier(), RoomKind::Boss);
+    assert_eq!(EnemyKind::AshenTempest.tier(), RoomKind::Boss);
+    assert_eq!(EnemyKind::MireLeech.tier(), RoomKind::Normal);
+    assert_eq!(EnemyKind::TwinBell.tier(), RoomKind::Elite);
+    assert_eq!(EnemyKind::Sporeling.home(), Ancient::Lamplighter);
+    assert_eq!(EnemyKind::Pallbearer.home(), Ancient::Gravewarden);
+    assert_eq!(EnemyKind::Thunderhead.home(), Ancient::Ashweather);
 }
 
 #[test]

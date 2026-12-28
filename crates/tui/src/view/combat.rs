@@ -3,7 +3,6 @@
 use crate::anim::death::{self, Exit, flee_hop, flee_shift};
 use crate::anim::{Anchors, Anim, EnemySnap, SlotView, dissolve as dissolve_art};
 use crate::app::{Hit, HitRegion};
-use crate::combat_ui::CombatUi;
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::view::controls::{CONTROLS_H, draw_controls};
@@ -21,6 +20,7 @@ use gloam_core::event::Combatant;
 use gloam_core::rewards::RoomKind;
 use gloam_core::run::Run;
 use gloam_core::status::{Status, Statuses};
+use gloam_middle::combat_session::CombatSession;
 use ratatui::Frame;
 use ratatui::buffer::Buffer;
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
@@ -38,7 +38,7 @@ pub fn draw(
     f: &mut Frame,
     area: Rect,
     run: &Run,
-    ui: &CombatUi,
+    ui: &CombatSession,
     hits: &mut Vec<HitRegion>,
     anchors: &mut Anchors,
     anim: &Anim,
@@ -82,7 +82,7 @@ fn draw_stage(
     f: &mut Frame,
     area: Rect,
     character: Character,
-    ui: &CombatUi,
+    ui: &CombatSession,
     hits: &mut Vec<HitRegion>,
     anchors: &mut Anchors,
     anim: &Anim,
@@ -742,7 +742,7 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
 /// The aiming and discarding message: a small window above the enemies, so that it covers
 /// neither the hand (a lifted card reaches high) nor the controls. Nothing under it can be
 /// clicked through it.
-fn draw_message(f: &mut Frame, stage: Rect, ui: &CombatUi, hits: &mut Vec<HitRegion>) {
+fn draw_message(f: &mut Frame, stage: Rect, ui: &CombatSession, hits: &mut Vec<HitRegion>) {
     let Some((text, color)) = mode_bar(ui) else {
         return;
     };
@@ -771,7 +771,7 @@ fn draw_message(f: &mut Frame, stage: Rect, ui: &CombatUi, hits: &mut Vec<HitReg
 }
 
 /// The three cards an incense offers, side by side under the message, over the stage.
-fn draw_offers(f: &mut Frame, stage: Rect, ui: &CombatUi, hits: &mut Vec<HitRegion>) {
+fn draw_offers(f: &mut Frame, stage: Rect, ui: &CombatSession, hits: &mut Vec<HitRegion>) {
     let Some(choices) = ui.offered() else {
         return;
     };
@@ -825,7 +825,7 @@ pub(super) fn key_lines() -> Vec<(&'static str, &'static str)> {
 
 /// A bar across the screen for the states where a click does something other
 /// than play a card, so a stray one can't be mistaken for a play.
-fn mode_bar(ui: &CombatUi) -> Option<(String, Color)> {
+fn mode_bar(ui: &CombatSession) -> Option<(String, Color)> {
     if let Some(t) = ui.targeting {
         let what = if t.incense.is_some() {
             "THROWING"
@@ -903,7 +903,7 @@ fn tint_border(f: &mut Frame, rect: Rect, color: Color) {
 fn draw_hand(
     f: &mut Frame,
     area: Rect,
-    ui: &CombatUi,
+    ui: &CombatSession,
     hits: &mut Vec<HitRegion>,
     anchors: &mut Anchors,
     anim: &Anim,
@@ -999,7 +999,13 @@ fn draw_hand(
     }
 }
 
-fn draw_banner(f: &mut Frame, stage: Rect, run: &Run, ui: &CombatUi, hits: &mut Vec<HitRegion>) {
+fn draw_banner(
+    f: &mut Frame,
+    stage: Rect,
+    run: &Run,
+    ui: &CombatSession,
+    hits: &mut Vec<HitRegion>,
+) {
     let won = ui.combat.phase == Phase::Won;
     let (title, color) = if won {
         ("VICTORY", theme::GOOD)

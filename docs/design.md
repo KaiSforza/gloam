@@ -14,9 +14,12 @@ other deckbuilders but not their names, text or art. For local testing only.
 ## Architecture
 
 - `crates/core` (`gloam-core`): pure, deterministic logic. No I/O, no rendering.
+- `crates/middle` (`gloam-middle`): the game as a player drives it (`Session`,
+  `Command`, `GameEvent`, the wording, the save format and the `Storage` trait). No
+  terminal, no database. See [architecture][architecture].
 - `crates/tui` (`gloam`): ratatui + crossterm front end. See [playing][playing] for
-  controls. The UI keeps no game rules: it turns input into engine actions and draws
-  engine state. Each frame records clickable regions, so mouse input always matches
+  controls. The UI keeps no game rules: it turns input into commands and draws the
+  session's state. Each frame records clickable regions, so mouse input always matches
   what is on screen. The layout is designed for a 150x40 minimum terminal.
 - `cargo run -p gloam --example dump` prints each screen as plain text, for checking
   layout without a terminal.
@@ -124,6 +127,7 @@ are renormalised over what remains.
 - In the sandbox, set `XDG_CACHE_HOME` and `CARGO_HOME` to a writable temp dir.
 - After editing docs, run `nu scripts/mdtable.nu docs/*.md` to align tables.
 
+[architecture]: architecture.md
 [enemies]: enemies.md
 [map]: map.md
 [playing]: playing.md

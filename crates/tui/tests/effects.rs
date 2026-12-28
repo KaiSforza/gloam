@@ -21,7 +21,7 @@ fn hash(text: &str) -> u64 {
 fn drain(app: &mut App) -> Vec<String> {
     use gloam_middle::storage::Effect;
     let mut out = Vec::new();
-    for effect in app.take_effects() {
+    for effect in app.session.take_effects() {
         out.push(match effect {
             Effect::Record(r) => {
                 format!("record {} {} {}", r.entry.seed, r.entry.won, r.entry.score)
@@ -52,10 +52,10 @@ fn script(text: &str, speed: AnimSpeed) -> String {
     app.set_anim_speed(speed);
     let mut out = vec![format!("start: [{}]", drain(&mut app).join("; "))];
     for i in 0..80 {
-        let tag = format!("{i} {:?}", app.screen());
-        let keys: Vec<KeyCode> = match app.screen() {
+        let tag = format!("{i} {:?}", app.session.screen());
+        let keys: Vec<KeyCode> = match app.session.screen() {
             Screen::Combat => {
-                let over = app.combat.as_ref().is_some_and(|c| c.is_over());
+                let over = app.session.combat.as_ref().is_some_and(|c| c.is_over());
                 if over {
                     vec![KeyCode::Enter]
                 } else if i % 3 == 0 {
@@ -71,7 +71,7 @@ fn script(text: &str, speed: AnimSpeed) -> String {
         for k in keys {
             press(&mut app, k, &mut out, &tag);
         }
-        if app.quit {
+        if app.session.quit {
             break;
         }
     }
@@ -82,7 +82,7 @@ fn script(text: &str, speed: AnimSpeed) -> String {
         press(&mut app, k, &mut out, "dead");
     }
     // Back in a run, quitting from the menu of the quit dialog and on exit.
-    app.on_exit();
+    app.session.on_exit();
     out.push(format!("exit: [{}]", drain(&mut app).join("; ")));
     out.join("\n")
 }
@@ -114,14 +114,14 @@ fn the_sqlite_store_does_the_effects_like_the_memory_storage() {
     let mut app = App::new("3JTR-5BWM".parse().unwrap());
     let mut results = Vec::new();
     for storage in [&mut sql as &mut dyn Storage, &mut mem] {
-        app.queue_save();
-        run_effects(storage, app.take_effects());
+        app.session.queue_save();
+        run_effects(storage, app.session.take_effects());
         let saved = storage.load_run().unwrap().expect("a saved run");
-        app.run.dead = true;
-        app.record_if_ended();
-        app.queue_save();
-        app.history_wanted = true;
-        let rows = run_effects(storage, app.take_effects()).unwrap();
+        app.session.run.dead = true;
+        app.session.record_if_ended();
+        app.session.queue_save();
+        app.session.history_wanted = true;
+        let rows = run_effects(storage, app.session.take_effects()).unwrap();
         results.push((
             saved.run_ms,
             storage.load_run().unwrap().is_none(),
@@ -130,8 +130,8 @@ fn the_sqlite_store_does_the_effects_like_the_memory_storage() {
             storage.best(5).unwrap(),
         ));
         // The second storage gets the same again.
-        app.run.dead = false;
-        app.recorded = false;
+        app.session.run.dead = false;
+        app.session.recorded = false;
     }
     assert_eq!(results[0], results[1]);
 }

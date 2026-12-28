@@ -4,14 +4,13 @@
 
 mod tooltip;
 
-pub use crate::cards::{kind_label, rarity_label};
-pub use crate::tone::Tone;
+use crate::tone::Tone;
 pub use tooltip::{
     card_tooltip, end_turn_tooltip, enemy_tooltip, energy_tooltip, incense_tooltip, keyworded,
     mush_tooltip, pile_tooltip, player_tooltip, relic_text, relic_tooltip,
 };
 
-use gloam_core::card::{CardDef, CardKind};
+use gloam_core::card::CardDef;
 use gloam_core::combat::{ActionError, Combat};
 use gloam_core::effect::{CustomIntent, Effect};
 use gloam_core::enemy::{EnemyKind, EnemyMove};
@@ -329,11 +328,6 @@ pub fn intent_sentence(c: &Combat, i: usize, mv: EnemyMove) -> String {
 /// What a status does at `n` stacks.
 pub fn status_text(status: Status, n: i32) -> String {
     status.describe(n)
-}
-
-/// The name of a card's type: "Attack", "Skill", ...
-pub fn kind_name(kind: CardKind) -> &'static str {
-    kind_label(kind)
 }
 
 /// What the cost badge says: the label for an X or unplayable card, else the cost now.

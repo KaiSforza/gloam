@@ -8,6 +8,7 @@ use gloam_core::card::{CardKind, CardRef, CardTarget, Segment};
 use gloam_core::combat::{Combat, Phase, PickPurpose};
 use gloam_core::effect::Effect;
 use gloam_core::enemy::Enemy;
+use gloam_core::event_room::PickKind;
 use gloam_core::incense::{IncenseId, SLOTS};
 use gloam_core::map::NodeId;
 use gloam_core::run::{Run, RunMode};
@@ -452,8 +453,8 @@ pub fn entry_line(i: usize, e: &Entry, gold: i32) -> Vec<String> {
     out
 }
 
-/// The line over a card pick; `kind` is the pick's name ("Upgrade").
-pub fn pick_card_hint(kind: impl std::fmt::Debug) -> String {
+/// The line over a card pick, with the pick's name in it ("Upgrade").
+pub fn pick_card_hint(kind: PickKind) -> String {
     format!("Choose a card ({kind:?}); an upgrade shows first, choose again to confirm.")
 }
 

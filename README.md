@@ -79,8 +79,10 @@ Rest the pointer on a card, relic, enemy or status for a moment to read what it 
 
 The full guide is in [docs/playing.md][playing]: every screen, the library of cards,
 relics and enemies, and the run history. The characters' picture poses are in
-[docs/poses.md][poses].
+[docs/poses.md][poses]. How the code is layered (`core`, `middle`, `tui`) is in
+[docs/architecture.md][architecture].
 
+[architecture]: docs/architecture.md
 [nix]: https://nixos.org/
 [playing]: docs/playing.md
 [poses]: docs/poses.md

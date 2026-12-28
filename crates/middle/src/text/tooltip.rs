@@ -1,7 +1,8 @@
 //! What the hover popups say, as lines of toned spans. Nothing here wraps text or knows a
 //! width: a line that is a paragraph says so, and the screen breaks it.
 
-use super::{Line, PileKind, Span, intent_sentence, kind_name, status_text};
+use super::{Line, PileKind, Span, intent_sentence, status_text};
+use crate::cards::kind_label;
 use crate::tone::Tone;
 use gloam_core::card::{CardRarity, CardRef};
 use gloam_core::combat::{Combat, Mush};
@@ -48,7 +49,7 @@ fn rarity_tone(rarity: CardRarity) -> Tone {
 pub fn card_tooltip(card: CardRef) -> Vec<Line> {
     let def = card.def();
     let mut lines: Vec<Line> = Vec::new();
-    let kind = kind_name(def.kind);
+    let kind = kind_label(def.kind);
     let rarity = card.id.rarity();
     lines.push(Line::of(vec![
         Span::bold(rarity.name(), rarity_tone(rarity)),

@@ -735,7 +735,8 @@ pub fn plain_segments(card: CardRef) -> Vec<Segment> {
     card.def().segments(&Statuses::default(), None)
 }
 
-pub use gloam_middle::text::{badge_text, kind_name};
+use gloam_middle::cards::kind_label;
+use gloam_middle::text::badge_text;
 
 pub fn draw_card(f: &mut Frame, area: Rect, card: CardRef, look: CardLook, desc: &[Segment]) {
     draw_card_with_cost(f, area, card, look, desc, None);
@@ -803,7 +804,7 @@ pub fn render_card(
     } else {
         bold(theme::TEXT)
     };
-    let kind = kind_name(def.kind);
+    let kind = kind_label(def.kind);
     let mut bottom_left = Vec::new();
     if let Some(gem) = theme::rarity_color(id.rarity()) {
         bottom_left.push(Span::styled(" ◆ ", fg(gem)));
@@ -1060,8 +1061,6 @@ pub fn tooltip_rect(bounds: Rect, anchor: Rect, side: TipSide, w: u16, h: u16) -
     Rect::new(x, y, w, h)
 }
 
-pub use gloam_middle::text::status_text;
-
 /// What the popup over your energy says.
 pub fn energy_tooltip_lines(c: &Combat, width: usize) -> Vec<Line<'static>> {
     screen_lines(mt::energy_tooltip(c), width, fg(theme::TEXT))
@@ -1069,7 +1068,7 @@ pub fn energy_tooltip_lines(c: &Combat, width: usize) -> Vec<Line<'static>> {
 
 /// What the popup over a pile says: how many cards are in it and what it is for.
 pub fn pile_tooltip_lines(
-    kind: crate::app::PileKind,
+    kind: gloam_middle::text::PileKind,
     count: usize,
     width: usize,
 ) -> Vec<Line<'static>> {

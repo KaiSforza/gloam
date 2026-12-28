@@ -1,12 +1,12 @@
 //! The ancient's offer and the spoils: taking, closing and leaving them.
 
-use super::{Fight, Session};
+use super::Session;
 use crate::command::Command;
 use crate::event::{ClaimKind, GameEvent};
 use crate::text::run_error_text;
 use gloam_core::run::{Room, RunError};
 
-impl<C: Fight> Session<C> {
+impl Session {
     /// Walk away from the spoils. In Quick Play's shop the rare-card choice is an
     /// offer that is spent once opened, so what is left of it is gone.
     pub fn leave_rewards(&mut self) {

@@ -195,12 +195,8 @@ fn entry_line_prices_and_reasons() {
 
 #[test]
 fn menu_hints() {
-    #[derive(Debug)]
-    enum Kind {
-        Upgrade,
-    }
     assert_eq!(
-        pick_card_hint(Kind::Upgrade),
+        pick_card_hint(PickKind::Upgrade),
         "Choose a card (Upgrade); an upgrade shows first, choose again to confirm."
     );
     assert_eq!(MENU_DO, "Do: choose N, deck, relics");

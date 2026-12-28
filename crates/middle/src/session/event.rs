@@ -1,10 +1,10 @@
 //! Event rooms: choosing an option.
 
-use super::{Fight, Pick, Session};
+use super::{Pick, Session};
 use crate::command::Command;
 use crate::event::GameEvent;
 
-impl<C: Fight> Session<C> {
+impl Session {
     /// Do `cmd` if it is an event option. `None` when it is some other command's.
     pub(super) fn apply_event(&mut self, cmd: Command) -> Option<Vec<GameEvent>> {
         let Command::EventOption(i) = cmd else {

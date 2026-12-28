@@ -1,7 +1,7 @@
 //! Choosing a card from your deck (to upgrade or remove): a grid of cards, and
 //! for an upgrade, the chosen card beside what it becomes.
 
-use crate::app::{App, Hit, HitRegion, Pick};
+use crate::app::{App, Hit, HitRegion};
 use crate::theme::{self, bold, fg};
 use crate::view::grid::{self, Item, button};
 use crate::view::pick_title;
@@ -10,6 +10,7 @@ use crate::widgets::{
 };
 use gloam_core::card::CardRef;
 use gloam_core::event_room::PickKind;
+use gloam_middle::session::Pick;
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
@@ -18,7 +19,7 @@ use ratatui::widgets::{Block, BorderType, Paragraph};
 const BUTTON_W: u16 = 16;
 
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
-    let Some(pick) = app.picking else {
+    let Some(pick) = app.session.picking else {
         return;
     };
     let block = Block::bordered()
@@ -31,17 +32,17 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     let inner = block.inner(area);
     f.render_widget(block, area);
 
-    let deck: Vec<CardRef> = app.run.deck.clone();
+    let deck: Vec<CardRef> = app.session.run.deck.clone();
     // The entry after the cards is "Back".
     let back = deck.len();
-    if let Some(i) = app.pick_preview
+    if let Some(i) = app.session.pick_preview
         && let Some(&card) = deck.get(i)
     {
         draw_preview(f, inner, app, i, back, card);
         return;
     }
 
-    let kind = app.pick_kind();
+    let kind = app.session.pick_kind();
     let hint = match (pick, kind) {
         (_, Some(PickKind::Upgrade)) => {
             "Choose a card to improve. You will see what it becomes first."

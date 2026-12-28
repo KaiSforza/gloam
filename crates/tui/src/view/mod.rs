@@ -23,10 +23,7 @@ mod shop;
 mod title;
 
 use crate::anim::{Anchor, Anchors, Anim, lerp, lerp_rect, mix};
-use crate::app::{
-    App, ConfirmSel, Hit, HitRegion, HoverTarget, Mode, OPTION_ROWS, Pick, PileKind, Screen,
-};
-use crate::combat_ui::enemy_label;
+use crate::app::{App, ConfirmSel, Hit, HitRegion, HoverTarget, OPTION_ROWS};
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
@@ -37,6 +34,9 @@ use crate::widgets::{
 use crate::{MIN_HEIGHT, MIN_WIDTH};
 use gloam_core::card::CardRef;
 use gloam_core::run::{Run, RunMode};
+use gloam_middle::session::{Mode, Pick, Screen};
+use gloam_middle::text::PileKind;
+use gloam_middle::text::enemy_label;
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
@@ -45,7 +45,7 @@ use ratatui::widgets::{Block, BorderType, Clear, Paragraph};
 
 pub fn draw(app: &mut App, f: &mut Frame) {
     draw_screen(app, f);
-    draw_version(f, app.screen(), &app.run.seed.to_string());
+    draw_version(f, app.session.screen(), &app.session.run.seed.to_string());
     finish_frame(app, f);
 }
 
@@ -94,7 +94,7 @@ fn draw_screen(app: &mut App, f: &mut Frame) {
         }
         return;
     }
-    let screen = app.screen();
+    let screen = app.session.screen();
     if matches!(
         screen,
         Screen::Title | Screen::NewRun | Screen::Library | Screen::History
@@ -109,7 +109,7 @@ fn draw_screen(app: &mut App, f: &mut Frame) {
         if app.options.is_some() {
             draw_options(f, area, app);
         }
-        if app.confirm_new {
+        if app.session.confirm_new {
             title::draw_confirm_new(f, area, app);
         }
         return;
@@ -118,7 +118,7 @@ fn draw_screen(app: &mut App, f: &mut Frame) {
     backdrop::draw(
         f,
         body,
-        app.run.act,
+        app.session.run.act,
         app.anim.enabled().then_some(app.clock),
     );
     draw_top_bar(f, top, app);
@@ -127,6 +127,7 @@ fn draw_screen(app: &mut App, f: &mut Frame) {
     match screen {
         Screen::Combat => {
             let tip_ok = app
+                .session
                 .combat
                 .as_ref()
                 .is_some_and(|ui| app.tip_ready(ui.selected));
@@ -168,7 +169,7 @@ fn draw_screen(app: &mut App, f: &mut Frame) {
 
 /// A one-line message along the bottom of `body`.
 fn draw_notice(f: &mut Frame, body: Rect, app: &App) {
-    if let Some(notice) = &app.notice {
+    if let Some(notice) = &app.session.notice {
         let r = Rect::new(body.x, body.bottom().saturating_sub(1), body.width, 1);
         f.render_widget(Clear, r);
         f.render_widget(
@@ -195,7 +196,7 @@ fn draw_confirm(f: &mut Frame, area: Rect, app: &mut App) {
             Line::styled(
                 format!(
                     "Your run is saved (seed {}); Continue resumes it.",
-                    app.run.seed
+                    app.session.run.seed
                 ),
                 fg(theme::DIM),
             ),
@@ -267,7 +268,7 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
     };
     // In a fight, the fight's HP (as the animation has got to it): the run only learns
     // it when the fight is over.
-    let hp = match (app.screen(), app.combat.as_ref()) {
+    let hp = match (app.session.screen(), app.session.combat.as_ref()) {
         (Screen::Combat, Some(ui)) => app
             .anim
             .hp(gloam_core::event::Combatant::Player, ui.combat.player.hp),
@@ -314,7 +315,7 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
         ));
     }
     // In a fight, which turn it is.
-    if let (Screen::Combat, Some(ui)) = (app.screen(), app.combat.as_ref()) {
+    if let (Screen::Combat, Some(ui)) = (app.session.screen(), app.session.combat.as_ref()) {
         spans.push(Span::styled(
             format!("  Turn {}", ui.combat.turn),
             fg(theme::TEXT),
@@ -364,7 +365,7 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
 
     // The deck count and the options gear, at the right edge.
     let gear = format!(" {} ", icons::GEAR);
-    let deck = format!(" {} Deck {} ", icons::DECK, run.deck.len());
+    let deck = format!(" {} Deck {} ", gloam_middle::glyph::DECK, run.deck.len());
     let gear_w = gear.chars().count() as u16;
     let deck_w = deck.chars().count() as u16;
     let gear_rect = Rect::new(area.right().saturating_sub(gear_w), area.y, gear_w, 1);
@@ -379,7 +380,7 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
     };
     f.render_widget(Paragraph::new(Line::styled(map, map_style)), map_rect);
     // The combat log, in a fight, beside the map.
-    if app.combat.is_some() && app.screen() == Screen::Combat {
+    if app.session.combat.is_some() && app.session.screen() == Screen::Combat {
         let log = format!(" {} Log ", icons::LOG);
         let log_w = log.chars().count() as u16;
         let log_rect = Rect::new(map_rect.x.saturating_sub(log_w + 1), area.y, log_w, 1);
@@ -428,7 +429,7 @@ fn draw_hover(f: &mut Frame, app: &App) {
     let width = (TIP_W - 4) as usize;
     match target {
         HoverTarget::Player => {
-            let Some(ui) = app.combat.as_ref() else {
+            let Some(ui) = app.session.combat.as_ref() else {
                 return;
             };
             draw_info_tooltip(
@@ -436,13 +437,13 @@ fn draw_hover(f: &mut Frame, app: &App) {
                 bounds,
                 app.anchors.player,
                 TipSide::Beside,
-                app.run.character.name(),
+                app.session.run.character.name(),
                 theme::ACCENT,
                 player_tooltip_lines(&ui.combat, width),
             );
         }
         HoverTarget::Mush => {
-            let Some(mush) = app.combat.as_ref().and_then(|ui| ui.combat.mush()) else {
+            let Some(mush) = app.session.combat.as_ref().and_then(|ui| ui.combat.mush()) else {
                 return;
             };
             let Some(anchor) = app.hits.iter().find(|h| h.hit == Hit::Mush).map(|h| h.rect) else {
@@ -459,7 +460,8 @@ fn draw_hover(f: &mut Frame, app: &App) {
             );
         }
         HoverTarget::Enemy(i) => {
-            let (Some(ui), Some(snap)) = (app.combat.as_ref(), app.anchors.enemies.get(i)) else {
+            let (Some(ui), Some(snap)) = (app.session.combat.as_ref(), app.anchors.enemies.get(i))
+            else {
                 return;
             };
             if i >= ui.combat.enemies.len() {
@@ -476,7 +478,7 @@ fn draw_hover(f: &mut Frame, app: &App) {
             );
         }
         HoverTarget::Energy | HoverTarget::Pile(_) | HoverTarget::EndTurn => {
-            let Some(ui) = app.combat.as_ref() else {
+            let Some(ui) = app.session.combat.as_ref() else {
                 return;
             };
             let c = &ui.combat;
@@ -536,7 +538,7 @@ fn draw_hover(f: &mut Frame, app: &App) {
             );
         }
         HoverTarget::Relic(i) => {
-            let Some(relic) = app.run.relics.get(i).copied() else {
+            let Some(relic) = app.session.run.relics.get(i).copied() else {
                 return;
             };
             let Some(anchor) = app
@@ -635,7 +637,7 @@ fn draw_options(f: &mut Frame, area: Rect, app: &mut App) {
     // The main menu has just the settings; a run adds abandoning and quitting.
     let shown = app.option_rows();
     // In a fight the menu also lists the keys, which are no longer written on the screen.
-    let keys = if app.combat.is_some() {
+    let keys = if app.session.combat.is_some() {
         combat::key_lines()
     } else {
         Vec::new()
@@ -749,7 +751,7 @@ fn finish_frame(app: &mut App, f: &mut Frame) {
     draw_motion(f, &app.anim, &app.anchors);
 
     let clean = f.buffer_mut().clone();
-    let key = (app.mode as u8, app.screen());
+    let key = (app.session.mode as u8, app.session.screen());
     if app.last_key.is_some_and(|k| k != key)
         && let Some(prev) = app.prev_frame.take()
     {

@@ -10,7 +10,6 @@
 //! the same size as the art, and the same `p` always gives the same frame.
 
 use super::Ms;
-use crate::libview::{enemy_home, enemy_tier};
 use gloam_core::ancient::Ancient;
 use gloam_core::enemy::EnemyKind;
 use gloam_core::rewards::RoomKind;
@@ -40,7 +39,7 @@ pub const FLEE_MS: Ms = 500;
 
 /// How `kind` dies, by the act it belongs to.
 pub fn style(kind: EnemyKind) -> Death {
-    match enemy_home(kind) {
+    match kind.home() {
         Ancient::Lamplighter => Death::Flicker,
         Ancient::Gravewarden => Death::Pieces,
         Ancient::Ashweather => Death::Ash,
@@ -49,7 +48,7 @@ pub fn style(kind: EnemyKind) -> Death {
 
 /// A boss has the longer, more detailed death.
 pub fn is_boss(kind: EnemyKind) -> bool {
-    enemy_tier(kind) == RoomKind::Boss
+    kind.tier() == RoomKind::Boss
 }
 
 /// How long `kind` takes to die. Never more than a second and a half.

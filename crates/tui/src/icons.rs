@@ -17,9 +17,8 @@ pub const INTENT_BLOCK: char = ''; // shield
 pub const INTENT_DEBUFF: char = ''; // arrow-down
 pub const INTENT_STUNNED: char = ''; // debian swirl, nf-linux-debian
 pub const INTENT_BUFF: char = ''; // arrow-up
-// Gold, the rest and shop choices, and the deck: these are in menu entry titles, so they
-// live with the entries.
-pub use gloam_middle::glyph::{DECK, GOLD, HEAL, RELIC, REMOVE, UPGRADE};
+// Gold, the rest and shop choices, and the deck are in `gloam_middle::glyph`: menu entry
+// titles carry them.
 pub const MAP: char = ''; // map
 pub const LOG: char = ''; // file-text-o
 pub const GEAR: char = ''; // cog = '\u{f013}'; // cog

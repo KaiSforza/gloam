@@ -88,46 +88,11 @@ pub enum Pick {
     Innate,
 }
 
-/// How a screen holds a fight. A front end that keeps more than the game's input (a
-/// highlight, say) wraps [`CombatSession`] and says how to reach it here; the session
-/// itself needs only the game half.
-pub trait Fight {
-    /// Wrap the game half of a new fight.
-    fn from_session(session: CombatSession) -> Self;
-    fn session(&self) -> &CombatSession;
-    fn session_mut(&mut self) -> &mut CombatSession;
-
-    /// Highlight the card at `index` of the hand. A front end that tracks where the player
-    /// is pointing notes it here.
-    fn select_card(&mut self, index: usize) {
-        self.session_mut().select(index);
-    }
-
-    /// Play the card at `index` of the hand (see [`CombatSession::play`]).
-    fn play_card(&mut self, index: usize) {
-        self.session_mut().play(index);
-    }
-}
-
-impl Fight for CombatSession {
-    fn from_session(session: CombatSession) -> CombatSession {
-        session
-    }
-
-    fn session(&self) -> &CombatSession {
-        self
-    }
-
-    fn session_mut(&mut self) -> &mut CombatSession {
-        self
-    }
-}
-
 /// The game, without a screen: the run, the fight in progress, and what is being chosen.
 #[derive(Clone, Debug)]
-pub struct Session<C = CombatSession> {
+pub struct Session {
     pub run: Run,
-    pub combat: Option<C>,
+    pub combat: Option<CombatSession>,
     pub picking: Option<Pick>,
     /// The deck card an upgrade is being previewed for.
     pub pick_preview: Option<usize>,
@@ -167,9 +132,9 @@ pub struct Session<C = CombatSession> {
     pub run_started: bool,
 }
 
-impl<C: Fight> Session<C> {
+impl Session {
     /// A session on the main menu, with `seed` filled in for the next run.
-    pub fn new(seed: Seed) -> Session<C> {
+    pub fn new(seed: Seed) -> Session {
         Session {
             run: Run::new(seed),
             combat: None,
@@ -353,7 +318,7 @@ impl<C: Fight> Session<C> {
             let before = self.run.clone();
             if let Ok((combat, kind, enc)) = self.run.start_room_combat() {
                 self.checkpoint = Some(before);
-                self.combat = Some(C::from_session(CombatSession::new(combat, kind, enc)));
+                self.combat = Some(CombatSession::new(combat, kind, enc));
                 top = true;
             }
         }
@@ -378,7 +343,7 @@ impl<C: Fight> Session<C> {
     /// Hand the finished fight back to the run.
     pub fn finish_fight(&mut self) {
         if let Some(ui) = self.combat.take() {
-            let fight = ui.session();
+            let fight = &ui;
             if fight.is_over() {
                 self.run.finish_combat(&fight.combat, fight.kind);
                 self.rewards_open = self.run.rewards.is_some();

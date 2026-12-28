@@ -17,7 +17,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 /// The database version this code writes (`PRAGMA user_version`).
 const VERSION: i32 = 3;
 
-pub use gloam_middle::save::{RunSummary, SAVE_VERSION, SavedRun};
+use gloam_middle::save::{RunSummary, SAVE_VERSION, SavedRun};
 use gloam_middle::storage::{Storage, StorageError};
 
 /// Added in version 2. One row at most: there is only one run to resume.

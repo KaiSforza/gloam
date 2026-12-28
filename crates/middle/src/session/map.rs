@@ -1,11 +1,11 @@
 //! The map: walking to a room, going back to the last one, and on to the next act.
 
-use super::{Fight, Session};
+use super::Session;
 use crate::command::Command;
 use crate::event::GameEvent;
 use gloam_core::map::NodeKind;
 
-impl<C: Fight> Session<C> {
+impl Session {
     /// Do `cmd` if it moves about the map. `None` when it is some other command's: nothing
     /// was done. A refused command leaves a notice.
     pub(super) fn apply_map(&mut self, cmd: Command) -> Option<Vec<GameEvent>> {

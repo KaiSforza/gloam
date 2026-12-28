@@ -1,11 +1,11 @@
 //! The run history: every finished run kept in the database.
 
 use crate::app::{App, HISTORY_ROWS, Hit, HitRegion};
-use crate::historyview::format_date;
-use crate::store::RunSummary;
 use crate::theme::{self, bold, fg};
 use gloam_core::run::RunMode;
 use gloam_core::score::format_time;
+use gloam_middle::history::format_date;
+use gloam_middle::save::RunSummary;
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::{Color, Modifier, Style};

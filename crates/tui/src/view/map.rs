@@ -175,12 +175,12 @@ pub fn draw_overlay(f: &mut Frame, area: Rect, app: &mut App) {
     let rect = crate::widgets::centered(
         area,
         MAP_W + 2,
-        area.height.min(map_h(app.run.map.floor_count())),
+        area.height.min(map_h(app.session.run.map.floor_count())),
     );
     draw_map(f, rect, app, false);
 
     let x = rect.right() + 3;
-    let run = &app.run;
+    let run = &app.session.run;
     let mut lines: Vec<Line<'static>> = vec![
         Line::styled(format!("The map, act {}", run.act), bold(theme::TEXT)),
         Line::raw(""),
@@ -416,7 +416,7 @@ pub fn path_to(run: &Run, target: usize) -> Vec<usize> {
 }
 
 fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
-    let run = &app.run;
+    let run = &app.session.run;
     let available = run.available_nodes();
     let mut lines: Vec<Line<'static>> = vec![
         Line::styled("Choose your path", bold(theme::TEXT)),

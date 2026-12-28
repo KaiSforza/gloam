@@ -5,7 +5,9 @@ use gloam_core::card::CardId;
 use gloam_core::character::Character;
 use gloam_core::combat::Phase;
 use gloam_core::seed::Seed;
-use gloam_tui::app::{App, ConfirmSel, Hit, LibTab, Mode, Overlay, PileKind, Screen};
+use gloam_middle::session::{Mode, Screen};
+use gloam_middle::text::PileKind;
+use gloam_tui::app::{App, ConfirmSel, Hit, LibTab, Overlay};
 use gloam_tui::theme;
 use gloam_tui::view;
 use ratatui::Terminal;
@@ -84,23 +86,23 @@ fn click_hit(app: &mut App, hit: Hit) {
 /// waiting; that is not the point of the tests that only want to get to the map.
 fn take_first_boon(app: &mut App) {
     key(app, KeyCode::Enter);
-    app.run.rewards = None;
-    app.run.innate_pending = 0;
-    app.picking = None;
+    app.session.run.rewards = None;
+    app.session.run.innate_pending = 0;
+    app.session.picking = None;
 }
 
 /// Get through the ancient and into the first fight.
 fn into_fight(app: &mut App) {
     key(app, KeyCode::Enter); // ancient: first boon
     app.tick(view::PLANT_MS); // (with animations on, they plant their staff first)
-    app.run.rewards = None;
-    app.run.innate_pending = 0;
-    app.picking = None;
-    assert_eq!(app.screen(), Screen::Map);
+    app.session.run.rewards = None;
+    app.session.run.innate_pending = 0;
+    app.session.picking = None;
+    assert_eq!(app.session.screen(), Screen::Map);
     // Whatever relic the ancient gave stays out of the way of the tests.
-    app.run.relics.truncate(1);
+    app.session.run.relics.truncate(1);
     key(app, KeyCode::Enter); // first available node
-    assert_eq!(app.screen(), Screen::Combat);
+    assert_eq!(app.session.screen(), Screen::Combat);
 }
 
 // ---- rendering ----------------------------------------------------------
@@ -120,20 +122,20 @@ fn the_top_bar_shows_the_seed() {
     let text = render(&mut app);
     assert!(text.contains("K7QM-X2PA"), "{text}");
     assert!(text.contains("GLOAM"));
-    assert!(text.contains(gloam_tui::icons::relic(app.run.relics[0])));
+    assert!(text.contains(gloam_tui::icons::relic(app.session.run.relics[0])));
 }
 
 #[test]
 fn the_ancient_screen_lists_the_boons() {
     let mut app = App::new(seed());
-    assert_eq!(app.screen(), Screen::Ancient);
+    assert_eq!(app.session.screen(), Screen::Ancient);
     let text = render(&mut app);
-    assert!(text.contains(app.run.ancient.name()), "{text}");
+    assert!(text.contains(app.session.run.ancient.name()), "{text}");
     assert!(
-        text.contains(app.run.ancient.greeting(app.run.character)),
+        text.contains(app.session.run.ancient.greeting(app.session.run.character)),
         "{text}"
     );
-    for b in &app.run.offers {
+    for b in &app.session.run.offers {
         assert!(text.contains(&b.name()), "{} missing\n{text}", b.name());
     }
     let choices = app
@@ -141,14 +143,14 @@ fn the_ancient_screen_lists_the_boons() {
         .iter()
         .filter(|h| matches!(h.hit, Hit::Choice(_)))
         .count();
-    assert_eq!(choices, app.run.offers.len());
+    assert_eq!(choices, app.session.run.offers.len());
 }
 
 #[test]
 fn the_map_shows_nodes_and_registers_the_available_ones() {
     let mut app = App::new(seed());
     take_first_boon(&mut app);
-    assert_eq!(app.screen(), Screen::Map);
+    assert_eq!(app.session.screen(), Screen::Map);
     let text = render(&mut app);
     assert!(text.contains("Choose your path"), "{text}");
     assert!(text.contains("Act 1"));
@@ -158,7 +160,7 @@ fn the_map_shows_nodes_and_registers_the_available_ones() {
         .iter()
         .filter(|h| matches!(h.hit, Hit::Node(_)))
         .count();
-    assert_eq!(nodes, app.available_nodes().len());
+    assert_eq!(nodes, app.session.available_nodes().len());
     assert!(nodes >= 2);
 }
 
@@ -174,7 +176,7 @@ fn the_combat_screen_shows_everything_you_need() {
         "the draw pile\n{text}"
     );
     // No frames or names on the characters: just health, under each portrait.
-    let ui = app.combat.as_ref().unwrap();
+    let ui = app.session.combat.as_ref().unwrap();
     let hp = format!("HP {}/{}", ui.combat.player.hp, ui.combat.player.max_hp);
     assert!(text.contains(&hp), "{text}");
     for e in &ui.combat.enemies {
@@ -192,7 +194,7 @@ fn a_full_hand_of_ten_fits_without_overlap() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     {
-        let ui = app.combat.as_mut().unwrap();
+        let ui = app.session.combat.as_mut().unwrap();
         let card = ui.combat.hand[0];
         ui.combat.hand = vec![card; 10];
     }
@@ -217,7 +219,7 @@ fn a_hand_nobody_points_at_rests_low_and_pointing_or_a_key_lifts_a_card() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     set_hand(&mut app, &[CardId::Cut; 10]);
-    app.combat.as_mut().unwrap().focused = false; // (set_hand selects the first card)
+    app.session.combat.as_mut().unwrap().focused = false; // (set_hand selects the first card)
     let heights = |app: &mut App| -> Vec<u16> {
         render(app);
         (0..10)
@@ -323,9 +325,9 @@ fn flying_cards_find_a_hand_card_where_it_is_drawn_and_the_slide_aims_at_its_hom
     let mut app = App::new(seed());
     into_fight(&mut app);
     set_hand(&mut app, &[CardId::Cut; 6]);
-    app.combat.as_mut().unwrap().select(2);
+    app.session.combat.as_mut().unwrap().select(2);
     render(&mut app);
-    let hand = app.combat.as_ref().unwrap().combat.hand.clone();
+    let hand = app.session.combat.as_ref().unwrap().combat.hand.clone();
     assert_eq!(app.anchors.hand.len(), 6);
     assert_eq!(app.anchors.hand_drawn.len(), 6);
     for (i, card) in hand.iter().enumerate() {
@@ -351,8 +353,8 @@ fn playing_a_card_closes_the_gap_by_sliding_the_rest_to_the_center() {
     let mut app = animated_fight(&[EnemyKind::MireLeech]);
     settle(&mut app);
     set_hand(&mut app, &[CardId::Cut; 5]);
-    app.combat.as_mut().unwrap().combat.player.energy = 3;
-    app.combat.as_mut().unwrap().select(1);
+    app.session.combat.as_mut().unwrap().combat.player.energy = 3;
+    app.session.combat.as_mut().unwrap().select(1);
     // Let the hand settle where it is, so there is a position to slide from.
     render(&mut app);
     app.tick(100);
@@ -402,7 +404,7 @@ fn the_hand_shows_less_of_a_card_the_further_it_is_from_the_selected_one() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     set_hand(&mut app, &[CardId::Cut; 10]);
-    app.combat.as_mut().unwrap().select(0);
+    app.session.combat.as_mut().unwrap().select(0);
     render(&mut app);
     let height = |app: &App, i: usize| {
         app.hits
@@ -434,7 +436,7 @@ fn a_resting_card_shows_its_name_and_the_top_of_its_picture() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     set_hand(&mut app, &[CardId::Cut; 7]);
-    app.combat.as_mut().unwrap().select(0);
+    app.session.combat.as_mut().unwrap().select(0);
     let text = render(&mut app);
     let rows: Vec<&str> = text.lines().collect();
     let r = app
@@ -470,7 +472,7 @@ fn hovering_a_card_selects_and_lifts_it_and_it_stays_under_the_pointer() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     set_hand(&mut app, &[CardId::Cut; 10]);
-    app.combat.as_mut().unwrap().select(0);
+    app.session.combat.as_mut().unwrap().select(0);
     render(&mut app);
     let r = app
         .hits
@@ -480,7 +482,7 @@ fn hovering_a_card_selects_and_lifts_it_and_it_stays_under_the_pointer() {
         .rect;
     // (Where card 4 is in front of it, the pointer would be on card 4.)
     mouse(&mut app, MouseEventKind::Moved, r.x + 10, r.y + 1);
-    assert_eq!(app.combat.as_ref().unwrap().selected, 5);
+    assert_eq!(app.session.combat.as_ref().unwrap().selected, 5);
     render(&mut app);
     let lifted = app
         .hits
@@ -492,7 +494,7 @@ fn hovering_a_card_selects_and_lifts_it_and_it_stays_under_the_pointer() {
     assert!(lifted.y < r.y);
     // Move up the lifted card, where only it is: still the same card.
     mouse(&mut app, MouseEventKind::Moved, lifted.x + 5, lifted.y + 1);
-    assert_eq!(app.combat.as_ref().unwrap().selected, 5);
+    assert_eq!(app.session.combat.as_ref().unwrap().selected, 5);
 }
 
 #[test]
@@ -520,7 +522,7 @@ fn a_small_hand_does_not_overlap_and_a_big_one_overlaps_less_around_the_pointer(
     }
     // Ten at rest: a few columns shared.
     set_hand(&mut app, &[CardId::Cut; 10]);
-    app.combat.as_mut().unwrap().focused = false;
+    app.session.combat.as_mut().unwrap().focused = false;
     let rest = rects(&mut app, 10);
     assert_eq!(rest[1].x - rest[0].x, gloam_tui::widgets::CARD_W + 1 - 4);
     // Pointing at card 5 opens its neighbours up.
@@ -541,7 +543,7 @@ fn a_lifted_end_card_covers_the_controls_and_a_click_goes_to_the_card() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     set_hand(&mut app, &[CardId::Cut; 10]);
-    app.combat.as_mut().unwrap().select(9);
+    app.session.combat.as_mut().unwrap().select(9);
     render(&mut app);
     let card = app
         .hits
@@ -584,7 +586,7 @@ fn aiming_lowers_the_aimed_card_and_the_ones_beside_it_and_escape_raises_them() 
     use gloam_core::enemy::EnemyKind;
     let mut app = fight_against(&[EnemyKind::MireLeech, EnemyKind::MireLeech]);
     set_hand(&mut app, &[CardId::Cut; 7]);
-    app.combat.as_mut().unwrap().select(3);
+    app.session.combat.as_mut().unwrap().select(3);
     let heights = |app: &mut App| -> Vec<u16> {
         render(app);
         (0..7)
@@ -600,10 +602,10 @@ fn aiming_lowers_the_aimed_card_and_the_ones_beside_it_and_escape_raises_them() 
     };
     assert_eq!(heights(&mut app), vec![4, 8, 13, 15, 13, 8, 4]);
     key(&mut app, KeyCode::Enter); // aim
-    assert!(app.combat.as_ref().unwrap().targeting.is_some());
+    assert!(app.session.combat.as_ref().unwrap().targeting.is_some());
     assert_eq!(heights(&mut app), vec![4, 4, 8, 13, 8, 4, 4]);
     key(&mut app, KeyCode::Esc);
-    assert!(app.combat.as_ref().unwrap().targeting.is_none());
+    assert!(app.session.combat.as_ref().unwrap().targeting.is_none());
     assert_eq!(heights(&mut app)[3], 15);
 }
 
@@ -614,8 +616,8 @@ fn aiming_an_incense_lowers_the_hand_too() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     set_hand(&mut app, &[CardId::Cut; 5]);
-    app.combat.as_mut().unwrap().combat.incense[0] = Some(IncenseId::Needle);
-    app.combat.as_mut().unwrap().select(2);
+    app.session.combat.as_mut().unwrap().combat.incense[0] = Some(IncenseId::Needle);
+    app.session.combat.as_mut().unwrap().select(2);
     render(&mut app);
     let before = app
         .hits
@@ -626,7 +628,7 @@ fn aiming_an_incense_lowers_the_hand_too() {
         .height;
     key(&mut app, KeyCode::F(1));
     key(&mut app, KeyCode::Enter);
-    assert!(app.combat.as_ref().unwrap().targeting.is_some());
+    assert!(app.session.combat.as_ref().unwrap().targeting.is_some());
     render(&mut app);
     let after = app
         .hits
@@ -644,39 +646,42 @@ fn aiming_an_incense_lowers_the_hand_too() {
 fn keyboard_plays_a_whole_fight_turn() {
     let mut app = App::new(seed());
     into_fight(&mut app);
-    let start_hand = app.combat.as_ref().unwrap().combat.hand.len();
+    let start_hand = app.session.combat.as_ref().unwrap().combat.hand.len();
     // Move right, then back left: stays in range.
     key(&mut app, KeyCode::Right);
     key(&mut app, KeyCode::Left);
     key(&mut app, KeyCode::Left);
-    assert_eq!(app.combat.as_ref().unwrap().selected, 0);
+    assert_eq!(app.session.combat.as_ref().unwrap().selected, 0);
     ch(&mut app, '3');
-    assert_eq!(app.combat.as_ref().unwrap().selected, 2);
+    assert_eq!(app.session.combat.as_ref().unwrap().selected, 2);
     ch(&mut app, '9'); // past the end of a 7-card hand clamps
-    assert_eq!(app.combat.as_ref().unwrap().selected, start_hand - 1);
+    assert_eq!(
+        app.session.combat.as_ref().unwrap().selected,
+        start_hand - 1
+    );
 
     ch(&mut app, '1');
-    let first = app.combat.as_ref().unwrap().combat.hand[0].id;
+    let first = app.session.combat.as_ref().unwrap().combat.hand[0].id;
     key(&mut app, KeyCode::Enter);
     // Attacks may need a target when several enemies are alive.
-    if app.combat.as_ref().unwrap().targeting.is_some() {
+    if app.session.combat.as_ref().unwrap().targeting.is_some() {
         key(&mut app, KeyCode::Right);
         key(&mut app, KeyCode::Enter);
     }
-    let ui = app.combat.as_ref().unwrap();
+    let ui = app.session.combat.as_ref().unwrap();
     assert!(
         ui.combat.hand.len() < start_hand || ui.combat.player.energy < 3,
         "playing {first:?} should have an effect"
     );
     // Cards like Fade ask for a discard; answer it before ending the turn.
     while matches!(
-        app.combat.as_ref().unwrap().combat.phase,
+        app.session.combat.as_ref().unwrap().combat.phase,
         Phase::Discarding { .. }
     ) {
         key(&mut app, KeyCode::Enter);
     }
     ch(&mut app, 'e');
-    assert_eq!(app.combat.as_ref().unwrap().combat.turn, 2);
+    assert_eq!(app.session.combat.as_ref().unwrap().combat.turn, 2);
 }
 
 #[test]
@@ -684,7 +689,7 @@ fn escape_cancels_targeting() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     // Find an attack and make sure there are multiple enemies.
-    let ui = app.combat.as_mut().unwrap();
+    let ui = app.session.combat.as_mut().unwrap();
     if ui.combat.enemies.len() < 2 {
         return;
     }
@@ -696,11 +701,11 @@ fn escape_cancels_targeting() {
     let Some(idx) = idx else { return };
     ui.select(idx);
     key(&mut app, KeyCode::Enter);
-    assert!(app.combat.as_ref().unwrap().targeting.is_some());
+    assert!(app.session.combat.as_ref().unwrap().targeting.is_some());
     let text = render(&mut app);
     assert!(text.contains("Choose a target"), "{text}");
     key(&mut app, KeyCode::Esc);
-    assert!(app.combat.as_ref().unwrap().targeting.is_none());
+    assert!(app.session.combat.as_ref().unwrap().targeting.is_none());
 }
 
 fn ctrl_c(app: &mut App) {
@@ -714,7 +719,7 @@ fn ctrl_c(app: &mut App) {
 fn q_asks_before_quitting() {
     let mut app = App::new(seed());
     ch(&mut app, 'q');
-    assert!(!app.quit, "q only asks");
+    assert!(!app.session.quit, "q only asks");
     assert!(app.confirm_quit);
     let text = render(&mut app);
     assert!(text.contains("Leave Gloam?"), "{text}");
@@ -733,7 +738,7 @@ fn y_confirms_the_quit() {
     let mut app = App::new(seed());
     ch(&mut app, 'q');
     ch(&mut app, 'y');
-    assert!(app.quit);
+    assert!(app.session.quit);
 }
 
 #[test]
@@ -742,10 +747,10 @@ fn n_and_escape_cancel_the_quit() {
         let mut app = App::new(seed());
         ch(&mut app, 'q');
         key(&mut app, cancel);
-        assert!(!app.quit && !app.confirm_quit, "{cancel:?}");
+        assert!(!app.session.quit && !app.confirm_quit, "{cancel:?}");
         // And the game carries on.
         take_first_boon(&mut app);
-        assert_eq!(app.screen(), Screen::Map);
+        assert_eq!(app.session.screen(), Screen::Map);
     }
 }
 
@@ -759,7 +764,7 @@ fn enter_picks_the_highlighted_button_which_starts_on_no() {
         "the safe choice is the default"
     );
     key(&mut app, KeyCode::Enter);
-    assert!(!app.quit && !app.confirm_quit);
+    assert!(!app.session.quit && !app.confirm_quit);
 
     ch(&mut app, 'q');
     key(&mut app, KeyCode::Left); // Menu
@@ -767,16 +772,16 @@ fn enter_picks_the_highlighted_button_which_starts_on_no() {
     key(&mut app, KeyCode::Left); // Yes
     assert_eq!(app.confirm_sel, ConfirmSel::Yes);
     key(&mut app, KeyCode::Enter);
-    assert!(app.quit);
+    assert!(app.session.quit);
 }
 
 #[test]
 fn ctrl_c_asks_and_a_second_ctrl_c_confirms() {
     let mut app = App::new(seed());
     ctrl_c(&mut app);
-    assert!(!app.quit && app.confirm_quit);
+    assert!(!app.session.quit && app.confirm_quit);
     ctrl_c(&mut app);
-    assert!(app.quit);
+    assert!(app.session.quit);
 }
 
 #[test]
@@ -788,12 +793,12 @@ fn nothing_else_reacts_while_the_dialog_is_open() {
     }
     key(&mut app, KeyCode::Down);
     assert_eq!(
-        app.screen(),
+        app.session.screen(),
         Screen::Ancient,
         "the ancient is still waiting"
     );
     assert_eq!(app.overlay, None);
-    assert!(app.confirm_quit && !app.quit);
+    assert!(app.confirm_quit && !app.session.quit);
 }
 
 #[test]
@@ -803,7 +808,7 @@ fn the_quit_dialog_works_with_the_mouse() {
     render(&mut app);
     let (x, y) = center_of(&app, Hit::ConfirmNo);
     click(&mut app, x, y);
-    assert!(!app.confirm_quit && !app.quit);
+    assert!(!app.confirm_quit && !app.session.quit);
 
     ch(&mut app, 'q');
     render(&mut app);
@@ -815,7 +820,7 @@ fn the_quit_dialog_works_with_the_mouse() {
         "hover highlights the button"
     );
     click(&mut app, x, y);
-    assert!(app.quit);
+    assert!(app.session.quit);
 }
 
 #[test]
@@ -829,8 +834,8 @@ fn clicking_outside_the_dialog_cancels_it_without_acting() {
     let (x, y) = center_of(&app, Hit::Node(0));
     click(&mut app, x, y);
     assert!(!app.confirm_quit);
-    assert_eq!(app.screen(), Screen::Map);
-    assert_eq!(app.run.position, None);
+    assert_eq!(app.session.screen(), Screen::Map);
+    assert_eq!(app.session.run.position, None);
 }
 
 #[test]
@@ -842,19 +847,19 @@ fn the_dialog_shows_even_on_a_tiny_terminal() {
     assert!(text.contains("Leave Gloam?"), "{text}");
     assert!(app.confirm_quit);
     ch(&mut app, 'y');
-    assert!(app.quit, "you can always get out");
+    assert!(app.session.quit, "you can always get out");
 }
 
 #[test]
 fn the_game_over_quit_entry_needs_no_confirmation() {
     let mut app = App::new(seed());
     into_fight(&mut app);
-    app.combat.as_mut().unwrap().combat.phase = Phase::Lost;
+    app.session.combat.as_mut().unwrap().combat.phase = Phase::Lost;
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::GameOver);
+    assert_eq!(app.session.screen(), Screen::GameOver);
     key(&mut app, KeyCode::Down); // "Main menu" comes first
     key(&mut app, KeyCode::Enter);
-    assert!(app.quit);
+    assert!(app.session.quit);
 }
 
 #[test]
@@ -864,7 +869,7 @@ fn the_deck_overlay_opens_and_closes() {
     ch(&mut app, 'd');
     assert_eq!(app.overlay, Some(Overlay::Deck));
     let text = render(&mut app);
-    let title = format!("Your deck ({})", app.run.deck.len());
+    let title = format!("Your deck ({})", app.session.run.deck.len());
     assert!(text.contains(&title), "{title} missing\n{text}");
     // Cards, not lines, and every one of them: five Cuts are five cards.
     assert!(text.contains("Shroud"), "{text}");
@@ -873,7 +878,7 @@ fn the_deck_overlay_opens_and_closes() {
     // Other keys are ignored while it is open.
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.overlay, None);
-    assert_eq!(app.screen(), Screen::Map);
+    assert_eq!(app.session.screen(), Screen::Map);
 }
 
 #[test]
@@ -894,7 +899,7 @@ fn combat_overlay_shows_the_piles() {
 fn map_keys_choose_and_enter_a_node() {
     let mut app = App::new(seed());
     take_first_boon(&mut app);
-    let n = app.available_nodes().len();
+    let n = app.session.available_nodes().len();
     key(&mut app, KeyCode::Right);
     assert_eq!(app.cursor, 1.min(n - 1));
     key(&mut app, KeyCode::Left);
@@ -902,7 +907,7 @@ fn map_keys_choose_and_enter_a_node() {
     key(&mut app, KeyCode::Left);
     assert_eq!(app.cursor, 0, "cursor stops at the edge");
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Combat);
+    assert_eq!(app.session.screen(), Screen::Combat);
 }
 
 // ---- mouse --------------------------------------------------------------
@@ -912,14 +917,14 @@ fn clicking_a_boon_chooses_it() {
     let mut app = App::new(seed());
     render(&mut app);
     click_hit(&mut app, Hit::Choice(0));
-    assert!(app.run.offers.is_empty());
-    assert_ne!(app.screen(), Screen::Ancient);
+    assert!(app.session.run.offers.is_empty());
+    assert_ne!(app.session.screen(), Screen::Ancient);
 }
 
 #[test]
 fn the_ancient_offers_a_gift_and_two_bargains_that_say_what_they_cost() {
     let mut app = App::new(seed());
-    let entries = app.entries();
+    let entries = app.session.entries();
     assert_eq!(entries.len(), 3);
     let text = render(&mut app);
     assert_eq!(text.matches(" Gift ").count(), 1, "{text}");
@@ -933,19 +938,28 @@ fn the_ancient_offers_a_gift_and_two_bargains_that_say_what_they_cost() {
 fn a_card_choice_boon_opens_the_card_rewards_screen() {
     use gloam_core::ancient::{Boon, Cost, Gain};
     let mut app = App::new(seed());
-    app.run.offers = vec![Boon::bargain(
+    app.session.run.offers = vec![Boon::bargain(
         Gain::CardChoice(Some(gloam_core::card::CardRarity::Rare)),
         Cost::Gold(75),
     )];
-    let deck = app.run.deck.len();
+    let deck = app.session.run.deck.len();
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Rewards);
+    assert_eq!(app.session.screen(), Screen::Rewards);
     let text = render(&mut app);
     assert!(text.contains("Add a card to your deck"), "{text}");
     key(&mut app, KeyCode::Enter); // opens the picker
-    assert_eq!(app.run.deck.len(), deck, "nothing is taken yet");
+    assert_eq!(app.session.run.deck.len(), deck, "nothing is taken yet");
     let text = render(&mut app);
-    for c in app.run.rewards.as_ref().unwrap().cards.as_ref().unwrap() {
+    for c in app
+        .session
+        .run
+        .rewards
+        .as_ref()
+        .unwrap()
+        .cards
+        .as_ref()
+        .unwrap()
+    {
         assert!(
             text.contains(c.def().name),
             "{} missing\n{text}",
@@ -953,22 +967,22 @@ fn a_card_choice_boon_opens_the_card_rewards_screen() {
         );
     }
     key(&mut app, KeyCode::Enter); // first card
-    assert_eq!(app.run.deck.len(), deck + 1);
-    assert_eq!(app.screen(), Screen::Map, "nothing left to claim");
+    assert_eq!(app.session.run.deck.len(), deck + 1);
+    assert_eq!(app.session.screen(), Screen::Map, "nothing left to claim");
 }
 
 #[test]
 fn a_card_choice_boon_can_be_set_aside_and_reopened() {
     use gloam_core::ancient::{Boon, Gain};
     let mut app = App::new(seed());
-    app.run.offers = vec![Boon::gift(Gain::CardChoice(None))];
+    app.session.run.offers = vec![Boon::gift(Gain::CardChoice(None))];
     key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Esc);
-    assert_eq!(app.screen(), Screen::Map);
+    assert_eq!(app.session.screen(), Screen::Map);
     let text = render(&mut app);
     assert!(text.contains("Unclaimed rewards"), "{text}");
     ch(&mut app, 'r');
-    assert_eq!(app.screen(), Screen::Rewards);
+    assert_eq!(app.session.screen(), Screen::Rewards);
 }
 
 #[test]
@@ -986,9 +1000,9 @@ fn clicking_a_map_node_enters_it() {
     take_first_boon(&mut app);
     render(&mut app);
     click_hit(&mut app, Hit::Node(1));
-    assert_eq!(app.screen(), Screen::Combat);
-    let second = app.run.map.start_nodes()[1];
-    assert_eq!(app.run.position, Some(second));
+    assert_eq!(app.session.screen(), Screen::Combat);
+    let second = app.session.run.map.start_nodes()[1];
+    assert_eq!(app.session.run.position, Some(second));
 }
 
 #[test]
@@ -998,7 +1012,7 @@ fn hovering_a_card_selects_it() {
     render(&mut app);
     let (x, y) = center_of(&app, Hit::Card(3));
     mouse(&mut app, MouseEventKind::Moved, x, y);
-    assert_eq!(app.combat.as_ref().unwrap().selected, 3);
+    assert_eq!(app.session.combat.as_ref().unwrap().selected, 3);
 }
 
 #[test]
@@ -1007,21 +1021,22 @@ fn clicking_a_card_plays_it() {
     into_fight(&mut app);
     {
         // Make card 0 a Shroud so it needs no target.
-        let ui = app.combat.as_mut().unwrap();
+        let ui = app.session.combat.as_mut().unwrap();
         ui.combat.hand[0].id = gloam_core::card::CardId::Shroud;
     }
     render(&mut app);
     click_hit(&mut app, Hit::Card(0));
-    let ui = app.combat.as_ref().unwrap();
+    let ui = app.session.combat.as_ref().unwrap();
     assert_eq!(ui.combat.player.block, 5);
 }
 
 /// Burn a Talon in the first fight, so that it is offering three cards.
 fn into_choosing(app: &mut App) -> [CardId; 3] {
     into_fight(app);
-    app.combat.as_mut().unwrap().combat.incense[0] = Some(gloam_core::incense::IncenseId::Talon);
-    app.combat.as_mut().unwrap().use_incense(0);
-    let Phase::Choosing { choices } = app.combat.as_ref().unwrap().combat.phase else {
+    app.session.combat.as_mut().unwrap().combat.incense[0] =
+        Some(gloam_core::incense::IncenseId::Talon);
+    app.session.combat.as_mut().unwrap().use_incense(0);
+    let Phase::Choosing { choices } = app.session.combat.as_ref().unwrap().combat.phase else {
         panic!("not choosing");
     };
     choices
@@ -1031,14 +1046,14 @@ fn into_choosing(app: &mut App) -> [CardId; 3] {
 fn an_offered_card_is_taken_by_key() {
     let mut app = App::new(seed());
     let choices = into_choosing(&mut app);
-    let hand = app.combat.as_ref().unwrap().combat.hand.len();
+    let hand = app.session.combat.as_ref().unwrap().combat.hand.len();
     let text = render(&mut app);
     assert!(text.contains("CHOOSE"), "{text}");
     // Nothing else acts, and Esc does nothing.
     key(&mut app, KeyCode::Esc);
     ch(&mut app, 'e');
     key(&mut app, KeyCode::Enter);
-    let ui = app.combat.as_ref().unwrap();
+    let ui = app.session.combat.as_ref().unwrap();
     assert_eq!(ui.combat.hand.len(), hand + 1, "Enter takes the first");
     assert_eq!(ui.combat.hand.last().unwrap().id, choices[0]);
     // Another round: right moves, a number takes.
@@ -1048,13 +1063,21 @@ fn an_offered_card_is_taken_by_key() {
     key(&mut app, KeyCode::Right);
     key(&mut app, KeyCode::Enter);
     assert_eq!(
-        app.combat.as_ref().unwrap().combat.hand.last().unwrap().id,
+        app.session
+            .combat
+            .as_ref()
+            .unwrap()
+            .combat
+            .hand
+            .last()
+            .unwrap()
+            .id,
         choices[2]
     );
     let mut app = App::new(seed());
     let choices = into_choosing(&mut app);
     ch(&mut app, '2');
-    let ui = app.combat.as_ref().unwrap();
+    let ui = app.session.combat.as_ref().unwrap();
     assert_eq!(ui.combat.hand.last().unwrap().id, choices[1]);
     assert_eq!(ui.combat.phase, Phase::PlayerTurn);
 }
@@ -1063,17 +1086,17 @@ fn an_offered_card_is_taken_by_key() {
 fn an_offered_card_is_taken_by_click() {
     let mut app = App::new(seed());
     let choices = into_choosing(&mut app);
-    let hand = app.combat.as_ref().unwrap().combat.hand.len();
+    let hand = app.session.combat.as_ref().unwrap().combat.hand.len();
     render(&mut app);
     // The hand and the end-turn button do nothing meanwhile.
     click_hit(&mut app, Hit::Card(0));
     click_hit(&mut app, Hit::EndTurn);
     assert!(matches!(
-        app.combat.as_ref().unwrap().combat.phase,
+        app.session.combat.as_ref().unwrap().combat.phase,
         Phase::Choosing { .. }
     ));
     click_hit(&mut app, Hit::Offer(1));
-    let ui = app.combat.as_ref().unwrap();
+    let ui = app.session.combat.as_ref().unwrap();
     assert_eq!(ui.combat.hand.len(), hand + 1);
     assert_eq!(ui.combat.hand.last().unwrap().id, choices[1]);
 }
@@ -1083,7 +1106,7 @@ fn clicking_a_card_then_an_enemy_attacks_it() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     {
-        let ui = app.combat.as_mut().unwrap();
+        let ui = app.session.combat.as_mut().unwrap();
         ui.combat.hand[0].id = gloam_core::card::CardId::Cut;
         if ui.combat.enemies.len() < 2 {
             return;
@@ -1091,12 +1114,12 @@ fn clicking_a_card_then_an_enemy_attacks_it() {
     }
     render(&mut app);
     click_hit(&mut app, Hit::Card(0));
-    assert!(app.combat.as_ref().unwrap().targeting.is_some());
+    assert!(app.session.combat.as_ref().unwrap().targeting.is_some());
     render(&mut app);
-    let last = app.combat.as_ref().unwrap().combat.enemies.len() - 1;
-    let hp = app.combat.as_ref().unwrap().combat.enemies[last].hp;
+    let last = app.session.combat.as_ref().unwrap().combat.enemies.len() - 1;
+    let hp = app.session.combat.as_ref().unwrap().combat.enemies[last].hp;
     click_hit(&mut app, Hit::Enemy(last));
-    let ui = app.combat.as_ref().unwrap();
+    let ui = app.session.combat.as_ref().unwrap();
     assert!(ui.targeting.is_none());
     assert!(ui.combat.enemies[last].hp < hp);
 }
@@ -1106,7 +1129,7 @@ fn right_click_cancels_targeting() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     {
-        let ui = app.combat.as_mut().unwrap();
+        let ui = app.session.combat.as_mut().unwrap();
         ui.combat.hand[0].id = gloam_core::card::CardId::Cut;
         if ui.combat.enemies.len() < 2 {
             return;
@@ -1115,7 +1138,7 @@ fn right_click_cancels_targeting() {
     render(&mut app);
     click_hit(&mut app, Hit::Card(0));
     mouse(&mut app, MouseEventKind::Down(MouseButton::Right), 5, 5);
-    assert!(app.combat.as_ref().unwrap().targeting.is_none());
+    assert!(app.session.combat.as_ref().unwrap().targeting.is_none());
 }
 
 #[test]
@@ -1124,7 +1147,7 @@ fn clicking_end_turn_ends_the_turn() {
     into_fight(&mut app);
     render(&mut app);
     click_hit(&mut app, Hit::EndTurn);
-    assert_eq!(app.combat.as_ref().unwrap().combat.turn, 2);
+    assert_eq!(app.session.combat.as_ref().unwrap().combat.turn, 2);
 }
 
 #[test]
@@ -1132,9 +1155,9 @@ fn the_scroll_wheel_moves_the_selection() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     mouse(&mut app, MouseEventKind::ScrollDown, 10, 10);
-    assert_eq!(app.combat.as_ref().unwrap().selected, 1);
+    assert_eq!(app.session.combat.as_ref().unwrap().selected, 1);
     mouse(&mut app, MouseEventKind::ScrollUp, 10, 10);
-    assert_eq!(app.combat.as_ref().unwrap().selected, 0);
+    assert_eq!(app.session.combat.as_ref().unwrap().selected, 0);
 }
 
 #[test]
@@ -1142,17 +1165,17 @@ fn clicks_on_nothing_do_nothing() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     render(&mut app);
-    let turn = app.combat.as_ref().unwrap().combat.turn;
+    let turn = app.session.combat.as_ref().unwrap().combat.turn;
     click(&mut app, 0, 0);
     click(&mut app, W - 1, H - 1);
-    assert_eq!(app.combat.as_ref().unwrap().combat.turn, turn);
+    assert_eq!(app.session.combat.as_ref().unwrap().combat.turn, turn);
 }
 
 // ---- whole runs ---------------------------------------------------------
 
 /// Press whatever keys make progress. Returns false when the run is over.
 fn bot_step(app: &mut App) -> bool {
-    match app.screen() {
+    match app.session.screen() {
         Screen::GameOver
         | Screen::Victory
         | Screen::Title
@@ -1175,7 +1198,7 @@ fn bot_step(app: &mut App) -> bool {
             key(app, KeyCode::Enter);
         }
         Screen::Combat => {
-            let ui = app.combat.as_mut().unwrap();
+            let ui = app.session.combat.as_mut().unwrap();
             if ui.combat.phase == Phase::PickingIncense {
                 let slot = ui
                     .combat
@@ -1211,16 +1234,16 @@ fn a_bot_can_play_through_fights_rewards_rests_and_shops() {
     let mut screens = std::collections::HashSet::new();
     for n in 0..8u64 {
         let mut app = App::new(Seed::from_bits(n));
-        let mut before = app.screen();
+        let mut before = app.session.screen();
         for step in 0..6000 {
-            screens.insert(app.screen());
+            screens.insert(app.session.screen());
             if step % 40 == 0 {
                 render(&mut app);
             }
             if !bot_step(&mut app) {
                 break;
             }
-            let after = app.screen();
+            let after = app.session.screen();
             if before != Screen::Rewards && after == Screen::Rewards {
                 fights_won += 1;
             }
@@ -1246,12 +1269,12 @@ fn every_screen_renders_at_the_minimum_size() {
     for n in 0..16u64 {
         let mut app = App::new(Seed::from_bits(n));
         for step in 0..4000 {
-            seen.insert(app.screen());
+            seen.insert(app.session.screen());
             if step % 8 == 0 {
                 render(&mut app);
             }
             if !bot_step(&mut app) {
-                seen.insert(app.screen());
+                seen.insert(app.session.screen());
                 render(&mut app);
                 break;
             }
@@ -1272,10 +1295,10 @@ fn every_screen_renders_at_the_minimum_size() {
 fn losing_shows_the_game_over_screen_with_the_seed() {
     let mut app = App::new(seed());
     into_fight(&mut app);
-    app.combat.as_mut().unwrap().combat.player.hp = 1;
+    app.session.combat.as_mut().unwrap().combat.player.hp = 1;
     // End turns until the enemies kill us.
     for _ in 0..50 {
-        if app.combat.as_ref().is_none_or(|c| c.is_over()) {
+        if app.session.combat.as_ref().is_none_or(|c| c.is_over()) {
             break;
         }
         ch(&mut app, 'e');
@@ -1283,13 +1306,13 @@ fn losing_shows_the_game_over_screen_with_the_seed() {
     let text = render(&mut app);
     assert!(text.contains("DEFEATED"), "{text}");
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::GameOver);
+    assert_eq!(app.session.screen(), Screen::GameOver);
     let text = render(&mut app);
     assert!(text.contains("Your run ends"), "{text}");
     assert!(text.contains("K7QM-X2PA"));
     key(&mut app, KeyCode::Down); // past "Main menu"
     key(&mut app, KeyCode::Enter);
-    assert!(app.quit);
+    assert!(app.session.quit);
 }
 
 // ---- fuzz ---------------------------------------------------------------
@@ -1362,11 +1385,11 @@ fn random_input_never_panics() {
         for step in 0..1500 {
             // Never let `q` end the run early; the fuzz keys avoid it, but a
             // quit flag would make the rest meaningless.
-            assert!(!app.quit);
+            assert!(!app.session.quit);
             render(&mut app);
             let ev = random_event(&mut rng);
             app.handle_event(&ev);
-            if app.screen() == Screen::GameOver && step > 100 {
+            if app.session.screen() == Screen::GameOver && step > 100 {
                 // Restart so fuzzing keeps exercising live screens.
                 app = App::new(Seed::from_bits(n * 7919 + step));
             }
@@ -1405,7 +1428,7 @@ fn the_biome_backdrops_are_dim_and_fade_above_the_hand() {
     into_fight(&mut app);
     let mut palettes = Vec::new();
     for act in 1..=3 {
-        app.run.act = act;
+        app.session.run.act = act;
         let buffer = render_buf(&mut app);
         let edge = buffer[(8, 13)].bg;
         let Color::Rgb(r, g, b) = edge else {
@@ -1432,7 +1455,7 @@ fn biome_backdrops_move_without_animating_the_bottom_controls() {
             .collect::<Vec<_>>()
     };
     for act in 1..=3 {
-        app.run.act = act;
+        app.session.run.act = act;
         app.set_anim_speed(AnimSpeed::Off);
         let still = render_buf(&mut app);
         app.tick(4_000);
@@ -1457,7 +1480,7 @@ fn count_fg(buf: &Buffer, symbol: &str, color: Color) -> usize {
 }
 
 fn set_hand(app: &mut App, cards: &[gloam_core::card::CardId]) {
-    let ui = app.combat.as_mut().unwrap();
+    let ui = app.session.combat.as_mut().unwrap();
     ui.combat.hand = cards
         .iter()
         .enumerate()
@@ -1472,7 +1495,7 @@ fn set_hand(app: &mut App, cards: &[gloam_core::card::CardId]) {
 
 /// Leave only enemy 0 alive.
 fn only_first_enemy(app: &mut App) {
-    let ui = app.combat.as_mut().unwrap();
+    let ui = app.session.combat.as_mut().unwrap();
     for e in ui.combat.enemies.iter_mut().skip(1) {
         e.hp = 0;
     }
@@ -1484,13 +1507,13 @@ fn a_single_enemy_still_has_to_be_chosen() {
     into_fight(&mut app);
     only_first_enemy(&mut app);
     set_hand(&mut app, &[gloam_core::card::CardId::Cut]);
-    let hp = app.combat.as_ref().unwrap().combat.enemies[0].hp;
+    let hp = app.session.combat.as_ref().unwrap().combat.enemies[0].hp;
     key(&mut app, KeyCode::Enter);
-    let ui = app.combat.as_ref().unwrap();
+    let ui = app.session.combat.as_ref().unwrap();
     assert!(ui.targeting.is_some(), "attacks always ask for a target");
     assert_eq!(ui.combat.enemies[0].hp, hp);
     key(&mut app, KeyCode::Enter);
-    assert!(app.combat.as_ref().unwrap().combat.enemies[0].hp < hp);
+    assert!(app.session.combat.as_ref().unwrap().combat.enemies[0].hp < hp);
 }
 
 #[test]
@@ -1501,11 +1524,11 @@ fn clicking_a_card_then_the_only_enemy_attacks_it() {
     set_hand(&mut app, &[gloam_core::card::CardId::Cut]);
     render(&mut app);
     click_hit(&mut app, Hit::Card(0));
-    assert!(app.combat.as_ref().unwrap().targeting.is_some());
+    assert!(app.session.combat.as_ref().unwrap().targeting.is_some());
     render(&mut app);
-    let hp = app.combat.as_ref().unwrap().combat.enemies[0].hp;
+    let hp = app.session.combat.as_ref().unwrap().combat.enemies[0].hp;
     click_hit(&mut app, Hit::Enemy(0));
-    assert!(app.combat.as_ref().unwrap().combat.enemies[0].hp < hp);
+    assert!(app.session.combat.as_ref().unwrap().combat.enemies[0].hp < hp);
 }
 
 #[test]
@@ -1513,8 +1536,8 @@ fn hovering_a_vulnerable_enemy_shows_the_real_damage_in_green() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     only_first_enemy(&mut app);
-    app.combat.as_mut().unwrap().combat.enemies[0].hp = 40;
-    app.combat.as_mut().unwrap().combat.enemies[0]
+    app.session.combat.as_mut().unwrap().combat.enemies[0].hp = 40;
+    app.session.combat.as_mut().unwrap().combat.enemies[0]
         .statuses
         .add(gloam_core::status::Status::Vulnerable, 1);
     set_hand(&mut app, &[gloam_core::card::CardId::Cut]);
@@ -1535,9 +1558,12 @@ fn hovering_a_vulnerable_enemy_shows_the_real_damage_in_green() {
     );
 
     // It really does 9.
-    let hp = app.combat.as_ref().unwrap().combat.enemies[0].hp;
+    let hp = app.session.combat.as_ref().unwrap().combat.enemies[0].hp;
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.combat.as_ref().unwrap().combat.enemies[0].hp, hp - 9);
+    assert_eq!(
+        app.session.combat.as_ref().unwrap().combat.enemies[0].hp,
+        hp - 9
+    );
 }
 
 #[test]
@@ -1545,7 +1571,7 @@ fn hovering_an_enemy_with_the_mouse_updates_the_preview() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     {
-        let ui = app.combat.as_mut().unwrap();
+        let ui = app.session.combat.as_mut().unwrap();
         if ui.combat.enemies.len() < 2 {
             return;
         }
@@ -1574,7 +1600,8 @@ fn a_weakened_attacker_shows_red_and_a_strong_one_green() {
     into_fight(&mut app);
     set_hand(&mut app, &[gloam_core::card::CardId::Cut]);
 
-    app.combat
+    app.session
+        .combat
         .as_mut()
         .unwrap()
         .combat
@@ -1586,7 +1613,7 @@ fn a_weakened_attacker_shows_red_and_a_strong_one_green() {
     let buf = render_buf(&mut app);
     assert_eq!(count_fg(&buf, "8", theme::GOOD), 1);
 
-    let ui = app.combat.as_mut().unwrap();
+    let ui = app.session.combat.as_mut().unwrap();
     ui.combat
         .player
         .statuses
@@ -1606,7 +1633,8 @@ fn block_numbers_follow_dexterity_and_frail() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     set_hand(&mut app, &[gloam_core::card::CardId::Shroud]);
-    app.combat
+    app.session
+        .combat
         .as_mut()
         .unwrap()
         .combat
@@ -1633,7 +1661,7 @@ fn area_attacks_say_they_hit_all_enemies() {
 fn deck_and_piles_have_separate_keys() {
     let mut app = App::new(seed());
     into_fight(&mut app);
-    let deck_len = app.run.deck.len();
+    let deck_len = app.session.run.deck.len();
 
     ch(&mut app, 'd');
     assert_eq!(app.overlay, Some(Overlay::Deck));
@@ -1749,7 +1777,7 @@ fn the_controls_row_holds_draw_energy_and_the_piles_with_no_words() {
     for word in ["Draw", "Discard", "Energy", "Exhaust"] {
         assert!(!row.contains(word), "{word} is not written\n{row}");
     }
-    let draw = app.combat.as_ref().unwrap().combat.draw.len();
+    let draw = app.session.combat.as_ref().unwrap().combat.draw.len();
     assert!(text.contains(&format!("{} {draw}", icons::DRAW)), "{text}");
 }
 
@@ -1760,7 +1788,7 @@ fn spent_energy_dims_its_box() {
     render(&mut app);
     let energy = app.hits.iter().find(|h| h.hit == Hit::Energy).unwrap().rect;
     assert_ne!(fg_at(&mut app, energy.x, energy.y), theme::DIM);
-    app.combat.as_mut().unwrap().combat.player.energy = 0;
+    app.session.combat.as_mut().unwrap().combat.player.energy = 0;
     assert_eq!(fg_at(&mut app, energy.x, energy.y), theme::DIM);
 }
 
@@ -1768,7 +1796,7 @@ fn spent_energy_dims_its_box() {
 fn two_digit_energy_widens_its_box() {
     let mut app = App::new(seed());
     into_fight(&mut app);
-    app.combat.as_mut().unwrap().combat.player.energy = 10;
+    app.session.combat.as_mut().unwrap().combat.player.energy = 10;
     let text = render(&mut app);
     let energy = app.hits.iter().find(|h| h.hit == Hit::Energy).unwrap().rect;
     assert_eq!(energy.width, 6);
@@ -1807,16 +1835,16 @@ fn both_characters_are_drawn_in_many_colours_in_a_fight() {
     use gloam_tui::widgets::{Tone, player_lines};
     for who in Character::ALL {
         let mut app = App::new(seed());
-        app.run = gloam_core::run::Run::with_character(seed(), who);
+        app.session.run = gloam_core::run::Run::with_character(seed(), who);
         // The ancient, then perhaps a card to take, then the map and the first room.
         for _ in 0..4 {
-            if app.screen() == Screen::Map {
+            if app.session.screen() == Screen::Map {
                 break;
             }
             key(&mut app, KeyCode::Enter);
         }
         key(&mut app, KeyCode::Enter);
-        assert_eq!(app.screen(), Screen::Combat);
+        assert_eq!(app.session.screen(), Screen::Combat);
         let buf = render_buf(&mut app);
         let screen: std::collections::HashSet<String> = (0..H)
             .flat_map(|y| (0..W).map(move |x| (x, y)))
@@ -1872,7 +1900,7 @@ fn the_map_uses_box_drawing_for_its_lines() {
         "{map}"
     );
     // The act's own boss, drawn from its icon.
-    let (cells, _) = app.run.act_boss().boss_icon().unwrap();
+    let (cells, _) = app.session.run.act_boss().boss_icon().unwrap();
     assert!(map.contains(cells), "boss icon {cells:?}\n{map}");
 }
 
@@ -1881,7 +1909,7 @@ fn the_boss_is_a_wide_icon_and_the_ancient_stands_at_the_foot_of_the_map() {
     let mut app = App::new(seed());
     take_first_boon(&mut app);
     let text = render(&mut app);
-    let boss = app.run.map.boss();
+    let boss = app.session.run.map.boss();
     let region = app
         .hits
         .iter()
@@ -1892,7 +1920,7 @@ fn the_boss_is_a_wide_icon_and_the_ancient_stands_at_the_foot_of_the_map() {
 
     // The emblem is whole, inside the frame, and linked to the first rooms.
     let rows: Vec<&str> = text.lines().take(40).collect();
-    let emblem = app.run.ancient.emblem();
+    let emblem = app.session.run.ancient.emblem();
     let top = emblem[0].0.trim();
     let at = rows
         .iter()
@@ -1921,16 +1949,16 @@ fn the_top_bar_shows_the_icon_of_the_room_you_are_in() {
     let before = render(&mut app).lines().next().unwrap().to_string();
     assert!(before.contains("Floor 0/15"), "{before}");
     assert!(before.contains("Floor 0/15  │"), "no room yet: {before}");
-    let start = app.run.map.start_nodes()[0];
-    app.run.position = Some(start);
-    let kind = app.run.map.node(start).kind;
+    let start = app.session.run.map.start_nodes()[0];
+    app.session.run.position = Some(start);
+    let kind = app.session.run.map.node(start).kind;
     let after = render(&mut app).lines().next().unwrap().to_string();
     let icon = gloam_tui::icons::room(kind);
     assert!(after.contains(&format!("Floor 1/15  {icon}")), "{after}");
 }
 
 fn win_the_fight(app: &mut App) {
-    app.combat.as_mut().unwrap().combat.phase = Phase::Won;
+    app.session.combat.as_mut().unwrap().combat.phase = Phase::Won;
     key(app, KeyCode::Enter);
 }
 
@@ -1939,23 +1967,27 @@ fn skipped_rewards_can_be_reopened_from_the_map() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     win_the_fight(&mut app);
-    assert_eq!(app.screen(), Screen::Rewards);
-    let gold_before = app.run.gold;
+    assert_eq!(app.session.screen(), Screen::Rewards);
+    let gold_before = app.session.run.gold;
 
     // "Skip": continue to the map without taking anything.
     key(&mut app, KeyCode::Esc);
-    assert_eq!(app.screen(), Screen::Map);
-    assert!(app.run.rewards.is_some(), "nothing is lost yet");
+    assert_eq!(app.session.screen(), Screen::Map);
+    assert!(app.session.run.rewards.is_some(), "nothing is lost yet");
     let text = render(&mut app);
     assert!(text.contains("Unclaimed rewards"), "{text}");
     assert!(text.contains("[r]"), "{text}");
 
     // Go back and take the gold.
     ch(&mut app, 'r');
-    assert_eq!(app.screen(), Screen::Rewards);
+    assert_eq!(app.session.screen(), Screen::Rewards);
     key(&mut app, KeyCode::Enter); // first entry is the gold
-    assert!(app.run.gold > gold_before);
-    assert_eq!(app.screen(), Screen::Rewards, "cards are still on offer");
+    assert!(app.session.run.gold > gold_before);
+    assert_eq!(
+        app.session.screen(),
+        Screen::Rewards,
+        "cards are still on offer"
+    );
 
     // Leave again; the hint is still there for the cards.
     key(&mut app, KeyCode::Esc);
@@ -1967,20 +1999,37 @@ fn skipped_rewards_can_be_reopened_from_the_map() {
 
 #[test]
 fn the_spoils_are_a_short_list_with_icons_and_the_way_out_at_the_bottom() {
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = App::new(seed());
     into_fight(&mut app);
     win_the_fight(&mut app);
     let text = render(&mut app);
-    let titles: Vec<String> = app.entries().iter().map(|e| e.title.clone()).collect();
-    assert!(titles[0].starts_with(gloam_tui::icons::GOLD), "{titles:?}");
+    let titles: Vec<String> = app
+        .session
+        .entries()
+        .iter()
+        .map(|e| e.title.clone())
+        .collect();
     assert!(
-        titles[1].starts_with(gloam_tui::icons::DECK) && titles[1].contains("Add a card"),
+        titles[0].starts_with(gloam_middle::glyph::GOLD),
+        "{titles:?}"
+    );
+    assert!(
+        titles[1].starts_with(gloam_middle::glyph::DECK) && titles[1].contains("Add a card"),
         "{titles:?}"
     );
     assert!(text.contains("Add a card to your deck"), "{text}");
     // The cards themselves are not on the screen until you ask.
-    for c in app.run.rewards.as_ref().unwrap().cards.as_ref().unwrap() {
+    for c in app
+        .session
+        .run
+        .rewards
+        .as_ref()
+        .unwrap()
+        .cards
+        .as_ref()
+        .unwrap()
+    {
         assert!(
             !text.contains(c.def().name),
             "{} showing\n{text}",
@@ -1988,8 +2037,8 @@ fn the_spoils_are_a_short_list_with_icons_and_the_way_out_at_the_bottom() {
         );
     }
     // Whatever is on offer, Continue is last, on the bottom row of the window.
-    let n = app.entries().len();
-    assert_eq!(app.entries()[n - 1].choice, Choice::Proceed);
+    let n = app.session.entries().len();
+    assert_eq!(app.session.entries()[n - 1].choice, Command::Proceed);
     let y = |i: usize| {
         app.hits
             .iter()
@@ -2005,12 +2054,13 @@ fn the_spoils_are_a_short_list_with_icons_and_the_way_out_at_the_bottom() {
 
 #[test]
 fn choosing_a_card_opens_a_picker_that_can_be_closed() {
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = App::new(seed());
     into_fight(&mut app);
     win_the_fight(&mut app);
-    let deck = app.run.deck.len();
+    let deck = app.session.run.deck.len();
     let names: Vec<&str> = app
+        .session
         .run
         .rewards
         .as_ref()
@@ -2023,40 +2073,48 @@ fn choosing_a_card_opens_a_picker_that_can_be_closed() {
         .collect();
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Enter);
-    assert!(app.cards_open());
+    assert!(app.session.cards_open());
     let text = render(&mut app);
     assert!(text.contains("Choose a card"), "{text}");
     for n in &names {
         assert!(text.contains(n), "{n} missing\n{text}");
     }
-    let choices: Vec<Choice> = app.entries().iter().map(|e| e.choice).collect();
-    assert_eq!(choices.last(), Some(&Choice::CloseCards));
+    let choices: Vec<Command> = app.session.entries().iter().map(|e| e.choice).collect();
+    assert_eq!(choices.last(), Some(&Command::CloseCards));
     // Esc closes it with nothing taken, back on the way in.
     key(&mut app, KeyCode::Esc);
-    assert!(!app.cards_open());
-    assert_eq!(app.screen(), Screen::Rewards);
-    assert_eq!(app.run.deck.len(), deck);
-    assert_eq!(app.entries()[app.cursor].choice, Choice::RewardCards);
+    assert!(!app.session.cards_open());
+    assert_eq!(app.session.screen(), Screen::Rewards);
+    assert_eq!(app.session.run.deck.len(), deck);
+    assert_eq!(
+        app.session.entries()[app.cursor].choice,
+        Command::RewardCards
+    );
     assert!(!render(&mut app).contains("Choose a card"));
     // So does its Back entry.
     key(&mut app, KeyCode::Enter);
-    let back = app.entries().len() - 1;
+    let back = app.session.entries().len() - 1;
     render(&mut app);
     click_hit(&mut app, Hit::Choice(back));
-    assert!(!app.cards_open());
+    assert!(!app.session.cards_open());
     // And taking a card closes it too, and spends the offer.
     app.cursor = app
+        .session
         .entries()
         .iter()
-        .position(|e| e.choice == Choice::RewardCards)
+        .position(|e| e.choice == Command::RewardCards)
         .unwrap();
     key(&mut app, KeyCode::Enter);
-    assert!(app.cards_open());
+    assert!(app.session.cards_open());
     key(&mut app, KeyCode::Enter);
-    assert!(!app.cards_open());
-    assert_eq!(app.run.deck.len(), deck + 1);
+    assert!(!app.session.cards_open());
+    assert_eq!(app.session.run.deck.len(), deck + 1);
     assert!(
-        app.run.rewards.as_ref().is_none_or(|r| r.cards.is_none()),
+        app.session
+            .run
+            .rewards
+            .as_ref()
+            .is_none_or(|r| r.cards.is_none()),
         "the cards are gone"
     );
 }
@@ -2064,27 +2122,31 @@ fn choosing_a_card_opens_a_picker_that_can_be_closed() {
 #[test]
 fn the_scribe_adds_a_gold_choice_beside_the_card_choice() {
     use gloam_core::relic::RelicId;
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = App::new(seed());
     into_fight(&mut app);
     win_the_fight(&mut app);
-    let plain: Vec<Choice> = app.entries().iter().map(|e| e.choice).collect();
-    assert!(!plain.contains(&Choice::RewardGoldInstead));
-    app.run.gain_relic(RelicId::ThriftyScribe);
-    let with: Vec<Choice> = app.entries().iter().map(|e| e.choice).collect();
-    assert!(with.contains(&Choice::RewardGoldInstead));
+    let plain: Vec<Command> = app.session.entries().iter().map(|e| e.choice).collect();
+    assert!(!plain.contains(&Command::RewardGoldInstead));
+    app.session.run.gain_relic(RelicId::ThriftyScribe);
+    let with: Vec<Command> = app.session.entries().iter().map(|e| e.choice).collect();
+    assert!(with.contains(&Command::RewardGoldInstead));
     let text = render(&mut app);
     assert!(text.contains("25 gold instead of a card"), "{text}");
-    let (gold, deck) = (app.run.gold, app.run.deck.len());
+    let (gold, deck) = (app.session.run.gold, app.session.run.deck.len());
     app.cursor = with
         .iter()
-        .position(|c| *c == Choice::RewardGoldInstead)
+        .position(|c| *c == Command::RewardGoldInstead)
         .unwrap();
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.run.gold, gold + 25);
-    assert_eq!(app.run.deck.len(), deck);
+    assert_eq!(app.session.run.gold, gold + 25);
+    assert_eq!(app.session.run.deck.len(), deck);
     assert!(
-        app.run.rewards.as_ref().is_none_or(|r| r.cards.is_none()),
+        app.session
+            .run
+            .rewards
+            .as_ref()
+            .is_none_or(|r| r.cards.is_none()),
         "the cards are gone"
     );
 }
@@ -2113,7 +2175,7 @@ fn a_held_incense_shows_its_icon_and_a_free_slot_stays_dashed() {
     use gloam_core::incense::IncenseId;
     let mut app = App::new(seed());
     into_fight(&mut app);
-    app.combat.as_mut().unwrap().combat.incense[1] = Some(IncenseId::Needle);
+    app.session.combat.as_mut().unwrap().combat.incense[1] = Some(IncenseId::Needle);
     let text = render(&mut app);
     let bar = text.lines().next().unwrap();
     assert!(bar.contains(IncenseId::Needle.icon()), "{bar}");
@@ -2125,7 +2187,7 @@ fn clicking_an_incense_opens_its_menu_and_burning_it_uses_it_up() {
     use gloam_core::incense::IncenseId;
     let mut app = App::new(seed());
     into_fight(&mut app);
-    app.combat.as_mut().unwrap().combat.incense[0] = Some(IncenseId::Stone);
+    app.session.combat.as_mut().unwrap().combat.incense[0] = Some(IncenseId::Stone);
     render(&mut app);
     click_hit(&mut app, Hit::Incense(0));
     assert!(app.incense_menu.is_some());
@@ -2135,7 +2197,7 @@ fn clicking_an_incense_opens_its_menu_and_burning_it_uses_it_up() {
     // Burn is the first row.
     key(&mut app, KeyCode::Enter);
     assert!(app.incense_menu.is_none());
-    let ui = app.combat.as_ref().unwrap();
+    let ui = app.session.combat.as_ref().unwrap();
     assert_eq!(ui.combat.player.block, 14);
     assert_eq!(ui.combat.incense[0], None);
     assert!(
@@ -2154,8 +2216,8 @@ fn throwing_an_incense_asks_for_a_target_first() {
     use gloam_core::incense::IncenseId;
     let mut app = App::new(seed());
     into_fight(&mut app);
-    app.combat.as_mut().unwrap().combat.incense[2] = Some(IncenseId::Needle);
-    let hp = app.combat.as_ref().unwrap().combat.enemies[0].hp;
+    app.session.combat.as_mut().unwrap().combat.incense[2] = Some(IncenseId::Needle);
+    let hp = app.session.combat.as_ref().unwrap().combat.enemies[0].hp;
     key(&mut app, KeyCode::F(3));
     assert!(app.incense_menu.is_some());
     let rows: Vec<String> = app
@@ -2165,12 +2227,12 @@ fn throwing_an_incense_asks_for_a_target_first() {
         .collect();
     assert_eq!(rows, vec!["Throw", "Discard", "Back"]);
     key(&mut app, KeyCode::Enter);
-    let ui = app.combat.as_ref().unwrap();
+    let ui = app.session.combat.as_ref().unwrap();
     assert_eq!(ui.targeting.map(|t| t.incense), Some(Some(2)));
     assert_eq!(ui.combat.enemies[0].hp, hp, "nothing is spent until aimed");
     assert!(render(&mut app).contains("THROWING"));
     key(&mut app, KeyCode::Enter);
-    let ui = app.combat.as_ref().unwrap();
+    let ui = app.session.combat.as_ref().unwrap();
     assert!(ui.targeting.is_none());
     assert_eq!(ui.combat.incense[2], None);
     assert!(ui.combat.enemies[0].hp < hp || ui.combat.is_over());
@@ -2181,12 +2243,12 @@ fn escape_stops_aiming_an_incense_and_keeps_it() {
     use gloam_core::incense::IncenseId;
     let mut app = App::new(seed());
     into_fight(&mut app);
-    app.combat.as_mut().unwrap().combat.incense[0] = Some(IncenseId::Needle);
+    app.session.combat.as_mut().unwrap().combat.incense[0] = Some(IncenseId::Needle);
     key(&mut app, KeyCode::F(1));
     key(&mut app, KeyCode::Enter);
-    assert!(app.combat.as_ref().unwrap().targeting.is_some());
+    assert!(app.session.combat.as_ref().unwrap().targeting.is_some());
     key(&mut app, KeyCode::Esc);
-    let ui = app.combat.as_ref().unwrap();
+    let ui = app.session.combat.as_ref().unwrap();
     assert!(ui.targeting.is_none());
     assert_eq!(ui.combat.incense[0], Some(IncenseId::Needle));
 }
@@ -2207,11 +2269,11 @@ fn each_incense_has_its_own_icon_color_and_none_is_the_names() {
 #[test]
 fn a_reward_incense_has_a_colored_icon_and_a_name_in_the_incense_color() {
     use gloam_core::incense::IncenseId;
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = App::new(seed());
     into_fight(&mut app);
     win_the_fight(&mut app);
-    app.run.rewards.as_mut().unwrap().incense = Some(IncenseId::Venom);
+    app.session.run.rewards.as_mut().unwrap().incense = Some(IncenseId::Venom);
     // Park the cursor elsewhere so the incense row is not highlighted.
     app.cursor = 0;
     let text = render(&mut app);
@@ -2224,9 +2286,10 @@ fn a_reward_incense_has_a_colored_icon_and_a_name_in_the_incense_color() {
         })
         .unwrap();
     let at = app
+        .session
         .entries()
         .iter()
-        .position(|e| e.choice == Choice::RewardIncense)
+        .position(|e| e.choice == Command::RewardIncense)
         .unwrap();
     assert_ne!(app.cursor, at);
     assert_eq!(
@@ -2249,11 +2312,11 @@ fn discarding_in_a_fight_goes_through_the_fight() {
     use gloam_core::incense::IncenseId;
     let mut app = App::new(seed());
     into_fight(&mut app);
-    app.combat.as_mut().unwrap().combat.incense[1] = Some(IncenseId::Venom);
+    app.session.combat.as_mut().unwrap().combat.incense[1] = Some(IncenseId::Venom);
     key(&mut app, KeyCode::F(2));
     key(&mut app, KeyCode::Char('d'));
     assert!(app.incense_menu.is_none());
-    assert_eq!(app.combat.as_ref().unwrap().combat.incense[1], None);
+    assert_eq!(app.session.combat.as_ref().unwrap().combat.incense[1], None);
 }
 
 #[test]
@@ -2263,9 +2326,9 @@ fn between_fights_an_incense_can_only_be_discarded() {
     into_fight(&mut app);
     win_the_fight(&mut app);
     key(&mut app, KeyCode::Esc);
-    app.run.gain_incense(IncenseId::Stone).unwrap();
+    app.session.run.gain_incense(IncenseId::Stone).unwrap();
     // The map, no fight: Burn is not on offer.
-    assert!(app.combat.is_none());
+    assert!(app.session.combat.is_none());
     let rows: Vec<String> = app
         .incense_rows(0)
         .into_iter()
@@ -2275,45 +2338,53 @@ fn between_fights_an_incense_can_only_be_discarded() {
     key(&mut app, KeyCode::F(1));
     assert!(app.incense_menu.is_some());
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.run.incense[0], None);
+    assert_eq!(app.session.run.incense[0], None);
 }
 
 #[test]
 fn a_dropped_incense_is_a_reward_and_needs_a_free_slot() {
     use gloam_core::incense::IncenseId;
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = App::new(seed());
     into_fight(&mut app);
     win_the_fight(&mut app);
     for id in [IncenseId::Stone, IncenseId::Life, IncenseId::Hex] {
-        app.run.gain_incense(id).unwrap();
+        app.session.run.gain_incense(id).unwrap();
     }
-    app.run.rewards.as_mut().unwrap().incense = Some(IncenseId::Venom);
+    app.session.run.rewards.as_mut().unwrap().incense = Some(IncenseId::Venom);
     let text = render(&mut app);
     assert!(text.contains("Venom Incense"), "{text}");
     assert!(text.contains("Your incense is full"), "{text}");
     let at = app
+        .session
         .entries()
         .iter()
-        .position(|e| e.choice == Choice::RewardIncense)
+        .position(|e| e.choice == Command::RewardIncense)
         .unwrap();
     app.cursor = at;
     key(&mut app, KeyCode::Enter);
-    assert!(app.notice.as_deref().unwrap().contains("incense is full"));
+    assert!(
+        app.session
+            .notice
+            .as_deref()
+            .unwrap()
+            .contains("incense is full")
+    );
     assert_eq!(
-        app.run.rewards.as_ref().unwrap().incense,
+        app.session.run.rewards.as_ref().unwrap().incense,
         Some(IncenseId::Venom)
     );
     // Discard one (the first slot), then take it.
-    app.run.discard_incense(0).unwrap();
-    assert_eq!(app.screen(), Screen::Rewards);
+    app.session.run.discard_incense(0).unwrap();
+    assert_eq!(app.session.screen(), Screen::Rewards);
     app.cursor = app
+        .session
         .entries()
         .iter()
-        .position(|e| e.choice == Choice::RewardIncense)
+        .position(|e| e.choice == Command::RewardIncense)
         .unwrap();
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.run.incense[0], Some(IncenseId::Venom));
+    assert_eq!(app.session.run.incense[0], Some(IncenseId::Venom));
 }
 
 #[test]
@@ -2334,7 +2405,7 @@ fn the_rewards_hint_is_clickable() {
     key(&mut app, KeyCode::Esc);
     render(&mut app);
     click_hit(&mut app, Hit::Rewards);
-    assert_eq!(app.screen(), Screen::Rewards);
+    assert_eq!(app.session.screen(), Screen::Rewards);
 }
 
 #[test]
@@ -2344,10 +2415,10 @@ fn continuing_is_also_a_menu_entry_and_a_click() {
     win_the_fight(&mut app);
     let text = render(&mut app);
     assert!(text.contains("Continue to the map"), "{text}");
-    let last = app.entries().len() - 1;
+    let last = app.session.entries().len() - 1;
     click_hit(&mut app, Hit::Choice(last));
-    assert_eq!(app.screen(), Screen::Map);
-    assert!(app.run.rewards.is_some());
+    assert_eq!(app.session.screen(), Screen::Map);
+    assert!(app.session.run.rewards.is_some());
 }
 
 #[test]
@@ -2356,12 +2427,12 @@ fn entering_the_next_room_forfeits_what_you_skipped() {
     into_fight(&mut app);
     win_the_fight(&mut app);
     key(&mut app, KeyCode::Esc);
-    assert!(app.run.rewards.is_some());
+    assert!(app.session.run.rewards.is_some());
     key(&mut app, KeyCode::Enter); // next node
-    assert!(app.run.rewards.is_none());
+    assert!(app.session.run.rewards.is_none());
     // Back out of that fight's screen: 'r' has nothing to reopen.
-    assert_ne!(app.screen(), Screen::Rewards);
-    assert!(!app.rewards_open);
+    assert_ne!(app.session.screen(), Screen::Rewards);
+    assert!(!app.session.rewards_open);
 }
 
 #[test]
@@ -2369,11 +2440,11 @@ fn claiming_everything_returns_to_the_map_by_itself() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     win_the_fight(&mut app);
-    app.run.claim_gold().unwrap();
-    app.run.skip_cards().unwrap();
+    app.session.run.claim_gold().unwrap();
+    app.session.run.skip_cards().unwrap();
     // Nothing is left, so even with the screen "open" we land on the map.
     key(&mut app, KeyCode::Down);
-    assert_eq!(app.screen(), Screen::Map);
+    assert_eq!(app.session.screen(), Screen::Map);
     let text = render(&mut app);
     assert!(!text.contains("Unclaimed rewards"), "{text}");
 }
@@ -2391,7 +2462,7 @@ fn type_text(app: &mut App, text: &str) {
 #[test]
 fn the_main_menu_shows_the_logo_the_entries_and_the_seed() {
     let mut app = menu_app();
-    assert_eq!(app.screen(), Screen::Title);
+    assert_eq!(app.session.screen(), Screen::Title);
     let text = render(&mut app);
     assert!(text.contains("██████"), "{text}");
     for art in ["╲│╱", "│✦│", "╌╌"] {
@@ -2450,20 +2521,20 @@ fn the_title_lantern_and_reflection_glow_only_with_animations_on() {
 fn new_run_app() -> App {
     let mut app = menu_app();
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.mode, Mode::NewRun);
+    assert_eq!(app.session.mode, Mode::NewRun);
     app
 }
 
 #[test]
 fn starting_a_run_uses_the_seed_in_the_field() {
     let mut app = menu_app();
-    assert!(!app.run_started);
+    assert!(!app.session.run_started);
     key(&mut app, KeyCode::Enter); // Start run
     key(&mut app, KeyCode::Enter); // Begin
-    assert_eq!(app.mode, Mode::Run);
-    assert_eq!(app.screen(), Screen::Ancient);
-    assert_eq!(app.run.seed, seed());
-    assert!(app.run_started);
+    assert_eq!(app.session.mode, Mode::Run);
+    assert_eq!(app.session.screen(), Screen::Ancient);
+    assert_eq!(app.session.run.seed, seed());
+    assert!(app.session.run_started);
 }
 
 #[test]
@@ -2474,7 +2545,7 @@ fn starting_a_run_plays_the_bog_and_any_key_skips_it_without_acting() {
     key(&mut app, KeyCode::Enter); // Start run
     render(&mut app);
     key(&mut app, KeyCode::Enter); // Begin
-    assert_eq!(app.mode, Mode::Run);
+    assert_eq!(app.session.mode, Mode::Run);
     render(&mut app);
     assert!(app.anim.in_intro(), "the bog plays");
     assert!(app.animating());
@@ -2516,11 +2587,11 @@ fn only_going_into_a_run_plays_the_bog() {
 fn r_picks_a_new_random_seed() {
     let mut app = new_run_app();
     ch(&mut app, 'r');
-    assert_ne!(app.menu.seed, seed());
+    assert_ne!(app.session.menu.seed, seed());
     let text = render(&mut app);
-    assert!(text.contains(&app.menu.seed.to_string()), "{text}");
+    assert!(text.contains(&app.session.menu.seed.to_string()), "{text}");
     key(&mut app, KeyCode::Enter); // Begin
-    assert_eq!(app.run.seed, app.menu.seed);
+    assert_eq!(app.session.run.seed, app.session.menu.seed);
 }
 
 #[test]
@@ -2528,7 +2599,7 @@ fn a_seed_can_be_typed_in() {
     let mut app = App::main_menu(Seed::from_bits(5));
     key(&mut app, KeyCode::Enter); // Start run
     ch(&mut app, 'e');
-    assert!(app.menu.editing.is_some());
+    assert!(app.session.menu.editing.is_some());
     type_text(&mut app, "k7qm-x2pa");
     let text = render(&mut app);
     assert!(
@@ -2536,10 +2607,10 @@ fn a_seed_can_be_typed_in() {
         "typed text shows with a cursor\n{text}"
     );
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.menu.editing, None);
-    assert_eq!(app.menu.seed, seed());
+    assert_eq!(app.session.menu.editing, None);
+    assert_eq!(app.session.menu.seed, seed());
     key(&mut app, KeyCode::Enter); // Begin
-    assert_eq!(app.run.seed, seed());
+    assert_eq!(app.session.run.seed, seed());
 }
 
 #[test]
@@ -2549,11 +2620,11 @@ fn letters_that_are_menu_keys_can_be_typed_into_the_seed() {
     for c in ['q', 'r', 'e', 'j', 'k'] {
         ch(&mut app, c);
     }
-    assert!(!app.quit);
-    assert_eq!(app.menu.seed, seed(), "r did not randomize");
-    assert_eq!(app.menu.editing.as_deref(), Some("QREJK"));
+    assert!(!app.session.quit);
+    assert_eq!(app.session.menu.seed, seed(), "r did not randomize");
+    assert_eq!(app.session.menu.editing.as_deref(), Some("QREJK"));
     key(&mut app, KeyCode::Backspace);
-    assert_eq!(app.menu.editing.as_deref(), Some("QREJ"));
+    assert_eq!(app.session.menu.editing.as_deref(), Some("QREJ"));
 }
 
 #[test]
@@ -2561,15 +2632,15 @@ fn seed_input_is_capped_and_a_bad_seed_is_refused() {
     let mut app = new_run_app();
     ch(&mut app, 'e');
     type_text(&mut app, "0123456789");
-    assert_eq!(app.menu.editing.as_deref(), Some("01234567"));
+    assert_eq!(app.session.menu.editing.as_deref(), Some("01234567"));
 
     // Too short.
     let mut app = new_run_app();
     ch(&mut app, 'e');
     type_text(&mut app, "k7");
     key(&mut app, KeyCode::Enter);
-    assert!(app.menu.editing.is_some(), "still editing");
-    assert_eq!(app.menu.seed, seed());
+    assert!(app.session.menu.editing.is_some(), "still editing");
+    assert_eq!(app.session.menu.seed, seed());
     assert!(render(&mut app).contains("Not a seed"));
 
     // A character outside the alphabet.
@@ -2577,8 +2648,8 @@ fn seed_input_is_capped_and_a_bad_seed_is_refused() {
     ch(&mut app, 'e');
     type_text(&mut app, "uuuuuuuu");
     key(&mut app, KeyCode::Enter);
-    assert!(app.menu.editing.is_some());
-    assert_eq!(app.menu.seed, seed());
+    assert!(app.session.menu.editing.is_some());
+    assert_eq!(app.session.menu.seed, seed());
 }
 
 #[test]
@@ -2587,9 +2658,9 @@ fn escape_abandons_a_seed_edit() {
     ch(&mut app, 'e');
     type_text(&mut app, "abc");
     key(&mut app, KeyCode::Esc);
-    assert_eq!(app.menu.editing, None);
-    assert_eq!(app.menu.seed, seed());
-    assert!(!app.quit);
+    assert_eq!(app.session.menu.editing, None);
+    assert_eq!(app.session.menu.seed, seed());
+    assert!(!app.session.quit);
 }
 
 #[test]
@@ -2597,32 +2668,32 @@ fn the_seed_field_works_with_the_mouse() {
     let mut app = menu_app();
     render(&mut app);
     click_hit(&mut app, Hit::Choice(0));
-    assert_eq!(app.mode, Mode::NewRun);
+    assert_eq!(app.session.mode, Mode::NewRun);
     render(&mut app);
     click_hit(&mut app, Hit::CharSeed);
-    assert!(app.menu.editing.is_some());
+    assert!(app.session.menu.editing.is_some());
     type_text(&mut app, "7qmx2pak");
     render(&mut app);
     // Clicking Begin commits the seed first, then begins.
     click_hit(&mut app, Hit::CharBegin);
-    assert_eq!(app.mode, Mode::Run);
-    assert_eq!(app.run.seed.to_string(), "7QMX-2PAK");
+    assert_eq!(app.session.mode, Mode::Run);
+    assert_eq!(app.session.run.seed.to_string(), "7QMX-2PAK");
 }
 
 #[test]
 fn quitting_from_the_menu_needs_no_confirmation() {
     let mut app = menu_app();
     ch(&mut app, 'q');
-    assert!(app.quit);
+    assert!(app.session.quit);
 
     let mut app = menu_app();
     ctrl_c(&mut app);
-    assert!(app.quit);
+    assert!(app.session.quit);
 
     let mut app = menu_app();
     render(&mut app);
     click_hit(&mut app, Hit::Choice(5));
-    assert!(app.quit);
+    assert!(app.session.quit);
 }
 
 #[test]
@@ -2640,8 +2711,8 @@ fn the_library_opens_from_the_menu_and_returns_to_it() {
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.mode, Mode::Library);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.mode, Mode::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     let text = render(&mut app);
     assert!(
         text.contains("Library") && text.contains(&format!("Cards ({})", CardId::ALL.len())),
@@ -2649,9 +2720,9 @@ fn the_library_opens_from_the_menu_and_returns_to_it() {
     );
     assert!(text.contains("Cut") && text.contains("Shroud"), "{text}");
     key(&mut app, KeyCode::Esc);
-    assert_eq!(app.screen(), Screen::Title);
+    assert_eq!(app.session.screen(), Screen::Title);
     assert_eq!(app.cursor, 2, "the highlight stays on Library");
-    assert!(!app.quit);
+    assert!(!app.session.quit);
 }
 
 #[test]
@@ -2659,7 +2730,7 @@ fn the_library_has_cards_relics_and_enemies() {
     let mut app = menu_app();
     ch(&mut app, '3'); // third entry: Library
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '2');
     assert_eq!(app.library.tab, LibTab::Relics);
     let text = render(&mut app);
@@ -2702,7 +2773,7 @@ fn every_card_can_be_reached_and_seen_in_the_library() {
     let mut app = menu_app();
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     for (i, id) in gloam_core::card::CardId::ALL.into_iter().enumerate() {
         let text = render(&mut app);
         assert!(
@@ -2725,7 +2796,7 @@ fn the_card_grid_scrolls_by_rows() {
     let mut app = menu_app();
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     assert_eq!(app.library.scroll, 0);
     key(&mut app, KeyCode::Down); // row 1
     assert_eq!((app.library.cursor, app.library.scroll), (5, 0));
@@ -2757,14 +2828,14 @@ fn the_library_works_with_the_mouse() {
         "{text}"
     );
     click_hit(&mut app, Hit::LibBack);
-    assert_eq!(app.screen(), Screen::Title);
+    assert_eq!(app.session.screen(), Screen::Title);
 
     // Right-click also goes back.
     render(&mut app);
     click_hit(&mut app, Hit::Choice(2));
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     mouse(&mut app, MouseEventKind::Down(MouseButton::Right), 5, 5);
-    assert_eq!(app.screen(), Screen::Title);
+    assert_eq!(app.session.screen(), Screen::Title);
 }
 
 #[test]
@@ -2772,7 +2843,7 @@ fn tab_cycles_the_library_tabs() {
     let mut app = menu_app();
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     for want in &LibTab::ALL[1..] {
         key(&mut app, KeyCode::Tab);
         assert_eq!(app.library.tab, *want);
@@ -2789,7 +2860,7 @@ fn the_characters_tab_shows_each_character_whole() {
     let mut app = App::main_menu(seed());
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '5');
     assert_eq!(app.library.tab, LibTab::Characters);
     assert_eq!(app.library_len(), Character::ALL.len());
@@ -2835,7 +2906,7 @@ fn enter_on_an_ancient_opens_their_whole_picture_and_a_key_closes_it() {
     let mut app = App::main_menu(seed());
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '4');
     key(&mut app, KeyCode::Down);
     assert!(!app.library.art);
@@ -2877,7 +2948,7 @@ fn enter_on_an_ancient_opens_their_whole_picture_and_a_key_closes_it() {
     key(&mut app, KeyCode::Esc);
     assert!(!app.library.art);
     assert_eq!(
-        app.mode,
+        app.session.mode,
         Mode::Library,
         "Esc closed the picture, not the library"
     );
@@ -2889,7 +2960,7 @@ fn the_ancients_picture_opens_from_its_button_and_from_a_second_click() {
     let mut app = App::main_menu(seed());
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '4');
     render(&mut app);
     let (x, y) = center_of(&app, Hit::LibArt);
@@ -2925,7 +2996,7 @@ fn pointing_at_a_row_of_a_long_list_does_not_scroll_it_under_the_pointer() {
     let mut app = App::main_menu(seed());
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '7');
     // Jump to the end, so the list is scrolled a long way.
     key(&mut app, KeyCode::End);
@@ -2950,7 +3021,7 @@ fn the_library_lists_the_ancients_with_what_they_offer() {
     let mut app = App::main_menu(seed());
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '4');
     assert_eq!(app.library.tab, LibTab::Ancients);
     assert_eq!(app.library_len(), 3);
@@ -2993,7 +3064,7 @@ fn a_max_hp_price_built_into_a_relic_reads_like_the_ancients_own() {
     let mut app = App::main_menu(seed());
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '4');
     // Orrin's Tithe Chest and Sethe's Bloodied Banner, beside Brazier Coal's (10% max HP).
     for (who, price, gone) in [
@@ -3027,7 +3098,7 @@ fn the_price_of_a_relic_is_red_in_the_library() {
     let mut app = App::main_menu(seed());
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '2');
     for (id, good, price) in [
         (
@@ -3054,7 +3125,7 @@ fn library_relics_show_their_icon_and_no_shop_price() {
     let mut app = App::main_menu(seed());
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '2');
     let relic = app.library_relics()[0];
     let text = render(&mut app);
@@ -3083,11 +3154,11 @@ fn the_quit_dialog_can_abandon_the_run_for_the_menu() {
     let text = render(&mut app);
     assert!(text.contains("Menu (m)"), "{text}");
     ch(&mut app, 'm');
-    assert!(!app.quit);
-    assert_eq!(app.screen(), Screen::Title);
-    assert!(app.combat.is_none());
+    assert!(!app.session.quit);
+    assert_eq!(app.session.screen(), Screen::Title);
+    assert!(app.session.combat.is_none());
     assert_eq!(
-        app.menu.seed,
+        app.session.menu.seed,
         seed(),
         "the seed is kept so you can replay it"
     );
@@ -3095,8 +3166,8 @@ fn the_quit_dialog_can_abandon_the_run_for_the_menu() {
     // And a new run starts from scratch.
     key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Ancient);
-    assert_eq!(app.run.fights, 0);
+    assert_eq!(app.session.screen(), Screen::Ancient);
+    assert_eq!(app.session.run.fights, 0);
 }
 
 #[test]
@@ -3105,20 +3176,20 @@ fn the_dialog_menu_button_works_with_the_mouse() {
     ch(&mut app, 'q');
     render(&mut app);
     click_hit(&mut app, Hit::ConfirmMenu);
-    assert_eq!(app.mode, Mode::Menu);
-    assert!(!app.quit && !app.confirm_quit);
+    assert_eq!(app.session.mode, Mode::Menu);
+    assert!(!app.session.quit && !app.confirm_quit);
 }
 
 #[test]
 fn game_over_leads_back_to_the_menu() {
     let mut app = App::new(seed());
     into_fight(&mut app);
-    app.combat.as_mut().unwrap().combat.phase = Phase::Lost;
+    app.session.combat.as_mut().unwrap().combat.phase = Phase::Lost;
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::GameOver);
+    assert_eq!(app.session.screen(), Screen::GameOver);
     key(&mut app, KeyCode::Enter); // Main menu
-    assert_eq!(app.screen(), Screen::Title);
-    assert!(!app.quit);
+    assert_eq!(app.session.screen(), Screen::Title);
+    assert!(!app.session.quit);
 }
 
 #[test]
@@ -3133,7 +3204,7 @@ fn random_input_on_the_menu_and_library_never_panics() {
     for n in 0..20u64 {
         let mut app = App::main_menu(Seed::from_bits(n));
         for step in 0..300 {
-            if app.quit {
+            if app.session.quit {
                 app = App::main_menu(Seed::from_bits(n));
             }
             match next(4) {
@@ -3179,9 +3250,9 @@ fn random_input_on_the_menu_and_library_never_panics() {
 /// A run standing at a rest site.
 fn at_a_rest_site() -> App {
     let mut app = App::new(seed());
-    app.run.offers.clear();
-    app.run.room = Some(gloam_core::run::Room::Rest);
-    assert_eq!(app.screen(), Screen::Rest);
+    app.session.run.offers.clear();
+    app.session.run.room = Some(gloam_core::run::Room::Rest);
+    assert_eq!(app.session.screen(), Screen::Rest);
     app
 }
 
@@ -3192,7 +3263,7 @@ fn rest_sites_offer_an_upgrade() {
     for want in ["Rest", "Upgrade a card", "Leave"] {
         assert!(text.contains(want), "{want} missing\n{text}");
     }
-    let titles: Vec<String> = app.entries().into_iter().map(|e| e.title).collect();
+    let titles: Vec<String> = app.session.entries().into_iter().map(|e| e.title).collect();
     assert_eq!(
         titles,
         vec!["\u{f004} Rest", "\u{f062} Upgrade a card", "Leave"]
@@ -3202,8 +3273,8 @@ fn rest_sites_offer_an_upgrade() {
 #[test]
 fn upgrading_a_card_at_a_rest_site() {
     let mut app = at_a_rest_site();
-    let hp = app.run.hp;
-    app.run.hp = hp - 10;
+    let hp = app.session.run.hp;
+    app.session.run.hp = hp - 10;
     ch(&mut app, '2'); // Upgrade a card
     key(&mut app, KeyCode::Enter);
     let text = render(&mut app);
@@ -3212,7 +3283,7 @@ fn upgrading_a_card_at_a_rest_site() {
     assert!(text.contains("╭ Cut ") && text.contains("Deal 6"), "{text}");
     // Picking one shows it beside what it becomes, and nothing happens yet.
     key(&mut app, KeyCode::Enter);
-    assert!(app.run.deck.iter().all(|c| !c.upgraded));
+    assert!(app.session.run.deck.iter().all(|c| !c.upgraded));
     let text = render(&mut app);
     assert!(text.contains("Deal 6") && text.contains("Deal 8"), "{text}");
     assert!(
@@ -3222,10 +3293,17 @@ fn upgrading_a_card_at_a_rest_site() {
     assert!(text.contains("╭ Cut+ ") && text.contains("▶"), "{text}");
     // Enter again upgrades it.
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.run.deck.iter().filter(|c| c.upgraded).count(), 1);
-    assert!(app.run.deck[0].upgraded);
-    assert_eq!(app.run.hp, hp - 10, "upgrading is instead of resting");
-    assert_eq!(app.screen(), Screen::Map);
+    assert_eq!(
+        app.session.run.deck.iter().filter(|c| c.upgraded).count(),
+        1
+    );
+    assert!(app.session.run.deck[0].upgraded);
+    assert_eq!(
+        app.session.run.hp,
+        hp - 10,
+        "upgrading is instead of resting"
+    );
+    assert_eq!(app.session.screen(), Screen::Map);
 }
 
 #[test]
@@ -3233,7 +3311,7 @@ fn you_rest_by_the_fire_in_your_resting_pose() {
     use gloam_core::character::Pose;
     let mut app = at_a_rest_site();
     let screen = render(&mut app);
-    let frame = app.run.character.frame(Pose::Resting);
+    let frame = app.session.run.character.frame(Pose::Resting);
     let row = frame
         .art
         .iter()
@@ -3242,7 +3320,7 @@ fn you_rest_by_the_fire_in_your_resting_pose() {
         .expect("the resting pose has its eyes shut");
     assert!(screen.contains(row), "no {row:?} on the screen:\n{screen}");
     // The standing pose is not there.
-    let standing = app.run.character.art()[4].trim();
+    let standing = app.session.run.character.art()[4].trim();
     assert!(!screen.contains(standing), "{standing:?}");
 }
 
@@ -3252,25 +3330,25 @@ fn upgrade_picker_can_be_backed_out_of() {
     ch(&mut app, '2');
     key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Esc);
-    assert_eq!(app.screen(), Screen::Rest);
-    assert!(app.run.deck.iter().all(|c| !c.upgraded));
+    assert_eq!(app.session.screen(), Screen::Rest);
+    assert!(app.session.run.deck.iter().all(|c| !c.upgraded));
 }
 
 #[test]
 fn upgraded_cards_are_greyed_out_in_the_upgrade_picker() {
     let mut app = at_a_rest_site();
-    app.run.deck[0].upgraded = true;
+    app.session.run.deck[0].upgraded = true;
     ch(&mut app, '2');
     key(&mut app, KeyCode::Enter);
-    let entries = app.entries();
+    let entries = app.session.entries();
     assert!(!entries[0].enabled && entries[0].title.contains("Cut+"));
     assert!(entries[0].detail.contains("Already upgraded"));
     assert!(entries[1].enabled);
     // Choosing the disabled one does nothing.
-    app.run.hp -= 1;
+    app.session.run.hp -= 1;
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Rest);
-    assert!(app.notice.is_some());
+    assert_eq!(app.session.screen(), Screen::Rest);
+    assert!(app.session.notice.is_some());
 }
 
 #[test]
@@ -3306,7 +3384,7 @@ fn the_hand_card_explanation_is_beside_the_lifted_card() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     set_hand(&mut app, &[CardId::Sting; 10]);
-    app.combat.as_mut().unwrap().select(4);
+    app.session.combat.as_mut().unwrap().select(4);
     ch(&mut app, '5');
     render(&mut app);
     let card = app
@@ -3331,9 +3409,9 @@ fn the_hand_card_explanation_is_beside_the_lifted_card() {
 
 #[test]
 fn a_shop_card_explanation_is_beside_it() {
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = at_a_shop();
-    let at = entry_index(&app, Choice::BuyCard(1));
+    let at = entry_index(&app, Command::BuyCard(1));
     look_at(&mut app, at);
     let text = render(&mut app);
     let (x, y) = tip_corner(&text);
@@ -3447,7 +3525,7 @@ fn no_tooltip_while_aiming_so_the_enemies_stay_visible() {
     app.tick(700);
     assert!(render(&mut app).contains("25% less attack damage"));
     key(&mut app, KeyCode::Enter);
-    assert!(app.combat.as_ref().unwrap().targeting.is_some());
+    assert!(app.session.combat.as_ref().unwrap().targeting.is_some());
     app.tick(700);
     let text = render(&mut app);
     assert!(!text.contains("25% less attack damage"), "{text}");
@@ -3458,19 +3536,19 @@ fn upgraded_cards_in_hand_show_their_upgrade() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     set_hand(&mut app, &[gloam_core::card::CardId::Cut]);
-    app.combat.as_mut().unwrap().combat.hand[0].upgraded = true;
-    app.combat.as_mut().unwrap().combat.enemies[0].hp = 40;
+    app.session.combat.as_mut().unwrap().combat.hand[0].upgraded = true;
+    app.session.combat.as_mut().unwrap().combat.enemies[0].hp = 40;
     let text = render(&mut app);
     assert!(text.contains("Cut+") && text.contains("Deal 8"), "{text}");
     ch(&mut app, '1');
     app.tick(700);
     let text = render(&mut app);
     assert!(text.contains("Upgraded"), "the tooltip says so\n{text}");
-    let enemy_hp = app.combat.as_ref().unwrap().combat.enemies[0].hp;
+    let enemy_hp = app.session.combat.as_ref().unwrap().combat.enemies[0].hp;
     key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Enter);
     assert_eq!(
-        app.combat.as_ref().unwrap().combat.enemies[0].hp,
+        app.session.combat.as_ref().unwrap().combat.enemies[0].hp,
         enemy_hp - 8
     );
 }
@@ -3480,7 +3558,7 @@ fn the_card_rewards_explain_the_card_you_look_at_after_a_pause() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     win_the_fight(&mut app);
-    assert_eq!(app.screen(), Screen::Rewards);
+    assert_eq!(app.session.screen(), Screen::Rewards);
     app.tick(2000);
     let text = render(&mut app);
     assert!(!text.contains("Upgrade"), "{text}");
@@ -3513,8 +3591,8 @@ fn u_shows_the_deck_upgraded_and_back() {
 #[test]
 fn the_deck_lists_real_upgrades_separately() {
     let mut app = App::new(seed());
-    app.run.offers.clear();
-    app.run.deck[0].upgraded = true; // one of the five Cuts
+    app.session.run.offers.clear();
+    app.session.run.deck[0].upgraded = true; // one of the five Cuts
     ch(&mut app, 'd');
     let text = render(&mut app);
     assert!(text.contains("Cut+"), "{text}");
@@ -3537,7 +3615,7 @@ fn u_shows_the_library_upgraded() {
     let mut app = App::main_menu(seed());
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     let text = render(&mut app);
     assert!(text.contains("Deal 6") && !text.contains("Cut+"), "{text}");
     assert!(text.contains("u: show upgraded cards"), "{text}");
@@ -3564,7 +3642,7 @@ fn the_library_panel_follows_the_selected_card() {
     let mut app = App::main_menu(seed());
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     let text = render(&mut app);
     assert!(
         text.contains("Upgrade:") && text.contains("Deal 8 damage."),
@@ -3585,7 +3663,7 @@ fn the_library_lists_every_relic_including_ancient_relics() {
     let mut app = App::main_menu(seed());
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '2');
     let text = render(&mut app);
     assert!(
@@ -3607,8 +3685,10 @@ fn the_library_lists_every_relic_including_ancient_relics() {
 #[test]
 fn the_chalice_disables_resting_at_a_rest_site() {
     let mut app = at_a_rest_site();
-    app.run.gain_relic(gloam_core::relic::RelicId::ChaliceOfRot);
-    let entries = app.entries();
+    app.session
+        .run
+        .gain_relic(gloam_core::relic::RelicId::ChaliceOfRot);
+    let entries = app.session.entries();
     assert!(!entries[0].enabled, "Rest is off");
     assert!(entries[0].detail.contains("Chalice"));
     assert!(entries[1].enabled, "upgrading is still fine");
@@ -3620,13 +3700,13 @@ fn the_chalice_disables_resting_at_a_rest_site() {
 fn relic_effects_show_up_in_the_combat_log() {
     use gloam_core::relic::RelicId;
     let mut app = App::new(seed());
-    app.run.offers.clear();
-    app.run.gain_relic(RelicId::BloodiedBanner);
-    let first = app.run.available_nodes()[0];
-    app.run.enter_node(first).unwrap();
+    app.session.run.offers.clear();
+    app.session.run.gain_relic(RelicId::BloodiedBanner);
+    let first = app.session.run.available_nodes()[0];
+    app.session.run.enter_node(first).unwrap();
     // The first fight starts with the Banner's Strength.
     key(&mut app, KeyCode::Char('x')); // let the app sync
-    let ui = app.combat.as_ref().expect("in a fight");
+    let ui = app.session.combat.as_ref().expect("in a fight");
     assert_eq!(
         ui.combat
             .player
@@ -3645,9 +3725,9 @@ fn fight_against(enemies: &[gloam_core::enemy::EnemyKind]) -> App {
     use gloam_core::encounter::EncounterId;
     use gloam_core::rewards::RoomKind;
     let mut app = App::new(seed());
-    app.run.offers.clear();
+    app.session.run.offers.clear();
     let combat = Combat::new(seed(), 0, &haunter_starter_deck(), 70, 70, enemies);
-    app.combat = Some(gloam_tui::combat_ui::CombatUi::new(
+    app.session.combat = Some(gloam_middle::combat_session::CombatSession::new(
         combat,
         RoomKind::Normal,
         EncounterId::LeechPair,
@@ -3673,7 +3753,7 @@ fn burn_shows_as_an_unplayable_status_card_and_refuses_to_play() {
         "{text}"
     );
     key(&mut app, KeyCode::Enter);
-    let ui = app.combat.as_ref().unwrap();
+    let ui = app.session.combat.as_ref().unwrap();
     assert_eq!(ui.combat.hand.len(), 1, "it stays in hand");
     assert!(ui.targeting.is_none());
 }
@@ -3687,7 +3767,7 @@ fn new_intents_have_labels() {
         EnemyKind::LanternToad,
     ]);
     {
-        let c = &mut app.combat.as_mut().unwrap().combat;
+        let c = &mut app.session.combat.as_mut().unwrap().combat;
         c.enemies[0].intent = gloam_core::enemy::gutter_rat::STEAL_MOVE;
         c.enemies[1].intent = gloam_core::enemy::mother_mire::SUMMON;
         c.enemies[2].intent = gloam_core::enemy::lantern_toad::CROAK;
@@ -3708,7 +3788,7 @@ fn a_dying_cluster_is_replaced_on_screen_and_logged() {
     use gloam_core::card::CardId;
     use gloam_core::enemy::EnemyKind;
     let mut app = fight_against(&[EnemyKind::SporeCluster, EnemyKind::MireLeech]);
-    app.combat.as_mut().unwrap().combat.enemies[0].hp = 1;
+    app.session.combat.as_mut().unwrap().combat.enemies[0].hp = 1;
     set_hand(&mut app, &[CardId::Cut]);
     key(&mut app, KeyCode::Enter); // aim
     key(&mut app, KeyCode::Enter); // at the first enemy
@@ -3725,7 +3805,7 @@ fn stealing_is_logged_and_the_card_comes_back() {
     use gloam_core::enemy::EnemyKind;
     let mut app = fight_against(&[EnemyKind::GutterRat]);
     {
-        let c = &mut app.combat.as_mut().unwrap().combat;
+        let c = &mut app.session.combat.as_mut().unwrap().combat;
         c.enemies[0].hp = 40;
         c.enemies[0].intent = gloam_core::enemy::gutter_rat::STEAL_MOVE;
     }
@@ -3735,7 +3815,7 @@ fn stealing_is_logged_and_the_card_comes_back() {
     assert!(text.contains("steals"), "{text}");
     ch(&mut app, 'c');
     {
-        let c = &mut app.combat.as_mut().unwrap().combat;
+        let c = &mut app.session.combat.as_mut().unwrap().combat;
         c.enemies[0].hp = 1;
     }
     set_hand(&mut app, &[CardId::Cut]);
@@ -3752,7 +3832,7 @@ fn the_library_describes_every_enemy_and_its_moves() {
     let mut app = App::main_menu(seed());
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '3');
     for (i, k) in EnemyKind::ALL.iter().enumerate() {
         app.library.cursor = i;
@@ -3791,7 +3871,7 @@ fn every_group_renders_without_overflowing_the_stage() {
     for enc in EncounterId::ALL {
         let mut app = fight_against(enc.enemies());
         let text = render(&mut app);
-        for e in app.combat.as_ref().unwrap().combat.enemies.iter() {
+        for e in app.session.combat.as_ref().unwrap().combat.enemies.iter() {
             let hp = format!("HP {}/{}", e.hp, e.max_hp);
             assert!(text.contains(&hp), "{enc:?}: {hp} missing\n{text}");
         }
@@ -3870,16 +3950,16 @@ fn the_menu_steps_through_animation_speeds() {
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Down);
     ch(&mut app, 'q');
-    assert!(!app.quit && !app.confirm_quit);
+    assert!(!app.session.quit && !app.confirm_quit);
     key(&mut app, KeyCode::Esc);
     assert!(app.options.is_none());
-    assert_eq!(app.screen(), Screen::Title);
+    assert_eq!(app.session.screen(), Screen::Title);
 }
 
 #[test]
 fn the_opening_hand_is_dealt_card_by_card() {
     let mut app = animated_fight(&[gloam_core::enemy::EnemyKind::MireLeech]);
-    let hand = &app.combat.as_ref().unwrap().combat.hand;
+    let hand = &app.session.combat.as_ref().unwrap().combat.hand;
     assert!(hand.len() >= 5);
     assert!(
         hand.iter().all(|c| app.anim.hidden(c.uid)),
@@ -3906,7 +3986,7 @@ fn drawn_cards_arrive_and_become_visible() {
     settle(&mut app);
     let after = render(&mut app);
     assert!(has_card_cost(&after), "{after}");
-    let hand = &app.combat.as_ref().unwrap().combat.hand;
+    let hand = &app.session.combat.as_ref().unwrap().combat.hand;
     assert!(hand.iter().all(|c| !app.anim.hidden(c.uid)));
 }
 
@@ -3916,13 +3996,16 @@ fn playing_a_card_sends_it_to_its_target_and_shows_the_hit_landing() {
     use gloam_core::event::Combatant;
     let mut app = animated_fight(&[gloam_core::enemy::EnemyKind::MireLeech]);
     settle(&mut app);
-    app.combat.as_mut().unwrap().combat.enemies[0].hp = 90;
-    app.combat.as_mut().unwrap().combat.enemies[0].max_hp = 90;
+    app.session.combat.as_mut().unwrap().combat.enemies[0].hp = 90;
+    app.session.combat.as_mut().unwrap().combat.enemies[0].max_hp = 90;
     set_hand(&mut app, &[CardId::Cut]);
     render(&mut app);
     key(&mut app, KeyCode::Enter); // aim
     key(&mut app, KeyCode::Enter); // play on the first enemy
-    assert_eq!(app.combat.as_ref().unwrap().combat.enemies[0].hp, 84);
+    assert_eq!(
+        app.session.combat.as_ref().unwrap().combat.enemies[0].hp,
+        84
+    );
     assert!(app.animating());
 
     // The card is in the air toward the enemy.
@@ -3946,7 +4029,7 @@ fn the_played_card_ends_up_in_the_discard_pile() {
     use gloam_core::card::CardId;
     let mut app = animated_fight(&[gloam_core::enemy::EnemyKind::MireLeech]);
     settle(&mut app);
-    app.combat.as_mut().unwrap().combat.enemies[0].hp = 90;
+    app.session.combat.as_mut().unwrap().combat.enemies[0].hp = 90;
     set_hand(&mut app, &[CardId::Cut]);
     render(&mut app);
     key(&mut app, KeyCode::Enter);
@@ -3961,7 +4044,7 @@ fn any_key_skips_the_animation_but_the_mouse_moving_does_not() {
     use gloam_core::card::CardId;
     let mut app = animated_fight(&[gloam_core::enemy::EnemyKind::MireLeech]);
     settle(&mut app);
-    app.combat.as_mut().unwrap().combat.enemies[0].hp = 90;
+    app.session.combat.as_mut().unwrap().combat.enemies[0].hp = 90;
     set_hand(&mut app, &[CardId::Cut, CardId::Shroud]);
     render(&mut app);
     key(&mut app, KeyCode::Enter);
@@ -3979,7 +4062,7 @@ fn a_click_also_skips() {
     use gloam_core::card::CardId;
     let mut app = animated_fight(&[gloam_core::enemy::EnemyKind::MireLeech]);
     settle(&mut app);
-    app.combat.as_mut().unwrap().combat.enemies[0].hp = 90;
+    app.session.combat.as_mut().unwrap().combat.enemies[0].hp = 90;
     set_hand(&mut app, &[CardId::Cut]);
     render(&mut app);
     key(&mut app, KeyCode::Enter);
@@ -3998,14 +4081,14 @@ fn skipping_never_changes_the_outcome() {
         app.set_anim_speed(speed);
         mouse(&mut app, MouseEventKind::Moved, 0, 0);
         render(&mut app);
-        app.combat.as_mut().unwrap().combat.enemies[0].hp = 90;
+        app.session.combat.as_mut().unwrap().combat.enemies[0].hp = 90;
         set_hand(&mut app, &[CardId::Cut, CardId::Cut, CardId::Shroud]);
         for _ in 0..2 {
             key(&mut app, KeyCode::Enter);
             key(&mut app, KeyCode::Enter);
         }
         ch(&mut app, 'e');
-        let ui = app.combat.as_ref().unwrap();
+        let ui = app.session.combat.as_ref().unwrap();
         (
             ui.combat.enemies[0].hp,
             ui.combat.player.hp,
@@ -4023,7 +4106,7 @@ fn the_end_turn_plays_the_enemy_moves_one_after_another() {
     let mut app = animated_fight(&[EnemyKind::MireLeech, EnemyKind::MireLeech]);
     settle(&mut app);
     {
-        let c = &mut app.combat.as_mut().unwrap().combat;
+        let c = &mut app.session.combat.as_mut().unwrap().combat;
         c.enemies[0].intent = gloam_core::enemy::mire_leech::BITE;
         c.enemies[1].intent = gloam_core::enemy::mire_leech::BITE;
     }
@@ -4031,12 +4114,12 @@ fn the_end_turn_plays_the_enemy_moves_one_after_another() {
     ch(&mut app, 'e');
     assert!(app.animating());
     // The player's HP bar hasn't dropped at the start...
-    let real = app.combat.as_ref().unwrap().combat.player.hp;
+    let real = app.session.combat.as_ref().unwrap().combat.player.hp;
     assert!(real <= 80 - 10 || real < 80);
     let shown_first = app.anim.hp(gloam_core::event::Combatant::Player, real);
     assert!(shown_first > real, "{shown_first} vs {real}");
     // ... and the hand is empty until the new cards are dealt.
-    let hand = app.combat.as_ref().unwrap().combat.hand.clone();
+    let hand = app.session.combat.as_ref().unwrap().combat.hand.clone();
     assert!(hand.iter().all(|c| app.anim.hidden(c.uid)), "not dealt yet");
     settle(&mut app);
     let text = render(&mut app);
@@ -4053,12 +4136,12 @@ fn the_victory_banner_waits_for_the_fight_to_finish_playing() {
     use gloam_core::card::CardId;
     let mut app = animated_fight(&[gloam_core::enemy::EnemyKind::MireLeech]);
     settle(&mut app);
-    app.combat.as_mut().unwrap().combat.enemies[0].hp = 1;
+    app.session.combat.as_mut().unwrap().combat.enemies[0].hp = 1;
     set_hand(&mut app, &[CardId::Cut]);
     render(&mut app);
     key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Enter);
-    assert!(app.combat.as_ref().unwrap().is_over());
+    assert!(app.session.combat.as_ref().unwrap().is_over());
     let text = render(&mut app);
     assert!(!text.contains("VICTORY"), "not yet\n{text}");
     settle(&mut app);
@@ -4072,14 +4155,14 @@ fn a_dying_enemy_crumbles_before_it_is_gone() {
     use gloam_core::enemy::EnemyKind;
     let mut app = animated_fight(&[EnemyKind::SporeCluster, EnemyKind::MireLeech]);
     settle(&mut app);
-    app.combat.as_mut().unwrap().combat.enemies[0].hp = 1;
+    app.session.combat.as_mut().unwrap().combat.enemies[0].hp = 1;
     set_hand(&mut app, &[CardId::Cut]);
     render(&mut app);
     key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Enter);
     // The logic already says Sporeling; the screen still shows the cluster.
     assert_eq!(
-        app.combat.as_ref().unwrap().combat.enemies[0].kind,
+        app.session.combat.as_ref().unwrap().combat.enemies[0].kind,
         EnemyKind::Sporeling
     );
     app.tick(120);
@@ -4101,7 +4184,7 @@ fn an_enemy_that_will_die_to_thorns_keeps_its_bar_until_it_does() {
     let mut app = animated_fight(&[EnemyKind::MireLeech, EnemyKind::MireLeech]);
     settle(&mut app);
     {
-        let c = &mut app.combat.as_mut().unwrap().combat;
+        let c = &mut app.session.combat.as_mut().unwrap().combat;
         c.enemies[0].hp = 1;
         c.enemies[0].max_hp = 41;
         c.enemies[0].intent = gloam_core::enemy::mire_leech::BITE;
@@ -4110,7 +4193,7 @@ fn an_enemy_that_will_die_to_thorns_keeps_its_bar_until_it_does() {
     }
     render(&mut app);
     ch(&mut app, 'e');
-    let c = &app.combat.as_ref().unwrap().combat;
+    let c = &app.session.combat.as_ref().unwrap().combat;
     assert!(!c.enemies[0].is_alive(), "the thorns already killed it");
     let text = render(&mut app);
     assert!(text.contains("1/41"), "its bar is still there\n{text}");
@@ -4124,20 +4207,20 @@ fn changing_screens_wipes_from_the_old_picture() {
     let mut app = App::new(seed());
     app.set_anim_speed(AnimSpeed::Normal);
     let before = render(&mut app); // the ancient
-    assert!(before.contains(app.run.ancient.name()));
-    app.run.offers.clear();
+    assert!(before.contains(app.session.run.ancient.name()));
+    app.session.run.offers.clear();
     mouse(&mut app, MouseEventKind::Moved, 0, 0);
     let wiping = render(&mut app); // now the map
     assert!(app.anim.in_transition());
     assert!(
-        wiping.contains(app.run.ancient.name()) || wiping.contains("Act 1"),
+        wiping.contains(app.session.run.ancient.name()) || wiping.contains("Act 1"),
         "still partly the old screen"
     );
     settle(&mut app);
     let after = render(&mut app);
     assert!(!app.anim.in_transition());
     assert!(
-        !after.contains(app.run.ancient.greeting(app.run.character)),
+        !after.contains(app.session.run.ancient.greeting(app.session.run.character)),
         "{after}"
     );
 }
@@ -4146,7 +4229,7 @@ fn changing_screens_wipes_from_the_old_picture() {
 fn no_wipe_when_animations_are_off() {
     let mut app = App::new(seed());
     render(&mut app);
-    app.run.offers.clear();
+    app.session.run.offers.clear();
     render(&mut app);
     assert!(!app.anim.in_transition());
     assert!(!app.animating());
@@ -4158,20 +4241,20 @@ fn claiming_a_reward_card_flies_it_to_the_deck() {
     app.set_anim_speed(AnimSpeed::Normal);
     into_fight(&mut app);
     win_the_fight(&mut app);
-    assert_eq!(app.screen(), Screen::Rewards);
+    assert_eq!(app.session.screen(), Screen::Rewards);
     settle(&mut app);
     key(&mut app, KeyCode::Down); // the way to the cards
     key(&mut app, KeyCode::Enter); // the picker; its first card is picked out
     render(&mut app);
-    let deck = app.run.deck.len();
+    let deck = app.session.run.deck.len();
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.run.deck.len(), deck + 1);
+    assert_eq!(app.session.run.deck.len(), deck + 1);
     let to: Vec<Anchor> = app.anim.flights().map(|f| f.to).collect();
     assert!(to.contains(&Anchor::Deck), "{to:?}");
     // The top bar shows the deck count it is flying to.
     let text = render(&mut app);
     assert!(
-        text.contains(&format!("Deck {}", app.run.deck.len())),
+        text.contains(&format!("Deck {}", app.session.run.deck.len())),
         "{text}"
     );
 }
@@ -4234,9 +4317,9 @@ fn random_play_with_animations_and_time_never_panics() {
         for speed in [AnimSpeed::Fast, AnimSpeed::Normal] {
             let mut app = fight_against(enc.enemies());
             app.set_anim_speed(speed);
-            app.combat.as_mut().unwrap().combat.player.hp = 500;
+            app.session.combat.as_mut().unwrap().combat.player.hp = 500;
             for _ in 0..250 {
-                if app.screen() != Screen::Combat {
+                if app.session.screen() != Screen::Combat {
                     break;
                 }
                 match next(6) {
@@ -4285,7 +4368,7 @@ fn the_piles_are_spread_out_and_the_deck_is_top_right() {
     assert!(a.deck.x > 120, "{:?}", a.deck);
     let top = render(&mut app).lines().next().unwrap().to_string();
     assert!(
-        top.contains(&format!("Deck {}", app.run.deck.len())),
+        top.contains(&format!("Deck {}", app.session.run.deck.len())),
         "{top}"
     );
 }
@@ -4320,7 +4403,7 @@ fn the_aiming_message_is_a_small_window_above_the_enemies() {
     use gloam_core::enemy::EnemyKind;
     let mut app = fight_against(&[EnemyKind::MireLeech, EnemyKind::MireLeech]);
     set_hand(&mut app, &[CardId::Cut; 10]);
-    app.combat.as_mut().unwrap().select(4);
+    app.session.combat.as_mut().unwrap().select(4);
     render(&mut app);
     key(&mut app, KeyCode::Enter); // aim card 4
     let text = render(&mut app);
@@ -4364,8 +4447,8 @@ fn the_discard_message_does_not_sit_under_a_lifted_card() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     set_hand(&mut app, &[CardId::Cut; 10]);
-    app.combat.as_mut().unwrap().select(5);
-    app.combat.as_mut().unwrap().combat.phase = Phase::Discarding { count: 2 };
+    app.session.combat.as_mut().unwrap().select(5);
+    app.session.combat.as_mut().unwrap().combat.phase = Phase::Discarding { count: 2 };
     let text = render(&mut app);
     assert!(
         text.contains("DISCARD") && text.contains("2 cards"),
@@ -4431,7 +4514,9 @@ fn the_top_bar_shows_the_turn_in_a_fight() {
 fn resting_the_mouse_on_an_enemy_explains_it_after_a_pause() {
     let mut app = App::new(seed());
     into_fight(&mut app);
-    let name = app.combat.as_ref().unwrap().combat.enemies[0].kind.name();
+    let name = app.session.combat.as_ref().unwrap().combat.enemies[0]
+        .kind
+        .name();
     hover(&mut app, Hit::Enemy(0));
     assert!(!render(&mut app).contains(name), "not yet");
     app.tick(700);
@@ -4452,7 +4537,7 @@ fn enemies_do_not_explain_themselves_while_aiming() {
     set_hand(&mut app, &[CardId::Sting]);
     ch(&mut app, '1');
     key(&mut app, KeyCode::Enter);
-    assert!(app.combat.as_ref().unwrap().targeting.is_some());
+    assert!(app.session.combat.as_ref().unwrap().targeting.is_some());
     hover(&mut app, Hit::Enemy(0));
     app.tick(2000);
     assert!(!render(&mut app).contains("Next:"));
@@ -4463,7 +4548,7 @@ fn relics_in_the_top_bar_explain_themselves() {
     let mut app = App::new(seed());
     let text = render(&mut app);
     assert!(
-        text.contains(gloam_tui::icons::relic(app.run.relics[0])),
+        text.contains(gloam_tui::icons::relic(app.session.run.relics[0])),
         "{text}"
     );
     hover(&mut app, Hit::Relic(0));
@@ -4531,7 +4616,9 @@ fn a_longer_tooltip_delay_waits_longer() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     app.tip_delay = TipDelay::Long;
-    let name = app.combat.as_ref().unwrap().combat.enemies[0].kind.name();
+    let name = app.session.combat.as_ref().unwrap().combat.enemies[0]
+        .kind
+        .name();
     hover(&mut app, Hit::Enemy(0));
     app.tick(700);
     assert!(!render(&mut app).contains(name));
@@ -4550,7 +4637,7 @@ fn the_options_menu_leads_to_abandoning_and_quitting_through_the_dialog() {
     assert!(app.options.is_none() && app.confirm_quit);
     assert_eq!(app.confirm_sel, ConfirmSel::Menu);
     key(&mut app, KeyCode::Esc);
-    assert!(!app.confirm_quit && app.mode == Mode::Run);
+    assert!(!app.confirm_quit && app.session.mode == Mode::Run);
     ch(&mut app, 'o');
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Down);
@@ -4566,11 +4653,11 @@ fn nothing_underneath_reacts_while_the_options_are_open() {
     into_fight(&mut app);
     set_hand(&mut app, &[gloam_core::card::CardId::Sting]);
     ch(&mut app, 'o');
-    let hand = app.combat.as_ref().unwrap().combat.hand.len();
+    let hand = app.session.combat.as_ref().unwrap().combat.hand.len();
     key(&mut app, KeyCode::Char('e'));
     key(&mut app, KeyCode::Char('1'));
-    assert_eq!(app.combat.as_ref().unwrap().combat.hand.len(), hand);
-    assert_eq!(app.combat.as_ref().unwrap().combat.turn, 1);
+    assert_eq!(app.session.combat.as_ref().unwrap().combat.hand.len(), hand);
+    assert_eq!(app.session.combat.as_ref().unwrap().combat.turn, 1);
 }
 
 #[test]
@@ -4582,14 +4669,16 @@ fn resting_the_mouse_on_you_lists_your_statuses() {
     app.tick(700);
     let text = render(&mut app);
     assert!(text.contains("No buffs or debuffs"), "{text}");
-    app.combat
+    app.session
+        .combat
         .as_mut()
         .unwrap()
         .combat
         .player
         .statuses
         .add(Status::Murk, 2);
-    app.combat
+    app.session
+        .combat
         .as_mut()
         .unwrap()
         .combat
@@ -4619,7 +4708,7 @@ fn a_crowd_of_statuses_wraps_instead_of_being_cut_off() {
         Ritual,
     ];
     {
-        let c = &mut app.combat.as_mut().unwrap().combat;
+        let c = &mut app.session.combat.as_mut().unwrap().combat;
         for s in all {
             c.player.statuses.add(s, 2);
             c.enemies[0].statuses.add(s, 2);
@@ -4641,12 +4730,12 @@ fn a_crowd_of_statuses_wraps_instead_of_being_cut_off() {
 fn energy_shows_the_count_over_the_usual_and_can_exceed_it() {
     let mut app = App::new(seed());
     into_fight(&mut app);
-    app.combat.as_mut().unwrap().combat.player.energy = 2;
+    app.session.combat.as_mut().unwrap().combat.player.energy = 2;
     assert!(render(&mut app).contains("▐2/3▌"));
     // Energy from a card: more than the usual.
-    app.combat.as_mut().unwrap().combat.player.energy = 5;
+    app.session.combat.as_mut().unwrap().combat.player.energy = 5;
     assert!(render(&mut app).contains("▐5/3▌"));
-    app.combat.as_mut().unwrap().combat.player.energy = 3;
+    app.session.combat.as_mut().unwrap().combat.player.energy = 3;
     let text = render(&mut app);
     assert!(text.contains("▐3/3▌"), "{text}");
     assert!(!text.contains('●') && !text.contains('○'), "{text}");
@@ -4657,7 +4746,7 @@ fn a_relic_that_adds_energy_raises_the_second_number() {
     use gloam_core::relic::RelicId;
     let mut app = App::new(seed());
     into_fight(&mut app);
-    let c = &mut app.combat.as_mut().unwrap().combat;
+    let c = &mut app.session.combat.as_mut().unwrap().combat;
     c.relics.push(RelicId::ObsidianCrown);
     c.player.energy = 3;
     assert!(render(&mut app).contains("▐3/4▌"));
@@ -4667,23 +4756,23 @@ fn a_relic_that_adds_energy_raises_the_second_number() {
 
 fn won_run() -> App {
     let mut app = App::new(seed());
-    app.run.offers.clear();
-    app.run.stats = gloam_core::score::RunStats {
+    app.session.run.offers.clear();
+    app.session.run.stats = gloam_core::score::RunStats {
         rooms: 31,
         enemies: 60,
         elites: 4,
         bosses: 3,
         spent: 0,
     };
-    app.run.won = true;
-    app.run.act_complete = true;
+    app.session.run.won = true;
+    app.session.run.act_complete = true;
     app
 }
 
 #[test]
 fn the_third_boss_leads_to_a_victory_screen_with_the_score() {
     let mut app = won_run();
-    assert_eq!(app.screen(), Screen::Victory);
+    assert_eq!(app.session.screen(), Screen::Victory);
     let text = render(&mut app);
     for want in [
         "VICTORY",
@@ -4705,37 +4794,37 @@ fn the_third_boss_leads_to_a_victory_screen_with_the_score() {
 #[test]
 fn the_run_clock_runs_in_a_run_and_stops_when_it_ends() {
     let mut app = won_run();
-    app.run_ms = 0;
+    app.session.run_ms = 0;
     // On the victory screen the clock is stopped.
     app.tick(5000);
-    assert_eq!(app.run_ms, 0);
-    app.run.won = false;
-    app.run.act_complete = false;
-    assert_eq!(app.screen(), Screen::Map);
+    assert_eq!(app.session.run_ms, 0);
+    app.session.run.won = false;
+    app.session.run.act_complete = false;
+    assert_eq!(app.session.screen(), Screen::Map);
     app.tick(5000);
-    assert_eq!(app.run_ms, 5000);
+    assert_eq!(app.session.run_ms, 5000);
     // A faster run scores higher.
-    app.run.won = true;
-    app.run_ms = 300_000;
+    app.session.run.won = true;
+    app.session.run_ms = 300_000;
     let fast = app.score().total;
-    app.run_ms = 1_800_000;
+    app.session.run_ms = 1_800_000;
     assert!(fast > app.score().total);
 }
 
 #[test]
 fn finishing_a_won_run_records_it_and_returns_to_the_menu() {
     let mut app = won_run();
-    app.run_ms = 600_000;
+    app.session.run_ms = 600_000;
     let expected = app.score().total;
     render(&mut app);
     // Finish is the first entry (nothing to collect).
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Title);
-    assert_eq!(app.unsaved.len(), 1);
-    let e = &app.unsaved[0].entry;
+    assert_eq!(app.session.screen(), Screen::Title);
+    assert_eq!(app.session.unsaved.len(), 1);
+    let e = &app.session.unsaved[0].entry;
     assert!(e.won && e.score == expected && e.secs == 600 && e.bosses == 3);
-    assert_eq!(app.scores, vec![e.clone()]);
-    assert!(app.unsaved[0].score.total == expected);
+    assert_eq!(app.session.scores, vec![e.clone()]);
+    assert!(app.session.unsaved[0].score.total == expected);
     let text = render(&mut app);
     assert!(
         text.contains("Best runs") && text.contains(&expected.to_string()),
@@ -4749,19 +4838,19 @@ fn leaving_the_victory_screen_any_way_keeps_the_win() {
     render(&mut app);
     ch(&mut app, 'q');
     ch(&mut app, 'm'); // Menu
-    assert_eq!(app.screen(), Screen::Title);
-    assert_eq!(app.unsaved.len(), 1);
+    assert_eq!(app.session.screen(), Screen::Title);
+    assert_eq!(app.session.unsaved.len(), 1);
 }
 
 #[test]
 fn dying_is_scored_too_and_recorded_once() {
     let mut app = App::new(seed());
-    app.run.offers.clear();
-    app.run.stats.rooms = 7;
-    app.run.stats.enemies = 9;
-    app.run.dead = true;
+    app.session.run.offers.clear();
+    app.session.run.stats.rooms = 7;
+    app.session.run.stats.enemies = 9;
+    app.session.run.dead = true;
     let text = render(&mut app);
-    assert_eq!(app.screen(), Screen::GameOver);
+    assert_eq!(app.session.screen(), Screen::GameOver);
     assert!(
         text.contains("Rooms climbed") && text.contains("Score"),
         "{text}"
@@ -4772,9 +4861,9 @@ fn dying_is_scored_too_and_recorded_once() {
     );
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Up);
-    assert_eq!(app.unsaved.len(), 1);
-    assert!(!app.unsaved[0].entry.won);
-    assert_eq!(app.unsaved[0].entry.score, 7 * 10 + 9 * 3);
+    assert_eq!(app.session.unsaved.len(), 1);
+    assert!(!app.session.unsaved[0].entry.won);
+    assert_eq!(app.session.unsaved[0].entry.score, 7 * 10 + 9 * 3);
 }
 
 #[test]
@@ -4782,7 +4871,7 @@ fn the_best_list_keeps_the_top_five() {
     use gloam_core::score::ScoreEntry;
     let mut app = App::main_menu(seed());
     for i in 0..8 {
-        app.add_score(ScoreEntry {
+        app.session.add_score(ScoreEntry {
             seed: format!("SEED-000{i}"),
             won: false,
             score: i * 100,
@@ -4792,8 +4881,8 @@ fn the_best_list_keeps_the_top_five() {
             mode: gloam_core::run::RunMode::Normal,
         });
     }
-    assert_eq!(app.scores.len(), 5);
-    assert_eq!(app.scores[0].score, 700);
+    assert_eq!(app.session.scores.len(), 5);
+    assert_eq!(app.session.scores[0].score, 700);
     let text = render(&mut app);
     assert!(
         text.contains("Best runs") && text.contains("SEED-0007"),
@@ -4807,7 +4896,7 @@ fn block_turns_the_whole_health_bar_blue_with_the_amount_inside() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     {
-        let p = &mut app.combat.as_mut().unwrap().combat.player;
+        let p = &mut app.session.combat.as_mut().unwrap().combat.player;
         p.hp = p.max_hp / 2;
         p.block = 7;
     }
@@ -4819,7 +4908,7 @@ fn block_turns_the_whole_health_bar_blue_with_the_amount_inside() {
     assert!(count_fg(&buf, "█", theme::BLOCK) > 0);
     assert!(text.contains(" 7 "), "the amount is inside the bar\n{text}");
     // And without block it is the normal color again.
-    app.combat.as_mut().unwrap().combat.player.block = 0;
+    app.session.combat.as_mut().unwrap().combat.player.block = 0;
     let buf = render_buf(&mut app);
     assert!(count_fg(&buf, "░", theme::HP) > 0);
     assert_eq!(count_fg(&buf, "░", theme::BLOCK), 0);
@@ -4831,7 +4920,7 @@ fn intents_show_the_damage_number_and_nothing_more() {
     use gloam_tui::icons::INTENT_ATTACK;
     let mut app = fight_against(&[EnemyKind::HollowPilgrim, EnemyKind::RotHound]);
     {
-        let c = &mut app.combat.as_mut().unwrap().combat;
+        let c = &mut app.session.combat.as_mut().unwrap().combat;
         c.enemies[0].intent = gloam_core::enemy::hollow_pilgrim::STRIKE; // 4
         c.enemies[1].intent = gloam_core::enemy::rot_hound::LUNGE; // 3 x2
     }
@@ -4880,7 +4969,8 @@ fn a_card_that_creates_cards_shows_a_ghost_of_them_in_its_hover() {
 fn hovering_an_enemy_says_what_it_intends_in_words() {
     use gloam_core::enemy::EnemyKind;
     let mut app = fight_against(&[EnemyKind::RotHound]);
-    app.combat.as_mut().unwrap().combat.enemies[0].intent = gloam_core::enemy::rot_hound::LUNGE; // 3 x2
+    app.session.combat.as_mut().unwrap().combat.enemies[0].intent =
+        gloam_core::enemy::rot_hound::LUNGE; // 3 x2
     hover(&mut app, Hit::Enemy(0));
     app.tick(700);
     let text = render(&mut app);
@@ -4907,7 +4997,7 @@ fn a_dead_enemy_leaves_no_defeated_text() {
         gloam_core::enemy::EnemyKind::HollowPilgrim,
         gloam_core::enemy::EnemyKind::RotHound,
     ]);
-    app.combat.as_mut().unwrap().combat.enemies[0].hp = 0;
+    app.session.combat.as_mut().unwrap().combat.enemies[0].hp = 0;
     settle(&mut app);
     let text = render(&mut app);
     assert!(!text.contains("defeated"), "{text}");
@@ -4938,7 +5028,8 @@ fn enemy_portraits_fit_their_panels_and_bosses_have_full_height_art() {
 fn key_words_in_the_intent_hover_are_colored() {
     use gloam_core::enemy::EnemyKind;
     let mut app = fight_against(&[EnemyKind::RotHound]);
-    app.combat.as_mut().unwrap().combat.enemies[0].intent = gloam_core::enemy::rot_hound::LUNGE;
+    app.session.combat.as_mut().unwrap().combat.enemies[0].intent =
+        gloam_core::enemy::rot_hound::LUNGE;
     hover(&mut app, Hit::Enemy(0));
     app.tick(700);
     let buf = render_buf(&mut app);
@@ -4946,7 +5037,8 @@ fn key_words_in_the_intent_hover_are_colored() {
     assert!(count_fg(&buf, "m", theme::ATTACK) >= 1);
 
     let mut app = fight_against(&[EnemyKind::BogWisp]);
-    app.combat.as_mut().unwrap().combat.enemies[0].intent = gloam_core::enemy::bog_wisp::FLICKER;
+    app.session.combat.as_mut().unwrap().combat.enemies[0].intent =
+        gloam_core::enemy::bog_wisp::FLICKER;
     hover(&mut app, Hit::Enemy(0));
     app.tick(700);
     let text = render(&mut app);
@@ -4961,7 +5053,7 @@ fn choices_that_give_a_card_or_relic_show_it_beside_the_option() {
     use gloam_core::card::CardId;
     use gloam_core::relic::RelicId;
     let mut app = App::new(seed());
-    app.run.offers = vec![
+    app.session.run.offers = vec![
         Boon::gift(Gain::GainCard(CardId::VenomKiss)),
         Boon::gift(Gain::Relic(RelicId::BloodiedBanner)),
         Boon::gift(Gain::Gold(50)),
@@ -5005,13 +5097,13 @@ fn the_upgrade_preview_can_be_backed_out_of_to_the_grid() {
     key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Right);
     key(&mut app, KeyCode::Enter); // the second card
-    assert_eq!(app.pick_preview, Some(1));
+    assert_eq!(app.session.pick_preview, Some(1));
     key(&mut app, KeyCode::Esc);
-    assert_eq!(app.pick_preview, None);
-    assert!(app.picking.is_some(), "still choosing");
+    assert_eq!(app.session.pick_preview, None);
+    assert!(app.session.picking.is_some(), "still choosing");
     assert_eq!(app.cursor, 1, "on the same card");
     key(&mut app, KeyCode::Esc);
-    assert_eq!(app.screen(), Screen::Rest);
+    assert_eq!(app.session.screen(), Screen::Rest);
 }
 
 #[test]
@@ -5026,7 +5118,7 @@ fn the_card_pickers_move_in_a_grid() {
     let text = render(&mut app);
     assert!(text.contains("Upgrade which card?"), "{text}");
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.pick_preview, Some(gloam_tui::app::LIB_COLS + 1));
+    assert_eq!(app.session.pick_preview, Some(gloam_tui::app::LIB_COLS + 1));
 }
 
 #[test]
@@ -5044,7 +5136,7 @@ fn the_piles_viewer_has_a_tab_for_each_pile() {
         "{text}"
     );
     ch(&mut app, '1');
-    let n = app.combat.as_ref().unwrap().combat.draw.len();
+    let n = app.session.combat.as_ref().unwrap().combat.draw.len();
     let text = render(&mut app);
     assert!(text.contains(&format!("Draw pile ({n})")), "{text}");
 }
@@ -5055,7 +5147,8 @@ fn intents_are_solid_badges_that_dim_when_your_block_soaks_them_up() {
     use gloam_tui::icons::INTENT_ATTACK;
     use ratatui::style::Color;
     let mut app = fight_against(&[EnemyKind::RotHound]);
-    app.combat.as_mut().unwrap().combat.enemies[0].intent = gloam_core::enemy::rot_hound::LUNGE; // 3 x2
+    app.session.combat.as_mut().unwrap().combat.enemies[0].intent =
+        gloam_core::enemy::rot_hound::LUNGE; // 3 x2
     let badge_bg = |app: &mut App| -> Color {
         let buf = render_buf(app);
         let icon = INTENT_ATTACK.to_string();
@@ -5071,7 +5164,7 @@ fn intents_are_solid_badges_that_dim_when_your_block_soaks_them_up() {
     let hurting = badge_bg(&mut app);
     assert_ne!(hurting, Color::Reset, "a solid block");
     // Block that covers all six damage mutes it.
-    app.combat.as_mut().unwrap().combat.player.block = 20;
+    app.session.combat.as_mut().unwrap().combat.player.block = 20;
     let soaked = badge_bg(&mut app);
     let Color::Rgb(r1, ..) = hurting else {
         panic!("{hurting:?}")
@@ -5089,7 +5182,7 @@ fn block_dims_only_the_attacks_it_actually_soaks_up() {
     use ratatui::style::Color;
     let mut app = fight_against(&[EnemyKind::RotHound, EnemyKind::RotHound]);
     {
-        let c = &mut app.combat.as_mut().unwrap().combat;
+        let c = &mut app.session.combat.as_mut().unwrap().combat;
         c.enemies[0].intent = gloam_core::enemy::rot_hound::LUNGE; // 3 x 2 = 6
         c.enemies[1].intent = gloam_core::enemy::rot_hound::LUNGE;
         c.player.block = 6; // exactly the first one
@@ -5121,7 +5214,7 @@ fn a_stunned_enemy_shows_that_as_its_intent_not_its_next_move() {
     use gloam_tui::icons::INTENT_ATTACK;
     let mut app = fight_against(&[EnemyKind::RotHound]);
     {
-        let e = &mut app.combat.as_mut().unwrap().combat.enemies[0];
+        let e = &mut app.session.combat.as_mut().unwrap().combat.enemies[0];
         e.intent = gloam_core::enemy::rot_hound::LUNGE;
         e.statuses.add(Status::Stunned, 1);
     }
@@ -5147,7 +5240,7 @@ fn a_minion_wears_a_minion_label_with_a_hover() {
     let before = render(&mut app);
     assert!(!before.contains("Minion"), "{before}");
     {
-        let e = &mut app.combat.as_mut().unwrap().combat.enemies[0];
+        let e = &mut app.session.combat.as_mut().unwrap().combat.enemies[0];
         e.minion = true;
         e.statuses.add(Status::Minion, 1);
     }
@@ -5165,59 +5258,59 @@ fn a_minion_wears_a_minion_label_with_a_hover() {
 
 #[test]
 fn a_run_is_kept_as_it_goes_and_resumes_from_the_main_menu() {
-    use gloam_tui::app::SaveOp;
+    use gloam_middle::session::SaveOp;
     let mut a = App::new(seed());
     into_fight(&mut a);
-    let hand = a.combat.as_ref().unwrap().combat.hand.clone();
-    let fights = a.run.fights;
-    let saved = match a.pending_save.take() {
+    let hand = a.session.combat.as_ref().unwrap().combat.hand.clone();
+    let fights = a.session.run.fights;
+    let saved = match a.session.pending_save.take() {
         Some(SaveOp::Write(s)) => *s,
         other => panic!("{other:?}"),
     };
     // A fight is saved as it was before it began, so it starts over.
     assert_eq!(saved.run.fights, fights - 1);
-    let saved: gloam_tui::store::SavedRun =
+    let saved: gloam_middle::save::SavedRun =
         serde_json::from_str(&serde_json::to_string(&saved).unwrap()).unwrap();
 
     let mut b = App::main_menu(Seed::from_bits(99));
-    b.resume = Some(saved);
+    b.session.resume = Some(saved);
     let text = render(&mut b);
     assert!(text.contains("Continue run"), "{text}");
     assert!(text.contains("Start new run"), "{text}");
     assert!(text.contains("replaces the saved run"), "{text}");
     key(&mut b, KeyCode::Enter); // Continue run
-    assert_eq!(b.screen(), Screen::Combat);
-    assert_eq!(b.run.seed, seed());
-    assert_eq!(b.run.fights, fights);
+    assert_eq!(b.session.screen(), Screen::Combat);
+    assert_eq!(b.session.run.seed, seed());
+    assert_eq!(b.session.run.fights, fights);
     assert_eq!(
-        b.combat.as_ref().unwrap().combat.hand,
+        b.session.combat.as_ref().unwrap().combat.hand,
         hand,
         "the same fight, with the same draws"
     );
-    assert!(b.resume.is_none());
+    assert!(b.session.resume.is_none());
 }
 
 #[test]
 fn the_saved_run_follows_the_run_and_goes_when_it_ends() {
-    use gloam_tui::app::SaveOp;
+    use gloam_middle::session::SaveOp;
     let mut app = App::new(seed());
     into_fight(&mut app);
-    assert!(matches!(app.pending_save, Some(SaveOp::Write(_))));
+    assert!(matches!(app.session.pending_save, Some(SaveOp::Write(_))));
     // Dying clears it.
-    app.combat.as_mut().unwrap().combat.phase = Phase::Lost;
+    app.session.combat.as_mut().unwrap().combat.phase = Phase::Lost;
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::GameOver);
-    assert!(matches!(app.pending_save, Some(SaveOp::Clear)));
+    assert_eq!(app.session.screen(), Screen::GameOver);
+    assert!(matches!(app.session.pending_save, Some(SaveOp::Clear)));
     // So does abandoning one.
     let mut app = App::new(seed());
-    app.pending_save = None;
+    app.session.pending_save = None;
     ch(&mut app, 'q');
     ch(&mut app, 'm');
-    assert!(matches!(app.pending_save, Some(SaveOp::Clear)));
+    assert!(matches!(app.session.pending_save, Some(SaveOp::Clear)));
     // Starting another puts a new one in its place.
     key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Enter);
-    assert!(matches!(app.pending_save, Some(SaveOp::Write(_))));
+    assert!(matches!(app.session.pending_save, Some(SaveOp::Write(_))));
 }
 
 #[test]
@@ -5233,18 +5326,18 @@ fn at_a_shop() -> App {
     use gloam_core::seed::Stream;
     use gloam_core::shop::Shop;
     let mut app = App::new(seed());
-    app.run.offers.clear();
-    app.run.gold = 400;
+    app.session.run.offers.clear();
+    app.session.run.gold = 400;
     let mut rng = seed().stream_n(Stream::Shop, 1);
-    app.run.room = Some(Room::Shop(Shop::roll(
+    app.session.run.room = Some(Room::Shop(Shop::roll(
         gloam_core::character::Character::Haunter,
-        &app.run.relics,
+        &app.session.run.relics,
         0,
         2,
         0,
         &mut rng,
     )));
-    assert_eq!(app.screen(), Screen::Shop);
+    assert_eq!(app.session.screen(), Screen::Shop);
     app
 }
 
@@ -5256,8 +5349,9 @@ fn look_at(app: &mut App, index: usize) {
     app.tick(1000);
 }
 
-fn entry_index(app: &App, choice: gloam_tui::app::Choice) -> usize {
-    app.entries()
+fn entry_index(app: &App, choice: gloam_middle::command::Command) -> usize {
+    app.session
+        .entries()
         .iter()
         .position(|e| e.choice == choice)
         .unwrap()
@@ -5282,13 +5376,13 @@ fn the_shop_is_a_stage_with_the_player_the_stock_and_a_register() {
         .iter()
         .filter(|h| matches!(h.hit, Hit::Choice(_)))
         .count();
-    assert_eq!(regions, app.entries().len());
+    assert_eq!(regions, app.session.entries().len());
 }
 
 #[test]
 fn the_marked_down_card_says_sale_and_shows_what_it_was() {
     let mut app = at_a_shop();
-    let (now, was) = match &app.run.room {
+    let (now, was) = match &app.session.run.room {
         Some(gloam_core::run::Room::Shop(s)) => {
             let sale: Vec<_> = s.cards.iter().filter(|c| c.was.is_some()).collect();
             assert_eq!(sale.len(), 1, "one card is marked down");
@@ -5304,17 +5398,17 @@ fn the_marked_down_card_says_sale_and_shows_what_it_was() {
 
 #[test]
 fn what_is_bought_counts_on_the_register() {
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = at_a_shop();
-    assert_eq!(app.run.stats.spent, 0);
-    let price = match &app.run.room {
+    assert_eq!(app.session.run.stats.spent, 0);
+    let price = match &app.session.run.room {
         Some(gloam_core::run::Room::Shop(s)) => s.cards[0].price,
         _ => unreachable!(),
     };
-    let at = entry_index(&app, Choice::BuyCard(0));
+    let at = entry_index(&app, Command::BuyCard(0));
     app.cursor = at;
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.run.stats.spent as i32, price);
+    assert_eq!(app.session.run.stats.spent as i32, price);
     let text = render(&mut app);
     assert!(text.contains(&price.to_string()), "{text}");
     assert!(text.contains("SOLD"), "{text}");
@@ -5322,19 +5416,19 @@ fn what_is_bought_counts_on_the_register() {
 
 #[test]
 fn the_shop_sells_incense_beside_the_rest_and_it_goes_in_a_slot() {
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = at_a_shop();
-    let (name, price) = match &app.run.room {
+    let (name, price) = match &app.session.run.room {
         Some(gloam_core::run::Room::Shop(s)) => (s.incense[0].item.name(), s.incense[0].price),
         _ => unreachable!(),
     };
     let text = render(&mut app);
     assert!(text.contains(name), "{name} missing\n{text}");
-    let at = entry_index(&app, Choice::BuyIncense(0));
+    let at = entry_index(&app, Command::BuyIncense(0));
     app.cursor = at;
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.run.gold, 400 - price);
-    assert!(app.run.incense[0].is_some());
+    assert_eq!(app.session.run.gold, 400 - price);
+    assert!(app.session.run.incense[0].is_some());
     assert!(render(&mut app).contains("SOLD"));
     // A bought incense is in the top bar: one slot is no longer dashed.
     let bar = render(&mut app).lines().next().unwrap().to_string();
@@ -5343,13 +5437,13 @@ fn the_shop_sells_incense_beside_the_rest_and_it_goes_in_a_slot() {
 
 #[test]
 fn resting_the_mouse_on_the_shops_incense_explains_it_and_shows_the_price() {
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = at_a_shop();
-    let (item, price) = match &app.run.room {
+    let (item, price) = match &app.session.run.room {
         Some(gloam_core::run::Room::Shop(s)) => (s.incense[0].item, s.incense[0].price),
         _ => unreachable!(),
     };
-    let at = entry_index(&app, Choice::BuyIncense(0));
+    let at = entry_index(&app, Command::BuyIncense(0));
     hover(&mut app, Hit::Choice(at));
     let before = render(&mut app);
     // A gray card named "Blood Price" may be on the shelf: count the tooltip's label.
@@ -5367,13 +5461,13 @@ fn resting_the_mouse_on_the_shops_incense_explains_it_and_shows_the_price() {
 }
 
 fn shop_of(app: &App) -> gloam_core::shop::Shop {
-    match &app.run.room {
+    match &app.session.run.room {
         Some(gloam_core::run::Room::Shop(s)) => s.clone(),
         _ => unreachable!(),
     }
 }
 
-fn region_of(app: &App, choice: gloam_tui::app::Choice) -> ratatui::layout::Rect {
+fn region_of(app: &App, choice: gloam_middle::command::Command) -> ratatui::layout::Rect {
     let at = entry_index(app, choice);
     app.hits
         .iter()
@@ -5384,17 +5478,17 @@ fn region_of(app: &App, choice: gloam_tui::app::Choice) -> ratatui::layout::Rect
 
 #[test]
 fn the_shop_draws_two_gray_cards_below_the_cards_next_to_the_incense() {
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = at_a_shop();
     let shop = shop_of(&app);
     assert_eq!(shop.gray.len(), 2);
     let text = render(&mut app);
-    let card = region_of(&app, Choice::BuyCard(0));
-    let incense = region_of(&app, Choice::BuyIncense(1));
-    let reg = region_of(&app, Choice::Register);
+    let card = region_of(&app, Command::BuyCard(0));
+    let incense = region_of(&app, Command::BuyIncense(1));
+    let reg = region_of(&app, Command::Register);
     let mut last_right = incense.x + incense.width;
     for (i, g) in shop.gray.iter().enumerate() {
-        let r = region_of(&app, Choice::BuyGray(i));
+        let r = region_of(&app, Command::BuyGray(i));
         assert!(r.y >= card.y + card.height, "{r:?} is below the cards");
         assert_eq!(r.y, incense.y, "{r:?} is on the incense row");
         assert!(r.x >= last_right, "{r:?} is beside the incense");
@@ -5408,10 +5502,10 @@ fn the_shop_draws_two_gray_cards_below_the_cards_next_to_the_incense() {
     }
     // Buying one leaves a sold slot, and the other still for sale.
     let price = shop.gray[0].price;
-    app.cursor = entry_index(&app, Choice::BuyGray(0));
+    app.cursor = entry_index(&app, Command::BuyGray(0));
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.run.gold, 400 - price);
-    assert_eq!(app.run.deck.last(), Some(&shop.gray[0].item));
+    assert_eq!(app.session.run.gold, 400 - price);
+    assert_eq!(app.session.run.deck.last(), Some(&shop.gray[0].item));
     let after = render(&mut app);
     assert!(after.contains("SOLD"), "{after}");
     assert!(after.contains(&shop.gray[1].price.to_string()), "{after}");
@@ -5420,22 +5514,22 @@ fn the_shop_draws_two_gray_cards_below_the_cards_next_to_the_incense() {
 #[test]
 fn four_gray_cards_still_fit_before_the_register() {
     use gloam_core::seed::Stream;
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = at_a_shop();
     let mut rng = seed().stream_n(Stream::Shop, 1);
-    app.run.room = Some(gloam_core::run::Room::Shop(gloam_core::shop::Shop::roll(
+    app.session.run.room = Some(gloam_core::run::Room::Shop(gloam_core::shop::Shop::roll(
         gloam_core::character::Character::Haunter,
-        &app.run.relics,
+        &app.session.run.relics,
         0,
         4,
         40,
         &mut rng,
     )));
     render(&mut app);
-    let reg = region_of(&app, Choice::Register);
+    let reg = region_of(&app, Command::Register);
     let mut last = 0;
     for i in 0..4 {
-        let r = region_of(&app, Choice::BuyGray(i));
+        let r = region_of(&app, Command::BuyGray(i));
         assert!(r.x >= last && r.x + r.width <= reg.x, "{r:?} vs {reg:?}");
         last = r.x + r.width;
     }
@@ -5443,10 +5537,10 @@ fn four_gray_cards_still_fit_before_the_register() {
 
 #[test]
 fn resting_the_mouse_on_a_shops_gray_card_shows_the_card_and_its_price() {
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = at_a_shop();
     let g = shop_of(&app).gray[1];
-    let at = entry_index(&app, Choice::BuyGray(1));
+    let at = entry_index(&app, Command::BuyGray(1));
     hover(&mut app, Hit::Choice(at));
     let before = render(&mut app);
     app.tick(1000);
@@ -5462,8 +5556,8 @@ fn resting_the_mouse_on_a_shops_gray_card_shows_the_card_and_its_price() {
 fn held_incense_keep_their_own_color_in_the_top_bar() {
     use gloam_core::incense::IncenseId;
     let mut app = at_a_shop();
-    app.run.gain_incense(IncenseId::Stone).unwrap();
-    app.run.gain_incense(IncenseId::Hex).unwrap();
+    app.session.run.gain_incense(IncenseId::Stone).unwrap();
+    app.session.run.gain_incense(IncenseId::Hex).unwrap();
     render(&mut app);
     let buf = render_buf(&mut app);
     for id in [IncenseId::Stone, IncenseId::Hex] {
@@ -5483,8 +5577,8 @@ fn held_incense_keep_their_own_color_in_the_top_bar() {
 fn the_incense_menu_hangs_under_its_incense_in_the_top_bar() {
     use gloam_core::incense::IncenseId;
     let mut app = at_a_shop();
-    app.run.gain_incense(IncenseId::Stone).unwrap();
-    app.run.gain_incense(IncenseId::Hex).unwrap();
+    app.session.run.gain_incense(IncenseId::Stone).unwrap();
+    app.session.run.gain_incense(IncenseId::Hex).unwrap();
     render(&mut app);
     let (ix, _) = center_of(&app, Hit::Incense(1));
     key(&mut app, KeyCode::F(2));
@@ -5513,32 +5607,38 @@ fn the_incense_menu_hangs_under_its_incense_in_the_top_bar() {
 #[test]
 fn a_shop_will_not_sell_incense_to_a_full_belt() {
     use gloam_core::incense::IncenseId;
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = at_a_shop();
     for id in [IncenseId::Stone, IncenseId::Life, IncenseId::Hex] {
-        app.run.gain_incense(id).unwrap();
+        app.session.run.gain_incense(id).unwrap();
     }
-    let at = entry_index(&app, Choice::BuyIncense(0));
+    let at = entry_index(&app, Command::BuyIncense(0));
     app.cursor = at;
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.run.gold, 400);
-    assert!(app.notice.as_deref().unwrap().contains("incense is full"));
+    assert_eq!(app.session.run.gold, 400);
+    assert!(
+        app.session
+            .notice
+            .as_deref()
+            .unwrap()
+            .contains("incense is full")
+    );
     // Discard from the shop screen, then it sells.
     key(&mut app, KeyCode::F(3));
     assert!(app.incense_menu.is_some());
     key(&mut app, KeyCode::Char('d'));
-    assert_eq!(app.run.incense[2], None);
-    app.cursor = entry_index(&app, Choice::BuyIncense(0));
+    assert_eq!(app.session.run.incense[2], None);
+    app.cursor = entry_index(&app, Command::BuyIncense(0));
     key(&mut app, KeyCode::Enter);
-    assert!(app.run.incense[2].is_some());
+    assert!(app.session.run.incense[2].is_some());
 }
 
 #[test]
 fn looking_at_the_register_prints_a_receipt() {
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = at_a_shop();
-    app.run.stats.spent = 120;
-    let register = entry_index(&app, Choice::Register);
+    app.session.run.stats.spent = 120;
+    let register = entry_index(&app, Command::Register);
     app.cursor = register - 1;
     key(&mut app, KeyCode::Right);
     let text = render(&mut app);
@@ -5558,18 +5658,18 @@ fn looking_at_the_register_prints_a_receipt() {
     }
     // Using the register does nothing.
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.run.gold, 400);
+    assert_eq!(app.session.run.gold, 400);
 }
 
 #[test]
 fn the_receipt_lists_what_was_bought_here() {
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = at_a_shop();
-    let at = entry_index(&app, Choice::BuyCard(0));
+    let at = entry_index(&app, Command::BuyCard(0));
     app.cursor = at;
     key(&mut app, KeyCode::Enter);
-    let name = app.run.deck.last().unwrap().def().display_name();
-    let at = entry_index(&app, Choice::Register);
+    let name = app.session.run.deck.last().unwrap().def().display_name();
+    let at = entry_index(&app, Command::Register);
     look_at(&mut app, at);
     let text = render(&mut app);
     assert!(text.contains(&name), "{name} missing\n{text}");
@@ -5577,9 +5677,9 @@ fn the_receipt_lists_what_was_bought_here() {
 
 #[test]
 fn looking_at_card_removal_shows_its_price_and_what_comes_next() {
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = at_a_shop();
-    let at = entry_index(&app, Choice::ShopRemoval);
+    let at = entry_index(&app, Command::ShopRemoval);
     look_at(&mut app, at);
     let text = render(&mut app);
     for want in [
@@ -5597,14 +5697,14 @@ fn looking_at_card_removal_shows_its_price_and_what_comes_next() {
 
 #[test]
 fn looking_at_a_relic_shows_what_it_does_and_what_you_lack() {
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = at_a_shop();
-    app.run.gold = 10;
-    let relic = match &app.run.room {
+    app.session.run.gold = 10;
+    let relic = match &app.session.run.room {
         Some(gloam_core::run::Room::Shop(s)) => s.relics[0],
         _ => unreachable!(),
     };
-    let at = entry_index(&app, Choice::BuyRelic(0));
+    let at = entry_index(&app, Command::BuyRelic(0));
     look_at(&mut app, at);
     let text = render(&mut app);
     assert!(text.contains(relic.item.name()), "{text}");
@@ -5618,12 +5718,12 @@ fn looking_at_a_relic_shows_what_it_does_and_what_you_lack() {
 
 #[test]
 fn the_shop_can_be_pointed_at_and_clicked() {
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = at_a_shop();
     render(&mut app);
-    let leave = entry_index(&app, Choice::Leave);
+    let leave = entry_index(&app, Command::Leave);
     click_hit(&mut app, Hit::Choice(leave));
-    assert_eq!(app.screen(), Screen::Map);
+    assert_eq!(app.session.screen(), Screen::Map);
 }
 
 /// The color of the cell at (x, y) after drawing.
@@ -5651,7 +5751,7 @@ fn discarding_is_loudly_not_playing() {
     into_fight(&mut app);
     let (x, y) = hand_corner(&mut app, 1);
     assert_ne!(fg_at(&mut app, x, y), theme::BAD);
-    app.combat.as_mut().unwrap().combat.phase = Phase::Discarding { count: 1 };
+    app.session.combat.as_mut().unwrap().combat.phase = Phase::Discarding { count: 1 };
     let text = render(&mut app);
     assert!(
         text.contains("DISCARD") && text.contains("not a play"),
@@ -5669,12 +5769,12 @@ fn aiming_a_card_dims_the_rest_of_the_hand() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     {
-        let ui = app.combat.as_mut().unwrap();
+        let ui = app.session.combat.as_mut().unwrap();
         ui.combat.hand[0].id = gloam_core::card::CardId::Cut;
         ui.select(0);
     }
     key(&mut app, KeyCode::Enter);
-    assert!(app.combat.as_ref().unwrap().targeting.is_some());
+    assert!(app.session.combat.as_ref().unwrap().targeting.is_some());
     let (x, y) = hand_corner(&mut app, 1);
     let text = render(&mut app);
     assert!(text.contains("AIMING"), "{text}");
@@ -5710,23 +5810,23 @@ fn the_map_can_be_looked_at_from_anywhere_in_a_run() {
 
 #[test]
 fn a_shop_that_was_left_can_be_gone_back_into() {
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = at_a_shop();
-    let at = entry_index(&app, Choice::BuyCard(0));
+    let at = entry_index(&app, Command::BuyCard(0));
     app.cursor = at;
     key(&mut app, KeyCode::Enter);
-    let spent = app.run.stats.spent;
-    let leave = entry_index(&app, Choice::Leave);
+    let spent = app.session.run.stats.spent;
+    let leave = entry_index(&app, Command::Leave);
     app.cursor = leave;
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Map);
+    assert_eq!(app.session.screen(), Screen::Map);
     let text = render(&mut app);
     assert!(text.contains("You left the shop"), "{text}");
     assert!(text.contains("go back in"), "{text}");
 
     key(&mut app, KeyCode::Char('r'));
-    assert_eq!(app.screen(), Screen::Shop);
-    assert_eq!(app.run.stats.spent, spent);
+    assert_eq!(app.session.screen(), Screen::Shop);
+    assert_eq!(app.session.run.stats.spent, spent);
     let text = render(&mut app);
     assert!(
         text.contains("SOLD"),
@@ -5736,52 +5836,53 @@ fn a_shop_that_was_left_can_be_gone_back_into() {
 
 #[test]
 fn going_back_in_works_with_the_mouse_too() {
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = at_a_rest_site();
     let leave = app
+        .session
         .entries()
         .iter()
-        .position(|e| e.choice == Choice::Leave)
+        .position(|e| e.choice == Command::Leave)
         .unwrap();
     app.cursor = leave;
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Map);
+    assert_eq!(app.session.screen(), Screen::Map);
     render(&mut app);
     click_hit(&mut app, Hit::Return);
-    assert_eq!(app.screen(), Screen::Rest);
+    assert_eq!(app.session.screen(), Screen::Rest);
 }
 
 #[test]
 fn the_way_back_closes_when_the_next_room_is_entered() {
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = at_a_shop();
-    let leave = entry_index(&app, Choice::Leave);
+    let leave = entry_index(&app, Command::Leave);
     app.cursor = leave;
     key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Enter); // the first node on offer
-    assert!(app.run.left_room.is_none());
-    assert_ne!(app.screen(), Screen::Map);
+    assert!(app.session.run.left_room.is_none());
+    assert_ne!(app.session.screen(), Screen::Map);
     key(&mut app, KeyCode::Char('r'));
-    assert_ne!(app.screen(), Screen::Shop);
+    assert_ne!(app.session.screen(), Screen::Shop);
 }
 
 #[test]
 fn using_a_rest_site_leaves_nothing_to_go_back_to() {
     let mut app = at_a_rest_site();
-    app.run.hp = 10;
+    app.session.run.hp = 10;
     key(&mut app, KeyCode::Enter); // Rest
-    assert_eq!(app.screen(), Screen::Map);
+    assert_eq!(app.session.screen(), Screen::Map);
     let text = render(&mut app);
     assert!(!text.contains("You left"), "{text}");
     key(&mut app, KeyCode::Char('r'));
-    assert_eq!(app.screen(), Screen::Map);
+    assert_eq!(app.session.screen(), Screen::Map);
 }
 
 #[test]
 fn relics_you_cannot_afford_are_grayed_out_like_the_cards() {
-    use gloam_tui::app::Choice;
+    use gloam_middle::command::Command;
     let mut app = at_a_shop();
-    let at = entry_index(&app, Choice::BuyRelic(0));
+    let at = entry_index(&app, Command::BuyRelic(0));
     // Somewhere else, so the relic isn't highlighted.
     app.cursor = 0;
     render(&mut app);
@@ -5795,7 +5896,7 @@ fn relics_you_cannot_afford_are_grayed_out_like_the_cards() {
     let corner = (rect.x, rect.y);
     let can = fg_at(&mut app, corner.0, corner.1);
     assert_ne!(can, theme::DIM);
-    app.run.gold = 1;
+    app.session.run.gold = 1;
     let cannot = fg_at(&mut app, corner.0, corner.1);
     assert_eq!(cannot, theme::DIM);
 }
@@ -5803,10 +5904,10 @@ fn relics_you_cannot_afford_are_grayed_out_like_the_cards() {
 #[test]
 fn the_deck_can_be_sorted_and_filtered() {
     let mut app = App::new(seed());
-    app.run.offers.clear();
+    app.session.run.offers.clear();
     ch(&mut app, 'd');
     let all = app.overlay_len();
-    assert_eq!(all, app.run.deck.len());
+    assert_eq!(all, app.session.run.deck.len());
     let text = render(&mut app);
     for want in ["Sort: Default", "Type: All", "Rarity: All"] {
         assert!(text.contains(want), "{want} missing\n{text}");
@@ -5840,7 +5941,7 @@ fn the_deck_can_be_sorted_and_filtered() {
 #[test]
 fn the_deck_filters_work_with_the_mouse() {
     let mut app = App::new(seed());
-    app.run.offers.clear();
+    app.session.run.offers.clear();
     ch(&mut app, 'd');
     render(&mut app);
     click_hit(&mut app, Hit::View(1));
@@ -5890,7 +5991,7 @@ fn the_library_cards_can_be_sorted_and_filtered() {
     let mut app = App::main_menu(seed());
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     let all = app.library_len();
     let text = render(&mut app);
     assert!(
@@ -5935,9 +6036,9 @@ fn the_library_cards_can_be_sorted_and_filtered() {
 #[test]
 fn pointing_at_a_room_lights_the_way_to_it_even_when_it_is_out_of_reach() {
     let mut app = App::new(seed());
-    app.run.offers.clear();
+    app.session.run.offers.clear();
     render(&mut app);
-    let run = &app.run;
+    let run = &app.session.run;
     // A room two floors up: not clickable, but reachable.
     let far = run
         .available_nodes()
@@ -5955,7 +6056,7 @@ fn pointing_at_a_room_lights_the_way_to_it_even_when_it_is_out_of_reach() {
     // It is a peek, in its own color; a room you can pick is the usual yellow.
     let buf = render_buf(&mut app);
     assert_eq!(buf[(x, y)].bg, gloam_tui::theme::PEEK);
-    let near = app.run.available_nodes()[0];
+    let near = app.session.run.available_nodes()[0];
     let (nx, ny) = center_of(&app, Hit::MapNode(near));
     mouse(&mut app, MouseEventKind::Moved, nx, ny);
     let buf = render_buf(&mut app);
@@ -5964,7 +6065,7 @@ fn pointing_at_a_room_lights_the_way_to_it_even_when_it_is_out_of_reach() {
     render(&mut app);
     // Clicking it does nothing.
     mouse(&mut app, MouseEventKind::Down(MouseButton::Left), x, y);
-    assert_eq!(app.screen(), Screen::Map);
+    assert_eq!(app.session.screen(), Screen::Map);
     // Moving off clears it.
     mouse(&mut app, MouseEventKind::Moved, 0, 0);
     assert_eq!(app.map_hover, None);
@@ -5973,20 +6074,30 @@ fn pointing_at_a_room_lights_the_way_to_it_even_when_it_is_out_of_reach() {
 #[test]
 fn a_room_behind_you_lights_only_itself() {
     let mut app = App::new(seed());
-    app.run.offers.clear();
-    let start = app.run.available_nodes()[0];
-    let path = gloam_tui::view::map::path_to(&app.run, start);
+    app.session.run.offers.clear();
+    let start = app.session.run.available_nodes()[0];
+    let path = gloam_tui::view::map::path_to(&app.session.run, start);
     assert!(path.contains(&start));
-    app.run.position = Some(start);
-    app.run.visited.push(start);
-    let other = app.run.map.nodes.iter().position(|n| n.floor == 0).unwrap();
-    assert_eq!(gloam_tui::view::map::path_to(&app.run, other), vec![other]);
+    app.session.run.position = Some(start);
+    app.session.run.visited.push(start);
+    let other = app
+        .session
+        .run
+        .map
+        .nodes
+        .iter()
+        .position(|n| n.floor == 0)
+        .unwrap();
+    assert_eq!(
+        gloam_tui::view::map::path_to(&app.session.run, other),
+        vec![other]
+    );
 }
 
 // ---- run history -----------------------------------------------------------
 
-fn summary(id: i64, seed: &str, won: bool, score: i64) -> gloam_tui::store::RunSummary {
-    gloam_tui::store::RunSummary {
+fn summary(id: i64, seed: &str, won: bool, score: i64) -> gloam_middle::save::RunSummary {
+    gloam_middle::save::RunSummary {
         id,
         finished_at: 1_766_052_120 + id * 86_400,
         seed: seed.to_string(),
@@ -6013,20 +6124,20 @@ fn summary(id: i64, seed: &str, won: bool, score: i64) -> gloam_tui::store::RunS
 }
 
 /// The main menu with the history open, and these runs in it (oldest first).
-fn at_history(runs: Vec<gloam_tui::store::RunSummary>) -> App {
-    use gloam_tui::app::Choice;
+fn at_history(runs: Vec<gloam_middle::save::RunSummary>) -> App {
+    use gloam_middle::command::Command;
     let mut app = App::main_menu(seed());
     render(&mut app);
-    app.cursor = entry_index(&app, Choice::OpenHistory);
+    app.cursor = entry_index(&app, Command::OpenHistory);
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::History);
-    assert!(app.history_wanted, "asks for the runs to be read");
+    assert_eq!(app.session.screen(), Screen::History);
+    assert!(app.session.history_wanted, "asks for the runs to be read");
     app.set_history(runs);
-    assert!(!app.history_wanted);
+    assert!(!app.session.history_wanted);
     app
 }
 
-fn some_runs() -> Vec<gloam_tui::store::RunSummary> {
+fn some_runs() -> Vec<gloam_middle::save::RunSummary> {
     vec![
         summary(1, "AAAA-1111", false, 50),
         summary(2, "BBBB-2222", true, 900),
@@ -6049,7 +6160,7 @@ fn the_main_menu_opens_the_run_history_and_it_comes_back() {
         "{text}"
     );
     key(&mut app, KeyCode::Esc);
-    assert_eq!(app.screen(), Screen::Title);
+    assert_eq!(app.session.screen(), Screen::Title);
 }
 
 #[test]
@@ -6108,7 +6219,7 @@ fn the_history_can_be_searched_by_seed() {
     ch(&mut app, '/');
     key(&mut app, KeyCode::Esc);
     assert_eq!(app.history.view.search, "");
-    assert_eq!(app.screen(), Screen::History);
+    assert_eq!(app.session.screen(), Screen::History);
 }
 
 #[test]
@@ -6149,7 +6260,7 @@ fn the_history_works_with_the_mouse() {
     assert_eq!(app.history.cursor, 1, "clamped to the last run");
     render(&mut app);
     click_hit(&mut app, Hit::LibBack);
-    assert_eq!(app.screen(), Screen::Title);
+    assert_eq!(app.session.screen(), Screen::Title);
 }
 
 // ---- event rooms -----------------------------------------------------------
@@ -6158,8 +6269,8 @@ fn at_event(id: gloam_core::event_room::EventId) -> App {
     use gloam_core::event_room::EventRoom;
     use gloam_core::run::Room;
     let mut app = App::new(seed());
-    app.run.offers.clear();
-    app.run.room = Some(Room::Event(EventRoom { id, result: None }));
+    app.session.run.offers.clear();
+    app.session.run.room = Some(Room::Event(EventRoom { id, result: None }));
     app
 }
 
@@ -6167,7 +6278,7 @@ fn at_event(id: gloam_core::event_room::EventId) -> App {
 fn an_event_room_shows_its_story_and_what_each_option_costs() {
     use gloam_core::event_room::EventId;
     let mut app = at_event(EventId::KnuckleboneHag);
-    assert_eq!(app.screen(), Screen::Event);
+    assert_eq!(app.session.screen(), Screen::Event);
     let text = render(&mut app);
     for want in [
         "The Knucklebone Hag",
@@ -6187,7 +6298,7 @@ fn choosing_an_option_shows_what_happened_and_then_continues_to_the_map() {
     let mut app = at_event(EventId::PaleTithe);
     key(&mut app, KeyCode::Down); // take the coin
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.run.gold, 99 + 150);
+    assert_eq!(app.session.run.gold, 99 + 150);
     let text = render(&mut app);
     assert!(text.contains("You gain 150 gold."), "{text}");
     assert!(text.contains("Ache joins your deck."), "{text}");
@@ -6196,18 +6307,18 @@ fn choosing_an_option_shows_what_happened_and_then_continues_to_the_map() {
         "{text}"
     );
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Map);
+    assert_eq!(app.session.screen(), Screen::Map);
 }
 
 #[test]
 fn an_option_you_cannot_afford_is_refused() {
     use gloam_core::event_room::EventId;
     let mut app = at_event(EventId::KnuckleboneHag);
-    app.run.gold = 10;
+    app.session.run.gold = 10;
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.run.gold, 10);
-    assert_eq!(app.screen(), Screen::Event, "still choosing");
-    assert!(app.notice.is_some());
+    assert_eq!(app.session.run.gold, 10);
+    assert_eq!(app.session.screen(), Screen::Event, "still choosing");
+    assert!(app.session.notice.is_some());
 }
 
 #[test]
@@ -6217,7 +6328,7 @@ fn walking_on_leaves_at_once() {
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Map);
+    assert_eq!(app.session.screen(), Screen::Map);
 }
 
 #[test]
@@ -6225,16 +6336,16 @@ fn the_shrine_upgrades_a_card_you_choose_after_showing_what_it_becomes() {
     use gloam_core::event_room::EventId;
     let mut app = at_event(EventId::WickShrine);
     key(&mut app, KeyCode::Enter); // Light a wick
-    assert!(app.picking.is_some());
+    assert!(app.session.picking.is_some());
     let text = render(&mut app);
     assert!(text.contains("Choose a card"), "{text}");
     key(&mut app, KeyCode::Enter); // the first card: shows the preview
-    assert!(app.pick_preview.is_some());
-    assert!(!app.run.deck[0].upgraded);
+    assert!(app.session.pick_preview.is_some());
+    assert!(!app.session.run.deck[0].upgraded);
     key(&mut app, KeyCode::Enter); // confirm
-    assert!(app.run.deck[0].upgraded);
-    assert_eq!(app.run.hp, 70 - 5, "paid only now");
-    assert!(app.picking.is_none());
+    assert!(app.session.run.deck[0].upgraded);
+    assert_eq!(app.session.run.hp, 70 - 5, "paid only now");
+    assert!(app.session.picking.is_none());
     assert!(render(&mut app).contains("is upgraded."));
 }
 
@@ -6244,27 +6355,27 @@ fn backing_out_of_the_card_choice_costs_nothing() {
     let mut app = at_event(EventId::WickShrine);
     key(&mut app, KeyCode::Down); // Snuff a wick: 50 gold
     key(&mut app, KeyCode::Enter);
-    assert!(app.picking.is_some());
+    assert!(app.session.picking.is_some());
     key(&mut app, KeyCode::Esc);
-    assert!(app.picking.is_none());
-    assert_eq!((app.run.gold, app.run.deck.len()), (99, 12));
-    assert_eq!(app.screen(), Screen::Event);
+    assert!(app.session.picking.is_none());
+    assert_eq!((app.session.run.gold, app.session.run.deck.len()), (99, 12));
+    assert_eq!(app.session.screen(), Screen::Event);
     // And doing it takes the card out for the price.
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Enter);
-    assert_eq!((app.run.gold, app.run.deck.len()), (49, 11));
+    assert_eq!((app.session.run.gold, app.session.run.deck.len()), (49, 11));
 }
 
 #[test]
 fn the_pool_transforms_the_card_you_choose() {
     use gloam_core::event_room::EventId;
     let mut app = at_event(EventId::MirrorPool);
-    let old = app.run.deck[0].id;
+    let old = app.session.run.deck[0].id;
     key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Enter);
-    assert_ne!(app.run.deck[0].id, old);
-    assert_eq!(app.run.deck.len(), 12);
+    assert_ne!(app.session.run.deck[0].id, old);
+    assert_eq!(app.session.run.deck.len(), 12);
 }
 
 #[test]
@@ -6272,9 +6383,9 @@ fn following_the_light_starts_an_elite_fight() {
     use gloam_core::event_room::EventId;
     let mut app = at_event(EventId::LampInTheReeds);
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Combat);
+    assert_eq!(app.session.screen(), Screen::Combat);
     assert_eq!(
-        app.combat.as_ref().unwrap().kind,
+        app.session.combat.as_ref().unwrap().kind,
         gloam_core::rewards::RoomKind::Elite
     );
 }
@@ -6282,21 +6393,21 @@ fn following_the_light_starts_an_elite_fight() {
 #[test]
 fn event_rooms_are_on_the_map_and_in_the_legend() {
     let mut app = App::new(seed());
-    app.run.offers.clear();
-    let start = app.run.map.start_nodes()[0];
-    app.run.map.nodes[start].kind = gloam_core::map::NodeKind::Event;
+    app.session.run.offers.clear();
+    let start = app.session.run.map.start_nodes()[0];
+    app.session.run.map.nodes[start].kind = gloam_core::map::NodeKind::Event;
     let text = render(&mut app);
     assert!(text.contains("Event"), "{text}");
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Event);
+    assert_eq!(app.session.screen(), Screen::Event);
 }
 
 #[test]
 fn curses_are_dark_cards_that_cannot_be_played() {
     use gloam_core::card::{CardId, CardRef};
     let mut app = App::new(seed());
-    app.run.offers.clear();
-    app.run.deck.push(CardRef::new(CardId::Doubt));
+    app.session.run.offers.clear();
+    app.session.run.deck.push(CardRef::new(CardId::Doubt));
     ch(&mut app, 'd');
     let text = render(&mut app);
     assert!(text.contains("Doubt") && text.contains("Curse"), "{text}");
@@ -6310,18 +6421,18 @@ fn curses_are_dark_cards_that_cannot_be_played() {
 fn an_eternal_card_is_grayed_out_in_a_removal_picker() {
     use gloam_core::card::{CardId, CardRef};
     let mut app = App::new(seed());
-    app.run.offers.clear();
-    app.run.deck = vec![CardRef::new(CardId::Brand), CardRef::new(CardId::Cut)];
-    app.run.room = Some(gloam_core::run::Room::Rest);
-    app.picking = Some(gloam_tui::app::Pick::ShopRemoval);
+    app.session.run.offers.clear();
+    app.session.run.deck = vec![CardRef::new(CardId::Brand), CardRef::new(CardId::Cut)];
+    app.session.run.room = Some(gloam_core::run::Room::Rest);
+    app.session.picking = Some(gloam_middle::session::Pick::ShopRemoval);
     let text = render(&mut app);
     assert!(text.contains("Brand") && text.contains("Eternal"), "{text}");
     key(&mut app, KeyCode::Enter); // the Brand
     assert!(
-        app.pick_preview.is_none() && app.run.deck.len() == 2,
+        app.session.pick_preview.is_none() && app.session.run.deck.len() == 2,
         "refused"
     );
-    assert!(app.picking.is_some());
+    assert!(app.session.picking.is_some());
 }
 
 #[test]
@@ -6353,11 +6464,17 @@ fn the_exhaust_pile_only_shows_once_a_card_is_exhausted() {
     };
     assert_eq!(piles(&app), 2, "draw and discard");
     let uid = 900;
-    app.combat.as_mut().unwrap().combat.exhaust.push(Card {
-        uid,
-        id: CardId::Siphon,
-        upgraded: false,
-    });
+    app.session
+        .combat
+        .as_mut()
+        .unwrap()
+        .combat
+        .exhaust
+        .push(Card {
+            uid,
+            id: CardId::Siphon,
+            upgraded: false,
+        });
     let text = render(&mut app);
     assert!(
         text.contains(&format!("{} 1", gloam_tui::icons::EXHAUST)),
@@ -6377,7 +6494,7 @@ fn an_exhausted_card_leaves_an_ash_trail_then_lights_the_pile() {
     set_hand(&mut app, &[CardId::Siphon]);
     render(&mut app);
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.combat.as_ref().unwrap().combat.exhaust.len(), 1);
+    assert_eq!(app.session.combat.as_ref().unwrap().combat.exhaust.len(), 1);
 
     app.tick(400);
     let mut terminal = Terminal::new(TestBackend::new(W, H)).unwrap();
@@ -6469,13 +6586,22 @@ fn gray_event_options_say_what_you_get_when_looked_at() {
 fn a_gray_choice_from_an_event_opens_the_card_screen_and_can_be_set_aside() {
     use gloam_core::event_room::EventId;
     let mut app = at_event(EventId::TinkersCart);
-    let deck = app.run.deck.len();
+    let deck = app.session.run.deck.len();
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.run.gold, 99 - 60);
-    assert_eq!(app.screen(), Screen::Rewards);
+    assert_eq!(app.session.run.gold, 99 - 60);
+    assert_eq!(app.session.screen(), Screen::Rewards);
     key(&mut app, KeyCode::Enter); // opens the picker
     let text = render(&mut app);
-    for c in app.run.rewards.as_ref().unwrap().cards.as_ref().unwrap() {
+    for c in app
+        .session
+        .run
+        .rewards
+        .as_ref()
+        .unwrap()
+        .cards
+        .as_ref()
+        .unwrap()
+    {
         assert!(CardId::GRAY.contains(&c.id));
         assert!(
             text.contains(c.def().name),
@@ -6486,11 +6612,11 @@ fn a_gray_choice_from_an_event_opens_the_card_screen_and_can_be_set_aside() {
     key(&mut app, KeyCode::Esc); // back to the screen, then away
     key(&mut app, KeyCode::Esc);
     assert_eq!(
-        app.screen(),
+        app.session.screen(),
         Screen::Event,
         "the event's result, not a dead end"
     );
-    assert_eq!(app.run.deck.len(), deck);
+    assert_eq!(app.session.run.deck.len(), deck);
     let text = render(&mut app);
     assert!(
         text.contains("Choose a card") && text.contains("Continue"),
@@ -6499,14 +6625,14 @@ fn a_gray_choice_from_an_event_opens_the_card_screen_and_can_be_set_aside() {
 
     // Reopen it and take the first card; the event is still there to leave.
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Rewards);
+    assert_eq!(app.session.screen(), Screen::Rewards);
     key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.run.deck.len(), deck + 1);
-    assert!(CardId::GRAY.contains(&app.run.deck.last().unwrap().id));
-    assert_eq!(app.screen(), Screen::Event);
+    assert_eq!(app.session.run.deck.len(), deck + 1);
+    assert!(CardId::GRAY.contains(&app.session.run.deck.last().unwrap().id));
+    assert_eq!(app.session.screen(), Screen::Event);
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Map);
+    assert_eq!(app.session.screen(), Screen::Map);
 }
 
 #[test]
@@ -6515,14 +6641,14 @@ fn leaving_a_gray_choice_unclaimed_forfeits_it_on_the_way_out() {
     let mut app = at_event(EventId::LostAndFound);
     key(&mut app, KeyCode::Down); // dig deep
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Rewards);
+    assert_eq!(app.session.screen(), Screen::Rewards);
     key(&mut app, KeyCode::Esc);
-    assert_eq!(app.screen(), Screen::Event);
-    let deck = app.run.deck.len();
+    assert_eq!(app.session.screen(), Screen::Event);
+    let deck = app.session.run.deck.len();
     key(&mut app, KeyCode::Down); // Continue
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Map);
-    assert_eq!(app.run.deck.len(), deck);
+    assert_eq!(app.session.screen(), Screen::Map);
+    assert_eq!(app.session.run.deck.len(), deck);
 }
 
 #[test]
@@ -6531,7 +6657,7 @@ fn energy_on_its_way_shows_as_a_status() {
     let mut app = fight_against(&[gloam_core::enemy::EnemyKind::MireLeech]);
     let glyph = gloam_tui::icons::status_glyphs(Status::Energized);
     assert!(!render(&mut app).contains(&glyph));
-    let p = &mut app.combat.as_mut().unwrap().combat.player;
+    let p = &mut app.session.combat.as_mut().unwrap().combat.player;
     p.statuses.add(Status::Energized, 2);
     let text = render(&mut app);
     assert!(text.contains(&format!("{glyph} 2")), "{text}");
@@ -6545,7 +6671,7 @@ fn the_hand_shows_cut_costs() {
     render(&mut app);
     // Not the selected card: that one is drawn a row higher.
     let uid = {
-        let ui = app.combat.as_mut().unwrap();
+        let ui = app.session.combat.as_mut().unwrap();
         let selected = ui.selected;
         let c = &mut ui.combat;
         let at = (0..c.hand.len())
@@ -6574,7 +6700,7 @@ fn the_piles_show_cut_costs() {
     let mut app = fight_against(&[gloam_core::enemy::EnemyKind::MireLeech]);
     render(&mut app);
     {
-        let c = &mut app.combat.as_mut().unwrap().combat;
+        let c = &mut app.session.combat.as_mut().unwrap().combat;
         let at = c
             .hand
             .iter()
@@ -6600,7 +6726,7 @@ fn start_run_opens_a_dialog_to_choose_a_character() {
     let mut app = menu_app();
     render(&mut app);
     click_hit(&mut app, Hit::Choice(0));
-    assert_eq!(app.screen(), Screen::NewRun);
+    assert_eq!(app.session.screen(), Screen::NewRun);
     let text = render(&mut app);
     for needle in [
         "The Haunter",
@@ -6614,15 +6740,15 @@ fn start_run_opens_a_dialog_to_choose_a_character() {
     }
     // Pick the Keeper by clicking his portrait, then begin.
     click_hit(&mut app, Hit::CharPick(1));
-    assert_eq!(app.menu.character, Character::Keeper);
+    assert_eq!(app.session.menu.character, Character::Keeper);
     let text = render(&mut app);
     for needle in ["Keeper's Lantern", "2 a turn", "5× Singe", "Kindling"] {
         assert!(text.contains(needle), "{needle}\n{text}");
     }
     click_hit(&mut app, Hit::CharBegin);
-    assert_eq!(app.run.character, Character::Keeper);
-    assert_eq!(app.run.relics, vec![RelicId::KeepersLantern]);
-    assert_eq!(app.run.deck.len(), 12);
+    assert_eq!(app.session.run.character, Character::Keeper);
+    assert_eq!(app.session.run.relics, vec![RelicId::KeepersLantern]);
+    assert_eq!(app.session.run.deck.len(), 12);
 }
 
 #[test]
@@ -6652,7 +6778,7 @@ fn witch_can_grow_mush_and_charge_his_attack_with_spore_from_the_picker() {
     let text = render(&mut app);
     assert!(text.contains("Tin Terrarium") && text.contains("4× Stem") && text.contains("64"));
     click_hit(&mut app, Hit::CharBegin);
-    assert_eq!(app.run.character, Character::Witch);
+    assert_eq!(app.session.run.character, Character::Witch);
     into_fight(&mut app);
     assert!(render(&mut app).contains("Mush 5/5"));
     set_hand(
@@ -6670,7 +6796,7 @@ fn witch_can_grow_mush_and_charge_his_attack_with_spore_from_the_picker() {
     ch(&mut app, '1');
     key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Enter);
-    let ui = app.combat.as_mut().unwrap();
+    let ui = app.session.combat.as_mut().unwrap();
     assert_eq!(
         ui.combat.enemies[0]
             .statuses
@@ -6680,7 +6806,7 @@ fn witch_can_grow_mush_and_charge_his_attack_with_spore_from_the_picker() {
     ui.play(0);
     assert_eq!(ui.target_preview(0), Some((12, 10, 1)));
     key(&mut app, KeyCode::Enter);
-    let ui = app.combat.as_ref().unwrap();
+    let ui = app.session.combat.as_ref().unwrap();
     assert_eq!(
         ui.combat.enemies[0]
             .statuses
@@ -6701,7 +6827,7 @@ fn deep_roots_shows_as_a_status_with_its_uses_until_it_saves_mush() {
     click_hit(&mut app, Hit::CharBegin);
     into_fight(&mut app);
     set_hand(&mut app, &[CardId::DeepRoots]);
-    app.combat.as_mut().unwrap().combat.hand[0].upgraded = true;
+    app.session.combat.as_mut().unwrap().combat.hand[0].upgraded = true;
     key(&mut app, KeyCode::Enter);
     settle(&mut app);
     let glyph = gloam_tui::icons::status_glyphs(Status::DeepRoots);
@@ -6714,13 +6840,19 @@ fn deep_roots_shows_as_a_status_with_its_uses_until_it_saves_mush() {
         text.contains("Deep Roots 2") && text.contains("Uses left: 2"),
         "{text}"
     );
-    app.combat.as_mut().unwrap().combat.enemies.truncate(1);
+    app.session
+        .combat
+        .as_mut()
+        .unwrap()
+        .combat
+        .enemies
+        .truncate(1);
     for left in [1, 0] {
-        let c = &mut app.combat.as_mut().unwrap().combat;
+        let c = &mut app.session.combat.as_mut().unwrap().combat;
         c.enemies[0].intent = gloam_core::enemy::mire_leech::BITE;
         ch(&mut app, 'e');
         settle(&mut app);
-        let c = &app.combat.as_ref().unwrap().combat;
+        let c = &app.session.combat.as_ref().unwrap().combat;
         assert_eq!(c.player.statuses.get(Status::DeepRoots), left);
         assert!(c.mush().is_some(), "he was saved, not killed");
         if left == 1 {
@@ -6740,31 +6872,31 @@ fn the_start_run_dialog_works_from_the_keyboard() {
     use gloam_core::character::Character;
     let mut app = menu_app();
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.mode, Mode::NewRun);
+    assert_eq!(app.session.mode, Mode::NewRun);
     key(&mut app, KeyCode::Right);
-    assert_eq!(app.menu.character, Character::Keeper);
+    assert_eq!(app.session.menu.character, Character::Keeper);
     key(&mut app, KeyCode::Right);
-    assert_eq!(app.menu.character, Character::Witch);
+    assert_eq!(app.session.menu.character, Character::Witch);
     key(&mut app, KeyCode::Right);
-    assert_eq!(app.menu.character, Character::Haunter);
+    assert_eq!(app.session.menu.character, Character::Haunter);
     key(&mut app, KeyCode::Left);
-    assert_eq!(app.menu.character, Character::Witch);
+    assert_eq!(app.session.menu.character, Character::Witch);
     key(&mut app, KeyCode::Left);
-    assert_eq!(app.menu.character, Character::Keeper);
+    assert_eq!(app.session.menu.character, Character::Keeper);
     // The seed can be edited here; Esc then backs out, and the choice stays.
     ch(&mut app, 'e');
     type_text(&mut app, "7qmx2pak");
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.menu.seed.to_string(), "7QMX-2PAK");
-    assert_eq!(app.mode, Mode::NewRun);
+    assert_eq!(app.session.menu.seed.to_string(), "7QMX-2PAK");
+    assert_eq!(app.session.mode, Mode::NewRun);
     key(&mut app, KeyCode::Esc);
-    assert_eq!(app.mode, Mode::Menu);
+    assert_eq!(app.session.mode, Mode::Menu);
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.menu.character, Character::Keeper);
+    assert_eq!(app.session.menu.character, Character::Keeper);
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.mode, Mode::Run);
-    assert_eq!(app.run.character, Character::Keeper);
-    assert_eq!(app.run.seed.to_string(), "7QMX-2PAK");
+    assert_eq!(app.session.mode, Mode::Run);
+    assert_eq!(app.session.run.character, Character::Keeper);
+    assert_eq!(app.session.run.seed.to_string(), "7QMX-2PAK");
 }
 
 #[test]
@@ -6780,7 +6912,7 @@ fn every_ancient_fills_the_screen_with_a_picture_and_lays_the_offers_over_it() {
     use gloam_core::ancient::Ancient;
     for who in Ancient::ALL {
         let mut app = App::new(seed());
-        app.run.ancient = who;
+        app.session.run.ancient = who;
         let text = render(&mut app);
         let lines: Vec<&str> = text.lines().collect();
         // The picture is most of the height and a good part of the width.
@@ -6790,7 +6922,7 @@ fn every_ancient_fills_the_screen_with_a_picture_and_lays_the_offers_over_it() {
             "{who:?}: {art_rows} rows of picture\n{text}"
         );
         assert!(
-            text.contains(who.name()) && text.contains(who.greeting(app.run.character)),
+            text.contains(who.name()) && text.contains(who.greeting(app.session.run.character)),
             "{text}"
         );
         // The offers sit over its bottom: every offer's name is under some picture.
@@ -6814,11 +6946,11 @@ fn every_ancient_fills_the_screen_with_a_picture_and_lays_the_offers_over_it() {
 fn clicking_an_offer_on_the_ancients_screen_takes_it() {
     let mut app = App::new(seed());
     render(&mut app);
-    let gold = app.run.gold;
-    let first = app.entries()[0].detail.clone();
+    let gold = app.session.run.gold;
+    let first = app.session.entries()[0].detail.clone();
     click_hit(&mut app, Hit::Choice(0));
-    assert!(app.run.offers.is_empty(), "{first}");
-    assert_ne!(app.screen(), Screen::Ancient);
+    assert!(app.session.run.offers.is_empty(), "{first}");
+    assert_ne!(app.session.screen(), Screen::Ancient);
     let _ = gold;
 }
 
@@ -6830,8 +6962,8 @@ fn the_ancients_speak_differently_to_each_character() {
         let mut said = Vec::new();
         for ch in Character::ALL {
             let mut app = App::new(seed());
-            app.run = gloam_core::run::Run::with_character(seed(), ch);
-            app.run.ancient = who;
+            app.session.run = gloam_core::run::Run::with_character(seed(), ch);
+            app.session.run.ancient = who;
             let text = render(&mut app);
             assert!(text.contains(who.greeting(ch)), "{who:?} to {ch:?}\n{text}");
             assert!(text.contains(who.prompt(ch)), "{who:?} to {ch:?}\n{text}");
@@ -6845,19 +6977,19 @@ fn the_ancients_speak_differently_to_each_character() {
 fn the_ancient_plants_their_staff_before_the_offer_is_taken() {
     let mut app = App::new(seed());
     app.set_anim_speed(AnimSpeed::Normal);
-    assert_eq!(app.screen(), Screen::Ancient);
+    assert_eq!(app.session.screen(), Screen::Ancient);
     assert!(app.animating(), "the ancient is always moving a little");
     render(&mut app);
     key(&mut app, KeyCode::Enter);
     // Not yet: the staff comes down first.
-    assert_eq!(app.screen(), Screen::Ancient);
-    assert!(!app.run.offers.is_empty());
+    assert_eq!(app.session.screen(), Screen::Ancient);
+    assert!(!app.session.run.offers.is_empty());
     app.tick(200);
     let during = render(&mut app);
-    assert_eq!(app.screen(), Screen::Ancient, "{during}");
+    assert_eq!(app.session.screen(), Screen::Ancient, "{during}");
     app.tick(view::PLANT_MS);
-    assert_ne!(app.screen(), Screen::Ancient);
-    assert!(app.run.offers.is_empty());
+    assert_ne!(app.session.screen(), Screen::Ancient);
+    assert!(app.session.run.offers.is_empty());
 }
 
 #[test]
@@ -6865,9 +6997,12 @@ fn any_key_cuts_the_staff_short_and_only_does_that() {
     let mut app = App::new(seed());
     app.set_anim_speed(AnimSpeed::Normal);
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Ancient);
+    assert_eq!(app.session.screen(), Screen::Ancient);
     key(&mut app, KeyCode::Char(' '));
-    assert!(app.run.offers.is_empty(), "the offer was taken at once");
+    assert!(
+        app.session.run.offers.is_empty(),
+        "the offer was taken at once"
+    );
     assert!(app.flourish.is_none());
 }
 
@@ -6880,7 +7015,7 @@ fn with_animations_off_the_offer_is_taken_at_once_and_the_picture_is_still() {
     assert_eq!(a, b, "nothing moves when animations are off");
     assert!(!app.animating());
     key(&mut app, KeyCode::Enter);
-    assert_ne!(app.screen(), Screen::Ancient);
+    assert_ne!(app.session.screen(), Screen::Ancient);
 }
 
 #[test]
@@ -6895,15 +7030,15 @@ fn the_ancient_screen_changes_as_time_passes_when_animations_are_on() {
 
 /// A main menu that has a run to continue.
 fn menu_with_saved_run() -> App {
-    use gloam_tui::app::SaveOp;
+    use gloam_middle::session::SaveOp;
     let mut a = App::new(seed());
     into_fight(&mut a);
-    let saved = match a.pending_save.take() {
+    let saved = match a.session.pending_save.take() {
         Some(SaveOp::Write(s)) => *s,
         other => panic!("{other:?}"),
     };
     let mut b = App::main_menu(Seed::from_bits(99));
-    b.resume = Some(saved);
+    b.session.resume = Some(saved);
     b
 }
 
@@ -6912,8 +7047,8 @@ fn starting_a_new_run_over_a_saved_one_asks_first() {
     let mut app = menu_with_saved_run();
     key(&mut app, KeyCode::Down); // Start new run
     key(&mut app, KeyCode::Enter);
-    assert!(app.confirm_new);
-    assert_eq!(app.mode, Mode::Menu, "nothing happens yet");
+    assert!(app.session.confirm_new);
+    assert_eq!(app.session.mode, Mode::Menu, "nothing happens yet");
     let text = render(&mut app);
     assert!(text.contains("Are you sure"), "{text}");
     assert!(text.contains("will be lost"), "{text}");
@@ -6921,19 +7056,23 @@ fn starting_a_new_run_over_a_saved_one_asks_first() {
     // Enter on the default, Esc and n all keep the run.
     for cancel in [KeyCode::Enter, KeyCode::Esc, KeyCode::Char('n')] {
         key(&mut app, cancel);
-        assert!(!app.confirm_new && app.mode == Mode::Menu && app.resume.is_some());
+        assert!(
+            !app.session.confirm_new
+                && app.session.mode == Mode::Menu
+                && app.session.resume.is_some()
+        );
         key(&mut app, KeyCode::Enter);
-        assert!(app.confirm_new, "{cancel:?}");
+        assert!(app.session.confirm_new, "{cancel:?}");
     }
     // Other keys do nothing while asking, not even quit.
     ch(&mut app, 'x');
     key(&mut app, KeyCode::Down);
-    assert!(app.confirm_new && !app.quit);
+    assert!(app.session.confirm_new && !app.session.quit);
     ch(&mut app, 'y');
-    assert!(!app.confirm_new);
-    assert_eq!(app.mode, Mode::NewRun);
+    assert!(!app.session.confirm_new);
+    assert_eq!(app.session.mode, Mode::NewRun);
     assert!(
-        app.resume.is_some(),
+        app.session.resume.is_some(),
         "the save is only replaced when the run begins"
     );
 }
@@ -6946,35 +7085,35 @@ fn the_new_run_question_can_be_answered_with_the_arrows_or_the_mouse() {
     key(&mut app, KeyCode::Left);
     assert_eq!(app.confirm_sel, ConfirmSel::Yes);
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.mode, Mode::NewRun);
+    assert_eq!(app.session.mode, Mode::NewRun);
 
     let mut app = menu_with_saved_run();
     render(&mut app);
     click_hit(&mut app, Hit::Choice(1));
-    assert!(app.confirm_new);
+    assert!(app.session.confirm_new);
     render(&mut app);
     click_hit(&mut app, Hit::ConfirmNo);
-    assert!(!app.confirm_new && app.mode == Mode::Menu);
+    assert!(!app.session.confirm_new && app.session.mode == Mode::Menu);
     click_hit(&mut app, Hit::Choice(1));
     render(&mut app);
     // Clicking away is a no.
     click(&mut app, 2, 2);
-    assert!(!app.confirm_new && app.mode == Mode::Menu);
+    assert!(!app.session.confirm_new && app.session.mode == Mode::Menu);
     click_hit(&mut app, Hit::Choice(1));
     render(&mut app);
     click_hit(&mut app, Hit::ConfirmYes);
-    assert_eq!(app.mode, Mode::NewRun);
+    assert_eq!(app.session.mode, Mode::NewRun);
 }
 
 #[test]
 fn continuing_and_a_first_run_ask_nothing() {
     let mut app = menu_with_saved_run();
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Combat);
+    assert_eq!(app.session.screen(), Screen::Combat);
     let mut app = menu_app();
     key(&mut app, KeyCode::Enter);
-    assert!(!app.confirm_new);
-    assert_eq!(app.mode, Mode::NewRun);
+    assert!(!app.session.confirm_new);
+    assert_eq!(app.session.mode, Mode::NewRun);
 }
 
 #[test]
@@ -7050,7 +7189,7 @@ fn the_relic_list_filters_by_rarity_and_ancient() {
     let mut app = App::main_menu(seed());
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '2');
     let text = render(&mut app);
     assert!(
@@ -7098,7 +7237,7 @@ fn a_box_can_also_keep_things_out() {
     let mut app = App::main_menu(seed());
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '2');
     let all = app.library_len();
     // Starter relics: in, then out, then off again.
@@ -7117,7 +7256,7 @@ fn the_filter_column_works_with_the_mouse() {
     let mut app = App::main_menu(seed());
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     let all = app.library_len();
     render(&mut app);
     // The sixth item is the first Type box (five sort buttons come first).
@@ -7145,7 +7284,7 @@ fn the_keys_move_between_the_list_and_the_filter_column() {
     let mut app = App::main_menu(seed());
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     // Left from the first card goes to the filters; right comes back.
     key(&mut app, KeyCode::Left);
     assert_eq!(app.library.focus, LibFocus::Filters);
@@ -7174,7 +7313,7 @@ fn the_enemy_list_filters_by_place_and_tier_and_says_where_they_live() {
     let mut app = App::main_menu(seed());
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '3');
     let text = render(&mut app);
     assert!(
@@ -7233,8 +7372,9 @@ fn every_screen_shows_the_version_and_commit() {
 fn a_chest_opens_straight_onto_its_relic() {
     use gloam_core::map::NodeKind;
     let mut app = App::new(seed());
-    app.run.offers.clear();
+    app.session.run.offers.clear();
     let chest = app
+        .session
         .run
         .map
         .nodes
@@ -7242,27 +7382,29 @@ fn a_chest_opens_straight_onto_its_relic() {
         .position(|n| n.kind == NodeKind::Treasure)
         .expect("a treasure floor");
     let below = app
+        .session
         .run
         .map
         .nodes
         .iter()
         .position(|n| n.next.contains(&chest))
         .expect("a way in");
-    app.run.position = Some(below);
-    assert_eq!(app.screen(), Screen::Map);
+    app.session.run.position = Some(below);
+    assert_eq!(app.session.screen(), Screen::Map);
     app.cursor = app
+        .session
         .available_nodes()
         .iter()
         .position(|&n| n == chest)
         .unwrap();
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Rewards);
+    assert_eq!(app.session.screen(), Screen::Rewards);
     let text = render(&mut app);
     assert!(text.contains("A chest") && text.contains("Relic"), "{text}");
     assert!(!text.contains("Spoils"), "{text}");
-    let relics = app.run.relics.len();
+    let relics = app.session.run.relics.len();
     key(&mut app, KeyCode::Enter); // take it
-    assert_eq!(app.run.relics.len(), relics + 1);
+    assert_eq!(app.session.run.relics.len(), relics + 1);
 }
 
 #[test]
@@ -7270,7 +7412,7 @@ fn c_opens_the_combat_log_and_it_scrolls() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     {
-        let ui = app.combat.as_mut().unwrap();
+        let ui = app.session.combat.as_mut().unwrap();
         ui.log = (1..=120).map(|i| format!("Entry number {i}.")).collect();
     }
     let text = render(&mut app);
@@ -7346,7 +7488,7 @@ fn the_incense_tab_lists_every_incense_and_filters_them() {
     let mut app = App::main_menu(seed());
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '6');
     assert_eq!(app.library.tab, LibTab::Incense);
     assert_eq!(app.library_len(), IncenseId::ALL.len());
@@ -7384,11 +7526,11 @@ fn the_incense_tab_lists_every_incense_and_filters_them() {
 
 #[test]
 fn the_effects_tab_explains_every_status_and_card_word() {
-    use gloam_tui::libview::EffectItem;
+    use gloam_middle::library::EffectItem;
     let mut app = App::main_menu(seed());
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '7');
     assert_eq!(app.library.tab, LibTab::Effects);
     let all = EffectItem::all();
@@ -7421,7 +7563,7 @@ fn the_effects_tab_explains_every_status_and_card_word() {
     assert!(
         app.library_effects()
             .iter()
-            .all(|e| e.kind() == gloam_tui::libview::EffectKind::Debuff)
+            .all(|e| e.kind() == gloam_middle::library::EffectKind::Debuff)
     );
     let text = render(&mut app);
     assert!(text.contains("Debuff") && text.contains("Weak"), "{text}");
@@ -7433,7 +7575,7 @@ fn every_filter_label_fits_in_the_filter_column() {
     let mut app = App::main_menu(seed());
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Library);
+    assert_eq!(app.session.screen(), Screen::Library);
     for tab in ['1', '2', '3', '6', '7'] {
         ch(&mut app, tab);
         let groups = app.lib_filters().unwrap().groups();
@@ -7470,11 +7612,13 @@ fn every_filter_label_fits_in_the_filter_column() {
 use gloam_core::card::CardRef;
 use gloam_core::quick_shop::{Offer, OfferKind, QuickShop};
 use gloam_core::run::{Room, RunMode};
-use gloam_tui::app::{Choice, Pick};
+use gloam_middle::command::Command;
+use gloam_middle::session::Pick;
 
 /// Choose the entry with `choice` from the current list.
-fn choose(app: &mut App, choice: Choice) {
+fn choose(app: &mut App, choice: Command) {
     let at = app
+        .session
         .entries()
         .iter()
         .position(|e| e.choice == choice)
@@ -7486,10 +7630,10 @@ fn choose(app: &mut App, choice: Choice) {
 /// A Quick Play run started from the title, past the ancient, on the card pool.
 fn quick_app() -> App {
     let mut app = App::main_menu(seed());
-    choose(&mut app, Choice::QuickPlay);
-    assert_eq!(app.mode, Mode::NewRun);
+    choose(&mut app, Command::QuickPlay);
+    assert_eq!(app.session.mode, Mode::NewRun);
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.screen(), Screen::Ancient);
+    assert_eq!(app.session.screen(), Screen::Ancient);
     key(&mut app, KeyCode::Enter); // first boon
     app.tick(view::PLANT_MS);
     app
@@ -7514,54 +7658,54 @@ fn quick_play_starts_from_the_title() {
     let mut app = App::main_menu(seed());
     let text = render(&mut app);
     assert!(text.contains("Quick Play"), "{text}");
-    choose(&mut app, Choice::QuickPlay);
-    assert_eq!(app.mode, Mode::NewRun);
+    choose(&mut app, Command::QuickPlay);
+    assert_eq!(app.session.mode, Mode::NewRun);
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.run.mode, RunMode::Quick);
-    assert_eq!(app.run.seed, seed());
-    assert_eq!(app.screen(), Screen::Ancient);
+    assert_eq!(app.session.run.mode, RunMode::Quick);
+    assert_eq!(app.session.run.seed, seed());
+    assert_eq!(app.session.screen(), Screen::Ancient);
     // The plain start still plays a normal run.
     let mut normal = App::main_menu(seed());
-    choose(&mut normal, Choice::StartRun);
+    choose(&mut normal, Command::StartRun);
     key(&mut normal, KeyCode::Enter);
-    assert_eq!(normal.run.mode, RunMode::Normal);
+    assert_eq!(normal.session.run.mode, RunMode::Normal);
 }
 
 #[test]
 fn the_pool_toggles_up_to_three_and_confirms() {
     let mut app = quick_app();
-    assert_eq!(app.screen(), Screen::QuickPool);
-    let entries = app.entries();
+    assert_eq!(app.session.screen(), Screen::QuickPool);
+    let entries = app.session.entries();
     assert_eq!(entries.len(), 21, "20 cards and Confirm");
-    assert_eq!(entries[20].choice, Choice::PoolConfirm);
-    let pool = app.run.quick_pool.clone();
+    assert_eq!(entries[20].choice, Command::PoolConfirm);
+    let pool = app.session.run.quick_pool.clone();
     let text = render(&mut app);
     assert!(text.contains("Take up to 3 (0 selected)"), "{text}");
     for i in 0..3 {
-        choose(&mut app, Choice::PoolToggle(i));
+        choose(&mut app, Command::PoolToggle(i));
     }
-    assert_eq!(app.quick_selected, vec![0, 1, 2]);
+    assert_eq!(app.session.quick_selected, vec![0, 1, 2]);
     assert!(render(&mut app).contains("Take up to 3 (3 selected)"));
     // A fourth does nothing, and a second press deselects.
-    choose(&mut app, Choice::PoolToggle(3));
-    assert_eq!(app.quick_selected, vec![0, 1, 2]);
-    choose(&mut app, Choice::PoolToggle(0));
-    assert_eq!(app.quick_selected, vec![1, 2]);
-    let deck = app.run.deck.len();
-    choose(&mut app, Choice::PoolConfirm);
-    assert_eq!(app.run.deck.len(), deck + 2);
-    assert_eq!(app.run.deck[deck].id, pool[1]);
-    assert_eq!(app.run.deck[deck + 1].id, pool[2]);
-    assert!(app.quick_selected.is_empty());
-    assert_eq!(app.screen(), Screen::Map);
+    choose(&mut app, Command::PoolToggle(3));
+    assert_eq!(app.session.quick_selected, vec![0, 1, 2]);
+    choose(&mut app, Command::PoolToggle(0));
+    assert_eq!(app.session.quick_selected, vec![1, 2]);
+    let deck = app.session.run.deck.len();
+    choose(&mut app, Command::PoolConfirm);
+    assert_eq!(app.session.run.deck.len(), deck + 2);
+    assert_eq!(app.session.run.deck[deck].id, pool[1]);
+    assert_eq!(app.session.run.deck[deck + 1].id, pool[2]);
+    assert!(app.session.quick_selected.is_empty());
+    assert_eq!(app.session.screen(), Screen::Map);
 }
 
 #[test]
 fn the_pool_draws_20_cards_in_a_grid_at_150x40() {
     let mut app = quick_app();
-    assert_eq!(app.screen(), Screen::QuickPool);
+    assert_eq!(app.session.screen(), Screen::QuickPool);
     let text = render_at(&mut app, 150, 40);
-    for id in app.run.quick_pool.clone() {
+    for id in app.session.run.quick_pool.clone() {
         let name = CardRef::from(id).def().display_name();
         assert!(text.contains(&name), "missing {name}\n{text}");
     }
@@ -7589,28 +7733,28 @@ fn clicking_a_pool_card_selects_it_and_again_deselects() {
     let mut app = quick_app();
     render(&mut app);
     click_hit(&mut app, Hit::PoolCard(4));
-    assert_eq!(app.quick_selected, vec![4]);
+    assert_eq!(app.session.quick_selected, vec![4]);
     assert!(render(&mut app).contains("Take up to 3 (1 selected)"));
     click_hit(&mut app, Hit::PoolCard(4));
-    assert!(app.quick_selected.is_empty());
+    assert!(app.session.quick_selected.is_empty());
 }
 
 #[test]
 fn a_fourth_click_does_nothing_and_confirm_takes_the_selected_cards() {
     let mut app = quick_app();
-    let pool = app.run.quick_pool.clone();
-    let deck = app.run.deck.len();
+    let pool = app.session.run.quick_pool.clone();
+    let deck = app.session.run.deck.len();
     render(&mut app);
     for i in [2, 7, 11, 15] {
         click_hit(&mut app, Hit::PoolCard(i));
     }
-    assert_eq!(app.quick_selected, vec![2, 7, 11]);
+    assert_eq!(app.session.quick_selected, vec![2, 7, 11]);
     render(&mut app);
     click_hit(&mut app, Hit::PoolConfirm);
-    assert_eq!(app.run.deck.len(), deck + 3);
-    assert_eq!(app.run.deck[deck].id, pool[2]);
-    assert_eq!(app.run.deck[deck + 2].id, pool[11]);
-    assert_eq!(app.screen(), Screen::Map);
+    assert_eq!(app.session.run.deck.len(), deck + 3);
+    assert_eq!(app.session.run.deck[deck].id, pool[2]);
+    assert_eq!(app.session.run.deck[deck + 2].id, pool[11]);
+    assert_eq!(app.session.screen(), Screen::Map);
 }
 
 #[test]
@@ -7625,23 +7769,23 @@ fn the_pool_grid_moves_by_card_and_row_with_the_arrows() {
     key(&mut app, KeyCode::Up);
     assert_eq!(app.cursor, 0);
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.quick_selected, vec![0]);
+    assert_eq!(app.session.quick_selected, vec![0]);
 }
 
 #[test]
 fn the_pool_confirms_with_nothing_taken() {
     let mut app = quick_app();
-    let deck = app.run.deck.len();
-    choose(&mut app, Choice::PoolConfirm);
-    assert_eq!(app.run.deck.len(), deck);
-    assert_eq!(app.screen(), Screen::Map);
+    let deck = app.session.run.deck.len();
+    choose(&mut app, Command::PoolConfirm);
+    assert_eq!(app.session.run.deck.len(), deck);
+    assert_eq!(app.session.screen(), Screen::Map);
 }
 
 #[test]
 fn the_quick_shop_shows_its_offers_and_takes_three() {
     let mut app = quick_app();
-    choose(&mut app, Choice::PoolConfirm);
-    let card = app.run.deck[0];
+    choose(&mut app, Command::PoolConfirm);
+    let card = app.session.run.deck[0];
     let kinds = [
         OfferKind::Heal,
         OfferKind::Vitality,
@@ -7650,84 +7794,84 @@ fn the_quick_shop_shows_its_offers_and_takes_three() {
         OfferKind::Removal,
         OfferKind::TwoCards,
     ];
-    app.run.room = Some(Room::QuickShop(QuickShop {
+    app.session.run.room = Some(Room::QuickShop(QuickShop {
         offers: kinds.iter().map(|k| offer(*k, card)).collect(),
         taken: 0,
     }));
-    assert_eq!(app.screen(), Screen::QuickShop);
-    let entries = app.entries();
+    assert_eq!(app.session.screen(), Screen::QuickShop);
+    let entries = app.session.entries();
     assert_eq!(entries.len(), 7, "six offers and Leave");
-    assert_eq!(entries[6].choice, Choice::Leave);
+    assert_eq!(entries[6].choice, Command::Leave);
     let text = render(&mut app);
     for k in kinds {
         assert!(text.contains(k.name()), "{} missing\n{text}", k.name());
     }
 
-    let max = app.run.max_hp;
-    choose(&mut app, Choice::TakeOffer(1)); // Vitality
-    assert_eq!(app.run.max_hp, max + 8);
+    let max = app.session.run.max_hp;
+    choose(&mut app, Command::TakeOffer(1)); // Vitality
+    assert_eq!(app.session.run.max_hp, max + 8);
     assert!(render(&mut app).contains("TAKEN"));
     // Taking it again is refused.
-    choose(&mut app, Choice::TakeOffer(1));
-    assert_eq!(app.run.max_hp, max + 8);
+    choose(&mut app, Command::TakeOffer(1));
+    assert_eq!(app.session.run.max_hp, max + 8);
 
     // Removal asks for a card of the deck, and Back spends nothing.
-    let deck = app.run.deck.len();
-    choose(&mut app, Choice::TakeOffer(4));
-    assert_eq!(app.picking, Some(Pick::QuickOffer(4)));
+    let deck = app.session.run.deck.len();
+    choose(&mut app, Command::TakeOffer(4));
+    assert_eq!(app.session.picking, Some(Pick::QuickOffer(4)));
     assert_eq!(
-        app.pick_kind(),
+        app.session.pick_kind(),
         Some(gloam_core::event_room::PickKind::Remove)
     );
-    choose(&mut app, Choice::BackFromPick);
-    assert!(app.picking.is_none());
-    assert_eq!(app.run.deck.len(), deck);
-    choose(&mut app, Choice::TakeOffer(4));
-    choose(&mut app, Choice::Pick(0));
-    assert_eq!(app.run.deck.len(), deck - 1);
-    assert_eq!(app.screen(), Screen::QuickShop);
+    choose(&mut app, Command::BackFromPick);
+    assert!(app.session.picking.is_none());
+    assert_eq!(app.session.run.deck.len(), deck);
+    choose(&mut app, Command::TakeOffer(4));
+    choose(&mut app, Command::Pick(0));
+    assert_eq!(app.session.run.deck.len(), deck - 1);
+    assert_eq!(app.session.screen(), Screen::QuickShop);
 
-    choose(&mut app, Choice::TakeOffer(0)); // Heal: the third
-    assert_eq!(app.run.hp, app.run.max_hp);
+    choose(&mut app, Command::TakeOffer(0)); // Heal: the third
+    assert_eq!(app.session.run.hp, app.session.run.max_hp);
     // A fourth is refused, with a word about it.
-    app.notice = None;
-    let deck = app.run.deck.len();
-    choose(&mut app, Choice::TakeOffer(5));
-    assert!(app.notice.is_some());
-    assert_eq!(app.run.deck.len(), deck);
+    app.session.notice = None;
+    let deck = app.session.run.deck.len();
+    choose(&mut app, Command::TakeOffer(5));
+    assert!(app.session.notice.is_some());
+    assert_eq!(app.session.run.deck.len(), deck);
 
     // Leaving still works after the third pick.
-    choose(&mut app, Choice::Leave);
-    assert_eq!(app.screen(), Screen::Map);
+    choose(&mut app, Command::Leave);
+    assert_eq!(app.session.screen(), Screen::Map);
 }
 
 #[test]
 fn the_rare_card_offer_opens_the_rewards_and_comes_back_to_the_shop() {
     let mut app = quick_app();
-    choose(&mut app, Choice::PoolConfirm);
-    let card = app.run.deck[0];
-    app.run.room = Some(Room::QuickShop(QuickShop {
+    choose(&mut app, Command::PoolConfirm);
+    let card = app.session.run.deck[0];
+    app.session.run.room = Some(Room::QuickShop(QuickShop {
         offers: vec![offer(OfferKind::RareCards, card)],
         taken: 0,
     }));
-    if let Some(Room::QuickShop(shop)) = &mut app.run.room {
+    if let Some(Room::QuickShop(shop)) = &mut app.session.run.room {
         shop.offers[0].cards = vec![card];
     }
-    choose(&mut app, Choice::TakeOffer(0));
-    assert_eq!(app.screen(), Screen::Rewards);
-    choose(&mut app, Choice::RewardCards);
-    choose(&mut app, Choice::RewardCard(0));
-    assert_eq!(app.screen(), Screen::QuickShop);
+    choose(&mut app, Command::TakeOffer(0));
+    assert_eq!(app.session.screen(), Screen::Rewards);
+    choose(&mut app, Command::RewardCards);
+    choose(&mut app, Command::RewardCard(0));
+    assert_eq!(app.session.screen(), Screen::QuickShop);
 }
 
 #[test]
 fn the_quick_map_has_eight_nodes_and_fits_150x40() {
     let mut app = quick_app();
-    choose(&mut app, Choice::PoolConfirm);
-    assert_eq!(app.screen(), Screen::Map);
+    choose(&mut app, Command::PoolConfirm);
+    assert_eq!(app.session.screen(), Screen::Map);
     let text = render_at(&mut app, 150, 40);
     assert!(text.contains("Floor 0/7"), "{text}");
-    let map = &app.run.map;
+    let map = &app.session.run.map;
     assert_eq!(map.nodes.len(), 8);
     for node in &map.nodes {
         if node.kind == gloam_core::map::NodeKind::Boss {
@@ -7746,25 +7890,25 @@ fn the_quick_map_has_eight_nodes_and_fits_150x40() {
 
 #[test]
 fn a_quick_run_resumes_from_a_save_mid_pool() {
-    use gloam_tui::app::SaveOp;
+    use gloam_middle::session::SaveOp;
     let mut a = quick_app();
-    choose(&mut a, Choice::PoolToggle(4));
-    let pool = a.run.quick_pool.clone();
-    let saved = match a.pending_save.take() {
+    choose(&mut a, Command::PoolToggle(4));
+    let pool = a.session.run.quick_pool.clone();
+    let saved = match a.session.pending_save.take() {
         Some(SaveOp::Write(s)) => *s,
         other => panic!("{other:?}"),
     };
-    let saved: gloam_tui::store::SavedRun =
+    let saved: gloam_middle::save::SavedRun =
         serde_json::from_str(&serde_json::to_string(&saved).unwrap()).unwrap();
     let mut b = App::main_menu(Seed::from_bits(99));
-    b.resume = Some(saved);
-    choose(&mut b, Choice::Continue);
-    assert_eq!(b.run.mode, RunMode::Quick);
-    assert_eq!(b.screen(), Screen::QuickPool);
-    assert_eq!(b.run.quick_pool, pool);
-    assert!(b.quick_selected.is_empty());
-    choose(&mut b, Choice::PoolConfirm);
-    assert_eq!(b.screen(), Screen::Map);
+    b.session.resume = Some(saved);
+    choose(&mut b, Command::Continue);
+    assert_eq!(b.session.run.mode, RunMode::Quick);
+    assert_eq!(b.session.screen(), Screen::QuickPool);
+    assert_eq!(b.session.run.quick_pool, pool);
+    assert!(b.session.quick_selected.is_empty());
+    choose(&mut b, Command::PoolConfirm);
+    assert_eq!(b.session.screen(), Screen::Map);
 }
 
 // ---- quick play: the final fixes -------------------------------------------
@@ -7785,13 +7929,13 @@ fn top_bar(text: &str) -> String {
 #[test]
 fn quick_play_hides_gold_from_the_status_bar_and_normal_keeps_it() {
     let mut quick = quick_app();
-    choose(&mut quick, Choice::PoolConfirm);
-    assert_eq!(quick.screen(), Screen::Map);
+    choose(&mut quick, Command::PoolConfirm);
+    assert_eq!(quick.session.screen(), Screen::Map);
     let bar = top_bar(&render(&mut quick));
     assert!(!bar.to_lowercase().contains("gold"), "{bar}");
     assert!(bar.contains("HP"), "{bar}");
     let mut normal = App::new(seed());
-    normal.run.offers.clear();
+    normal.session.run.offers.clear();
     let bar = top_bar(&render(&mut normal));
     assert!(bar.contains("Gold"), "{bar}");
 }
@@ -7799,9 +7943,9 @@ fn quick_play_hides_gold_from_the_status_bar_and_normal_keeps_it() {
 #[test]
 fn quick_play_spoils_show_no_gold() {
     let mut quick = quick_app();
-    choose(&mut quick, Choice::PoolConfirm);
-    let card = quick.run.deck[0].id;
-    quick.run.rewards = Some(gloam_core::rewards::Rewards {
+    choose(&mut quick, Command::PoolConfirm);
+    let card = quick.session.run.deck[0].id;
+    quick.session.run.rewards = Some(gloam_core::rewards::Rewards {
         gold: None,
         cards: Some(vec![CardRef::from(card)]),
         extra_cards: None,
@@ -7809,8 +7953,8 @@ fn quick_play_spoils_show_no_gold() {
         relic: None,
         incense: None,
     });
-    quick.rewards_open = true;
-    assert_eq!(quick.screen(), Screen::Rewards);
+    quick.session.rewards_open = true;
+    assert_eq!(quick.session.screen(), Screen::Rewards);
     let text = render(&mut quick);
     assert!(!text.to_lowercase().contains("gold"), "{text}");
 }
@@ -7822,7 +7966,7 @@ fn a_quick_win_says_three_bosses_like_a_normal_one() {
     assert!(text.contains("3 bosses have fallen"), "{text}");
     assert!(text.contains("3 bosses beaten"), "{text}");
     let mut quick = won_run();
-    quick.run.mode = RunMode::Quick;
+    quick.session.run.mode = RunMode::Quick;
     let text = render(&mut quick);
     assert!(text.contains("3 bosses have fallen"), "{text}");
     assert!(text.contains("3 bosses beaten"), "{text}");
@@ -7831,9 +7975,9 @@ fn a_quick_win_says_three_bosses_like_a_normal_one() {
 /// A Quick run on the map with a free shop of these offers.
 fn quick_shop_app(kinds: &[OfferKind]) -> App {
     let mut app = quick_app();
-    choose(&mut app, Choice::PoolConfirm);
-    let card = app.run.deck[0];
-    app.run.room = Some(Room::QuickShop(QuickShop {
+    choose(&mut app, Command::PoolConfirm);
+    let card = app.session.run.deck[0];
+    app.session.run.room = Some(Room::QuickShop(QuickShop {
         offers: kinds
             .iter()
             .map(|k| {
@@ -7852,47 +7996,51 @@ fn quick_shop_app(kinds: &[OfferKind]) -> App {
 #[test]
 fn a_rare_choice_left_unclaimed_is_spent_and_does_not_come_back() {
     let mut app = quick_shop_app(&[OfferKind::RareCards, OfferKind::Heal, OfferKind::Vitality]);
-    choose(&mut app, Choice::TakeOffer(0));
-    assert_eq!(app.screen(), Screen::Rewards);
-    choose(&mut app, Choice::Proceed);
-    assert_eq!(app.screen(), Screen::QuickShop);
-    assert!(app.run.rewards.is_none(), "the offer is spent");
+    choose(&mut app, Command::TakeOffer(0));
+    assert_eq!(app.session.screen(), Screen::Rewards);
+    choose(&mut app, Command::Proceed);
+    assert_eq!(app.session.screen(), Screen::QuickShop);
+    assert!(app.session.run.rewards.is_none(), "the offer is spent");
     // Another offer does not bring it back.
-    choose(&mut app, Choice::TakeOffer(1));
-    assert_eq!(app.screen(), Screen::QuickShop);
-    assert!(!app.rewards_open && app.run.rewards.is_none());
+    choose(&mut app, Command::TakeOffer(1));
+    assert_eq!(app.session.screen(), Screen::QuickShop);
+    assert!(!app.session.rewards_open && app.session.run.rewards.is_none());
     // Nor does Esc on the spoils leave it behind.
     let mut app = quick_shop_app(&[OfferKind::RareCards, OfferKind::Heal]);
-    choose(&mut app, Choice::TakeOffer(0));
+    choose(&mut app, Command::TakeOffer(0));
     key(&mut app, KeyCode::Esc);
-    assert_eq!(app.screen(), Screen::QuickShop);
-    assert!(app.run.rewards.is_none());
-    choose(&mut app, Choice::TakeOffer(1));
-    assert_eq!(app.screen(), Screen::QuickShop);
+    assert_eq!(app.session.screen(), Screen::QuickShop);
+    assert!(app.session.run.rewards.is_none());
+    choose(&mut app, Command::TakeOffer(1));
+    assert_eq!(app.session.screen(), Screen::QuickShop);
 }
 
 #[test]
 fn the_rare_choice_as_the_third_offer_opens_and_closes_cleanly() {
     let mut app = quick_shop_app(&[OfferKind::Heal, OfferKind::Vitality, OfferKind::RareCards]);
-    choose(&mut app, Choice::TakeOffer(0));
-    choose(&mut app, Choice::TakeOffer(1));
-    assert_eq!(app.screen(), Screen::QuickShop);
-    choose(&mut app, Choice::TakeOffer(2));
-    assert_eq!(app.screen(), Screen::Rewards, "the third pick opens it");
-    let deck = app.run.deck.len();
-    choose(&mut app, Choice::RewardCards);
-    choose(&mut app, Choice::RewardCard(0));
-    assert_eq!(app.run.deck.len(), deck + 1);
-    assert_eq!(app.screen(), Screen::QuickShop);
-    assert!(app.run.rewards.is_none() && !app.rewards_open);
+    choose(&mut app, Command::TakeOffer(0));
+    choose(&mut app, Command::TakeOffer(1));
+    assert_eq!(app.session.screen(), Screen::QuickShop);
+    choose(&mut app, Command::TakeOffer(2));
+    assert_eq!(
+        app.session.screen(),
+        Screen::Rewards,
+        "the third pick opens it"
+    );
+    let deck = app.session.run.deck.len();
+    choose(&mut app, Command::RewardCards);
+    choose(&mut app, Command::RewardCard(0));
+    assert_eq!(app.session.run.deck.len(), deck + 1);
+    assert_eq!(app.session.screen(), Screen::QuickShop);
+    assert!(app.session.run.rewards.is_none() && !app.session.rewards_open);
 }
 
 #[test]
 fn taking_another_offer_never_opens_stray_rewards() {
     let mut app = quick_shop_app(&[OfferKind::Heal, OfferKind::Vitality]);
-    let card = app.run.deck[0].id;
+    let card = app.session.run.deck[0].id;
     // Something left over in the rewards that is not the rare choice just taken.
-    app.run.rewards = Some(gloam_core::rewards::Rewards {
+    app.session.run.rewards = Some(gloam_core::rewards::Rewards {
         gold: None,
         cards: Some(vec![CardRef::from(card)]),
         extra_cards: None,
@@ -7900,9 +8048,9 @@ fn taking_another_offer_never_opens_stray_rewards() {
         relic: None,
         incense: None,
     });
-    app.rewards_open = false;
-    choose(&mut app, Choice::TakeOffer(0));
-    assert_eq!(app.screen(), Screen::QuickShop);
+    app.session.rewards_open = false;
+    choose(&mut app, Command::TakeOffer(0));
+    assert_eq!(app.session.screen(), Screen::QuickShop);
 }
 
 #[test]
@@ -7914,11 +8062,11 @@ fn a_full_shop_shows_the_rest_as_unavailable_with_a_reason() {
         OfferKind::TwoCards,
     ]);
     for i in 0..2 {
-        choose(&mut app, Choice::TakeOffer(i));
+        choose(&mut app, Command::TakeOffer(i));
     }
-    assert!(app.entries()[3].enabled, "two taken: still open");
-    choose(&mut app, Choice::TakeOffer(2));
-    let entries = app.entries();
+    assert!(app.session.entries()[3].enabled, "two taken: still open");
+    choose(&mut app, Command::TakeOffer(2));
+    let entries = app.session.entries();
     assert!(!entries[3].enabled);
     assert!(entries[3].why_not.is_some());
     assert!(entries.last().unwrap().enabled, "Leave stays");
@@ -7932,11 +8080,11 @@ fn etching_needle_makes_the_hand_selectable_and_esc_does_nothing() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     set_hand(&mut app, &[CardId::EtchingNeedle, CardId::Cut, CardId::Cut]);
-    app.combat.as_mut().unwrap().combat.player.energy = 3;
-    app.combat.as_mut().unwrap().select(0);
+    app.session.combat.as_mut().unwrap().combat.player.energy = 3;
+    app.session.combat.as_mut().unwrap().select(0);
     key(&mut app, KeyCode::Enter);
     assert!(matches!(
-        app.combat.as_ref().unwrap().combat.phase,
+        app.session.combat.as_ref().unwrap().combat.phase,
         Phase::PickingCard { .. }
     ));
     let text = render(&mut app);
@@ -7948,13 +8096,13 @@ fn etching_needle_makes_the_hand_selectable_and_esc_does_nothing() {
     key(&mut app, KeyCode::Esc);
     ch(&mut app, 'e');
     assert!(matches!(
-        app.combat.as_ref().unwrap().combat.phase,
+        app.session.combat.as_ref().unwrap().combat.phase,
         Phase::PickingCard { .. }
     ));
     // The hand is selectable: pick the second card.
-    app.combat.as_mut().unwrap().select(1);
+    app.session.combat.as_mut().unwrap().select(1);
     key(&mut app, KeyCode::Enter);
-    let ui = app.combat.as_ref().unwrap();
+    let ui = app.session.combat.as_ref().unwrap();
     assert_eq!(ui.combat.phase, Phase::PlayerTurn);
     assert_eq!(ui.combat.cost_of(&ui.combat.hand[1]), 0);
     assert_eq!(ui.combat.cost_of(&ui.combat.hand[0]), 1);
@@ -7966,17 +8114,17 @@ fn etching_needle_picks_a_card_by_click() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     set_hand(&mut app, &[CardId::EtchingNeedle, CardId::Cut, CardId::Cut]);
-    app.combat.as_mut().unwrap().combat.player.energy = 3;
-    app.combat.as_mut().unwrap().select(0);
+    app.session.combat.as_mut().unwrap().combat.player.energy = 3;
+    app.session.combat.as_mut().unwrap().select(0);
     key(&mut app, KeyCode::Enter);
     render(&mut app);
     click_hit(&mut app, Hit::EndTurn);
     assert!(matches!(
-        app.combat.as_ref().unwrap().combat.phase,
+        app.session.combat.as_ref().unwrap().combat.phase,
         Phase::PickingCard { .. }
     ));
     click_hit(&mut app, Hit::Card(0));
-    let ui = app.combat.as_ref().unwrap();
+    let ui = app.session.combat.as_ref().unwrap();
     assert_eq!(ui.combat.phase, Phase::PlayerTurn);
     assert_eq!(ui.combat.cost_of(&ui.combat.hand[0]), 0);
 }
@@ -7988,14 +8136,14 @@ fn second_breath_picks_an_incense_from_its_menu_and_keeps_it() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     set_hand(&mut app, &[CardId::SecondBreath, CardId::Cut]);
-    let c = &mut app.combat.as_mut().unwrap().combat;
+    let c = &mut app.session.combat.as_mut().unwrap().combat;
     c.incense = [Some(IncenseId::Seedling), Some(IncenseId::Stone), None];
     c.player.energy = 3;
-    app.combat.as_mut().unwrap().select(0);
+    app.session.combat.as_mut().unwrap().select(0);
     key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Enter);
     assert_eq!(
-        app.combat.as_ref().unwrap().combat.phase,
+        app.session.combat.as_ref().unwrap().combat.phase,
         Phase::PickingIncense
     );
     let text = render(&mut app);
@@ -8004,20 +8152,20 @@ fn second_breath_picks_an_incense_from_its_menu_and_keeps_it() {
     key(&mut app, KeyCode::Esc);
     ch(&mut app, 'e');
     assert_eq!(
-        app.combat.as_ref().unwrap().combat.phase,
+        app.session.combat.as_ref().unwrap().combat.phase,
         Phase::PickingIncense
     );
     // Seedling can't be picked: its menu's pick row is refused.
     key(&mut app, KeyCode::F(1));
     key(&mut app, KeyCode::Enter);
     assert_eq!(
-        app.combat.as_ref().unwrap().combat.phase,
+        app.session.combat.as_ref().unwrap().combat.phase,
         Phase::PickingIncense
     );
     key(&mut app, KeyCode::Esc);
     key(&mut app, KeyCode::F(2));
     key(&mut app, KeyCode::Enter);
-    let ui = app.combat.as_ref().unwrap();
+    let ui = app.session.combat.as_ref().unwrap();
     assert_eq!(ui.combat.phase, Phase::PlayerTurn);
     assert_eq!(ui.combat.player.block, 14);
     assert_eq!(ui.combat.incense[1], Some(IncenseId::Stone));
@@ -8030,15 +8178,15 @@ fn a_card_that_needs_a_free_slot_or_an_incense_says_so_and_not_energy() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     set_hand(&mut app, &[CardId::Censer, CardId::SecondBreath]);
-    let c = &mut app.combat.as_mut().unwrap().combat;
+    let c = &mut app.session.combat.as_mut().unwrap().combat;
     c.player.energy = 3;
     c.incense = [Some(IncenseId::Stone); 3];
     c.incense[0] = Some(IncenseId::Seedling);
     c.incense[1] = Some(IncenseId::Seedling);
     c.incense[2] = Some(IncenseId::Seedling);
-    app.combat.as_mut().unwrap().play(0);
-    app.combat.as_mut().unwrap().play(1);
-    let log = &app.combat.as_ref().unwrap().log;
+    app.session.combat.as_mut().unwrap().play(0);
+    app.session.combat.as_mut().unwrap().play(1);
+    let log = &app.session.combat.as_ref().unwrap().log;
     assert_eq!(
         log.iter().filter(|l| l.contains("can't be played")).count(),
         2,
@@ -8052,25 +8200,33 @@ fn the_heirloom_locket_asks_for_a_card_and_will_not_be_put_off() {
     use gloam_core::ancient::{Boon, Gain};
     use gloam_core::relic::RelicId;
     let mut app = App::new(seed());
-    app.run.offers = vec![Boon::gift(Gain::Relic(RelicId::HeirloomLocket))];
+    app.session.run.offers = vec![Boon::gift(Gain::Relic(RelicId::HeirloomLocket))];
     key(&mut app, KeyCode::Enter);
     app.tick(view::PLANT_MS);
-    assert!(app.picking.is_some(), "the card picker opens by itself");
+    assert!(
+        app.session.picking.is_some(),
+        "the card picker opens by itself"
+    );
     let text = render(&mut app);
     assert!(text.contains("Make which card Innate?"), "{text}");
     // Esc and a right click do not close it, and say why.
     key(&mut app, KeyCode::Esc);
-    assert!(app.picking.is_some());
-    assert!(app.notice.as_deref().is_some_and(|n| n.contains("Locket")));
+    assert!(app.session.picking.is_some());
+    assert!(
+        app.session
+            .notice
+            .as_deref()
+            .is_some_and(|n| n.contains("Locket"))
+    );
     mouse(&mut app, MouseEventKind::Down(MouseButton::Right), 10, 10);
-    assert!(app.picking.is_some());
+    assert!(app.session.picking.is_some());
     // Choosing a card closes it and marks that card.
     key(&mut app, KeyCode::Enter);
-    assert!(app.picking.is_none());
-    assert_eq!(app.run.innate_pending, 0);
-    assert_eq!(app.run.deck.iter().filter(|c| c.innate).count(), 1);
-    assert!(app.run.deck[0].innate);
-    assert_eq!(app.screen(), Screen::Map);
+    assert!(app.session.picking.is_none());
+    assert_eq!(app.session.run.innate_pending, 0);
+    assert_eq!(app.session.run.deck.iter().filter(|c| c.innate).count(), 1);
+    assert!(app.session.run.deck[0].innate);
+    assert_eq!(app.session.screen(), Screen::Map);
     // The deck shows it as Innate.
     ch(&mut app, 'd');
     let text = render(&mut app);
@@ -8083,30 +8239,34 @@ fn the_locket_picker_dims_junk_has_no_back_and_ignores_a_dimmed_card() {
     use gloam_core::card::CardRef;
     use gloam_core::relic::RelicId;
     let mut app = App::new(seed());
-    app.run.deck.insert(0, CardRef::new(CardId::Doubt));
-    app.run.offers = vec![Boon::gift(Gain::Relic(RelicId::HeirloomLocket))];
+    app.session.run.deck.insert(0, CardRef::new(CardId::Doubt));
+    app.session.run.offers = vec![Boon::gift(Gain::Relic(RelicId::HeirloomLocket))];
     key(&mut app, KeyCode::Enter);
     app.tick(view::PLANT_MS);
-    assert!(app.picking.is_some());
+    assert!(app.session.picking.is_some());
     render(&mut app);
     assert!(
         !app.hits
             .iter()
-            .any(|h| h.hit == Hit::Choice(app.run.deck.len())),
+            .any(|h| h.hit == Hit::Choice(app.session.run.deck.len())),
         "no Back button"
     );
-    assert_eq!(app.entries().len(), app.run.deck.len(), "no Back entry");
-    assert!(!app.entries()[0].enabled, "the Doubt is dimmed");
-    assert!(app.entries()[1].enabled);
+    assert_eq!(
+        app.session.entries().len(),
+        app.session.run.deck.len(),
+        "no Back entry"
+    );
+    assert!(!app.session.entries()[0].enabled, "the Doubt is dimmed");
+    assert!(app.session.entries()[1].enabled);
     // Card 0 is the Doubt: a no-op with a notice, and the pick stays owed.
     app.cursor = 0;
     key(&mut app, KeyCode::Enter);
-    assert!(app.picking.is_some());
-    assert_eq!(app.run.innate_pending, 1);
-    assert!(app.notice.is_some());
-    assert!(!app.run.deck[0].innate);
+    assert!(app.session.picking.is_some());
+    assert_eq!(app.session.run.innate_pending, 1);
+    assert!(app.session.notice.is_some());
+    assert!(!app.session.run.deck[0].innate);
     app.cursor = 1;
     key(&mut app, KeyCode::Enter);
-    assert!(app.run.deck[1].innate);
-    assert_eq!(app.run.innate_pending, 0);
+    assert!(app.session.run.deck[1].innate);
+    assert_eq!(app.session.run.innate_pending, 0);
 }

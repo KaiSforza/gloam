@@ -32,8 +32,9 @@ const ROWS_PER_ENTRY: u16 = 3;
 const MENU_W: u16 = 80;
 
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
-    app.anim.observe_cursor(app.screen() as u8, app.cursor);
-    let entries = app.entries();
+    app.anim
+        .observe_cursor(app.session.screen() as u8, app.cursor);
+    let entries = app.session.entries();
     let cursor = app.cursor.min(entries.len().saturating_sub(1));
 
     let art = draw_title_art(f, area, app.anim.enabled().then_some(app.clock));
@@ -126,6 +127,7 @@ pub fn draw_confirm_new(f: &mut Frame, area: Rect, app: &mut App) {
     let inner = block.inner(r);
     f.render_widget(block, r);
     let saved = app
+        .session
         .resume
         .as_ref()
         .map(|s| {
@@ -183,7 +185,7 @@ pub fn draw_confirm_new(f: &mut Frame, area: Rect, app: &mut App) {
 
 /// The best finished runs, to the right of the menu when there is room.
 fn draw_best_runs(f: &mut Frame, area: Rect, menu: Rect, app: &App) {
-    if app.scores.is_empty() {
+    if app.session.scores.is_empty() {
         return;
     }
     let w = 32u16;
@@ -191,7 +193,7 @@ fn draw_best_runs(f: &mut Frame, area: Rect, menu: Rect, app: &App) {
     if x + w > area.right() {
         return;
     }
-    let panel = Rect::new(x, menu.y, w, app.scores.len() as u16 + 4);
+    let panel = Rect::new(x, menu.y, w, app.session.scores.len() as u16 + 4);
     let block = Block::bordered()
         .border_type(BorderType::Rounded)
         .border_style(fg(theme::DIM))
@@ -199,7 +201,7 @@ fn draw_best_runs(f: &mut Frame, area: Rect, menu: Rect, app: &App) {
     let inner = block.inner(panel);
     f.render_widget(block, panel);
     let mut lines = vec![Line::styled("score    seed       time", fg(theme::DIM))];
-    for e in &app.scores {
+    for e in &app.session.scores {
         let (mark, color) = if e.won {
             ("W", theme::GOOD)
         } else {

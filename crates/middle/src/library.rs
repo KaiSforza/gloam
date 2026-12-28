@@ -326,17 +326,6 @@ pub fn tier_name(tier: RoomKind) -> &'static str {
     }
 }
 
-/// Which ancient's act an enemy is met in. What a Spore Cluster leaves behind goes with it.
-/// Kept for the old path; the fact is [`EnemyKind::home`].
-pub fn enemy_home(kind: EnemyKind) -> Ancient {
-    kind.home()
-}
-
-/// Kept for the old path; the fact is [`EnemyKind::tier`].
-pub fn enemy_tier(kind: EnemyKind) -> RoomKind {
-    kind.tier()
-}
-
 /// How the library's enemies are narrowed and ordered.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct EnemyFilter {

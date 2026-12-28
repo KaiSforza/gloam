@@ -1,13 +1,13 @@
 //! Quick Play: toggling cards of the pool, confirming them, taking the free shop's offers.
 
-use super::{Fight, Pick, Session};
+use super::{Pick, Session};
 use crate::command::Command;
 use crate::event::{BuyKind, GameEvent};
 use gloam_core::quick::{POOL_PICKS, SHOP_PICKS};
 use gloam_core::quick_shop::OfferKind;
 use gloam_core::run::Room;
 
-impl<C: Fight> Session<C> {
+impl Session {
     /// Do `cmd` if it is a Quick Play pool's or free shop's. `None` when it is some other
     /// command's: nothing was done. A refused command leaves a notice.
     pub(super) fn apply_quick(&mut self, cmd: Command) -> Option<Vec<GameEvent>> {

@@ -5,9 +5,11 @@
 use crate::app::{App, Hit, HitRegion, POOL_COLS};
 use crate::theme::{self, bold, fg};
 use crate::view::grid::button;
-use crate::widgets::{badge_text, centered, kind_name, plain_segments, segment_spans};
+use crate::widgets::{centered, plain_segments, segment_spans};
 use gloam_core::card::CardRef;
 use gloam_core::quick::POOL_PICKS;
+use gloam_middle::cards::kind_label;
+use gloam_middle::text::badge_text;
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Modifier, Style};
@@ -31,8 +33,8 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     let inner = block.inner(rect);
     f.render_widget(block, rect);
 
-    let pool = app.run.quick_pool.clone();
-    let selected = app.quick_selected.clone();
+    let pool = app.session.run.quick_pool.clone();
+    let selected = app.session.quick_selected.clone();
     let cursor = app.cursor.min(pool.len());
     let full = selected.len() >= POOL_PICKS;
 
@@ -140,7 +142,7 @@ fn draw_tile(f: &mut Frame, rect: Rect, card: CardRef, on: bool, cursor: bool, o
         .title_bottom(Line::from(bottom_left))
         .title_bottom(
             Line::styled(
-                format!(" {} ", kind_name(def.kind)),
+                format!(" {} ", kind_label(def.kind)),
                 fg(theme::kind_color(def.kind)),
             )
             .right_aligned(),

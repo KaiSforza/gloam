@@ -1,10 +1,9 @@
 //! The session without a screen: what each screen offers, and the state around it.
 
 use gloam_core::seed::Seed;
-use gloam_middle::combat_session::CombatSession;
 use gloam_middle::session::{Mode, Pick, Screen, Session};
 
-type S = Session<CombatSession>;
+type S = Session;
 
 fn menu(seed: Seed) -> S {
     Session::new(seed)

@@ -7,9 +7,8 @@
 
 use gloam_core::combat::Phase;
 use gloam_core::seed::Seed;
-use gloam_middle::combat_session::CombatSession;
 use gloam_middle::command::{CombatCommand, Command};
-use gloam_middle::session::{Fight, Screen, Session};
+use gloam_middle::session::{Screen, Session};
 use gloam_tui::anim::AnimSpeed;
 use gloam_tui::app::App;
 use gloam_tui::view::PLANT_MS;
@@ -53,7 +52,7 @@ struct Script {
 }
 
 impl Script {
-    fn next<C: Fight>(&mut self, s: &Session<C>) -> Step {
+    fn next(&mut self, s: &Session) -> Step {
         self.steps += 1;
         assert!(
             self.steps < STEP_LIMIT,
@@ -64,7 +63,7 @@ impl Script {
         self.seen.insert(screen);
         match screen {
             Screen::Combat => {
-                let fight = s.combat.as_ref().unwrap().session();
+                let fight = s.combat.as_ref().unwrap();
                 let c = &fight.combat;
                 if fight.is_over() {
                     return Step::Finish;
@@ -123,7 +122,7 @@ impl Script {
 
 // ---- as commands ------------------------------------------------------------------
 
-fn as_commands(s: &mut Session<CombatSession>, step: Step) -> bool {
+fn as_commands(s: &mut Session, step: Step) -> bool {
     let combat = Command::Combat;
     match step {
         Step::Entry(_, choice) => {
@@ -175,8 +174,8 @@ fn digit(n: usize) -> KeyCode {
 fn as_keys(app: &mut App, step: Step) -> bool {
     match step {
         Step::Entry(k, _) => {
-            let len = app.entries().len();
-            if app.picking.is_some() {
+            let len = app.session.entries().len();
+            if app.session.picking.is_some() {
                 // A grid of cards: it has no number keys.
                 match k {
                     0 => press(app, KeyCode::Home),
@@ -193,7 +192,7 @@ fn as_keys(app: &mut App, step: Step) -> bool {
             assert_eq!(app.cursor, k);
             press(app, KeyCode::Enter);
             // The first Enter on a card to upgrade only shows what it becomes.
-            if app.pick_preview.is_some() {
+            if app.session.pick_preview.is_some() {
                 press(app, KeyCode::Enter);
             }
         }
@@ -214,8 +213,8 @@ fn as_keys(app: &mut App, step: Step) -> bool {
 }
 
 /// Play `text`'s game both ways.
-fn play_both(text: &str, speed: AnimSpeed) -> (Script, Session<CombatSession>, App) {
-    let mut s: Session<CombatSession> = Session::new(seed(text));
+fn play_both(text: &str, speed: AnimSpeed) -> (Script, Session, App) {
+    let mut s: Session = Session::new(seed(text));
     s.start_run();
     let mut script = Script::default();
     loop {
@@ -240,12 +239,12 @@ fn play_both(text: &str, speed: AnimSpeed) -> (Script, Session<CombatSession>, A
 fn same_run(text: &str, speed: AnimSpeed) -> HashSet<Screen> {
     let (script, s, app) = play_both(text, speed);
     let by_commands = serde_json::to_string(&s.run).unwrap();
-    let by_keys = serde_json::to_string(&app.run).unwrap();
+    let by_keys = serde_json::to_string(&app.session.run).unwrap();
     assert_eq!(
         by_commands, by_keys,
         "{text}: the two games ended differently"
     );
-    assert_eq!(s.screen(), app.screen(), "{text}");
+    assert_eq!(s.screen(), app.session.screen(), "{text}");
     assert_eq!(
         script.moves, MOVES,
         "{text}: the script walked the whole way"

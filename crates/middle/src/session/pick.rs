@@ -2,13 +2,13 @@
 //!
 //! The upgrade preview (`pick_preview`) and the Locket's pick stay here in the session.
 
-use super::{Fight, Pick, Session};
+use super::{Pick, Session};
 use crate::command::Command;
 use crate::event::GameEvent;
 use crate::text::run_error_text;
 use gloam_core::run::RunError;
 
-impl<C: Fight> Session<C> {
+impl Session {
     /// Do `cmd` if it opens, makes or leaves a deck pick. `None` when it is some other
     /// command's.
     pub(super) fn apply_pick(&mut self, cmd: Command) -> Option<Vec<GameEvent>> {

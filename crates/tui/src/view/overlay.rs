@@ -19,7 +19,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
     let preview = app.show_upgrades;
     let title = match which {
         Overlay::Deck | Overlay::Map | Overlay::Log => {
-            format!(" Your deck ({}) ", app.run.deck.len())
+            format!(" Your deck ({}) ", app.session.run.deck.len())
         }
         Overlay::Piles => " Draw, discard and exhaust piles ".to_string(),
     };
@@ -30,7 +30,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
     let inner = block.inner(area);
     f.render_widget(block, area);
 
-    let piles: [Vec<CardRef>; 3] = match (which, app.combat.as_ref()) {
+    let piles: [Vec<CardRef>; 3] = match (which, app.session.combat.as_ref()) {
         (Overlay::Piles, Some(ui)) => [ui.pile_refs(0), ui.pile_refs(1), ui.pile_refs(2)],
         _ => [Vec::new(), Vec::new(), Vec::new()],
     };
@@ -143,7 +143,7 @@ pub fn draw_log(f: &mut Frame, area: Rect, app: &mut App) {
     );
     let width = text.width.max(10) as usize;
     let mut rows: Vec<(String, ratatui::style::Color)> = Vec::new();
-    for entry in app.combat.iter().flat_map(|ui| ui.log.iter()) {
+    for entry in app.session.combat.iter().flat_map(|ui| ui.log.iter()) {
         let color = if entry.starts_with('!') {
             theme::BAD
         } else if entry.starts_with("--") {

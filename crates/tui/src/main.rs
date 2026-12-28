@@ -80,7 +80,7 @@ fn parse_args() -> Result<Args, String> {
 /// progress (an unchanged one is not rewritten), and the run history. A failure to save
 /// must never interrupt the game, so it is ignored.
 fn save_runs(app: &mut App, store: &mut Option<Store>, kept: &mut Kept) {
-    let effects = app.take_effects();
+    let effects = app.session.take_effects();
     let history = match store.as_mut() {
         Some(s) => run_effects_kept(s, effects, kept),
         None => effects
@@ -100,7 +100,7 @@ fn run(
     kept: &mut Kept,
 ) -> io::Result<()> {
     let mut last = Instant::now();
-    while !app.quit {
+    while !app.session.quit {
         terminal.draw(|f| view::draw(app, f))?;
         // Redraw quickly while something moves, lazily otherwise.
         let wait = if app.animating() { 16 } else { 100 };
@@ -165,12 +165,12 @@ fn main() -> ExitCode {
     let _ = execute!(io::stdout(), DisableMouseCapture);
     ratatui::restore();
     // A win left unrecorded by quitting is kept too.
-    app.on_exit();
+    app.session.on_exit();
     // The time played is kept even if nothing else changed.
     kept.forget();
     save_runs(&mut app, &mut store, &mut kept);
-    if app.run_started {
-        println!("Seed: {}", app.run.seed);
+    if app.session.run_started {
+        println!("Seed: {}", app.session.run.seed);
     }
     if let Some(w) = warning {
         eprintln!("warning: {w}");

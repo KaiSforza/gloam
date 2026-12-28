@@ -1,7 +1,7 @@
 //! What the session wants kept: finished runs, the run in progress, the run history.
 //! A caller takes these as [`Effect`]s and does them against a [`Storage`].
 
-use super::{Fight, Mode, Screen, Session};
+use super::{Mode, Screen, Session};
 use crate::save::SavedRun;
 use crate::storage::{Effect, Storage};
 use gloam_core::score::{ScoreEntry, best};
@@ -18,7 +18,7 @@ pub enum SaveOp {
 /// How many runs the best-scores list holds.
 pub const BEST_RUNS: usize = 5;
 
-impl<C: Fight> Session<C> {
+impl Session {
     /// Add the run's result to the score list, once.
     pub fn record_run(&mut self) {
         if self.recorded || !self.run_started {

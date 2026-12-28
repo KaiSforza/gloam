@@ -5,13 +5,12 @@ use gloam_core::quick::{POOL_PICKS, SHOP_PICKS};
 use gloam_core::quick_shop::{Offer, OfferKind, QuickShop};
 use gloam_core::run::{Room, RunError};
 use gloam_core::seed::Seed;
-use gloam_middle::combat_session::CombatSession;
 use gloam_middle::command::Command;
 use gloam_middle::event::{BuyKind, GameEvent};
 use gloam_middle::session::{Pick, Screen, Session};
 use gloam_middle::text::run_error_text;
 
-type S = Session<CombatSession>;
+type S = Session;
 
 /// A Quick Play run at its pool.
 fn at_the_pool() -> S {

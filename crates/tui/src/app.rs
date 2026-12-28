@@ -2,13 +2,6 @@
 //! the same few operations, so everything is reachable either way.
 
 use crate::anim::{Anchor, Anchors, Anim, AnimSpeed, SchedCtx};
-use crate::cardview::CardView;
-use crate::combat_ui::CombatUi;
-use crate::historyview::HistoryView;
-use crate::libview::{
-    self, CardFilter, EffectFilter, EnemyFilter, Filters, IncenseFilter, RelicFilter,
-};
-use crate::store::RunSummary;
 use crate::theme;
 use gloam_core::card::{CardId, CardRef};
 use gloam_core::combat::Phase;
@@ -19,8 +12,16 @@ use gloam_core::relic::RelicId;
 use gloam_core::run::RunError;
 use gloam_core::score::{Score, score_for};
 use gloam_core::seed::Seed;
-use gloam_middle::command::CombatCommand;
+use gloam_middle::cards::CardView;
+use gloam_middle::command::{CombatCommand, Command};
 use gloam_middle::event::{ClaimKind, GameEvent};
+use gloam_middle::history::HistoryView;
+use gloam_middle::library::{
+    self, CardFilter, EffectFilter, EnemyFilter, Filters, IncenseFilter, RelicFilter,
+};
+use gloam_middle::save::RunSummary;
+use gloam_middle::session::{Mode, Pick, SaveOp, Screen, Session};
+use gloam_middle::text::{PileKind, run_error_text};
 use ratatui::crossterm::event::{
     Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
@@ -63,9 +64,6 @@ impl TipDelay {
         Self::ALL[(i + delta).rem_euclid(3) as usize]
     }
 }
-
-/// The three piles of cards in a fight.
-pub use gloam_middle::text::PileKind;
 
 /// A thing other than a card that explains itself when the mouse rests on it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -262,7 +260,7 @@ impl LibTab {
             LibTab::Ancients => gloam_core::ancient::Ancient::ALL.len(),
             LibTab::Characters => gloam_core::character::Character::ALL.len(),
             LibTab::Incense => gloam_core::incense::IncenseId::ALL.len(),
-            LibTab::Effects => crate::libview::EffectItem::all().len(),
+            LibTab::Effects => gloam_middle::library::EffectItem::all().len(),
         }
     }
 
@@ -292,7 +290,7 @@ pub struct LibraryState {
     pub effects: EffectFilter,
     /// Whether the keys move in the list or in the filter column.
     pub focus: LibFocus,
-    /// The highlighted item of the filter column (index into [`libview::items`]).
+    /// The highlighted item of the filter column (index into [`library::items`]).
     pub filter_cursor: usize,
     /// The selected ancient's whole picture is showing, full screen.
     pub art: bool,
@@ -347,15 +345,9 @@ pub struct HitRegion {
     pub hit: Hit,
 }
 
-pub use gloam_middle::command::Command as Choice;
-pub use gloam_middle::entry::{Entry, Preview};
-pub use gloam_middle::session::{MainMenu, Mode, Pick, SaveOp, Screen, Session};
-
-pub use gloam_middle::text::run_error_text;
-
 pub struct App {
     /// The game: the run, the fight and what is being chosen.
-    pub session: Session<CombatUi>,
+    pub session: Session,
     /// Highlighted entry (menus) or available node (map).
     pub cursor: usize,
     /// Deck / pile viewer.
@@ -391,7 +383,7 @@ pub struct App {
     pub last_key: Option<(u8, Screen)>,
     /// An offer the ancient is taking (with the clock when it began): they plant
     /// their staff first, then it happens.
-    pub flourish: Option<(Choice, u64)>,
+    pub flourish: Option<(Command, u64)>,
     /// The offer last looked at on the ancient's screen, and since when.
     pub glance: (usize, u64),
     /// Milliseconds since the app started, from `tick`.
@@ -404,20 +396,6 @@ pub struct App {
     pub tip_delay: TipDelay,
     /// The options menu, with its highlighted row, while it is open.
     pub options: Option<usize>,
-}
-
-/// The game's fields (`app.run`, `app.combat`, ...) are reached through the session.
-impl std::ops::Deref for App {
-    type Target = Session<CombatUi>;
-    fn deref(&self) -> &Session<CombatUi> {
-        &self.session
-    }
-}
-
-impl std::ops::DerefMut for App {
-    fn deref_mut(&mut self) -> &mut Session<CombatUi> {
-        &mut self.session
-    }
 }
 
 impl App {
@@ -480,13 +458,15 @@ impl App {
     /// The card the keyboard (or the mouse, which moves the same selection)
     /// is on, if this screen has cards to explain.
     fn selected_card_index(&self) -> Option<usize> {
-        match self.screen() {
+        match self.session.screen() {
             Screen::Combat => self
+                .session
                 .combat
                 .as_ref()
                 .filter(|ui| !ui.combat.hand.is_empty())
                 .map(|ui| ui.selected),
             _ => self
+                .session
                 .entries()
                 .get(self.cursor)
                 .and_then(|e| e.explains_itself().then_some(self.cursor)),
@@ -495,9 +475,10 @@ impl App {
 
     /// The card under the pointer, if any.
     fn card_under(&self, x: u16, y: u16) -> Option<usize> {
-        match (self.hit_at(x, y)?, self.screen()) {
+        match (self.hit_at(x, y)?, self.session.screen()) {
             (Hit::Card(i), Screen::Combat) => Some(i),
             (Hit::Choice(i), s) if s != Screen::Combat => self
+                .session
                 .entries()
                 .get(i)
                 .and_then(|e| e.explains_itself().then_some(i)),
@@ -527,15 +508,15 @@ impl App {
     /// The incense held now: in a fight, the fight's (what has been used there is gone
     /// even though the run hears of it only when the fight is over).
     pub fn incense_held(&self) -> [Option<IncenseId>; SLOTS] {
-        match &self.combat {
+        match &self.session.combat {
             Some(ui) => ui.combat.incense,
-            None => self.run.incense,
+            None => self.session.run.incense,
         }
     }
 
     /// Whether the enemies, or the end of the fight, stop an incense being touched.
     fn incense_locked(&self) -> bool {
-        self.combat.as_ref().is_some_and(|ui| {
+        self.session.combat.as_ref().is_some_and(|ui| {
             !matches!(
                 ui.combat.phase,
                 Phase::PlayerTurn | Phase::Discarding { .. }
@@ -550,7 +531,7 @@ impl App {
             return Vec::new();
         };
         let mut rows = Vec::new();
-        if let Some(ui) = &self.combat {
+        if let Some(ui) = &self.session.combat {
             if ui.combat.phase == Phase::PickingIncense {
                 let ready = id.reach() != gloam_core::incense::Reach::Ally;
                 rows.push((IncenseAct::Pick, "Pick".to_string(), ready));
@@ -575,7 +556,7 @@ impl App {
         if self.incense_held().get(slot).copied().flatten().is_none() {
             return;
         }
-        if let Some(ui) = self.combat.as_mut() {
+        if let Some(ui) = self.session.combat.as_mut() {
             ui.cancel_targeting();
         }
         self.hover = None;
@@ -601,7 +582,7 @@ impl App {
             return;
         };
         if !enabled {
-            self.notice = Some("You can't do that right now.".to_string());
+            self.session.notice = Some("You can't do that right now.".to_string());
             return;
         }
         self.incense_menu = None;
@@ -612,11 +593,11 @@ impl App {
                 target: None,
             }),
             IncenseAct::Pick => self.combat_command(CombatCommand::PickIncense(m.slot)),
-            IncenseAct::Discard => match self.combat.as_ref() {
+            IncenseAct::Discard => match self.session.combat.as_ref() {
                 Some(_) => self.combat_command(CombatCommand::DiscardIncense(m.slot)),
                 None => {
-                    if let Err(e) = self.run.discard_incense(m.slot) {
-                        self.notice = Some(run_error_text(e).to_string());
+                    if let Err(e) = self.session.run.discard_incense(m.slot) {
+                        self.session.notice = Some(run_error_text(e).to_string());
                     }
                 }
             },
@@ -672,6 +653,7 @@ impl App {
         match self.hit_at(x, y)? {
             Hit::Enemy(i)
                 if self
+                    .session
                     .combat
                     .as_ref()
                     .is_some_and(|ui| ui.targeting.is_none()) =>
@@ -779,8 +761,10 @@ impl App {
     /// always moving a little: blinking, breathing, smoking.
     pub fn animating(&self) -> bool {
         self.anim.busy()
-            || (self.anim.enabled() && self.mode == Mode::Run && self.screen() == Screen::Ancient)
-            || (self.anim.enabled() && self.mode == Mode::Library && self.library.art)
+            || (self.anim.enabled()
+                && self.session.mode == Mode::Run
+                && self.session.screen() == Screen::Ancient)
+            || (self.anim.enabled() && self.session.mode == Mode::Library && self.library.art)
     }
 
     /// The ancient has planted their staff: now the offer is taken.
@@ -790,8 +774,8 @@ impl App {
         };
         self.activate_now(choice);
         self.sync();
-        self.record_if_ended();
-        self.queue_save();
+        self.session.record_if_ended();
+        self.session.queue_save();
         self.flush_anim();
     }
 
@@ -822,11 +806,11 @@ impl App {
     /// The run's score as it stands, with the time it took.
     pub fn score(&self) -> Score {
         score_for(
-            &self.run.stats,
-            self.run.won,
-            self.run.hp,
-            self.run_ms / 1000,
-            self.run.bosses_to_win(),
+            &self.session.run.stats,
+            self.session.run.won,
+            self.session.run.hp,
+            self.session.run_ms / 1000,
+            self.session.run.bosses_to_win(),
         )
     }
 
@@ -838,7 +822,7 @@ impl App {
 
     /// Pick up the saved run, if there is one.
     pub fn continue_run(&mut self) {
-        for event in self.session.apply(Choice::Continue) {
+        for event in self.session.apply(Command::Continue) {
             self.on_game_event(event, None);
         }
     }
@@ -879,14 +863,14 @@ impl App {
     /// Abandon the current run. Its seed stays in the seed field, so Start
     /// replays it; press `r` there for a new one.
     pub fn back_to_menu(&mut self) {
-        for event in self.session.apply(Choice::BackToMenu) {
+        for event in self.session.apply(Command::BackToMenu) {
             self.on_game_event(event, None);
         }
     }
 
     /// The run is over: nothing of its screens stays open, and its save goes.
     fn leave_run_ui(&mut self) {
-        self.pending_save = Some(SaveOp::Clear);
+        self.session.pending_save = Some(SaveOp::Clear);
         self.overlay = None;
         self.confirm_quit = false;
         self.confirm_sel = ConfirmSel::No;
@@ -915,9 +899,10 @@ impl App {
     fn close_card_picker(&mut self) {
         self.session.close_card_picker();
         self.cursor = self
+            .session
             .entries()
             .iter()
-            .position(|e| e.choice == Choice::RewardCards)
+            .position(|e| e.choice == Command::RewardCards)
             .unwrap_or(0);
     }
 
@@ -947,12 +932,12 @@ impl App {
         }
     }
 
-    fn activate(&mut self, choice: Choice) {
+    fn activate(&mut self, choice: Command) {
         // The ancient plants their staff before an offer is taken. Any key skips it.
-        if matches!(choice, Choice::Boon(_))
+        if matches!(choice, Command::Boon(_))
             && self.anim.enabled()
             && self.flourish.is_none()
-            && self.screen() == Screen::Ancient
+            && self.session.screen() == Screen::Ancient
         {
             self.flourish = Some((choice, self.clock));
             return;
@@ -960,10 +945,11 @@ impl App {
         self.activate_now(choice);
     }
 
-    fn activate_now(&mut self, choice: Choice) {
+    fn activate_now(&mut self, choice: Command) {
         // Where the card being claimed is on screen, before it disappears.
-        let claimed_spot = if self.anim.enabled() && matches!(choice, Choice::RewardCard(_)) {
-            self.entries()
+        let claimed_spot = if self.anim.enabled() && matches!(choice, Command::RewardCard(_)) {
+            self.session
+                .entries()
                 .iter()
                 .position(|e| e.choice == choice)
                 .and_then(|idx| self.hits.iter().find(|h| h.hit == Hit::Choice(idx)))
@@ -976,24 +962,24 @@ impl App {
             self.on_game_event(event, claimed_spot);
         }
         // The settings are a screen's own state, not the game's.
-        if choice == Choice::OpenSettings {
+        if choice == Command::OpenSettings {
             self.open_options();
         }
         // Buying keeps you in the shop and keeps your place in the list; the
         // main menu keeps its highlight too.
         if !matches!(
             choice,
-            Choice::BuyCard(_)
-                | Choice::BuyRelic(_)
-                | Choice::BuyIncense(_)
-                | Choice::BuyGray(_)
-                | Choice::OpenLibrary
-                | Choice::OpenHistory
-                | Choice::OpenSettings
-                | Choice::StartRun
-                | Choice::QuickPlay
-                | Choice::PoolToggle(_)
-                | Choice::TakeOffer(_)
+            Command::BuyCard(_)
+                | Command::BuyRelic(_)
+                | Command::BuyIncense(_)
+                | Command::BuyGray(_)
+                | Command::OpenLibrary
+                | Command::OpenHistory
+                | Command::OpenSettings
+                | Command::StartRun
+                | Command::QuickPlay
+                | Command::PoolToggle(_)
+                | Command::TakeOffer(_)
         ) {
             self.cursor = 0;
         }
@@ -1023,7 +1009,7 @@ impl App {
     }
 
     fn close_library(&mut self) {
-        self.mode = Mode::Menu;
+        self.session.mode = Mode::Menu;
     }
 
     // ---- run history ------------------------------------------------------
@@ -1034,18 +1020,18 @@ impl App {
             rows: std::mem::take(&mut self.history.rows),
             ..HistoryState::default()
         };
-        self.history_wanted = true;
+        self.session.history_wanted = true;
     }
 
     fn close_history(&mut self) {
         self.history.searching = false;
-        self.mode = Mode::Menu;
+        self.session.mode = Mode::Menu;
     }
 
     /// Give the history the runs read from the database.
     pub fn set_history(&mut self, rows: Vec<RunSummary>) {
         self.history.rows = rows;
-        self.history_wanted = false;
+        self.session.history_wanted = false;
         self.history_move(0);
     }
 
@@ -1146,26 +1132,26 @@ impl App {
 
     /// Replace the seed field with a fresh random seed.
     pub fn randomize_seed(&mut self) {
-        self.menu.seed = Seed::random();
-        self.menu.editing = None;
+        self.session.menu.seed = Seed::random();
+        self.session.menu.editing = None;
     }
 
     fn commit_seed(&mut self) {
-        let Some(text) = self.menu.editing.clone() else {
+        let Some(text) = self.session.menu.editing.clone() else {
             return;
         };
         match text.parse::<Seed>() {
             Ok(seed) => {
-                self.menu.seed = seed;
-                self.menu.editing = None;
+                self.session.menu.seed = seed;
+                self.session.menu.editing = None;
             }
-            Err(e) => self.notice = Some(format!("Not a seed: {e}.")),
+            Err(e) => self.session.notice = Some(format!("Not a seed: {e}.")),
         }
     }
 
     /// Type into the seed field. `true` if it was being edited (and took the key).
     fn edit_seed_key(&mut self, key: KeyEvent) -> bool {
-        let Some(text) = self.menu.editing.as_mut() else {
+        let Some(text) = self.session.menu.editing.as_mut() else {
             return false;
         };
         match key.code {
@@ -1179,7 +1165,7 @@ impl App {
                 text.pop();
             }
             KeyCode::Enter => self.commit_seed(),
-            KeyCode::Esc => self.menu.editing = None,
+            KeyCode::Esc => self.session.menu.editing = None,
             _ => {}
         }
         true
@@ -1190,9 +1176,9 @@ impl App {
         let all = gloam_core::character::Character::ALL;
         let at = all
             .iter()
-            .position(|c| *c == self.menu.character)
+            .position(|c| *c == self.session.menu.character)
             .unwrap_or(0) as i32;
-        self.menu.character = all[(at + delta).rem_euclid(all.len() as i32) as usize];
+        self.session.menu.character = all[(at + delta).rem_euclid(all.len() as i32) as usize];
     }
 
     fn on_new_run_key(&mut self, key: KeyEvent) {
@@ -1204,8 +1190,10 @@ impl App {
             KeyCode::Right | KeyCode::Char('l') | KeyCode::Tab => self.step_character(1),
             KeyCode::Enter | KeyCode::Char(' ') => self.start_run(),
             KeyCode::Char('r') => self.randomize_seed(),
-            KeyCode::Char('e') => self.menu.editing = Some(String::new()),
-            KeyCode::Esc | KeyCode::Char('q') | KeyCode::Backspace => self.mode = Mode::Menu,
+            KeyCode::Char('e') => self.session.menu.editing = Some(String::new()),
+            KeyCode::Esc | KeyCode::Char('q') | KeyCode::Backspace => {
+                self.session.mode = Mode::Menu
+            }
             _ => {}
         }
     }
@@ -1215,26 +1203,26 @@ impl App {
         match m.kind {
             MouseEventKind::Moved | MouseEventKind::Drag(_) => {}
             MouseEventKind::Down(MouseButton::Left) => {
-                self.notice = None;
-                if self.menu.editing.is_some() {
+                self.session.notice = None;
+                if self.session.menu.editing.is_some() {
                     self.commit_seed();
-                    if self.menu.editing.is_some() {
+                    if self.session.menu.editing.is_some() {
                         return;
                     }
                 }
                 match hit {
                     Some(Hit::CharPick(i)) => {
                         if let Some(c) = gloam_core::character::Character::ALL.get(i) {
-                            self.menu.character = *c;
+                            self.session.menu.character = *c;
                         }
                     }
-                    Some(Hit::CharSeed) => self.menu.editing = Some(String::new()),
+                    Some(Hit::CharSeed) => self.session.menu.editing = Some(String::new()),
                     Some(Hit::CharBegin) => self.start_run(),
-                    Some(Hit::CharBack) => self.mode = Mode::Menu,
+                    Some(Hit::CharBack) => self.session.mode = Mode::Menu,
                     _ => {}
                 }
             }
-            MouseEventKind::Down(MouseButton::Right) => self.mode = Mode::Menu,
+            MouseEventKind::Down(MouseButton::Right) => self.session.mode = Mode::Menu,
             MouseEventKind::ScrollUp => self.step_character(-1),
             MouseEventKind::ScrollDown => self.step_character(1),
             _ => {}
@@ -1242,13 +1230,13 @@ impl App {
     }
 
     fn on_title_key(&mut self, key: KeyEvent) {
-        if self.confirm_new {
+        if self.session.confirm_new {
             return self.on_confirm_new_key(key.code);
         }
         if self.options.is_some() {
             return self.on_options_key(key.code);
         }
-        let len = self.entries().len();
+        let len = self.session.entries().len();
         match key.code {
             KeyCode::Up | KeyCode::Char('k') => self.move_cursor(-1, len),
             KeyCode::Down | KeyCode::Char('j') | KeyCode::Tab => self.move_cursor(1, len),
@@ -1261,7 +1249,7 @@ impl App {
                 self.cursor = n.min(len.saturating_sub(1));
             }
             KeyCode::Enter | KeyCode::Char(' ') => self.activate_cursor(),
-            KeyCode::Char('q') => self.quit = true,
+            KeyCode::Char('q') => self.session.quit = true,
             _ => {}
         }
     }
@@ -1316,7 +1304,7 @@ impl App {
     }
 
     /// The library's statuses and card words, filtered.
-    pub fn library_effects(&self) -> Vec<crate::libview::EffectItem> {
+    pub fn library_effects(&self) -> Vec<gloam_middle::library::EffectItem> {
         self.library.effects.apply()
     }
 
@@ -1358,7 +1346,7 @@ impl App {
     /// The pressable items of the open tab's filter column, as (group, item).
     pub fn lib_filter_items(&self) -> Vec<(usize, usize)> {
         self.lib_filters()
-            .map_or_else(Vec::new, |f| libview::items(&f.groups()))
+            .map_or_else(Vec::new, |f| library::items(&f.groups()))
     }
 
     /// Press the filter item at `index` (a box steps, a radio button is chosen). The list
@@ -1523,27 +1511,27 @@ impl App {
     }
 
     fn activate_cursor(&mut self) {
-        let entries = self.entries();
+        let entries = self.session.entries();
         let Some(entry) = entries.get(self.cursor) else {
             return;
         };
         if !entry.enabled {
-            self.notice = Some(if entry.price.is_some() {
+            self.session.notice = Some(if entry.price.is_some() {
                 "You can't buy that.".to_string()
             } else {
                 "You can't choose that.".to_string()
             });
             return;
         }
-        if self.pick_kind() == Some(PickKind::Upgrade) {
+        if self.session.pick_kind() == Some(PickKind::Upgrade) {
             match entry.choice {
                 // The first Enter shows the card and what it becomes; the
                 // second one upgrades it.
-                Choice::Pick(i) if self.pick_preview != Some(i) => {
-                    self.pick_preview = Some(i);
+                Command::Pick(i) if self.session.pick_preview != Some(i) => {
+                    self.session.pick_preview = Some(i);
                     return;
                 }
-                Choice::BackFromPick if let Some(i) = self.pick_preview.take() => {
+                Command::BackFromPick if let Some(i) = self.session.pick_preview.take() => {
                     self.cursor = i;
                     return;
                 }
@@ -1556,11 +1544,11 @@ impl App {
     // ---- map ------------------------------------------------------------
 
     fn enter_cursor_node(&mut self) {
-        let nodes = self.available_nodes();
+        let nodes = self.session.available_nodes();
         let Some(&id) = nodes.get(self.cursor) else {
             return;
         };
-        for event in self.session.apply(Choice::EnterNode(id)) {
+        for event in self.session.apply(Command::EnterNode(id)) {
             if matches!(event, GameEvent::Entered(_)) {
                 self.cursor = 0;
             }
@@ -1609,25 +1597,25 @@ impl App {
             _ => {}
         }
         self.sync();
-        self.record_if_ended();
-        self.queue_save();
+        self.session.record_if_ended();
+        self.session.queue_save();
         self.update_tip(event);
         self.flush_anim();
     }
 
     fn on_key(&mut self, key: KeyEvent) {
-        self.notice = None;
+        self.session.notice = None;
         if key.modifiers.contains(KeyModifiers::CONTROL) && key.code == KeyCode::Char('c') {
             // Outside a run there is nothing to lose. A second Ctrl-C while
             // asking means yes.
-            if self.mode != Mode::Run || self.confirm_quit {
-                self.quit = true;
+            if self.session.mode != Mode::Run || self.confirm_quit {
+                self.session.quit = true;
             } else {
                 self.ask_to_quit();
             }
             return;
         }
-        match self.mode {
+        match self.session.mode {
             Mode::Menu => return self.on_title_key(key),
             Mode::NewRun => return self.on_new_run_key(key),
             Mode::Library => return self.on_library_key(key),
@@ -1687,7 +1675,7 @@ impl App {
                 self.open_overlay(Overlay::Deck);
                 return;
             }
-            KeyCode::Char('p') if self.combat.is_some() => {
+            KeyCode::Char('p') if self.session.combat.is_some() => {
                 self.open_overlay(Overlay::Piles);
                 return;
             }
@@ -1696,13 +1684,13 @@ impl App {
                 return;
             }
             // c = the combat log, scrolled back from the newest line.
-            KeyCode::Char('c') if self.combat.is_some() => {
+            KeyCode::Char('c') if self.session.combat.is_some() => {
                 self.open_overlay(Overlay::Log);
                 return;
             }
             _ => {}
         }
-        match self.screen() {
+        match self.session.screen() {
             Screen::Combat => self.on_combat_key(key.code),
             Screen::Map => self.on_map_key(key.code),
             _ => self.on_menu_key(key.code),
@@ -1734,12 +1722,13 @@ impl App {
         let mut items: Vec<(CardRef, Option<i32>)> = match self.overlay {
             Some(Overlay::Deck) => self
                 .deck_view
-                .apply(self.run.deck.clone())
+                .apply(self.session.run.deck.clone())
                 .into_iter()
                 .map(|c| (c, None))
                 .collect(),
             Some(Overlay::Piles) => {
                 let mut v = self
+                    .session
                     .combat
                     .as_ref()
                     .map(|ui| ui.pile_costs(self.overlay_tab))
@@ -1856,7 +1845,7 @@ impl App {
 
     /// How many rows the options show: the main menu has no run to abandon.
     pub fn option_rows(&self) -> usize {
-        if self.mode == Mode::Run {
+        if self.session.mode == Mode::Run {
             OPTION_ROWS
         } else {
             OPT_ABANDON
@@ -1918,7 +1907,7 @@ impl App {
         let sel = self.options.unwrap_or(0);
         match code {
             KeyCode::Esc | KeyCode::Char('o' | '?') => self.options = None,
-            KeyCode::Char('q') if self.mode == Mode::Run => {
+            KeyCode::Char('q') if self.session.mode == Mode::Run => {
                 self.options = None;
                 self.ask_to_quit();
             }
@@ -1943,10 +1932,10 @@ impl App {
     fn confirm(&mut self, sel: ConfirmSel) {
         match sel {
             ConfirmSel::Yes => {
-                if self.screen() == Screen::Victory {
-                    self.record_run();
+                if self.session.screen() == Screen::Victory {
+                    self.session.record_run();
                 }
-                self.quit = true;
+                self.session.quit = true;
             }
             ConfirmSel::Menu => self.back_to_menu(),
             ConfirmSel::No => self.confirm_quit = false,
@@ -1975,15 +1964,15 @@ impl App {
     /// Keys while choosing a card from the deck: a grid, or (for an upgrade
     /// that was picked) the card beside what it becomes.
     fn on_pick_key(&mut self, code: KeyCode) {
-        let len = self.entries().len();
+        let len = self.session.entries().len();
         let back = len.saturating_sub(1);
-        if let Some(i) = self.pick_preview {
+        if let Some(i) = self.session.pick_preview {
             match code {
                 KeyCode::Left | KeyCode::Char('h') => self.cursor = i,
                 KeyCode::Right | KeyCode::Char('l') => self.cursor = back,
                 KeyCode::Enter | KeyCode::Char(' ') => self.activate_cursor(),
                 KeyCode::Esc => {
-                    self.pick_preview = None;
+                    self.session.pick_preview = None;
                     self.cursor = i;
                 }
                 _ => {}
@@ -1999,11 +1988,11 @@ impl App {
             KeyCode::Home => self.cursor = 0,
             KeyCode::End => self.cursor = back,
             KeyCode::Enter | KeyCode::Char(' ') => self.activate_cursor(),
-            KeyCode::Esc if self.picking == Some(Pick::Innate) => {
-                self.notice = Some(run_error_text(RunError::InnatePending).to_string());
+            KeyCode::Esc if self.session.picking == Some(Pick::Innate) => {
+                self.session.notice = Some(run_error_text(RunError::InnatePending).to_string());
             }
             KeyCode::Esc => {
-                self.picking = None;
+                self.session.picking = None;
                 self.cursor = 0;
             }
             _ => {}
@@ -2011,11 +2000,11 @@ impl App {
     }
 
     fn on_menu_key(&mut self, code: KeyCode) {
-        if self.picking.is_some() {
+        if self.session.picking.is_some() {
             return self.on_pick_key(code);
         }
-        let len = self.entries().len();
-        if self.screen() == Screen::QuickPool {
+        let len = self.session.entries().len();
+        if self.session.screen() == Screen::QuickPool {
             // The pool is a grid: the arrows step by card and by row.
             let cols = POOL_COLS as i32;
             match code {
@@ -2044,23 +2033,25 @@ impl App {
             KeyCode::Enter | KeyCode::Char(' ') => self.activate_cursor(),
             // Esc closes the card picker; on the spoils themselves it is the same as
             // continuing to the map.
-            KeyCode::Esc if self.screen() == Screen::Rewards && self.cards_open() => {
+            KeyCode::Esc
+                if self.session.screen() == Screen::Rewards && self.session.cards_open() =>
+            {
                 self.close_card_picker();
             }
-            KeyCode::Esc if self.screen() == Screen::Rewards => {
-                self.leave_rewards();
+            KeyCode::Esc if self.session.screen() == Screen::Rewards => {
+                self.session.leave_rewards();
             }
             KeyCode::Char('r')
-                if matches!(self.screen(), Screen::ActComplete | Screen::Victory) =>
+                if matches!(self.session.screen(), Screen::ActComplete | Screen::Victory) =>
             {
-                self.rewards_open = self.run.rewards.is_some()
+                self.session.rewards_open = self.session.run.rewards.is_some()
             }
             _ => {}
         }
     }
 
     fn on_map_key(&mut self, code: KeyCode) {
-        let len = self.available_nodes().len();
+        let len = self.session.available_nodes().len();
         match code {
             KeyCode::Left | KeyCode::Up | KeyCode::Char('h') | KeyCode::Char('k') => {
                 self.move_cursor(-1, len)
@@ -2081,8 +2072,8 @@ impl App {
             KeyCode::Enter | KeyCode::Char(' ') => self.enter_cursor_node(),
             // Go back for rewards you skipped, or into the room you left.
             KeyCode::Char('r') => {
-                if self.run.rewards.is_some() {
-                    self.rewards_open = true;
+                if self.session.run.rewards.is_some() {
+                    self.session.rewards_open = true;
                 } else {
                     self.return_to_room();
                 }
@@ -2093,7 +2084,7 @@ impl App {
 
     /// Walk back into the shop or rest site that was just left.
     fn return_to_room(&mut self) {
-        for event in self.session.apply(Choice::ReturnToRoom) {
+        for event in self.session.apply(Command::ReturnToRoom) {
             if event == GameEvent::Returned {
                 self.cursor = 0;
             }
@@ -2102,7 +2093,7 @@ impl App {
     }
 
     fn on_combat_key(&mut self, code: KeyCode) {
-        let Some(ui) = self.combat.as_mut() else {
+        let Some(ui) = self.session.combat.as_mut() else {
             return;
         };
         if ui.is_over() {
@@ -2176,7 +2167,7 @@ impl App {
 
     /// Do a fight input. The fight's events stay queued in it for the animator.
     fn combat_command(&mut self, cmd: CombatCommand) {
-        let _ = self.session.apply(Choice::Combat(cmd));
+        let _ = self.session.apply(Command::Combat(cmd));
     }
 
     fn hit_at(&self, x: u16, y: u16) -> Option<Hit> {
@@ -2188,7 +2179,7 @@ impl App {
     }
 
     fn on_mouse(&mut self, m: MouseEvent) {
-        match self.mode {
+        match self.session.mode {
             Mode::Menu => return self.on_title_mouse(m),
             Mode::NewRun => return self.on_new_run_mouse(m),
             Mode::Library => return self.on_library_mouse(m),
@@ -2199,7 +2190,7 @@ impl App {
         self.map_hover = match m.kind {
             MouseEventKind::Moved | MouseEventKind::Drag(_) => match self.hit_at(m.column, m.row) {
                 Some(Hit::MapNode(id)) => Some(id),
-                Some(Hit::Node(i)) => self.run.available_nodes().get(i).copied(),
+                Some(Hit::Node(i)) => self.session.run.available_nodes().get(i).copied(),
                 _ => None,
             },
             _ => None,
@@ -2237,7 +2228,7 @@ impl App {
         match m.kind {
             MouseEventKind::Moved | MouseEventKind::Drag(_) => self.on_hover(m.column, m.row),
             MouseEventKind::Down(MouseButton::Left) => {
-                self.notice = None;
+                self.session.notice = None;
                 if self.overlay.is_some() {
                     self.overlay = None;
                     return;
@@ -2247,13 +2238,13 @@ impl App {
             MouseEventKind::Down(MouseButton::Right) => {
                 if self.overlay.is_some() {
                     self.overlay = None;
-                } else if let Some(ui) = self.combat.as_mut() {
+                } else if let Some(ui) = self.session.combat.as_mut() {
                     ui.cancel_targeting();
-                } else if let Some(i) = self.pick_preview.take() {
+                } else if let Some(i) = self.session.pick_preview.take() {
                     self.cursor = i;
-                } else if self.picking == Some(Pick::Innate) {
-                    self.notice = Some(run_error_text(RunError::InnatePending).to_string());
-                } else if self.picking.take().is_some() {
+                } else if self.session.picking == Some(Pick::Innate) {
+                    self.session.notice = Some(run_error_text(RunError::InnatePending).to_string());
+                } else if self.session.picking.take().is_some() {
                     self.cursor = 0;
                 }
             }
@@ -2264,7 +2255,7 @@ impl App {
     }
 
     fn on_title_mouse(&mut self, m: MouseEvent) {
-        if self.confirm_new {
+        if self.session.confirm_new {
             return self.on_confirm_new_mouse(m);
         }
         if self.options.is_some() {
@@ -2277,27 +2268,28 @@ impl App {
                 }
             }
             MouseEventKind::Down(MouseButton::Left) => {
-                self.notice = None;
+                self.session.notice = None;
                 if let Some(Hit::Choice(i)) = self.hit_at(m.column, m.row) {
                     self.cursor = i;
                     self.activate_cursor();
                 }
             }
             MouseEventKind::ScrollUp => {
-                let len = self.entries().len();
+                let len = self.session.entries().len();
                 self.move_cursor(-1, len);
             }
             MouseEventKind::ScrollDown => {
-                let len = self.entries().len();
+                let len = self.session.entries().len();
                 self.move_cursor(1, len);
             }
             _ => {}
         }
     }
 
-    /// Open the start-run dialog.
+    /// Answer the question about throwing away the saved run: yes opens the start-run
+    /// dialog.
     fn answer_new_run(&mut self, yes: bool) {
-        self.confirm_new = false;
+        self.session.confirm_new = false;
         self.confirm_sel = ConfirmSel::No;
         if yes {
             self.session.begin_new_run_dialog();
@@ -2391,9 +2383,9 @@ impl App {
         if self.overlay.is_some() {
             return;
         }
-        match self.screen() {
+        match self.session.screen() {
             Screen::Combat => {
-                if let Some(ui) = self.combat.as_mut() {
+                if let Some(ui) = self.session.combat.as_mut() {
                     if ui.offered().is_some() {
                         ui.move_offer(delta);
                     } else if ui.targeting.is_some() {
@@ -2404,17 +2396,17 @@ impl App {
                 }
             }
             Screen::Map => {
-                let len = self.available_nodes().len();
+                let len = self.session.available_nodes().len();
                 self.move_cursor(delta, len);
             }
-            _ if self.picking.is_some() => {
-                if self.pick_preview.is_none() {
-                    let len = self.entries().len();
+            _ if self.session.picking.is_some() => {
+                if self.session.pick_preview.is_none() {
+                    let len = self.session.entries().len();
                     self.move_cursor(delta * LIB_COLS as i32, len);
                 }
             }
             _ => {
-                let len = self.entries().len();
+                let len = self.session.entries().len();
                 self.move_cursor(delta, len);
             }
         }
@@ -2428,14 +2420,14 @@ impl App {
         // Off the cards nothing is pointed at, so the hand rests. (While aiming, the aimed
         // card stays up.)
         if !matches!(hit, Some(Hit::Card(_)))
-            && let Some(ui) = self.combat.as_mut()
+            && let Some(ui) = self.session.combat.as_mut()
             && ui.targeting.is_none()
         {
             ui.focused = false;
         }
         match hit {
             Some(Hit::Card(i)) => {
-                if let Some(ui) = self.combat.as_mut()
+                if let Some(ui) = self.session.combat.as_mut()
                     && ui.targeting.is_none()
                     && !ui.is_over()
                 {
@@ -2443,7 +2435,7 @@ impl App {
                 }
             }
             Some(Hit::Enemy(i)) => {
-                if let Some(ui) = self.combat.as_deref_mut()
+                if let Some(ui) = self.session.combat.as_mut()
                     && let Some(t) = ui.targeting.as_mut()
                     && ui.combat.enemies.get(i).is_some_and(|e| e.is_alive())
                 {
@@ -2451,12 +2443,12 @@ impl App {
                 }
             }
             Some(Hit::Offer(i)) => {
-                if let Some(ui) = self.combat.as_mut() {
+                if let Some(ui) = self.session.combat.as_mut() {
                     ui.offer_cursor = i.min(2);
                 }
             }
             Some(Hit::Choice(i)) | Some(Hit::Node(i)) | Some(Hit::PoolCard(i)) => self.cursor = i,
-            Some(Hit::PoolConfirm) => self.cursor = self.run.quick_pool.len(),
+            Some(Hit::PoolConfirm) => self.cursor = self.session.run.quick_pool.len(),
             _ => {}
         }
     }
@@ -2467,12 +2459,12 @@ impl App {
         };
         match hit {
             Hit::Card(i) => {
-                if self.combat.as_ref().is_some_and(|ui| !ui.is_over()) {
+                if self.session.combat.as_ref().is_some_and(|ui| !ui.is_over()) {
                     self.combat_command(CombatCommand::Play(i));
                 }
             }
             Hit::Enemy(i) => {
-                if let Some(ui) = self.combat.as_mut() {
+                if let Some(ui) = self.session.combat.as_mut() {
                     ui.click_enemy(i);
                 }
             }
@@ -2480,13 +2472,13 @@ impl App {
                 self.combat_command(CombatCommand::ChooseOffered(i));
             }
             Hit::EndTurn => {
-                if self.combat.as_ref().is_some_and(|ui| !ui.is_over()) {
+                if self.session.combat.as_ref().is_some_and(|ui| !ui.is_over()) {
                     self.combat_command(CombatCommand::EndTurn);
                 }
             }
             Hit::Anywhere => self.finish_fight(),
             Hit::Pile(kind) => {
-                if self.combat.is_some() {
+                if self.session.combat.is_some() {
                     self.open_overlay(Overlay::Piles);
                     self.overlay_tab = match kind {
                         PileKind::Draw => 0,
@@ -2497,7 +2489,7 @@ impl App {
             }
             Hit::Energy | Hit::Message => {}
             Hit::Log => {
-                if self.combat.is_some() {
+                if self.session.combat.is_some() {
                     self.open_overlay(Overlay::Log);
                 }
             }
@@ -2513,8 +2505,8 @@ impl App {
             | Hit::Mush
             | Hit::MapNode(_) => {}
             Hit::Rewards => {
-                self.rewards_open = self.run.rewards.is_some();
-                self.reward_cards_open = false;
+                self.session.rewards_open = self.session.run.rewards.is_some();
+                self.session.reward_cards_open = false;
             }
             Hit::ConfirmYes
             | Hit::ConfirmMenu
@@ -2536,15 +2528,15 @@ impl App {
                 self.activate_cursor();
             }
             Hit::PoolCard(i) => {
-                if self.screen() == Screen::QuickPool {
+                if self.session.screen() == Screen::QuickPool {
                     self.cursor = i;
                     self.activate_cursor();
                 }
             }
             Hit::PoolConfirm => {
-                if self.screen() == Screen::QuickPool {
+                if self.session.screen() == Screen::QuickPool {
                     // Confirm is the entry after the cards.
-                    self.cursor = self.run.quick_pool.len();
+                    self.cursor = self.session.run.quick_pool.len();
                     self.activate_cursor();
                 }
             }

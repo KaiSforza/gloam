@@ -17,7 +17,7 @@ use gloam_middle::event::GameEvent;
 use gloam_middle::session::{Mode, Screen, Session};
 use gloam_middle::text::run_error_text;
 
-type S = Session<CombatSession>;
+type S = Session;
 
 fn seed() -> Seed {
     "K7QM-X2PA".parse().unwrap()

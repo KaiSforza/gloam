@@ -3,7 +3,8 @@
 
 use gloam_core::character::Character;
 use gloam_core::seed::Seed;
-use gloam_tui::app::{Choice, Screen};
+use gloam_middle::command::Command;
+use gloam_middle::session::Screen;
 use gloam_tui::play::{Game, GameFile};
 
 fn seed() -> Seed {
@@ -13,9 +14,9 @@ fn seed() -> Seed {
 /// What a very simple player would do next, as a command.
 fn next_command(g: &Game) -> String {
     let app = &g.app;
-    match app.screen() {
+    match app.session.screen() {
         Screen::Combat => {
-            let ui = app.combat.as_ref().unwrap();
+            let ui = app.session.combat.as_ref().unwrap();
             if ui.is_over() {
                 return "continue".into();
             }
@@ -54,14 +55,14 @@ fn next_command(g: &Game) -> String {
         }
         Screen::Map => "node 1".into(),
         // Onward, the last entry: the rewards before it lead back here.
-        Screen::ActComplete => format!("choose {}", app.entries().len()),
+        Screen::ActComplete => format!("choose {}", app.session.entries().len()),
         Screen::QuickPool => {
             // Toggle three cards, then set out.
-            if app.quick_selected.len() >= 3 {
+            if app.session.quick_selected.len() >= 3 {
                 "choose done".into()
             } else {
-                let n = (0..app.run.quick_pool.len())
-                    .find(|i| !app.quick_selected.contains(i))
+                let n = (0..app.session.run.quick_pool.len())
+                    .find(|i| !app.session.quick_selected.contains(i))
                     .unwrap();
                 format!("choose {}", n + 1)
             }
@@ -69,25 +70,25 @@ fn next_command(g: &Game) -> String {
         Screen::QuickShop => {
             // Take what is on offer that can be taken, then leave.
             // The shop stays open after the third pick: it is for the player to leave.
-            if app.picking.is_some() {
+            if app.session.picking.is_some() {
                 // A deck card for an offer: the first one, shown, then confirmed.
                 return "choose 1".into();
             }
-            let entries = app.entries();
+            let entries = app.session.entries();
             let taken = entries
                 .iter()
                 .filter(|e| e.title.starts_with("TAKEN"))
                 .count();
             match entries
                 .iter()
-                .position(|e| matches!(e.choice, Choice::TakeOffer(_)) && e.enabled)
+                .position(|e| matches!(e.choice, Command::TakeOffer(_)) && e.enabled)
             {
                 Some(i) if taken < 3 => format!("choose {}", i + 1),
                 _ => "choose leave".into(),
             }
         }
         screen => {
-            let entries = app.entries();
+            let entries = app.session.entries();
             let leave = matches!(screen, Screen::Shop | Screen::Rest);
             let n = if leave {
                 entries.len()
@@ -134,7 +135,7 @@ fn finish_game(mut g: Game) -> Game {
 fn a_whole_run_can_be_played_with_commands_alone() {
     for who in Character::ALL {
         let g = play_out(who);
-        assert!(g.is_over() || g.app.run.dead, "{who:?} never ended");
+        assert!(g.is_over() || g.app.session.run.dead, "{who:?} never ended");
         let result = g.result();
         println!("{result}");
         assert!(result.starts_with("RESULT {"), "{result}");
@@ -142,7 +143,7 @@ fn a_whole_run_can_be_played_with_commands_alone() {
             result.contains(&format!("\"seed\":\"{}\"", seed())),
             "{result}"
         );
-        assert!(g.app.run.stats.rooms >= 1, "{who:?} fought nothing");
+        assert!(g.app.session.run.stats.rooms >= 1, "{who:?} fought nothing");
     }
 }
 
@@ -163,15 +164,15 @@ fn a_whole_quick_run_can_be_played_with_commands_alone() {
     for who in Character::ALL {
         let mut g = Game::new_with_mode(seed(), who, "quick").unwrap();
         g.apply("choose 1").unwrap();
-        assert_eq!(g.app.screen(), Screen::QuickPool, "{who:?}");
+        assert_eq!(g.app.session.screen(), Screen::QuickPool, "{who:?}");
         for n in 1..=3 {
             g.apply(&format!("choose {n}")).unwrap();
         }
         g.apply("choose done").unwrap();
-        assert_eq!(g.app.screen(), Screen::Map, "{who:?}");
+        assert_eq!(g.app.session.screen(), Screen::Map, "{who:?}");
         let g = finish_game(g);
         assert!(
-            g.is_over() || g.app.run.dead,
+            g.is_over() || g.app.session.run.dead,
             "{who:?} never ended\n{}",
             g.view()
         );
@@ -181,7 +182,7 @@ fn a_whole_quick_run_can_be_played_with_commands_alone() {
             result.contains("\"outcome\":\"won\"") || result.contains("\"outcome\":\"lost\""),
             "{result}"
         );
-        assert!(g.app.run.stats.rooms >= 1, "{who:?} fought nothing");
+        assert!(g.app.session.run.stats.rooms >= 1, "{who:?} fought nothing");
     }
 }
 
@@ -190,8 +191,8 @@ fn a_sturdy_bot_plays_all_three_quick_acts_for_every_character() {
     for who in Character::ALL {
         let mut g = Game::new_with_mode(seed(), who, "quick").unwrap();
         // The simple bot would die early; make it too sturdy to, so it reaches the end.
-        g.app.run.max_hp = 9999;
-        g.app.run.hp = 9999;
+        g.app.session.run.max_hp = 9999;
+        g.app.session.run.hp = 9999;
         let mut acts_seen = std::collections::BTreeSet::new();
         let mut act_complete_screens = 0;
         for _ in 0..20_000 {
@@ -199,14 +200,14 @@ fn a_sturdy_bot_plays_all_three_quick_acts_for_every_character() {
                 break;
             }
             // Keep it standing, even through a fight the simple bot plays badly.
-            g.app.run.hp = 9999;
-            if let Some(ui) = g.app.combat.as_mut()
+            g.app.session.run.hp = 9999;
+            if let Some(ui) = g.app.session.combat.as_mut()
                 && ui.combat.player.hp > 0
             {
                 ui.combat.player.hp = 9999;
             }
-            acts_seen.insert(g.app.run.act);
-            if g.app.screen() == Screen::ActComplete {
+            acts_seen.insert(g.app.session.run.act);
+            if g.app.session.screen() == Screen::ActComplete {
                 act_complete_screens += 1;
             }
             let c = next_command(&g);
@@ -219,9 +220,9 @@ fn a_sturdy_bot_plays_all_three_quick_acts_for_every_character() {
             }
         }
         assert!(g.is_over(), "{who:?} never ended\n{}", g.view());
-        assert!(!g.app.run.dead, "{who:?} died\n{}", g.view());
-        assert!(g.app.run.won, "{who:?}");
-        assert_eq!(g.app.run.stats.bosses, 3, "{who:?}");
+        assert!(!g.app.session.run.dead, "{who:?} died\n{}", g.view());
+        assert!(g.app.session.run.won, "{who:?}");
+        assert_eq!(g.app.session.run.stats.bosses, 3, "{who:?}");
         assert_eq!(acts_seen.into_iter().collect::<Vec<_>>(), vec![1, 2, 3]);
         assert!(act_complete_screens >= 2, "{who:?}");
         assert!(g.result().contains("\"outcome\":\"won\""), "{}", g.result());
@@ -265,10 +266,10 @@ fn show_lists_the_pool_and_the_offers() {
     g.apply("choose 2").unwrap();
     assert!(!g.view().contains("[x]"));
     g.apply("choose done").unwrap();
-    assert!(g.app.screen() == Screen::Map);
+    assert!(g.app.session.screen() == Screen::Map);
     // Get to the shop by playing on.
     for _ in 0..6000 {
-        if g.app.screen() == Screen::QuickShop || g.is_over() {
+        if g.app.session.screen() == Screen::QuickShop || g.is_over() {
             break;
         }
         let c = next_command(&g);
@@ -276,11 +277,11 @@ fn show_lists_the_pool_and_the_offers() {
             let _ = g.apply("choose 1");
         }
     }
-    if g.app.screen() == Screen::QuickShop {
+    if g.app.session.screen() == Screen::QuickShop {
         let v = g.view();
         assert!(v.contains("QuickShop") && v.contains("6. "), "{v}");
         g.apply("choose 1").ok();
-        assert!(g.view().contains("TAKEN") || g.app.screen() != Screen::QuickShop);
+        assert!(g.view().contains("TAKEN") || g.app.session.screen() != Screen::QuickShop);
         g.apply("choose leave").ok();
     }
 }
@@ -362,7 +363,7 @@ fn fights_list_hands_and_enemies_and_ask_for_targets() {
     // An attack says what it would do to each living enemy.
     assert!(v.contains("[damage vs 1:"), "{v}");
     // A card that needs a target, with several enemies, asks which.
-    let ui = g.app.combat.as_ref().unwrap();
+    let ui = g.app.session.combat.as_ref().unwrap();
     let aimed = (0..ui.combat.hand.len())
         .find(|&i| ui.combat.hand[i].def().target == gloam_core::card::CardTarget::Enemy)
         .map(|i| i + 1);
@@ -373,7 +374,7 @@ fn fights_list_hands_and_enemies_and_ask_for_targets() {
         if many {
             assert!(g.apply(&format!("play {h} 99")).is_err());
             assert!(
-                g.app.combat.as_ref().unwrap().targeting.is_none(),
+                g.app.session.combat.as_ref().unwrap().targeting.is_none(),
                 "left aiming"
             );
         }
@@ -389,7 +390,7 @@ fn incense_is_listed_burned_thrown_and_dropped_by_command() {
     g.apply("choose 1").unwrap();
     g.apply("node 1").unwrap();
     {
-        let held = &mut g.app.combat.as_mut().unwrap().combat.incense;
+        let held = &mut g.app.session.combat.as_mut().unwrap().combat.incense;
         *held = [
             Some(IncenseId::Stone),
             Some(IncenseId::Needle),
@@ -407,14 +408,23 @@ fn incense_is_listed_burned_thrown_and_dropped_by_command() {
     assert!(g.apply("throw 1").unwrap_err().contains("burn 1"));
     assert!(g.apply("burn 2").unwrap_err().contains("throw 2"));
     assert!(g.apply("burn 4").unwrap_err().contains("slot 1 to 3"));
-    let before = g.app.combat.as_ref().unwrap().combat.player.block;
+    let before = g.app.session.combat.as_ref().unwrap().combat.player.block;
     let said = g.apply("burn 1").unwrap();
     assert!(said.contains("You burn Stone Incense"), "{said}");
     // 14, plus whatever the ancient's gift adds to Block gained.
-    assert!(g.app.combat.as_ref().unwrap().combat.player.block >= before + 14);
+    assert!(g.app.session.combat.as_ref().unwrap().combat.player.block >= before + 14);
     assert!(g.apply("burn 1").unwrap_err().contains("empty"));
     // A thrown one needs its target when there is more than one enemy.
-    let many = g.app.combat.as_ref().unwrap().combat.living_enemies().len() > 1;
+    let many = g
+        .app
+        .session
+        .combat
+        .as_ref()
+        .unwrap()
+        .combat
+        .living_enemies()
+        .len()
+        > 1;
     let r = g.apply("throw 2");
     assert_eq!(r.is_err(), many, "{r:?}");
     let said = g.apply("throw 2 1").unwrap();
@@ -433,13 +443,13 @@ fn the_result_follows_the_fight_it_is_in() {
     let before = g.result();
     assert!(before.contains(r#""outcome":"ongoing""#), "{before}");
     // Hurt in the fight: the result reads the fight's HP, as the header does.
-    g.app.combat.as_mut().unwrap().combat.player.hp = 5;
+    g.app.session.combat.as_mut().unwrap().combat.player.hp = 5;
     let r = g.result();
     assert!(r.contains(r#""hp":5"#), "{r}");
     assert!(g.view().contains("HP 5/"), "{}", g.view());
     // A lost fight is a lost run, before you press continue.
-    g.app.combat.as_mut().unwrap().combat.player.hp = 0;
-    g.app.combat.as_mut().unwrap().combat.phase = gloam_core::combat::Phase::Lost;
+    g.app.session.combat.as_mut().unwrap().combat.player.hp = 0;
+    g.app.session.combat.as_mut().unwrap().combat.phase = gloam_core::combat::Phase::Lost;
     let r = g.result();
     assert!(
         r.contains(r#""outcome":"lost""#) && r.contains(r#""hp":0"#),
@@ -453,19 +463,28 @@ fn a_card_to_discard_and_a_card_to_play_are_told_apart() {
     let mut g = Game::new(seed(), Character::Haunter);
     g.apply("choose 1").unwrap();
     g.apply("node 1").unwrap();
-    let hand = g.app.combat.as_ref().unwrap().combat.hand.len();
+    let hand = g.app.session.combat.as_ref().unwrap().combat.hand.len();
     assert!(hand >= 2);
     // Nothing is being asked: discard is refused, not played.
     let e = g.apply("discard 1").unwrap_err();
     assert!(e.contains("nothing to discard"), "{e}");
-    assert_eq!(g.app.combat.as_ref().unwrap().combat.hand.len(), hand);
+    assert_eq!(
+        g.app.session.combat.as_ref().unwrap().combat.hand.len(),
+        hand
+    );
     // The game is asking: play is refused, not taken as the card to discard.
-    g.app.combat.as_mut().unwrap().combat.phase = Phase::Discarding { count: 1 };
+    g.app.session.combat.as_mut().unwrap().combat.phase = Phase::Discarding { count: 1 };
     let e = g.apply("play 1").unwrap_err();
     assert!(e.contains("discard 1, not play"), "{e}");
-    assert_eq!(g.app.combat.as_ref().unwrap().combat.hand.len(), hand);
+    assert_eq!(
+        g.app.session.combat.as_ref().unwrap().combat.hand.len(),
+        hand
+    );
     g.apply("discard 1").unwrap();
-    assert_eq!(g.app.combat.as_ref().unwrap().combat.hand.len(), hand - 1);
+    assert_eq!(
+        g.app.session.combat.as_ref().unwrap().combat.hand.len(),
+        hand - 1
+    );
 }
 
 #[test]
@@ -474,8 +493,8 @@ fn an_incense_that_offers_cards_waits_for_choose() {
     let mut g = Game::new(seed(), Character::Haunter);
     g.apply("choose 1").unwrap();
     g.apply("node 1").unwrap();
-    g.app.combat.as_mut().unwrap().combat.incense[0] = Some(IncenseId::Talon);
-    let hand = g.app.combat.as_ref().unwrap().combat.hand.len();
+    g.app.session.combat.as_mut().unwrap().combat.incense[0] = Some(IncenseId::Talon);
+    let hand = g.app.session.combat.as_ref().unwrap().combat.hand.len();
     g.apply("burn 1").unwrap();
     let v = g.view();
     assert!(v.contains("Do: choose N (1-3)"), "{v}");
@@ -493,12 +512,12 @@ fn an_incense_that_offers_cards_waits_for_choose() {
     }
     assert!(g.apply("choose 4").is_err());
     let gloam_core::combat::Phase::Choosing { choices } =
-        g.app.combat.as_ref().unwrap().combat.phase
+        g.app.session.combat.as_ref().unwrap().combat.phase
     else {
         panic!("not choosing");
     };
     g.apply("choose 2").unwrap();
-    let c = &g.app.combat.as_ref().unwrap().combat;
+    let c = &g.app.session.combat.as_ref().unwrap().combat;
     assert_eq!(c.hand.len(), hand + 1);
     assert_eq!(c.hand.last().unwrap().id, choices[1]);
     assert!(!g.view().contains("Offered"));
@@ -512,7 +531,7 @@ fn a_card_that_changes_what_an_enemy_will_do_says_so() {
         let mut g = Game::new(seed(), Character::Haunter);
         g.apply("choose 1").unwrap();
         g.apply("node 1").unwrap();
-        let c = &mut g.app.combat.as_mut().unwrap().combat;
+        let c = &mut g.app.session.combat.as_mut().unwrap().combat;
         c.hand = vec![
             Card {
                 uid: 900,
@@ -549,7 +568,7 @@ fn a_card_that_changes_what_an_enemy_will_do_says_so() {
 fn the_deck_is_listed_in_the_order_a_card_is_picked_from() {
     let mut g = Game::new(seed(), Character::Keeper);
     let text = g.apply("deck").unwrap();
-    for (i, c) in g.app.run.deck.iter().enumerate() {
+    for (i, c) in g.app.session.run.deck.iter().enumerate() {
         assert!(text.contains(&format!("{:>2}. ", i + 1)), "{text}");
         let _ = c;
     }
@@ -586,16 +605,16 @@ fn ending_with_playable_cards_asks_first_and_anyway_ends() {
     g.apply("choose 1").unwrap();
     g.apply("node 1").unwrap();
     // A card that costs Energy is in hand and Energy is left.
-    let c = &g.app.combat.as_ref().unwrap().combat;
+    let c = &g.app.session.combat.as_ref().unwrap().combat;
     assert!((0..c.hand.len()).any(|i| c.can_play(i) && c.cost_of(&c.hand[i]) > 0));
     let e = g.apply("end").unwrap_err();
     assert!(
         e.contains("you can still play") && e.contains("end anyway"),
         "{e}"
     );
-    assert_eq!(g.app.combat.as_ref().unwrap().combat.turn, 1);
+    assert_eq!(g.app.session.combat.as_ref().unwrap().combat.turn, 1);
     g.apply("end anyway").unwrap();
-    assert_eq!(g.app.combat.as_ref().unwrap().combat.turn, 2);
+    assert_eq!(g.app.session.combat.as_ref().unwrap().combat.turn, 2);
     // Saved with the way it was said, and it plays back.
     assert_eq!(
         g.file.commands.last().map(String::as_str),
@@ -616,11 +635,11 @@ fn buy_gray_buys_the_shops_gray_card_by_its_own_number() {
     use gloam_core::shop::Shop;
     let mut g = Game::new(seed(), Character::Haunter);
     assert!(g.apply("buy gray 1").unwrap_err().contains("not in a shop"));
-    g.app.run.offers.clear();
-    g.app.run.gold = 1000;
+    g.app.session.run.offers.clear();
+    g.app.session.run.gold = 1000;
     let mut rng = seed().stream_n(Stream::Shop, 1);
-    let relics = g.app.run.relics.clone();
-    g.app.run.room = Some(Room::Shop(Shop::roll(
+    let relics = g.app.session.run.relics.clone();
+    g.app.session.run.room = Some(Room::Shop(Shop::roll(
         Character::Haunter,
         &relics,
         0,
@@ -628,8 +647,8 @@ fn buy_gray_buys_the_shops_gray_card_by_its_own_number() {
         0,
         &mut rng,
     )));
-    assert_eq!(g.app.screen(), Screen::Shop);
-    let gray = match &g.app.run.room {
+    assert_eq!(g.app.session.screen(), Screen::Shop);
+    let gray = match &g.app.session.run.room {
         Some(Room::Shop(s)) => s.gray.clone(),
         _ => unreachable!(),
     };
@@ -642,17 +661,17 @@ fn buy_gray_buys_the_shops_gray_card_by_its_own_number() {
     ] {
         assert!(g.apply(bad).is_err(), "{bad}");
     }
-    assert_eq!(g.app.run.gold, 1000, "nothing was bought");
+    assert_eq!(g.app.session.run.gold, 1000, "nothing was bought");
     g.apply("buy gray 2").unwrap();
-    assert_eq!(g.app.run.gold, 1000 - gray[1].price);
-    assert_eq!(g.app.run.deck.last(), Some(&gray[1].item));
+    assert_eq!(g.app.session.run.gold, 1000 - gray[1].price);
+    assert_eq!(g.app.session.run.deck.last(), Some(&gray[1].item));
     assert!(g.view().contains("SOLD"), "{}", g.view());
     // Asking for it again does not charge twice.
     let _ = g.apply("buy gray 2");
-    assert_eq!(g.app.run.gold, 1000 - gray[1].price);
+    assert_eq!(g.app.session.run.gold, 1000 - gray[1].price);
     g.apply("buy gray 1").unwrap();
     assert_eq!(
-        g.app.run.gold,
+        g.app.session.run.gold,
         1000 - gray[0].price - gray[1].price,
         "both bought, once each"
     );
@@ -663,17 +682,30 @@ fn a_reward_can_be_chosen_by_name_so_the_numbers_do_not_matter() {
     let mut g = Game::new(seed(), Character::Haunter);
     g.apply("choose 1").unwrap();
     g.apply("node 1").unwrap();
-    for e in g.app.combat.as_mut().unwrap().combat.enemies.iter_mut() {
+    for e in g
+        .app
+        .session
+        .combat
+        .as_mut()
+        .unwrap()
+        .combat
+        .enemies
+        .iter_mut()
+    {
         e.hp = 0;
     }
     // The fight ends when the turn does.
     g.apply("end anyway").unwrap();
-    assert!(g.app.combat.as_ref().unwrap().is_over(), "{}", g.view());
+    assert!(
+        g.app.session.combat.as_ref().unwrap().is_over(),
+        "{}",
+        g.view()
+    );
     g.apply("continue").unwrap();
-    let before = g.app.run.gold;
+    let before = g.app.session.run.gold;
     // The gold line is first; take it by name, and the card line moves up.
     g.apply("choose gold").unwrap();
-    assert!(g.app.run.gold > before);
+    assert!(g.app.session.run.gold > before);
     assert!(
         g.apply("choose gold")
             .unwrap_err()
@@ -685,7 +717,7 @@ fn a_reward_can_be_chosen_by_name_so_the_numbers_do_not_matter() {
             .contains("not a number")
     );
     g.apply("choose leave").unwrap();
-    assert_eq!(g.app.screen(), Screen::Map);
+    assert_eq!(g.app.session.screen(), Screen::Map);
 }
 
 #[test]
@@ -695,7 +727,7 @@ fn what_a_move_puts_on_you_and_itself_is_in_the_intent() {
     g.apply("node 1").unwrap();
     let mut seen = Vec::new();
     for mv in gloam_core::enemy::EnemyMove::all() {
-        let c = &mut g.app.combat.as_mut().unwrap().combat;
+        let c = &mut g.app.session.combat.as_mut().unwrap().combat;
         c.enemies[0].kind = mv.owner();
         c.enemies[0].intent = mv;
         let view = g.view();
@@ -728,7 +760,7 @@ fn pick_chooses_the_card_for_etching_needle() {
         id,
         upgraded: false,
     };
-    let c = &mut g.app.combat.as_mut().unwrap().combat;
+    let c = &mut g.app.session.combat.as_mut().unwrap().combat;
     c.hand = vec![
         card(900, CardId::EtchingNeedle),
         card(901, CardId::Cut),
@@ -749,7 +781,7 @@ fn pick_chooses_the_card_for_etching_needle() {
     let e = g.apply("pick 9").unwrap_err();
     assert!(e.contains("hand"), "{e}");
     g.apply("pick 2").unwrap();
-    let c = &g.app.combat.as_ref().unwrap().combat;
+    let c = &g.app.session.combat.as_ref().unwrap().combat;
     assert_eq!(c.phase, gloam_core::combat::Phase::PlayerTurn);
     assert_eq!(c.cost_of(&c.hand[1]), 0);
     assert_eq!(c.cost_of(&c.hand[0]), 1);
@@ -767,7 +799,7 @@ fn pick_chooses_the_incense_for_second_breath() {
         id,
         upgraded: false,
     };
-    let c = &mut g.app.combat.as_mut().unwrap().combat;
+    let c = &mut g.app.session.combat.as_mut().unwrap().combat;
     c.hand = vec![card(900, CardId::SecondBreath), card(901, CardId::Cut)];
     c.incense = [Some(IncenseId::Stone), None, Some(IncenseId::Fervor)];
     c.player.energy = 3;
@@ -785,7 +817,7 @@ fn pick_chooses_the_incense_for_second_breath() {
     let e = g.apply("pick 9").unwrap_err();
     assert!(e.contains("slot"), "{e}");
     g.apply("pick 1").unwrap();
-    let c = &g.app.combat.as_ref().unwrap().combat;
+    let c = &g.app.session.combat.as_ref().unwrap().combat;
     assert_eq!(c.phase, gloam_core::combat::Phase::PlayerTurn);
     assert!(c.player.block > block, "Stone gave Block");
     assert_eq!(c.incense[0], Some(IncenseId::Stone), "kept");
@@ -797,28 +829,38 @@ fn the_ancients_gray_card_relics_can_be_played_through_commands() {
     use gloam_core::relic::RelicId;
     // Pedlar's Coin: a 3-card choice as spoils, taken by number.
     let mut g = Game::new(seed(), Character::Haunter);
-    g.app.run.offers = vec![Boon::gift(Gain::Relic(RelicId::PedlarsCoin))];
+    g.app.session.run.offers = vec![Boon::gift(Gain::Relic(RelicId::PedlarsCoin))];
     g.apply("choose 1").unwrap();
-    let cards = g.app.run.rewards.as_ref().unwrap().cards.clone().unwrap();
+    let cards = g
+        .app
+        .session
+        .run
+        .rewards
+        .as_ref()
+        .unwrap()
+        .cards
+        .clone()
+        .unwrap();
     assert_eq!(cards.len(), 3);
-    let decks = g.app.run.deck.len();
+    let decks = g.app.session.run.deck.len();
     g.apply("choose card").unwrap();
     g.apply("choose 2").unwrap();
-    assert_eq!(g.app.run.deck.len(), decks + 1);
-    assert_eq!(g.app.run.deck.last(), Some(&cards[1]));
+    assert_eq!(g.app.session.run.deck.len(), decks + 1);
+    assert_eq!(g.app.session.run.deck.last(), Some(&cards[1]));
 
     // Heirloom Locket: the deck picker opens, and a card is chosen by number.
     let mut g = Game::new(seed(), Character::Haunter);
-    g.app.run.offers = vec![Boon::gift(Gain::Relic(RelicId::HeirloomLocket))];
+    g.app.session.run.offers = vec![Boon::gift(Gain::Relic(RelicId::HeirloomLocket))];
     g.apply("choose 1").unwrap();
     assert!(g.view().contains("Make which card Innate?"), "{}", g.view());
     assert!(g.apply("node 1").is_err(), "no walking on until it is done");
     g.apply("choose 3").unwrap();
-    assert!(g.app.run.deck[2].innate);
-    assert_eq!(g.app.run.innate_pending, 0);
+    assert!(g.app.session.run.deck[2].innate);
+    assert_eq!(g.app.session.run.innate_pending, 0);
     g.apply("node 1").unwrap();
     assert!(
         g.app
+            .session
             .combat
             .as_ref()
             .unwrap()

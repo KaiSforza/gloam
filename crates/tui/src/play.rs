@@ -14,17 +14,19 @@
 //! - incense, any time but the enemies' turn: `drop S`;
 //! - looking only: `deck`, `relics`, `incense`, `piles`, `map`, `log [N]`, `help`.
 
-use crate::app::{App, Mode, Screen};
-use crate::combat_ui::{CombatUi, enemy_label};
+use crate::app::App;
 use gloam_core::card::{CardRef, CardTarget};
 use gloam_core::character::Character;
 use gloam_core::combat::Phase;
 use gloam_core::incense::{IncenseId, SLOTS};
 use gloam_core::seed::Seed;
+use gloam_middle::combat_session::CombatSession;
 use gloam_middle::play_text::{
     INNATE_HINT, MENU_DO, card_line, combat_text, enemy_text, entry_line, header, incense_text,
     map_choices, map_text, numbers, pick_card_hint,
 };
+use gloam_middle::session::{Mode, Screen};
+use gloam_middle::text::enemy_label;
 use ratatui::crossterm::event::{Event, KeyCode, KeyEvent, KeyModifiers};
 use serde::{Deserialize, Serialize};
 
@@ -126,7 +128,7 @@ pub fn echo(command: &str, said: &str) -> String {
 /// once the run is over or lost.
 pub fn finish_text(game: &Game) -> String {
     let mut out = game.view();
-    if game.is_over() || game.app.run.dead {
+    if game.is_over() || game.app.session.run.dead {
         out.push('\n');
         out.push_str(&game.result());
     }
@@ -150,8 +152,8 @@ impl Game {
             other => return Err(format!("unknown mode {other:?} (normal or quick)")),
         };
         let mut app = App::main_menu(seed);
-        app.menu.character = character;
-        app.menu.quick = quick;
+        app.session.menu.character = character;
+        app.session.menu.quick = quick;
         app.start_run();
         Ok(Game {
             app,
@@ -184,7 +186,7 @@ impl Game {
 
     /// Whether the run is over (won and recorded, or lost and left).
     pub fn is_over(&self) -> bool {
-        self.app.mode != Mode::Run
+        self.app.session.mode != Mode::Run
     }
 
     /// Do one command. On success the command is kept in the game's file, and what
@@ -232,6 +234,7 @@ impl Game {
             .collect::<Result<_, _>>()?;
         if self
             .app
+            .session
             .combat
             .as_ref()
             .is_some_and(|ui| ui.offered().is_some())
@@ -241,6 +244,7 @@ impl Game {
         }
         if self
             .app
+            .session
             .combat
             .as_ref()
             .is_some_and(|ui| matches!(ui.combat.phase, Phase::PickingCard { .. }))
@@ -250,6 +254,7 @@ impl Game {
         }
         if self
             .app
+            .session
             .combat
             .as_ref()
             .is_some_and(|ui| ui.combat.phase == Phase::PickingIncense)
@@ -257,9 +262,9 @@ impl Game {
         {
             return Err("pick an incense first: pick S (its slot number)".into());
         }
-        let before_log = self.app.combat.as_ref().map(|ui| ui.log.len());
+        let before_log = self.app.session.combat.as_ref().map(|ui| ui.log.len());
         let before_intents = self.intents();
-        self.app.notice = None;
+        self.app.session.notice = None;
         match (words.first().copied(), nums.as_slice()) {
             (Some(verb @ ("play" | "discard")), [h, rest @ ..]) if rest.len() <= 1 => {
                 // Picking a card to discard is the same key press as playing one, so say
@@ -311,10 +316,10 @@ impl Game {
                 key(&mut self.app, KeyCode::Enter);
             }
             (Some("node"), [n]) => {
-                if self.app.screen() != Screen::Map {
+                if self.app.session.screen() != Screen::Map {
                     return Err("not on the map; use choose N".into());
                 }
-                let count = self.app.available_nodes().len();
+                let count = self.app.session.available_nodes().len();
                 if *n == 0 || *n > count {
                     return Err(format!("node 1 to {count}"));
                 }
@@ -336,12 +341,12 @@ impl Game {
             _ => return Err(format!("unknown command {command:?}; try help")),
         }
         let mut said = Vec::new();
-        if let (Some(from), Some(ui)) = (before_log, self.app.combat.as_ref())
+        if let (Some(from), Some(ui)) = (before_log, self.app.session.combat.as_ref())
             && ui.log.len() >= from
         {
             said.extend(ui.log[from..].iter().cloned());
         }
-        if let Some(n) = self.app.notice.take() {
+        if let Some(n) = self.app.session.notice.take() {
             said.push(format!("! {n}"));
         }
         // Ending the turn changes every intent; anything else that does (a boss entering a
@@ -379,7 +384,7 @@ impl Game {
 
     /// What each living enemy is about to do, as the screen words it, and the shape of it.
     fn intents(&self) -> Vec<(usize, String, IntentShape)> {
-        let Some(ui) = self.app.combat.as_ref() else {
+        let Some(ui) = self.app.session.combat.as_ref() else {
             return Vec::new();
         };
         ui.combat
@@ -403,8 +408,9 @@ impl Game {
             .collect()
     }
 
-    fn combat(&self) -> Result<&CombatUi, String> {
+    fn combat(&self) -> Result<&CombatSession, String> {
         self.app
+            .session
             .combat
             .as_ref()
             .ok_or_else(|| "not in a fight".to_string())
@@ -444,6 +450,7 @@ impl Game {
             ));
         }
         self.app
+            .session
             .combat
             .as_mut()
             .expect("checked above")
@@ -469,6 +476,7 @@ impl Game {
         let needs_target = ui.combat.hand[hand - 1].def().target == CardTarget::Enemy;
         let affordable = ui.combat.can_play(hand - 1);
         self.app
+            .session
             .combat
             .as_mut()
             .expect("checked above")
@@ -478,7 +486,12 @@ impl Game {
             return Ok(());
         }
         // The card is waiting for its target.
-        let ui = self.app.combat.as_deref_mut().expect("still in the fight");
+        let ui = self
+            .app
+            .session
+            .combat
+            .as_mut()
+            .expect("still in the fight");
         let Some(t) = ui.targeting.as_mut() else {
             return Ok(());
         };
@@ -538,7 +551,7 @@ impl Game {
                 "you can't do that right now (Mush has to be out, and it is your turn)".into(),
             );
         }
-        let ui = self.app.combat.as_deref_mut().expect("in the fight");
+        let ui = self.app.session.combat.as_mut().expect("in the fight");
         let Some(t) = ui.targeting.as_mut() else {
             return Ok(());
         };
@@ -579,20 +592,20 @@ impl Game {
 
     /// The number of the line on this screen that `word` names.
     fn line_named(&self, word: &str) -> Result<usize, String> {
-        use crate::app::Choice;
-        let wanted = |c: Choice| match word {
-            "done" => matches!(c, Choice::PoolConfirm),
-            "gold" => matches!(c, Choice::Gold | Choice::RewardGoldInstead),
-            "card" | "cards" => matches!(c, Choice::RewardCards),
-            "incense" => matches!(c, Choice::RewardIncense),
-            "relic" => matches!(c, Choice::RewardRelic),
+        use gloam_middle::command::Command;
+        let wanted = |c: Command| match word {
+            "done" => matches!(c, Command::PoolConfirm),
+            "gold" => matches!(c, Command::Gold | Command::RewardGoldInstead),
+            "card" | "cards" => matches!(c, Command::RewardCards),
+            "incense" => matches!(c, Command::RewardIncense),
+            "relic" => matches!(c, Command::RewardRelic),
             "leave" | "continue" | "proceed" | "back" => matches!(
                 c,
-                Choice::Proceed
-                    | Choice::Leave
-                    | Choice::NextAct
-                    | Choice::CloseCards
-                    | Choice::BackFromPick
+                Command::Proceed
+                    | Command::Leave
+                    | Command::NextAct
+                    | Command::CloseCards
+                    | Command::BackFromPick
             ),
             _ => false,
         };
@@ -614,6 +627,7 @@ impl Game {
             ));
         }
         self.app
+            .session
             .entries()
             .iter()
             .position(|e| wanted(e.choice))
@@ -623,34 +637,40 @@ impl Game {
 
     /// Buy the shop's gray card number `n` (1-based), whichever line it is listed on.
     fn buy_gray(&mut self, n: usize) -> Result<(), String> {
-        use crate::app::Choice;
-        if self.app.screen() != Screen::Shop {
+        use gloam_middle::command::Command;
+        if self.app.session.screen() != Screen::Shop {
             return Err("not in a shop".into());
         }
-        let entries = self.app.entries();
+        let entries = self.app.session.entries();
         let line = entries
             .iter()
-            .position(|e| n > 0 && e.choice == Choice::BuyGray(n - 1))
+            .position(|e| n > 0 && e.choice == Command::BuyGray(n - 1))
             .ok_or_else(|| format!("no gray card {n} in this shop"))?;
         self.choose(line + 1)
     }
 
     fn choose(&mut self, n: usize) -> Result<(), String> {
-        if let Some(ui) = self.app.combat.as_mut().filter(|ui| ui.offered().is_some()) {
+        if let Some(ui) = self
+            .app
+            .session
+            .combat
+            .as_mut()
+            .filter(|ui| ui.offered().is_some())
+        {
             if n == 0 || n > 3 {
                 return Err("card 1 to 3".into());
             }
             ui.choose(n - 1);
             return Ok(());
         }
-        let screen = self.app.screen();
+        let screen = self.app.session.screen();
         if matches!(screen, Screen::Combat | Screen::Map) {
             return Err(match screen {
                 Screen::Map => "on the map: use node N".into(),
                 _ => "in a fight: use play, end or continue".into(),
             });
         }
-        let entries = self.app.entries();
+        let entries = self.app.session.entries();
         if n == 0 || n > entries.len() {
             return Err(format!("option 1 to {}", entries.len()));
         }
@@ -670,6 +690,7 @@ impl Game {
             "deck" => {
                 // In the order a card to upgrade or remove is picked from, with its number.
                 let names: Vec<String> = app
+                    .session
                     .run
                     .deck
                     .iter()
@@ -680,6 +701,7 @@ impl Game {
             }
             "relics" => {
                 let lines: Vec<String> = app
+                    .session
                     .run
                     .relics
                     .iter()
@@ -688,7 +710,7 @@ impl Game {
                 format!("Relics ({}):\n{}", lines.len(), lines.join("\n"))
             }
             "piles" => {
-                let Some(ui) = app.combat.as_ref() else {
+                let Some(ui) = app.session.combat.as_ref() else {
                     return Some("not in a fight".into());
                 };
                 let pile = |name: &str, cards: Vec<CardRef>| {
@@ -704,11 +726,11 @@ impl Game {
                 ]
                 .join("\n")
             }
-            "map" => map_text(&app.run, &app.available_nodes()),
+            "map" => map_text(&app.session.run, &app.session.available_nodes()),
             "incense" => incense_text(&app.incense_held()),
             "log" => {
                 let n = words.next().and_then(|w| w.parse().ok()).unwrap_or(20);
-                match app.combat.as_ref() {
+                match app.session.combat.as_ref() {
                     Some(ui) => {
                         let from = ui.log.len().saturating_sub(n);
                         ui.log[from..].join("\n")
@@ -726,24 +748,27 @@ impl Game {
     pub fn view(&self) -> String {
         let app = &self.app;
         // In a fight the HP that counts is the fight's, which the run only learns at its end.
-        let fight_hp = match (app.screen(), app.combat.as_ref()) {
+        let fight_hp = match (app.session.screen(), app.session.combat.as_ref()) {
             (Screen::Combat, Some(ui)) => Some(ui.combat.player.hp),
             _ => None,
         };
         let mut out = vec![header(
-            &format!("{:?}", app.screen()),
-            &app.run,
+            &format!("{:?}", app.session.screen()),
+            &app.session.run,
             fight_hp,
             &app.incense_held(),
         )];
-        match app.screen() {
+        match app.session.screen() {
             Screen::Combat => {
-                let ui = app.combat.as_ref().expect("in a fight");
+                let ui = app.session.combat.as_ref().expect("in a fight");
                 out.extend(combat_text(&ui.combat, ui.encounter.name(), |i| {
                     ui.card_segments(i)
                 }))
             }
-            Screen::Map => out.extend(map_choices(&app.run, &app.available_nodes())),
+            Screen::Map => out.extend(map_choices(
+                &app.session.run,
+                &app.session.available_nodes(),
+            )),
             _ if self.is_over() => out.push(self.result()),
             _ => out.extend(entry_text(app)),
         }
@@ -752,14 +777,15 @@ impl Game {
 
     /// How the run is going, or how it ended, on one line of JSON after `RESULT `.
     pub fn result(&self) -> String {
-        let run = &self.app.run;
+        let run = &self.app.session.run;
         // In a fight the HP that counts is the fight itself; the run learns it when the fight
         // ends. A fight that is lost is a run that is lost, before you press continue.
         let fight = self
             .app
+            .session
             .combat
             .as_ref()
-            .filter(|_| self.app.screen() == Screen::Combat);
+            .filter(|_| self.app.session.screen() == Screen::Combat);
         let hp = fight.map_or(run.hp, |ui| ui.combat.player.hp.max(0));
         let fight_lost = fight.is_some_and(|ui| ui.combat.phase == Phase::Lost);
         let outcome = if fight_lost || self.is_over() || run.dead || run.won {
@@ -801,15 +827,15 @@ impl Game {
 }
 
 fn entry_text(app: &App) -> Vec<String> {
-    let entries = app.entries();
+    let entries = app.session.entries();
     let mut out = Vec::new();
-    if let Some(kind) = app.pick_kind() {
+    if let Some(kind) = app.session.pick_kind() {
         out.push(pick_card_hint(kind));
-    } else if app.picking == Some(crate::app::Pick::Innate) {
+    } else if app.session.picking == Some(gloam_middle::session::Pick::Innate) {
         out.push(INNATE_HINT.into());
     }
     for (i, e) in entries.iter().enumerate() {
-        out.extend(entry_line(i, e, app.run.gold));
+        out.extend(entry_line(i, e, app.session.run.gold));
     }
     out.push(MENU_DO.into());
     out

@@ -1,10 +1,10 @@
 //! The main menu and the way out of a run: which screen is open, not what is on it.
 
-use super::{Fight, Mode, Screen, Session};
+use super::{Mode, Screen, Session};
 use crate::command::Command;
 use crate::event::GameEvent;
 
-impl<C: Fight> Session<C> {
+impl Session {
     /// Open the start-run dialog.
     pub fn begin_new_run_dialog(&mut self) {
         self.menu.editing = None;

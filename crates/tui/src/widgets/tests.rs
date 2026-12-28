@@ -47,7 +47,7 @@ fn energy_tooltip_says_what_energy_is_and_the_turn_amount() {
 
 #[test]
 fn pile_tooltips_name_what_they_hold() {
-    use crate::app::PileKind;
+    use gloam_middle::text::PileKind;
     let draw = lines_text(pile_tooltip_lines(PileKind::Draw, 12, 36)).replace('\n', " ");
     assert!(draw.contains("12") && draw.contains("shuffled"), "{draw}");
     let discard = lines_text(pile_tooltip_lines(PileKind::Discard, 4, 36)).replace('\n', " ");

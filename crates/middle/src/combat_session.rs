@@ -27,6 +27,10 @@ pub struct CombatSession {
     pub kind: RoomKind,
     pub encounter: EncounterId,
     pub selected: usize,
+    /// Whether the selected card is being pointed at, by the mouse or a key. When it is
+    /// not, no card is lifted and the whole hand rests. A front end reads it; selecting,
+    /// moving the selection or playing a card from the hand sets it.
+    pub focused: bool,
     pub targeting: Option<Targeting>,
     /// Which of the three offered cards is highlighted while choosing.
     pub offer_cursor: usize,
@@ -46,6 +50,7 @@ impl CombatSession {
             kind,
             encounter,
             selected: 0,
+            focused: false,
             targeting: None,
             offer_cursor: 0,
             log: vec![format!("{} bars the way.", encounter.name())],
@@ -101,6 +106,7 @@ impl CombatSession {
 
     pub fn select(&mut self, index: usize) {
         self.selected = index.min(self.combat.hand.len().saturating_sub(1));
+        self.focused = true;
     }
 
     pub fn move_selection(&mut self, delta: i32) {
@@ -110,6 +116,7 @@ impl CombatSession {
         }
         let next = (self.selected as i32 + delta).clamp(0, len as i32 - 1);
         self.selected = next as usize;
+        self.focused = true;
     }
 
     /// The three cards an incense offers, while the player is choosing one.
@@ -149,6 +156,7 @@ impl CombatSession {
             return;
         }
         self.selected = hand_index;
+        self.focused = true;
         if matches!(self.combat.phase, Phase::Discarding { .. }) {
             self.run(Action::Discard { hand_index });
             return;

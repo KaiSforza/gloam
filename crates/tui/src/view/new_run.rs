@@ -18,13 +18,13 @@ const DETAIL_W: u16 = 104;
 const DETAIL_H: u16 = 11;
 
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
-    let chosen = app.menu.character;
+    let chosen = app.session.menu.character;
     let all = Character::ALL;
     let mut y = area.y + 2;
 
     f.render_widget(
         Paragraph::new(Line::styled(
-            if app.menu.quick {
+            if app.session.menu.quick {
                 "Quick Play: choose who walks the Mire"
             } else {
                 "Choose who walks the Mire"
@@ -57,16 +57,19 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     y += DETAIL_H + 1;
 
     // Seed field and buttons.
-    let (seed_text, seed_style) = match &app.menu.editing {
+    let (seed_text, seed_style) = match &app.session.menu.editing {
         Some(t) => (format!("Seed  {t}█"), bold(theme::SELECT)),
-        None => (format!("Seed  {}", app.menu.seed), fg(theme::SELECT)),
+        None => (
+            format!("Seed  {}", app.session.menu.seed),
+            fg(theme::SELECT),
+        ),
     };
     let row_w = 22 + 2 + 20 + 2 + 20;
     let rx = centered(area, row_w, 1).x;
     let seed_rect = Rect::new(rx, y, 22, 3);
     let block = Block::bordered()
         .border_type(BorderType::Rounded)
-        .border_style(if app.menu.editing.is_some() {
+        .border_style(if app.session.menu.editing.is_some() {
             bold(theme::SELECT)
         } else {
             fg(theme::DIM)
@@ -94,7 +97,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         hit: Hit::CharBack,
     });
 
-    let hint = if app.menu.editing.is_some() {
+    let hint = if app.session.menu.editing.is_some() {
         "Type the seed   Backspace delete   Enter set   Esc cancel"
     } else {
         "←/→ choose   Enter begin   r random seed   e edit seed   Esc back"

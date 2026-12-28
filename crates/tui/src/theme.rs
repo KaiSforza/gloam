@@ -149,10 +149,6 @@ pub fn relic_rarity_color(rarity: gloam_core::relic::Rarity) -> Color {
     }
 }
 
-pub fn relic_rarity_name(rarity: gloam_core::relic::Rarity) -> &'static str {
-    gloam_middle::library::relic_rarity_name(rarity)
-}
-
 /// The color of a status at `n` stacks (Strength and Energized turn red below zero).
 pub fn status_color_at(status: Status, n: i32) -> Color {
     if status.is_debuff_at(n) { BAD } else { GOOD }

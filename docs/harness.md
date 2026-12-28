@@ -3,7 +3,9 @@
 `gloam-play` plays Gloam with no screen: you give commands, it prints what a player
 would see. It drives the real game (the same `App` the terminal uses, fed the same keys),
 so every rule and menu behaves exactly as in the game. It is made for scripts and agents,
-for example to test balance with many games.
+for example to test balance with many games. The commands are mapped to keys in
+`crates/tui/src/play.rs`; the text it prints is built in `crates/middle/src/play_text.rs`
+(see [architecture][architecture]).
 
 ```sh
 nix run path:.#gloam-play -- help
@@ -122,4 +124,5 @@ out the speed bonus, since no clock runs here.
   to continue (still fast: a whole run is a few hundred commands).
 - If the rules change, old files may stop replaying. The call says which command failed.
 
+[architecture]: architecture.md
 [qp]: quick-play.md

@@ -1,6 +1,6 @@
 //! The choices on each screen, worded: the menu entries of a `Session`.
 
-use super::{Fight, Pick, Screen, Session};
+use super::{Pick, Screen, Session};
 use crate::command::Command;
 use crate::entry::{Entry, Preview};
 use crate::glyph;
@@ -12,7 +12,7 @@ use gloam_core::quick::{POOL_PICKS, SHOP_PICKS};
 use gloam_core::quick_shop::{OfferKind, VITALITY};
 use gloam_core::run::{REST_HEAL_PERCENT, Room, RunMode};
 
-impl<C: Fight> Session<C> {
+impl Session {
     pub fn entries(&self) -> Vec<Entry> {
         let run = &self.run;
         if self.picking.is_some() {

@@ -21,8 +21,8 @@ const GAP: u16 = 2;
 const BANNER_H: u16 = 3;
 
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
-    let who = app.run.ancient;
-    let entries = app.entries();
+    let who = app.session.run.ancient;
+    let entries = app.session.entries();
     let cursor = app.cursor.min(entries.len().saturating_sub(1));
 
     // No frame: the picture and its weather fill the screen.
@@ -45,10 +45,10 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         Paragraph::new(vec![
             Line::styled(who.name(), bold(theme::ACCENT)),
             Line::styled(
-                format!("\"{}\"", who.greeting(app.run.character)),
+                format!("\"{}\"", who.greeting(app.session.run.character)),
                 Style::new().fg(theme::TEXT).add_modifier(Modifier::ITALIC),
             ),
-            Line::styled(who.prompt(app.run.character), fg(theme::DIM)),
+            Line::styled(who.prompt(app.session.run.character), fg(theme::DIM)),
         ])
         .alignment(Alignment::Center),
         Rect::new(inner.x, inner.y, inner.width, BANNER_H),
@@ -63,7 +63,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     for (i, e) in entries.iter().enumerate() {
         let tile = Rect::new(x0 + i as u16 * (TILE_W + GAP), y, TILE_W, TILE_H);
         let selected = i == cursor;
-        let boon = app.run.offers.get(i);
+        let boon = app.session.run.offers.get(i);
         let (tag, tag_color) = match boon.map(|b| b.tier()) {
             Some(Tier::Bargain) => (" Bargain ", theme::GOLD),
             _ => (" Gift ", theme::GOOD),
@@ -85,7 +85,9 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         f.render_widget(Clear, tile);
         f.render_widget(block, tile);
         let name = boon.map(|b| b.name()).unwrap_or_default();
-        let desc = boon.map(|b| b.description(&app.run)).unwrap_or_default();
+        let desc = boon
+            .map(|b| b.description(&app.session.run))
+            .unwrap_or_default();
         let mut lines = vec![
             Line::styled(
                 name,

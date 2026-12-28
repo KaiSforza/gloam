@@ -91,6 +91,10 @@ WHERE kind = 'fight' ORDER BY hp_lost DESC LIMIT 10;
 - `crates/core/src/score.rs`: the numbers, the breakdown, `RunRecord`.
 - `crates/core/src/history.rs`: the log entries and what each kind means.
 - `crates/core/src/run.rs`: `RunStats`, `won`, the logging.
+- `crates/middle/src/session/persist.rs`: the run clock, recording a finished run, what
+  is queued to be saved.
+- `crates/middle/src/save.rs`, `storage.rs`: `RunSummary`, `SavedRun`, the `Storage`
+  trait and the `Effect`s a session queues.
 - `crates/tui/src/store.rs`: the database (schema, saving, the best list).
-- `crates/tui/src/app.rs`: the run clock, recording, the victory screen.
-- `crates/tui/src/main.rs`: opening the database and saving finished runs.
+- `crates/tui/src/app.rs`: the victory screen.
+- `crates/tui/src/main.rs`: opening the database and carrying out the effects.

@@ -2,13 +2,12 @@
 
 use gloam_core::map::NodeKind;
 use gloam_core::seed::Seed;
-use gloam_middle::combat_session::CombatSession;
 use gloam_middle::command::Command;
 use gloam_middle::save::{SAVE_VERSION, SavedRun};
 use gloam_middle::session::{Mode, SaveOp, Screen, Session};
 use gloam_middle::storage::{Effect, Kept, MemoryStorage, Storage, run_effects, run_effects_kept};
 
-type S = Session<CombatSession>;
+type S = Session;
 
 fn seed() -> Seed {
     "K7QM-X2PA".parse().unwrap()

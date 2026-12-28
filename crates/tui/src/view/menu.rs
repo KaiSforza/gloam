@@ -2,7 +2,7 @@
 //! act-complete / game-over screens.
 
 use crate::anim::mix;
-use crate::app::{App, Choice, Entry, Hit, HitRegion, Preview, Screen};
+use crate::app::{App, Hit, HitRegion};
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::view::pick_title;
@@ -15,6 +15,9 @@ use gloam_core::character::Pose as CharacterPose;
 use gloam_core::event_room::{Gain as EventGain, PickKind};
 use gloam_core::rewards::RoomKind;
 use gloam_core::run::Run;
+use gloam_middle::command::Command;
+use gloam_middle::entry::{Entry, Preview};
+use gloam_middle::session::Screen;
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Modifier, Style};
@@ -26,14 +29,14 @@ const MENU_W: u16 = 100;
 const REWARDS_W: u16 = 144;
 
 fn header(app: &App) -> (String, Vec<Line<'static>>) {
-    let run: &Run = &app.run;
-    if let Some(pick) = app.picking {
+    let run: &Run = &app.session.run;
+    if let Some(pick) = app.session.picking {
         return (
             pick_title(pick).to_string(),
             vec![Line::styled("Esc or Back to cancel.", fg(theme::DIM))],
         );
     }
-    match app.screen() {
+    match app.session.screen() {
         Screen::Ancient => (
             run.ancient.name().to_string(),
             vec![
@@ -216,9 +219,9 @@ fn score_lines(app: &App) -> Vec<Line<'static>> {
     lines.push(Line::styled(
         format!(
             "Time {}   {} floors   {} cards in deck",
-            gloam_core::score::format_time(app.run_ms / 1000),
-            app.run.stats.rooms,
-            app.run.deck.len()
+            gloam_core::score::format_time(app.session.run_ms / 1000),
+            app.session.run.stats.rooms,
+            app.session.run.deck.len()
         ),
         fg(theme::DIM),
     ));
@@ -236,10 +239,10 @@ fn draw_rewards(
     entries: &[Entry],
     cursor: usize,
 ) {
-    let picking = app.cards_open();
+    let picking = app.session.cards_open();
     // The spoils themselves, whether or not the picker is open over them.
     let menu: Vec<Entry> = if picking {
-        app.reward_entries(false)
+        app.session.reward_entries(false)
     } else {
         entries.to_vec()
     };
@@ -307,7 +310,8 @@ fn draw_card_picker(f: &mut Frame, inner: Rect, app: &mut App, entries: &[Entry]
         .iter()
         .enumerate()
         .filter_map(|(i, e)| match e.choice {
-            Choice::RewardCard(n) => app
+            Command::RewardCard(n) => app
+                .session
                 .run
                 .rewards
                 .as_ref()
@@ -365,7 +369,7 @@ fn draw_card_picker(f: &mut Frame, inner: Rect, app: &mut App, entries: &[Entry]
     if let Some((i, e)) = entries
         .iter()
         .enumerate()
-        .find(|(_, e)| e.choice == Choice::CloseCards)
+        .find(|(_, e)| e.choice == Command::CloseCards)
     {
         let row = Rect::new(
             inside.x + 1,
@@ -388,27 +392,28 @@ fn draw_card_picker(f: &mut Frame, inner: Rect, app: &mut App, entries: &[Entry]
 }
 
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
-    app.anim.observe_cursor(app.screen() as u8, app.cursor);
-    if app.picking.is_some() {
+    app.anim
+        .observe_cursor(app.session.screen() as u8, app.cursor);
+    if app.session.picking.is_some() {
         super::picker::draw(f, area, app);
         return;
     }
-    if app.screen() == Screen::Shop {
+    if app.session.screen() == Screen::Shop {
         super::shop::draw(f, area, app);
         return;
     }
-    if app.screen() == Screen::Ancient {
+    if app.session.screen() == Screen::Ancient {
         super::ancient::draw(f, area, app);
         return;
     }
-    if app.screen() == Screen::QuickPool {
+    if app.session.screen() == Screen::QuickPool {
         super::quick_pool::draw(f, area, app);
         return;
     }
     let (title, head) = header(app);
-    let entries = app.entries();
+    let entries = app.session.entries();
     let cursor = app.cursor.min(entries.len().saturating_sub(1));
-    if app.screen() == Screen::Rewards && app.picking.is_none() {
+    if app.session.screen() == Screen::Rewards && app.session.picking.is_none() {
         draw_rewards(f, area, app, &title, head, &entries, cursor);
         return;
     }
@@ -417,7 +422,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         (head.len() as u16 + 3 + entries.len() as u16 * ROWS_PER_ENTRY + 2).min(area.height);
     let mut rect = centered(area, MENU_W, height.max(10));
     // You are there too, off to the left of the menu, in the pose the place calls for.
-    let pose = match app.screen() {
+    let pose = match app.session.screen() {
         Screen::Rest => Some(CharacterPose::Resting),
         Screen::Event => Some(CharacterPose::Talking),
         Screen::ActComplete | Screen::Victory => Some(CharacterPose::Victory),
@@ -425,13 +430,20 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         _ => None,
     };
     if let Some(pose) = pose {
-        rect = draw_figure(f, area, rect, app.run.character, pose, app.anim.clock());
+        rect = draw_figure(
+            f,
+            area,
+            rect,
+            app.session.run.character,
+            pose,
+            app.anim.clock(),
+        );
     }
     // Rest sites and shops wear their room's icon, as on the map.
     let mut heading = vec![Span::styled(format!(" {title} "), bold(theme::TEXT))];
-    let room = match app.screen() {
-        Screen::Rest if app.picking.is_none() => Some(gloam_core::map::NodeKind::Rest),
-        Screen::Event if app.picking.is_none() => Some(gloam_core::map::NodeKind::Event),
+    let room = match app.session.screen() {
+        Screen::Rest if app.session.picking.is_none() => Some(gloam_core::map::NodeKind::Rest),
+        Screen::Event if app.session.picking.is_none() => Some(gloam_core::map::NodeKind::Event),
         _ => None,
     };
     if let Some(kind) = room {

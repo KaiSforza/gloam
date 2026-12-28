@@ -1,4 +1,6 @@
 use super::*;
+use crate::cards::{kind_label, rarity_label};
+use gloam_core::card::CardKind;
 use gloam_core::card::{CardId, CardRarity, CardRef, haunter_starter_deck};
 use gloam_core::enemy::EnemyKind;
 use gloam_core::seed::Seed;
@@ -143,8 +145,8 @@ fn status_text_is_what_the_status_says() {
 
 #[test]
 fn kinds_and_rarities_have_names() {
-    assert_eq!(kind_name(CardKind::Attack), "Attack");
-    assert_eq!(kind_name(CardKind::StatusCard), "Status");
+    assert_eq!(kind_label(CardKind::Attack), "Attack");
+    assert_eq!(kind_label(CardKind::StatusCard), "Status");
     assert_eq!(kind_label(CardKind::Curse), "Curse");
     assert_eq!(rarity_label(CardRarity::Uncommon), "Uncommon");
 }

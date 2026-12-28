@@ -1,7 +1,7 @@
 //! The shop: the player on the left, the stock in a grid, and on the right the
 //! relics, a crossed-out box for card removal and a wonky cash register.
 
-use crate::app::{App, Choice, Hit, HitRegion};
+use crate::app::{App, Hit, HitRegion};
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
@@ -13,6 +13,7 @@ use gloam_core::character::Pose;
 use gloam_core::map::NodeKind;
 use gloam_core::run::{Room, Run};
 use gloam_core::shop::{Shop, removal_price};
+use gloam_middle::command::Command;
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::{Modifier, Style};
@@ -81,7 +82,7 @@ impl Stage {
             bold(theme::BAD)
         };
         let mut spans = vec![Span::styled(
-            format!("{} {}", icons::GOLD, price.now),
+            format!("{} {}", gloam_middle::glyph::GOLD, price.now),
             style,
         )];
         if let Some(was) = price.was {
@@ -119,7 +120,7 @@ impl Price {
 }
 
 /// The index of the entry for `choice`.
-fn index_of(entries: &[crate::app::Entry], choice: Choice) -> usize {
+fn index_of(entries: &[gloam_middle::entry::Entry], choice: Command) -> usize {
     entries.iter().position(|e| e.choice == choice).unwrap_or(0)
 }
 
@@ -171,12 +172,12 @@ fn sold_slot(f: &mut Frame, rect: Rect, selected: bool) {
 }
 
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
-    let Some(Room::Shop(shop)) = app.run.room.clone() else {
+    let Some(Room::Shop(shop)) = app.session.run.room.clone() else {
         return;
     };
-    let entries = app.entries();
+    let entries = app.session.entries();
     let cursor = app.cursor.min(entries.len().saturating_sub(1));
-    let gold = app.run.gold;
+    let gold = app.session.run.gold;
     let st = Stage {
         fr: centered(area, W, H.min(area.height)),
     };
@@ -198,7 +199,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     let mut regions: Vec<(Rect, usize)> = Vec::new();
     for (i, item) in shop.cards.iter().enumerate() {
         let x = CARDS_X + i as u16 * CARD_STEP;
-        let idx = index_of(&entries, Choice::BuyCard(i));
+        let idx = index_of(&entries, Command::BuyCard(i));
         let rect = st.rect(x, TOP, CARD_W, CARD_H);
         let selected = idx == cursor;
         if item.sold {
@@ -223,7 +224,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     // The relics, to the right: an icon, then its name, then its price.
     for (j, item) in shop.relics.iter().enumerate() {
         let x = RELICS_X + j as u16 * (TILE_W + 1);
-        let idx = index_of(&entries, Choice::BuyRelic(j));
+        let idx = index_of(&entries, Command::BuyRelic(j));
         let rect = st.rect(x, TOP, TILE_W, TILE_H);
         if item.sold {
             sold_slot(f, rect, idx == cursor);
@@ -245,7 +246,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     // The incense, under the cards: the same sort of tile.
     for (j, item) in shop.incense.iter().enumerate() {
         let x = INCENSE_X + j as u16 * (TILE_W + 1);
-        let idx = index_of(&entries, Choice::BuyIncense(j));
+        let idx = index_of(&entries, Command::BuyIncense(j));
         let rect = st.rect(x, INCENSE_Y, TILE_W, TILE_H);
         if item.sold {
             sold_slot(f, rect, idx == cursor);
@@ -274,7 +275,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     let gray_w = gray_tile_w(shop.gray.len());
     for (j, item) in shop.gray.iter().enumerate() {
         let x = gray_x(j, gray_w);
-        let idx = index_of(&entries, Choice::BuyGray(j));
+        let idx = index_of(&entries, Command::BuyGray(j));
         let rect = st.rect(x, GRAY_Y, gray_w, TILE_H);
         if item.sold {
             sold_slot(f, rect, idx == cursor);
@@ -287,7 +288,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     }
 
     // Card removal: a box with a cross through it.
-    let idx = index_of(&entries, Choice::ShopRemoval);
+    let idx = index_of(&entries, Command::ShopRemoval);
     let can = !shop.removal_used && gold >= shop.removal_price;
     let rect = st.rect(REMOVAL_X, REMOVAL_Y, TILE_W, TILE_H);
     if shop.removal_used {
@@ -315,8 +316,8 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     regions.push((st.rect(REMOVAL_X, REMOVAL_Y, TILE_W, SLOT_H), idx));
 
     // The register.
-    let reg = index_of(&entries, Choice::Register);
-    draw_register(f, &st, app.run.stats.spent, reg == cursor);
+    let reg = index_of(&entries, Command::Register);
+    draw_register(f, &st, app.session.run.stats.spent, reg == cursor);
     regions.push((st.rect(REGISTER_X, REGISTER_Y, REGISTER_W, REGISTER_H), reg));
 
     // The floor, and the player on it.
@@ -334,7 +335,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     }
     // Only a bust fits here: the head and the hand holding out a coin.
     let shopper = player_lines_posed(
-        app.run.character,
+        app.session.run.character,
         Pose::Shopping,
         Tone::Normal,
         false,
@@ -349,12 +350,12 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         3,
         FLOOR_Y + 1,
         18,
-        &format!("{} {gold} gold", icons::GOLD),
+        &format!("{} {gold} gold", gloam_middle::glyph::GOLD),
         bold(theme::GOLD),
     );
 
     // Leaving, and the keys.
-    let leave = index_of(&entries, Choice::Leave);
+    let leave = index_of(&entries, Command::Leave);
     let leave_style = if leave == cursor {
         Style::new()
             .fg(ratatui::style::Color::Black)
@@ -390,14 +391,14 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     {
         let bounds = Rect::new(0, 1, f.area().width, f.area().height.saturating_sub(1));
         match e.choice {
-            Choice::BuyCard(i) => {
+            Command::BuyCard(i) => {
                 if let Some(item) = shop.cards.get(i).filter(|it| !it.sold) {
                     let x = CARDS_X + i as u16 * CARD_STEP;
                     let anchor = st.rect(x, TOP, CARD_W, CARD_H + 1);
                     draw_card_tooltip(f, bounds, anchor, TipSide::Beside, item.item);
                 }
             }
-            Choice::BuyRelic(j) => {
+            Command::BuyRelic(j) => {
                 if let Some(item) = shop.relics.get(j).filter(|it| !it.sold) {
                     let x = RELICS_X + j as u16 * (TILE_W + 1);
                     let mut lines = relic_tooltip_lines(item.item, (TIP_W - 4) as usize);
@@ -414,7 +415,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
                     );
                 }
             }
-            Choice::BuyIncense(j) => {
+            Command::BuyIncense(j) => {
                 if let Some(item) = shop.incense.get(j).filter(|it| !it.sold) {
                     let x = INCENSE_X + j as u16 * (TILE_W + 1);
                     let mut lines = incense_tooltip_lines(item.item, (TIP_W - 4) as usize);
@@ -432,14 +433,14 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
                     );
                 }
             }
-            Choice::BuyGray(j) => {
+            Command::BuyGray(j) => {
                 if let Some(item) = shop.gray.get(j).filter(|it| !it.sold) {
                     let w = gray_tile_w(shop.gray.len());
                     let anchor = st.rect(gray_x(j, w), GRAY_Y, w, TILE_H + 1);
                     draw_card_tooltip(f, bounds, anchor, TipSide::Beside, item.item);
                 }
             }
-            Choice::ShopRemoval => {
+            Command::ShopRemoval => {
                 draw_info_tooltip(
                     f,
                     bounds,
@@ -447,10 +448,10 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
                     TipSide::Beside,
                     "Remove a card",
                     theme::TEXT,
-                    removal_lines(&app.run, &shop),
+                    removal_lines(&app.session.run, &shop),
                 );
             }
-            Choice::Register => draw_receipt(f, &st, &app.run, &shop),
+            Command::Register => draw_receipt(f, &st, &app.session.run, &shop),
             _ => {}
         }
     }
@@ -502,7 +503,10 @@ fn draw_gray_tile(f: &mut Frame, rect: Rect, card: gloam_core::card::CardRef, ok
 fn price_lines(price: Price, gold: i32) -> Vec<Line<'static>> {
     let mut spans = vec![
         Span::styled("Price  ", fg(theme::DIM)),
-        Span::styled(format!("{} {}", icons::GOLD, price.now), bold(theme::GOLD)),
+        Span::styled(
+            format!("{} {}", gloam_middle::glyph::GOLD, price.now),
+            bold(theme::GOLD),
+        ),
     ];
     if let Some(was) = price.was {
         spans.push(Span::styled(
@@ -559,7 +563,11 @@ fn draw_register(f: &mut Frame, st: &Stage, spent: u32, selected: bool) {
         ("╭─────────────╮", '│', '│', "╰──┬───────┬──╯")
     };
     let body = fg(theme::TEXT);
-    let shown = format!(" ▐ {} {:>5} ▌ ", icons::GOLD, spent.min(99_999));
+    let shown = format!(
+        " ▐ {} {:>5} ▌ ",
+        gloam_middle::glyph::GOLD,
+        spent.min(99_999)
+    );
     let lines: Vec<Line<'static>> = vec![
         Line::styled("        spent at shops", fg(theme::DIM)),
         Line::styled(format!("        {top}"), body),
@@ -581,7 +589,10 @@ fn draw_register(f: &mut Frame, st: &Stage, spent: u32, selected: bool) {
         Line::styled(" │▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔│", body),
         Line::styled(" ╰──╮ ╭──────────────────╮ ╭──╯", body),
         Line::styled(
-            format!("    ╰─╯  ░ {c} {c} {c} {c} {c} ░   ╰─╯", c = icons::GOLD),
+            format!(
+                "    ╰─╯  ░ {c} {c} {c} {c} {c} ░   ╰─╯",
+                c = gloam_middle::glyph::GOLD
+            ),
             fg(theme::GOLD),
         ),
         Line::styled("         ╰──────────────╯", body),

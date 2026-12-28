@@ -2,10 +2,6 @@
 
 use crate::app::{App, Hit, HitRegion, LIB_CARD_COLS, LIB_ROWS, LibFocus, LibTab};
 use crate::icons;
-use crate::libview::Mark;
-use crate::libview::{
-    EffectItem, EffectKind, effect_kind_name, enemy_home, enemy_tier, reach_name, tier_name,
-};
 use crate::theme::{self, bold, fg};
 use crate::view::ancient_look::Pose;
 use crate::widgets::{
@@ -19,6 +15,8 @@ use gloam_core::encounter::EncounterId;
 use gloam_core::enemy::EnemyKind;
 use gloam_core::relic::{Drawback, Rarity, RelicId};
 use gloam_core::rewards::RoomKind;
+use gloam_middle::library::Mark;
+use gloam_middle::library::{EffectItem, EffectKind, effect_kind_name, reach_name, tier_name};
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::{Color, Modifier, Style};
@@ -401,7 +399,7 @@ fn draw_relics(f: &mut Frame, area: Rect, app: &mut App) {
         .map(|r| {
             (
                 format!("{} {}", icons::relic(*r), r.name()),
-                theme::relic_rarity_name(r.rarity()).to_string(),
+                gloam_middle::library::relic_rarity_name(r.rarity()).to_string(),
                 theme::relic_rarity_color(r.rarity()),
             )
         })
@@ -422,7 +420,7 @@ fn draw_relics(f: &mut Frame, area: Rect, app: &mut App) {
                 bold(theme::relic_rarity_color(rarity)),
             ),
             Span::styled(
-                theme::relic_rarity_name(rarity),
+                gloam_middle::library::relic_rarity_name(rarity),
                 bold(theme::relic_rarity_color(rarity)),
             ),
         ]),
@@ -552,7 +550,7 @@ fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
     let text_x = inner.x + pic_w + 3;
 
     let (lo, hi) = kind.hp_range();
-    let home = enemy_home(kind);
+    let home = kind.home();
     let mut lines = vec![
         Line::from(vec![
             Span::styled("HP ", fg(theme::DIM)),
@@ -564,10 +562,7 @@ fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
                 format!("act {}, {} ({})", home.act(), home.place(), home.name()),
                 bold(theme::ACCENT),
             ),
-            Span::styled(
-                format!("   {}", tier_name(enemy_tier(kind))),
-                fg(theme::TEXT),
-            ),
+            Span::styled(format!("   {}", tier_name(kind.tier())), fg(theme::TEXT)),
         ]),
         Line::styled(kind.blurb(), fg(theme::TEXT)),
         Line::raw(""),
