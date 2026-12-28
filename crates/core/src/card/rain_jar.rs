@@ -19,13 +19,4 @@ impl CardSpec for RainJar {
     fn script(&self, up: u32, s: &mut Script) {
         s.grow_mush(3).draw(if up > 0 { 2 } else { 1 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "  ╭──────╮",
-            "  │╵ ╵ ╵ │",
-            "  │  ╭─╮ │",
-            "  │≈≈╰┬╯≈│",
-            "  ╰───┴──╯",
-        ]
-    }
 }

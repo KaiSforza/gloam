@@ -37,13 +37,4 @@ impl CardSpec for Sporeglass {
         s.mush_attack(if up > 0 { 8 } else { 5 }, 0, 1)
             .custom(&SPORE_FROM_MUSH, 0);
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "   ╭────╮",
-            "   │◦  ◦│",
-            "   │╭──╮│",
-            "   │╰┬─╯│",
-            "   ╰─┴──╯",
-        ]
-    }
 }

@@ -19,13 +19,4 @@ impl CardSpec for Mulch {
     fn script(&self, up: u32, s: &mut Script) {
         s.grow_mush(if up > 0 { 4 } else { 3 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "   ╷ ╷",
-            "  ╱╲ ╱╲",
-            " ╔══╧╧════╗",
-            " ║▓▒▓▒▓▒▓▒║",
-            " ╚════════╝",
-        ]
-    }
 }

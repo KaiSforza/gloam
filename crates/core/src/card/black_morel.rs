@@ -27,13 +27,4 @@ impl CardSpec for BlackMorel {
         s.mush_attack(if up > 0 { 14 } else { 8 }, 2, 1)
             .remove_mush();
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "    ╱▓╲",
-            "   ╱╳╳╳╲  ✦",
-            "  │╳▓╳▓╳╲  ·",
-            "   ╲╳╳╳╯  ·",
-            "    ╵ ╰╴",
-        ]
-    }
 }

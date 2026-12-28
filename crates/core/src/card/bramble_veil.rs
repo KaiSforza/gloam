@@ -33,13 +33,4 @@ impl CardSpec for BrambleVeil {
         s.block(if up > 0 { 7 } else { 5 })
             .custom(&THORNS_FOR_A_TURN, 2);
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            " ╲│╱ ╲│╱ ╲ ",
-            "╱─┼──┼──┼─╲",
-            "│ ╳  ╳  ╳ │",
-            "│╱ ╲╱ ╲╱ ╲│",
-            "╰─────────╯",
-        ]
-    }
 }

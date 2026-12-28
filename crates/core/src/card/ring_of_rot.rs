@@ -20,13 +20,4 @@ impl CardSpec for RingOfRot {
     fn script(&self, up: u32, s: &mut Script) {
         s.apply_self(Status::RingOfRot, if up > 0 { 3 } else { 2 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "     ◦",
-            "  ╭─╮ ╭─╮",
-            " ╭╯▒╰─╯▒╰╮",
-            " ╰╮▒◦─◦▒╭╯",
-            "  ╰─────╯",
-        ]
-    }
 }

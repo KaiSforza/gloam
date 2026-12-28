@@ -33,7 +33,4 @@ impl CardSpec for StolenHour {
     fn upgrade(&self, def: &mut CardDef) {
         def.cost = 2;
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["  ╭───╮", "  │ ╲ │", "  │  ◉│", "  │ ╱ │", "  ╰───╯"]
-    }
 }

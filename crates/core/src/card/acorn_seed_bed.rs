@@ -19,13 +19,4 @@ impl CardSpec for AcornSeedBed {
     fn script(&self, up: u32, s: &mut Script) {
         s.grow_mush(if up > 0 { 3 } else { 2 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "     ╭─╮",
-            "    ╰─┬─╯",
-            "      │",
-            "  ▒▒▒▒┼▒▒▒▒",
-            "    ╱─┴─╲",
-        ]
-    }
 }

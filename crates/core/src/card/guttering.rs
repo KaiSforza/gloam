@@ -19,7 +19,4 @@ impl CardSpec for Guttering {
     fn script(&self, up: u32, s: &mut Script) {
         s.block(4).energy(2).lose_hp(if up > 0 { 1 } else { 3 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["    ╻", "   ╱│╲", "  ╱ ▓ ╲", "   ░▒░", "   ░ ░"]
-    }
 }

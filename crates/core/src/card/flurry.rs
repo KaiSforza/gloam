@@ -19,13 +19,4 @@ impl CardSpec for Flurry {
     fn script(&self, up: u32, s: &mut Script) {
         s.damage(if up > 0 { 4 } else { 3 }, 3);
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "     ╱╱     ",
-            "   ╱╱       ",
-            "  ━━━━━╸ ✦  ",
-            "   ╲╲       ",
-            "     ╲╲     ",
-        ]
-    }
 }

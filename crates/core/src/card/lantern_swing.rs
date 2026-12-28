@@ -20,13 +20,4 @@ impl CardSpec for LanternSwing {
         s.damage(if up > 0 { 23 } else { 18 }, 1)
             .block(if up > 0 { 10 } else { 8 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "    ╲       ",
-            "     ╰╮     ",
-            "    ╭─┴─╮   ",
-            " ·  │ ✦ │   ",
-            "  ╌ ╰───╯   ",
-        ]
-    }
 }

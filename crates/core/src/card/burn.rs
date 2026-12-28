@@ -18,7 +18,4 @@ impl CardSpec for Burn {
             .unplayable()
             .end_of_turn_in_hand(vec![Effect::TakeDamage(2)])
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["     ╭╮", "    ╱██╲", "   ╱████╲", "   │▓██▓│", "   ╰▀▀▀▀╯"]
-    }
 }

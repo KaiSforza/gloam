@@ -24,7 +24,4 @@ impl CardSpec for Siphon {
     fn upgrade(&self, d: &mut CardDef) {
         d.exhaust = false;
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["╲  │  ╱", " ╲ │ ╱", "  ╲│╱", "   ▼", "  ╰─╯"]
-    }
 }

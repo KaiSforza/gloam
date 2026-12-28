@@ -21,13 +21,4 @@ impl CardSpec for Nightcap {
         s.apply(Status::Spore, if up > 0 { 4 } else { 3 })
             .block(if up > 0 { 6 } else { 5 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "    ☾    ·",
-            "  ╭─────╮",
-            " ╱▓ · ░  ╲",
-            " ╰───┬───╯",
-            "   · │ ◦",
-        ]
-    }
 }

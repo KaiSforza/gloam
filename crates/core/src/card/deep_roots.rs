@@ -20,13 +20,4 @@ impl CardSpec for DeepRoots {
     fn script(&self, up: u32, s: &mut Script) {
         s.apply_self(Status::DeepRoots, if up > 0 { 2 } else { 1 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "   ╭───╮",
-            "   │ ◉ │",
-            "  ╱╰─┬─╯╲",
-            " ╱ ╱ │ ╲ ╲",
-            " ╵ ╵ ╵ ╵ ╵",
-        ]
-    }
 }

@@ -26,13 +26,4 @@ impl CardSpec for EmberRain {
         s.damage(if up > 0 { 4 } else { 3 }, 3)
             .block(if up > 0 { 5 } else { 4 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            " ✦   ▒   ✦  ",
-            "   ░   ✦    ",
-            " ▒   ✦   ░  ",
-            "   ╵   ╵    ",
-            " ╵   ╵   ╵  ",
-        ]
-    }
 }

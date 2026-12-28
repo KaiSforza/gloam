@@ -46,13 +46,4 @@ impl CardSpec for MossShield {
     fn script(&self, up: u32, s: &mut Script) {
         s.custom(&BLOCK_FROM_SPORE, if up > 0 { 4 } else { 0 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            " ╭───────╮",
-            " │▒░▒░▒░▒│",
-            " │░▒░▒░▒░│",
-            "  ╲▒░▒░▒╱",
-            "   ╰───╯",
-        ]
-    }
 }

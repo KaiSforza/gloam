@@ -20,7 +20,4 @@ impl CardSpec for FinalWick {
     fn script(&self, up: u32, s: &mut Script) {
         s.damage(if up > 0 { 42 } else { 36 }, 1);
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["    ╻", "    ┃", "  ╭─┸─╮", "  │▓▓▓│", "  ╰─▼─╯"]
-    }
 }

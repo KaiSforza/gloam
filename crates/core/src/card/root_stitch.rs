@@ -19,7 +19,4 @@ impl CardSpec for RootStitch {
     fn script(&self, up: u32, s: &mut Script) {
         s.grow_mush(5).block(if up > 0 { 7 } else { 4 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["    ╭──╮", "    ╰┬─╯", "     │", "  ╲  │  ╱", "  ═╪═╧═╪══"]
-    }
 }

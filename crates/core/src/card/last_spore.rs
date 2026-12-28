@@ -23,7 +23,4 @@ impl CardSpec for LastSpore {
             .heal_mush_fully()
             .block(if up > 0 { 12 } else { 8 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["     ✦", "     ◦", "    ╭─╮", "   ╰─┬─╯", "   ▒▒┴▒▒"]
-    }
 }

@@ -22,13 +22,4 @@ impl CardSpec for TrimTheWick {
             s.draw(1);
         }
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "     ╻      ",
-            "    ╱│╲     ",
-            "   ╱ ╳ ╲    ",
-            "  ╲ ╱┃      ",
-            "   ╳ ┴      ",
-        ]
-    }
 }

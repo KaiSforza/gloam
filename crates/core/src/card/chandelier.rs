@@ -45,7 +45,4 @@ impl CardSpec for Chandelier {
             s.draw(1);
         }
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["  ╻ ╻ ╻", "╭─┴─┴─┴─╮", "╰─┬─┬─┬─╯", "  ╵ ╵ ╵", "   ╷"]
-    }
 }

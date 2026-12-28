@@ -19,7 +19,4 @@ impl CardSpec for Rekindle {
     fn script(&self, up: u32, s: &mut Script) {
         s.block(5).cut_cost_random(if up > 0 { 2 } else { 1 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["  ╻ ╻ ╻", "  ┃ ┃ ┃", "╭─┴─┴─┴─╮", "│ ▓ ▓ ▓ │", "╰───────╯"]
-    }
 }

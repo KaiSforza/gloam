@@ -19,13 +19,4 @@ impl CardSpec for Gale {
     fn script(&self, up: u32, s: &mut Script) {
         s.damage(if up > 0 { 6 } else { 4 }, 1);
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "  ───────╮",
-            " ─────────╯",
-            "  ───────╮",
-            " ─────────╯",
-            "  ─────╮",
-        ]
-    }
 }

@@ -35,13 +35,4 @@ impl CardSpec for Understory {
     fn script(&self, up: u32, s: &mut Script) {
         s.custom(&BLOCK_FROM_MUSH, if up > 0 { 6 } else { 3 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            " ╭────────╮",
-            "╱░░░░░░░░░░╲",
-            "╰────┬─────╯",
-            "   ◦ │ ╭─╮",
-            "  ╱╲ │ ╰┬╯",
-        ]
-    }
 }

@@ -26,13 +26,4 @@ impl CardSpec for ColdFurnace {
         s.damage(if up > 0 { 26 } else { 20 }, 1)
             .block(if up > 0 { 10 } else { 8 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "╭───────╮",
-            "│ ░░░░░ │",
-            "│ ░███░ │",
-            "│ ░░░░░ │",
-            "╰──▔▔▔──╯",
-        ]
-    }
 }

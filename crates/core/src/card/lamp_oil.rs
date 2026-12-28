@@ -19,13 +19,4 @@ impl CardSpec for LampOil {
     fn script(&self, up: u32, s: &mut Script) {
         s.block(5).energy_next(if up > 0 { 4 } else { 3 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "    ▄▄      ",
-            "   ╭██╮     ",
-            "   │▒▒│  ◦  ",
-            "   │▒▒│     ",
-            "   ╰──╯     ",
-        ]
-    }
 }

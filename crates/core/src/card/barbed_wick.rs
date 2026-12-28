@@ -21,7 +21,4 @@ impl CardSpec for BarbedWick {
         s.block(if up > 0 { 6 } else { 4 })
             .custom(&THORNS_FOR_A_TURN, 2);
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["   ╲ ╱ ", "  ─ ▲ ─", "  ╱ │ ╲", "  ─ ┃ ─", "   ╱┃╲ "]
-    }
 }

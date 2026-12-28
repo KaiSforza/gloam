@@ -19,7 +19,4 @@ impl CardSpec for ShuffleStep {
     fn script(&self, up: u32, s: &mut Script) {
         s.draw(if up > 0 { 3 } else { 2 }).discard(1);
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["┌──┐", "│  │ ┌──┐", "└┬─┘ │  │", " └──▶└──┘", ""]
-    }
 }

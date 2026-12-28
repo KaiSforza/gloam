@@ -18,13 +18,4 @@ impl CardSpec for Haze {
             .unplayable()
             .ethereal()
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            " ░░░▒▒░░░   ",
-            "   ▒▒▒▒░░   ",
-            " ░░░░▒▒▒▒   ",
-            "  ▒▒▒░░░░   ",
-            " ░░░▒▒░░    ",
-        ]
-    }
 }

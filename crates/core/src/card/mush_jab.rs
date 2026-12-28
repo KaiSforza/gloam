@@ -19,7 +19,4 @@ impl CardSpec for MushJab {
     fn script(&self, up: u32, s: &mut Script) {
         s.mush_attack(if up > 0 { 2 } else { 1 }, 1, 1);
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["    ╭─╮", "   ╭┴─┴╮", "   │◦◦ ├━━╸", "   │▒░ │", "   ╰───╯"]
-    }
 }

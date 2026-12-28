@@ -19,7 +19,4 @@ impl CardSpec for Ambush {
     fn script(&self, up: u32, s: &mut Script) {
         s.damage(if up > 0 { 11 } else { 8 }, 1);
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["    ▄▄▄", "   ▄███▄", "  ▀▀▀█▀▀▀", "     █", "    ▀▀▀"]
-    }
 }

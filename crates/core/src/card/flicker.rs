@@ -20,7 +20,4 @@ impl CardSpec for Flicker {
         s.damage(if up > 0 { 3 } else { 2 }, 3)
             .block(if up > 0 { 4 } else { 3 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["   ╻  ╻", "  ╱│╲╱│╲", " ╱ │╳╳│ ╲", "   ╵  ╵", "  ░ ░ ░ "]
-    }
 }

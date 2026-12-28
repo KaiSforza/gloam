@@ -18,13 +18,4 @@ impl CardSpec for Brand {
             .unplayable()
             .eternal()
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            " ╱───────╲  ",
-            " │ ╲   ╱ │  ",
-            " │   ╳   │  ",
-            " │ ╱   ╲ │  ",
-            " ╲───────╱  ",
-        ]
-    }
 }

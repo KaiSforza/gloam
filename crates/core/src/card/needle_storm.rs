@@ -25,13 +25,4 @@ impl CardSpec for NeedleStorm {
     fn script(&self, up: u32, s: &mut Script) {
         s.damage(if up > 0 { 4 } else { 3 }, 2);
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            " ▲ ▲ ▲ ▲ ▲  ",
-            " │ │ │ │ │  ",
-            " ╵ ╵ ╵ ╵ ╵  ",
-            "  ▲ ▲ ▲ ▲   ",
-            "  │ │ │ │   ",
-        ]
-    }
 }

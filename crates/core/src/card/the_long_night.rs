@@ -20,7 +20,4 @@ impl CardSpec for TheLongNight {
         s.damage(if up > 0 { 50 } else { 42 }, 1)
             .block(if up > 0 { 13 } else { 10 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["  ▄▄▄▄▄", "▄█▀ ░ ▀█▄", "█▌ ░░░ ▐█", "▀█▄ ░ ▄█▀", "  ▀▀▀▀▀"]
-    }
 }

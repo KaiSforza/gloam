@@ -27,7 +27,4 @@ impl CardSpec for CrookedStem {
         s.damage(if up > 0 { 6 } else { 5 }, 1)
             .apply(Status::Weak, if up > 0 { 2 } else { 1 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["    ╭╮", "    ╰╮╲", "  ╭──╯│", " ╭╯ ╭─╯", " ╰╴ ╰╴"]
-    }
 }

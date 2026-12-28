@@ -20,13 +20,4 @@ impl CardSpec for VenomKiss {
     fn script(&self, up: u32, s: &mut Script) {
         s.apply(Status::Poison, if up > 0 { 7 } else { 5 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "    ╭╮ ╭╮   ",
-            "   ╭╯╰╮││   ",
-            "   │ ◦│╰╯   ",
-            "   ╰╮╭╯     ",
-            "    ╰╯      ",
-        ]
-    }
 }

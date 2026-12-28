@@ -25,7 +25,4 @@ impl CardSpec for BloodPrice {
     fn script(&self, up: u32, s: &mut Script) {
         s.damage(if up > 0 { 20 } else { 15 }, 1).lose_hp(4);
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["    ╻", "   ╱█╲", "  ╱ ▓ ╲", "   ╲▒╱", "    ╵"]
-    }
 }

@@ -26,13 +26,4 @@ impl CardSpec for HedgeOfGills {
     fn script(&self, up: u32, s: &mut Script) {
         s.apply_self(Status::HedgeOfGills, if up > 0 { 3 } else { 2 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            " ▲   ▲   ▲",
-            " ╭╮ ╭╮ ╭╮",
-            "╱▓▓╲▓▓╲▓▓╲",
-            "╰┬┬┴┬┬┴┬┬╯",
-            " ││ ││ ││",
-        ]
-    }
 }

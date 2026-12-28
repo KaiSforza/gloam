@@ -27,13 +27,4 @@ impl CardSpec for Puffball {
         s.damage(if up > 0 { 4 } else { 3 }, 1)
             .apply(Status::Spore, if up > 0 { 2 } else { 1 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "    ╭─╮",
-            "   ╱░░░╲",
-            "  │░◦░◦░│╌◦",
-            "   ╲░░░╱ ·",
-            "    ╰─╯  ˙",
-        ]
-    }
 }

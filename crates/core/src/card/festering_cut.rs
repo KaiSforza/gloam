@@ -21,13 +21,4 @@ impl CardSpec for FesteringCut {
         s.damage(if up > 0 { 5 } else { 4 }, 1)
             .apply(Status::Poison, if up > 0 { 4 } else { 3 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "        ╱╱  ",
-            "    ◦  ╱╱   ",
-            "   ◦  ╱╱  ◦ ",
-            "    ━╋━  ◦  ",
-            "     ╵  ◦   ",
-        ]
-    }
 }

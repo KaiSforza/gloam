@@ -22,9 +22,6 @@ impl CardSpec for Probe {
     fn def(&self) -> CardDef {
         (self.def)()
     }
-    fn art(&self) -> [&'static str; 5] {
-        [""; 5]
-    }
 }
 
 /// Costs 1: gain 2 Energy next turn.

@@ -27,13 +27,4 @@ impl CardSpec for CreepingRot {
         s.apply(Status::Poison, if up > 0 { 6 } else { 4 })
             .apply(Status::Weak, 1);
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "    ╭──╮    ",
-            "  ╭─╯  ╰╮   ",
-            " ╭╯ ◦ ◦ ╰─╮ ",
-            " │ ▒ ╭──╮ ╰╴",
-            " ╰───╯  ╰╌· ",
-        ]
-    }
 }

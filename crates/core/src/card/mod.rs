@@ -736,7 +736,7 @@ impl CardRarity {
 }
 
 /// Everything a card is. Describe it with the required methods; every card is a unit
-/// struct in its own file under `card/`, with its numbers, upgrade and art together.
+/// struct in its own file under `card/`, with its numbers and upgrade together.
 /// [`CardId`] is the small key a deck is saved with, and [`CardId::spec`] finds the struct.
 ///
 /// To add a card: write its file, add a [`CardId`] variant, and list it in
@@ -759,9 +759,6 @@ pub trait CardSpec: Send + Sync {
     /// (a few points, one more stack, or a cheaper cost), never a rewrite. Status cards
     /// and curses are never upgraded, so they leave this alone.
     fn upgrade(&self, _def: &mut CardDef) {}
-    /// Five lines of box-drawing and block characters for the card's face. Another
-    /// front end can draw something else.
-    fn art(&self) -> [&'static str; 5];
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
@@ -1320,11 +1317,6 @@ impl CardId {
         } else {
             self.def()
         }
-    }
-
-    /// The card's face.
-    pub fn art(self) -> [&'static str; 5] {
-        self.spec().art()
     }
 }
 

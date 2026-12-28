@@ -27,13 +27,4 @@ impl CardSpec for HauntingGaze {
         s.apply(Status::Weak, if up > 0 { 2 } else { 1 })
             .apply(Status::Vulnerable, if up > 0 { 2 } else { 1 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "  ╭──────╮",
-            " ╱  ╭──╮  ╲",
-            "│   │◉◉│   │",
-            " ╲  ╰──╯  ╱",
-            "  ╰──────╯",
-        ]
-    }
 }

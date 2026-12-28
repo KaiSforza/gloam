@@ -23,7 +23,4 @@ impl CardSpec for EchoChamber {
     fn upgrade(&self, d: &mut CardDef) {
         d.cost = 2;
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["  ╭╮╭╮", " ╭╯╰╯╰╮", "│ ╭██╮ │", " ╰╮╭╯╭╯", "  ╰╯╰╯"]
-    }
 }

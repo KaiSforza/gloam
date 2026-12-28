@@ -23,7 +23,4 @@ impl CardSpec for LastStand {
     fn upgrade(&self, d: &mut CardDef) {
         d.cost = 1;
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["  ╭──╮", " ╱ ╱╲ ╲", "│ ▕██▏ │", " ╲ ╲╱ ╱", "  ╰──╯"]
-    }
 }

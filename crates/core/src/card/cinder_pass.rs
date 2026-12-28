@@ -20,13 +20,4 @@ impl CardSpec for CinderPass {
         s.block(if up > 0 { 5 } else { 3 })
             .cut_next_card(if up > 0 { 3 } else { 2 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "   ░   ░    ",
-            "  ░▒░  ░    ",
-            "   ▒▓▒ ──▶  ",
-            "  ░▒░  ░    ",
-            "    ░   ░   ",
-        ]
-    }
 }

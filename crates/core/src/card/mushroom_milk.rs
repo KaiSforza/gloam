@@ -26,7 +26,4 @@ impl CardSpec for MushroomMilk {
     fn script(&self, up: u32, s: &mut Script) {
         s.heal_mush(if up > 0 { 5 } else { 3 }).draw(1);
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["     ╭╮", "    ╭┴┴╮", "    │░░│", "    │╭╮│", "    ╰┴┴╯"]
-    }
 }

@@ -19,13 +19,4 @@ impl CardSpec for Gnaw {
             .ethereal()
             .end_of_turn_in_hand(vec![Effect::TakeDamage(3)])
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "  ╲╲ ╲╲ ╲╲",
-            " ──▼──▼──▼──",
-            " ╭╯ ╰╯ ╰╯ ╰╮",
-            " ╰╮ ╭╮ ╭╮ ╭╯",
-            "   ╲╱ ╲╱ ╲╱",
-        ]
-    }
 }

@@ -19,7 +19,4 @@ impl CardSpec for Singe {
     fn script(&self, up: u32, s: &mut Script) {
         s.damage(if up > 0 { 8 } else { 6 }, 1);
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["     ╭╮", "    ╱╱╲", "   ╱╱ ╲╲", "   ╲╲ ╱╱", "    ╰╰╯"]
-    }
 }

@@ -22,13 +22,4 @@ impl CardSpec for SporeShot {
             .apply(Status::Spore, if up > 0 { 3 } else { 2 })
             .block(if up > 0 { 9 } else { 7 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "    ╭─╮",
-            "   ╭┴─┴╮",
-            "   │◦◦ ├╴··",
-            "   │▒░ │  ◦",
-            "   ╰───╯",
-        ]
-    }
 }

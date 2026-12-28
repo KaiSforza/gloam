@@ -36,7 +36,4 @@ impl CardSpec for EtchingNeedle {
     fn script(&self, up: u32, s: &mut Script) {
         s.custom(&ETCH, if up > 0 { 2 } else { 1 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["      ╱", "     ╱", "    ╱▒", "   ╱░", "  ╵"]
-    }
 }

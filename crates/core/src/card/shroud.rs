@@ -19,13 +19,4 @@ impl CardSpec for Shroud {
     fn script(&self, up: u32, s: &mut Script) {
         s.block(if up > 0 { 8 } else { 5 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "  ╭───╮  ",
-            " ╱ ╲ ╱ ╲ ",
-            "│   ╳   │",
-            "│  ╱ ╲  │",
-            "╰───────╯",
-        ]
-    }
 }

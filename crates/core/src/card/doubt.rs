@@ -16,13 +16,4 @@ impl CardSpec for Doubt {
     fn def(&self) -> CardDef {
         CardDef::new("Doubt", 0, CardKind::Curse, CardTarget::None, vec![]).unplayable()
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "   ╭────╮",
-            "  ╱  ?   ╲",
-            " │  ?  ?  │",
-            "  ╲   ?  ╱",
-            "   ╰────╯",
-        ]
-    }
 }

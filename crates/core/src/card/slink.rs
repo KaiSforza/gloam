@@ -19,13 +19,4 @@ impl CardSpec for Slink {
     fn script(&self, up: u32, s: &mut Script) {
         s.block(if up > 0 { 11 } else { 8 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "    ╭─╮",
-            "   ╭╯ ╰╮",
-            "  ╭╯   ╰─╮",
-            " ╭╯  ◉   ╰╮",
-            "╰╯╲╱╲╱╲╱╲╱╯",
-        ]
-    }
 }

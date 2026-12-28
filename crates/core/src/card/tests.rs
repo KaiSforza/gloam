@@ -9,10 +9,6 @@ fn every_id_resolves_to_its_own_spec() {
         assert_eq!(id.spec().id(), id);
         assert!(!id.def().upgraded, "{id:?}");
         assert!(names.insert(id.def().name), "{id:?} shares a name");
-        assert!(
-            id.art().iter().any(|l| !l.trim().is_empty()),
-            "{id:?} has no art"
-        );
     }
 }
 

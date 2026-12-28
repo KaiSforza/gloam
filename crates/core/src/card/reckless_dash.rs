@@ -22,13 +22,4 @@ impl CardSpec for RecklessDash {
     fn upgrade(&self, d: &mut CardDef) {
         d.cost = 0;
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            " ▱    · ╭─╮ ",
-            "    ▱  ╭╯◉│ ",
-            " ───╴ ╭╯▒╭╯ ",
-            "   ▱ ╭╯▒╭╯  ",
-            "  ·  ╰╌╌╯   ",
-        ]
-    }
 }

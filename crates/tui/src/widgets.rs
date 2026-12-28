@@ -115,7 +115,7 @@ pub fn contains(rect: Rect, x: u16, y: u16) -> bool {
 
 /// A card's face. Each card owns its art; this is just where the UI asks for it.
 pub fn card_art(id: CardId) -> [&'static str; 5] {
-    id.art()
+    crate::art::card(id)
 }
 
 /// The portrait of an enemy. Elites are a little taller and bosses taller

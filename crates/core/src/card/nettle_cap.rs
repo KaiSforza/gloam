@@ -21,13 +21,4 @@ impl CardSpec for NettleCap {
         s.apply_self(Status::Thorns, if up > 0 { 3 } else { 2 })
             .grow_mush(1);
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "  ╭▔▔▔▔╮  ",
-            " ╱▓▓▓▓▓▓╲ ",
-            "╰┬┬┬┬┬┬┬┬╯",
-            "    ││    ",
-            "   ╱╲╱╲   ",
-        ]
-    }
 }

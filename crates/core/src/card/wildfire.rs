@@ -26,13 +26,4 @@ impl CardSpec for Wildfire {
     fn script(&self, up: u32, s: &mut Script) {
         s.damage(if up > 0 { 3 } else { 2 }, 1);
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "  ╱╲  ╱╲    ",
-            " ╱▓▓╲╱▓▓╲   ",
-            " ▓██▓██▓██  ",
-            " ▓▓▓▓▓▓▓▓▓  ",
-            " ░░░░░░░░░  ",
-        ]
-    }
 }

@@ -40,7 +40,4 @@ impl CardSpec for BorrowedHand {
     fn upgrade(&self, def: &mut CardDef) {
         def.cost = 0;
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["  ╭─╮╭─╮", "  │░││▒│", "  ╰┬╯╰┬╯", "   ╰──╯", "    ░░"]
-    }
 }

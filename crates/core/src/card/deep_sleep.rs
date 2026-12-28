@@ -20,7 +20,4 @@ impl CardSpec for DeepSleep {
     fn script(&self, up: u32, s: &mut Script) {
         s.block(if up > 0 { 15 } else { 12 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["  ╭────╮", "  ╰──╮ ╰╮", "     ╰──╯", "   z  Z", "    z   Z"]
-    }
 }

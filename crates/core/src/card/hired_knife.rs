@@ -41,7 +41,4 @@ impl CardSpec for HiredKnife {
         let (damage, gold) = if up > 0 { (24, 35) } else { (18, 25) };
         s.damage(damage, 1).custom(&PAY_ON_KILL, gold);
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["     ╱", "    ╱▒", "   ╱▓╱", "  ╱█╱", "  ░╱"]
-    }
 }

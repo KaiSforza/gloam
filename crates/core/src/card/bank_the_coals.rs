@@ -19,13 +19,4 @@ impl CardSpec for BankTheCoals {
     fn script(&self, up: u32, s: &mut Script) {
         s.block(4).energy_next(if up > 0 { 3 } else { 2 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "  ▄▄▄▄▄▄",
-            "  █░▒▓▒░█",
-            "  █▒▓█▓▒█",
-            "  ▀▀▀▀▀▀▀",
-            "   ░░░░ ",
-        ]
-    }
 }

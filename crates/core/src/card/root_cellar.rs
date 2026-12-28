@@ -22,13 +22,4 @@ impl CardSpec for RootCellar {
     fn upgrade(&self, d: &mut CardDef) {
         d.cost = 1;
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "  ╔══╦═══╗",
-            " ╔╝  ║    ╚╗",
-            " ║ ╭─╮╭─╮  ║",
-            " ║ ╰┬╯╰┬╯  ║",
-            " ╚══╧══╧═══╝",
-        ]
-    }
 }

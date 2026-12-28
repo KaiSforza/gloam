@@ -19,13 +19,4 @@ impl CardSpec for Cap {
     fn script(&self, up: u32, s: &mut Script) {
         s.block(if up > 0 { 9 } else { 6 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "    ╭───╮",
-            "  ╭─╯ · ╰─╮",
-            " ╱▒▒▒▒▒▒▒▒▒╲",
-            " ╰────┬────╯",
-            "     ╱┴╲",
-        ]
-    }
 }

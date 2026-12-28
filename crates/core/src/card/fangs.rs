@@ -23,13 +23,4 @@ impl CardSpec for Fangs {
     fn upgrade(&self, d: &mut CardDef) {
         d.cost = 0;
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "  ╭──────╮  ",
-            " ╱ ▼    ▼ ╲ ",
-            " │        │ ",
-            " ╲ ▲    ▲ ╱ ",
-            "  ╰──────╯  ",
-        ]
-    }
 }

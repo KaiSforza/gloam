@@ -43,7 +43,4 @@ impl CardSpec for Pustule {
         s.damage_from_status(Status::Spore, 1, if up > 0 { 6 } else { 4 })
             .custom(&HALVE_SPORE, 0);
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["  ╭───╮", " ╱ ◦ ▒ ╲", " │▒ ● ░│", " ╲ ░ ◦ ╱", "  ╰─┬─╯"]
-    }
 }

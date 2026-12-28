@@ -21,13 +21,4 @@ impl CardSpec for NeedleRot {
         let n = if up > 0 { 5 } else { 4 };
         s.damage(n, 2).apply(Status::Spore, n);
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "  ╷  ╷  ╷",
-            "  │  │  │",
-            "  ╽  ╽  ╽",
-            " ▒░▒░▒░▒░",
-            "  ░ ▒ ░ ·",
-        ]
-    }
 }

@@ -21,13 +21,4 @@ impl CardSpec for StillWater {
     fn script(&self, up: u32, s: &mut Script) {
         s.apply_self(Status::StillWater, if up > 0 { 1 } else { 2 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "  ╭────╮",
-            " ╭╯≈≈≈≈╰╮",
-            " │≈≈≈≈≈≈│",
-            " │≈≈≈≈≈≈│",
-            " ╰──────╯",
-        ]
-    }
 }

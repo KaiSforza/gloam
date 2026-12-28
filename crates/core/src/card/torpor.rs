@@ -18,13 +18,4 @@ impl CardSpec for Torpor {
             .unplayable()
             .end_of_turn_in_hand(vec![Effect::DrawLess(2)])
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "   ╭─────╮  ",
-            "  ╭╯ z z ╰╮ ",
-            "  │  z  z │ ",
-            "  ╰╮░░░░░╭╯ ",
-            "   ╰─────╯  ",
-        ]
-    }
 }

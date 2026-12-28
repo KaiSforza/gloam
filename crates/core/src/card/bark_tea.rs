@@ -19,7 +19,4 @@ impl CardSpec for BarkTea {
     fn script(&self, up: u32, s: &mut Script) {
         s.grow_mush(3).block(if up > 0 { 6 } else { 4 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["   ˙  ·", " ╭─╯ ╭─╮", " │   ╰┬╯", " ╰╮▒▒▒│╭╯", "  ╰────╯"]
-    }
 }

@@ -18,13 +18,4 @@ impl CardSpec for Ache {
             .unplayable()
             .end_of_turn_in_hand(vec![Effect::TakeDamage(1)])
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "     ╱╲     ",
-            "    ╱  ╲    ",
-            "     ╲╱╲    ",
-            "     ╱╲╱    ",
-            "    ╱  ╲    ",
-        ]
-    }
 }

@@ -26,13 +26,4 @@ impl CardSpec for PlagueCloud {
     fn script(&self, up: u32, s: &mut Script) {
         s.apply(Status::Poison, if up > 0 { 4 } else { 3 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        [
-            "  ╭──╮ ╭─╮",
-            " ╭╯◦ ╰─╯ ╰╮",
-            " │ ◦  ◦  ◦│",
-            " ╰╮ ◦  ◦ ╭╯",
-            "  ╰──────╯",
-        ]
-    }
 }

@@ -82,7 +82,8 @@ takes it:
 | Keys, mouse, cursor, overlays                  | `tui/src/app.rs`                        |
 | Animation                                      | `tui/src/anim*`                         |
 | Colours (a `Tone` to a colour)                 | `tui/src/theme.rs`                      |
-| Icons and art (see Pending)                    | `core` for now; `tui/src/icons*`        |
+| Card art                                       | `tui/src/art`                           |
+| Other icons and art (see Pending)              | `core` for now; `tui/src/icons*`        |
 | SQLite                                         | `tui/src/store.rs`                      |
 | `gloam-play`, the text harness                 | `tui/src/{play,play_main}.rs`           |
 
@@ -101,8 +102,9 @@ calls of two games, in order).
 
 ## Pending
 
-Art and icons still live in `core`: card art, enemy art and the map icons, the relic,
-incense and status icons, the ancient and character art and the `.poses` files. They
+Art and icons still live in `core`: enemy art and the map icons, the relic, incense
+and status icons, the ancient and character art and the `.poses` files. (Card art
+already lives in `tui/src/art`; `scripts/move-art.nu` lifts the rest.) They
 move to `tui` in the last steps of the middle-crate work; until then `core` still has
 some presentation in it, and `middle` calls `RelicId::icon()` and `IncenseId::icon()`
 for the glyph in three entry titles (`session/entries.rs`).

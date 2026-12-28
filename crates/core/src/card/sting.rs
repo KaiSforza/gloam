@@ -21,7 +21,4 @@ impl CardSpec for Sting {
         s.damage(if up > 0 { 4 } else { 3 }, 1)
             .apply(Status::Weak, if up > 0 { 2 } else { 1 });
     }
-    fn art(&self) -> [&'static str; 5] {
-        ["     ▲", "    ╱│╲", "     │", "     │", "     ╵"]
-    }
 }
