@@ -1,0 +1,11 @@
+[package]
+name = "gloam-middle"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "gloam_middle"
+
+[dependencies]
+gloam-core = { path = "../core" }
+serde = { workspace = true }

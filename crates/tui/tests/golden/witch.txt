@@ -1,0 +1,1683 @@
+== Ancient  The Witch · seed 4NP5-QR6S · act 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium · incense: [- | - | -]
+ 1. [Gift] Oil Purse — After each fight, gain 8 gold.
+      Oil Purse: After each fight, gain 8 gold.
+ 2. [Bargain] Overfull Satchel — Draw 2 extra cards each turn. Lose 3 HP at the start of each combat.
+      Overfull Satchel: Draw 2 extra cards each turn. Lose 3 HP at the start of each combat.
+ 3. [Bargain] Merchant's Lamp — After each fight, gain 25 gold. Lose 5 max HP.
+      Merchant's Lamp: After each fight, gain 25 gold.
+Do: choose N, deck, relics
+> choose 1
+== Map  The Witch · seed 4NP5-QR6S · act 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+Choose where to go next:
+ 1. Fight  (floor 1)  leads to: Fight
+ 2. Fight  (floor 1)  leads to: Fight
+ 3. Fight  (floor 1)  leads to: Fight
+ 4. Fight  (floor 1)  leads to: Event
+ 5. Fight  (floor 1)  leads to: Event
+Do: node N, map, deck
+> node 1
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+Wisp Swarm (turn 1)
+You: HP 64/64  Block 0  Energy 3
+Mush: HP 5/5
+Enemies:
+ 1. Bog Wisp A  HP 8/8  next: Flicker · blocks 6
+ 2. Bog Wisp B  HP 8/8  next: Flicker · blocks 6
+ 3. Bog Wisp C  HP 8/8  next: Flicker · blocks 6
+Hand:
+ 1. Stem [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 2. Cap [1] skill: Gain 6 Block.
+ 3. Stem [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 4. Cap [1] skill: Gain 6 Block.
+ 5. Cap [1] skill: Gain 6 Block.
+Piles: draw 7, discard 0, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Stem.
+  Bog Wisp A takes 6 damage.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+Wisp Swarm (turn 1)
+You: HP 64/64  Block 0  Energy 2
+Mush: HP 5/5
+Enemies:
+ 1. Bog Wisp A  HP 2/8  next: Flicker · blocks 6
+ 2. Bog Wisp B  HP 8/8  next: Flicker · blocks 6
+ 3. Bog Wisp C  HP 8/8  next: Flicker · blocks 6
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Stem [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 3. Cap [1] skill: Gain 6 Block.
+ 4. Cap [1] skill: Gain 6 Block.
+Piles: draw 7, discard 1, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Cap.
+  You gain 6 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+Wisp Swarm (turn 1)
+You: HP 64/64  Block 6  Energy 1
+Mush: HP 5/5
+Enemies:
+ 1. Bog Wisp A  HP 2/8  next: Flicker · blocks 6
+ 2. Bog Wisp B  HP 8/8  next: Flicker · blocks 6
+ 3. Bog Wisp C  HP 8/8  next: Flicker · blocks 6
+Hand:
+ 1. Stem [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 2. Cap [1] skill: Gain 6 Block.
+ 3. Cap [1] skill: Gain 6 Block.
+Piles: draw 7, discard 2, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Stem.
+  Bog Wisp A takes 2 damage.
+  Bog Wisp A dies.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+Wisp Swarm (turn 1)
+You: HP 64/64  Block 6  Energy 0
+Mush: HP 5/5
+Enemies:
+ 2. Bog Wisp B  HP 8/8  next: Flicker · blocks 6
+ 3. Bog Wisp C  HP 8/8  next: Flicker · blocks 6
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.  (can't play)
+ 2. Cap [1] skill: Gain 6 Block.  (can't play)
+Piles: draw 7, discard 3, exhausted 0
+Do: play H [T], end
+> end
+  You discard Cap.
+  You discard Cap.
+  Bog Wisp B uses Flicker.
+  Bog Wisp B gains 6 Block.
+  Bog Wisp C uses Flicker.
+  Bog Wisp C gains 6 Block.
+  -- Turn 2 --
+  Tin Terrarium glows.
+  Mush grows to 6/6 HP.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+Wisp Swarm (turn 2)
+You: HP 64/64  Block 0  Energy 3
+Mush: HP 6/6
+Enemies:
+ 2. Bog Wisp B  HP 8/8  Block 6  next: Zap · attacks 4
+ 3. Bog Wisp C  HP 8/8  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Seed Bed [1] skill: Grow 3.
+ 3. Cap [1] skill: Gain 6 Block.
+ 4. Spore Shot [1] attack: Deal 4 damage. Apply 2 Spore. Gain 7 Block.  [damage vs 2: 4, 3: 4]  (target)
+ 5. Stem [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+Piles: draw 2, discard 5, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Cap.
+  You gain 6 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+Wisp Swarm (turn 2)
+You: HP 64/64  Block 6  Energy 2
+Mush: HP 6/6
+Enemies:
+ 2. Bog Wisp B  HP 8/8  Block 6  next: Zap · attacks 4
+ 3. Bog Wisp C  HP 8/8  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Seed Bed [1] skill: Grow 3.
+ 2. Cap [1] skill: Gain 6 Block.
+ 3. Spore Shot [1] attack: Deal 4 damage. Apply 2 Spore. Gain 7 Block.  [damage vs 2: 4, 3: 4]  (target)
+ 4. Stem [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+Piles: draw 2, discard 6, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Seed Bed.
+  Mush grows to 9/9 HP.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+Wisp Swarm (turn 2)
+You: HP 64/64  Block 6  Energy 1
+Mush: HP 9/9
+Enemies:
+ 2. Bog Wisp B  HP 8/8  Block 6  next: Zap · attacks 4
+ 3. Bog Wisp C  HP 8/8  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Spore Shot [1] attack: Deal 4 damage. Apply 2 Spore. Gain 7 Block.  [damage vs 2: 4, 3: 4]  (target)
+ 3. Stem [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+Piles: draw 2, discard 7, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Cap.
+  You gain 6 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+Wisp Swarm (turn 2)
+You: HP 64/64  Block 12  Energy 0
+Mush: HP 9/9
+Enemies:
+ 2. Bog Wisp B  HP 8/8  Block 6  next: Zap · attacks 4
+ 3. Bog Wisp C  HP 8/8  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Spore Shot [1] attack: Deal 4 damage. Apply 2 Spore. Gain 7 Block.  [damage vs 2: 4, 3: 4]  (target, can't play)
+ 2. Stem [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target, can't play)
+Piles: draw 2, discard 8, exhausted 0
+Do: play H [T], end
+> end
+  You discard Spore Shot.
+  You discard Stem.
+  Bog Wisp B uses Zap.
+  You take 0 damage (4 blocked).
+  Bog Wisp C uses Zap.
+  You take 0 damage (4 blocked).
+  -- Turn 3 --
+  Tin Terrarium glows.
+  Mush grows to 10/10 HP.
+  The discard pile is shuffled into your draw pile.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+Wisp Swarm (turn 3)
+You: HP 64/64  Block 0  Energy 3
+Mush: HP 10/10
+Enemies:
+ 2. Bog Wisp B  HP 8/8  next: Flicker · blocks 6
+ 3. Bog Wisp C  HP 8/8  next: Flicker · blocks 6
+Hand:
+ 1. Stem [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+ 2. Mush Jab [1] attack: Mush deals 1 + his HP damage.  [damage vs 2: 11, 3: 11]  (target)
+ 3. Cap [1] skill: Gain 6 Block.
+ 4. Stem [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+ 5. Cap [1] skill: Gain 6 Block.
+Piles: draw 7, discard 0, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Stem.
+  Bog Wisp B takes 6 damage.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+Wisp Swarm (turn 3)
+You: HP 64/64  Block 0  Energy 2
+Mush: HP 10/10
+Enemies:
+ 2. Bog Wisp B  HP 2/8  next: Flicker · blocks 6
+ 3. Bog Wisp C  HP 8/8  next: Flicker · blocks 6
+Hand:
+ 1. Mush Jab [1] attack: Mush deals 1 + his HP damage.  [damage vs 2: 11, 3: 11]  (target)
+ 2. Cap [1] skill: Gain 6 Block.
+ 3. Stem [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+ 4. Cap [1] skill: Gain 6 Block.
+Piles: draw 7, discard 1, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Mush Jab.
+  Mush strikes Bog Wisp B.
+  Bog Wisp B takes 2 damage.
+  Bog Wisp B dies.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+Wisp Swarm (turn 3)
+You: HP 64/64  Block 0  Energy 1
+Mush: HP 10/10
+Enemies:
+ 3. Bog Wisp C  HP 8/8  next: Flicker · blocks 6
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Stem [1] attack: Deal 6 damage.  [damage vs 3: 6]  (target)
+ 3. Cap [1] skill: Gain 6 Block.
+Piles: draw 7, discard 2, exhausted 0
+Do: play H [T], end
+> play 1 3
+  You play Cap.
+  You gain 6 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+Wisp Swarm (turn 3)
+You: HP 64/64  Block 6  Energy 0
+Mush: HP 10/10
+Enemies:
+ 3. Bog Wisp C  HP 8/8  next: Flicker · blocks 6
+Hand:
+ 1. Stem [1] attack: Deal 6 damage.  [damage vs 3: 6]  (target, can't play)
+ 2. Cap [1] skill: Gain 6 Block.  (can't play)
+Piles: draw 7, discard 3, exhausted 0
+Do: play H [T], end
+> end
+  You discard Stem.
+  You discard Cap.
+  Bog Wisp C uses Flicker.
+  Bog Wisp C gains 6 Block.
+  -- Turn 4 --
+  Tin Terrarium glows.
+  Mush grows to 11/11 HP.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+Wisp Swarm (turn 4)
+You: HP 64/64  Block 0  Energy 3
+Mush: HP 11/11
+Enemies:
+ 3. Bog Wisp C  HP 8/8  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Spore Shot [1] attack: Deal 4 damage. Apply 2 Spore. Gain 7 Block.  [damage vs 3: 4]  (target)
+ 2. Stem [1] attack: Deal 6 damage.  [damage vs 3: 6]  (target)
+ 3. Cap [1] skill: Gain 6 Block.
+ 4. Cap [1] skill: Gain 6 Block.
+ 5. Seed Bed [1] skill: Grow 3.
+Piles: draw 2, discard 5, exhausted 0
+Do: play H [T], end
+> play 1 3
+  You play Spore Shot.
+  Bog Wisp C takes 0 damage (4 blocked).
+  Bog Wisp C: +2 Spore.
+  You gain 7 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+Wisp Swarm (turn 4)
+You: HP 64/64  Block 7  Energy 2
+Mush: HP 11/11
+Enemies:
+ 3. Bog Wisp C  HP 8/8  Block 2  [Spore 2]  next: Zap · attacks 4
+Hand:
+ 1. Stem [1] attack: Deal 6 damage.  [damage vs 3: 8]  (target)
+ 2. Cap [1] skill: Gain 6 Block.
+ 3. Cap [1] skill: Gain 6 Block.
+ 4. Seed Bed [1] skill: Grow 3.
+Piles: draw 2, discard 6, exhausted 0
+Do: play H [T], end
+> play 1 3
+  You play Stem.
+  Bog Wisp C takes 6 damage (2 blocked).
+  Bog Wisp C: -1 Spore (the attack spent half of 2).
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+Wisp Swarm (turn 4)
+You: HP 64/64  Block 7  Energy 1
+Mush: HP 11/11
+Enemies:
+ 3. Bog Wisp C  HP 2/8  [Spore 1]  next: Zap · attacks 4
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Cap [1] skill: Gain 6 Block.
+ 3. Seed Bed [1] skill: Grow 3.
+Piles: draw 2, discard 7, exhausted 0
+Do: play H [T], end
+> play 1 3
+  You play Cap.
+  You gain 6 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+Wisp Swarm (turn 4)
+You: HP 64/64  Block 13  Energy 0
+Mush: HP 11/11
+Enemies:
+ 3. Bog Wisp C  HP 2/8  [Spore 1]  next: Zap · attacks 4
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.  (can't play)
+ 2. Seed Bed [1] skill: Grow 3.  (can't play)
+Piles: draw 2, discard 8, exhausted 0
+Do: play H [T], end
+> end
+  You discard Cap.
+  You discard Seed Bed.
+  Bog Wisp C uses Zap.
+  You take 0 damage (4 blocked).
+  -- Turn 5 --
+  Tin Terrarium glows.
+  Mush grows to 12/12 HP.
+  The discard pile is shuffled into your draw pile.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+Wisp Swarm (turn 5)
+You: HP 64/64  Block 0  Energy 3
+Mush: HP 12/12
+Enemies:
+ 3. Bog Wisp C  HP 2/8  [Spore 1]  next: Zap · attacks 4
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Stem [1] attack: Deal 6 damage.  [damage vs 3: 7]  (target)
+ 3. Seed Bed [1] skill: Grow 3.
+ 4. Cap [1] skill: Gain 6 Block.
+ 5. Cap [1] skill: Gain 6 Block.
+Piles: draw 7, discard 0, exhausted 0
+Do: play H [T], end
+> play 1 3
+  You play Cap.
+  You gain 6 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+Wisp Swarm (turn 5)
+You: HP 64/64  Block 6  Energy 2
+Mush: HP 12/12
+Enemies:
+ 3. Bog Wisp C  HP 2/8  [Spore 1]  next: Zap · attacks 4
+Hand:
+ 1. Stem [1] attack: Deal 6 damage.  [damage vs 3: 7]  (target)
+ 2. Seed Bed [1] skill: Grow 3.
+ 3. Cap [1] skill: Gain 6 Block.
+ 4. Cap [1] skill: Gain 6 Block.
+Piles: draw 7, discard 1, exhausted 0
+Do: play H [T], end
+> play 1 3
+  You play Stem.
+  Bog Wisp C takes 2 damage.
+  Bog Wisp C dies.
+  Victory!
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+Wisp Swarm (turn 5)
+You: HP 64/64  Block 6  Energy 1
+Mush: HP 12/12
+Enemies:
+Hand:
+ 1. Seed Bed [1] skill: Grow 3.
+ 2. Cap [1] skill: Gain 6 Block.
+ 3. Cap [1] skill: Gain 6 Block.
+Piles: draw 7, discard 2, exhausted 0
+VICTORY. Do: continue
+> continue
+== Rewards  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 107 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+ 1.  17 gold — Take the gold.
+ 2.  Add a card to your deck — Choose one of 3 cards, or none.
+ 3.  Talon Incense — Burn: choose 1 of 3 Attacks to add to your hand for this combat.
+ 4. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 1
+== Rewards  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 124 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [- | - | -]
+ 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 2.  Talon Incense — Burn: choose 1 of 3 Attacks to add to your hand for this combat.
+ 3. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 2
+== Rewards  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 124 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | - | -]
+ 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 1
+== Rewards  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 124 gold · 12 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | - | -]
+ 1. Sporeglass  [1] — Mush deals 5 damage. Apply ½ his HP as Spore.
+ 2. Puffball+  [1] — Deal 4 damage and 2 Spore to ALL enemies.
+ 3. Gill Volley  [1] — Mush deals 2 + his HP damage.
+ 4. Back — Close this without taking a card.
+Do: choose N, deck, relics
+> choose 1
+== Map  The Witch · seed 4NP5-QR6S · act 1 floor 1 · HP 64/64 · 124 gold · 13 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | - | -]
+Choose where to go next:
+ 1. Fight  (floor 2)  leads to: Fight, Shop
+Do: node N, map, deck
+> node 1
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 2 · HP 64/64 · 124 gold · 13 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | - | -]
+Leech Pair (turn 1)
+You: HP 64/64  Block 0  Energy 3
+Mush: HP 5/5
+Enemies:
+ 1. Mire Leech A  HP 12/12  next: Bite · attacks 5
+ 2. Mire Leech B  HP 15/15  next: Bite · attacks 5
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Stem [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 3. Stem [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 4. Cap [1] skill: Gain 6 Block.
+ 5. Seed Bed [1] skill: Grow 3.
+Incense:
+ 1. Talon Incense (burn): Burn: choose 1 of 3 Attacks to add to your hand for this combat.
+Piles: draw 8, discard 0, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Cap.
+  You gain 6 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 2 · HP 64/64 · 124 gold · 13 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | - | -]
+Leech Pair (turn 1)
+You: HP 64/64  Block 6  Energy 2
+Mush: HP 5/5
+Enemies:
+ 1. Mire Leech A  HP 12/12  next: Bite · attacks 5
+ 2. Mire Leech B  HP 15/15  next: Bite · attacks 5
+Hand:
+ 1. Stem [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 2. Stem [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 3. Cap [1] skill: Gain 6 Block.
+ 4. Seed Bed [1] skill: Grow 3.
+Incense:
+ 1. Talon Incense (burn): Burn: choose 1 of 3 Attacks to add to your hand for this combat.
+Piles: draw 8, discard 1, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Stem.
+  Mire Leech A takes 6 damage.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 2 · HP 64/64 · 124 gold · 13 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | - | -]
+Leech Pair (turn 1)
+You: HP 64/64  Block 6  Energy 1
+Mush: HP 5/5
+Enemies:
+ 1. Mire Leech A  HP 6/12  next: Bite · attacks 5
+ 2. Mire Leech B  HP 15/15  next: Bite · attacks 5
+Hand:
+ 1. Stem [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 2. Cap [1] skill: Gain 6 Block.
+ 3. Seed Bed [1] skill: Grow 3.
+Incense:
+ 1. Talon Incense (burn): Burn: choose 1 of 3 Attacks to add to your hand for this combat.
+Piles: draw 8, discard 2, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Stem.
+  Mire Leech A takes 6 damage.
+  Mire Leech A dies.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 2 · HP 64/64 · 124 gold · 13 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | - | -]
+Leech Pair (turn 1)
+You: HP 64/64  Block 6  Energy 0
+Mush: HP 5/5
+Enemies:
+ 2. Mire Leech B  HP 15/15  next: Bite · attacks 5
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.  (can't play)
+ 2. Seed Bed [1] skill: Grow 3.  (can't play)
+Incense:
+ 1. Talon Incense (burn): Burn: choose 1 of 3 Attacks to add to your hand for this combat.
+Piles: draw 8, discard 3, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> end
+  You discard Cap.
+  You discard Seed Bed.
+  Mire Leech B uses Bite.
+  You take 0 damage (5 blocked).
+  -- Turn 2 --
+  Tin Terrarium glows.
+  Mush grows to 6/6 HP.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 2 · HP 64/64 · 124 gold · 13 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | - | -]
+Leech Pair (turn 2)
+You: HP 64/64  Block 0  Energy 3
+Mush: HP 6/6
+Enemies:
+ 2. Mire Leech B  HP 15/15  next: Latch · attacks 2 · debuffs you (+1 Weak)
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Spore Shot [1] attack: Deal 4 damage. Apply 2 Spore. Gain 7 Block.  [damage vs 2: 4]  (target)
+ 3. Stem [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 4. Cap [1] skill: Gain 6 Block.
+ 5. Cap [1] skill: Gain 6 Block.
+Incense:
+ 1. Talon Incense (burn): Burn: choose 1 of 3 Attacks to add to your hand for this combat.
+Piles: draw 3, discard 5, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Cap.
+  You gain 6 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 2 · HP 64/64 · 124 gold · 13 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | - | -]
+Leech Pair (turn 2)
+You: HP 64/64  Block 6  Energy 2
+Mush: HP 6/6
+Enemies:
+ 2. Mire Leech B  HP 15/15  next: Latch · attacks 2 · debuffs you (+1 Weak)
+Hand:
+ 1. Spore Shot [1] attack: Deal 4 damage. Apply 2 Spore. Gain 7 Block.  [damage vs 2: 4]  (target)
+ 2. Stem [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 3. Cap [1] skill: Gain 6 Block.
+ 4. Cap [1] skill: Gain 6 Block.
+Incense:
+ 1. Talon Incense (burn): Burn: choose 1 of 3 Attacks to add to your hand for this combat.
+Piles: draw 3, discard 6, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Spore Shot.
+  Mire Leech B takes 4 damage.
+  Mire Leech B: +2 Spore.
+  You gain 7 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 2 · HP 64/64 · 124 gold · 13 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | - | -]
+Leech Pair (turn 2)
+You: HP 64/64  Block 13  Energy 1
+Mush: HP 6/6
+Enemies:
+ 2. Mire Leech B  HP 11/15  [Spore 2]  next: Latch · attacks 2 · debuffs you (+1 Weak)
+Hand:
+ 1. Stem [1] attack: Deal 6 damage.  [damage vs 2: 8]  (target)
+ 2. Cap [1] skill: Gain 6 Block.
+ 3. Cap [1] skill: Gain 6 Block.
+Incense:
+ 1. Talon Incense (burn): Burn: choose 1 of 3 Attacks to add to your hand for this combat.
+Piles: draw 3, discard 7, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Stem.
+  Mire Leech B takes 8 damage.
+  Mire Leech B: -1 Spore (the attack spent half of 2).
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 2 · HP 64/64 · 124 gold · 13 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | - | -]
+Leech Pair (turn 2)
+You: HP 64/64  Block 13  Energy 0
+Mush: HP 6/6
+Enemies:
+ 2. Mire Leech B  HP 3/15  [Spore 1]  next: Latch · attacks 2 · debuffs you (+1 Weak)
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.  (can't play)
+ 2. Cap [1] skill: Gain 6 Block.  (can't play)
+Incense:
+ 1. Talon Incense (burn): Burn: choose 1 of 3 Attacks to add to your hand for this combat.
+Piles: draw 3, discard 8, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> end
+  You discard Cap.
+  You discard Cap.
+  Mire Leech B uses Latch.
+  You take 0 damage (2 blocked).
+  You: +1 Weak.
+  -- Turn 3 --
+  Tin Terrarium glows.
+  Mush grows to 7/7 HP.
+  The discard pile is shuffled into your draw pile.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 2 · HP 64/64 · 124 gold · 13 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | - | -]
+Leech Pair (turn 3)
+You: HP 64/64  Block 0  Energy 3  [Weak 1]
+Mush: HP 7/7
+Enemies:
+ 2. Mire Leech B  HP 3/15  [Spore 1]  next: Bite · attacks 5
+Hand:
+ 1. Sporeglass [1] attack: Mush deals 5 damage. Apply ½ his HP as Spore.  [damage vs 2: 4]  (target)
+ 2. Mush Jab [1] attack: Mush deals 1 + his HP damage.  [damage vs 2: 6]  (target)
+ 3. Stem [1] attack: Deal 4 damage.  [damage vs 2: 5]  (target)
+ 4. Stem [1] attack: Deal 4 damage.  [damage vs 2: 5]  (target)
+ 5. Cap [1] skill: Gain 6 Block.
+Incense:
+ 1. Talon Incense (burn): Burn: choose 1 of 3 Attacks to add to your hand for this combat.
+Piles: draw 8, discard 0, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Sporeglass.
+  Mush strikes Mire Leech B.
+  Mire Leech B takes 3 damage.
+  Mire Leech B dies.
+  Mire Leech B: -1 Spore (the attack spent half of 1).
+  Victory!
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 2 · HP 64/64 · 124 gold · 13 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | - | -]
+Leech Pair (turn 3)
+You: HP 64/64  Block 0  Energy 2  [Weak 1]
+Mush: HP 7/7
+Enemies:
+Hand:
+ 1. Mush Jab [1] attack: Mush deals 1 + his HP damage.  (target)
+ 2. Stem [1] attack: Deal 4 damage.  (target)
+ 3. Stem [1] attack: Deal 4 damage.  (target)
+ 4. Cap [1] skill: Gain 6 Block.
+Incense:
+ 1. Talon Incense (burn): Burn: choose 1 of 3 Attacks to add to your hand for this combat.
+Piles: draw 8, discard 1, exhausted 0
+VICTORY. Do: continue
+> continue
+== Rewards  The Witch · seed 4NP5-QR6S · act 1 floor 2 · HP 64/64 · 132 gold · 13 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | - | -]
+ 1.  13 gold — Take the gold.
+ 2.  Add a card to your deck — Choose one of 3 cards, or none.
+ 3.  Needle Incense — Throw: deal 20 damage to an enemy.
+ 4. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 1
+== Rewards  The Witch · seed 4NP5-QR6S · act 1 floor 2 · HP 64/64 · 145 gold · 13 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | - | -]
+ 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 2.  Needle Incense — Throw: deal 20 damage to an enemy.
+ 3. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 2
+== Rewards  The Witch · seed 4NP5-QR6S · act 1 floor 2 · HP 64/64 · 145 gold · 13 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | Needle Incense | -]
+ 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 1
+== Rewards  The Witch · seed 4NP5-QR6S · act 1 floor 2 · HP 64/64 · 145 gold · 13 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | Needle Incense | -]
+ 1. Hedge of Gills  [1] — Attack hurts Mush: give attacker 2 Spore.
+ 2. Root Cellar  [2] — Grow 5.
+ 3. Rot Sling  [2] — Deal 9 damage and 2 Spore to ALL enemies.
+ 4. Back — Close this without taking a card.
+Do: choose N, deck, relics
+> choose 1
+== Map  The Witch · seed 4NP5-QR6S · act 1 floor 2 · HP 64/64 · 145 gold · 14 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | Needle Incense | -]
+Choose where to go next:
+ 1. Fight  (floor 3)  leads to: Fight, Rest
+ 2. Shop  (floor 3)  leads to: Rest
+Do: node N, map, deck
+> node 2
+== Shop  The Witch · seed 4NP5-QR6S · act 1 floor 3 · HP 64/64 · 145 gold · 14 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | Needle Incense | -]
+ 1. Needle Rot+  [1]  [40 gold] — Deal 5 damage 2 times. Apply 5 Spore.
+      Needle Rot+ [1] attack: Deal 5 damage 2 times. Apply 5 Spore.
+ 2. Rot Sling+  [2]  [70 gold] — Deal 12 damage and 3 Spore to ALL enemies.
+      Rot Sling+ [2] attack: Deal 12 damage and 3 Spore to ALL enemies.
+ 3. Moss Shield  [1]  [60 gold] — Gain Block equal to all enemies' Spore.
+      Moss Shield [1] skill: Gain Block equal to all enemies' Spore.
+ 4. Pustule  [1]  [70 gold] — Deal damage equal to Spore + 4. Halve its Spore.
+      Pustule [1] attack: Deal damage equal to Spore + 4. Halve its Spore.
+ 5. Rain Jar  [1]  [25 gold] — Grow 3. Draw 1.
+      Rain Jar [1] skill: Grow 3. Draw 1.
+ 6.  Dust Mote  [335 gold] — When you reshuffle, add a random Ethereal card to the draw pile.  (can't: costs 335, you have 145)
+      Dust Mote: When you reshuffle, add a random Ethereal card to the draw pile.
+ 7.  Cork Waterer  [120 gold] — At turn start, heal Mush for 3 if an attack cost him HP last turn.
+      Cork Waterer: At turn start, heal Mush for 3 if an attack cost him HP last turn.
+ 8.  Fervor Incense  [50 gold] — Burn: gain 3 Strength for this combat.
+ 9.  Stone Incense  [40 gold] — Burn: gain 14 Block.
+ 10. Temper  [1]  [110 gold] — Upgrade all cards in your hand for this fight. Exhaust.
+      Temper [1] skill: Upgrade all cards in your hand for this fight. Exhaust.
+ 11. Hired Knife  [2]  [75 gold] — Deal 18 damage. If this kills, gain 25 gold.
+      Hired Knife [2] attack: Deal 18 damage. If this kills, gain 25 gold.
+ 12.  Remove a card  [75 gold] — Pay to remove a card from your deck.
+ 13. Register — Gold spent at shops this run.
+ 14. Leave — Leave the shop.
+Do: choose N, deck, relics
+> relics
+  Relics (2):
+  Tin Terrarium: Combat start: Grow Mush 5. Each later turn, Grow Mush 1.
+  Oil Purse: After each fight, gain 8 gold.
+== Shop  The Witch · seed 4NP5-QR6S · act 1 floor 3 · HP 64/64 · 145 gold · 14 cards · relics: Tin Terrarium, Oil Purse · incense: [Talon Incense | Needle Incense | -]
+ 1. Needle Rot+  [1]  [40 gold] — Deal 5 damage 2 times. Apply 5 Spore.
+      Needle Rot+ [1] attack: Deal 5 damage 2 times. Apply 5 Spore.
+ 2. Rot Sling+  [2]  [70 gold] — Deal 12 damage and 3 Spore to ALL enemies.
+      Rot Sling+ [2] attack: Deal 12 damage and 3 Spore to ALL enemies.
+ 3. Moss Shield  [1]  [60 gold] — Gain Block equal to all enemies' Spore.
+      Moss Shield [1] skill: Gain Block equal to all enemies' Spore.
+ 4. Pustule  [1]  [70 gold] — Deal damage equal to Spore + 4. Halve its Spore.
+      Pustule [1] attack: Deal damage equal to Spore + 4. Halve its Spore.
+ 5. Rain Jar  [1]  [25 gold] — Grow 3. Draw 1.
+      Rain Jar [1] skill: Grow 3. Draw 1.
+ 6.  Dust Mote  [335 gold] — When you reshuffle, add a random Ethereal card to the draw pile.  (can't: costs 335, you have 145)
+      Dust Mote: When you reshuffle, add a random Ethereal card to the draw pile.
+ 7.  Cork Waterer  [120 gold] — At turn start, heal Mush for 3 if an attack cost him HP last turn.
+      Cork Waterer: At turn start, heal Mush for 3 if an attack cost him HP last turn.
+ 8.  Fervor Incense  [50 gold] — Burn: gain 3 Strength for this combat.
+ 9.  Stone Incense  [40 gold] — Burn: gain 14 Block.
+ 10. Temper  [1]  [110 gold] — Upgrade all cards in your hand for this fight. Exhaust.
+      Temper [1] skill: Upgrade all cards in your hand for this fight. Exhaust.
+ 11. Hired Knife  [2]  [75 gold] — Deal 18 damage. If this kills, gain 25 gold.
+      Hired Knife [2] attack: Deal 18 damage. If this kills, gain 25 gold.
+ 12.  Remove a card  [75 gold] — Pay to remove a card from your deck.
+ 13. Register — Gold spent at shops this run.
+ 14. Leave — Leave the shop.
+Do: choose N, deck, relics
+> choose 7
+== Shop  The Witch · seed 4NP5-QR6S · act 1 floor 3 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Talon Incense | Needle Incense | -]
+ 1. Needle Rot+  [1]  [40 gold] — Deal 5 damage 2 times. Apply 5 Spore.  (can't: costs 40, you have 25)
+      Needle Rot+ [1] attack: Deal 5 damage 2 times. Apply 5 Spore.
+ 2. Rot Sling+  [2]  [70 gold] — Deal 12 damage and 3 Spore to ALL enemies.  (can't: costs 70, you have 25)
+      Rot Sling+ [2] attack: Deal 12 damage and 3 Spore to ALL enemies.
+ 3. Moss Shield  [1]  [60 gold] — Gain Block equal to all enemies' Spore.  (can't: costs 60, you have 25)
+      Moss Shield [1] skill: Gain Block equal to all enemies' Spore.
+ 4. Pustule  [1]  [70 gold] — Deal damage equal to Spore + 4. Halve its Spore.  (can't: costs 70, you have 25)
+      Pustule [1] attack: Deal damage equal to Spore + 4. Halve its Spore.
+ 5. Rain Jar  [1]  [25 gold] — Grow 3. Draw 1.
+      Rain Jar [1] skill: Grow 3. Draw 1.
+ 6.  Dust Mote  [335 gold] — When you reshuffle, add a random Ethereal card to the draw pile.  (can't: costs 335, you have 25)
+      Dust Mote: When you reshuffle, add a random Ethereal card to the draw pile.
+ 7. SOLD  Cork Waterer  [120 gold] — At turn start, heal Mush for 3 if an attack cost him HP last turn.  (can't: costs 120, you have 25)
+      Cork Waterer: At turn start, heal Mush for 3 if an attack cost him HP last turn.
+ 8.  Fervor Incense  [50 gold] — Burn: gain 3 Strength for this combat.  (can't: costs 50, you have 25)
+ 9.  Stone Incense  [40 gold] — Burn: gain 14 Block.  (can't: costs 40, you have 25)
+ 10. Temper  [1]  [110 gold] — Upgrade all cards in your hand for this fight. Exhaust.  (can't: costs 110, you have 25)
+      Temper [1] skill: Upgrade all cards in your hand for this fight. Exhaust.
+ 11. Hired Knife  [2]  [75 gold] — Deal 18 damage. If this kills, gain 25 gold.  (can't: costs 75, you have 25)
+      Hired Knife [2] attack: Deal 18 damage. If this kills, gain 25 gold.
+ 12.  Remove a card  [75 gold] — Pay to remove a card from your deck.  (can't: costs 75, you have 25)
+ 13. Register — Gold spent at shops this run.
+ 14. Leave — Leave the shop.
+Do: choose N, deck, relics
+> choose leave
+== Map  The Witch · seed 4NP5-QR6S · act 1 floor 3 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Talon Incense | Needle Incense | -]
+Choose where to go next:
+ 1. Rest  (floor 4)  leads to: Fight, Event
+Do: node N, map, deck
+> incense
+  Incense:
+   1. Talon Incense: Burn: choose 1 of 3 Attacks to add to your hand for this combat.
+   2. Needle Incense: Throw: deal 20 damage to an enemy.
+   3. (empty)
+== Map  The Witch · seed 4NP5-QR6S · act 1 floor 3 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Talon Incense | Needle Incense | -]
+Choose where to go next:
+ 1. Rest  (floor 4)  leads to: Fight, Event
+Do: node N, map, deck
+> node 1
+== Rest  The Witch · seed 4NP5-QR6S · act 1 floor 4 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Talon Incense | Needle Incense | -]
+ 1.  Rest — Heal 0 HP (64 / 64).
+ 2.  Upgrade a card — Improve a card in your deck for the rest of the run.
+ 3. Leave — Move on without doing anything.
+Do: choose N, deck, relics
+> choose leave
+== Map  The Witch · seed 4NP5-QR6S · act 1 floor 4 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Talon Incense | Needle Incense | -]
+Choose where to go next:
+ 1. Fight  (floor 5)  leads to: Fight, Fight
+ 2. Event  (floor 5)  leads to: Fight
+Do: node N, map, deck
+> node 2
+== Event  The Witch · seed 4NP5-QR6S · act 1 floor 5 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Talon Incense | Needle Incense | -]
+ 1. Step through — Transform a card into a random one.
+ 2. Drink — Heal for 16.  (can't: not available now)
+ 3. Walk on — Nothing happens. Move on.
+Do: choose N, deck, relics
+> choose 1
+== Event  The Witch · seed 4NP5-QR6S · act 1 floor 5 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Talon Incense | Needle Incense | -]
+Choose a card (Transform); an upgrade shows first, choose again to confirm.
+ 1.  Stem  [1] — Deal 6 damage.
+ 2.  Stem  [1] — Deal 6 damage.
+ 3.  Stem  [1] — Deal 6 damage.
+ 4.  Stem  [1] — Deal 6 damage.
+ 5.  Cap  [1] — Gain 6 Block.
+ 6.  Cap  [1] — Gain 6 Block.
+ 7.  Cap  [1] — Gain 6 Block.
+ 8.  Cap  [1] — Gain 6 Block.
+ 9.  Cap  [1] — Gain 6 Block.
+ 10.  Seed Bed  [1] — Grow 3.
+ 11.  Spore Shot  [1] — Deal 4 damage. Apply 2 Spore. Gain 7 Block.
+ 12.  Mush Jab  [1] — Mush deals 1 + his HP damage.
+ 13.  Sporeglass  [1] — Mush deals 5 damage. Apply ½ his HP as Spore.
+ 14.  Hedge of Gills  [1] — Attack hurts Mush: give attacker 2 Spore.
+ 15. Back — Choose something else.
+Do: choose N, deck, relics
+> choose 3
+== Event  The Witch · seed 4NP5-QR6S · act 1 floor 5 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Talon Incense | Needle Incense | -]
+ 1. Continue — Back to the map.
+Do: choose N, deck, relics
+> choose 1
+== Map  The Witch · seed 4NP5-QR6S · act 1 floor 5 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Talon Incense | Needle Incense | -]
+Choose where to go next:
+ 1. Fight  (floor 6)  leads to: Event, Event
+Do: node N, map, deck
+> map
+  15: Rest[0]->boss | Rest[1]->boss | Rest[2]->boss | Rest[4]->boss | Rest[5]->boss | Rest[6]->boss
+  14: Fight[0]->0,1 | Fight[1]->2 | Fight[4]->4,5 | Fight[5]->6
+  13: Fight[0]->0 | Event[2]->1 | Shop[4]->4 | Fight[6]->5
+  12: Fight[0]->0 | Event[1]->0 | Elite[2]->2 | Fight[3]->4 | Fight[4]->4 | Rest[5]->6
+  11: Rest[1]->0,1,2 | Fight[2]->3 | Elite[5]->4,5
+  10: Treasure[1]->1 | Treasure[2]->1,2 | Treasure[5]->5
+   9: Fight[1]->1,2 | Fight[2]->2 | Elite[4]->5
+   8: Rest[0]->1 | Rest[1]->1,2 | Rest[4]->4
+   7: Event[0]->0,1 | Event[1]->1 | Fight[4]->4 | Shop[5]->4
+   6: Fight[0]->0 | *1Fight[1]->0,1 | Fight[4]->4 | Elite[6]->5
+   5: Fight[1]->0,1 | @Event[2]->1 | Fight[4]->4 | Fight[5]->6
+   4: Fight[0]->1 | +Rest[1]->1,2 | Event[3]->4 | Shop[4]->5
+   3: Fight[0]->0,1 | +Shop[1]->1 | Event[2]->1 | Fight[3]->3 | Fight[4]->4
+   2: +Fight[0]->0,1 | Fight[1]->2 | Event[4]->3,4
+   1: +Fight[0]->0 | Fight[1]->0 | Fight[2]->1 | Fight[3]->4 | Fight[4]->4
+  boss: Boss[3]
+  ([c] column, ->c the columns it leads to on the next floor; @ you, *N you can go: `node N`, + visited)
+== Map  The Witch · seed 4NP5-QR6S · act 1 floor 5 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Talon Incense | Needle Incense | -]
+Choose where to go next:
+ 1. Fight  (floor 6)  leads to: Event, Event
+Do: node N, map, deck
+> node 1
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Talon Incense | Needle Incense | -]
+Spore Garden (turn 1)
+You: HP 64/64  Block 0  Energy 3
+Mush: HP 5/5
+Enemies:
+ 1. Spore Cluster A  HP 11/11  next: Burst · attacks 5
+ 2. Cinder Moth  HP 18/18  next: Dust · debuffs you (1 Burn into your discard)
+ 3. Spore Cluster B  HP 11/11  next: Puff · debuffs you (+1 Weak)
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Hedge of Gills [1] power: Attack hurts Mush: give attacker 2 Spore.
+ 3. Sporeglass [1] attack: Mush deals 5 damage. Apply ½ his HP as Spore.  [damage vs 1: 5, 2: 5, 3: 5]  (target)
+ 4. Spore Shot [1] attack: Deal 4 damage. Apply 2 Spore. Gain 7 Block.  [damage vs 1: 4, 2: 4, 3: 4]  (target)
+ 5. Cap [1] skill: Gain 6 Block.
+Incense:
+ 1. Talon Incense (burn): Burn: choose 1 of 3 Attacks to add to your hand for this combat.
+ 2. Needle Incense (throw): Throw: deal 20 damage to an enemy.
+Piles: draw 9, discard 0, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> piles
+  Draw (9): Cap, Cap, Cap, Fairy Ring, Mush Jab, Seed Bed, Stem, Stem, Stem
+  Discard (0): 
+  Exhausted (0): 
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Talon Incense | Needle Incense | -]
+Spore Garden (turn 1)
+You: HP 64/64  Block 0  Energy 3
+Mush: HP 5/5
+Enemies:
+ 1. Spore Cluster A  HP 11/11  next: Burst · attacks 5
+ 2. Cinder Moth  HP 18/18  next: Dust · debuffs you (1 Burn into your discard)
+ 3. Spore Cluster B  HP 11/11  next: Puff · debuffs you (+1 Weak)
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Hedge of Gills [1] power: Attack hurts Mush: give attacker 2 Spore.
+ 3. Sporeglass [1] attack: Mush deals 5 damage. Apply ½ his HP as Spore.  [damage vs 1: 5, 2: 5, 3: 5]  (target)
+ 4. Spore Shot [1] attack: Deal 4 damage. Apply 2 Spore. Gain 7 Block.  [damage vs 1: 4, 2: 4, 3: 4]  (target)
+ 5. Cap [1] skill: Gain 6 Block.
+Incense:
+ 1. Talon Incense (burn): Burn: choose 1 of 3 Attacks to add to your hand for this combat.
+ 2. Needle Incense (throw): Throw: deal 20 damage to an enemy.
+Piles: draw 9, discard 0, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Cap.
+  You gain 6 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Talon Incense | Needle Incense | -]
+Spore Garden (turn 1)
+You: HP 64/64  Block 6  Energy 2
+Mush: HP 5/5
+Enemies:
+ 1. Spore Cluster A  HP 11/11  next: Burst · attacks 5
+ 2. Cinder Moth  HP 18/18  next: Dust · debuffs you (1 Burn into your discard)
+ 3. Spore Cluster B  HP 11/11  next: Puff · debuffs you (+1 Weak)
+Hand:
+ 1. Hedge of Gills [1] power: Attack hurts Mush: give attacker 2 Spore.
+ 2. Sporeglass [1] attack: Mush deals 5 damage. Apply ½ his HP as Spore.  [damage vs 1: 5, 2: 5, 3: 5]  (target)
+ 3. Spore Shot [1] attack: Deal 4 damage. Apply 2 Spore. Gain 7 Block.  [damage vs 1: 4, 2: 4, 3: 4]  (target)
+ 4. Cap [1] skill: Gain 6 Block.
+Incense:
+ 1. Talon Incense (burn): Burn: choose 1 of 3 Attacks to add to your hand for this combat.
+ 2. Needle Incense (throw): Throw: deal 20 damage to an enemy.
+Piles: draw 9, discard 1, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> end anyway
+  You discard Hedge of Gills.
+  You discard Sporeglass.
+  You discard Spore Shot.
+  You discard Cap.
+  Spore Cluster A uses Burst.
+  You take 0 damage (5 blocked).
+  Cinder Moth uses Dust.
+  Burn is created.
+  Spore Cluster B uses Puff.
+  You: +1 Weak.
+  -- Turn 2 --
+  Tin Terrarium glows.
+  Mush grows to 6/6 HP.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Talon Incense | Needle Incense | -]
+Spore Garden (turn 2)
+You: HP 64/64  Block 0  Energy 3  [Weak 1]
+Mush: HP 6/6
+Enemies:
+ 1. Spore Cluster A  HP 11/11  next: Burst · attacks 5
+ 2. Cinder Moth  HP 18/18  next: Swoop · attacks 6
+ 3. Spore Cluster B  HP 11/11  next: Burst · attacks 5
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Mush Jab [1] attack: Mush deals 1 + his HP damage.  [damage vs 1: 5, 2: 5, 3: 5]  (target)
+ 3. Cap [1] skill: Gain 6 Block.
+ 4. Stem [1] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4, 3: 4]  (target)
+ 5. Fairy Ring [1] power: Your turn end: with Mush, apply 1 Spore to all.
+Incense:
+ 1. Talon Incense (burn): Burn: choose 1 of 3 Attacks to add to your hand for this combat.
+ 2. Needle Incense (throw): Throw: deal 20 damage to an enemy.
+Piles: draw 4, discard 6, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> log
+  Spore Garden bars the way.
+  Tin Terrarium glows.
+  Mush sprouts at 5/5 HP.
+  -- Turn 1 --
+  You play Cap.
+  You gain 6 Block.
+  You discard Hedge of Gills.
+  You discard Sporeglass.
+  You discard Spore Shot.
+  You discard Cap.
+  Spore Cluster A uses Burst.
+  You take 0 damage (5 blocked).
+  Cinder Moth uses Dust.
+  Burn is created.
+  Spore Cluster B uses Puff.
+  You: +1 Weak.
+  -- Turn 2 --
+  Tin Terrarium glows.
+  Mush grows to 6/6 HP.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Talon Incense | Needle Incense | -]
+Spore Garden (turn 2)
+You: HP 64/64  Block 0  Energy 3  [Weak 1]
+Mush: HP 6/6
+Enemies:
+ 1. Spore Cluster A  HP 11/11  next: Burst · attacks 5
+ 2. Cinder Moth  HP 18/18  next: Swoop · attacks 6
+ 3. Spore Cluster B  HP 11/11  next: Burst · attacks 5
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Mush Jab [1] attack: Mush deals 1 + his HP damage.  [damage vs 1: 5, 2: 5, 3: 5]  (target)
+ 3. Cap [1] skill: Gain 6 Block.
+ 4. Stem [1] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4, 3: 4]  (target)
+ 5. Fairy Ring [1] power: Your turn end: with Mush, apply 1 Spore to all.
+Incense:
+ 1. Talon Incense (burn): Burn: choose 1 of 3 Attacks to add to your hand for this combat.
+ 2. Needle Incense (throw): Throw: deal 20 damage to an enemy.
+Piles: draw 4, discard 6, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> log 3
+  -- Turn 2 --
+  Tin Terrarium glows.
+  Mush grows to 6/6 HP.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Talon Incense | Needle Incense | -]
+Spore Garden (turn 2)
+You: HP 64/64  Block 0  Energy 3  [Weak 1]
+Mush: HP 6/6
+Enemies:
+ 1. Spore Cluster A  HP 11/11  next: Burst · attacks 5
+ 2. Cinder Moth  HP 18/18  next: Swoop · attacks 6
+ 3. Spore Cluster B  HP 11/11  next: Burst · attacks 5
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Mush Jab [1] attack: Mush deals 1 + his HP damage.  [damage vs 1: 5, 2: 5, 3: 5]  (target)
+ 3. Cap [1] skill: Gain 6 Block.
+ 4. Stem [1] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4, 3: 4]  (target)
+ 5. Fairy Ring [1] power: Your turn end: with Mush, apply 1 Spore to all.
+Incense:
+ 1. Talon Incense (burn): Burn: choose 1 of 3 Attacks to add to your hand for this combat.
+ 2. Needle Incense (throw): Throw: deal 20 damage to an enemy.
+Piles: draw 4, discard 6, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> burn 1
+  You burn Talon Incense.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | Needle Incense | -]
+Spore Garden (turn 2)
+You: HP 64/64  Block 0  Energy 3  [Weak 1]
+Mush: HP 6/6
+Enemies:
+ 1. Spore Cluster A  HP 11/11  next: Burst · attacks 5
+ 2. Cinder Moth  HP 18/18  next: Swoop · attacks 6
+ 3. Spore Cluster B  HP 11/11  next: Burst · attacks 5
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Mush Jab [1] attack: Mush deals 1 + his HP damage.  [damage vs 1: 5, 2: 5, 3: 5]  (target)
+ 3. Cap [1] skill: Gain 6 Block.
+ 4. Stem [1] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4, 3: 4]  (target)
+ 5. Fairy Ring [1] power: Your turn end: with Mush, apply 1 Spore to all.
+Incense:
+ 2. Needle Incense (throw): Throw: deal 20 damage to an enemy.
+Piles: draw 4, discard 6, exhausted 0
+Offered (take one for this combat):
+ 1. Black Morel [2] attack: Mush deals 8 + 2× his HP damage. Remove him. Exhaust.
+ 2. Puffball [1] attack: Deal 2 damage and 1 Spore to ALL enemies.
+ 3. Rot Sling [2] attack: Deal 6 damage and 2 Spore to ALL enemies.
+Do: choose N (1-3)
+> choose 1
+  Black Morel is created.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | Needle Incense | -]
+Spore Garden (turn 2)
+You: HP 64/64  Block 0  Energy 3  [Weak 1]
+Mush: HP 6/6
+Enemies:
+ 1. Spore Cluster A  HP 11/11  next: Burst · attacks 5
+ 2. Cinder Moth  HP 18/18  next: Swoop · attacks 6
+ 3. Spore Cluster B  HP 11/11  next: Burst · attacks 5
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Mush Jab [1] attack: Mush deals 1 + his HP damage.  [damage vs 1: 5, 2: 5, 3: 5]  (target)
+ 3. Cap [1] skill: Gain 6 Block.
+ 4. Stem [1] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4, 3: 4]  (target)
+ 5. Fairy Ring [1] power: Your turn end: with Mush, apply 1 Spore to all.
+ 6. Black Morel [2] attack: Mush deals 8 + 2× his HP damage. Remove him. Exhaust.  [damage vs 1: 15, 2: 15, 3: 15]  (target)
+Incense:
+ 2. Needle Incense (throw): Throw: deal 20 damage to an enemy.
+Piles: draw 4, discard 6, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> throw 2 1
+  You throw Needle Incense at Spore Cluster A.
+  Spore Cluster A takes 11 damage.
+  Spore Cluster A dies.
+  A Sporeling appears.
+  Sporeling: +1 Stunned.
+  A Sporeling appears.
+  Sporeling B: +1 Stunned.
+  ! enemy intents changed, read them again: 1. Sporeling A does nothing this turn (Stunned)
+  ! enemy intents moved a little: 3. Spore Cluster Burst · attacks 5
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 2)
+You: HP 64/64  Block 0  Energy 3  [Weak 1]
+Mush: HP 6/6
+Enemies:
+ 1. Sporeling A  HP 5/5  [Stunned 1]  next: does nothing this turn (Stunned)
+ 2. Cinder Moth  HP 18/18  next: Swoop · attacks 6
+ 3. Spore Cluster  HP 11/11  next: Burst · attacks 5
+ 4. Sporeling B  HP 4/4  [Stunned 1]  next: does nothing this turn (Stunned)
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Mush Jab [1] attack: Mush deals 1 + his HP damage.  [damage vs 1: 5, 2: 5, 3: 5, 4: 5]  (target)
+ 3. Cap [1] skill: Gain 6 Block.
+ 4. Stem [1] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4, 3: 4, 4: 4]  (target)
+ 5. Fairy Ring [1] power: Your turn end: with Mush, apply 1 Spore to all.
+ 6. Black Morel [2] attack: Mush deals 8 + 2× his HP damage. Remove him. Exhaust.  [damage vs 1: 15, 2: 15, 3: 15, 4: 15]  (target)
+Piles: draw 4, discard 6, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Cap.
+  You gain 6 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 2)
+You: HP 64/64  Block 6  Energy 2  [Weak 1]
+Mush: HP 6/6
+Enemies:
+ 1. Sporeling A  HP 5/5  [Stunned 1]  next: does nothing this turn (Stunned)
+ 2. Cinder Moth  HP 18/18  next: Swoop · attacks 6
+ 3. Spore Cluster  HP 11/11  next: Burst · attacks 5
+ 4. Sporeling B  HP 4/4  [Stunned 1]  next: does nothing this turn (Stunned)
+Hand:
+ 1. Mush Jab [1] attack: Mush deals 1 + his HP damage.  [damage vs 1: 5, 2: 5, 3: 5, 4: 5]  (target)
+ 2. Cap [1] skill: Gain 6 Block.
+ 3. Stem [1] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4, 3: 4, 4: 4]  (target)
+ 4. Fairy Ring [1] power: Your turn end: with Mush, apply 1 Spore to all.
+ 5. Black Morel [2] attack: Mush deals 8 + 2× his HP damage. Remove him. Exhaust.  [damage vs 1: 15, 2: 15, 3: 15, 4: 15]  (target)
+Piles: draw 4, discard 7, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Mush Jab.
+  Mush strikes Sporeling A.
+  Sporeling A takes 5 damage.
+  Sporeling A dies.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 2)
+You: HP 64/64  Block 6  Energy 1  [Weak 1]
+Mush: HP 6/6
+Enemies:
+ 2. Cinder Moth  HP 18/18  next: Swoop · attacks 6
+ 3. Spore Cluster  HP 11/11  next: Burst · attacks 5
+ 4. Sporeling B  HP 4/4  [Stunned 1]  next: does nothing this turn (Stunned)
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Stem [1] attack: Deal 4 damage.  [damage vs 2: 4, 3: 4, 4: 4]  (target)
+ 3. Fairy Ring [1] power: Your turn end: with Mush, apply 1 Spore to all.
+ 4. Black Morel [2] attack: Mush deals 8 + 2× his HP damage. Remove him. Exhaust.  [damage vs 2: 15, 3: 15, 4: 15]  (target, can't play)
+Piles: draw 4, discard 8, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Cap.
+  You gain 6 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 2)
+You: HP 64/64  Block 12  Energy 0  [Weak 1]
+Mush: HP 6/6
+Enemies:
+ 2. Cinder Moth  HP 18/18  next: Swoop · attacks 6
+ 3. Spore Cluster  HP 11/11  next: Burst · attacks 5
+ 4. Sporeling B  HP 4/4  [Stunned 1]  next: does nothing this turn (Stunned)
+Hand:
+ 1. Stem [1] attack: Deal 4 damage.  [damage vs 2: 4, 3: 4, 4: 4]  (target, can't play)
+ 2. Fairy Ring [1] power: Your turn end: with Mush, apply 1 Spore to all.  (can't play)
+ 3. Black Morel [2] attack: Mush deals 8 + 2× his HP damage. Remove him. Exhaust.  [damage vs 2: 15, 3: 15, 4: 15]  (target, can't play)
+Piles: draw 4, discard 9, exhausted 0
+Do: play H [T], end
+> end
+  You discard Stem.
+  You discard Fairy Ring.
+  You discard Black Morel.
+  Cinder Moth uses Swoop.
+  You take 0 damage (6 blocked).
+  Spore Cluster uses Burst.
+  You take 0 damage (5 blocked).
+  You: -1 Weak.
+  Sporeling A: -1 Stunned.
+  Sporeling B: -1 Stunned.
+  -- Turn 3 --
+  Tin Terrarium glows.
+  Mush grows to 7/7 HP.
+  The discard pile is shuffled into your draw pile.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 3)
+You: HP 64/64  Block 0  Energy 3
+Mush: HP 7/7
+Enemies:
+ 2. Cinder Moth  HP 18/18  next: Dust · debuffs you (1 Burn into your discard)
+ 3. Spore Cluster  HP 11/11  next: Burst · attacks 5
+ 4. Sporeling B  HP 4/4  next: Nibble · attacks 3
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Seed Bed [1] skill: Grow 3.
+ 3. Stem [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
+ 4. Stem [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
+ 5. Fairy Ring [1] power: Your turn end: with Mush, apply 1 Spore to all.
+Piles: draw 11, discard 0, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Cap.
+  You gain 6 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 3)
+You: HP 64/64  Block 6  Energy 2
+Mush: HP 7/7
+Enemies:
+ 2. Cinder Moth  HP 18/18  next: Dust · debuffs you (1 Burn into your discard)
+ 3. Spore Cluster  HP 11/11  next: Burst · attacks 5
+ 4. Sporeling B  HP 4/4  next: Nibble · attacks 3
+Hand:
+ 1. Seed Bed [1] skill: Grow 3.
+ 2. Stem [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
+ 3. Stem [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
+ 4. Fairy Ring [1] power: Your turn end: with Mush, apply 1 Spore to all.
+Piles: draw 11, discard 1, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Seed Bed.
+  Mush grows to 10/10 HP.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 3)
+You: HP 64/64  Block 6  Energy 1
+Mush: HP 10/10
+Enemies:
+ 2. Cinder Moth  HP 18/18  next: Dust · debuffs you (1 Burn into your discard)
+ 3. Spore Cluster  HP 11/11  next: Burst · attacks 5
+ 4. Sporeling B  HP 4/4  next: Nibble · attacks 3
+Hand:
+ 1. Stem [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
+ 2. Stem [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
+ 3. Fairy Ring [1] power: Your turn end: with Mush, apply 1 Spore to all.
+Piles: draw 11, discard 2, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Stem.
+  Cinder Moth takes 6 damage.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 3)
+You: HP 64/64  Block 6  Energy 0
+Mush: HP 10/10
+Enemies:
+ 2. Cinder Moth  HP 12/18  next: Dust · debuffs you (1 Burn into your discard)
+ 3. Spore Cluster  HP 11/11  next: Burst · attacks 5
+ 4. Sporeling B  HP 4/4  next: Nibble · attacks 3
+Hand:
+ 1. Stem [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target, can't play)
+ 2. Fairy Ring [1] power: Your turn end: with Mush, apply 1 Spore to all.  (can't play)
+Piles: draw 11, discard 3, exhausted 0
+Do: play H [T], end
+> end
+  You discard Stem.
+  You discard Fairy Ring.
+  Cinder Moth uses Dust.
+  Burn is created.
+  Spore Cluster uses Burst.
+  You take 0 damage (5 blocked).
+  Sporeling B uses Nibble.
+  You take 0 damage (1 blocked).
+  Mush: -2 HP.
+  -- Turn 4 --
+  Tin Terrarium glows.
+  Mush grows to 9/11 HP.
+  Mush: +2 HP.
+  Cork Waterer glows.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 4)
+You: HP 64/64  Block 0  Energy 3
+Mush: HP 11/11
+Enemies:
+ 2. Cinder Moth  HP 12/18  next: Swoop · attacks 6
+ 3. Spore Cluster  HP 11/11  next: Burst · attacks 5
+ 4. Sporeling B  HP 4/4  next: Nibble · attacks 3
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Sporeglass [1] attack: Mush deals 5 damage. Apply ½ his HP as Spore.  [damage vs 2: 5, 3: 5, 4: 5]  (target)
+ 3. Hedge of Gills [1] power: Attack hurts Mush: give attacker 2 Spore.
+ 4. Stem [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
+ 5. Cap [1] skill: Gain 6 Block.
+Piles: draw 6, discard 6, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Cap.
+  You gain 6 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 4)
+You: HP 64/64  Block 6  Energy 2
+Mush: HP 11/11
+Enemies:
+ 2. Cinder Moth  HP 12/18  next: Swoop · attacks 6
+ 3. Spore Cluster  HP 11/11  next: Burst · attacks 5
+ 4. Sporeling B  HP 4/4  next: Nibble · attacks 3
+Hand:
+ 1. Sporeglass [1] attack: Mush deals 5 damage. Apply ½ his HP as Spore.  [damage vs 2: 5, 3: 5, 4: 5]  (target)
+ 2. Hedge of Gills [1] power: Attack hurts Mush: give attacker 2 Spore.
+ 3. Stem [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
+ 4. Cap [1] skill: Gain 6 Block.
+Piles: draw 6, discard 7, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Sporeglass.
+  Mush strikes Cinder Moth.
+  Cinder Moth takes 5 damage.
+  Cinder Moth: +6 Spore.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 4)
+You: HP 64/64  Block 6  Energy 1
+Mush: HP 11/11
+Enemies:
+ 2. Cinder Moth  HP 7/18  [Spore 6]  next: Swoop · attacks 6
+ 3. Spore Cluster  HP 11/11  next: Burst · attacks 5
+ 4. Sporeling B  HP 4/4  next: Nibble · attacks 3
+Hand:
+ 1. Hedge of Gills [1] power: Attack hurts Mush: give attacker 2 Spore.
+ 2. Stem [1] attack: Deal 6 damage.  [damage vs 2: 12, 3: 6, 4: 6]  (target)
+ 3. Cap [1] skill: Gain 6 Block.
+Piles: draw 6, discard 8, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Hedge of Gills.
+  You: +2 Hedge of Gills.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 4)
+You: HP 64/64  Block 6  Energy 0  [Hedge of Gills 2]
+Mush: HP 11/11
+Enemies:
+ 2. Cinder Moth  HP 7/18  [Spore 6]  next: Swoop · attacks 6
+ 3. Spore Cluster  HP 11/11  next: Burst · attacks 5
+ 4. Sporeling B  HP 4/4  next: Nibble · attacks 3
+Hand:
+ 1. Stem [1] attack: Deal 6 damage.  [damage vs 2: 12, 3: 6, 4: 6]  (target, can't play)
+ 2. Cap [1] skill: Gain 6 Block.  (can't play)
+Piles: draw 6, discard 8, exhausted 0
+Do: play H [T], end
+> end
+  You discard Stem.
+  You discard Cap.
+  Cinder Moth uses Swoop.
+  You take 0 damage (6 blocked).
+  Spore Cluster uses Burst.
+  Mush: -5 HP.
+  Hedge of Gills stirs.
+  Spore Cluster: +2 Spore.
+  Sporeling B uses Nibble.
+  Mush: -3 HP.
+  Hedge of Gills stirs.
+  Sporeling B: +2 Spore.
+  -- Turn 5 --
+  Tin Terrarium glows.
+  Mush grows to 4/12 HP.
+  Mush: +3 HP.
+  Cork Waterer glows.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 5)
+You: HP 64/64  Block 0  Energy 3  [Hedge of Gills 2]
+Mush: HP 7/12
+Enemies:
+ 2. Cinder Moth  HP 7/18  [Spore 6]  next: Swoop · attacks 6
+ 3. Spore Cluster  HP 11/11  [Spore 2]  next: Burst · attacks 5
+ 4. Sporeling B  HP 4/4  [Spore 2]  next: Nibble · attacks 3
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Cap [1] skill: Gain 6 Block.
+ 3. Burn [-] other: Unplayable. End of turn, if in hand: Take 2 damage.  (can't play)
+ 4. Mush Jab [1] attack: Mush deals 1 + his HP damage.  [damage vs 2: 14, 3: 10, 4: 10]  (target)
+ 5. Spore Shot [1] attack: Deal 4 damage. Apply 2 Spore. Gain 7 Block.  [damage vs 2: 10, 3: 6, 4: 6]  (target)
+Piles: draw 1, discard 10, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Cap.
+  You gain 6 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 5)
+You: HP 64/64  Block 6  Energy 2  [Hedge of Gills 2]
+Mush: HP 7/12
+Enemies:
+ 2. Cinder Moth  HP 7/18  [Spore 6]  next: Swoop · attacks 6
+ 3. Spore Cluster  HP 11/11  [Spore 2]  next: Burst · attacks 5
+ 4. Sporeling B  HP 4/4  [Spore 2]  next: Nibble · attacks 3
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Burn [-] other: Unplayable. End of turn, if in hand: Take 2 damage.  (can't play)
+ 3. Mush Jab [1] attack: Mush deals 1 + his HP damage.  [damage vs 2: 14, 3: 10, 4: 10]  (target)
+ 4. Spore Shot [1] attack: Deal 4 damage. Apply 2 Spore. Gain 7 Block.  [damage vs 2: 10, 3: 6, 4: 6]  (target)
+Piles: draw 1, discard 11, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Cap.
+  You gain 6 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 5)
+You: HP 64/64  Block 12  Energy 1  [Hedge of Gills 2]
+Mush: HP 7/12
+Enemies:
+ 2. Cinder Moth  HP 7/18  [Spore 6]  next: Swoop · attacks 6
+ 3. Spore Cluster  HP 11/11  [Spore 2]  next: Burst · attacks 5
+ 4. Sporeling B  HP 4/4  [Spore 2]  next: Nibble · attacks 3
+Hand:
+ 1. Burn [-] other: Unplayable. End of turn, if in hand: Take 2 damage.  (can't play)
+ 2. Mush Jab [1] attack: Mush deals 1 + his HP damage.  [damage vs 2: 14, 3: 10, 4: 10]  (target)
+ 3. Spore Shot [1] attack: Deal 4 damage. Apply 2 Spore. Gain 7 Block.  [damage vs 2: 10, 3: 6, 4: 6]  (target)
+Piles: draw 1, discard 12, exhausted 0
+Do: play H [T], end
+> play 2 2
+  You play Mush Jab.
+  Mush strikes Cinder Moth.
+  Cinder Moth takes 7 damage.
+  Cinder Moth dies.
+  Cinder Moth: -3 Spore (the attack spent half of 6).
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 5)
+You: HP 64/64  Block 12  Energy 0  [Hedge of Gills 2]
+Mush: HP 7/12
+Enemies:
+ 3. Spore Cluster  HP 11/11  [Spore 2]  next: Burst · attacks 5
+ 4. Sporeling B  HP 4/4  [Spore 2]  next: Nibble · attacks 3
+Hand:
+ 1. Burn [-] other: Unplayable. End of turn, if in hand: Take 2 damage.  (can't play)
+ 2. Spore Shot [1] attack: Deal 4 damage. Apply 2 Spore. Gain 7 Block.  [damage vs 3: 6, 4: 6]  (target, can't play)
+Piles: draw 1, discard 13, exhausted 0
+Do: play H [T], end
+> end
+  You take 0 damage (2 blocked).
+  You discard Burn.
+  You discard Spore Shot.
+  Spore Cluster uses Burst.
+  You take 0 damage (5 blocked).
+  Sporeling B uses Nibble.
+  You take 0 damage (3 blocked).
+  -- Turn 6 --
+  Tin Terrarium glows.
+  Mush grows to 8/13 HP.
+  The discard pile is shuffled into your draw pile.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 6)
+You: HP 64/64  Block 0  Energy 3  [Hedge of Gills 2]
+Mush: HP 8/13
+Enemies:
+ 3. Spore Cluster  HP 11/11  [Spore 2]  next: Burst · attacks 5
+ 4. Sporeling B  HP 4/4  [Spore 2]  next: Nibble · attacks 3
+Hand:
+ 1. Black Morel [2] attack: Mush deals 8 + 2× his HP damage. Remove him. Exhaust.  [damage vs 3: 26, 4: 26]  (target)
+ 2. Burn [-] other: Unplayable. End of turn, if in hand: Take 2 damage.  (can't play)
+ 3. Stem [1] attack: Deal 6 damage.  [damage vs 3: 8, 4: 8]  (target)
+ 4. Mush Jab [1] attack: Mush deals 1 + his HP damage.  [damage vs 3: 11, 4: 11]  (target)
+ 5. Stem [1] attack: Deal 6 damage.  [damage vs 3: 8, 4: 8]  (target)
+Piles: draw 11, discard 0, exhausted 0
+Do: play H [T], end
+> play 1 3
+  You play Black Morel.
+  Mush strikes Spore Cluster.
+  Spore Cluster takes 11 damage.
+  Spore Cluster dies.
+  Spore Cluster: -1 Spore (the attack spent half of 2).
+  Mush is gone.
+  Black Morel is exhausted.
+  A Sporeling appears.
+  Sporeling B: +1 Stunned.
+  A Sporeling appears.
+  Sporeling A: +1 Stunned.
+  ! enemy intents changed, read them again: 3. Sporeling B does nothing this turn (Stunned)
+  ! enemy intents moved a little: 4. Sporeling C Nibble · attacks 3
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 6)
+You: HP 64/64  Block 0  Energy 1  [Hedge of Gills 2]
+Enemies:
+ 1. Sporeling A  HP 4/4  [Stunned 1]  next: does nothing this turn (Stunned)
+ 3. Sporeling B  HP 6/6  [Stunned 1]  next: does nothing this turn (Stunned)
+ 4. Sporeling C  HP 4/4  [Spore 2]  next: Nibble · attacks 3
+Hand:
+ 1. Burn [-] other: Unplayable. End of turn, if in hand: Take 2 damage.  (can't play)
+ 2. Stem [1] attack: Deal 6 damage.  [damage vs 1: 6, 3: 6, 4: 8]  (target)
+ 3. Mush Jab [1] attack: Mush deals 1 + his HP damage.  (target, can't play)
+ 4. Stem [1] attack: Deal 6 damage.  [damage vs 1: 6, 3: 6, 4: 8]  (target)
+Piles: draw 11, discard 0, exhausted 1
+Do: play H [T], end
+> play 2 1
+  You play Stem.
+  Sporeling A takes 4 damage.
+  Sporeling A dies.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 6)
+You: HP 64/64  Block 0  Energy 0  [Hedge of Gills 2]
+Enemies:
+ 3. Sporeling B  HP 6/6  [Stunned 1]  next: does nothing this turn (Stunned)
+ 4. Sporeling C  HP 4/4  [Spore 2]  next: Nibble · attacks 3
+Hand:
+ 1. Burn [-] other: Unplayable. End of turn, if in hand: Take 2 damage.  (can't play)
+ 2. Mush Jab [1] attack: Mush deals 1 + his HP damage.  (target, can't play)
+ 3. Stem [1] attack: Deal 6 damage.  [damage vs 3: 6, 4: 8]  (target, can't play)
+Piles: draw 11, discard 1, exhausted 1
+Do: play H [T], end
+> end
+  You take 2 damage.
+  You discard Burn.
+  You discard Mush Jab.
+  You discard Stem.
+  Sporeling C uses Nibble.
+  You take 3 damage.
+  Sporeling A: -1 Stunned.
+  Sporeling B: -1 Stunned.
+  -- Turn 7 --
+  Tin Terrarium glows.
+  Mush sprouts at 3/3 HP.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 7)
+You: HP 59/64  Block 0  Energy 3  [Hedge of Gills 2]
+Mush: HP 3/3
+Enemies:
+ 3. Sporeling B  HP 6/6  next: Nibble · attacks 3
+ 4. Sporeling C  HP 4/4  [Spore 2]  next: Nibble · attacks 3
+Hand:
+ 1. Sporeglass [1] attack: Mush deals 5 damage. Apply ½ his HP as Spore.  [damage vs 3: 5, 4: 7]  (target)
+ 2. Cap [1] skill: Gain 6 Block.
+ 3. Burn [-] other: Unplayable. End of turn, if in hand: Take 2 damage.  (can't play)
+ 4. Cap [1] skill: Gain 6 Block.
+ 5. Seed Bed [1] skill: Grow 3.
+Piles: draw 6, discard 4, exhausted 1
+Do: play H [T], end
+> play 1 3
+  You play Sporeglass.
+  Mush strikes Sporeling B.
+  Sporeling B takes 5 damage.
+  Sporeling B: +2 Spore.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 7)
+You: HP 59/64  Block 0  Energy 2  [Hedge of Gills 2]
+Mush: HP 3/3
+Enemies:
+ 3. Sporeling B  HP 1/6  [Spore 2]  next: Nibble · attacks 3
+ 4. Sporeling C  HP 4/4  [Spore 2]  next: Nibble · attacks 3
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Burn [-] other: Unplayable. End of turn, if in hand: Take 2 damage.  (can't play)
+ 3. Cap [1] skill: Gain 6 Block.
+ 4. Seed Bed [1] skill: Grow 3.
+Piles: draw 6, discard 5, exhausted 1
+Do: play H [T], end
+> play 1 3
+  You play Cap.
+  You gain 6 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 7)
+You: HP 59/64  Block 6  Energy 1  [Hedge of Gills 2]
+Mush: HP 3/3
+Enemies:
+ 3. Sporeling B  HP 1/6  [Spore 2]  next: Nibble · attacks 3
+ 4. Sporeling C  HP 4/4  [Spore 2]  next: Nibble · attacks 3
+Hand:
+ 1. Burn [-] other: Unplayable. End of turn, if in hand: Take 2 damage.  (can't play)
+ 2. Cap [1] skill: Gain 6 Block.
+ 3. Seed Bed [1] skill: Grow 3.
+Piles: draw 6, discard 6, exhausted 1
+Do: play H [T], end
+> play 2 3
+  You play Cap.
+  You gain 6 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 7)
+You: HP 59/64  Block 12  Energy 0  [Hedge of Gills 2]
+Mush: HP 3/3
+Enemies:
+ 3. Sporeling B  HP 1/6  [Spore 2]  next: Nibble · attacks 3
+ 4. Sporeling C  HP 4/4  [Spore 2]  next: Nibble · attacks 3
+Hand:
+ 1. Burn [-] other: Unplayable. End of turn, if in hand: Take 2 damage.  (can't play)
+ 2. Seed Bed [1] skill: Grow 3.  (can't play)
+Piles: draw 6, discard 7, exhausted 1
+Do: play H [T], end
+> end
+  You take 0 damage (2 blocked).
+  You discard Burn.
+  You discard Seed Bed.
+  Sporeling B uses Nibble.
+  You take 0 damage (3 blocked).
+  Sporeling C uses Nibble.
+  You take 0 damage (3 blocked).
+  -- Turn 8 --
+  Tin Terrarium glows.
+  Mush grows to 4/4 HP.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 8)
+You: HP 59/64  Block 0  Energy 3  [Hedge of Gills 2]
+Mush: HP 4/4
+Enemies:
+ 3. Sporeling B  HP 1/6  [Spore 2]  next: Nibble · attacks 3
+ 4. Sporeling C  HP 4/4  [Spore 2]  next: Nibble · attacks 3
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Cap [1] skill: Gain 6 Block.
+ 3. Stem [1] attack: Deal 6 damage.  [damage vs 3: 8, 4: 8]  (target)
+ 4. Fairy Ring [1] power: Your turn end: with Mush, apply 1 Spore to all.
+ 5. Spore Shot [1] attack: Deal 4 damage. Apply 2 Spore. Gain 7 Block.  [damage vs 3: 6, 4: 6]  (target)
+Piles: draw 1, discard 9, exhausted 1
+Do: play H [T], end
+> play 1 3
+  You play Cap.
+  You gain 6 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 8)
+You: HP 59/64  Block 6  Energy 2  [Hedge of Gills 2]
+Mush: HP 4/4
+Enemies:
+ 3. Sporeling B  HP 1/6  [Spore 2]  next: Nibble · attacks 3
+ 4. Sporeling C  HP 4/4  [Spore 2]  next: Nibble · attacks 3
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Stem [1] attack: Deal 6 damage.  [damage vs 3: 8, 4: 8]  (target)
+ 3. Fairy Ring [1] power: Your turn end: with Mush, apply 1 Spore to all.
+ 4. Spore Shot [1] attack: Deal 4 damage. Apply 2 Spore. Gain 7 Block.  [damage vs 3: 6, 4: 6]  (target)
+Piles: draw 1, discard 10, exhausted 1
+Do: play H [T], end
+> play 1 3
+  You play Cap.
+  You gain 6 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 8)
+You: HP 59/64  Block 12  Energy 1  [Hedge of Gills 2]
+Mush: HP 4/4
+Enemies:
+ 3. Sporeling B  HP 1/6  [Spore 2]  next: Nibble · attacks 3
+ 4. Sporeling C  HP 4/4  [Spore 2]  next: Nibble · attacks 3
+Hand:
+ 1. Stem [1] attack: Deal 6 damage.  [damage vs 3: 8, 4: 8]  (target)
+ 2. Fairy Ring [1] power: Your turn end: with Mush, apply 1 Spore to all.
+ 3. Spore Shot [1] attack: Deal 4 damage. Apply 2 Spore. Gain 7 Block.  [damage vs 3: 6, 4: 6]  (target)
+Piles: draw 1, discard 11, exhausted 1
+Do: play H [T], end
+> play 1 3
+  You play Stem.
+  Sporeling B takes 1 damage.
+  Sporeling B dies.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 8)
+You: HP 59/64  Block 12  Energy 0  [Hedge of Gills 2]
+Mush: HP 4/4
+Enemies:
+ 4. Sporeling C  HP 4/4  [Spore 2]  next: Nibble · attacks 3
+Hand:
+ 1. Fairy Ring [1] power: Your turn end: with Mush, apply 1 Spore to all.  (can't play)
+ 2. Spore Shot [1] attack: Deal 4 damage. Apply 2 Spore. Gain 7 Block.  [damage vs 4: 6]  (target, can't play)
+Piles: draw 1, discard 12, exhausted 1
+Do: play H [T], end
+> end
+  You discard Fairy Ring.
+  You discard Spore Shot.
+  Sporeling C uses Nibble.
+  You take 0 damage (3 blocked).
+  -- Turn 9 --
+  Tin Terrarium glows.
+  Mush grows to 5/5 HP.
+  The discard pile is shuffled into your draw pile.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 9)
+You: HP 59/64  Block 0  Energy 3  [Hedge of Gills 2]
+Mush: HP 5/5
+Enemies:
+ 4. Sporeling C  HP 4/4  [Spore 2]  next: Nibble · attacks 3
+Hand:
+ 1. Cap [1] skill: Gain 6 Block.
+ 2. Seed Bed [1] skill: Grow 3.
+ 3. Fairy Ring [1] power: Your turn end: with Mush, apply 1 Spore to all.
+ 4. Burn [-] other: Unplayable. End of turn, if in hand: Take 2 damage.  (can't play)
+ 5. Cap [1] skill: Gain 6 Block.
+Piles: draw 10, discard 0, exhausted 1
+Do: play H [T], end
+> play 1 4
+  You play Cap.
+  You gain 6 Block.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 9)
+You: HP 59/64  Block 6  Energy 2  [Hedge of Gills 2]
+Mush: HP 5/5
+Enemies:
+ 4. Sporeling C  HP 4/4  [Spore 2]  next: Nibble · attacks 3
+Hand:
+ 1. Seed Bed [1] skill: Grow 3.
+ 2. Fairy Ring [1] power: Your turn end: with Mush, apply 1 Spore to all.
+ 3. Burn [-] other: Unplayable. End of turn, if in hand: Take 2 damage.  (can't play)
+ 4. Cap [1] skill: Gain 6 Block.
+Piles: draw 10, discard 1, exhausted 1
+Do: play H [T], end
+> play 1 4
+  You play Seed Bed.
+  Mush grows to 8/8 HP.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 9)
+You: HP 59/64  Block 6  Energy 1  [Hedge of Gills 2]
+Mush: HP 8/8
+Enemies:
+ 4. Sporeling C  HP 4/4  [Spore 2]  next: Nibble · attacks 3
+Hand:
+ 1. Fairy Ring [1] power: Your turn end: with Mush, apply 1 Spore to all.
+ 2. Burn [-] other: Unplayable. End of turn, if in hand: Take 2 damage.  (can't play)
+ 3. Cap [1] skill: Gain 6 Block.
+Piles: draw 10, discard 2, exhausted 1
+Do: play H [T], end
+> play 1 4
+  You play Fairy Ring.
+  You: +1 Fairy Ring.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 9)
+You: HP 59/64  Block 6  Energy 0  [Fairy Ring 1, Hedge of Gills 2]
+Mush: HP 8/8
+Enemies:
+ 4. Sporeling C  HP 4/4  [Spore 2]  next: Nibble · attacks 3
+Hand:
+ 1. Burn [-] other: Unplayable. End of turn, if in hand: Take 2 damage.  (can't play)
+ 2. Cap [1] skill: Gain 6 Block.  (can't play)
+Piles: draw 10, discard 2, exhausted 1
+Do: play H [T], end
+> end
+  You take 0 damage (2 blocked).
+  Fairy Ring stirs.
+  Sporeling C: +1 Spore.
+  You discard Burn.
+  You discard Cap.
+  Sporeling C uses Nibble.
+  You take 0 damage (3 blocked).
+  -- Turn 10 --
+  Tin Terrarium glows.
+  Mush grows to 9/9 HP.
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 10)
+You: HP 59/64  Block 0  Energy 3  [Fairy Ring 1, Hedge of Gills 2]
+Mush: HP 9/9
+Enemies:
+ 4. Sporeling C  HP 4/4  [Spore 3]  next: Nibble · attacks 3
+Hand:
+ 1. Burn [-] other: Unplayable. End of turn, if in hand: Take 2 damage.  (can't play)
+ 2. Stem [1] attack: Deal 6 damage.  [damage vs 4: 9]  (target)
+ 3. Stem [1] attack: Deal 6 damage.  [damage vs 4: 9]  (target)
+ 4. Mush Jab [1] attack: Mush deals 1 + his HP damage.  [damage vs 4: 13]  (target)
+ 5. Cap [1] skill: Gain 6 Block.
+Piles: draw 5, discard 4, exhausted 1
+Do: play H [T], end
+> play 2 4
+  You play Stem.
+  Sporeling C takes 4 damage.
+  Sporeling C dies.
+  Victory!
+== Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 25 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+Spore Garden (turn 10)
+You: HP 59/64  Block 0  Energy 2  [Fairy Ring 1, Hedge of Gills 2]
+Mush: HP 9/9
+Enemies:
+Hand:
+ 1. Burn [-] other: Unplayable. End of turn, if in hand: Take 2 damage.
+ 2. Stem [1] attack: Deal 6 damage.  (target)
+ 3. Mush Jab [1] attack: Mush deals 1 + his HP damage.  (target)
+ 4. Cap [1] skill: Gain 6 Block.
+Piles: draw 5, discard 5, exhausted 1
+VICTORY. Do: continue
+> continue
+== Rewards  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 33 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+ 1.  16 gold — Take the gold.
+ 2.  Add a card to your deck — Choose one of 3 cards, or none.
+ 3.  Needle Incense — Throw: deal 20 damage to an enemy.
+ 4. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 1
+== Rewards  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 49 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [- | - | -]
+ 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 2.  Needle Incense — Throw: deal 20 damage to an enemy.
+ 3. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 2
+== Rewards  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 49 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Needle Incense | - | -]
+ 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 1
+== Rewards  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 49 gold · 14 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Needle Incense | - | -]
+ 1. Fairy Ring  [1] — Your turn end: with Mush, apply 1 Spore to all.
+ 2. Sporeglass  [1] — Mush deals 5 damage. Apply ½ his HP as Spore.
+ 3. Moss Shield+  [1] — Gain Block equal to all enemies' Spore, +4.
+ 4. Back — Close this without taking a card.
+Do: choose N, deck, relics
+> choose 1
+== Map  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 59/64 · 49 gold · 15 cards · relics: Tin Terrarium, Oil Purse, Cork Waterer · incense: [Needle Incense | - | -]
+Choose where to go next:
+ 1. Event  (floor 7)  leads to: Rest, Rest
+ 2. Event  (floor 7)  leads to: Rest
+Do: node N, map, deck

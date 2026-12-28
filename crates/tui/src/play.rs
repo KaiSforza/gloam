@@ -109,6 +109,29 @@ pub fn parse_character(name: &str) -> Option<Character> {
         .find(|c| c.name().to_lowercase().contains(&name))
 }
 
+/// What `gloam-play do` prints for a command that worked: the command, then what the game
+/// said about it, indented. (Shared with the golden transcripts, so they match it.)
+pub fn echo(command: &str, said: &str) -> String {
+    let mut out = format!("> {command}");
+    if !said.is_empty() {
+        let said: Vec<String> = said.lines().map(|l| format!("  {l}")).collect();
+        out.push('\n');
+        out.push_str(&said.join("\n"));
+    }
+    out
+}
+
+/// What `gloam-play` prints at the end of every call: the game as it is, and its result
+/// once the run is over or lost.
+pub fn finish_text(game: &Game) -> String {
+    let mut out = game.view();
+    if game.is_over() || game.app.run.dead {
+        out.push('\n');
+        out.push_str(&game.result());
+    }
+    out
+}
+
 fn key(app: &mut App, code: KeyCode) {
     app.handle_event(&Event::Key(KeyEvent::new(code, KeyModifiers::NONE)));
 }

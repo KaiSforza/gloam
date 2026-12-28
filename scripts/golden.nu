@@ -1,0 +1,56 @@
+#!/usr/bin/env nu
+# Write the golden transcripts again (crates/tui/tests/golden/*.txt) with the built
+# gloam-play. Run it only after a change that is meant to alter the game's output;
+# the test crates/tui/tests/golden.rs compares against these files, and has the same
+# games and seeds (keep the two tables the same).
+#
+# Build first: `cargo build -p gloam`, then
+#   nu scripts/golden.nu              # uses target/debug/gloam-play
+#   nu scripts/golden.nu --bin PATH   # uses another gloam-play
+# and run the golden test right after.
+
+# Seeds are spelled as the game spells them (L reads as 1), so `new` prints no note.
+const GAMES = [
+    [name character mode seed];
+    [haunter haunter normal "3ABC-DEF4"]
+    [keeper keeper normal "6FG7-HJ8K"]
+    [witch witch normal "4NP5-QR6S"]
+    [breath keeper normal "4A2B-C4D7"]
+    [defeat witch normal "9WX2-YZ3A"]
+    [quick haunter quick "4K1M-7PQR"]
+    [quick_keeper keeper quick "5MNP-2XYZ"]
+]
+
+# Run gloam-play; stop the script with its message if it fails.
+def play [bin: string, args: list<string>]: nothing -> string {
+    let r = (^$bin ...$args | complete)
+    if $r.exit_code != 0 {
+        error make { msg: $"gloam-play ($args | str join ' ') failed: ($r.stdout)($r.stderr)" }
+    }
+    $r.stdout
+}
+
+def main [--bin: path = "target/debug/gloam-play"] {
+    let bin = ($bin | path expand)
+    if not ($bin | path exists) {
+        error make { msg: $"($bin) is not built: run cargo build -p gloam" }
+    }
+    let dir = ($env.FILE_PWD | path dirname | path join crates tui tests golden)
+    let tmp = (mktemp --directory)
+    try {
+        $GAMES | each {|g|
+            let file = ($tmp | path join $"($g.name).json")
+            let list = (open --raw ($dir | path join $"($g.name).cmds")
+                | lines
+                | where {|l| ($l | str trim) != "" })
+            let head = (play $bin [new $file --seed $g.seed --character $g.character --mode $g.mode])
+            let chunks = ($list | each {|c| play $bin [do $file $c] })
+            ([$head] ++ $chunks | str join "") | save --force ($dir | path join $"($g.name).txt")
+            print $"($g.name): ($list | length) commands"
+        } | ignore
+    } catch {|e|
+        rm --recursive --force $tmp
+        error make { msg: $e.msg }
+    }
+    rm --recursive --force $tmp
+}

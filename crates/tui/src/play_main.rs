@@ -4,7 +4,7 @@
 //! plays that file again, adds your commands, and prints what the game looks like.
 
 use gloam_core::seed::Seed;
-use gloam_tui::play::{Game, GameFile, HELP, parse_character};
+use gloam_tui::play::{Game, GameFile, HELP, echo, finish_text, parse_character};
 use std::io::Read;
 use std::path::Path;
 use std::process::ExitCode;
@@ -39,10 +39,7 @@ fn write(path: &str, game: &Game) -> Result<(), String> {
 }
 
 fn finish(game: &Game) {
-    println!("{}", game.view());
-    if game.is_over() || game.app.run.dead {
-        println!("{}", game.result());
-    }
+    println!("{}", finish_text(game));
 }
 
 fn new_game(args: &[String]) -> Result<(), String> {
@@ -117,16 +114,7 @@ fn do_commands(path: &str, args: &[String]) -> Result<(), String> {
     for (n, c) in commands.iter().enumerate() {
         match game.apply(c) {
             Ok(said) => {
-                println!("> {c}");
-                if !said.is_empty() {
-                    println!(
-                        "{}",
-                        said.lines()
-                            .map(|l| format!("  {l}"))
-                            .collect::<Vec<_>>()
-                            .join("\n")
-                    );
-                }
+                println!("{}", echo(c, &said));
                 // The enemies will do something else now: a batch that carries on would be
                 // playing on a plan that is out of date. Stop so the screen can be read.
                 if said.contains(gloam_tui::play::INTENTS_CHANGED) && n + 1 < commands.len() {

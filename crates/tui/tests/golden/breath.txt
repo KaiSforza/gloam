@@ -1,0 +1,766 @@
+== Ancient  The Keeper · seed 4A2B-C4D7 · act 1 · HP 70/70 · 99 gold · 12 cards · relics: Keeper's Lantern · incense: [- | - | -]
+ 1. [Gift] Oil Purse — After each fight, gain 8 gold.
+      Oil Purse: After each fight, gain 8 gold.
+ 2. [Bargain] Beacon Lens — Draw 2 extra cards each turn. Lose 8 max HP.
+      Beacon Lens: Draw 2 extra cards each turn.
+ 3. [Bargain] Burning Wick — At the start of each combat, gain 2 Strength. Lose 14 HP.
+      Burning Wick: At the start of each combat, gain 2 Strength.
+Do: choose N, deck, relics
+> choose 1
+== Map  The Keeper · seed 4A2B-C4D7 · act 1 · HP 70/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Choose where to go next:
+ 1. Fight  (floor 1)  leads to: Event
+ 2. Fight  (floor 1)  leads to: Fight
+ 3. Fight  (floor 1)  leads to: Fight, Fight, Fight
+ 4. Fight  (floor 1)  leads to: Event
+Do: node N, map, deck
+> node 4
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 70/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 1)
+You: HP 70/70  Block 0  Energy 2  [First Light 1]
+Enemies:
+ 1. Mire Midge A  HP 8/8  next: Sting · attacks 3
+ 2. Mire Midge B  HP 8/8  next: Sting · attacks 3
+ 3. Mire Midge C  HP 7/7  next: Sting · attacks 3
+ 4. Mire Midge D  HP 9/9  next: Sting · attacks 3
+Hand:
+ 1. Shutter [0] skill: Gain 5 Block.
+ 2. Shutter [0] skill: Gain 5 Block.
+ 3. Shutter [0] skill: Gain 5 Block.
+ 4. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
+ 5. Shutter [0] skill: Gain 5 Block.
+Piles: draw 7, discard 0, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You: -1 First Light.
+  You play Shutter.
+  You gain 5 Block.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 70/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 1)
+You: HP 70/70  Block 5  Energy 2
+Enemies:
+ 1. Mire Midge A  HP 8/8  next: Sting · attacks 3
+ 2. Mire Midge B  HP 8/8  next: Sting · attacks 3
+ 3. Mire Midge C  HP 7/7  next: Sting · attacks 3
+ 4. Mire Midge D  HP 9/9  next: Sting · attacks 3
+Hand:
+ 1. Shutter [1] skill: Gain 5 Block.
+ 2. Shutter [1] skill: Gain 5 Block.
+ 3. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
+ 4. Shutter [1] skill: Gain 5 Block.
+Piles: draw 7, discard 1, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Shutter.
+  You gain 5 Block.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 70/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 1)
+You: HP 70/70  Block 10  Energy 1
+Enemies:
+ 1. Mire Midge A  HP 8/8  next: Sting · attacks 3
+ 2. Mire Midge B  HP 8/8  next: Sting · attacks 3
+ 3. Mire Midge C  HP 7/7  next: Sting · attacks 3
+ 4. Mire Midge D  HP 9/9  next: Sting · attacks 3
+Hand:
+ 1. Shutter [1] skill: Gain 5 Block.
+ 2. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
+ 3. Shutter [1] skill: Gain 5 Block.
+Piles: draw 7, discard 2, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Shutter.
+  You gain 5 Block.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 70/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 1)
+You: HP 70/70  Block 15  Energy 0
+Enemies:
+ 1. Mire Midge A  HP 8/8  next: Sting · attacks 3
+ 2. Mire Midge B  HP 8/8  next: Sting · attacks 3
+ 3. Mire Midge C  HP 7/7  next: Sting · attacks 3
+ 4. Mire Midge D  HP 9/9  next: Sting · attacks 3
+Hand:
+ 1. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target, can't play)
+ 2. Shutter [1] skill: Gain 5 Block.  (can't play)
+Piles: draw 7, discard 3, exhausted 0
+Do: play H [T], end
+> end
+  You discard Singe.
+  You discard Shutter.
+  Mire Midge A uses Sting.
+  You take 0 damage (3 blocked).
+  Mire Midge B uses Sting.
+  You take 0 damage (3 blocked).
+  Mire Midge C uses Sting.
+  You take 0 damage (3 blocked).
+  Mire Midge D uses Sting.
+  You take 0 damage (3 blocked).
+  -- Turn 2 --
+  You: +1 First Light.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 70/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 2)
+You: HP 70/70  Block 0  Energy 2  [First Light 1]
+Enemies:
+ 1. Mire Midge A  HP 8/8  next: Sting · attacks 3
+ 2. Mire Midge B  HP 8/8  next: Sting · attacks 3
+ 3. Mire Midge C  HP 7/7  next: Sting · attacks 3
+ 4. Mire Midge D  HP 9/9  next: Sting · attacks 3
+Hand:
+ 1. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 1: 4, 2: 4, 3: 4, 4: 4]  (target)
+ 2. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
+ 3. Kindling [0] skill: Gain 1 Energized. Draw 1.
+ 4. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
+ 5. Shutter [0] skill: Gain 5 Block.
+Piles: draw 2, discard 5, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You: -1 First Light.
+  You play Flare.
+  Mire Midge A takes 4 damage.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 70/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 2)
+You: HP 70/70  Block 0  Energy 3
+Enemies:
+ 1. Mire Midge A  HP 4/8  next: Sting · attacks 3
+ 2. Mire Midge B  HP 8/8  next: Sting · attacks 3
+ 3. Mire Midge C  HP 7/7  next: Sting · attacks 3
+ 4. Mire Midge D  HP 9/9  next: Sting · attacks 3
+Hand:
+ 1. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
+ 2. Kindling [0] skill: Gain 1 Energized. Draw 1.
+ 3. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
+ 4. Shutter [1] skill: Gain 5 Block.
+Piles: draw 2, discard 6, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Singe.
+  Mire Midge A takes 4 damage.
+  Mire Midge A dies.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 70/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 2)
+You: HP 70/70  Block 0  Energy 2
+Enemies:
+ 2. Mire Midge B  HP 8/8  next: Sting · attacks 3
+ 3. Mire Midge C  HP 7/7  next: Sting · attacks 3
+ 4. Mire Midge D  HP 9/9  next: Sting · attacks 3
+Hand:
+ 1. Kindling [0] skill: Gain 1 Energized. Draw 1.
+ 2. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
+ 3. Shutter [1] skill: Gain 5 Block.
+Piles: draw 2, discard 7, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Kindling.
+  You: +1 Energized.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 70/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 2)
+You: HP 70/70  Block 0  Energy 2  [Energized 1]
+Enemies:
+ 2. Mire Midge B  HP 8/8  next: Sting · attacks 3
+ 3. Mire Midge C  HP 7/7  next: Sting · attacks 3
+ 4. Mire Midge D  HP 9/9  next: Sting · attacks 3
+Hand:
+ 1. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
+ 2. Shutter [1] skill: Gain 5 Block.
+ 3. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
+Piles: draw 1, discard 8, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Singe.
+  Mire Midge B takes 6 damage.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 70/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 2)
+You: HP 70/70  Block 0  Energy 1  [Energized 1]
+Enemies:
+ 2. Mire Midge B  HP 2/8  next: Sting · attacks 3
+ 3. Mire Midge C  HP 7/7  next: Sting · attacks 3
+ 4. Mire Midge D  HP 9/9  next: Sting · attacks 3
+Hand:
+ 1. Shutter [1] skill: Gain 5 Block.
+ 2. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
+Piles: draw 1, discard 9, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Shutter.
+  You gain 5 Block.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 70/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 2)
+You: HP 70/70  Block 5  Energy 0  [Energized 1]
+Enemies:
+ 2. Mire Midge B  HP 2/8  next: Sting · attacks 3
+ 3. Mire Midge C  HP 7/7  next: Sting · attacks 3
+ 4. Mire Midge D  HP 9/9  next: Sting · attacks 3
+Hand:
+ 1. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target, can't play)
+Piles: draw 1, discard 10, exhausted 0
+Do: play H [T], end
+> end
+  You discard Singe.
+  Mire Midge B uses Sting.
+  You take 0 damage (3 blocked).
+  Mire Midge C uses Sting.
+  You take 1 damage (2 blocked).
+  Mire Midge D uses Sting.
+  You take 3 damage.
+  -- Turn 3 --
+  You: -1 Energized.
+  You: +1 First Light.
+  The discard pile is shuffled into your draw pile.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 66/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 3)
+You: HP 66/70  Block 0  Energy 3  [First Light 1]
+Enemies:
+ 2. Mire Midge B  HP 2/8  next: Sting · attacks 3
+ 3. Mire Midge C  HP 7/7  next: Sting · attacks 3
+ 4. Mire Midge D  HP 9/9  next: Sting · attacks 3
+Hand:
+ 1. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
+ 2. Shutter [0] skill: Gain 5 Block.
+ 3. Shutter [0] skill: Gain 5 Block.
+ 4. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 2: 4, 3: 4, 4: 4]  (target)
+ 5. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
+Piles: draw 7, discard 0, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You: -1 First Light.
+  You play Singe.
+  Mire Midge B takes 2 damage.
+  Mire Midge B dies.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 66/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 3)
+You: HP 66/70  Block 0  Energy 3
+Enemies:
+ 3. Mire Midge C  HP 7/7  next: Sting · attacks 3
+ 4. Mire Midge D  HP 9/9  next: Sting · attacks 3
+Hand:
+ 1. Shutter [1] skill: Gain 5 Block.
+ 2. Shutter [1] skill: Gain 5 Block.
+ 3. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 3: 4, 4: 4]  (target)
+ 4. Singe [1] attack: Deal 6 damage.  [damage vs 3: 6, 4: 6]  (target)
+Piles: draw 7, discard 1, exhausted 0
+Do: play H [T], end
+> play 1 3
+  You play Shutter.
+  You gain 5 Block.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 66/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 3)
+You: HP 66/70  Block 5  Energy 2
+Enemies:
+ 3. Mire Midge C  HP 7/7  next: Sting · attacks 3
+ 4. Mire Midge D  HP 9/9  next: Sting · attacks 3
+Hand:
+ 1. Shutter [1] skill: Gain 5 Block.
+ 2. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 3: 4, 4: 4]  (target)
+ 3. Singe [1] attack: Deal 6 damage.  [damage vs 3: 6, 4: 6]  (target)
+Piles: draw 7, discard 2, exhausted 0
+Do: play H [T], end
+> play 1 3
+  You play Shutter.
+  You gain 5 Block.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 66/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 3)
+You: HP 66/70  Block 10  Energy 1
+Enemies:
+ 3. Mire Midge C  HP 7/7  next: Sting · attacks 3
+ 4. Mire Midge D  HP 9/9  next: Sting · attacks 3
+Hand:
+ 1. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 3: 4, 4: 4]  (target)
+ 2. Singe [1] attack: Deal 6 damage.  [damage vs 3: 6, 4: 6]  (target)
+Piles: draw 7, discard 3, exhausted 0
+Do: play H [T], end
+> play 1 3
+  You play Flare.
+  Mire Midge C takes 4 damage.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 66/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 3)
+You: HP 66/70  Block 10  Energy 2
+Enemies:
+ 3. Mire Midge C  HP 3/7  next: Sting · attacks 3
+ 4. Mire Midge D  HP 9/9  next: Sting · attacks 3
+Hand:
+ 1. Singe [1] attack: Deal 6 damage.  [damage vs 3: 6, 4: 6]  (target)
+Piles: draw 7, discard 4, exhausted 0
+Do: play H [T], end
+> play 1 3
+  You play Singe.
+  Mire Midge C takes 3 damage.
+  Mire Midge C dies.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 66/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 3)
+You: HP 66/70  Block 10  Energy 1
+Enemies:
+ 4. Mire Midge D  HP 9/9  next: Sting · attacks 3
+Hand:
+Piles: draw 7, discard 5, exhausted 0
+Do: play H [T], end
+> end
+  Mire Midge D uses Sting.
+  You take 0 damage (3 blocked).
+  -- Turn 4 --
+  You: +1 First Light.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 66/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 4)
+You: HP 66/70  Block 0  Energy 2  [First Light 1]
+Enemies:
+ 4. Mire Midge D  HP 9/9  next: Sting · attacks 3
+Hand:
+ 1. Shutter [0] skill: Gain 5 Block.
+ 2. Shutter [0] skill: Gain 5 Block.
+ 3. Singe [0] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
+ 4. Singe [0] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
+ 5. Shutter [0] skill: Gain 5 Block.
+Piles: draw 2, discard 5, exhausted 0
+Do: play H [T], end
+> play 1 4
+  You: -1 First Light.
+  You play Shutter.
+  You gain 5 Block.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 66/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 4)
+You: HP 66/70  Block 5  Energy 2
+Enemies:
+ 4. Mire Midge D  HP 9/9  next: Sting · attacks 3
+Hand:
+ 1. Shutter [1] skill: Gain 5 Block.
+ 2. Singe [1] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
+ 3. Singe [1] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
+ 4. Shutter [1] skill: Gain 5 Block.
+Piles: draw 2, discard 6, exhausted 0
+Do: play H [T], end
+> play 1 4
+  You play Shutter.
+  You gain 5 Block.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 66/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 4)
+You: HP 66/70  Block 10  Energy 1
+Enemies:
+ 4. Mire Midge D  HP 9/9  next: Sting · attacks 3
+Hand:
+ 1. Singe [1] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
+ 2. Singe [1] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
+ 3. Shutter [1] skill: Gain 5 Block.
+Piles: draw 2, discard 7, exhausted 0
+Do: play H [T], end
+> play 1 4
+  You play Singe.
+  Mire Midge D takes 6 damage.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 66/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 4)
+You: HP 66/70  Block 10  Energy 0
+Enemies:
+ 4. Mire Midge D  HP 3/9  next: Sting · attacks 3
+Hand:
+ 1. Singe [1] attack: Deal 6 damage.  [damage vs 4: 6]  (target, can't play)
+ 2. Shutter [1] skill: Gain 5 Block.  (can't play)
+Piles: draw 2, discard 8, exhausted 0
+Do: play H [T], end
+> end
+  You discard Singe.
+  You discard Shutter.
+  Mire Midge D uses Sting.
+  You take 0 damage (3 blocked).
+  -- Turn 5 --
+  You: +1 First Light.
+  The discard pile is shuffled into your draw pile.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 66/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 5)
+You: HP 66/70  Block 0  Energy 2  [First Light 1]
+Enemies:
+ 4. Mire Midge D  HP 3/9  next: Drone · debuffs you (+1 Weak)
+Hand:
+ 1. Kindling [0] skill: Gain 1 Energized. Draw 1.
+ 2. Singe [0] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
+ 3. Shutter [0] skill: Gain 5 Block.
+ 4. Singe [0] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
+ 5. Shutter [0] skill: Gain 5 Block.
+Piles: draw 7, discard 0, exhausted 0
+Do: play H [T], end
+> play 1 4
+  You: -1 First Light.
+  You play Kindling.
+  You: +1 Energized.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 66/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 5)
+You: HP 66/70  Block 0  Energy 2  [Energized 1]
+Enemies:
+ 4. Mire Midge D  HP 3/9  next: Drone · debuffs you (+1 Weak)
+Hand:
+ 1. Singe [1] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
+ 2. Shutter [1] skill: Gain 5 Block.
+ 3. Singe [1] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
+ 4. Shutter [1] skill: Gain 5 Block.
+ 5. Singe [1] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
+Piles: draw 6, discard 1, exhausted 0
+Do: play H [T], end
+> play 1 4
+  You play Singe.
+  Mire Midge D takes 3 damage.
+  Mire Midge D dies.
+  Victory!
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 66/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+Midge Cloud (turn 5)
+You: HP 66/70  Block 0  Energy 1  [Energized 1]
+Enemies:
+Hand:
+ 1. Shutter [1] skill: Gain 5 Block.
+ 2. Singe [1] attack: Deal 6 damage.  (target)
+ 3. Shutter [1] skill: Gain 5 Block.
+ 4. Singe [1] attack: Deal 6 damage.  (target)
+Piles: draw 6, discard 2, exhausted 0
+VICTORY. Do: continue
+> continue
+== Rewards  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 66/70 · 107 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+ 1.  16 gold — Take the gold.
+ 2.  Add a card to your deck — Choose one of 3 cards, or none.
+ 3.  Grace Incense — Burn: gain 3 Dexterity for this combat.
+ 4. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 1
+== Rewards  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 66/70 · 123 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]
+ 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 2.  Grace Incense — Burn: gain 3 Dexterity for this combat.
+ 3. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 2
+== Rewards  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 66/70 · 123 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+ 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 1
+== Rewards  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 66/70 · 123 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+ 1. Guttering+  [1] — Gain 4 Block. Gain 2 Energy. Lose 1 HP. Exhaust.
+ 2. Bank Coals+  [1] — Gain 4 Block. Gain 3 Energized.
+ 3. Spark Dance+  [0] — X times: Deal 3 damage 2 times.
+ 4. Back — Close this without taking a card.
+Do: choose N, deck, relics
+> choose 1
+== Map  The Keeper · seed 4A2B-C4D7 · act 1 floor 1 · HP 66/70 · 123 gold · 13 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+Choose where to go next:
+ 1. Event  (floor 2)  leads to: Shop
+Do: node N, map, deck
+> node 1
+== Event  The Keeper · seed 4A2B-C4D7 · act 1 floor 2 · HP 66/70 · 123 gold · 13 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+ 1. Let it taste you — Upgrade a card. Add Gnaw to your deck.
+      Gnaw [-] other: Unplayable. End of turn, if in hand: Take 3 damage. Ethereal.
+ 2. Let it feed — Gain 200 gold. Add Gnaw to your deck.
+      Gnaw [-] other: Unplayable. End of turn, if in hand: Take 3 damage. Ethereal.
+ 3. Walk on — Nothing happens. Move on.
+Do: choose N, deck, relics
+> choose 1
+== Event  The Keeper · seed 4A2B-C4D7 · act 1 floor 2 · HP 66/70 · 123 gold · 13 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
+ 1.  Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 2.  Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 3.  Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 4.  Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 5.  Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 6.  Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 7.  Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 8.  Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 9.  Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 10.  Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 11.  Kindling  [0] — Gain 1 Energized. Draw 1.  →  Gain 1 Energized. Draw 2.  [0]
+ 12.  Flare  [0] — Deal 4 damage. Gain 1 Energy.  →  Deal 6 damage. Gain 1 Energy.  [0]
+ 13.  Guttering+  [1] — Already upgraded.  (can't: not available now)
+ 14. Back — Choose something else.
+Do: choose N, deck, relics
+> choose 1
+== Event  The Keeper · seed 4A2B-C4D7 · act 1 floor 2 · HP 66/70 · 123 gold · 13 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
+ 1.  Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 2.  Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 3.  Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 4.  Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 5.  Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 6.  Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 7.  Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 8.  Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 9.  Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 10.  Shutter  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 11.  Kindling  [0] — Gain 1 Energized. Draw 1.  →  Gain 1 Energized. Draw 2.  [0]
+ 12.  Flare  [0] — Deal 4 damage. Gain 1 Energy.  →  Deal 6 damage. Gain 1 Energy.  [0]
+ 13.  Guttering+  [1] — Already upgraded.  (can't: not available now)
+ 14. Back — Choose something else.
+Do: choose N, deck, relics
+> choose 1
+== Event  The Keeper · seed 4A2B-C4D7 · act 1 floor 2 · HP 66/70 · 123 gold · 14 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+ 1. Continue — Back to the map.
+Do: choose N, deck, relics
+> choose 1
+== Map  The Keeper · seed 4A2B-C4D7 · act 1 floor 2 · HP 66/70 · 123 gold · 14 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+Choose where to go next:
+ 1. Shop  (floor 3)  leads to: Fight, Fight
+Do: node N, map, deck
+> node 1
+== Shop  The Keeper · seed 4A2B-C4D7 · act 1 floor 3 · HP 66/70 · 123 gold · 14 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+ 1. Barbed Wick  [1]  [85 gold] — Gain 4 Block. Gain 2 Thorns until your next turn.
+      Barbed Wick [1] skill: Gain 4 Block. Gain 2 Thorns until your next turn.
+ 2. Lamp Swing  [3]  [20 gold] — Deal 18 damage. Gain 8 Block.
+      Lamp Swing [3] attack: Deal 18 damage. Gain 8 Block.
+ 3. Cold Furnace  [4]  [80 gold] — Deal 20 damage to ALL enemies. Gain 8 Block.
+      Cold Furnace [4] attack: Deal 20 damage to ALL enemies. Gain 8 Block.
+ 4. Cinder Pass  [0]  [55 gold] — Gain 3 Block. Your next card costs 2 less.
+      Cinder Pass [0] skill: Gain 3 Block. Your next card costs 2 less.
+ 5. Stoke+  [0]  [50 gold] — A random card in your hand costs 1 less this turn. Draw 2.
+      Stoke+ [0] skill: A random card in your hand costs 1 less this turn. Draw 2.
+ 6.  Mourning Veil  [145 gold] — At the end of each of your turns, gain 2 Block.  (can't: costs 145, you have 123)
+      Mourning Veil: At the end of each of your turns, gain 2 Block.
+ 7.  Whetstone Chip  [170 gold] — Each hit of the first Attack you play each combat deals 4 extra damage.  (can't: costs 170, you have 123)
+      Whetstone Chip: Each hit of the first Attack you play each combat deals 4 extra damage.
+ 8.  Stone Incense  [35 gold] — Burn: gain 14 Block.
+ 9.  Needle Incense  [60 gold] — Throw: deal 20 damage to an enemy.
+ 10. Blood Price  [1]  [85 gold] — Deal 15 damage. Lose 4 HP.
+      Blood Price [1] attack: Deal 15 damage. Lose 4 HP.
+ 11. Second Breath  [1]  [90 gold] — Choose an incense you hold. Burn or throw it, and keep it. Exhaust.
+      Second Breath [1] skill: Choose an incense you hold. Burn or throw it, and keep it. Exhaust.
+ 12.  Remove a card  [75 gold] — Pay to remove a card from your deck.
+ 13. Register — Gold spent at shops this run.
+ 14. Leave — Leave the shop.
+Do: choose N, deck, relics
+> incense
+  Incense:
+   1. Grace Incense: Burn: gain 3 Dexterity for this combat.
+   2. (empty)
+   3. (empty)
+== Shop  The Keeper · seed 4A2B-C4D7 · act 1 floor 3 · HP 66/70 · 123 gold · 14 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+ 1. Barbed Wick  [1]  [85 gold] — Gain 4 Block. Gain 2 Thorns until your next turn.
+      Barbed Wick [1] skill: Gain 4 Block. Gain 2 Thorns until your next turn.
+ 2. Lamp Swing  [3]  [20 gold] — Deal 18 damage. Gain 8 Block.
+      Lamp Swing [3] attack: Deal 18 damage. Gain 8 Block.
+ 3. Cold Furnace  [4]  [80 gold] — Deal 20 damage to ALL enemies. Gain 8 Block.
+      Cold Furnace [4] attack: Deal 20 damage to ALL enemies. Gain 8 Block.
+ 4. Cinder Pass  [0]  [55 gold] — Gain 3 Block. Your next card costs 2 less.
+      Cinder Pass [0] skill: Gain 3 Block. Your next card costs 2 less.
+ 5. Stoke+  [0]  [50 gold] — A random card in your hand costs 1 less this turn. Draw 2.
+      Stoke+ [0] skill: A random card in your hand costs 1 less this turn. Draw 2.
+ 6.  Mourning Veil  [145 gold] — At the end of each of your turns, gain 2 Block.  (can't: costs 145, you have 123)
+      Mourning Veil: At the end of each of your turns, gain 2 Block.
+ 7.  Whetstone Chip  [170 gold] — Each hit of the first Attack you play each combat deals 4 extra damage.  (can't: costs 170, you have 123)
+      Whetstone Chip: Each hit of the first Attack you play each combat deals 4 extra damage.
+ 8.  Stone Incense  [35 gold] — Burn: gain 14 Block.
+ 9.  Needle Incense  [60 gold] — Throw: deal 20 damage to an enemy.
+ 10. Blood Price  [1]  [85 gold] — Deal 15 damage. Lose 4 HP.
+      Blood Price [1] attack: Deal 15 damage. Lose 4 HP.
+ 11. Second Breath  [1]  [90 gold] — Choose an incense you hold. Burn or throw it, and keep it. Exhaust.
+      Second Breath [1] skill: Choose an incense you hold. Burn or throw it, and keep it. Exhaust.
+ 12.  Remove a card  [75 gold] — Pay to remove a card from your deck.
+ 13. Register — Gold spent at shops this run.
+ 14. Leave — Leave the shop.
+Do: choose N, deck, relics
+> choose 11
+== Shop  The Keeper · seed 4A2B-C4D7 · act 1 floor 3 · HP 66/70 · 33 gold · 15 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+ 1. Barbed Wick  [1]  [85 gold] — Gain 4 Block. Gain 2 Thorns until your next turn.  (can't: costs 85, you have 33)
+      Barbed Wick [1] skill: Gain 4 Block. Gain 2 Thorns until your next turn.
+ 2. Lamp Swing  [3]  [20 gold] — Deal 18 damage. Gain 8 Block.
+      Lamp Swing [3] attack: Deal 18 damage. Gain 8 Block.
+ 3. Cold Furnace  [4]  [80 gold] — Deal 20 damage to ALL enemies. Gain 8 Block.  (can't: costs 80, you have 33)
+      Cold Furnace [4] attack: Deal 20 damage to ALL enemies. Gain 8 Block.
+ 4. Cinder Pass  [0]  [55 gold] — Gain 3 Block. Your next card costs 2 less.  (can't: costs 55, you have 33)
+      Cinder Pass [0] skill: Gain 3 Block. Your next card costs 2 less.
+ 5. Stoke+  [0]  [50 gold] — A random card in your hand costs 1 less this turn. Draw 2.  (can't: costs 50, you have 33)
+      Stoke+ [0] skill: A random card in your hand costs 1 less this turn. Draw 2.
+ 6.  Mourning Veil  [145 gold] — At the end of each of your turns, gain 2 Block.  (can't: costs 145, you have 33)
+      Mourning Veil: At the end of each of your turns, gain 2 Block.
+ 7.  Whetstone Chip  [170 gold] — Each hit of the first Attack you play each combat deals 4 extra damage.  (can't: costs 170, you have 33)
+      Whetstone Chip: Each hit of the first Attack you play each combat deals 4 extra damage.
+ 8.  Stone Incense  [35 gold] — Burn: gain 14 Block.  (can't: costs 35, you have 33)
+ 9.  Needle Incense  [60 gold] — Throw: deal 20 damage to an enemy.  (can't: costs 60, you have 33)
+ 10. Blood Price  [1]  [85 gold] — Deal 15 damage. Lose 4 HP.  (can't: costs 85, you have 33)
+      Blood Price [1] attack: Deal 15 damage. Lose 4 HP.
+ 11. SOLD  Second Breath  [90 gold] — Choose an incense you hold. Burn or throw it, and keep it. Exhaust.  (can't: costs 90, you have 33)
+      Second Breath [1] skill: Choose an incense you hold. Burn or throw it, and keep it. Exhaust.
+ 12.  Remove a card  [75 gold] — Pay to remove a card from your deck.  (can't: costs 75, you have 33)
+ 13. Register — Gold spent at shops this run.
+ 14. Leave — Leave the shop.
+Do: choose N, deck, relics
+> choose leave
+== Map  The Keeper · seed 4A2B-C4D7 · act 1 floor 3 · HP 66/70 · 33 gold · 15 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+Choose where to go next:
+ 1. Fight  (floor 4)  leads to: Event
+ 2. Fight  (floor 4)  leads to: Event
+Do: node N, map, deck
+> incense
+  Incense:
+   1. Grace Incense: Burn: gain 3 Dexterity for this combat.
+   2. (empty)
+   3. (empty)
+== Map  The Keeper · seed 4A2B-C4D7 · act 1 floor 3 · HP 66/70 · 33 gold · 15 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+Choose where to go next:
+ 1. Fight  (floor 4)  leads to: Event
+ 2. Fight  (floor 4)  leads to: Event
+Do: node N, map, deck
+> node 1
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 4 · HP 66/70 · 33 gold · 15 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+Brute and Midges (turn 1)
+You: HP 66/70  Block 0  Energy 2  [First Light 1]
+Enemies:
+ 1. Mire Midge A  HP 6/6  next: Sting · attacks 3
+ 2. Tallow Brute  HP 43/43  next: Roar · blocks 8 · buffs itself (+1 Strength)
+ 3. Mire Midge B  HP 8/8  next: Drone · debuffs you (+1 Weak)
+Hand:
+ 1. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 2. Guttering+ [0] skill: Gain 4 Block. Gain 2 Energy. Lose 1 HP. Exhaust.
+ 3. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 1: 4, 2: 4, 3: 4]  (target)
+ 4. Shutter [0] skill: Gain 5 Block.
+ 5. Second Breath [0] skill: Choose an incense you hold. Burn or throw it, and keep it. Exhaust.  (target)
+Incense:
+ 1. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 10, discard 0, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You: -1 First Light.
+  You play Singe.
+  Mire Midge A takes 6 damage.
+  Mire Midge A dies.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 4 · HP 66/70 · 33 gold · 15 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+Brute and Midges (turn 1)
+You: HP 66/70  Block 0  Energy 2
+Enemies:
+ 2. Tallow Brute  HP 43/43  next: Roar · blocks 8 · buffs itself (+1 Strength)
+ 3. Mire Midge B  HP 8/8  next: Drone · debuffs you (+1 Weak)
+Hand:
+ 1. Guttering+ [1] skill: Gain 4 Block. Gain 2 Energy. Lose 1 HP. Exhaust.
+ 2. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 2: 4, 3: 4]  (target)
+ 3. Shutter [1] skill: Gain 5 Block.
+ 4. Second Breath [1] skill: Choose an incense you hold. Burn or throw it, and keep it. Exhaust.  (target)
+Incense:
+ 1. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 10, discard 1, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Guttering+.
+  You gain 4 Block.
+  You take 1 damage.
+  Guttering+ is exhausted.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 4 · HP 65/70 · 33 gold · 15 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+Brute and Midges (turn 1)
+You: HP 65/70  Block 4  Energy 3
+Enemies:
+ 2. Tallow Brute  HP 43/43  next: Roar · blocks 8 · buffs itself (+1 Strength)
+ 3. Mire Midge B  HP 8/8  next: Drone · debuffs you (+1 Weak)
+Hand:
+ 1. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 2: 4, 3: 4]  (target)
+ 2. Shutter [1] skill: Gain 5 Block.
+ 3. Second Breath [1] skill: Choose an incense you hold. Burn or throw it, and keep it. Exhaust.  (target)
+Incense:
+ 1. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 10, discard 1, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Flare.
+  Tallow Brute takes 4 damage.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 4 · HP 65/70 · 33 gold · 15 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+Brute and Midges (turn 1)
+You: HP 65/70  Block 4  Energy 4
+Enemies:
+ 2. Tallow Brute  HP 39/43  next: Roar · blocks 8 · buffs itself (+1 Strength)
+ 3. Mire Midge B  HP 8/8  next: Drone · debuffs you (+1 Weak)
+Hand:
+ 1. Shutter [1] skill: Gain 5 Block.
+ 2. Second Breath [1] skill: Choose an incense you hold. Burn or throw it, and keep it. Exhaust.  (target)
+Incense:
+ 1. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 10, discard 2, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Shutter.
+  You gain 5 Block.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 4 · HP 65/70 · 33 gold · 15 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+Brute and Midges (turn 1)
+You: HP 65/70  Block 9  Energy 3
+Enemies:
+ 2. Tallow Brute  HP 39/43  next: Roar · blocks 8 · buffs itself (+1 Strength)
+ 3. Mire Midge B  HP 8/8  next: Drone · debuffs you (+1 Weak)
+Hand:
+ 1. Second Breath [1] skill: Choose an incense you hold. Burn or throw it, and keep it. Exhaust.  (target)
+Incense:
+ 1. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 10, discard 3, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Second Breath.
+  Second Breath is exhausted.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 4 · HP 65/70 · 33 gold · 15 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+Brute and Midges (turn 1)
+You: HP 65/70  Block 9  Energy 2
+Enemies:
+ 2. Tallow Brute  HP 39/43  next: Roar · blocks 8 · buffs itself (+1 Strength)
+ 3. Mire Midge B  HP 8/8  next: Drone · debuffs you (+1 Weak)
+Hand:
+Incense:
+ 1. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 10, discard 3, exhausted 2
+Choose an incense to use again and keep. Do: pick S (its slot)
+> pick 1
+  You burn Grace Incense.
+  You: +3 Dexterity.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 4 · HP 65/70 · 33 gold · 15 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+Brute and Midges (turn 1)
+You: HP 65/70  Block 9  Energy 2  [Dexterity 3]
+Enemies:
+ 2. Tallow Brute  HP 39/43  next: Roar · blocks 8 · buffs itself (+1 Strength)
+ 3. Mire Midge B  HP 8/8  next: Drone · debuffs you (+1 Weak)
+Hand:
+Incense:
+ 1. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 10, discard 3, exhausted 2
+Do: play H [T], burn S, throw S [T], drop S, end
+> end
+  Tallow Brute uses Roar.
+  Tallow Brute gains 8 Block.
+  Tallow Brute: +1 Strength.
+  Mire Midge B uses Drone.
+  You: +1 Weak.
+  -- Turn 2 --
+  You: +1 First Light.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 4 · HP 65/70 · 33 gold · 15 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+Brute and Midges (turn 2)
+You: HP 65/70  Block 0  Energy 2  [Dexterity 3, Weak 1, First Light 1]
+Enemies:
+ 2. Tallow Brute  HP 39/43  Block 8  [Strength 1]  next: Cleave · attacks 12
+ 3. Mire Midge B  HP 8/8  next: Sting · attacks 3
+Hand:
+ 1. Singe [0] attack: Deal 4 damage.  [damage vs 2: 4, 3: 4]  (target)
+ 2. Shutter [0] skill: Gain 8 Block.
+ 3. Shutter [0] skill: Gain 8 Block.
+ 4. Singe [0] attack: Deal 4 damage.  [damage vs 2: 4, 3: 4]  (target)
+ 5. Gnaw [-] other: Unplayable. End of turn, if in hand: Take 3 damage. Ethereal.  (can't play)
+Incense:
+ 1. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 5, discard 3, exhausted 2
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You: -1 First Light.
+  You play Singe.
+  Tallow Brute takes 0 damage (4 blocked).
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 4 · HP 65/70 · 33 gold · 15 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+Brute and Midges (turn 2)
+You: HP 65/70  Block 0  Energy 2  [Dexterity 3, Weak 1]
+Enemies:
+ 2. Tallow Brute  HP 39/43  Block 4  [Strength 1]  next: Cleave · attacks 12
+ 3. Mire Midge B  HP 8/8  next: Sting · attacks 3
+Hand:
+ 1. Shutter [1] skill: Gain 8 Block.
+ 2. Shutter [1] skill: Gain 8 Block.
+ 3. Singe [1] attack: Deal 4 damage.  [damage vs 2: 4, 3: 4]  (target)
+ 4. Gnaw [-] other: Unplayable. End of turn, if in hand: Take 3 damage. Ethereal.  (can't play)
+Incense:
+ 1. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 5, discard 4, exhausted 2
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Shutter.
+  You gain 8 Block.
+== Combat  The Keeper · seed 4A2B-C4D7 · act 1 floor 4 · HP 65/70 · 33 gold · 15 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+Brute and Midges (turn 2)
+You: HP 65/70  Block 8  Energy 1  [Dexterity 3, Weak 1]
+Enemies:
+ 2. Tallow Brute  HP 39/43  Block 4  [Strength 1]  next: Cleave · attacks 12
+ 3. Mire Midge B  HP 8/8  next: Sting · attacks 3
+Hand:
+ 1. Shutter [1] skill: Gain 8 Block.
+ 2. Singe [1] attack: Deal 4 damage.  [damage vs 2: 4, 3: 4]  (target)
+ 3. Gnaw [-] other: Unplayable. End of turn, if in hand: Take 3 damage. Ethereal.  (can't play)
+Incense:
+ 1. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 5, discard 5, exhausted 2
+Do: play H [T], burn S, throw S [T], drop S, end

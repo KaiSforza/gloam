@@ -1,0 +1,2495 @@
+== Ancient  The Keeper · seed 5MNP-2XYZ · act 1 · HP 70/70 · 12 cards · relics: Keeper's Lantern · incense: [- | - | -]
+ 1. [Gift] Orrin's Taper — At the start of each combat, gain 1 Dexterity.
+      Orrin's Taper: At the start of each combat, gain 1 Dexterity.
+ 2. [Bargain] Beacon Lens — Draw 2 extra cards each turn. Lose 8 max HP.
+      Beacon Lens: Draw 2 extra cards each turn.
+ 3. [Bargain] Overfull Satchel — Draw 2 extra cards each turn. Lose 3 HP at the start of each combat.
+      Overfull Satchel: Draw 2 extra cards each turn. Lose 3 HP at the start of each combat.
+Do: choose N, deck, relics
+> choose 1
+== QuickPool  The Keeper · seed 5MNP-2XYZ · act 1 · HP 70/70 · 12 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+ 1. [ ] Rekindle  [1] — Gain 5 Block. A random card in your hand costs 1 less this turn.
+      Rekindle [1] skill: Gain 5 Block. A random card in your hand costs 1 less this turn.
+ 2. [ ] Final Wick  [4] — Deal 36 damage. Costs 1 less for each card played this turn.
+      Final Wick [4] attack: Deal 36 damage. Costs 1 less for each card played this turn.
+ 3. [ ] Fan Flame  [2] — Gain 2 Strength.
+      Fan Flame [2] power: Gain 2 Strength.
+ 4. [ ] Wick Trimmer  [2] — Your Attacks cost 1 less.
+      Wick Trimmer [2] power: Your Attacks cost 1 less.
+ 5. [ ] Lamp Swing  [3] — Deal 18 damage. Gain 8 Block.
+      Lamp Swing [3] attack: Deal 18 damage. Gain 8 Block.
+ 6. [ ] Cinder Pass  [0] — Gain 3 Block. Your next card costs 2 less.
+      Cinder Pass [0] skill: Gain 3 Block. Your next card costs 2 less.
+ 7. [ ] Lamp Oil  [1] — Gain 5 Block. Gain 3 Energized. Exhaust.
+      Lamp Oil [1] skill: Gain 5 Block. Gain 3 Energized. Exhaust.
+ 8. [ ] Trim Wick  [0] — Gain 3 Block. Gain 1 Energy. Exhaust.
+      Trim Wick [0] skill: Gain 3 Block. Gain 1 Energy. Exhaust.
+ 9. [ ] Pyre  [3] — Deal 22 damage. Gain 6 Block. Exhaust.
+      Pyre [3] attack: Deal 22 damage. Gain 6 Block. Exhaust.
+ 10. [ ] Flicker  [1] — Deal 2 damage 3 times. Gain 3 Block.
+      Flicker [1] attack: Deal 2 damage 3 times. Gain 3 Block.
+ 11. [ ] Bank Coals  [1] — Gain 4 Block. Gain 2 Energized.
+      Bank Coals [1] skill: Gain 4 Block. Gain 2 Energized.
+ 12. [ ] Ember Rain  [2] — Deal 3 damage 3 times to ALL enemies. Gain 4 Block.
+      Ember Rain [2] attack: Deal 3 damage 3 times to ALL enemies. Gain 4 Block.
+ 13. [ ] Stoke  [0] — A random card in your hand costs 1 less this turn. Draw 1.
+      Stoke [0] skill: A random card in your hand costs 1 less this turn. Draw 1.
+ 14. [ ] Wildfire  [0] — X times: Deal 2 damage to ALL enemies.
+      Wildfire [X] attack: X times: Deal 2 damage to ALL enemies.
+ 15. [ ] Cold Furnace  [4] — Deal 20 damage to ALL enemies. Gain 8 Block.
+      Cold Furnace [4] attack: Deal 20 damage to ALL enemies. Gain 8 Block.
+ 16. [ ] Barbed Wick  [1] — Gain 4 Block. Gain 2 Thorns until your next turn.
+      Barbed Wick [1] skill: Gain 4 Block. Gain 2 Thorns until your next turn.
+ 17. [ ] Chandelier  [0] — Exhaust your hand. Draw that many. Gain that much Energy.
+      Chandelier [X] skill: Exhaust your hand. Draw that many. Gain that much Energy.
+ 18. [ ] Guttering  [1] — Gain 4 Block. Gain 2 Energy. Lose 3 HP. Exhaust.
+      Guttering [1] skill: Gain 4 Block. Gain 2 Energy. Lose 3 HP. Exhaust.
+ 19. [ ] Spark Dance  [0] — X times: Deal 2 damage 2 times.
+      Spark Dance [X] attack: X times: Deal 2 damage 2 times.
+ 20. [ ] Burn Bright  [0] — X times: Gain 1 Strength. Exhaust.
+      Burn Bright [X] skill: X times: Gain 1 Strength. Exhaust.
+ 21. Confirm (0/3) — Take no cards and set out.
+Do: choose N, deck, relics
+> map
+   7: Rest[3]->boss
+   6: Treasure[3]->3
+   5: Elite[3]->3
+   4: Fight[3]->3
+   3: Shop[3]->3
+   2: Fight[3]->3
+   1: Fight[3]->3
+  boss: Boss[3]
+  ([c] column, ->c the columns it leads to on the next floor; @ you, *N you can go: `node N`, + visited)
+== QuickPool  The Keeper · seed 5MNP-2XYZ · act 1 · HP 70/70 · 12 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+ 1. [ ] Rekindle  [1] — Gain 5 Block. A random card in your hand costs 1 less this turn.
+      Rekindle [1] skill: Gain 5 Block. A random card in your hand costs 1 less this turn.
+ 2. [ ] Final Wick  [4] — Deal 36 damage. Costs 1 less for each card played this turn.
+      Final Wick [4] attack: Deal 36 damage. Costs 1 less for each card played this turn.
+ 3. [ ] Fan Flame  [2] — Gain 2 Strength.
+      Fan Flame [2] power: Gain 2 Strength.
+ 4. [ ] Wick Trimmer  [2] — Your Attacks cost 1 less.
+      Wick Trimmer [2] power: Your Attacks cost 1 less.
+ 5. [ ] Lamp Swing  [3] — Deal 18 damage. Gain 8 Block.
+      Lamp Swing [3] attack: Deal 18 damage. Gain 8 Block.
+ 6. [ ] Cinder Pass  [0] — Gain 3 Block. Your next card costs 2 less.
+      Cinder Pass [0] skill: Gain 3 Block. Your next card costs 2 less.
+ 7. [ ] Lamp Oil  [1] — Gain 5 Block. Gain 3 Energized. Exhaust.
+      Lamp Oil [1] skill: Gain 5 Block. Gain 3 Energized. Exhaust.
+ 8. [ ] Trim Wick  [0] — Gain 3 Block. Gain 1 Energy. Exhaust.
+      Trim Wick [0] skill: Gain 3 Block. Gain 1 Energy. Exhaust.
+ 9. [ ] Pyre  [3] — Deal 22 damage. Gain 6 Block. Exhaust.
+      Pyre [3] attack: Deal 22 damage. Gain 6 Block. Exhaust.
+ 10. [ ] Flicker  [1] — Deal 2 damage 3 times. Gain 3 Block.
+      Flicker [1] attack: Deal 2 damage 3 times. Gain 3 Block.
+ 11. [ ] Bank Coals  [1] — Gain 4 Block. Gain 2 Energized.
+      Bank Coals [1] skill: Gain 4 Block. Gain 2 Energized.
+ 12. [ ] Ember Rain  [2] — Deal 3 damage 3 times to ALL enemies. Gain 4 Block.
+      Ember Rain [2] attack: Deal 3 damage 3 times to ALL enemies. Gain 4 Block.
+ 13. [ ] Stoke  [0] — A random card in your hand costs 1 less this turn. Draw 1.
+      Stoke [0] skill: A random card in your hand costs 1 less this turn. Draw 1.
+ 14. [ ] Wildfire  [0] — X times: Deal 2 damage to ALL enemies.
+      Wildfire [X] attack: X times: Deal 2 damage to ALL enemies.
+ 15. [ ] Cold Furnace  [4] — Deal 20 damage to ALL enemies. Gain 8 Block.
+      Cold Furnace [4] attack: Deal 20 damage to ALL enemies. Gain 8 Block.
+ 16. [ ] Barbed Wick  [1] — Gain 4 Block. Gain 2 Thorns until your next turn.
+      Barbed Wick [1] skill: Gain 4 Block. Gain 2 Thorns until your next turn.
+ 17. [ ] Chandelier  [0] — Exhaust your hand. Draw that many. Gain that much Energy.
+      Chandelier [X] skill: Exhaust your hand. Draw that many. Gain that much Energy.
+ 18. [ ] Guttering  [1] — Gain 4 Block. Gain 2 Energy. Lose 3 HP. Exhaust.
+      Guttering [1] skill: Gain 4 Block. Gain 2 Energy. Lose 3 HP. Exhaust.
+ 19. [ ] Spark Dance  [0] — X times: Deal 2 damage 2 times.
+      Spark Dance [X] attack: X times: Deal 2 damage 2 times.
+ 20. [ ] Burn Bright  [0] — X times: Gain 1 Strength. Exhaust.
+      Burn Bright [X] skill: X times: Gain 1 Strength. Exhaust.
+ 21. Confirm (0/3) — Take no cards and set out.
+Do: choose N, deck, relics
+> choose 1
+== QuickPool  The Keeper · seed 5MNP-2XYZ · act 1 · HP 70/70 · 12 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+ 1. [x] Rekindle  [1] — Gain 5 Block. A random card in your hand costs 1 less this turn.
+      Rekindle [1] skill: Gain 5 Block. A random card in your hand costs 1 less this turn.
+ 2. [ ] Final Wick  [4] — Deal 36 damage. Costs 1 less for each card played this turn.
+      Final Wick [4] attack: Deal 36 damage. Costs 1 less for each card played this turn.
+ 3. [ ] Fan Flame  [2] — Gain 2 Strength.
+      Fan Flame [2] power: Gain 2 Strength.
+ 4. [ ] Wick Trimmer  [2] — Your Attacks cost 1 less.
+      Wick Trimmer [2] power: Your Attacks cost 1 less.
+ 5. [ ] Lamp Swing  [3] — Deal 18 damage. Gain 8 Block.
+      Lamp Swing [3] attack: Deal 18 damage. Gain 8 Block.
+ 6. [ ] Cinder Pass  [0] — Gain 3 Block. Your next card costs 2 less.
+      Cinder Pass [0] skill: Gain 3 Block. Your next card costs 2 less.
+ 7. [ ] Lamp Oil  [1] — Gain 5 Block. Gain 3 Energized. Exhaust.
+      Lamp Oil [1] skill: Gain 5 Block. Gain 3 Energized. Exhaust.
+ 8. [ ] Trim Wick  [0] — Gain 3 Block. Gain 1 Energy. Exhaust.
+      Trim Wick [0] skill: Gain 3 Block. Gain 1 Energy. Exhaust.
+ 9. [ ] Pyre  [3] — Deal 22 damage. Gain 6 Block. Exhaust.
+      Pyre [3] attack: Deal 22 damage. Gain 6 Block. Exhaust.
+ 10. [ ] Flicker  [1] — Deal 2 damage 3 times. Gain 3 Block.
+      Flicker [1] attack: Deal 2 damage 3 times. Gain 3 Block.
+ 11. [ ] Bank Coals  [1] — Gain 4 Block. Gain 2 Energized.
+      Bank Coals [1] skill: Gain 4 Block. Gain 2 Energized.
+ 12. [ ] Ember Rain  [2] — Deal 3 damage 3 times to ALL enemies. Gain 4 Block.
+      Ember Rain [2] attack: Deal 3 damage 3 times to ALL enemies. Gain 4 Block.
+ 13. [ ] Stoke  [0] — A random card in your hand costs 1 less this turn. Draw 1.
+      Stoke [0] skill: A random card in your hand costs 1 less this turn. Draw 1.
+ 14. [ ] Wildfire  [0] — X times: Deal 2 damage to ALL enemies.
+      Wildfire [X] attack: X times: Deal 2 damage to ALL enemies.
+ 15. [ ] Cold Furnace  [4] — Deal 20 damage to ALL enemies. Gain 8 Block.
+      Cold Furnace [4] attack: Deal 20 damage to ALL enemies. Gain 8 Block.
+ 16. [ ] Barbed Wick  [1] — Gain 4 Block. Gain 2 Thorns until your next turn.
+      Barbed Wick [1] skill: Gain 4 Block. Gain 2 Thorns until your next turn.
+ 17. [ ] Chandelier  [0] — Exhaust your hand. Draw that many. Gain that much Energy.
+      Chandelier [X] skill: Exhaust your hand. Draw that many. Gain that much Energy.
+ 18. [ ] Guttering  [1] — Gain 4 Block. Gain 2 Energy. Lose 3 HP. Exhaust.
+      Guttering [1] skill: Gain 4 Block. Gain 2 Energy. Lose 3 HP. Exhaust.
+ 19. [ ] Spark Dance  [0] — X times: Deal 2 damage 2 times.
+      Spark Dance [X] attack: X times: Deal 2 damage 2 times.
+ 20. [ ] Burn Bright  [0] — X times: Gain 1 Strength. Exhaust.
+      Burn Bright [X] skill: X times: Gain 1 Strength. Exhaust.
+ 21. Confirm (1/3) — Add the selected card to your deck and set out.
+Do: choose N, deck, relics
+> choose 2
+== QuickPool  The Keeper · seed 5MNP-2XYZ · act 1 · HP 70/70 · 12 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+ 1. [x] Rekindle  [1] — Gain 5 Block. A random card in your hand costs 1 less this turn.
+      Rekindle [1] skill: Gain 5 Block. A random card in your hand costs 1 less this turn.
+ 2. [x] Final Wick  [4] — Deal 36 damage. Costs 1 less for each card played this turn.
+      Final Wick [4] attack: Deal 36 damage. Costs 1 less for each card played this turn.
+ 3. [ ] Fan Flame  [2] — Gain 2 Strength.
+      Fan Flame [2] power: Gain 2 Strength.
+ 4. [ ] Wick Trimmer  [2] — Your Attacks cost 1 less.
+      Wick Trimmer [2] power: Your Attacks cost 1 less.
+ 5. [ ] Lamp Swing  [3] — Deal 18 damage. Gain 8 Block.
+      Lamp Swing [3] attack: Deal 18 damage. Gain 8 Block.
+ 6. [ ] Cinder Pass  [0] — Gain 3 Block. Your next card costs 2 less.
+      Cinder Pass [0] skill: Gain 3 Block. Your next card costs 2 less.
+ 7. [ ] Lamp Oil  [1] — Gain 5 Block. Gain 3 Energized. Exhaust.
+      Lamp Oil [1] skill: Gain 5 Block. Gain 3 Energized. Exhaust.
+ 8. [ ] Trim Wick  [0] — Gain 3 Block. Gain 1 Energy. Exhaust.
+      Trim Wick [0] skill: Gain 3 Block. Gain 1 Energy. Exhaust.
+ 9. [ ] Pyre  [3] — Deal 22 damage. Gain 6 Block. Exhaust.
+      Pyre [3] attack: Deal 22 damage. Gain 6 Block. Exhaust.
+ 10. [ ] Flicker  [1] — Deal 2 damage 3 times. Gain 3 Block.
+      Flicker [1] attack: Deal 2 damage 3 times. Gain 3 Block.
+ 11. [ ] Bank Coals  [1] — Gain 4 Block. Gain 2 Energized.
+      Bank Coals [1] skill: Gain 4 Block. Gain 2 Energized.
+ 12. [ ] Ember Rain  [2] — Deal 3 damage 3 times to ALL enemies. Gain 4 Block.
+      Ember Rain [2] attack: Deal 3 damage 3 times to ALL enemies. Gain 4 Block.
+ 13. [ ] Stoke  [0] — A random card in your hand costs 1 less this turn. Draw 1.
+      Stoke [0] skill: A random card in your hand costs 1 less this turn. Draw 1.
+ 14. [ ] Wildfire  [0] — X times: Deal 2 damage to ALL enemies.
+      Wildfire [X] attack: X times: Deal 2 damage to ALL enemies.
+ 15. [ ] Cold Furnace  [4] — Deal 20 damage to ALL enemies. Gain 8 Block.
+      Cold Furnace [4] attack: Deal 20 damage to ALL enemies. Gain 8 Block.
+ 16. [ ] Barbed Wick  [1] — Gain 4 Block. Gain 2 Thorns until your next turn.
+      Barbed Wick [1] skill: Gain 4 Block. Gain 2 Thorns until your next turn.
+ 17. [ ] Chandelier  [0] — Exhaust your hand. Draw that many. Gain that much Energy.
+      Chandelier [X] skill: Exhaust your hand. Draw that many. Gain that much Energy.
+ 18. [ ] Guttering  [1] — Gain 4 Block. Gain 2 Energy. Lose 3 HP. Exhaust.
+      Guttering [1] skill: Gain 4 Block. Gain 2 Energy. Lose 3 HP. Exhaust.
+ 19. [ ] Spark Dance  [0] — X times: Deal 2 damage 2 times.
+      Spark Dance [X] attack: X times: Deal 2 damage 2 times.
+ 20. [ ] Burn Bright  [0] — X times: Gain 1 Strength. Exhaust.
+      Burn Bright [X] skill: X times: Gain 1 Strength. Exhaust.
+ 21. Confirm (2/3) — Add the 2 selected cards to your deck and set out.
+Do: choose N, deck, relics
+> choose 3
+== QuickPool  The Keeper · seed 5MNP-2XYZ · act 1 · HP 70/70 · 12 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+ 1. [x] Rekindle  [1] — Gain 5 Block. A random card in your hand costs 1 less this turn.
+      Rekindle [1] skill: Gain 5 Block. A random card in your hand costs 1 less this turn.
+ 2. [x] Final Wick  [4] — Deal 36 damage. Costs 1 less for each card played this turn.
+      Final Wick [4] attack: Deal 36 damage. Costs 1 less for each card played this turn.
+ 3. [x] Fan Flame  [2] — Gain 2 Strength.
+      Fan Flame [2] power: Gain 2 Strength.
+ 4. [ ] Wick Trimmer  [2] — Your Attacks cost 1 less.  (can't: not available now)
+      Wick Trimmer [2] power: Your Attacks cost 1 less.
+ 5. [ ] Lamp Swing  [3] — Deal 18 damage. Gain 8 Block.  (can't: not available now)
+      Lamp Swing [3] attack: Deal 18 damage. Gain 8 Block.
+ 6. [ ] Cinder Pass  [0] — Gain 3 Block. Your next card costs 2 less.  (can't: not available now)
+      Cinder Pass [0] skill: Gain 3 Block. Your next card costs 2 less.
+ 7. [ ] Lamp Oil  [1] — Gain 5 Block. Gain 3 Energized. Exhaust.  (can't: not available now)
+      Lamp Oil [1] skill: Gain 5 Block. Gain 3 Energized. Exhaust.
+ 8. [ ] Trim Wick  [0] — Gain 3 Block. Gain 1 Energy. Exhaust.  (can't: not available now)
+      Trim Wick [0] skill: Gain 3 Block. Gain 1 Energy. Exhaust.
+ 9. [ ] Pyre  [3] — Deal 22 damage. Gain 6 Block. Exhaust.  (can't: not available now)
+      Pyre [3] attack: Deal 22 damage. Gain 6 Block. Exhaust.
+ 10. [ ] Flicker  [1] — Deal 2 damage 3 times. Gain 3 Block.  (can't: not available now)
+      Flicker [1] attack: Deal 2 damage 3 times. Gain 3 Block.
+ 11. [ ] Bank Coals  [1] — Gain 4 Block. Gain 2 Energized.  (can't: not available now)
+      Bank Coals [1] skill: Gain 4 Block. Gain 2 Energized.
+ 12. [ ] Ember Rain  [2] — Deal 3 damage 3 times to ALL enemies. Gain 4 Block.  (can't: not available now)
+      Ember Rain [2] attack: Deal 3 damage 3 times to ALL enemies. Gain 4 Block.
+ 13. [ ] Stoke  [0] — A random card in your hand costs 1 less this turn. Draw 1.  (can't: not available now)
+      Stoke [0] skill: A random card in your hand costs 1 less this turn. Draw 1.
+ 14. [ ] Wildfire  [0] — X times: Deal 2 damage to ALL enemies.  (can't: not available now)
+      Wildfire [X] attack: X times: Deal 2 damage to ALL enemies.
+ 15. [ ] Cold Furnace  [4] — Deal 20 damage to ALL enemies. Gain 8 Block.  (can't: not available now)
+      Cold Furnace [4] attack: Deal 20 damage to ALL enemies. Gain 8 Block.
+ 16. [ ] Barbed Wick  [1] — Gain 4 Block. Gain 2 Thorns until your next turn.  (can't: not available now)
+      Barbed Wick [1] skill: Gain 4 Block. Gain 2 Thorns until your next turn.
+ 17. [ ] Chandelier  [0] — Exhaust your hand. Draw that many. Gain that much Energy.  (can't: not available now)
+      Chandelier [X] skill: Exhaust your hand. Draw that many. Gain that much Energy.
+ 18. [ ] Guttering  [1] — Gain 4 Block. Gain 2 Energy. Lose 3 HP. Exhaust.  (can't: not available now)
+      Guttering [1] skill: Gain 4 Block. Gain 2 Energy. Lose 3 HP. Exhaust.
+ 19. [ ] Spark Dance  [0] — X times: Deal 2 damage 2 times.  (can't: not available now)
+      Spark Dance [X] attack: X times: Deal 2 damage 2 times.
+ 20. [ ] Burn Bright  [0] — X times: Gain 1 Strength. Exhaust.  (can't: not available now)
+      Burn Bright [X] skill: X times: Gain 1 Strength. Exhaust.
+ 21. Confirm (3/3) — Add the 3 selected cards to your deck and set out.
+Do: choose N, deck, relics
+> choose done
+== Map  The Keeper · seed 5MNP-2XYZ · act 1 · HP 70/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Choose where to go next:
+ 1. Fight  (floor 1)  leads to: Fight
+Do: node N, map, deck
+> node 1
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 70/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Midge Cloud (turn 1)
+You: HP 70/70  Block 0  Energy 2  [Dexterity 1, First Light 1]
+Enemies:
+ 1. Mire Midge A  HP 9/9  next: Sting · attacks 3
+ 2. Mire Midge B  HP 7/7  next: Sting · attacks 3
+ 3. Mire Midge C  HP 8/8  next: Sting · attacks 3
+ 4. Mire Midge D  HP 8/8  next: Sting · attacks 3
+Hand:
+ 1. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
+ 2. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
+ 3. Fan Flame [1] power: Gain 2 Strength.
+ 4. Shutter [0] skill: Gain 6 Block.
+ 5. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
+Piles: draw 10, discard 0, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You: -1 First Light.
+  You play Singe.
+  Mire Midge A takes 6 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 70/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Midge Cloud (turn 1)
+You: HP 70/70  Block 0  Energy 2  [Dexterity 1]
+Enemies:
+ 1. Mire Midge A  HP 3/9  next: Sting · attacks 3
+ 2. Mire Midge B  HP 7/7  next: Sting · attacks 3
+ 3. Mire Midge C  HP 8/8  next: Sting · attacks 3
+ 4. Mire Midge D  HP 8/8  next: Sting · attacks 3
+Hand:
+ 1. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
+ 2. Fan Flame [2] power: Gain 2 Strength.
+ 3. Shutter [1] skill: Gain 6 Block.
+ 4. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
+Piles: draw 10, discard 1, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Singe.
+  Mire Midge A takes 3 damage.
+  Mire Midge A dies.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 70/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Midge Cloud (turn 1)
+You: HP 70/70  Block 0  Energy 1  [Dexterity 1]
+Enemies:
+ 2. Mire Midge B  HP 7/7  next: Sting · attacks 3
+ 3. Mire Midge C  HP 8/8  next: Sting · attacks 3
+ 4. Mire Midge D  HP 8/8  next: Sting · attacks 3
+Hand:
+ 1. Fan Flame [2] power: Gain 2 Strength.  (can't play)
+ 2. Shutter [1] skill: Gain 6 Block.
+ 3. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
+Piles: draw 10, discard 2, exhausted 0
+Do: play H [T], end
+> play 2 2
+  You play Shutter.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 70/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Midge Cloud (turn 1)
+You: HP 70/70  Block 6  Energy 0  [Dexterity 1]
+Enemies:
+ 2. Mire Midge B  HP 7/7  next: Sting · attacks 3
+ 3. Mire Midge C  HP 8/8  next: Sting · attacks 3
+ 4. Mire Midge D  HP 8/8  next: Sting · attacks 3
+Hand:
+ 1. Fan Flame [2] power: Gain 2 Strength.  (can't play)
+ 2. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target, can't play)
+Piles: draw 10, discard 3, exhausted 0
+Do: play H [T], end
+> end
+  You discard Fan Flame.
+  You discard Singe.
+  Mire Midge B uses Sting.
+  You take 0 damage (3 blocked).
+  Mire Midge C uses Sting.
+  You take 0 damage (3 blocked).
+  Mire Midge D uses Sting.
+  You take 3 damage.
+  -- Turn 2 --
+  You: +1 First Light.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 67/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Midge Cloud (turn 2)
+You: HP 67/70  Block 0  Energy 2  [Dexterity 1, First Light 1]
+Enemies:
+ 2. Mire Midge B  HP 7/7  next: Sting · attacks 3
+ 3. Mire Midge C  HP 8/8  next: Sting · attacks 3
+ 4. Mire Midge D  HP 8/8  next: Sting · attacks 3
+Hand:
+ 1. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 2: 4, 3: 4, 4: 4]  (target)
+ 2. Shutter [0] skill: Gain 6 Block.
+ 3. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
+ 4. Shutter [0] skill: Gain 6 Block.
+ 5. Shutter [0] skill: Gain 6 Block.
+Piles: draw 5, discard 5, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You: -1 First Light.
+  You play Flare.
+  Mire Midge B takes 4 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 67/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Midge Cloud (turn 2)
+You: HP 67/70  Block 0  Energy 3  [Dexterity 1]
+Enemies:
+ 2. Mire Midge B  HP 3/7  next: Sting · attacks 3
+ 3. Mire Midge C  HP 8/8  next: Sting · attacks 3
+ 4. Mire Midge D  HP 8/8  next: Sting · attacks 3
+Hand:
+ 1. Shutter [1] skill: Gain 6 Block.
+ 2. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
+ 3. Shutter [1] skill: Gain 6 Block.
+ 4. Shutter [1] skill: Gain 6 Block.
+Piles: draw 5, discard 6, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Shutter.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 67/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Midge Cloud (turn 2)
+You: HP 67/70  Block 6  Energy 2  [Dexterity 1]
+Enemies:
+ 2. Mire Midge B  HP 3/7  next: Sting · attacks 3
+ 3. Mire Midge C  HP 8/8  next: Sting · attacks 3
+ 4. Mire Midge D  HP 8/8  next: Sting · attacks 3
+Hand:
+ 1. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
+ 2. Shutter [1] skill: Gain 6 Block.
+ 3. Shutter [1] skill: Gain 6 Block.
+Piles: draw 5, discard 7, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Singe.
+  Mire Midge B takes 3 damage.
+  Mire Midge B dies.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 67/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Midge Cloud (turn 2)
+You: HP 67/70  Block 6  Energy 1  [Dexterity 1]
+Enemies:
+ 3. Mire Midge C  HP 8/8  next: Sting · attacks 3
+ 4. Mire Midge D  HP 8/8  next: Sting · attacks 3
+Hand:
+ 1. Shutter [1] skill: Gain 6 Block.
+ 2. Shutter [1] skill: Gain 6 Block.
+Piles: draw 5, discard 8, exhausted 0
+Do: play H [T], end
+> play 1 3
+  You play Shutter.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 67/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Midge Cloud (turn 2)
+You: HP 67/70  Block 12  Energy 0  [Dexterity 1]
+Enemies:
+ 3. Mire Midge C  HP 8/8  next: Sting · attacks 3
+ 4. Mire Midge D  HP 8/8  next: Sting · attacks 3
+Hand:
+ 1. Shutter [1] skill: Gain 6 Block.  (can't play)
+Piles: draw 5, discard 9, exhausted 0
+Do: play H [T], end
+> end
+  You discard Shutter.
+  Mire Midge C uses Sting.
+  You take 0 damage (3 blocked).
+  Mire Midge D uses Sting.
+  You take 0 damage (3 blocked).
+  -- Turn 3 --
+  You: +1 First Light.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 67/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Midge Cloud (turn 3)
+You: HP 67/70  Block 0  Energy 2  [Dexterity 1, First Light 1]
+Enemies:
+ 3. Mire Midge C  HP 8/8  next: Sting · attacks 3
+ 4. Mire Midge D  HP 8/8  next: Sting · attacks 3
+Hand:
+ 1. Shutter [0] skill: Gain 6 Block.
+ 2. Singe [0] attack: Deal 6 damage.  [damage vs 3: 6, 4: 6]  (target)
+ 3. Final Wick [3] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 3: 36, 4: 36]  (target, can't play)
+ 4. Rekindle [0] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
+ 5. Kindling [0] skill: Gain 1 Energized. Draw 1.
+Piles: draw 0, discard 10, exhausted 0
+Do: play H [T], end
+> play 1 3
+  You: -1 First Light.
+  You play Shutter.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 67/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Midge Cloud (turn 3)
+You: HP 67/70  Block 6  Energy 2  [Dexterity 1]
+Enemies:
+ 3. Mire Midge C  HP 8/8  next: Sting · attacks 3
+ 4. Mire Midge D  HP 8/8  next: Sting · attacks 3
+Hand:
+ 1. Singe [1] attack: Deal 6 damage.  [damage vs 3: 6, 4: 6]  (target)
+ 2. Final Wick [3] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 3: 36, 4: 36]  (target, can't play)
+ 3. Rekindle [1] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
+ 4. Kindling [0] skill: Gain 1 Energized. Draw 1.
+Piles: draw 0, discard 11, exhausted 0
+Do: play H [T], end
+> play 1 3
+  You play Singe.
+  Mire Midge C takes 6 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 67/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Midge Cloud (turn 3)
+You: HP 67/70  Block 6  Energy 1  [Dexterity 1]
+Enemies:
+ 3. Mire Midge C  HP 2/8  next: Sting · attacks 3
+ 4. Mire Midge D  HP 8/8  next: Sting · attacks 3
+Hand:
+ 1. Final Wick [2] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 3: 36, 4: 36]  (target, can't play)
+ 2. Rekindle [1] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
+ 3. Kindling [0] skill: Gain 1 Energized. Draw 1.
+Piles: draw 0, discard 12, exhausted 0
+Do: play H [T], end
+> play 2 3
+  You play Rekindle.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 67/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Midge Cloud (turn 3)
+You: HP 67/70  Block 12  Energy 0  [Dexterity 1]
+Enemies:
+ 3. Mire Midge C  HP 2/8  next: Sting · attacks 3
+ 4. Mire Midge D  HP 8/8  next: Sting · attacks 3
+Hand:
+ 1. Final Wick [0] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 3: 36, 4: 36]  (target)
+ 2. Kindling [0] skill: Gain 1 Energized. Draw 1.
+Piles: draw 0, discard 13, exhausted 0
+Do: play H [T], end
+> play 1 3
+  You play Final Wick.
+  Mire Midge C takes 2 damage.
+  Mire Midge C dies.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 67/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Midge Cloud (turn 3)
+You: HP 67/70  Block 12  Energy 0  [Dexterity 1]
+Enemies:
+ 4. Mire Midge D  HP 8/8  next: Sting · attacks 3
+Hand:
+ 1. Kindling [0] skill: Gain 1 Energized. Draw 1.
+Piles: draw 0, discard 14, exhausted 0
+Do: play H [T], end
+> play 1 4
+  You play Kindling.
+  You: +1 Energized.
+  The discard pile is shuffled into your draw pile.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 67/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Midge Cloud (turn 3)
+You: HP 67/70  Block 12  Energy 0  [Dexterity 1, Energized 1]
+Enemies:
+ 4. Mire Midge D  HP 8/8  next: Sting · attacks 3
+Hand:
+ 1. Shutter [1] skill: Gain 6 Block.  (can't play)
+Piles: draw 13, discard 1, exhausted 0
+Do: play H [T], end
+> end
+  You discard Shutter.
+  Mire Midge D uses Sting.
+  You take 0 damage (3 blocked).
+  -- Turn 4 --
+  You: -1 Energized.
+  You: +1 First Light.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 67/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Midge Cloud (turn 4)
+You: HP 67/70  Block 0  Energy 3  [Dexterity 1, First Light 1]
+Enemies:
+ 4. Mire Midge D  HP 8/8  next: Drone · debuffs you (+1 Weak)
+Hand:
+ 1. Fan Flame [1] power: Gain 2 Strength.
+ 2. Singe [0] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
+ 3. Shutter [0] skill: Gain 6 Block.
+ 4. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 4: 4]  (target)
+ 5. Shutter [0] skill: Gain 6 Block.
+Piles: draw 8, discard 2, exhausted 0
+Do: play H [T], end
+> play 1 4
+  You: -1 First Light.
+  You play Fan Flame.
+  You: +2 Strength.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 67/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Midge Cloud (turn 4)
+You: HP 67/70  Block 0  Energy 2  [Strength 2, Dexterity 1]
+Enemies:
+ 4. Mire Midge D  HP 8/8  next: Drone · debuffs you (+1 Weak)
+Hand:
+ 1. Singe [1] attack: Deal 8 damage.  [damage vs 4: 8]  (target)
+ 2. Shutter [1] skill: Gain 6 Block.
+ 3. Flare [0] attack: Deal 6 damage. Gain 1 Energy.  [damage vs 4: 6]  (target)
+ 4. Shutter [1] skill: Gain 6 Block.
+Piles: draw 8, discard 2, exhausted 0
+Do: play H [T], end
+> play 1 4
+  You play Singe.
+  Mire Midge D takes 8 damage.
+  Mire Midge D dies.
+  Victory!
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 67/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Midge Cloud (turn 4)
+You: HP 67/70  Block 0  Energy 1  [Strength 2, Dexterity 1]
+Enemies:
+Hand:
+ 1. Shutter [1] skill: Gain 6 Block.
+ 2. Flare [0] attack: Deal 6 damage. Gain 1 Energy.  (target)
+ 3. Shutter [1] skill: Gain 6 Block.
+Piles: draw 8, discard 3, exhausted 0
+VICTORY. Do: continue
+> continue
+== Rewards  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 67/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+ 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 1
+== Rewards  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 67/70 · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+ 1. Wildfire  [0] — X times: Deal 2 damage to ALL enemies.
+ 2. Stoke+  [0] — A random card in your hand costs 1 less this turn. Draw 2.
+ 3. Cold Furnace  [4] — Deal 20 damage to ALL enemies. Gain 8 Block.
+ 4. Back — Close this without taking a card.
+Do: choose N, deck, relics
+> choose 1
+== Map  The Keeper · seed 5MNP-2XYZ · act 1 floor 1 · HP 67/70 · 16 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Choose where to go next:
+ 1. Fight  (floor 2)  leads to: Shop
+Do: node N, map, deck
+> node 1
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 2 · HP 67/70 · 16 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 1)
+You: HP 67/70  Block 0  Energy 2  [Dexterity 1, First Light 1]
+Enemies:
+ 1. Mire Leech A  HP 15/15  next: Bite · attacks 5
+ 2. Mire Leech B  HP 14/14  next: Latch · attacks 2 · debuffs you (+1 Weak)
+Hand:
+ 1. Final Wick [3] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36, 2: 36]  (target, can't play)
+ 2. Shutter [0] skill: Gain 6 Block.
+ 3. Wildfire [X] attack: X times: Deal 2 damage to ALL enemies.
+ 4. Shutter [0] skill: Gain 6 Block.
+ 5. Shutter [0] skill: Gain 6 Block.
+Piles: draw 11, discard 0, exhausted 0
+Do: play H [T], end
+> play 2 1
+  You: -1 First Light.
+  You play Shutter.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 2 · HP 67/70 · 16 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 1)
+You: HP 67/70  Block 6  Energy 2  [Dexterity 1]
+Enemies:
+ 1. Mire Leech A  HP 15/15  next: Bite · attacks 5
+ 2. Mire Leech B  HP 14/14  next: Latch · attacks 2 · debuffs you (+1 Weak)
+Hand:
+ 1. Final Wick [3] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36, 2: 36]  (target, can't play)
+ 2. Wildfire [X] attack: X times: Deal 2 damage to ALL enemies.
+ 3. Shutter [1] skill: Gain 6 Block.
+ 4. Shutter [1] skill: Gain 6 Block.
+Piles: draw 11, discard 1, exhausted 0
+Do: play H [T], end
+> play 2 1
+  You play Wildfire.
+  Mire Leech A takes 2 damage.
+  Mire Leech B takes 2 damage.
+  Mire Leech A takes 2 damage.
+  Mire Leech B takes 2 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 2 · HP 67/70 · 16 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 1)
+You: HP 67/70  Block 6  Energy 0  [Dexterity 1]
+Enemies:
+ 1. Mire Leech A  HP 11/15  next: Bite · attacks 5
+ 2. Mire Leech B  HP 10/14  next: Latch · attacks 2 · debuffs you (+1 Weak)
+Hand:
+ 1. Final Wick [2] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36, 2: 36]  (target, can't play)
+ 2. Shutter [1] skill: Gain 6 Block.  (can't play)
+ 3. Shutter [1] skill: Gain 6 Block.  (can't play)
+Piles: draw 11, discard 2, exhausted 0
+Do: play H [T], end
+> end
+  You discard Final Wick.
+  You discard Shutter.
+  You discard Shutter.
+  Mire Leech A uses Bite.
+  You take 0 damage (5 blocked).
+  Mire Leech B uses Latch.
+  You take 1 damage (1 blocked).
+  You: +1 Weak.
+  -- Turn 2 --
+  You: +1 First Light.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 2 · HP 66/70 · 16 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 2)
+You: HP 66/70  Block 0  Energy 2  [Dexterity 1, Weak 1, First Light 1]
+Enemies:
+ 1. Mire Leech A  HP 11/15  next: Bite · attacks 5
+ 2. Mire Leech B  HP 10/14  next: Bite · attacks 5
+Hand:
+ 1. Flare [0] attack: Deal 3 damage. Gain 1 Energy.  [damage vs 1: 3, 2: 3]  (target)
+ 2. Singe [0] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4]  (target)
+ 3. Singe [0] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4]  (target)
+ 4. Kindling [0] skill: Gain 1 Energized. Draw 1.
+ 5. Singe [0] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4]  (target)
+Piles: draw 6, discard 5, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You: -1 First Light.
+  You play Flare.
+  Mire Leech A takes 3 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 2 · HP 66/70 · 16 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 2)
+You: HP 66/70  Block 0  Energy 3  [Dexterity 1, Weak 1]
+Enemies:
+ 1. Mire Leech A  HP 8/15  next: Bite · attacks 5
+ 2. Mire Leech B  HP 10/14  next: Bite · attacks 5
+Hand:
+ 1. Singe [1] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4]  (target)
+ 2. Singe [1] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4]  (target)
+ 3. Kindling [0] skill: Gain 1 Energized. Draw 1.
+ 4. Singe [1] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4]  (target)
+Piles: draw 6, discard 6, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Singe.
+  Mire Leech A takes 4 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 2 · HP 66/70 · 16 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 2)
+You: HP 66/70  Block 0  Energy 2  [Dexterity 1, Weak 1]
+Enemies:
+ 1. Mire Leech A  HP 4/15  next: Bite · attacks 5
+ 2. Mire Leech B  HP 10/14  next: Bite · attacks 5
+Hand:
+ 1. Singe [1] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4]  (target)
+ 2. Kindling [0] skill: Gain 1 Energized. Draw 1.
+ 3. Singe [1] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4]  (target)
+Piles: draw 6, discard 7, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Singe.
+  Mire Leech A takes 4 damage.
+  Mire Leech A dies.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 2 · HP 66/70 · 16 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 2)
+You: HP 66/70  Block 0  Energy 1  [Dexterity 1, Weak 1]
+Enemies:
+ 2. Mire Leech B  HP 10/14  next: Bite · attacks 5
+Hand:
+ 1. Kindling [0] skill: Gain 1 Energized. Draw 1.
+ 2. Singe [1] attack: Deal 4 damage.  [damage vs 2: 4]  (target)
+Piles: draw 6, discard 8, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Kindling.
+  You: +1 Energized.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 2 · HP 66/70 · 16 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 2)
+You: HP 66/70  Block 0  Energy 1  [Dexterity 1, Energized 1, Weak 1]
+Enemies:
+ 2. Mire Leech B  HP 10/14  next: Bite · attacks 5
+Hand:
+ 1. Singe [1] attack: Deal 4 damage.  [damage vs 2: 4]  (target)
+ 2. Singe [1] attack: Deal 4 damage.  [damage vs 2: 4]  (target)
+Piles: draw 5, discard 9, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Singe.
+  Mire Leech B takes 4 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 2 · HP 66/70 · 16 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 2)
+You: HP 66/70  Block 0  Energy 0  [Dexterity 1, Energized 1, Weak 1]
+Enemies:
+ 2. Mire Leech B  HP 6/14  next: Bite · attacks 5
+Hand:
+ 1. Singe [1] attack: Deal 4 damage.  [damage vs 2: 4]  (target, can't play)
+Piles: draw 5, discard 10, exhausted 0
+Do: play H [T], end
+> end
+  You discard Singe.
+  Mire Leech B uses Bite.
+  You take 5 damage.
+  You: -1 Weak.
+  -- Turn 3 --
+  You: -1 Energized.
+  You: +1 First Light.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 2 · HP 61/70 · 16 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 3)
+You: HP 61/70  Block 0  Energy 3  [Dexterity 1, First Light 1]
+Enemies:
+ 2. Mire Leech B  HP 6/14  next: Bite · attacks 5
+Hand:
+ 1. Fan Flame [1] power: Gain 2 Strength.
+ 2. Shutter [0] skill: Gain 6 Block.
+ 3. Rekindle [0] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
+ 4. Shutter [0] skill: Gain 6 Block.
+ 5. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+Piles: draw 0, discard 11, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You: -1 First Light.
+  You play Fan Flame.
+  You: +2 Strength.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 2 · HP 61/70 · 16 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 3)
+You: HP 61/70  Block 0  Energy 2  [Strength 2, Dexterity 1]
+Enemies:
+ 2. Mire Leech B  HP 6/14  next: Bite · attacks 5
+Hand:
+ 1. Shutter [1] skill: Gain 6 Block.
+ 2. Rekindle [1] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
+ 3. Shutter [1] skill: Gain 6 Block.
+ 4. Singe [1] attack: Deal 8 damage.  [damage vs 2: 8]  (target)
+Piles: draw 0, discard 11, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Shutter.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 2 · HP 61/70 · 16 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 3)
+You: HP 61/70  Block 6  Energy 1  [Strength 2, Dexterity 1]
+Enemies:
+ 2. Mire Leech B  HP 6/14  next: Bite · attacks 5
+Hand:
+ 1. Rekindle [1] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
+ 2. Shutter [1] skill: Gain 6 Block.
+ 3. Singe [1] attack: Deal 8 damage.  [damage vs 2: 8]  (target)
+Piles: draw 0, discard 12, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Rekindle.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 2 · HP 61/70 · 16 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 3)
+You: HP 61/70  Block 12  Energy 0  [Strength 2, Dexterity 1]
+Enemies:
+ 2. Mire Leech B  HP 6/14  next: Bite · attacks 5
+Hand:
+ 1. Shutter [1] skill: Gain 6 Block.  (can't play)
+ 2. Singe [0] attack: Deal 8 damage.  [damage vs 2: 8]  (target)
+Piles: draw 0, discard 13, exhausted 0
+Do: play H [T], end
+> play 2 2
+  You play Singe.
+  Mire Leech B takes 6 damage.
+  Mire Leech B dies.
+  Victory!
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 2 · HP 61/70 · 16 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 3)
+You: HP 61/70  Block 12  Energy 0  [Strength 2, Dexterity 1]
+Enemies:
+Hand:
+ 1. Shutter [1] skill: Gain 6 Block.
+Piles: draw 0, discard 14, exhausted 0
+VICTORY. Do: continue
+> continue
+== Rewards  The Keeper · seed 5MNP-2XYZ · act 1 floor 2 · HP 61/70 · 16 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+ 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 1
+== Rewards  The Keeper · seed 5MNP-2XYZ · act 1 floor 2 · HP 61/70 · 16 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+ 1. Trim Wick  [0] — Gain 3 Block. Gain 1 Energy. Exhaust.
+ 2. Flicker  [1] — Deal 2 damage 3 times. Gain 3 Block.
+ 3. Lamp Swing  [3] — Deal 18 damage. Gain 8 Block.
+ 4. Back — Close this without taking a card.
+Do: choose N, deck, relics
+> choose 1
+== Map  The Keeper · seed 5MNP-2XYZ · act 1 floor 2 · HP 61/70 · 17 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+Choose where to go next:
+ 1. Shop  (floor 3)  leads to: Fight
+Do: node N, map, deck
+> node 1
+== QuickShop  The Keeper · seed 5MNP-2XYZ · act 1 floor 3 · HP 61/70 · 17 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
+ 1. Random relic — Ash Ledger: Whenever you exhaust a card, a random card in your hand costs 1 less this turn.
+      Ash Ledger: Whenever you exhaust a card, a random card in your hand costs 1 less this turn.
+ 2. Incense — Hex Incense: Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 3. Vitality — +8 max HP and heal 8 (61 / 70).
+ 4. Remove a card — Choose a card to remove from your deck.
+ 5. Two cards — Two uncommon cards, both added: Rekindle, Cold Furnace.
+      Rekindle [1] skill: Gain 5 Block. A random card in your hand costs 1 less this turn.
+      Cold Furnace [4] attack: Deal 20 damage to ALL enemies. Gain 8 Block.
+ 6. Rare card choice — Pick 1 of 3 rare cards: Fan Flame, Wick Trimmer, Open Flue.
+      Fan Flame [2] power: Gain 2 Strength.
+      Wick Trimmer [2] power: Your Attacks cost 1 less.
+      Open Flue [1] power: Turn start: a random card in your hand costs 1 less.
+ 7. Leave — Leave the shop.
+Do: choose N, deck, relics
+> choose 1
+== QuickShop  The Keeper · seed 5MNP-2XYZ · act 1 floor 3 · HP 61/70 · 17 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [- | - | -]
+ 1. TAKEN  Random relic — Ash Ledger: Whenever you exhaust a card, a random card in your hand costs 1 less this turn.  (can't: not available now)
+      Ash Ledger: Whenever you exhaust a card, a random card in your hand costs 1 less this turn.
+ 2. Incense — Hex Incense: Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 3. Vitality — +8 max HP and heal 8 (61 / 70).
+ 4. Remove a card — Choose a card to remove from your deck.
+ 5. Two cards — Two uncommon cards, both added: Rekindle, Cold Furnace.
+      Rekindle [1] skill: Gain 5 Block. A random card in your hand costs 1 less this turn.
+      Cold Furnace [4] attack: Deal 20 damage to ALL enemies. Gain 8 Block.
+ 6. Rare card choice — Pick 1 of 3 rare cards: Fan Flame, Wick Trimmer, Open Flue.
+      Fan Flame [2] power: Gain 2 Strength.
+      Wick Trimmer [2] power: Your Attacks cost 1 less.
+      Open Flue [1] power: Turn start: a random card in your hand costs 1 less.
+ 7. Leave — Leave the shop.
+Do: choose N, deck, relics
+> choose 2
+== QuickShop  The Keeper · seed 5MNP-2XYZ · act 1 floor 3 · HP 61/70 · 17 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+ 1. TAKEN  Random relic — Ash Ledger: Whenever you exhaust a card, a random card in your hand costs 1 less this turn.  (can't: not available now)
+      Ash Ledger: Whenever you exhaust a card, a random card in your hand costs 1 less this turn.
+ 2. TAKEN  Incense — Hex Incense: Throw: apply 3 Weak and 3 Vulnerable to an enemy.  (can't: not available now)
+ 3. Vitality — +8 max HP and heal 8 (61 / 70).
+ 4. Remove a card — Choose a card to remove from your deck.
+ 5. Two cards — Two uncommon cards, both added: Rekindle, Cold Furnace.
+      Rekindle [1] skill: Gain 5 Block. A random card in your hand costs 1 less this turn.
+      Cold Furnace [4] attack: Deal 20 damage to ALL enemies. Gain 8 Block.
+ 6. Rare card choice — Pick 1 of 3 rare cards: Fan Flame, Wick Trimmer, Open Flue.
+      Fan Flame [2] power: Gain 2 Strength.
+      Wick Trimmer [2] power: Your Attacks cost 1 less.
+      Open Flue [1] power: Turn start: a random card in your hand costs 1 less.
+ 7. Leave — Leave the shop.
+Do: choose N, deck, relics
+> choose 3
+== QuickShop  The Keeper · seed 5MNP-2XYZ · act 1 floor 3 · HP 69/78 · 17 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+ 1. TAKEN  Random relic — Ash Ledger: Whenever you exhaust a card, a random card in your hand costs 1 less this turn.  (can't: not available now)
+      Ash Ledger: Whenever you exhaust a card, a random card in your hand costs 1 less this turn.
+ 2. TAKEN  Incense — Hex Incense: Throw: apply 3 Weak and 3 Vulnerable to an enemy.  (can't: not available now)
+ 3. TAKEN  Vitality — +8 max HP and heal 8 (69 / 78).  (can't: not available now)
+ 4. Remove a card — Choose a card to remove from your deck.  (can't: you already took 3 offers)
+ 5. Two cards — Two uncommon cards, both added: Rekindle, Cold Furnace.  (can't: you already took 3 offers)
+      Rekindle [1] skill: Gain 5 Block. A random card in your hand costs 1 less this turn.
+      Cold Furnace [4] attack: Deal 20 damage to ALL enemies. Gain 8 Block.
+ 6. Rare card choice — Pick 1 of 3 rare cards: Fan Flame, Wick Trimmer, Open Flue.  (can't: you already took 3 offers)
+      Fan Flame [2] power: Gain 2 Strength.
+      Wick Trimmer [2] power: Your Attacks cost 1 less.
+      Open Flue [1] power: Turn start: a random card in your hand costs 1 less.
+ 7. Leave — Leave the shop.
+Do: choose N, deck, relics
+> choose leave
+== Map  The Keeper · seed 5MNP-2XYZ · act 1 floor 3 · HP 69/78 · 17 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+Choose where to go next:
+ 1. Fight  (floor 4)  leads to: Elite
+Do: node N, map, deck
+> node 1
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 4 · HP 69/78 · 17 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+Shade and Wisp (turn 1)
+You: HP 69/78  Block 0  Energy 2  [Dexterity 1, First Light 1]
+Enemies:
+ 1. Reed Shade  HP 17/17  [Ward 1]  next: Snare · attacks 3 · debuffs you (+1 Weak)
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Shutter [0] skill: Gain 6 Block.
+ 2. Final Wick [3] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 1, 2: 36]  (target, can't play)
+ 3. Singe [0] attack: Deal 6 damage.  [damage vs 1: 1, 2: 6]  (target)
+ 4. Trim Wick [0] skill: Gain 4 Block. Gain 1 Energy. Exhaust.
+ 5. Singe [0] attack: Deal 6 damage.  [damage vs 1: 1, 2: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 12, discard 0, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You: -1 First Light.
+  You play Shutter.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 4 · HP 69/78 · 17 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+Shade and Wisp (turn 1)
+You: HP 69/78  Block 6  Energy 2  [Dexterity 1]
+Enemies:
+ 1. Reed Shade  HP 17/17  [Ward 1]  next: Snare · attacks 3 · debuffs you (+1 Weak)
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Final Wick [3] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 1, 2: 36]  (target, can't play)
+ 2. Singe [1] attack: Deal 6 damage.  [damage vs 1: 1, 2: 6]  (target)
+ 3. Trim Wick [0] skill: Gain 4 Block. Gain 1 Energy. Exhaust.
+ 4. Singe [1] attack: Deal 6 damage.  [damage vs 1: 1, 2: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 12, discard 1, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 2 1
+  You play Singe.
+  Reed Shade: -1 Ward.
+  Reed Shade takes 1 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 4 · HP 69/78 · 17 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+Shade and Wisp (turn 1)
+You: HP 69/78  Block 6  Energy 1  [Dexterity 1]
+Enemies:
+ 1. Reed Shade  HP 16/17  next: Snare · attacks 3 · debuffs you (+1 Weak)
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Final Wick [2] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36, 2: 36]  (target, can't play)
+ 2. Trim Wick [0] skill: Gain 4 Block. Gain 1 Energy. Exhaust.
+ 3. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 12, discard 2, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 2 1
+  You play Trim Wick.
+  You gain 4 Block.
+  Trim Wick is exhausted.
+  Ash Ledger glows.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 4 · HP 69/78 · 17 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+Shade and Wisp (turn 1)
+You: HP 69/78  Block 10  Energy 2  [Dexterity 1]
+Enemies:
+ 1. Reed Shade  HP 16/17  next: Snare · attacks 3 · debuffs you (+1 Weak)
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Final Wick [1] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36, 2: 36]  (target)
+ 2. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 12, discard 2, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Final Wick.
+  Reed Shade takes 16 damage.
+  Reed Shade dies.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 4 · HP 69/78 · 17 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+Shade and Wisp (turn 1)
+You: HP 69/78  Block 10  Energy 1  [Dexterity 1]
+Enemies:
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 12, discard 3, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Singe.
+  Bog Wisp takes 6 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 4 · HP 69/78 · 17 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+Shade and Wisp (turn 1)
+You: HP 69/78  Block 10  Energy 1  [Dexterity 1]
+Enemies:
+ 2. Bog Wisp  HP 5/11  next: Flicker · blocks 6
+Hand:
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 12, discard 4, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> end
+  Bog Wisp uses Flicker.
+  Bog Wisp gains 6 Block.
+  -- Turn 2 --
+  You: +1 First Light.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 4 · HP 69/78 · 17 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+Shade and Wisp (turn 2)
+You: HP 69/78  Block 0  Energy 2  [Dexterity 1, First Light 1]
+Enemies:
+ 2. Bog Wisp  HP 5/11  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Wildfire [X] attack: X times: Deal 2 damage to ALL enemies.
+ 2. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 3. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 4. Kindling [0] skill: Gain 1 Energized. Draw 1.
+ 5. Shutter [0] skill: Gain 6 Block.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 7, discard 4, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You: -1 First Light.
+  You play Wildfire.
+  Bog Wisp takes 0 damage (2 blocked).
+  Bog Wisp takes 0 damage (2 blocked).
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 4 · HP 69/78 · 17 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+Shade and Wisp (turn 2)
+You: HP 69/78  Block 0  Energy 0  [Dexterity 1]
+Enemies:
+ 2. Bog Wisp  HP 5/11  Block 2  next: Zap · attacks 4
+Hand:
+ 1. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target, can't play)
+ 2. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target, can't play)
+ 3. Kindling [0] skill: Gain 1 Energized. Draw 1.
+ 4. Shutter [1] skill: Gain 6 Block.  (can't play)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 7, discard 5, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 3 2
+  You play Kindling.
+  You: +1 Energized.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 4 · HP 69/78 · 17 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+Shade and Wisp (turn 2)
+You: HP 69/78  Block 0  Energy 0  [Dexterity 1, Energized 1]
+Enemies:
+ 2. Bog Wisp  HP 5/11  Block 2  next: Zap · attacks 4
+Hand:
+ 1. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target, can't play)
+ 2. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target, can't play)
+ 3. Shutter [1] skill: Gain 6 Block.  (can't play)
+ 4. Rekindle [1] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.  (can't play)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 6, discard 6, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> end
+  You discard Singe.
+  You discard Singe.
+  You discard Shutter.
+  You discard Rekindle.
+  Bog Wisp uses Zap.
+  You take 4 damage.
+  -- Turn 3 --
+  You: -1 Energized.
+  You: +1 First Light.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 4 · HP 65/78 · 17 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+Shade and Wisp (turn 3)
+You: HP 65/78  Block 0  Energy 3  [Dexterity 1, First Light 1]
+Enemies:
+ 2. Bog Wisp  HP 5/11  next: Zap · attacks 4
+Hand:
+ 1. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 2. Shutter [0] skill: Gain 6 Block.
+ 3. Fan Flame [1] power: Gain 2 Strength.
+ 4. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 2: 4]  (target)
+ 5. Shutter [0] skill: Gain 6 Block.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 1, discard 10, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You: -1 First Light.
+  You play Singe.
+  Bog Wisp takes 5 damage.
+  Bog Wisp dies.
+  Victory!
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 4 · HP 65/78 · 17 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+Shade and Wisp (turn 3)
+You: HP 65/78  Block 0  Energy 3  [Dexterity 1]
+Enemies:
+Hand:
+ 1. Shutter [1] skill: Gain 6 Block.
+ 2. Fan Flame [2] power: Gain 2 Strength.
+ 3. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  (target)
+ 4. Shutter [1] skill: Gain 6 Block.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 1, discard 11, exhausted 1
+VICTORY. Do: continue
+> continue
+== Rewards  The Keeper · seed 5MNP-2XYZ · act 1 floor 4 · HP 65/78 · 17 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+ 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 1
+== Rewards  The Keeper · seed 5MNP-2XYZ · act 1 floor 4 · HP 65/78 · 17 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+ 1. Flicker  [1] — Deal 2 damage 3 times. Gain 3 Block.
+ 2. Bank Coals+  [1] — Gain 4 Block. Gain 3 Energized.
+ 3. Stoke  [0] — A random card in your hand costs 1 less this turn. Draw 1.
+ 4. Back — Close this without taking a card.
+Do: choose N, deck, relics
+> choose 1
+== Map  The Keeper · seed 5MNP-2XYZ · act 1 floor 4 · HP 65/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+Choose where to go next:
+ 1. Elite  (floor 5)  leads to: Treasure
+Do: node N, map, deck
+> node 1
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 65/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 1)
+You: HP 65/78  Block 0  Energy 2  [Dexterity 1, First Light 1]
+Enemies:
+ 1. Drowned Warden  HP 88/88  next: Guard · blocks 10 · buffs itself (+1 Thorns)
+Hand:
+ 1. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
+ 2. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
+ 3. Final Wick [3] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36]  (target, can't play)
+ 4. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
+ 5. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 13, discard 0, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You: -1 First Light.
+  You play Singe.
+  Drowned Warden takes 6 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 65/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 1)
+You: HP 65/78  Block 0  Energy 2  [Dexterity 1]
+Enemies:
+ 1. Drowned Warden  HP 82/88  next: Guard · blocks 10 · buffs itself (+1 Thorns)
+Hand:
+ 1. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
+ 2. Final Wick [3] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36]  (target, can't play)
+ 3. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
+ 4. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 13, discard 1, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Singe.
+  Drowned Warden takes 6 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 65/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 1)
+You: HP 65/78  Block 0  Energy 1  [Dexterity 1]
+Enemies:
+ 1. Drowned Warden  HP 76/88  next: Guard · blocks 10 · buffs itself (+1 Thorns)
+Hand:
+ 1. Final Wick [2] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36]  (target, can't play)
+ 2. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
+ 3. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 13, discard 2, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 2 1
+  You play Singe.
+  Drowned Warden takes 6 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 65/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 1)
+You: HP 65/78  Block 0  Energy 0  [Dexterity 1]
+Enemies:
+ 1. Drowned Warden  HP 70/88  next: Guard · blocks 10 · buffs itself (+1 Thorns)
+Hand:
+ 1. Final Wick [1] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36]  (target, can't play)
+ 2. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6]  (target, can't play)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 13, discard 3, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> end
+  You discard Final Wick.
+  You discard Singe.
+  Drowned Warden uses Guard.
+  Drowned Warden gains 10 Block.
+  Drowned Warden: +1 Thorns.
+  -- Turn 2 --
+  You: +1 First Light.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 65/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 2)
+You: HP 65/78  Block 0  Energy 2  [Dexterity 1, First Light 1]
+Enemies:
+ 1. Drowned Warden  HP 70/88  Block 10  [Thorns 1]  next: Smash · attacks 15
+Hand:
+ 1. Trim Wick [0] skill: Gain 4 Block. Gain 1 Energy. Exhaust.
+ 2. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 1: 4]  (target)
+ 3. Shutter [0] skill: Gain 6 Block.
+ 4. Shutter [0] skill: Gain 6 Block.
+ 5. Shutter [0] skill: Gain 6 Block.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 8, discard 5, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You: -1 First Light.
+  You play Trim Wick.
+  You gain 4 Block.
+  Trim Wick is exhausted.
+  Ash Ledger glows.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 65/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 2)
+You: HP 65/78  Block 4  Energy 3  [Dexterity 1]
+Enemies:
+ 1. Drowned Warden  HP 70/88  Block 10  [Thorns 1]  next: Smash · attacks 15
+Hand:
+ 1. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 1: 4]  (target)
+ 2. Shutter [1] skill: Gain 6 Block.
+ 3. Shutter [1] skill: Gain 6 Block.
+ 4. Shutter [0] skill: Gain 6 Block.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 8, discard 5, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Flare.
+  Drowned Warden takes 0 damage (4 blocked).
+  You take 0 damage (1 blocked).
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 65/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 2)
+You: HP 65/78  Block 3  Energy 4  [Dexterity 1]
+Enemies:
+ 1. Drowned Warden  HP 70/88  Block 6  [Thorns 1]  next: Smash · attacks 15
+Hand:
+ 1. Shutter [1] skill: Gain 6 Block.
+ 2. Shutter [1] skill: Gain 6 Block.
+ 3. Shutter [0] skill: Gain 6 Block.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 8, discard 6, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Shutter.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 65/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 2)
+You: HP 65/78  Block 9  Energy 3  [Dexterity 1]
+Enemies:
+ 1. Drowned Warden  HP 70/88  Block 6  [Thorns 1]  next: Smash · attacks 15
+Hand:
+ 1. Shutter [1] skill: Gain 6 Block.
+ 2. Shutter [0] skill: Gain 6 Block.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 8, discard 7, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Shutter.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 65/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 2)
+You: HP 65/78  Block 15  Energy 2  [Dexterity 1]
+Enemies:
+ 1. Drowned Warden  HP 70/88  Block 6  [Thorns 1]  next: Smash · attacks 15
+Hand:
+ 1. Shutter [0] skill: Gain 6 Block.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 8, discard 8, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Shutter.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 65/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 2)
+You: HP 65/78  Block 21  Energy 2  [Dexterity 1]
+Enemies:
+ 1. Drowned Warden  HP 70/88  Block 6  [Thorns 1]  next: Smash · attacks 15
+Hand:
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 8, discard 9, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> end
+  Drowned Warden uses Smash.
+  You take 0 damage (15 blocked).
+  -- Turn 3 --
+  You: +1 First Light.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 65/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 3)
+You: HP 65/78  Block 0  Energy 2  [Dexterity 1, First Light 1]
+Enemies:
+ 1. Drowned Warden  HP 70/88  [Thorns 1]  next: Guard · blocks 10 · buffs itself (+1 Thorns)
+Hand:
+ 1. Rekindle [0] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
+ 2. Wildfire [X] attack: X times: Deal 2 damage to ALL enemies.
+ 3. Kindling [0] skill: Gain 1 Energized. Draw 1.
+ 4. Shutter [0] skill: Gain 6 Block.
+ 5. Flicker [0] attack: Deal 2 damage 3 times. Gain 4 Block.  [damage vs 1: 2x3]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 3, discard 9, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You: -1 First Light.
+  You play Rekindle.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 65/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 3)
+You: HP 65/78  Block 6  Energy 2  [Dexterity 1]
+Enemies:
+ 1. Drowned Warden  HP 70/88  [Thorns 1]  next: Guard · blocks 10 · buffs itself (+1 Thorns)
+Hand:
+ 1. Wildfire [X] attack: X times: Deal 2 damage to ALL enemies.
+ 2. Kindling [0] skill: Gain 1 Energized. Draw 1.
+ 3. Shutter [1] skill: Gain 6 Block.
+ 4. Flicker [0] attack: Deal 2 damage 3 times. Gain 4 Block.  [damage vs 1: 2x3]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 3, discard 10, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Wildfire.
+  Drowned Warden takes 2 damage.
+  You take 0 damage (1 blocked).
+  Drowned Warden takes 2 damage.
+  You take 0 damage (1 blocked).
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 65/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 3)
+You: HP 65/78  Block 4  Energy 0  [Dexterity 1]
+Enemies:
+ 1. Drowned Warden  HP 66/88  [Thorns 1]  next: Guard · blocks 10 · buffs itself (+1 Thorns)
+Hand:
+ 1. Kindling [0] skill: Gain 1 Energized. Draw 1.
+ 2. Shutter [1] skill: Gain 6 Block.  (can't play)
+ 3. Flicker [0] attack: Deal 2 damage 3 times. Gain 4 Block.  [damage vs 1: 2x3]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 3, discard 11, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Kindling.
+  You: +1 Energized.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 65/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 3)
+You: HP 65/78  Block 4  Energy 0  [Dexterity 1, Energized 1]
+Enemies:
+ 1. Drowned Warden  HP 66/88  [Thorns 1]  next: Guard · blocks 10 · buffs itself (+1 Thorns)
+Hand:
+ 1. Shutter [1] skill: Gain 6 Block.  (can't play)
+ 2. Flicker [0] attack: Deal 2 damage 3 times. Gain 4 Block.  [damage vs 1: 2x3]  (target)
+ 3. Fan Flame [2] power: Gain 2 Strength.  (can't play)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 2, discard 12, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 2 1
+  You play Flicker.
+  Drowned Warden takes 2 damage.
+  You take 0 damage (1 blocked).
+  Drowned Warden takes 2 damage.
+  You take 0 damage (1 blocked).
+  Drowned Warden takes 2 damage.
+  You take 0 damage (1 blocked).
+  You gain 4 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 65/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 3)
+You: HP 65/78  Block 5  Energy 0  [Dexterity 1, Energized 1]
+Enemies:
+ 1. Drowned Warden  HP 60/88  [Thorns 1]  next: Guard · blocks 10 · buffs itself (+1 Thorns)
+Hand:
+ 1. Shutter [1] skill: Gain 6 Block.  (can't play)
+ 2. Fan Flame [2] power: Gain 2 Strength.  (can't play)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 2, discard 13, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> end
+  You discard Shutter.
+  You discard Fan Flame.
+  Drowned Warden uses Guard.
+  Drowned Warden gains 10 Block.
+  Drowned Warden: +1 Thorns.
+  -- Turn 4 --
+  You: -1 Energized.
+  You: +1 First Light.
+  The discard pile is shuffled into your draw pile.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 65/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 4)
+You: HP 65/78  Block 0  Energy 3  [Dexterity 1, First Light 1]
+Enemies:
+ 1. Drowned Warden  HP 60/88  Block 10  [Thorns 2]  next: Smash · attacks 15
+Hand:
+ 1. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
+ 2. Shutter [0] skill: Gain 6 Block.
+ 3. Shutter [0] skill: Gain 6 Block.
+ 4. Rekindle [0] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
+ 5. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 12, discard 0, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You: -1 First Light.
+  You play Singe.
+  Drowned Warden takes 0 damage (6 blocked).
+  You take 2 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 63/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 4)
+You: HP 63/78  Block 0  Energy 3  [Dexterity 1]
+Enemies:
+ 1. Drowned Warden  HP 60/88  Block 4  [Thorns 2]  next: Smash · attacks 15
+Hand:
+ 1. Shutter [1] skill: Gain 6 Block.
+ 2. Shutter [1] skill: Gain 6 Block.
+ 3. Rekindle [1] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
+ 4. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 12, discard 1, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Shutter.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 63/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 4)
+You: HP 63/78  Block 6  Energy 2  [Dexterity 1]
+Enemies:
+ 1. Drowned Warden  HP 60/88  Block 4  [Thorns 2]  next: Smash · attacks 15
+Hand:
+ 1. Shutter [1] skill: Gain 6 Block.
+ 2. Rekindle [1] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
+ 3. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 12, discard 2, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Shutter.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 63/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 4)
+You: HP 63/78  Block 12  Energy 1  [Dexterity 1]
+Enemies:
+ 1. Drowned Warden  HP 60/88  Block 4  [Thorns 2]  next: Smash · attacks 15
+Hand:
+ 1. Rekindle [1] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
+ 2. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 12, discard 3, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Rekindle.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 63/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 4)
+You: HP 63/78  Block 18  Energy 0  [Dexterity 1]
+Enemies:
+ 1. Drowned Warden  HP 60/88  Block 4  [Thorns 2]  next: Smash · attacks 15
+Hand:
+ 1. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 12, discard 4, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Singe.
+  Drowned Warden takes 2 damage (4 blocked).
+  You take 0 damage (2 blocked).
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 63/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 4)
+You: HP 63/78  Block 16  Energy 0  [Dexterity 1]
+Enemies:
+ 1. Drowned Warden  HP 58/88  [Thorns 2]  next: Smash · attacks 15
+Hand:
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 12, discard 5, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> end
+  Drowned Warden uses Smash.
+  You take 0 damage (15 blocked).
+  -- Turn 5 --
+  You: +1 First Light.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 63/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 5)
+You: HP 63/78  Block 0  Energy 2  [Dexterity 1, First Light 1]
+Enemies:
+ 1. Drowned Warden  HP 58/88  [Thorns 2]  next: Guard · blocks 10 · buffs itself (+1 Thorns)
+Hand:
+ 1. Shutter [0] skill: Gain 6 Block.
+ 2. Kindling [0] skill: Gain 1 Energized. Draw 1.
+ 3. Fan Flame [1] power: Gain 2 Strength.
+ 4. Shutter [0] skill: Gain 6 Block.
+ 5. Flicker [0] attack: Deal 2 damage 3 times. Gain 4 Block.  [damage vs 1: 2x3]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 7, discard 5, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You: -1 First Light.
+  You play Shutter.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 63/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 5)
+You: HP 63/78  Block 6  Energy 2  [Dexterity 1]
+Enemies:
+ 1. Drowned Warden  HP 58/88  [Thorns 2]  next: Guard · blocks 10 · buffs itself (+1 Thorns)
+Hand:
+ 1. Kindling [0] skill: Gain 1 Energized. Draw 1.
+ 2. Fan Flame [2] power: Gain 2 Strength.
+ 3. Shutter [1] skill: Gain 6 Block.
+ 4. Flicker [1] attack: Deal 2 damage 3 times. Gain 4 Block.  [damage vs 1: 2x3]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 7, discard 6, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Kindling.
+  You: +1 Energized.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 63/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 5)
+You: HP 63/78  Block 6  Energy 2  [Dexterity 1, Energized 1]
+Enemies:
+ 1. Drowned Warden  HP 58/88  [Thorns 2]  next: Guard · blocks 10 · buffs itself (+1 Thorns)
+Hand:
+ 1. Fan Flame [2] power: Gain 2 Strength.
+ 2. Shutter [1] skill: Gain 6 Block.
+ 3. Flicker [1] attack: Deal 2 damage 3 times. Gain 4 Block.  [damage vs 1: 2x3]  (target)
+ 4. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 1: 4]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 6, discard 7, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Fan Flame.
+  You: +2 Strength.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 63/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 5)
+You: HP 63/78  Block 6  Energy 0  [Strength 2, Dexterity 1, Energized 1]
+Enemies:
+ 1. Drowned Warden  HP 58/88  [Thorns 2]  next: Guard · blocks 10 · buffs itself (+1 Thorns)
+Hand:
+ 1. Shutter [1] skill: Gain 6 Block.  (can't play)
+ 2. Flicker [1] attack: Deal 4 damage 3 times. Gain 4 Block.  [damage vs 1: 4x3]  (target, can't play)
+ 3. Flare [0] attack: Deal 6 damage. Gain 1 Energy.  [damage vs 1: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 6, discard 7, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 3 1
+  You play Flare.
+  Drowned Warden takes 6 damage.
+  You take 0 damage (2 blocked).
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 63/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 5)
+You: HP 63/78  Block 4  Energy 1  [Strength 2, Dexterity 1, Energized 1]
+Enemies:
+ 1. Drowned Warden  HP 52/88  [Thorns 2]  next: Guard · blocks 10 · buffs itself (+1 Thorns)
+Hand:
+ 1. Shutter [1] skill: Gain 6 Block.
+ 2. Flicker [1] attack: Deal 4 damage 3 times. Gain 4 Block.  [damage vs 1: 4x3]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 6, discard 8, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Shutter.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 63/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 5)
+You: HP 63/78  Block 10  Energy 0  [Strength 2, Dexterity 1, Energized 1]
+Enemies:
+ 1. Drowned Warden  HP 52/88  [Thorns 2]  next: Guard · blocks 10 · buffs itself (+1 Thorns)
+Hand:
+ 1. Flicker [1] attack: Deal 4 damage 3 times. Gain 4 Block.  [damage vs 1: 4x3]  (target, can't play)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 6, discard 9, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> end
+  You discard Flicker.
+  Drowned Warden uses Guard.
+  Drowned Warden gains 10 Block.
+  Drowned Warden: +1 Thorns.
+  -- Turn 6 --
+  You: -1 Energized.
+  You: +1 First Light.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 63/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 6)
+You: HP 63/78  Block 0  Energy 3  [Strength 2, Dexterity 1, First Light 1]
+Enemies:
+ 1. Drowned Warden  HP 52/88  Block 10  [Thorns 3]  next: Smash · attacks 15
+Hand:
+ 1. Singe [0] attack: Deal 8 damage.  [damage vs 1: 8]  (target)
+ 2. Singe [0] attack: Deal 8 damage.  [damage vs 1: 8]  (target)
+ 3. Singe [0] attack: Deal 8 damage.  [damage vs 1: 8]  (target)
+ 4. Wildfire [X] attack: X times: Deal 4 damage to ALL enemies.
+ 5. Shutter [0] skill: Gain 6 Block.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 1, discard 10, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You: -1 First Light.
+  You play Singe.
+  Drowned Warden takes 0 damage (8 blocked).
+  You take 3 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 60/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 6)
+You: HP 60/78  Block 0  Energy 3  [Strength 2, Dexterity 1]
+Enemies:
+ 1. Drowned Warden  HP 52/88  Block 2  [Thorns 3]  next: Smash · attacks 15
+Hand:
+ 1. Singe [1] attack: Deal 8 damage.  [damage vs 1: 8]  (target)
+ 2. Singe [1] attack: Deal 8 damage.  [damage vs 1: 8]  (target)
+ 3. Wildfire [X] attack: X times: Deal 4 damage to ALL enemies.
+ 4. Shutter [1] skill: Gain 6 Block.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 1, discard 11, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Singe.
+  Drowned Warden takes 6 damage (2 blocked).
+  You take 3 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 57/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 6)
+You: HP 57/78  Block 0  Energy 2  [Strength 2, Dexterity 1]
+Enemies:
+ 1. Drowned Warden  HP 46/88  [Thorns 3]  next: Smash · attacks 15
+Hand:
+ 1. Singe [1] attack: Deal 8 damage.  [damage vs 1: 8]  (target)
+ 2. Wildfire [X] attack: X times: Deal 4 damage to ALL enemies.
+ 3. Shutter [1] skill: Gain 6 Block.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 1, discard 12, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Singe.
+  Drowned Warden takes 8 damage.
+  You take 3 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 54/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 6)
+You: HP 54/78  Block 0  Energy 1  [Strength 2, Dexterity 1]
+Enemies:
+ 1. Drowned Warden  HP 38/88  [Thorns 3]  next: Smash · attacks 15
+Hand:
+ 1. Wildfire [X] attack: X times: Deal 4 damage to ALL enemies.
+ 2. Shutter [1] skill: Gain 6 Block.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 1, discard 13, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Wildfire.
+  Drowned Warden takes 4 damage.
+  You take 3 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 51/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 6)
+You: HP 51/78  Block 0  Energy 0  [Strength 2, Dexterity 1]
+Enemies:
+ 1. Drowned Warden  HP 34/88  [Thorns 3]  next: Smash · attacks 15
+Hand:
+ 1. Shutter [1] skill: Gain 6 Block.  (can't play)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 1, discard 14, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> end
+  You discard Shutter.
+  Drowned Warden uses Smash.
+  You take 15 damage.
+  -- Turn 7 --
+  You: +1 First Light.
+  The discard pile is shuffled into your draw pile.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 36/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 7)
+You: HP 36/78  Block 0  Energy 2  [Strength 2, Dexterity 1, First Light 1]
+Enemies:
+ 1. Drowned Warden  HP 34/88  [Thorns 3]  next: Guard · blocks 10 · buffs itself (+1 Thorns)
+Hand:
+ 1. Final Wick [3] attack: Deal 38 damage. Costs 1 less for each card played this turn.  [damage vs 1: 38]  (target, can't play)
+ 2. Kindling [0] skill: Gain 1 Energized. Draw 1.
+ 3. Singe [0] attack: Deal 8 damage.  [damage vs 1: 8]  (target)
+ 4. Shutter [0] skill: Gain 6 Block.
+ 5. Wildfire [X] attack: X times: Deal 4 damage to ALL enemies.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 11, discard 0, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 2 1
+  You: -1 First Light.
+  You play Kindling.
+  You: +1 Energized.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 36/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 7)
+You: HP 36/78  Block 0  Energy 2  [Strength 2, Dexterity 1, Energized 1]
+Enemies:
+ 1. Drowned Warden  HP 34/88  [Thorns 3]  next: Guard · blocks 10 · buffs itself (+1 Thorns)
+Hand:
+ 1. Final Wick [3] attack: Deal 38 damage. Costs 1 less for each card played this turn.  [damage vs 1: 38]  (target, can't play)
+ 2. Singe [1] attack: Deal 8 damage.  [damage vs 1: 8]  (target)
+ 3. Shutter [1] skill: Gain 6 Block.
+ 4. Wildfire [X] attack: X times: Deal 4 damage to ALL enemies.
+ 5. Flicker [1] attack: Deal 4 damage 3 times. Gain 4 Block.  [damage vs 1: 4x3]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 10, discard 1, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 2 1
+  You play Singe.
+  Drowned Warden takes 8 damage.
+  You take 3 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 33/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 7)
+You: HP 33/78  Block 0  Energy 1  [Strength 2, Dexterity 1, Energized 1]
+Enemies:
+ 1. Drowned Warden  HP 26/88  [Thorns 3]  next: Guard · blocks 10 · buffs itself (+1 Thorns)
+Hand:
+ 1. Final Wick [2] attack: Deal 38 damage. Costs 1 less for each card played this turn.  [damage vs 1: 38]  (target, can't play)
+ 2. Shutter [1] skill: Gain 6 Block.
+ 3. Wildfire [X] attack: X times: Deal 4 damage to ALL enemies.
+ 4. Flicker [1] attack: Deal 4 damage 3 times. Gain 4 Block.  [damage vs 1: 4x3]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 10, discard 2, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 2 1
+  You play Shutter.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 33/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 7)
+You: HP 33/78  Block 6  Energy 0  [Strength 2, Dexterity 1, Energized 1]
+Enemies:
+ 1. Drowned Warden  HP 26/88  [Thorns 3]  next: Guard · blocks 10 · buffs itself (+1 Thorns)
+Hand:
+ 1. Final Wick [1] attack: Deal 38 damage. Costs 1 less for each card played this turn.  [damage vs 1: 38]  (target, can't play)
+ 2. Wildfire [X] attack: X times: Deal 4 damage to ALL enemies.
+ 3. Flicker [1] attack: Deal 4 damage 3 times. Gain 4 Block.  [damage vs 1: 4x3]  (target, can't play)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 10, discard 3, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 2 1
+  You play Wildfire.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 33/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 7)
+You: HP 33/78  Block 6  Energy 0  [Strength 2, Dexterity 1, Energized 1]
+Enemies:
+ 1. Drowned Warden  HP 26/88  [Thorns 3]  next: Guard · blocks 10 · buffs itself (+1 Thorns)
+Hand:
+ 1. Final Wick [0] attack: Deal 38 damage. Costs 1 less for each card played this turn.  [damage vs 1: 38]  (target)
+ 2. Flicker [1] attack: Deal 4 damage 3 times. Gain 4 Block.  [damage vs 1: 4x3]  (target, can't play)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 10, discard 4, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Final Wick.
+  Drowned Warden takes 26 damage.
+  Drowned Warden dies.
+  You take 0 damage (3 blocked).
+  Victory!
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 33/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+The Drowned Warden (turn 7)
+You: HP 33/78  Block 3  Energy 0  [Strength 2, Dexterity 1, Energized 1]
+Enemies:
+Hand:
+ 1. Flicker [1] attack: Deal 4 damage 3 times. Gain 4 Block.  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+Piles: draw 10, discard 5, exhausted 1
+VICTORY. Do: continue
+> continue
+== Rewards  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 33/78 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger · incense: [Hex Incense | - | -]
+ 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 2.  Grace Incense — Burn: gain 3 Dexterity for this combat.
+ 3.  Relic: Heartwood — Upon pickup, gain 7 max HP.
+      Heartwood: Upon pickup, gain 7 max HP.
+ 4. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 3
+== Rewards  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 40/85 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood · incense: [Hex Incense | - | -]
+ 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 2.  Grace Incense — Burn: gain 3 Dexterity for this combat.
+ 3. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 2
+== Rewards  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 40/85 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood · incense: [Hex Incense | Grace Incense | -]
+ 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 1
+== Rewards  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 40/85 · 18 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood · incense: [Hex Incense | Grace Incense | -]
+ 1. Cinder Pass+  [0] — Gain 5 Block. Your next card costs 3 less.
+ 2. Flicker  [1] — Deal 2 damage 3 times. Gain 3 Block.
+ 3. Lamp Swing+  [3] — Deal 23 damage. Gain 10 Block.
+ 4. Back — Close this without taking a card.
+Do: choose N, deck, relics
+> choose 1
+== Map  The Keeper · seed 5MNP-2XYZ · act 1 floor 5 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood · incense: [Hex Incense | Grace Incense | -]
+Choose where to go next:
+ 1. Treasure  (floor 6)  leads to: Rest
+Do: node N, map, deck
+> node 1
+== Rewards  The Keeper · seed 5MNP-2XYZ · act 1 floor 6 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood · incense: [Hex Incense | Grace Incense | -]
+ 1.  Relic: Quiet Bell — When your discard pile is reshuffled, gain 4 Block.
+      Quiet Bell: When your discard pile is reshuffled, gain 4 Block.
+ 2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 1
+== Map  The Keeper · seed 5MNP-2XYZ · act 1 floor 6 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+Choose where to go next:
+ 1. Rest  (floor 7)  leads to: Boss
+Do: node N, map, deck
+> node 1
+== Rest  The Keeper · seed 5MNP-2XYZ · act 1 floor 7 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+ 1.  Rest — Heal 29 HP (40 / 85).
+ 2.  Upgrade a card — Improve a card in your deck for the rest of the run.
+ 3. Leave — Move on without doing anything.
+Do: choose N, deck, relics
+> choose leave
+== Map  The Keeper · seed 5MNP-2XYZ · act 1 floor 7 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+Choose where to go next:
+ 1. Boss  (floor 8)
+Do: node N, map, deck
+> node 1
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 1)
+You: HP 40/85  Block 0  Energy 2  [Dexterity 1, First Light 1]
+Enemies:
+ 1. Bog Wisp A  HP 10/10  next: Flicker · blocks 6
+ 2. The Lampwright  HP 111/111  next: Snuff · attacks 8 · debuffs you (+1 Weak)
+ 3. Bog Wisp B  HP 11/11  next: Zap · attacks 4
+Hand:
+ 1. Trim Wick [0] skill: Gain 4 Block. Gain 1 Energy. Exhaust.
+ 2. Shutter [0] skill: Gain 6 Block.
+ 3. Flicker [0] attack: Deal 2 damage 3 times. Gain 4 Block.  [damage vs 1: 2x3, 2: 2x3, 3: 2x3]  (target)
+ 4. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 5. Cinder Pass+ [0] skill: Gain 6 Block. Your next card costs 3 less.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 14, discard 0, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You: -1 First Light.
+  You play Trim Wick.
+  You gain 4 Block.
+  Trim Wick is exhausted.
+  Ash Ledger glows.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 1)
+You: HP 40/85  Block 4  Energy 3  [Dexterity 1]
+Enemies:
+ 1. Bog Wisp A  HP 10/10  next: Flicker · blocks 6
+ 2. The Lampwright  HP 111/111  next: Snuff · attacks 8 · debuffs you (+1 Weak)
+ 3. Bog Wisp B  HP 11/11  next: Zap · attacks 4
+Hand:
+ 1. Shutter [0] skill: Gain 6 Block.
+ 2. Flicker [1] attack: Deal 2 damage 3 times. Gain 4 Block.  [damage vs 1: 2x3, 2: 2x3, 3: 2x3]  (target)
+ 3. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 4. Cinder Pass+ [0] skill: Gain 6 Block. Your next card costs 3 less.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 14, discard 0, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Shutter.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 1)
+You: HP 40/85  Block 10  Energy 3  [Dexterity 1]
+Enemies:
+ 1. Bog Wisp A  HP 10/10  next: Flicker · blocks 6
+ 2. The Lampwright  HP 111/111  next: Snuff · attacks 8 · debuffs you (+1 Weak)
+ 3. Bog Wisp B  HP 11/11  next: Zap · attacks 4
+Hand:
+ 1. Flicker [1] attack: Deal 2 damage 3 times. Gain 4 Block.  [damage vs 1: 2x3, 2: 2x3, 3: 2x3]  (target)
+ 2. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 3. Cinder Pass+ [0] skill: Gain 6 Block. Your next card costs 3 less.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 14, discard 1, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Flicker.
+  Bog Wisp A takes 2 damage.
+  Bog Wisp A takes 2 damage.
+  Bog Wisp A takes 2 damage.
+  You gain 4 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 1)
+You: HP 40/85  Block 14  Energy 2  [Dexterity 1]
+Enemies:
+ 1. Bog Wisp A  HP 4/10  next: Flicker · blocks 6
+ 2. The Lampwright  HP 111/111  next: Snuff · attacks 8 · debuffs you (+1 Weak)
+ 3. Bog Wisp B  HP 11/11  next: Zap · attacks 4
+Hand:
+ 1. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 2. Cinder Pass+ [0] skill: Gain 6 Block. Your next card costs 3 less.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 14, discard 2, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 1
+  You play Singe.
+  Bog Wisp A takes 4 damage.
+  Bog Wisp A dies.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 1)
+You: HP 40/85  Block 14  Energy 1  [Dexterity 1]
+Enemies:
+ 2. The Lampwright  HP 111/111  next: Snuff · attacks 8 · debuffs you (+1 Weak)
+ 3. Bog Wisp B  HP 11/11  next: Zap · attacks 4
+Hand:
+ 1. Cinder Pass+ [0] skill: Gain 6 Block. Your next card costs 3 less.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 14, discard 3, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Cinder Pass+.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 1)
+You: HP 40/85  Block 20  Energy 1  [Dexterity 1]
+Enemies:
+ 2. The Lampwright  HP 111/111  next: Snuff · attacks 8 · debuffs you (+1 Weak)
+ 3. Bog Wisp B  HP 11/11  next: Zap · attacks 4
+Hand:
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 14, discard 4, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> end
+  The Lampwright uses Snuff.
+  You take 0 damage (8 blocked).
+  You: +1 Weak.
+  Bog Wisp B uses Zap.
+  You take 0 damage (4 blocked).
+  -- Turn 2 --
+  You: +1 First Light.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 2)
+You: HP 40/85  Block 0  Energy 2  [Dexterity 1, Weak 1, First Light 1]
+Enemies:
+ 2. The Lampwright  HP 111/111  next: Oil Slick · blocks 8 · debuffs you (+1 Frail)
+ 3. Bog Wisp B  HP 11/11  next: Zap · attacks 4
+Hand:
+ 1. Shutter [0] skill: Gain 6 Block.
+ 2. Rekindle [0] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
+ 3. Shutter [0] skill: Gain 6 Block.
+ 4. Wildfire [X] attack: X times: Deal 1 damage to ALL enemies.
+ 5. Singe [0] attack: Deal 4 damage.  [damage vs 2: 4, 3: 4]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 9, discard 4, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You: -1 First Light.
+  You play Shutter.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 2)
+You: HP 40/85  Block 6  Energy 2  [Dexterity 1, Weak 1]
+Enemies:
+ 2. The Lampwright  HP 111/111  next: Oil Slick · blocks 8 · debuffs you (+1 Frail)
+ 3. Bog Wisp B  HP 11/11  next: Zap · attacks 4
+Hand:
+ 1. Rekindle [1] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
+ 2. Shutter [1] skill: Gain 6 Block.
+ 3. Wildfire [X] attack: X times: Deal 1 damage to ALL enemies.
+ 4. Singe [1] attack: Deal 4 damage.  [damage vs 2: 4, 3: 4]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 9, discard 5, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Rekindle.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 2)
+You: HP 40/85  Block 12  Energy 1  [Dexterity 1, Weak 1]
+Enemies:
+ 2. The Lampwright  HP 111/111  next: Oil Slick · blocks 8 · debuffs you (+1 Frail)
+ 3. Bog Wisp B  HP 11/11  next: Zap · attacks 4
+Hand:
+ 1. Shutter [0] skill: Gain 6 Block.
+ 2. Wildfire [X] attack: X times: Deal 1 damage to ALL enemies.
+ 3. Singe [1] attack: Deal 4 damage.  [damage vs 2: 4, 3: 4]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 9, discard 6, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Shutter.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 2)
+You: HP 40/85  Block 18  Energy 1  [Dexterity 1, Weak 1]
+Enemies:
+ 2. The Lampwright  HP 111/111  next: Oil Slick · blocks 8 · debuffs you (+1 Frail)
+ 3. Bog Wisp B  HP 11/11  next: Zap · attacks 4
+Hand:
+ 1. Wildfire [X] attack: X times: Deal 1 damage to ALL enemies.
+ 2. Singe [1] attack: Deal 4 damage.  [damage vs 2: 4, 3: 4]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 9, discard 7, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Wildfire.
+  The Lampwright takes 1 damage.
+  Bog Wisp B takes 1 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 2)
+You: HP 40/85  Block 18  Energy 0  [Dexterity 1, Weak 1]
+Enemies:
+ 2. The Lampwright  HP 110/111  next: Oil Slick · blocks 8 · debuffs you (+1 Frail)
+ 3. Bog Wisp B  HP 10/11  next: Zap · attacks 4
+Hand:
+ 1. Singe [1] attack: Deal 4 damage.  [damage vs 2: 4, 3: 4]  (target, can't play)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 9, discard 8, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> end
+  You discard Singe.
+  The Lampwright uses Oil Slick.
+  The Lampwright gains 8 Block.
+  You: +1 Frail.
+  Bog Wisp B uses Zap.
+  You take 0 damage (4 blocked).
+  You: -1 Weak.
+  -- Turn 3 --
+  You: +1 First Light.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 3)
+You: HP 40/85  Block 0  Energy 2  [Dexterity 1, Frail 1, First Light 1]
+Enemies:
+ 2. The Lampwright  HP 110/111  Block 8  next: Snuff · attacks 8 · debuffs you (+1 Weak)
+ 3. Bog Wisp B  HP 10/11  next: Flicker · blocks 6
+Hand:
+ 1. Kindling [0] skill: Gain 1 Energized. Draw 1.
+ 2. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+ 3. Final Wick [3] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 2: 36, 3: 36]  (target, can't play)
+ 4. Shutter [0] skill: Gain 4 Block.
+ 5. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 2: 4, 3: 4]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 4, discard 9, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You: -1 First Light.
+  You play Kindling.
+  You: +1 Energized.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 3)
+You: HP 40/85  Block 0  Energy 2  [Dexterity 1, Energized 1, Frail 1]
+Enemies:
+ 2. The Lampwright  HP 110/111  Block 8  next: Snuff · attacks 8 · debuffs you (+1 Weak)
+ 3. Bog Wisp B  HP 10/11  next: Flicker · blocks 6
+Hand:
+ 1. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+ 2. Final Wick [3] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 2: 36, 3: 36]  (target, can't play)
+ 3. Shutter [1] skill: Gain 4 Block.
+ 4. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 2: 4, 3: 4]  (target)
+ 5. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 3, discard 10, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Singe.
+  The Lampwright takes 0 damage (6 blocked).
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 3)
+You: HP 40/85  Block 0  Energy 1  [Dexterity 1, Energized 1, Frail 1]
+Enemies:
+ 2. The Lampwright  HP 110/111  Block 2  next: Snuff · attacks 8 · debuffs you (+1 Weak)
+ 3. Bog Wisp B  HP 10/11  next: Flicker · blocks 6
+Hand:
+ 1. Final Wick [2] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 2: 36, 3: 36]  (target, can't play)
+ 2. Shutter [1] skill: Gain 4 Block.
+ 3. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 2: 4, 3: 4]  (target)
+ 4. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 3, discard 11, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 2 2
+  You play Shutter.
+  You gain 4 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 3)
+You: HP 40/85  Block 4  Energy 0  [Dexterity 1, Energized 1, Frail 1]
+Enemies:
+ 2. The Lampwright  HP 110/111  Block 2  next: Snuff · attacks 8 · debuffs you (+1 Weak)
+ 3. Bog Wisp B  HP 10/11  next: Flicker · blocks 6
+Hand:
+ 1. Final Wick [1] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 2: 36, 3: 36]  (target, can't play)
+ 2. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 2: 4, 3: 4]  (target)
+ 3. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target, can't play)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 3, discard 12, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 2 2
+  You play Flare.
+  The Lampwright takes 2 damage (2 blocked).
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 3)
+You: HP 40/85  Block 4  Energy 1  [Dexterity 1, Energized 1, Frail 1]
+Enemies:
+ 2. The Lampwright  HP 108/111  next: Snuff · attacks 8 · debuffs you (+1 Weak)
+ 3. Bog Wisp B  HP 10/11  next: Flicker · blocks 6
+Hand:
+ 1. Final Wick [0] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 2: 36, 3: 36]  (target)
+ 2. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 3, discard 13, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Final Wick.
+  The Lampwright takes 36 damage.
+  The Lampwright enters phase 2!
+  The Lampwright: +2 Strength.
+  ! enemy intents changed, read them again: 2. The Lampwright Snuff · attacks 10 · debuffs you (+1 Weak)
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 3)
+You: HP 40/85  Block 4  Energy 1  [Dexterity 1, Energized 1, Frail 1]
+Enemies:
+ 2. The Lampwright  HP 72/111  [Strength 2]  next: Snuff · attacks 10 · debuffs you (+1 Weak)
+ 3. Bog Wisp B  HP 10/11  next: Flicker · blocks 6
+Hand:
+ 1. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 3, discard 14, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Singe.
+  The Lampwright takes 6 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 40/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 3)
+You: HP 40/85  Block 4  Energy 0  [Dexterity 1, Energized 1, Frail 1]
+Enemies:
+ 2. The Lampwright  HP 66/111  [Strength 2]  next: Snuff · attacks 10 · debuffs you (+1 Weak)
+ 3. Bog Wisp B  HP 10/11  next: Flicker · blocks 6
+Hand:
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 3, discard 15, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> end
+  The Lampwright uses Snuff.
+  You take 6 damage (4 blocked).
+  You: +1 Weak.
+  Bog Wisp B uses Flicker.
+  Bog Wisp B gains 6 Block.
+  You: -1 Frail.
+  -- Turn 4 --
+  You: -1 Energized.
+  You: +1 First Light.
+  The discard pile is shuffled into your draw pile.
+  Quiet Bell glows.
+  You gain 5 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 34/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 4)
+You: HP 34/85  Block 5  Energy 3  [Dexterity 1, Weak 1, First Light 1]
+Enemies:
+ 2. The Lampwright  HP 66/111  [Strength 2]  next: Blaze · attacks 18 · debuffs you (2 Burn into your discard)
+ 3. Bog Wisp B  HP 10/11  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Shutter [0] skill: Gain 6 Block.
+ 2. Fan Flame [1] power: Gain 2 Strength.
+ 3. Singe [0] attack: Deal 4 damage.  [damage vs 2: 4, 3: 4]  (target)
+ 4. Flicker [0] attack: Deal 1 damage 3 times. Gain 4 Block.  [damage vs 2: 1x3, 3: 1x3]  (target)
+ 5. Shutter [0] skill: Gain 6 Block.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 13, discard 0, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You: -1 First Light.
+  You play Shutter.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 34/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 4)
+You: HP 34/85  Block 11  Energy 3  [Dexterity 1, Weak 1]
+Enemies:
+ 2. The Lampwright  HP 66/111  [Strength 2]  next: Blaze · attacks 18 · debuffs you (2 Burn into your discard)
+ 3. Bog Wisp B  HP 10/11  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Fan Flame [2] power: Gain 2 Strength.
+ 2. Singe [1] attack: Deal 4 damage.  [damage vs 2: 4, 3: 4]  (target)
+ 3. Flicker [1] attack: Deal 1 damage 3 times. Gain 4 Block.  [damage vs 2: 1x3, 3: 1x3]  (target)
+ 4. Shutter [1] skill: Gain 6 Block.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 13, discard 1, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Fan Flame.
+  You: +2 Strength.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 34/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 4)
+You: HP 34/85  Block 11  Energy 1  [Strength 2, Dexterity 1, Weak 1]
+Enemies:
+ 2. The Lampwright  HP 66/111  [Strength 2]  next: Blaze · attacks 18 · debuffs you (2 Burn into your discard)
+ 3. Bog Wisp B  HP 10/11  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+ 2. Flicker [1] attack: Deal 3 damage 3 times. Gain 4 Block.  [damage vs 2: 3x3, 3: 3x3]  (target)
+ 3. Shutter [1] skill: Gain 6 Block.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 13, discard 1, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Singe.
+  The Lampwright takes 6 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 34/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 4)
+You: HP 34/85  Block 11  Energy 0  [Strength 2, Dexterity 1, Weak 1]
+Enemies:
+ 2. The Lampwright  HP 60/111  [Strength 2]  next: Blaze · attacks 18 · debuffs you (2 Burn into your discard)
+ 3. Bog Wisp B  HP 10/11  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Flicker [1] attack: Deal 3 damage 3 times. Gain 4 Block.  [damage vs 2: 3x3, 3: 3x3]  (target, can't play)
+ 2. Shutter [1] skill: Gain 6 Block.  (can't play)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 13, discard 2, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> end
+  You discard Flicker.
+  You discard Shutter.
+  The Lampwright uses Blaze.
+  You take 7 damage (11 blocked).
+  Burn is created.
+  Burn is created.
+  Bog Wisp B uses Zap.
+  You take 4 damage.
+  You: -1 Weak.
+  -- Turn 5 --
+  You: +1 First Light.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 23/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 5)
+You: HP 23/85  Block 0  Energy 2  [Strength 2, Dexterity 1, First Light 1]
+Enemies:
+ 2. The Lampwright  HP 60/111  [Strength 2]  next: Flare · attacks 8x3
+ 3. Bog Wisp B  HP 10/11  next: Zap · attacks 4
+Hand:
+ 1. Singe [0] attack: Deal 8 damage.  [damage vs 2: 8, 3: 8]  (target)
+ 2. Wildfire [X] attack: X times: Deal 4 damage to ALL enemies.
+ 3. Cinder Pass+ [0] skill: Gain 6 Block. Your next card costs 3 less.
+ 4. Shutter [0] skill: Gain 6 Block.
+ 5. Flare [0] attack: Deal 6 damage. Gain 1 Energy.  [damage vs 2: 6, 3: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 8, discard 6, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You: -1 First Light.
+  You play Singe.
+  The Lampwright takes 8 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 23/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 5)
+You: HP 23/85  Block 0  Energy 2  [Strength 2, Dexterity 1]
+Enemies:
+ 2. The Lampwright  HP 52/111  [Strength 2]  next: Flare · attacks 8x3
+ 3. Bog Wisp B  HP 10/11  next: Zap · attacks 4
+Hand:
+ 1. Wildfire [X] attack: X times: Deal 4 damage to ALL enemies.
+ 2. Cinder Pass+ [0] skill: Gain 6 Block. Your next card costs 3 less.
+ 3. Shutter [1] skill: Gain 6 Block.
+ 4. Flare [0] attack: Deal 6 damage. Gain 1 Energy.  [damage vs 2: 6, 3: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 8, discard 7, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Wildfire.
+  The Lampwright takes 4 damage.
+  Bog Wisp B takes 4 damage.
+  The Lampwright takes 4 damage.
+  Bog Wisp B takes 4 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 23/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 5)
+You: HP 23/85  Block 0  Energy 0  [Strength 2, Dexterity 1]
+Enemies:
+ 2. The Lampwright  HP 44/111  [Strength 2]  next: Flare · attacks 8x3
+ 3. Bog Wisp B  HP 2/11  next: Zap · attacks 4
+Hand:
+ 1. Cinder Pass+ [0] skill: Gain 6 Block. Your next card costs 3 less.
+ 2. Shutter [1] skill: Gain 6 Block.  (can't play)
+ 3. Flare [0] attack: Deal 6 damage. Gain 1 Energy.  [damage vs 2: 6, 3: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 8, discard 8, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Cinder Pass+.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 23/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 5)
+You: HP 23/85  Block 6  Energy 0  [Strength 2, Dexterity 1]
+Enemies:
+ 2. The Lampwright  HP 44/111  [Strength 2]  next: Flare · attacks 8x3
+ 3. Bog Wisp B  HP 2/11  next: Zap · attacks 4
+Hand:
+ 1. Shutter [0] skill: Gain 6 Block.
+ 2. Flare [0] attack: Deal 6 damage. Gain 1 Energy.  [damage vs 2: 6, 3: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 8, discard 9, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Shutter.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 23/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 5)
+You: HP 23/85  Block 12  Energy 0  [Strength 2, Dexterity 1]
+Enemies:
+ 2. The Lampwright  HP 44/111  [Strength 2]  next: Flare · attacks 8x3
+ 3. Bog Wisp B  HP 2/11  next: Zap · attacks 4
+Hand:
+ 1. Flare [0] attack: Deal 6 damage. Gain 1 Energy.  [damage vs 2: 6, 3: 6]  (target)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 8, discard 10, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Flare.
+  The Lampwright takes 6 damage.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 23/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 5)
+You: HP 23/85  Block 12  Energy 1  [Strength 2, Dexterity 1]
+Enemies:
+ 2. The Lampwright  HP 38/111  [Strength 2]  next: Flare · attacks 8x3
+ 3. Bog Wisp B  HP 2/11  next: Zap · attacks 4
+Hand:
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 8, discard 11, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> end
+  The Lampwright uses Flare.
+  You take 0 damage (8 blocked).
+  You take 4 damage (4 blocked).
+  You take 8 damage.
+  Bog Wisp B uses Zap.
+  You take 4 damage.
+  -- Turn 6 --
+  You: +1 First Light.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 7/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 6)
+You: HP 7/85  Block 0  Energy 2  [Strength 2, Dexterity 1, First Light 1]
+Enemies:
+ 2. The Lampwright  HP 38/111  [Strength 2]  next: Snuff · attacks 10 · debuffs you (+1 Weak)
+ 3. Bog Wisp B  HP 2/11  next: Flicker · blocks 6
+Hand:
+ 1. Rekindle [0] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
+ 2. Final Wick [3] attack: Deal 38 damage. Costs 1 less for each card played this turn.  [damage vs 2: 38, 3: 38]  (target, can't play)
+ 3. Singe [0] attack: Deal 8 damage.  [damage vs 2: 8, 3: 8]  (target)
+ 4. Shutter [0] skill: Gain 6 Block.
+ 5. Shutter [0] skill: Gain 6 Block.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 3, discard 11, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You: -1 First Light.
+  You play Rekindle.
+  You gain 6 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 7/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 6)
+You: HP 7/85  Block 6  Energy 2  [Strength 2, Dexterity 1]
+Enemies:
+ 2. The Lampwright  HP 38/111  [Strength 2]  next: Snuff · attacks 10 · debuffs you (+1 Weak)
+ 3. Bog Wisp B  HP 2/11  next: Flicker · blocks 6
+Hand:
+ 1. Final Wick [2] attack: Deal 38 damage. Costs 1 less for each card played this turn.  [damage vs 2: 38, 3: 38]  (target)
+ 2. Singe [1] attack: Deal 8 damage.  [damage vs 2: 8, 3: 8]  (target)
+ 3. Shutter [1] skill: Gain 6 Block.
+ 4. Shutter [1] skill: Gain 6 Block.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 3, discard 12, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 2
+  You play Final Wick.
+  The Lampwright takes 38 damage.
+  The Lampwright dies.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 7/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 6)
+You: HP 7/85  Block 6  Energy 0  [Strength 2, Dexterity 1]
+Enemies:
+ 3. Bog Wisp B  HP 2/11  next: Flicker · blocks 6
+Hand:
+ 1. Singe [1] attack: Deal 8 damage.  [damage vs 3: 8]  (target, can't play)
+ 2. Shutter [1] skill: Gain 6 Block.  (can't play)
+ 3. Shutter [1] skill: Gain 6 Block.  (can't play)
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 3, discard 13, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> end
+  You discard Singe.
+  You discard Shutter.
+  You discard Shutter.
+  Bog Wisp B uses Flicker.
+  Bog Wisp B gains 6 Block.
+  -- Turn 7 --
+  You: +1 First Light.
+  The discard pile is shuffled into your draw pile.
+  Quiet Bell glows.
+  You gain 5 Block.
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 7/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 7)
+You: HP 7/85  Block 5  Energy 2  [Strength 2, Dexterity 1, First Light 1]
+Enemies:
+ 3. Bog Wisp B  HP 2/11  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Singe [0] attack: Deal 8 damage.  [damage vs 3: 8]  (target)
+ 2. Singe [0] attack: Deal 8 damage.  [damage vs 3: 8]  (target)
+ 3. Kindling [0] skill: Gain 1 Energized. Draw 1.
+ 4. Burn [-] other: Unplayable. End of turn, if in hand: Take 2 damage.  (can't play)
+ 5. Wildfire [X] attack: X times: Deal 4 damage to ALL enemies.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 14, discard 0, exhausted 1
+Do: play H [T], burn S, throw S [T], drop S, end
+> play 1 3
+  You: -1 First Light.
+  You play Singe.
+  Bog Wisp B takes 2 damage (6 blocked).
+  Bog Wisp B dies.
+  Victory!
+== Combat  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 7/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+The Lampwright (turn 7)
+You: HP 7/85  Block 5  Energy 2  [Strength 2, Dexterity 1]
+Enemies:
+Hand:
+ 1. Singe [1] attack: Deal 8 damage.  (target)
+ 2. Kindling [0] skill: Gain 1 Energized. Draw 1.
+ 3. Burn [-] other: Unplayable. End of turn, if in hand: Take 2 damage.
+ 4. Wildfire [X] attack: X times: Deal 4 damage to ALL enemies.
+Incense:
+ 1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
+ 2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
+Piles: draw 14, discard 1, exhausted 1
+VICTORY. Do: continue
+> continue
+== Rewards  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 7/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+ 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 2. Continue — Review unclaimed rewards before leaving this act.
+Do: choose N, deck, relics
+> choose 1
+== Rewards  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 7/85 · 19 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+ 1. Open Flue  [1] — Turn start: a random card in your hand costs 1 less.
+ 2. Final Wick  [4] — Deal 36 damage. Costs 1 less for each card played this turn.
+ 3. Long Night+  [4] — Deal 50 damage. Gain 13 Block. Exhaust.
+ 4. Back — Close this without taking a card.
+Do: choose N, deck, relics
+> choose 1
+== ActComplete  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 7/85 · 20 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+ 1. Onward — Descend to the next act.
+Do: choose N, deck, relics
+> relics
+  Relics (5):
+  Keeper's Lantern: The first card you play each turn costs 1 less.
+  Orrin's Taper: At the start of each combat, gain 1 Dexterity.
+  Ash Ledger: Whenever you exhaust a card, a random card in your hand costs 1 less this turn.
+  Heartwood: Upon pickup, gain 7 max HP.
+  Quiet Bell: When your discard pile is reshuffled, gain 4 Block.
+== ActComplete  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 7/85 · 20 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+ 1. Onward — Descend to the next act.
+Do: choose N, deck, relics
+> choose 1
+== Ancient  The Keeper · seed 5MNP-2XYZ · act 2 · HP 85/85 · 20 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+ 1. [Gift] Crucible — Your Keeper's Lantern becomes Beacon Lantern: The first card you play each turn costs 2 less.
+      Crucible: On pickup, your starter relic becomes its awakened form.
+ 2. [Bargain] Blood Ledger — Whenever an enemy dies, gain 1 Energized. Lose 17 HP.
+      Blood Ledger: Whenever an enemy dies, gain 1 Energized.
+ 3. [Bargain] Brazier Coal — Gain 1 Energy each turn. Lose 8 max HP.
+      Brazier Coal: Gain 1 Energy each turn.
+Do: choose N, deck, relics

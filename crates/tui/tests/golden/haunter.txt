@@ -1,0 +1,1583 @@
+== Ancient  The Haunter · seed 3ABC-DEF4 · act 1 · HP 70/70 · 99 gold · 12 cards · relics: Pale Wick · incense: [- | - | -]
+ 1. [Gift] Pedlar's Coin — Choose 1 of 3 gray cards to add to your deck.
+      Pedlar's Coin: Choose 1 of 3 gray cards to add to your deck.
+ 2. [Bargain] Haggler's Lamp — Shops have 4 gray cards, and gray cards cost 40% less. Lose 5 max HP.
+      Haggler's Lamp: Shops have 4 gray cards, and gray cards cost 40% less.
+ 3. [Bargain] Overfull Satchel — Draw 2 extra cards each turn. Lose 3 HP at the start of each combat.
+      Overfull Satchel: Draw 2 extra cards each turn. Lose 3 HP at the start of each combat.
+Do: choose N, deck, relics
+> help
+  Commands (numbers are as listed; the game is the same every time for the same
+  seed and commands):
+    play H [T]   play hand card H, on enemy T if it needs a target
+    discard H    discard hand card H when asked to
+    end          end your turn
+    continue     leave a finished fight
+    node N       go to map node N
+    choose N     pick option N on any other screen (rewards, shops, rests, events,
+                 the ancient, choosing a card, ...), or in a fight when an incense
+                 offers 3 cards or Borrowed Hand does: take card N (1-3). Quick Play:
+                 N toggles a pool card (up to 3) or takes a shop offer; `choose done`
+                 confirms the pool
+    buy gray N   in a shop, buy its gray card N (same as choose on its line)
+    pick H|S     when a card asks (Etching Needle: hand card H; Second Breath:
+                 incense slot S)
+    burn S       burn the incense in slot S (it works on you, or on everyone it
+                 reaches), in a fight on your turn
+    throw S [T]  throw the incense in slot S at enemy T (or at Mush, if it is aimed
+                 at him), in a fight on your turn
+    drop S       discard the incense in slot S, unused: in a fight on your turn, or
+                 anywhere between fights (the map, a shop, over the rewards)
+  Looking only:
+    deck  relics  incense  piles  map  log [N]  help
+== Ancient  The Haunter · seed 3ABC-DEF4 · act 1 · HP 70/70 · 99 gold · 12 cards · relics: Pale Wick · incense: [- | - | -]
+ 1. [Gift] Pedlar's Coin — Choose 1 of 3 gray cards to add to your deck.
+      Pedlar's Coin: Choose 1 of 3 gray cards to add to your deck.
+ 2. [Bargain] Haggler's Lamp — Shops have 4 gray cards, and gray cards cost 40% less. Lose 5 max HP.
+      Haggler's Lamp: Shops have 4 gray cards, and gray cards cost 40% less.
+ 3. [Bargain] Overfull Satchel — Draw 2 extra cards each turn. Lose 3 HP at the start of each combat.
+      Overfull Satchel: Draw 2 extra cards each turn. Lose 3 HP at the start of each combat.
+Do: choose N, deck, relics
+> choose 2
+== Map  The Haunter · seed 3ABC-DEF4 · act 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Choose where to go next:
+ 1. Fight  (floor 1)  leads to: Fight
+ 2. Fight  (floor 1)  leads to: Fight
+ 3. Fight  (floor 1)  leads to: Fight
+ 4. Fight  (floor 1)  leads to: Fight
+Do: node N, map, deck
+> node 1
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 1)
+You: HP 65/65  Block 0  Energy 3
+Enemies:
+ 1. Rot Hound  HP 30/30  next: Lunge · attacks 3x2
+ 2. Bog Wisp  HP 11/11  next: Zap · attacks 4
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 3. Fade [1] skill: Gain 7 Block. Discard 1.
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 5. Shroud [1] skill: Gain 5 Block.
+ 6. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 7. Shroud [1] skill: Gain 5 Block.
+Piles: draw 5, discard 0, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Shroud.
+  You gain 5 Block.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 1)
+You: HP 65/65  Block 5  Energy 2
+Enemies:
+ 1. Rot Hound  HP 30/30  next: Lunge · attacks 3x2
+ 2. Bog Wisp  HP 11/11  next: Zap · attacks 4
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 2. Fade [1] skill: Gain 7 Block. Discard 1.
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 4. Shroud [1] skill: Gain 5 Block.
+ 5. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 6. Shroud [1] skill: Gain 5 Block.
+Piles: draw 5, discard 1, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Cut.
+  Rot Hound takes 6 damage.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 1)
+You: HP 65/65  Block 5  Energy 1
+Enemies:
+ 1. Rot Hound  HP 24/30  next: Lunge · attacks 3x2
+ 2. Bog Wisp  HP 11/11  next: Zap · attacks 4
+Hand:
+ 1. Fade [1] skill: Gain 7 Block. Discard 1.
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 3. Shroud [1] skill: Gain 5 Block.
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 5. Shroud [1] skill: Gain 5 Block.
+Piles: draw 5, discard 2, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Fade.
+  You gain 7 Block.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 1)
+You: HP 65/65  Block 12  Energy 0
+Enemies:
+ 1. Rot Hound  HP 24/30  next: Lunge · attacks 3x2
+ 2. Bog Wisp  HP 11/11  next: Zap · attacks 4
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 4. Shroud [1] skill: Gain 5 Block.
+Piles: draw 5, discard 3, exhausted 0
+Discard 1 more card(s): discard H
+> discard 1
+  You discard Cut.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 1)
+You: HP 65/65  Block 12  Energy 0
+Enemies:
+ 1. Rot Hound  HP 24/30  next: Lunge · attacks 3x2
+ 2. Bog Wisp  HP 11/11  next: Zap · attacks 4
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.  (can't play)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target, can't play)
+ 3. Shroud [1] skill: Gain 5 Block.  (can't play)
+Piles: draw 5, discard 4, exhausted 0
+Do: play H [T], end
+> end
+  You discard Shroud.
+  You discard Cut.
+  You discard Shroud.
+  Rot Hound uses Lunge.
+  You take 0 damage (3 blocked).
+  You take 0 damage (3 blocked).
+  Bog Wisp uses Zap.
+  You take 0 damage (4 blocked).
+  -- Turn 2 --
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 2)
+You: HP 65/65  Block 0  Energy 3
+Enemies:
+ 1. Rot Hound  HP 24/30  next: Lunge · attacks 3x2
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 2. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 1: 3, 2: 3]  (target)
+ 3. Shroud [1] skill: Gain 5 Block.
+ 4. Shroud [1] skill: Gain 5 Block.
+ 5. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 0, discard 7, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Cut.
+  Rot Hound takes 6 damage.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 2)
+You: HP 65/65  Block 0  Energy 2
+Enemies:
+ 1. Rot Hound  HP 18/30  next: Lunge · attacks 3x2
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 1: 3, 2: 3]  (target)
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Shroud [1] skill: Gain 5 Block.
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 0, discard 8, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Sting.
+  Rot Hound takes 3 damage.
+  Rot Hound: +1 Weak.
+  ! enemy intents moved a little: 1. Rot Hound Lunge · attacks 2x2
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 2)
+You: HP 65/65  Block 0  Energy 2
+Enemies:
+ 1. Rot Hound  HP 15/30  [Weak 1]  next: Lunge · attacks 2x2
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 0, discard 9, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Shroud.
+  You gain 5 Block.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 2)
+You: HP 65/65  Block 5  Energy 1
+Enemies:
+ 1. Rot Hound  HP 15/30  [Weak 1]  next: Lunge · attacks 2x2
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 0, discard 10, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Shroud.
+  You gain 5 Block.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 2)
+You: HP 65/65  Block 10  Energy 0
+Enemies:
+ 1. Rot Hound  HP 15/30  [Weak 1]  next: Lunge · attacks 2x2
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target, can't play)
+Piles: draw 0, discard 11, exhausted 0
+Do: play H [T], end
+> end
+  You discard Cut.
+  Rot Hound uses Lunge.
+  You take 0 damage (2 blocked).
+  You take 0 damage (2 blocked).
+  Bog Wisp uses Flicker.
+  Bog Wisp gains 6 Block.
+  Rot Hound: -1 Weak.
+  -- Turn 3 --
+  The discard pile is shuffled into your draw pile.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 3)
+You: HP 65/65  Block 0  Energy 3
+Enemies:
+ 1. Rot Hound  HP 15/30  next: Lunge · attacks 3x2
+ 2. Bog Wisp  HP 11/11  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.
+ 2. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 1: 3, 2: 3]  (target)
+ 3. Shroud [1] skill: Gain 5 Block.
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 5. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 7, discard 0, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Shroud.
+  You gain 5 Block.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 3)
+You: HP 65/65  Block 5  Energy 2
+Enemies:
+ 1. Rot Hound  HP 15/30  next: Lunge · attacks 3x2
+ 2. Bog Wisp  HP 11/11  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 1: 3, 2: 3]  (target)
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 7, discard 1, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Sting.
+  Rot Hound takes 3 damage.
+  Rot Hound: +1 Weak.
+  ! enemy intents moved a little: 1. Rot Hound Lunge · attacks 2x2
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 3)
+You: HP 65/65  Block 5  Energy 2
+Enemies:
+ 1. Rot Hound  HP 12/30  [Weak 1]  next: Lunge · attacks 2x2
+ 2. Bog Wisp  HP 11/11  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 7, discard 2, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Shroud.
+  You gain 5 Block.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 3)
+You: HP 65/65  Block 10  Energy 1
+Enemies:
+ 1. Rot Hound  HP 12/30  [Weak 1]  next: Lunge · attacks 2x2
+ 2. Bog Wisp  HP 11/11  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 7, discard 3, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Cut.
+  Rot Hound takes 6 damage.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 3)
+You: HP 65/65  Block 10  Energy 0
+Enemies:
+ 1. Rot Hound  HP 6/30  [Weak 1]  next: Lunge · attacks 2x2
+ 2. Bog Wisp  HP 11/11  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target, can't play)
+Piles: draw 7, discard 4, exhausted 0
+Do: play H [T], end
+> end
+  You discard Cut.
+  Rot Hound uses Lunge.
+  You take 0 damage (2 blocked).
+  You take 0 damage (2 blocked).
+  Bog Wisp uses Zap.
+  You take 0 damage (4 blocked).
+  Rot Hound: -1 Weak.
+  -- Turn 4 --
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 4)
+You: HP 65/65  Block 0  Energy 3
+Enemies:
+ 1. Rot Hound  HP 6/30  next: Howl · debuffs you (+1 Vulnerable) · buffs itself (+1 Strength)
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 4. Fade [1] skill: Gain 7 Block. Discard 1.
+ 5. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 2, discard 5, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Shroud.
+  You gain 5 Block.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 4)
+You: HP 65/65  Block 5  Energy 2
+Enemies:
+ 1. Rot Hound  HP 6/30  next: Howl · debuffs you (+1 Vulnerable) · buffs itself (+1 Strength)
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 3. Fade [1] skill: Gain 7 Block. Discard 1.
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 2, discard 6, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Shroud.
+  You gain 5 Block.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 4)
+You: HP 65/65  Block 10  Energy 1
+Enemies:
+ 1. Rot Hound  HP 6/30  next: Howl · debuffs you (+1 Vulnerable) · buffs itself (+1 Strength)
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 2. Fade [1] skill: Gain 7 Block. Discard 1.
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 2, discard 7, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Cut.
+  Rot Hound takes 6 damage.
+  Rot Hound dies.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 4)
+You: HP 65/65  Block 10  Energy 0
+Enemies:
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Fade [1] skill: Gain 7 Block. Discard 1.  (can't play)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target, can't play)
+Piles: draw 2, discard 8, exhausted 0
+Do: play H [T], end
+> end
+  You discard Fade.
+  You discard Cut.
+  Bog Wisp uses Flicker.
+  Bog Wisp gains 6 Block.
+  -- Turn 5 --
+  The discard pile is shuffled into your draw pile.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 5)
+You: HP 65/65  Block 0  Energy 3
+Enemies:
+ 2. Bog Wisp  HP 11/11  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 3. Shroud [1] skill: Gain 5 Block.
+ 4. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 2: 3]  (target)
+ 5. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+Piles: draw 7, discard 0, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Shroud.
+  You gain 5 Block.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 5)
+You: HP 65/65  Block 5  Energy 2
+Enemies:
+ 2. Bog Wisp  HP 11/11  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 2: 3]  (target)
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+Piles: draw 7, discard 1, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Cut.
+  Bog Wisp takes 0 damage (6 blocked).
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 5)
+You: HP 65/65  Block 5  Energy 1
+Enemies:
+ 2. Bog Wisp  HP 11/11  next: Zap · attacks 4
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.
+ 2. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 2: 3]  (target)
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+Piles: draw 7, discard 2, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Shroud.
+  You gain 5 Block.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 5)
+You: HP 65/65  Block 10  Energy 0
+Enemies:
+ 2. Bog Wisp  HP 11/11  next: Zap · attacks 4
+Hand:
+ 1. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 2: 3]  (target)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target, can't play)
+Piles: draw 7, discard 3, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Sting.
+  Bog Wisp takes 3 damage.
+  Bog Wisp: +1 Weak.
+  ! enemy intents moved a little: 2. Bog Wisp Zap · attacks 3
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 5)
+You: HP 65/65  Block 10  Energy 0
+Enemies:
+ 2. Bog Wisp  HP 8/11  [Weak 1]  next: Zap · attacks 3
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target, can't play)
+Piles: draw 7, discard 4, exhausted 0
+Do: play H [T], end
+> end
+  You discard Cut.
+  Bog Wisp uses Zap.
+  You take 0 damage (3 blocked).
+  Bog Wisp: -1 Weak.
+  -- Turn 6 --
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 6)
+You: HP 65/65  Block 0  Energy 3
+Enemies:
+ 2. Bog Wisp  HP 8/11  next: Flicker · blocks 6
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Shroud [1] skill: Gain 5 Block.
+ 4. Shroud [1] skill: Gain 5 Block.
+ 5. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+Piles: draw 2, discard 5, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Cut.
+  Bog Wisp takes 6 damage.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 6)
+You: HP 65/65  Block 0  Energy 2
+Enemies:
+ 2. Bog Wisp  HP 2/11  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Shroud [1] skill: Gain 5 Block.
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+Piles: draw 2, discard 6, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Shroud.
+  You gain 5 Block.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 6)
+You: HP 65/65  Block 5  Energy 1
+Enemies:
+ 2. Bog Wisp  HP 2/11  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+Piles: draw 2, discard 7, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Shroud.
+  You gain 5 Block.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 6)
+You: HP 65/65  Block 10  Energy 0
+Enemies:
+ 2. Bog Wisp  HP 2/11  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.  (can't play)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target, can't play)
+Piles: draw 2, discard 8, exhausted 0
+Do: play H [T], end
+> end
+  You discard Shroud.
+  You discard Cut.
+  Bog Wisp uses Flicker.
+  Bog Wisp gains 6 Block.
+  -- Turn 7 --
+  The discard pile is shuffled into your draw pile.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 7)
+You: HP 65/65  Block 0  Energy 3
+Enemies:
+ 2. Bog Wisp  HP 2/11  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Fade [1] skill: Gain 7 Block. Discard 1.
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 3. Shroud [1] skill: Gain 5 Block.
+ 4. Shroud [1] skill: Gain 5 Block.
+ 5. Shroud [1] skill: Gain 5 Block.
+Piles: draw 7, discard 0, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Fade.
+  You gain 7 Block.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 7)
+You: HP 65/65  Block 7  Energy 2
+Enemies:
+ 2. Bog Wisp  HP 2/11  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Shroud [1] skill: Gain 5 Block.
+ 4. Shroud [1] skill: Gain 5 Block.
+Piles: draw 7, discard 1, exhausted 0
+Discard 1 more card(s): discard H
+> discard 1
+  You discard Cut.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 7)
+You: HP 65/65  Block 7  Energy 2
+Enemies:
+ 2. Bog Wisp  HP 2/11  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Shroud [1] skill: Gain 5 Block.
+Piles: draw 7, discard 2, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Shroud.
+  You gain 5 Block.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 7)
+You: HP 65/65  Block 12  Energy 1
+Enemies:
+ 2. Bog Wisp  HP 2/11  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.
+ 2. Shroud [1] skill: Gain 5 Block.
+Piles: draw 7, discard 3, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Shroud.
+  You gain 5 Block.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 7)
+You: HP 65/65  Block 17  Energy 0
+Enemies:
+ 2. Bog Wisp  HP 2/11  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.  (can't play)
+Piles: draw 7, discard 4, exhausted 0
+Do: play H [T], end
+> end
+  You discard Shroud.
+  Bog Wisp uses Zap.
+  You take 0 damage (4 blocked).
+  -- Turn 8 --
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 8)
+You: HP 65/65  Block 0  Energy 3
+Enemies:
+ 2. Bog Wisp  HP 2/11  next: Flicker · blocks 6
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 2. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 2: 3]  (target)
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 4. Shroud [1] skill: Gain 5 Block.
+ 5. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+Piles: draw 2, discard 5, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Cut.
+  Bog Wisp takes 2 damage.
+  Bog Wisp dies.
+  Victory!
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 8)
+You: HP 65/65  Block 0  Energy 2
+Enemies:
+Hand:
+ 1. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  (target)
+ 2. Cut [1] attack: Deal 6 damage.  (target)
+ 3. Shroud [1] skill: Gain 5 Block.
+ 4. Cut [1] attack: Deal 6 damage.  (target)
+Piles: draw 2, discard 6, exhausted 0
+VICTORY. Do: continue
+> continue
+== Rewards  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 99 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+ 1.  14 gold — Take the gold.
+ 2.  Add a card to your deck — Choose one of 3 cards, or none.
+ 3. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 1
+== Rewards  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 113 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+ 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 1
+== Rewards  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 113 gold · 12 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+ 1. Siphon  [1] — Draw 2. Exhaust.
+ 2. Fleeting Cut+  [0] — Deal 10 damage. Ethereal.
+ 3. Plague Cloud  [1] — Apply 3 Poison to ALL enemies.
+ 4. Back — Close this without taking a card.
+Do: choose N, deck, relics
+> choose 1
+== Map  The Haunter · seed 3ABC-DEF4 · act 1 floor 1 · HP 65/65 · 113 gold · 13 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Choose where to go next:
+ 1. Fight  (floor 2)  leads to: Fight, Fight
+Do: node N, map, deck
+> node 1
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 2 · HP 65/65 · 113 gold · 13 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Wisp Swarm (turn 1)
+You: HP 65/65  Block 0  Energy 3
+Enemies:
+ 1. Bog Wisp A  HP 11/11  next: Zap · attacks 4
+ 2. Bog Wisp B  HP 8/8  next: Zap · attacks 4
+ 3. Bog Wisp C  HP 9/9  next: Flicker · blocks 6
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 3. Shroud [1] skill: Gain 5 Block.
+ 4. Shroud [1] skill: Gain 5 Block.
+ 5. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 6. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 7. Shroud [1] skill: Gain 5 Block.
+Piles: draw 6, discard 0, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Cut.
+  Bog Wisp A takes 6 damage.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 2 · HP 65/65 · 113 gold · 13 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Wisp Swarm (turn 1)
+You: HP 65/65  Block 0  Energy 2
+Enemies:
+ 1. Bog Wisp A  HP 5/11  next: Zap · attacks 4
+ 2. Bog Wisp B  HP 8/8  next: Zap · attacks 4
+ 3. Bog Wisp C  HP 9/9  next: Flicker · blocks 6
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Shroud [1] skill: Gain 5 Block.
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 5. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 6. Shroud [1] skill: Gain 5 Block.
+Piles: draw 6, discard 1, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Cut.
+  Bog Wisp A takes 5 damage.
+  Bog Wisp A dies.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 2 · HP 65/65 · 113 gold · 13 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Wisp Swarm (turn 1)
+You: HP 65/65  Block 0  Energy 1
+Enemies:
+ 2. Bog Wisp B  HP 8/8  next: Zap · attacks 4
+ 3. Bog Wisp C  HP 9/9  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+ 5. Shroud [1] skill: Gain 5 Block.
+Piles: draw 6, discard 2, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Shroud.
+  You gain 5 Block.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 2 · HP 65/65 · 113 gold · 13 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Wisp Swarm (turn 1)
+You: HP 65/65  Block 5  Energy 0
+Enemies:
+ 2. Bog Wisp B  HP 8/8  next: Zap · attacks 4
+ 3. Bog Wisp C  HP 9/9  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.  (can't play)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target, can't play)
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target, can't play)
+ 4. Shroud [1] skill: Gain 5 Block.  (can't play)
+Piles: draw 6, discard 3, exhausted 0
+Do: play H [T], end
+> end
+  You discard Shroud.
+  You discard Cut.
+  You discard Cut.
+  You discard Shroud.
+  Bog Wisp B uses Zap.
+  You take 0 damage (4 blocked).
+  Bog Wisp C uses Flicker.
+  Bog Wisp C gains 6 Block.
+  -- Turn 2 --
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 2 · HP 65/65 · 113 gold · 13 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Wisp Swarm (turn 2)
+You: HP 65/65  Block 0  Energy 3
+Enemies:
+ 2. Bog Wisp B  HP 8/8  next: Flicker · blocks 6
+ 3. Bog Wisp C  HP 9/9  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 2: 3, 3: 3]  (target)
+ 2. Siphon [1] skill: Draw 2. Exhaust.
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+ 4. Fade [1] skill: Gain 7 Block. Discard 1.
+ 5. Shroud [1] skill: Gain 5 Block.
+Piles: draw 1, discard 7, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Sting.
+  Bog Wisp B takes 3 damage.
+  Bog Wisp B: +1 Weak.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 2 · HP 65/65 · 113 gold · 13 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Wisp Swarm (turn 2)
+You: HP 65/65  Block 0  Energy 3
+Enemies:
+ 2. Bog Wisp B  HP 5/8  [Weak 1]  next: Flicker · blocks 6
+ 3. Bog Wisp C  HP 9/9  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Siphon [1] skill: Draw 2. Exhaust.
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+ 3. Fade [1] skill: Gain 7 Block. Discard 1.
+ 4. Shroud [1] skill: Gain 5 Block.
+Piles: draw 1, discard 8, exhausted 0
+Do: play H [T], end
+> play 1 2
+  You play Siphon.
+  The discard pile is shuffled into your draw pile.
+  Siphon is exhausted.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 2 · HP 65/65 · 113 gold · 13 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Wisp Swarm (turn 2)
+You: HP 65/65  Block 0  Energy 2
+Enemies:
+ 2. Bog Wisp B  HP 5/8  [Weak 1]  next: Flicker · blocks 6
+ 3. Bog Wisp C  HP 9/9  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+ 2. Fade [1] skill: Gain 7 Block. Discard 1.
+ 3. Shroud [1] skill: Gain 5 Block.
+ 4. Shroud [1] skill: Gain 5 Block.
+ 5. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 2: 3, 3: 3]  (target)
+Piles: draw 7, discard 0, exhausted 1
+Do: play H [T], end
+> play 1 2
+  You play Cut.
+  Bog Wisp B takes 5 damage.
+  Bog Wisp B dies.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 2 · HP 65/65 · 113 gold · 13 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Wisp Swarm (turn 2)
+You: HP 65/65  Block 0  Energy 1
+Enemies:
+ 3. Bog Wisp C  HP 9/9  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Fade [1] skill: Gain 7 Block. Discard 1.
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Shroud [1] skill: Gain 5 Block.
+ 4. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 3: 3]  (target)
+Piles: draw 7, discard 1, exhausted 1
+Do: play H [T], end
+> play 1 3
+  You play Fade.
+  You gain 7 Block.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 2 · HP 65/65 · 113 gold · 13 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Wisp Swarm (turn 2)
+You: HP 65/65  Block 7  Energy 0
+Enemies:
+ 3. Bog Wisp C  HP 9/9  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 3: 3]  (target)
+Piles: draw 7, discard 2, exhausted 1
+Discard 1 more card(s): discard H
+> discard 1
+  You discard Shroud.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 2 · HP 65/65 · 113 gold · 13 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Wisp Swarm (turn 2)
+You: HP 65/65  Block 7  Energy 0
+Enemies:
+ 3. Bog Wisp C  HP 9/9  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.  (can't play)
+ 2. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 3: 3]  (target)
+Piles: draw 7, discard 3, exhausted 1
+Do: play H [T], end
+> play 2 3
+  You play Sting.
+  Bog Wisp C takes 0 damage (3 blocked).
+  Bog Wisp C: +1 Weak.
+  ! enemy intents moved a little: 3. Bog Wisp C Zap · attacks 3
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 2 · HP 65/65 · 113 gold · 13 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Wisp Swarm (turn 2)
+You: HP 65/65  Block 7  Energy 0
+Enemies:
+ 3. Bog Wisp C  HP 9/9  Block 3  [Weak 1]  next: Zap · attacks 3
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.  (can't play)
+Piles: draw 7, discard 4, exhausted 1
+Do: play H [T], end
+> end
+  You discard Shroud.
+  Bog Wisp C uses Zap.
+  You take 0 damage (3 blocked).
+  Bog Wisp C: -1 Weak.
+  -- Turn 3 --
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 2 · HP 65/65 · 113 gold · 13 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Wisp Swarm (turn 3)
+You: HP 65/65  Block 0  Energy 3
+Enemies:
+ 3. Bog Wisp C  HP 9/9  next: Zap · attacks 4
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 3: 6]  (target)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 3: 6]  (target)
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 3: 6]  (target)
+ 4. Shroud [1] skill: Gain 5 Block.
+ 5. Shroud [1] skill: Gain 5 Block.
+Piles: draw 2, discard 5, exhausted 1
+Do: play H [T], end
+> play 1 3
+  You play Cut.
+  Bog Wisp C takes 6 damage.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 2 · HP 65/65 · 113 gold · 13 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Wisp Swarm (turn 3)
+You: HP 65/65  Block 0  Energy 2
+Enemies:
+ 3. Bog Wisp C  HP 3/9  next: Zap · attacks 4
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 3: 6]  (target)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 3: 6]  (target)
+ 3. Shroud [1] skill: Gain 5 Block.
+ 4. Shroud [1] skill: Gain 5 Block.
+Piles: draw 2, discard 6, exhausted 1
+Do: play H [T], end
+> play 1 3
+  You play Cut.
+  Bog Wisp C takes 3 damage.
+  Bog Wisp C dies.
+  Victory!
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 2 · HP 65/65 · 113 gold · 13 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Wisp Swarm (turn 3)
+You: HP 65/65  Block 0  Energy 1
+Enemies:
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  (target)
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Shroud [1] skill: Gain 5 Block.
+Piles: draw 2, discard 7, exhausted 1
+VICTORY. Do: continue
+> continue
+== Rewards  The Haunter · seed 3ABC-DEF4 · act 1 floor 2 · HP 65/65 · 113 gold · 13 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+ 1.  13 gold — Take the gold.
+ 2.  Add a card to your deck — Choose one of 3 cards, or none.
+ 3. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 1
+== Rewards  The Haunter · seed 3ABC-DEF4 · act 1 floor 2 · HP 65/65 · 126 gold · 13 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+ 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 1
+== Rewards  The Haunter · seed 3ABC-DEF4 · act 1 floor 2 · HP 65/65 · 126 gold · 13 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+ 1. Skitter  [0] — Deal 2 damage 2 times.
+ 2. Bramble Veil  [1] — Gain 5 Block. Gain 2 Thorns until your next turn.
+ 3. Lost Lullaby+  [1] — Gain 9 Block. If discarded: Gain 1 Energy.
+ 4. Back — Close this without taking a card.
+Do: choose N, deck, relics
+> choose 1
+== Map  The Haunter · seed 3ABC-DEF4 · act 1 floor 2 · HP 65/65 · 126 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Choose where to go next:
+ 1. Fight  (floor 3)  leads to: Shop
+ 2. Fight  (floor 3)  leads to: Fight
+Do: node N, map, deck
+> node 1
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 65/65 · 126 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 1)
+You: HP 65/65  Block 0  Energy 3
+Enemies:
+ 1. Rot Hound  HP 29/29  next: Lunge · attacks 3x2
+ 2. Bog Wisp  HP 10/10  next: Flicker · blocks 6
+Hand:
+ 1. Siphon [1] skill: Draw 2. Exhaust.
+ 2. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 1: 3, 2: 3]  (target)
+ 3. Shroud [1] skill: Gain 5 Block.
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 5. Shroud [1] skill: Gain 5 Block.
+ 6. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 7. Shroud [1] skill: Gain 5 Block.
+Piles: draw 7, discard 0, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Siphon.
+  Siphon is exhausted.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 65/65 · 126 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 1)
+You: HP 65/65  Block 0  Energy 2
+Enemies:
+ 1. Rot Hound  HP 29/29  next: Lunge · attacks 3x2
+ 2. Bog Wisp  HP 10/10  next: Flicker · blocks 6
+Hand:
+ 1. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 1: 3, 2: 3]  (target)
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 4. Shroud [1] skill: Gain 5 Block.
+ 5. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 6. Shroud [1] skill: Gain 5 Block.
+ 7. Skitter [0] attack: Deal 2 damage 2 times.  [damage vs 1: 2x2, 2: 2x2]  (target)
+ 8. Shroud [1] skill: Gain 5 Block.
+Piles: draw 5, discard 0, exhausted 1
+Do: play H [T], end
+> play 1 1
+  You play Sting.
+  Rot Hound takes 3 damage.
+  Rot Hound: +1 Weak.
+  ! enemy intents moved a little: 1. Rot Hound Lunge · attacks 2x2
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 65/65 · 126 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 1)
+You: HP 65/65  Block 0  Energy 2
+Enemies:
+ 1. Rot Hound  HP 26/29  [Weak 1]  next: Lunge · attacks 2x2
+ 2. Bog Wisp  HP 10/10  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 3. Shroud [1] skill: Gain 5 Block.
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 5. Shroud [1] skill: Gain 5 Block.
+ 6. Skitter [0] attack: Deal 2 damage 2 times.  [damage vs 1: 2x2, 2: 2x2]  (target)
+ 7. Shroud [1] skill: Gain 5 Block.
+Piles: draw 5, discard 1, exhausted 1
+Do: play H [T], end
+> play 1 1
+  You play Shroud.
+  You gain 5 Block.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 65/65 · 126 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 1)
+You: HP 65/65  Block 5  Energy 1
+Enemies:
+ 1. Rot Hound  HP 26/29  [Weak 1]  next: Lunge · attacks 2x2
+ 2. Bog Wisp  HP 10/10  next: Flicker · blocks 6
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 4. Shroud [1] skill: Gain 5 Block.
+ 5. Skitter [0] attack: Deal 2 damage 2 times.  [damage vs 1: 2x2, 2: 2x2]  (target)
+ 6. Shroud [1] skill: Gain 5 Block.
+Piles: draw 5, discard 2, exhausted 1
+Do: play H [T], end
+> play 1 1
+  You play Cut.
+  Rot Hound takes 6 damage.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 65/65 · 126 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 1)
+You: HP 65/65  Block 5  Energy 0
+Enemies:
+ 1. Rot Hound  HP 20/29  [Weak 1]  next: Lunge · attacks 2x2
+ 2. Bog Wisp  HP 10/10  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.  (can't play)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target, can't play)
+ 3. Shroud [1] skill: Gain 5 Block.  (can't play)
+ 4. Skitter [0] attack: Deal 2 damage 2 times.  [damage vs 1: 2x2, 2: 2x2]  (target)
+ 5. Shroud [1] skill: Gain 5 Block.  (can't play)
+Piles: draw 5, discard 3, exhausted 1
+Do: play H [T], end
+> play 4 1
+  You play Skitter.
+  Rot Hound takes 2 damage.
+  Rot Hound takes 2 damage.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 65/65 · 126 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 1)
+You: HP 65/65  Block 5  Energy 0
+Enemies:
+ 1. Rot Hound  HP 16/29  [Weak 1]  next: Lunge · attacks 2x2
+ 2. Bog Wisp  HP 10/10  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.  (can't play)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target, can't play)
+ 3. Shroud [1] skill: Gain 5 Block.  (can't play)
+ 4. Shroud [1] skill: Gain 5 Block.  (can't play)
+Piles: draw 5, discard 4, exhausted 1
+Do: play H [T], end
+> end
+  You discard Shroud.
+  You discard Cut.
+  You discard Shroud.
+  You discard Shroud.
+  Rot Hound uses Lunge.
+  You take 0 damage (2 blocked).
+  You take 0 damage (2 blocked).
+  Bog Wisp uses Flicker.
+  Bog Wisp gains 6 Block.
+  Rot Hound: -1 Weak.
+  -- Turn 2 --
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 65/65 · 126 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 2)
+You: HP 65/65  Block 0  Energy 3
+Enemies:
+ 1. Rot Hound  HP 16/29  next: Lunge · attacks 3x2
+ 2. Bog Wisp  HP 10/10  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 3. Fade [1] skill: Gain 7 Block. Discard 1.
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 5. Shroud [1] skill: Gain 5 Block.
+Piles: draw 0, discard 8, exhausted 1
+Do: play H [T], end
+> play 1 1
+  You play Cut.
+  Rot Hound takes 6 damage.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 65/65 · 126 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 2)
+You: HP 65/65  Block 0  Energy 2
+Enemies:
+ 1. Rot Hound  HP 10/29  next: Lunge · attacks 3x2
+ 2. Bog Wisp  HP 10/10  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 2. Fade [1] skill: Gain 7 Block. Discard 1.
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 4. Shroud [1] skill: Gain 5 Block.
+Piles: draw 0, discard 9, exhausted 1
+Do: play H [T], end
+> play 1 1
+  You play Cut.
+  Rot Hound takes 6 damage.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 65/65 · 126 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 2)
+You: HP 65/65  Block 0  Energy 1
+Enemies:
+ 1. Rot Hound  HP 4/29  next: Lunge · attacks 3x2
+ 2. Bog Wisp  HP 10/10  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Fade [1] skill: Gain 7 Block. Discard 1.
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 3. Shroud [1] skill: Gain 5 Block.
+Piles: draw 0, discard 10, exhausted 1
+Do: play H [T], end
+> play 1 1
+  You play Fade.
+  You gain 7 Block.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 65/65 · 126 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 2)
+You: HP 65/65  Block 7  Energy 0
+Enemies:
+ 1. Rot Hound  HP 4/29  next: Lunge · attacks 3x2
+ 2. Bog Wisp  HP 10/10  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 2. Shroud [1] skill: Gain 5 Block.
+Piles: draw 0, discard 11, exhausted 1
+Discard 1 more card(s): discard H
+> discard 1
+  You discard Cut.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 65/65 · 126 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 2)
+You: HP 65/65  Block 7  Energy 0
+Enemies:
+ 1. Rot Hound  HP 4/29  next: Lunge · attacks 3x2
+ 2. Bog Wisp  HP 10/10  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.  (can't play)
+Piles: draw 0, discard 12, exhausted 1
+Do: play H [T], end
+> end
+  You discard Shroud.
+  Rot Hound uses Lunge.
+  You take 0 damage (3 blocked).
+  You take 0 damage (3 blocked).
+  Bog Wisp uses Zap.
+  You take 3 damage (1 blocked).
+  -- Turn 3 --
+  The discard pile is shuffled into your draw pile.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 62/65 · 126 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 3)
+You: HP 62/65  Block 0  Energy 3
+Enemies:
+ 1. Rot Hound  HP 4/29  next: Lunge · attacks 3x2
+ 2. Bog Wisp  HP 10/10  next: Zap · attacks 4
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 4. Skitter [0] attack: Deal 2 damage 2 times.  [damage vs 1: 2x2, 2: 2x2]  (target)
+ 5. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 1: 3, 2: 3]  (target)
+Piles: draw 8, discard 0, exhausted 1
+Do: play H [T], end
+> play 1 1
+  You play Shroud.
+  You gain 5 Block.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 62/65 · 126 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 3)
+You: HP 62/65  Block 5  Energy 2
+Enemies:
+ 1. Rot Hound  HP 4/29  next: Lunge · attacks 3x2
+ 2. Bog Wisp  HP 10/10  next: Zap · attacks 4
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 3. Skitter [0] attack: Deal 2 damage 2 times.  [damage vs 1: 2x2, 2: 2x2]  (target)
+ 4. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 1: 3, 2: 3]  (target)
+Piles: draw 8, discard 1, exhausted 1
+Do: play H [T], end
+> play 1 1
+  You play Shroud.
+  You gain 5 Block.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 62/65 · 126 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 3)
+You: HP 62/65  Block 10  Energy 1
+Enemies:
+ 1. Rot Hound  HP 4/29  next: Lunge · attacks 3x2
+ 2. Bog Wisp  HP 10/10  next: Zap · attacks 4
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 2. Skitter [0] attack: Deal 2 damage 2 times.  [damage vs 1: 2x2, 2: 2x2]  (target)
+ 3. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 1: 3, 2: 3]  (target)
+Piles: draw 8, discard 2, exhausted 1
+Do: play H [T], end
+> play 1 1
+  You play Cut.
+  Rot Hound takes 4 damage.
+  Rot Hound dies.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 62/65 · 126 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 3)
+You: HP 62/65  Block 10  Energy 0
+Enemies:
+ 2. Bog Wisp  HP 10/10  next: Zap · attacks 4
+Hand:
+ 1. Skitter [0] attack: Deal 2 damage 2 times.  [damage vs 2: 2x2]  (target)
+ 2. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 2: 3]  (target)
+Piles: draw 8, discard 3, exhausted 1
+Do: play H [T], end
+> play 1 2
+  You play Skitter.
+  Bog Wisp takes 2 damage.
+  Bog Wisp takes 2 damage.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 62/65 · 126 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 3)
+You: HP 62/65  Block 10  Energy 0
+Enemies:
+ 2. Bog Wisp  HP 6/10  next: Zap · attacks 4
+Hand:
+ 1. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 2: 3]  (target)
+Piles: draw 8, discard 4, exhausted 1
+Do: play H [T], end
+> play 1 2
+  You play Sting.
+  Bog Wisp takes 3 damage.
+  Bog Wisp: +1 Weak.
+  ! enemy intents moved a little: 2. Bog Wisp Zap · attacks 3
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 62/65 · 126 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 3)
+You: HP 62/65  Block 10  Energy 0
+Enemies:
+ 2. Bog Wisp  HP 3/10  [Weak 1]  next: Zap · attacks 3
+Hand:
+Piles: draw 8, discard 5, exhausted 1
+Do: play H [T], end
+> end
+  Bog Wisp uses Zap.
+  You take 0 damage (3 blocked).
+  Bog Wisp: -1 Weak.
+  -- Turn 4 --
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 62/65 · 126 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 4)
+You: HP 62/65  Block 0  Energy 3
+Enemies:
+ 2. Bog Wisp  HP 3/10  next: Flicker · blocks 6
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Fade [1] skill: Gain 7 Block. Discard 1.
+ 4. Shroud [1] skill: Gain 5 Block.
+ 5. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+Piles: draw 3, discard 5, exhausted 1
+Do: play H [T], end
+> play 1 2
+  You play Cut.
+  Bog Wisp takes 3 damage.
+  Bog Wisp dies.
+  Victory!
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 62/65 · 126 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Hound and Wisp (turn 4)
+You: HP 62/65  Block 0  Energy 2
+Enemies:
+Hand:
+ 1. Shroud [1] skill: Gain 5 Block.
+ 2. Fade [1] skill: Gain 7 Block. Discard 1.
+ 3. Shroud [1] skill: Gain 5 Block.
+ 4. Cut [1] attack: Deal 6 damage.  (target)
+Piles: draw 3, discard 6, exhausted 1
+VICTORY. Do: continue
+> continue
+== Rewards  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 62/65 · 126 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+ 1.  16 gold — Take the gold.
+ 2.  Add a card to your deck — Choose one of 3 cards, or none.
+ 3.  Fervor Incense — Burn: gain 3 Strength for this combat.
+ 4. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 1
+== Rewards  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 62/65 · 142 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+ 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 2.  Fervor Incense — Burn: gain 3 Strength for this combat.
+ 3. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 2
+== Rewards  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 62/65 · 142 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [Fervor Incense | - | -]
+ 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 1
+== Rewards  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 62/65 · 142 gold · 14 cards · relics: Pale Wick, Haggler's Lamp · incense: [Fervor Incense | - | -]
+ 1. Wither+  [1] — Deal damage equal to 2x the target's Poison. Exhaust.
+ 2. Siphon  [1] — Draw 2. Exhaust.
+ 3. Skitter+  [0] — Deal 3 damage 2 times.
+ 4. Back — Close this without taking a card.
+Do: choose N, deck, relics
+> choose 1
+== Map  The Haunter · seed 3ABC-DEF4 · act 1 floor 3 · HP 62/65 · 142 gold · 15 cards · relics: Pale Wick, Haggler's Lamp · incense: [Fervor Incense | - | -]
+Choose where to go next:
+ 1. Shop  (floor 4)  leads to: Rest
+Do: node N, map, deck
+> node 1
+== Shop  The Haunter · seed 3ABC-DEF4 · act 1 floor 4 · HP 62/65 · 142 gold · 15 cards · relics: Pale Wick, Haggler's Lamp · incense: [Fervor Incense | - | -]
+ 1. Miasma  [1]  [180 gold] — Turn start: 1 Poison to ALL enemies.  (can't: costs 180, you have 142)
+      Miasma [1] power: Turn start: 1 Poison to ALL enemies.
+ 2. Gale+  [1]  [50 gold] — Deal 6 damage to ALL enemies.
+      Gale+ [1] attack: Deal 6 damage to ALL enemies.
+ 3. Sliver Storm+  [1]  [30 gold] — Add 3 Slivers to your hand.
+      Sliver Storm+ [1] skill: Add 3 Slivers to your hand.
+ 4. Slink  [1]  [45 gold] — Gain 8 Block. Retain.
+      Slink [1] skill: Gain 8 Block. Retain.
+ 5. Briar Hide+  [1]  [170 gold] — Gain 4 Thorns.  (can't: costs 170, you have 142)
+      Briar Hide+ [1] power: Gain 4 Thorns.
+ 6.  Anvil Tooth  [140 gold] — Cards offered in rewards and shops are upgraded 50% of the time, not 25%.
+      Anvil Tooth: Cards offered in rewards and shops are upgraded 50% of the time, not 25%.
+ 7.  Ember Locket  [285 gold] — Whenever you exhaust a card, gain 3 Block.  (can't: costs 285, you have 142)
+      Ember Locket: Whenever you exhaust a card, gain 3 Block.
+ 8.  Needle Incense  [50 gold] — Throw: deal 20 damage to an enemy.
+ 9.  Fervor Incense  [65 gold] — Burn: gain 3 Strength for this combat.
+ 10. Etching Needle  [1]  [55 gold] — Choose a card in your hand. It costs 1 less this fight.
+      Etching Needle [1] skill: Choose a card in your hand. It costs 1 less this fight.
+ 11. Echo Chamber  [3]  [160 gold] — The first card you play each turn is played twice.  (can't: costs 160, you have 142)
+      Echo Chamber [3] power: The first card you play each turn is played twice.
+ 12. Stolen Hour  [3]  [140 gold] — Take another turn after this one. The enemies skip theirs. Exhaust.
+      Stolen Hour [3] skill: Take another turn after this one. The enemies skip theirs. Exhaust.
+ 13. Hired Knife  [2]  [40 gold] — Deal 18 damage. If this kills, gain 25 gold.
+      Hired Knife [2] attack: Deal 18 damage. If this kills, gain 25 gold.
+ 14.  Remove a card  [75 gold] — Pay to remove a card from your deck.
+ 15. Register — Gold spent at shops this run.
+ 16. Leave — Leave the shop.
+Do: choose N, deck, relics
+> deck
+  Deck (15):
+   1. Cut [1] attack: Deal 6 damage.
+   2. Cut [1] attack: Deal 6 damage.
+   3. Cut [1] attack: Deal 6 damage.
+   4. Cut [1] attack: Deal 6 damage.
+   5. Cut [1] attack: Deal 6 damage.
+   6. Shroud [1] skill: Gain 5 Block.
+   7. Shroud [1] skill: Gain 5 Block.
+   8. Shroud [1] skill: Gain 5 Block.
+   9. Shroud [1] skill: Gain 5 Block.
+  10. Shroud [1] skill: Gain 5 Block.
+  11. Fade [1] skill: Gain 7 Block. Discard 1.
+  12. Sting [0] attack: Deal 3 damage. Apply 1 Weak.
+  13. Siphon [1] skill: Draw 2. Exhaust.
+  14. Skitter [0] attack: Deal 2 damage 2 times.
+  15. Wither+ [1] attack: Deal damage equal to 2x the target's Poison. Exhaust.
+== Shop  The Haunter · seed 3ABC-DEF4 · act 1 floor 4 · HP 62/65 · 142 gold · 15 cards · relics: Pale Wick, Haggler's Lamp · incense: [Fervor Incense | - | -]
+ 1. Miasma  [1]  [180 gold] — Turn start: 1 Poison to ALL enemies.  (can't: costs 180, you have 142)
+      Miasma [1] power: Turn start: 1 Poison to ALL enemies.
+ 2. Gale+  [1]  [50 gold] — Deal 6 damage to ALL enemies.
+      Gale+ [1] attack: Deal 6 damage to ALL enemies.
+ 3. Sliver Storm+  [1]  [30 gold] — Add 3 Slivers to your hand.
+      Sliver Storm+ [1] skill: Add 3 Slivers to your hand.
+ 4. Slink  [1]  [45 gold] — Gain 8 Block. Retain.
+      Slink [1] skill: Gain 8 Block. Retain.
+ 5. Briar Hide+  [1]  [170 gold] — Gain 4 Thorns.  (can't: costs 170, you have 142)
+      Briar Hide+ [1] power: Gain 4 Thorns.
+ 6.  Anvil Tooth  [140 gold] — Cards offered in rewards and shops are upgraded 50% of the time, not 25%.
+      Anvil Tooth: Cards offered in rewards and shops are upgraded 50% of the time, not 25%.
+ 7.  Ember Locket  [285 gold] — Whenever you exhaust a card, gain 3 Block.  (can't: costs 285, you have 142)
+      Ember Locket: Whenever you exhaust a card, gain 3 Block.
+ 8.  Needle Incense  [50 gold] — Throw: deal 20 damage to an enemy.
+ 9.  Fervor Incense  [65 gold] — Burn: gain 3 Strength for this combat.
+ 10. Etching Needle  [1]  [55 gold] — Choose a card in your hand. It costs 1 less this fight.
+      Etching Needle [1] skill: Choose a card in your hand. It costs 1 less this fight.
+ 11. Echo Chamber  [3]  [160 gold] — The first card you play each turn is played twice.  (can't: costs 160, you have 142)
+      Echo Chamber [3] power: The first card you play each turn is played twice.
+ 12. Stolen Hour  [3]  [140 gold] — Take another turn after this one. The enemies skip theirs. Exhaust.
+      Stolen Hour [3] skill: Take another turn after this one. The enemies skip theirs. Exhaust.
+ 13. Hired Knife  [2]  [40 gold] — Deal 18 damage. If this kills, gain 25 gold.
+      Hired Knife [2] attack: Deal 18 damage. If this kills, gain 25 gold.
+ 14.  Remove a card  [75 gold] — Pay to remove a card from your deck.
+ 15. Register — Gold spent at shops this run.
+ 16. Leave — Leave the shop.
+Do: choose N, deck, relics
+> buy gray 1
+== Shop  The Haunter · seed 3ABC-DEF4 · act 1 floor 4 · HP 62/65 · 87 gold · 16 cards · relics: Pale Wick, Haggler's Lamp · incense: [Fervor Incense | - | -]
+ 1. Miasma  [1]  [180 gold] — Turn start: 1 Poison to ALL enemies.  (can't: costs 180, you have 87)
+      Miasma [1] power: Turn start: 1 Poison to ALL enemies.
+ 2. Gale+  [1]  [50 gold] — Deal 6 damage to ALL enemies.
+      Gale+ [1] attack: Deal 6 damage to ALL enemies.
+ 3. Sliver Storm+  [1]  [30 gold] — Add 3 Slivers to your hand.
+      Sliver Storm+ [1] skill: Add 3 Slivers to your hand.
+ 4. Slink  [1]  [45 gold] — Gain 8 Block. Retain.
+      Slink [1] skill: Gain 8 Block. Retain.
+ 5. Briar Hide+  [1]  [170 gold] — Gain 4 Thorns.  (can't: costs 170, you have 87)
+      Briar Hide+ [1] power: Gain 4 Thorns.
+ 6.  Anvil Tooth  [140 gold] — Cards offered in rewards and shops are upgraded 50% of the time, not 25%.  (can't: costs 140, you have 87)
+      Anvil Tooth: Cards offered in rewards and shops are upgraded 50% of the time, not 25%.
+ 7.  Ember Locket  [285 gold] — Whenever you exhaust a card, gain 3 Block.  (can't: costs 285, you have 87)
+      Ember Locket: Whenever you exhaust a card, gain 3 Block.
+ 8.  Needle Incense  [50 gold] — Throw: deal 20 damage to an enemy.
+ 9.  Fervor Incense  [65 gold] — Burn: gain 3 Strength for this combat.
+ 10. SOLD  Etching Needle  [55 gold] — Choose a card in your hand. It costs 1 less this fight.  (can't: not available now)
+      Etching Needle [1] skill: Choose a card in your hand. It costs 1 less this fight.
+ 11. Echo Chamber  [3]  [160 gold] — The first card you play each turn is played twice.  (can't: costs 160, you have 87)
+      Echo Chamber [3] power: The first card you play each turn is played twice.
+ 12. Stolen Hour  [3]  [140 gold] — Take another turn after this one. The enemies skip theirs. Exhaust.  (can't: costs 140, you have 87)
+      Stolen Hour [3] skill: Take another turn after this one. The enemies skip theirs. Exhaust.
+ 13. Hired Knife  [2]  [40 gold] — Deal 18 damage. If this kills, gain 25 gold.
+      Hired Knife [2] attack: Deal 18 damage. If this kills, gain 25 gold.
+ 14.  Remove a card  [75 gold] — Pay to remove a card from your deck.
+ 15. Register — Gold spent at shops this run.
+ 16. Leave — Leave the shop.
+Do: choose N, deck, relics
+> choose 14
+== Shop  The Haunter · seed 3ABC-DEF4 · act 1 floor 4 · HP 62/65 · 87 gold · 16 cards · relics: Pale Wick, Haggler's Lamp · incense: [Fervor Incense | - | -]
+Choose a card (Remove); an upgrade shows first, choose again to confirm.
+ 1.  Cut  [1] — Deal 6 damage.
+ 2.  Cut  [1] — Deal 6 damage.
+ 3.  Cut  [1] — Deal 6 damage.
+ 4.  Cut  [1] — Deal 6 damage.
+ 5.  Cut  [1] — Deal 6 damage.
+ 6.  Shroud  [1] — Gain 5 Block.
+ 7.  Shroud  [1] — Gain 5 Block.
+ 8.  Shroud  [1] — Gain 5 Block.
+ 9.  Shroud  [1] — Gain 5 Block.
+ 10.  Shroud  [1] — Gain 5 Block.
+ 11.  Fade  [1] — Gain 7 Block. Discard 1.
+ 12.  Sting  [0] — Deal 3 damage. Apply 1 Weak.
+ 13.  Siphon  [1] — Draw 2. Exhaust.
+ 14.  Skitter  [0] — Deal 2 damage 2 times.
+ 15.  Wither+  [1] — Deal damage equal to 2x the target's Poison. Exhaust.
+ 16.  Etching Needle  [1] — Choose a card in your hand. It costs 1 less this fight.
+ 17. Back — Choose something else.
+Do: choose N, deck, relics
+> choose 6
+== Shop  The Haunter · seed 3ABC-DEF4 · act 1 floor 4 · HP 62/65 · 12 gold · 15 cards · relics: Pale Wick, Haggler's Lamp · incense: [Fervor Incense | - | -]
+ 1. Miasma  [1]  [180 gold] — Turn start: 1 Poison to ALL enemies.  (can't: costs 180, you have 12)
+      Miasma [1] power: Turn start: 1 Poison to ALL enemies.
+ 2. Gale+  [1]  [50 gold] — Deal 6 damage to ALL enemies.  (can't: costs 50, you have 12)
+      Gale+ [1] attack: Deal 6 damage to ALL enemies.
+ 3. Sliver Storm+  [1]  [30 gold] — Add 3 Slivers to your hand.  (can't: costs 30, you have 12)
+      Sliver Storm+ [1] skill: Add 3 Slivers to your hand.
+ 4. Slink  [1]  [45 gold] — Gain 8 Block. Retain.  (can't: costs 45, you have 12)
+      Slink [1] skill: Gain 8 Block. Retain.
+ 5. Briar Hide+  [1]  [170 gold] — Gain 4 Thorns.  (can't: costs 170, you have 12)
+      Briar Hide+ [1] power: Gain 4 Thorns.
+ 6.  Anvil Tooth  [140 gold] — Cards offered in rewards and shops are upgraded 50% of the time, not 25%.  (can't: costs 140, you have 12)
+      Anvil Tooth: Cards offered in rewards and shops are upgraded 50% of the time, not 25%.
+ 7.  Ember Locket  [285 gold] — Whenever you exhaust a card, gain 3 Block.  (can't: costs 285, you have 12)
+      Ember Locket: Whenever you exhaust a card, gain 3 Block.
+ 8.  Needle Incense  [50 gold] — Throw: deal 20 damage to an enemy.  (can't: costs 50, you have 12)
+ 9.  Fervor Incense  [65 gold] — Burn: gain 3 Strength for this combat.  (can't: costs 65, you have 12)
+ 10. SOLD  Etching Needle  [55 gold] — Choose a card in your hand. It costs 1 less this fight.  (can't: costs 55, you have 12)
+      Etching Needle [1] skill: Choose a card in your hand. It costs 1 less this fight.
+ 11. Echo Chamber  [3]  [160 gold] — The first card you play each turn is played twice.  (can't: costs 160, you have 12)
+      Echo Chamber [3] power: The first card you play each turn is played twice.
+ 12. Stolen Hour  [3]  [140 gold] — Take another turn after this one. The enemies skip theirs. Exhaust.  (can't: costs 140, you have 12)
+      Stolen Hour [3] skill: Take another turn after this one. The enemies skip theirs. Exhaust.
+ 13. Hired Knife  [2]  [40 gold] — Deal 18 damage. If this kills, gain 25 gold.  (can't: costs 40, you have 12)
+      Hired Knife [2] attack: Deal 18 damage. If this kills, gain 25 gold.
+ 14.  Remove a card  [75 gold] — Pay to remove a card from your deck.  (can't: costs 75, you have 12)
+ 15. Register — Gold spent at shops this run.
+ 16. Leave — Leave the shop.
+Do: choose N, deck, relics
+> choose leave
+== Map  The Haunter · seed 3ABC-DEF4 · act 1 floor 4 · HP 62/65 · 12 gold · 15 cards · relics: Pale Wick, Haggler's Lamp · incense: [Fervor Incense | - | -]
+Choose where to go next:
+ 1. Rest  (floor 5)  leads to: Event, Fight
+Do: node N, map, deck
+> incense
+  Incense:
+   1. Fervor Incense: Burn: gain 3 Strength for this combat.
+   2. (empty)
+   3. (empty)
+== Map  The Haunter · seed 3ABC-DEF4 · act 1 floor 4 · HP 62/65 · 12 gold · 15 cards · relics: Pale Wick, Haggler's Lamp · incense: [Fervor Incense | - | -]
+Choose where to go next:
+ 1. Rest  (floor 5)  leads to: Event, Fight
+Do: node N, map, deck
+> node 1
+== Rest  The Haunter · seed 3ABC-DEF4 · act 1 floor 5 · HP 62/65 · 12 gold · 15 cards · relics: Pale Wick, Haggler's Lamp · incense: [Fervor Incense | - | -]
+ 1.  Rest — Heal 3 HP (62 / 65).
+ 2.  Upgrade a card — Improve a card in your deck for the rest of the run.
+ 3. Leave — Move on without doing anything.
+Do: choose N, deck, relics
+> choose 1
+== Map  The Haunter · seed 3ABC-DEF4 · act 1 floor 5 · HP 65/65 · 12 gold · 15 cards · relics: Pale Wick, Haggler's Lamp · incense: [Fervor Incense | - | -]
+Choose where to go next:
+ 1. Event  (floor 6)  leads to: Fight
+ 2. Fight  (floor 6)  leads to: Fight, Event
+Do: node N, map, deck
+> node 1
+== Event  The Haunter · seed 3ABC-DEF4 · act 1 floor 6 · HP 65/65 · 12 gold · 15 cards · relics: Pale Wick, Haggler's Lamp · incense: [Fervor Incense | - | -]
+ 1. Carry his jars — Gain 100 gold. Add Haze to your deck. Add Haze to your deck.
+      Haze [-] other: Unplayable. Ethereal.
+      Haze [-] other: Unplayable. Ethereal.
+ 2. Breathe a jar — Upgrade a card. Add Haze to your deck.
+      Haze [-] other: Unplayable. Ethereal.
+ 3. Walk on — Nothing happens. Move on.
+Do: choose N, deck, relics
+> choose 2
+== Event  The Haunter · seed 3ABC-DEF4 · act 1 floor 6 · HP 65/65 · 12 gold · 15 cards · relics: Pale Wick, Haggler's Lamp · incense: [Fervor Incense | - | -]
+Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
+ 1.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 2.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 3.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 4.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 5.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 6.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 7.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 8.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 9.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 10.  Fade  [1] — Gain 7 Block. Discard 1.  →  Gain 10 Block. Discard 1.  [1]
+ 11.  Sting  [0] — Deal 3 damage. Apply 1 Weak.  →  Deal 4 damage. Apply 2 Weak.  [0]
+ 12.  Siphon  [1] — Draw 2. Exhaust.  →  Draw 2.  [1]
+ 13.  Skitter  [0] — Deal 2 damage 2 times.  →  Deal 3 damage 2 times.  [0]
+ 14.  Wither+  [1] — Already upgraded.  (can't: not available now)
+ 15.  Etching Needle  [1] — Choose a card in your hand. It costs 1 less this fight.  →  Choose a card in your hand. It costs 2 less this fight.  [1]
+ 16. Back — Choose something else.
+Do: choose N, deck, relics
+> choose 1
+== Event  The Haunter · seed 3ABC-DEF4 · act 1 floor 6 · HP 65/65 · 12 gold · 15 cards · relics: Pale Wick, Haggler's Lamp · incense: [Fervor Incense | - | -]
+Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
+ 1.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 2.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 3.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 4.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 5.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 6.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 7.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 8.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 9.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 10.  Fade  [1] — Gain 7 Block. Discard 1.  →  Gain 10 Block. Discard 1.  [1]
+ 11.  Sting  [0] — Deal 3 damage. Apply 1 Weak.  →  Deal 4 damage. Apply 2 Weak.  [0]
+ 12.  Siphon  [1] — Draw 2. Exhaust.  →  Draw 2.  [1]
+ 13.  Skitter  [0] — Deal 2 damage 2 times.  →  Deal 3 damage 2 times.  [0]
+ 14.  Wither+  [1] — Already upgraded.  (can't: not available now)
+ 15.  Etching Needle  [1] — Choose a card in your hand. It costs 1 less this fight.  →  Choose a card in your hand. It costs 2 less this fight.  [1]
+ 16. Back — Choose something else.
+Do: choose N, deck, relics
+> choose 1
+== Event  The Haunter · seed 3ABC-DEF4 · act 1 floor 6 · HP 65/65 · 12 gold · 16 cards · relics: Pale Wick, Haggler's Lamp · incense: [Fervor Incense | - | -]
+ 1. Continue — Back to the map.
+Do: choose N, deck, relics
+> choose 1
+== Map  The Haunter · seed 3ABC-DEF4 · act 1 floor 6 · HP 65/65 · 12 gold · 16 cards · relics: Pale Wick, Haggler's Lamp · incense: [Fervor Incense | - | -]
+Choose where to go next:
+ 1. Fight  (floor 7)  leads to: Rest, Rest
+Do: node N, map, deck
+> map
+  15: Rest[2]->boss | Rest[4]->boss
+  14: Event[1]->2 | Fight[2]->2 | Event[3]->4 | Fight[4]->4 | Shop[5]->4
+  13: Fight[1]->1 | Rest[2]->2 | Fight[3]->2,3,4 | Event[6]->5
+  12: Rest[0]->1 | Fight[2]->2,3 | Shop[3]->3 | Fight[5]->6
+  11: Fight[0]->0 | Fight[1]->2 | Elite[3]->3 | Rest[6]->5
+  10: Treasure[0]->0,1 | Treasure[2]->1,3 | Treasure[6]->6
+   9: Fight[1]->0,2 | Fight[2]->2 | Elite[3]->2 | Elite[5]->6
+   8: Rest[0]->1 | Rest[1]->1 | Rest[3]->2,3 | Rest[5]->5
+   7: *1Fight[1]->0,1 | Event[2]->1,3 | Elite[6]->5
+   6: @Event[1]->1 | Fight[2]->1,2 | Shop[6]->6
+   5: +Rest[1]->1,2 | Event[3]->2 | Fight[6]->6
+   4: +Shop[1]->1 | Fight[2]->1 | Rest[3]->3 | Fight[6]->6
+   3: +Fight[0]->1 | Fight[1]->2 | Event[3]->2 | Event[4]->3 | Fight[6]->6
+   2: +Fight[1]->0,1 | Fight[2]->1,3 | Fight[5]->4,6
+   1: +Fight[1]->1 | Fight[2]->2 | Fight[4]->5 | Fight[6]->5
+  boss: Boss[3]
+  ([c] column, ->c the columns it leads to on the next floor; @ you, *N you can go: `node N`, + visited)
+== Map  The Haunter · seed 3ABC-DEF4 · act 1 floor 6 · HP 65/65 · 12 gold · 16 cards · relics: Pale Wick, Haggler's Lamp · incense: [Fervor Incense | - | -]
+Choose where to go next:
+ 1. Fight  (floor 7)  leads to: Rest, Rest
+Do: node N, map, deck
+> node 1
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 7 · HP 65/65 · 12 gold · 16 cards · relics: Pale Wick, Haggler's Lamp · incense: [Fervor Incense | - | -]
+Wraith Vigil (turn 1)
+You: HP 65/65  Block 0  Energy 3
+Enemies:
+ 1. Candle Wraith A  HP 18/18  next: Rake · attacks 3x2
+ 2. Marsh Crawler  HP 27/27  next: Spit · attacks 2 · debuffs you (+1 Vulnerable)
+ 3. Candle Wraith B  HP 22/22  next: Rake · attacks 4x2
+Hand:
+ 1. Fade [1] skill: Gain 7 Block. Discard 1.
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Haze [-] other: Unplayable. Ethereal.  (can't play)
+ 4. Etching Needle [1] skill: Choose a card in your hand. It costs 1 less this fight.
+ 5. Shroud [1] skill: Gain 5 Block.
+ 6. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 7. Shroud [1] skill: Gain 5 Block.
+Incense:
+ 1. Fervor Incense (burn): Burn: gain 3 Strength for this combat.
+Piles: draw 9, discard 0, exhausted 0
+Do: play H [T], burn S, throw S [T], drop S, end
+> burn 1
+  You burn Fervor Incense.
+  You: +3 Strength.
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 7 · HP 65/65 · 12 gold · 16 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Wraith Vigil (turn 1)
+You: HP 65/65  Block 0  Energy 3  [Strength 3]
+Enemies:
+ 1. Candle Wraith A  HP 18/18  next: Rake · attacks 3x2
+ 2. Marsh Crawler  HP 27/27  next: Spit · attacks 2 · debuffs you (+1 Vulnerable)
+ 3. Candle Wraith B  HP 22/22  next: Rake · attacks 4x2
+Hand:
+ 1. Fade [1] skill: Gain 7 Block. Discard 1.
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Haze [-] other: Unplayable. Ethereal.  (can't play)
+ 4. Etching Needle [1] skill: Choose a card in your hand. It costs 1 less this fight.
+ 5. Shroud [1] skill: Gain 5 Block.
+ 6. Cut [1] attack: Deal 9 damage.  [damage vs 1: 9, 2: 9, 3: 9]  (target)
+ 7. Shroud [1] skill: Gain 5 Block.
+Piles: draw 9, discard 0, exhausted 0
+Do: play H [T], end
+> play 4
+  You play Etching Needle.
+  ! enemy intents moved a little: 3. Candle Wraith B Rake · attacks 3x2
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 7 · HP 65/65 · 12 gold · 16 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Wraith Vigil (turn 1)
+You: HP 65/65  Block 0  Energy 2  [Strength 3]
+Enemies:
+ 1. Candle Wraith A  HP 18/18  next: Rake · attacks 3x2
+ 2. Marsh Crawler  HP 27/27  next: Spit · attacks 2 · debuffs you (+1 Vulnerable)
+ 3. Candle Wraith B  HP 22/22  next: Rake · attacks 3x2
+Hand:
+ 1. Fade [1] skill: Gain 7 Block. Discard 1.
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Haze [-] other: Unplayable. Ethereal.
+ 4. Shroud [1] skill: Gain 5 Block.
+ 5. Cut [1] attack: Deal 9 damage.  [damage vs 1: 9, 2: 9, 3: 9]  (target)
+ 6. Shroud [1] skill: Gain 5 Block.
+Piles: draw 9, discard 1, exhausted 0
+Choose a card: it costs 1 less this fight. Do: pick H
+> pick 6
+  ! enemy intents moved a little: 3. Candle Wraith B Rake · attacks 4x2
+== Combat  The Haunter · seed 3ABC-DEF4 · act 1 floor 7 · HP 65/65 · 12 gold · 16 cards · relics: Pale Wick, Haggler's Lamp · incense: [- | - | -]
+Wraith Vigil (turn 1)
+You: HP 65/65  Block 0  Energy 2  [Strength 3]
+Enemies:
+ 1. Candle Wraith A  HP 18/18  next: Rake · attacks 3x2
+ 2. Marsh Crawler  HP 27/27  next: Spit · attacks 2 · debuffs you (+1 Vulnerable)
+ 3. Candle Wraith B  HP 22/22  next: Rake · attacks 4x2
+Hand:
+ 1. Fade [1] skill: Gain 7 Block. Discard 1.
+ 2. Shroud [1] skill: Gain 5 Block.
+ 3. Haze [-] other: Unplayable. Ethereal.  (can't play)
+ 4. Shroud [1] skill: Gain 5 Block.
+ 5. Cut [1] attack: Deal 9 damage.  [damage vs 1: 9, 2: 9, 3: 9]  (target)
+ 6. Shroud [0] skill: Gain 5 Block.
+Piles: draw 9, discard 1, exhausted 0
+Do: play H [T], end

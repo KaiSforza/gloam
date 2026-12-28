@@ -17,6 +17,7 @@ path = "src/play_main.rs"
 
 [dependencies]
 gloam-core = { path = "../core" }
+gloam-middle = { path = "../middle" }
 ratatui = { workspace = true }
 rusqlite = { workspace = true }
 serde = { workspace = true }

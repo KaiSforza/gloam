@@ -1,0 +1,1090 @@
+== Ancient  The Haunter · seed 4K1M-7PQR · act 1 · HP 70/70 · 12 cards · relics: Pale Wick · incense: [- | - | -]
+ 1. [Gift] Orrin's Taper — At the start of each combat, gain 1 Dexterity.
+      Orrin's Taper: At the start of each combat, gain 1 Dexterity.
+ 2. [Bargain] Overfull Satchel — Draw 2 extra cards each turn. Lose 3 HP at the start of each combat.
+      Overfull Satchel: Draw 2 extra cards each turn. Lose 3 HP at the start of each combat.
+ 3. [Bargain] Beacon Lens — Draw 2 extra cards each turn. Lose 8 max HP.
+      Beacon Lens: Draw 2 extra cards each turn.
+Do: choose N, deck, relics
+> choose 1
+== QuickPool  The Haunter · seed 4K1M-7PQR · act 1 · HP 70/70 · 12 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+ 1. [ ] Shuffle Step  [0] — Draw 2. Discard 1.
+      Shuffle Step [0] skill: Draw 2. Discard 1.
+ 2. [ ] Cold Rush  [0] — Gain 1 Energy. Draw 2. Exhaust.
+      Cold Rush [0] skill: Gain 1 Energy. Draw 2. Exhaust.
+ 3. [ ] Gale  [1] — Deal 4 damage to ALL enemies.
+      Gale [1] attack: Deal 4 damage to ALL enemies.
+ 4. [ ] Slink  [1] — Gain 8 Block. Retain.
+      Slink [1] skill: Gain 8 Block. Retain.
+ 5. [ ] Slipstream  [1] — Gain 4 Block. Draw 1.
+      Slipstream [1] skill: Gain 4 Block. Draw 1.
+ 6. [ ] Creeping Rot  [1] — Apply 4 Poison and 1 Weak.
+      Creeping Rot [1] skill: Apply 4 Poison and 1 Weak.
+ 7. [ ] Lost Lullaby  [1] — Gain 6 Block. If discarded: Gain 1 Energy.
+      Lost Lullaby [1] skill: Gain 6 Block. If discarded: Gain 1 Energy.
+ 8. [ ] Sliver Storm  [1] — Add 3 Slivers to your hand. Exhaust.
+      Sliver Storm [1] skill: Add 3 Slivers to your hand. Exhaust.
+ 9. [ ] Plague Cloud  [1] — Apply 3 Poison to ALL enemies.
+      Plague Cloud [1] skill: Apply 3 Poison to ALL enemies.
+ 10. [ ] Ambush  [1] — Deal 8 damage. Innate.
+      Ambush [1] attack: Deal 8 damage. Innate.
+ 11. [ ] Miasma  [1] — Turn start: 1 Poison to ALL enemies.
+      Miasma [1] power: Turn start: 1 Poison to ALL enemies.
+ 12. [ ] Wild Dash  [1] — Draw 3. Discard 2 cards at random. Exhaust.
+      Wild Dash [1] skill: Draw 3. Discard 2 cards at random. Exhaust.
+ 13. [ ] Siphon  [1] — Draw 2. Exhaust.
+      Siphon [1] skill: Draw 2. Exhaust.
+ 14. [ ] Skitter  [0] — Deal 2 damage 2 times.
+      Skitter [0] attack: Deal 2 damage 2 times.
+ 15. [ ] Septic Cut  [1] — Deal 4 damage. Apply 3 Poison.
+      Septic Cut [1] attack: Deal 4 damage. Apply 3 Poison.
+ 16. [ ] Flurry  [1] — Deal 3 damage 3 times.
+      Flurry [1] attack: Deal 3 damage 3 times.
+ 17. [ ] Venom Kiss  [1] — Apply 5 Poison.
+      Venom Kiss [1] skill: Apply 5 Poison.
+ 18. [ ] Curdle  [2] — Double the target's Poison. Exhaust.
+      Curdle [2] skill: Double the target's Poison. Exhaust.
+ 19. [ ] Fleeting Cut  [0] — Deal 7 damage. Ethereal.
+      Fleeting Cut [0] attack: Deal 7 damage. Ethereal.
+ 20. [ ] Needle Storm  [2] — Deal 3 damage 2 times to ALL enemies.
+      Needle Storm [2] attack: Deal 3 damage 2 times to ALL enemies.
+ 21. Confirm (0/3) — Take no cards and set out.
+Do: choose N, deck, relics
+> choose 1
+== QuickPool  The Haunter · seed 4K1M-7PQR · act 1 · HP 70/70 · 12 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+ 1. [x] Shuffle Step  [0] — Draw 2. Discard 1.
+      Shuffle Step [0] skill: Draw 2. Discard 1.
+ 2. [ ] Cold Rush  [0] — Gain 1 Energy. Draw 2. Exhaust.
+      Cold Rush [0] skill: Gain 1 Energy. Draw 2. Exhaust.
+ 3. [ ] Gale  [1] — Deal 4 damage to ALL enemies.
+      Gale [1] attack: Deal 4 damage to ALL enemies.
+ 4. [ ] Slink  [1] — Gain 8 Block. Retain.
+      Slink [1] skill: Gain 8 Block. Retain.
+ 5. [ ] Slipstream  [1] — Gain 4 Block. Draw 1.
+      Slipstream [1] skill: Gain 4 Block. Draw 1.
+ 6. [ ] Creeping Rot  [1] — Apply 4 Poison and 1 Weak.
+      Creeping Rot [1] skill: Apply 4 Poison and 1 Weak.
+ 7. [ ] Lost Lullaby  [1] — Gain 6 Block. If discarded: Gain 1 Energy.
+      Lost Lullaby [1] skill: Gain 6 Block. If discarded: Gain 1 Energy.
+ 8. [ ] Sliver Storm  [1] — Add 3 Slivers to your hand. Exhaust.
+      Sliver Storm [1] skill: Add 3 Slivers to your hand. Exhaust.
+ 9. [ ] Plague Cloud  [1] — Apply 3 Poison to ALL enemies.
+      Plague Cloud [1] skill: Apply 3 Poison to ALL enemies.
+ 10. [ ] Ambush  [1] — Deal 8 damage. Innate.
+      Ambush [1] attack: Deal 8 damage. Innate.
+ 11. [ ] Miasma  [1] — Turn start: 1 Poison to ALL enemies.
+      Miasma [1] power: Turn start: 1 Poison to ALL enemies.
+ 12. [ ] Wild Dash  [1] — Draw 3. Discard 2 cards at random. Exhaust.
+      Wild Dash [1] skill: Draw 3. Discard 2 cards at random. Exhaust.
+ 13. [ ] Siphon  [1] — Draw 2. Exhaust.
+      Siphon [1] skill: Draw 2. Exhaust.
+ 14. [ ] Skitter  [0] — Deal 2 damage 2 times.
+      Skitter [0] attack: Deal 2 damage 2 times.
+ 15. [ ] Septic Cut  [1] — Deal 4 damage. Apply 3 Poison.
+      Septic Cut [1] attack: Deal 4 damage. Apply 3 Poison.
+ 16. [ ] Flurry  [1] — Deal 3 damage 3 times.
+      Flurry [1] attack: Deal 3 damage 3 times.
+ 17. [ ] Venom Kiss  [1] — Apply 5 Poison.
+      Venom Kiss [1] skill: Apply 5 Poison.
+ 18. [ ] Curdle  [2] — Double the target's Poison. Exhaust.
+      Curdle [2] skill: Double the target's Poison. Exhaust.
+ 19. [ ] Fleeting Cut  [0] — Deal 7 damage. Ethereal.
+      Fleeting Cut [0] attack: Deal 7 damage. Ethereal.
+ 20. [ ] Needle Storm  [2] — Deal 3 damage 2 times to ALL enemies.
+      Needle Storm [2] attack: Deal 3 damage 2 times to ALL enemies.
+ 21. Confirm (1/3) — Add the selected card to your deck and set out.
+Do: choose N, deck, relics
+> choose 2
+== QuickPool  The Haunter · seed 4K1M-7PQR · act 1 · HP 70/70 · 12 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+ 1. [x] Shuffle Step  [0] — Draw 2. Discard 1.
+      Shuffle Step [0] skill: Draw 2. Discard 1.
+ 2. [x] Cold Rush  [0] — Gain 1 Energy. Draw 2. Exhaust.
+      Cold Rush [0] skill: Gain 1 Energy. Draw 2. Exhaust.
+ 3. [ ] Gale  [1] — Deal 4 damage to ALL enemies.
+      Gale [1] attack: Deal 4 damage to ALL enemies.
+ 4. [ ] Slink  [1] — Gain 8 Block. Retain.
+      Slink [1] skill: Gain 8 Block. Retain.
+ 5. [ ] Slipstream  [1] — Gain 4 Block. Draw 1.
+      Slipstream [1] skill: Gain 4 Block. Draw 1.
+ 6. [ ] Creeping Rot  [1] — Apply 4 Poison and 1 Weak.
+      Creeping Rot [1] skill: Apply 4 Poison and 1 Weak.
+ 7. [ ] Lost Lullaby  [1] — Gain 6 Block. If discarded: Gain 1 Energy.
+      Lost Lullaby [1] skill: Gain 6 Block. If discarded: Gain 1 Energy.
+ 8. [ ] Sliver Storm  [1] — Add 3 Slivers to your hand. Exhaust.
+      Sliver Storm [1] skill: Add 3 Slivers to your hand. Exhaust.
+ 9. [ ] Plague Cloud  [1] — Apply 3 Poison to ALL enemies.
+      Plague Cloud [1] skill: Apply 3 Poison to ALL enemies.
+ 10. [ ] Ambush  [1] — Deal 8 damage. Innate.
+      Ambush [1] attack: Deal 8 damage. Innate.
+ 11. [ ] Miasma  [1] — Turn start: 1 Poison to ALL enemies.
+      Miasma [1] power: Turn start: 1 Poison to ALL enemies.
+ 12. [ ] Wild Dash  [1] — Draw 3. Discard 2 cards at random. Exhaust.
+      Wild Dash [1] skill: Draw 3. Discard 2 cards at random. Exhaust.
+ 13. [ ] Siphon  [1] — Draw 2. Exhaust.
+      Siphon [1] skill: Draw 2. Exhaust.
+ 14. [ ] Skitter  [0] — Deal 2 damage 2 times.
+      Skitter [0] attack: Deal 2 damage 2 times.
+ 15. [ ] Septic Cut  [1] — Deal 4 damage. Apply 3 Poison.
+      Septic Cut [1] attack: Deal 4 damage. Apply 3 Poison.
+ 16. [ ] Flurry  [1] — Deal 3 damage 3 times.
+      Flurry [1] attack: Deal 3 damage 3 times.
+ 17. [ ] Venom Kiss  [1] — Apply 5 Poison.
+      Venom Kiss [1] skill: Apply 5 Poison.
+ 18. [ ] Curdle  [2] — Double the target's Poison. Exhaust.
+      Curdle [2] skill: Double the target's Poison. Exhaust.
+ 19. [ ] Fleeting Cut  [0] — Deal 7 damage. Ethereal.
+      Fleeting Cut [0] attack: Deal 7 damage. Ethereal.
+ 20. [ ] Needle Storm  [2] — Deal 3 damage 2 times to ALL enemies.
+      Needle Storm [2] attack: Deal 3 damage 2 times to ALL enemies.
+ 21. Confirm (2/3) — Add the 2 selected cards to your deck and set out.
+Do: choose N, deck, relics
+> choose 3
+== QuickPool  The Haunter · seed 4K1M-7PQR · act 1 · HP 70/70 · 12 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+ 1. [x] Shuffle Step  [0] — Draw 2. Discard 1.
+      Shuffle Step [0] skill: Draw 2. Discard 1.
+ 2. [x] Cold Rush  [0] — Gain 1 Energy. Draw 2. Exhaust.
+      Cold Rush [0] skill: Gain 1 Energy. Draw 2. Exhaust.
+ 3. [x] Gale  [1] — Deal 4 damage to ALL enemies.
+      Gale [1] attack: Deal 4 damage to ALL enemies.
+ 4. [ ] Slink  [1] — Gain 8 Block. Retain.  (can't: not available now)
+      Slink [1] skill: Gain 8 Block. Retain.
+ 5. [ ] Slipstream  [1] — Gain 4 Block. Draw 1.  (can't: not available now)
+      Slipstream [1] skill: Gain 4 Block. Draw 1.
+ 6. [ ] Creeping Rot  [1] — Apply 4 Poison and 1 Weak.  (can't: not available now)
+      Creeping Rot [1] skill: Apply 4 Poison and 1 Weak.
+ 7. [ ] Lost Lullaby  [1] — Gain 6 Block. If discarded: Gain 1 Energy.  (can't: not available now)
+      Lost Lullaby [1] skill: Gain 6 Block. If discarded: Gain 1 Energy.
+ 8. [ ] Sliver Storm  [1] — Add 3 Slivers to your hand. Exhaust.  (can't: not available now)
+      Sliver Storm [1] skill: Add 3 Slivers to your hand. Exhaust.
+ 9. [ ] Plague Cloud  [1] — Apply 3 Poison to ALL enemies.  (can't: not available now)
+      Plague Cloud [1] skill: Apply 3 Poison to ALL enemies.
+ 10. [ ] Ambush  [1] — Deal 8 damage. Innate.  (can't: not available now)
+      Ambush [1] attack: Deal 8 damage. Innate.
+ 11. [ ] Miasma  [1] — Turn start: 1 Poison to ALL enemies.  (can't: not available now)
+      Miasma [1] power: Turn start: 1 Poison to ALL enemies.
+ 12. [ ] Wild Dash  [1] — Draw 3. Discard 2 cards at random. Exhaust.  (can't: not available now)
+      Wild Dash [1] skill: Draw 3. Discard 2 cards at random. Exhaust.
+ 13. [ ] Siphon  [1] — Draw 2. Exhaust.  (can't: not available now)
+      Siphon [1] skill: Draw 2. Exhaust.
+ 14. [ ] Skitter  [0] — Deal 2 damage 2 times.  (can't: not available now)
+      Skitter [0] attack: Deal 2 damage 2 times.
+ 15. [ ] Septic Cut  [1] — Deal 4 damage. Apply 3 Poison.  (can't: not available now)
+      Septic Cut [1] attack: Deal 4 damage. Apply 3 Poison.
+ 16. [ ] Flurry  [1] — Deal 3 damage 3 times.  (can't: not available now)
+      Flurry [1] attack: Deal 3 damage 3 times.
+ 17. [ ] Venom Kiss  [1] — Apply 5 Poison.  (can't: not available now)
+      Venom Kiss [1] skill: Apply 5 Poison.
+ 18. [ ] Curdle  [2] — Double the target's Poison. Exhaust.  (can't: not available now)
+      Curdle [2] skill: Double the target's Poison. Exhaust.
+ 19. [ ] Fleeting Cut  [0] — Deal 7 damage. Ethereal.  (can't: not available now)
+      Fleeting Cut [0] attack: Deal 7 damage. Ethereal.
+ 20. [ ] Needle Storm  [2] — Deal 3 damage 2 times to ALL enemies.  (can't: not available now)
+      Needle Storm [2] attack: Deal 3 damage 2 times to ALL enemies.
+ 21. Confirm (3/3) — Add the 3 selected cards to your deck and set out.
+Do: choose N, deck, relics
+> choose done
+== Map  The Haunter · seed 4K1M-7PQR · act 1 · HP 70/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Choose where to go next:
+ 1. Fight  (floor 1)  leads to: Fight
+Do: node N, map, deck
+> node 1
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 70/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 1)
+You: HP 70/70  Block 0  Energy 3  [Dexterity 1]
+Enemies:
+ 1. Rot Hound  HP 30/30  next: Howl · debuffs you (+1 Vulnerable) · buffs itself (+1 Strength)
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 2. Shroud [1] skill: Gain 6 Block.
+ 3. Shroud [1] skill: Gain 6 Block.
+ 4. Shroud [1] skill: Gain 6 Block.
+ 5. Cold Rush [0] skill: Gain 1 Energy. Draw 2. Exhaust.
+ 6. Shroud [1] skill: Gain 6 Block.
+ 7. Shuffle Step [0] skill: Draw 2. Discard 1.
+Piles: draw 8, discard 0, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Cut.
+  Rot Hound takes 6 damage.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 70/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 1)
+You: HP 70/70  Block 0  Energy 2  [Dexterity 1]
+Enemies:
+ 1. Rot Hound  HP 24/30  next: Howl · debuffs you (+1 Vulnerable) · buffs itself (+1 Strength)
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 6 Block.
+ 2. Shroud [1] skill: Gain 6 Block.
+ 3. Shroud [1] skill: Gain 6 Block.
+ 4. Cold Rush [0] skill: Gain 1 Energy. Draw 2. Exhaust.
+ 5. Shroud [1] skill: Gain 6 Block.
+ 6. Shuffle Step [0] skill: Draw 2. Discard 1.
+Piles: draw 8, discard 1, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Shroud.
+  You gain 6 Block.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 70/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 1)
+You: HP 70/70  Block 6  Energy 1  [Dexterity 1]
+Enemies:
+ 1. Rot Hound  HP 24/30  next: Howl · debuffs you (+1 Vulnerable) · buffs itself (+1 Strength)
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 6 Block.
+ 2. Shroud [1] skill: Gain 6 Block.
+ 3. Cold Rush [0] skill: Gain 1 Energy. Draw 2. Exhaust.
+ 4. Shroud [1] skill: Gain 6 Block.
+ 5. Shuffle Step [0] skill: Draw 2. Discard 1.
+Piles: draw 8, discard 2, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Shroud.
+  You gain 6 Block.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 70/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 1)
+You: HP 70/70  Block 12  Energy 0  [Dexterity 1]
+Enemies:
+ 1. Rot Hound  HP 24/30  next: Howl · debuffs you (+1 Vulnerable) · buffs itself (+1 Strength)
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 6 Block.  (can't play)
+ 2. Cold Rush [0] skill: Gain 1 Energy. Draw 2. Exhaust.
+ 3. Shroud [1] skill: Gain 6 Block.  (can't play)
+ 4. Shuffle Step [0] skill: Draw 2. Discard 1.
+Piles: draw 8, discard 3, exhausted 0
+Do: play H [T], end
+> play 2 1
+  You play Cold Rush.
+  Cold Rush is exhausted.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 70/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 1)
+You: HP 70/70  Block 12  Energy 1  [Dexterity 1]
+Enemies:
+ 1. Rot Hound  HP 24/30  next: Howl · debuffs you (+1 Vulnerable) · buffs itself (+1 Strength)
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 6 Block.
+ 2. Shroud [1] skill: Gain 6 Block.
+ 3. Shuffle Step [0] skill: Draw 2. Discard 1.
+ 4. Shroud [1] skill: Gain 6 Block.
+ 5. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 6, discard 3, exhausted 1
+Do: play H [T], end
+> play 1 1
+  You play Shroud.
+  You gain 6 Block.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 70/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 1)
+You: HP 70/70  Block 18  Energy 0  [Dexterity 1]
+Enemies:
+ 1. Rot Hound  HP 24/30  next: Howl · debuffs you (+1 Vulnerable) · buffs itself (+1 Strength)
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 6 Block.  (can't play)
+ 2. Shuffle Step [0] skill: Draw 2. Discard 1.
+ 3. Shroud [1] skill: Gain 6 Block.  (can't play)
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target, can't play)
+Piles: draw 6, discard 4, exhausted 1
+Do: play H [T], end
+> play 2 1
+  You play Shuffle Step.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 70/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 1)
+You: HP 70/70  Block 18  Energy 0  [Dexterity 1]
+Enemies:
+ 1. Rot Hound  HP 24/30  next: Howl · debuffs you (+1 Vulnerable) · buffs itself (+1 Strength)
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 6 Block.
+ 2. Shroud [1] skill: Gain 6 Block.
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 5. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 1: 3, 2: 3]  (target)
+Piles: draw 4, discard 5, exhausted 1
+Discard 1 more card(s): discard H
+> discard 1
+  You discard Shroud.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 70/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 1)
+You: HP 70/70  Block 18  Energy 0  [Dexterity 1]
+Enemies:
+ 1. Rot Hound  HP 24/30  next: Howl · debuffs you (+1 Vulnerable) · buffs itself (+1 Strength)
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 6 Block.  (can't play)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target, can't play)
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target, can't play)
+ 4. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 1: 3, 2: 3]  (target)
+Piles: draw 4, discard 6, exhausted 1
+Do: play H [T], end
+> play 4 1
+  You play Sting.
+  Rot Hound takes 3 damage.
+  Rot Hound: +1 Weak.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 70/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 1)
+You: HP 70/70  Block 18  Energy 0  [Dexterity 1]
+Enemies:
+ 1. Rot Hound  HP 21/30  [Weak 1]  next: Howl · debuffs you (+1 Vulnerable) · buffs itself (+1 Strength)
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 6 Block.  (can't play)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target, can't play)
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target, can't play)
+Piles: draw 4, discard 7, exhausted 1
+Do: play H [T], end
+> end
+  You discard Shroud.
+  You discard Cut.
+  You discard Cut.
+  Rot Hound uses Howl.
+  You: +1 Vulnerable.
+  Rot Hound: +1 Strength.
+  Bog Wisp uses Flicker.
+  Bog Wisp gains 6 Block.
+  Rot Hound: -1 Weak.
+  -- Turn 2 --
+  The discard pile is shuffled into your draw pile.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 70/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 2)
+You: HP 70/70  Block 0  Energy 3  [Dexterity 1, Vulnerable 1]
+Enemies:
+ 1. Rot Hound  HP 21/30  [Strength 1]  next: Lunge · attacks 6x2
+ 2. Bog Wisp  HP 11/11  Block 6  next: Zap · attacks 6
+Hand:
+ 1. Gale [1] attack: Deal 4 damage to ALL enemies.
+ 2. Fade [1] skill: Gain 8 Block. Discard 1.
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 5. Shuffle Step [0] skill: Draw 2. Discard 1.
+Piles: draw 9, discard 0, exhausted 1
+Do: play H [T], end
+> play 1 1
+  You play Gale.
+  Rot Hound takes 4 damage.
+  Bog Wisp takes 0 damage (4 blocked).
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 70/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 2)
+You: HP 70/70  Block 0  Energy 2  [Dexterity 1, Vulnerable 1]
+Enemies:
+ 1. Rot Hound  HP 17/30  [Strength 1]  next: Lunge · attacks 6x2
+ 2. Bog Wisp  HP 11/11  Block 2  next: Zap · attacks 6
+Hand:
+ 1. Fade [1] skill: Gain 8 Block. Discard 1.
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 4. Shuffle Step [0] skill: Draw 2. Discard 1.
+Piles: draw 9, discard 1, exhausted 1
+Do: play H [T], end
+> play 1 1
+  You play Fade.
+  You gain 8 Block.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 70/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 2)
+You: HP 70/70  Block 8  Energy 1  [Dexterity 1, Vulnerable 1]
+Enemies:
+ 1. Rot Hound  HP 17/30  [Strength 1]  next: Lunge · attacks 6x2
+ 2. Bog Wisp  HP 11/11  Block 2  next: Zap · attacks 6
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 3. Shuffle Step [0] skill: Draw 2. Discard 1.
+Piles: draw 9, discard 2, exhausted 1
+Discard 1 more card(s): discard H
+> discard 1
+  You discard Cut.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 70/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 2)
+You: HP 70/70  Block 8  Energy 1  [Dexterity 1, Vulnerable 1]
+Enemies:
+ 1. Rot Hound  HP 17/30  [Strength 1]  next: Lunge · attacks 6x2
+ 2. Bog Wisp  HP 11/11  Block 2  next: Zap · attacks 6
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 2. Shuffle Step [0] skill: Draw 2. Discard 1.
+Piles: draw 9, discard 3, exhausted 1
+Do: play H [T], end
+> play 1 1
+  You play Cut.
+  Rot Hound takes 6 damage.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 70/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 2)
+You: HP 70/70  Block 8  Energy 0  [Dexterity 1, Vulnerable 1]
+Enemies:
+ 1. Rot Hound  HP 11/30  [Strength 1]  next: Lunge · attacks 6x2
+ 2. Bog Wisp  HP 11/11  Block 2  next: Zap · attacks 6
+Hand:
+ 1. Shuffle Step [0] skill: Draw 2. Discard 1.
+Piles: draw 9, discard 4, exhausted 1
+Do: play H [T], end
+> play 1 1
+  You play Shuffle Step.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 70/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 2)
+You: HP 70/70  Block 8  Energy 0  [Dexterity 1, Vulnerable 1]
+Enemies:
+ 1. Rot Hound  HP 11/30  [Strength 1]  next: Lunge · attacks 6x2
+ 2. Bog Wisp  HP 11/11  Block 2  next: Zap · attacks 6
+Hand:
+ 1. Shroud [1] skill: Gain 6 Block.
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 7, discard 5, exhausted 1
+Discard 1 more card(s): discard H
+> discard 1
+  You discard Shroud.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 70/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 2)
+You: HP 70/70  Block 8  Energy 0  [Dexterity 1, Vulnerable 1]
+Enemies:
+ 1. Rot Hound  HP 11/30  [Strength 1]  next: Lunge · attacks 6x2
+ 2. Bog Wisp  HP 11/11  Block 2  next: Zap · attacks 6
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target, can't play)
+Piles: draw 7, discard 6, exhausted 1
+Do: play H [T], end
+> end
+  You discard Cut.
+  Rot Hound uses Lunge.
+  You take 0 damage (6 blocked).
+  You take 4 damage (2 blocked).
+  Bog Wisp uses Zap.
+  You take 6 damage.
+  You: -1 Vulnerable.
+  -- Turn 3 --
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 60/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 3)
+You: HP 60/70  Block 0  Energy 3  [Dexterity 1]
+Enemies:
+ 1. Rot Hound  HP 11/30  [Strength 1]  next: Lunge · attacks 4x2
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 6 Block.
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 4. Shroud [1] skill: Gain 6 Block.
+ 5. Shroud [1] skill: Gain 6 Block.
+Piles: draw 2, discard 7, exhausted 1
+Do: play H [T], end
+> play 1 1
+  You play Shroud.
+  You gain 6 Block.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 60/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 3)
+You: HP 60/70  Block 6  Energy 2  [Dexterity 1]
+Enemies:
+ 1. Rot Hound  HP 11/30  [Strength 1]  next: Lunge · attacks 4x2
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 3. Shroud [1] skill: Gain 6 Block.
+ 4. Shroud [1] skill: Gain 6 Block.
+Piles: draw 2, discard 8, exhausted 1
+Do: play H [T], end
+> play 1 1
+  You play Cut.
+  Rot Hound takes 6 damage.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 60/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 3)
+You: HP 60/70  Block 6  Energy 1  [Dexterity 1]
+Enemies:
+ 1. Rot Hound  HP 5/30  [Strength 1]  next: Lunge · attacks 4x2
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 2. Shroud [1] skill: Gain 6 Block.
+ 3. Shroud [1] skill: Gain 6 Block.
+Piles: draw 2, discard 9, exhausted 1
+Do: play H [T], end
+> play 1 1
+  You play Cut.
+  Rot Hound takes 5 damage.
+  Rot Hound dies.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 60/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 3)
+You: HP 60/70  Block 6  Energy 0  [Dexterity 1]
+Enemies:
+ 2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
+Hand:
+ 1. Shroud [1] skill: Gain 6 Block.  (can't play)
+ 2. Shroud [1] skill: Gain 6 Block.  (can't play)
+Piles: draw 2, discard 10, exhausted 1
+Do: play H [T], end
+> end
+  You discard Shroud.
+  You discard Shroud.
+  Bog Wisp uses Flicker.
+  Bog Wisp gains 6 Block.
+  -- Turn 4 --
+  The discard pile is shuffled into your draw pile.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 60/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 4)
+You: HP 60/70  Block 0  Energy 3  [Dexterity 1]
+Enemies:
+ 2. Bog Wisp  HP 11/11  Block 6  next: Zap · attacks 4
+Hand:
+ 1. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 2: 3]  (target)
+ 2. Shroud [1] skill: Gain 6 Block.
+ 3. Shuffle Step [0] skill: Draw 2. Discard 1.
+ 4. Gale [1] attack: Deal 4 damage to ALL enemies.
+ 5. Shroud [1] skill: Gain 6 Block.
+Piles: draw 9, discard 0, exhausted 1
+Do: play H [T], end
+> play 1 2
+  You play Sting.
+  Bog Wisp takes 0 damage (3 blocked).
+  Bog Wisp: +1 Weak.
+  ! enemy intents moved a little: 2. Bog Wisp Zap · attacks 3
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 60/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 4)
+You: HP 60/70  Block 0  Energy 3  [Dexterity 1]
+Enemies:
+ 2. Bog Wisp  HP 11/11  Block 3  [Weak 1]  next: Zap · attacks 3
+Hand:
+ 1. Shroud [1] skill: Gain 6 Block.
+ 2. Shuffle Step [0] skill: Draw 2. Discard 1.
+ 3. Gale [1] attack: Deal 4 damage to ALL enemies.
+ 4. Shroud [1] skill: Gain 6 Block.
+Piles: draw 9, discard 1, exhausted 1
+Do: play H [T], end
+> play 1 2
+  You play Shroud.
+  You gain 6 Block.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 60/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 4)
+You: HP 60/70  Block 6  Energy 2  [Dexterity 1]
+Enemies:
+ 2. Bog Wisp  HP 11/11  Block 3  [Weak 1]  next: Zap · attacks 3
+Hand:
+ 1. Shuffle Step [0] skill: Draw 2. Discard 1.
+ 2. Gale [1] attack: Deal 4 damage to ALL enemies.
+ 3. Shroud [1] skill: Gain 6 Block.
+Piles: draw 9, discard 2, exhausted 1
+Do: play H [T], end
+> play 1 2
+  You play Shuffle Step.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 60/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 4)
+You: HP 60/70  Block 6  Energy 2  [Dexterity 1]
+Enemies:
+ 2. Bog Wisp  HP 11/11  Block 3  [Weak 1]  next: Zap · attacks 3
+Hand:
+ 1. Gale [1] attack: Deal 4 damage to ALL enemies.
+ 2. Shroud [1] skill: Gain 6 Block.
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 4. Fade [1] skill: Gain 8 Block. Discard 1.
+Piles: draw 7, discard 3, exhausted 1
+Discard 1 more card(s): discard H
+> discard 1
+  You discard Gale.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 60/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 4)
+You: HP 60/70  Block 6  Energy 2  [Dexterity 1]
+Enemies:
+ 2. Bog Wisp  HP 11/11  Block 3  [Weak 1]  next: Zap · attacks 3
+Hand:
+ 1. Shroud [1] skill: Gain 6 Block.
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 3. Fade [1] skill: Gain 8 Block. Discard 1.
+Piles: draw 7, discard 4, exhausted 1
+Do: play H [T], end
+> play 1 2
+  You play Shroud.
+  You gain 6 Block.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 60/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 4)
+You: HP 60/70  Block 12  Energy 1  [Dexterity 1]
+Enemies:
+ 2. Bog Wisp  HP 11/11  Block 3  [Weak 1]  next: Zap · attacks 3
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 2. Fade [1] skill: Gain 8 Block. Discard 1.
+Piles: draw 7, discard 5, exhausted 1
+Do: play H [T], end
+> play 1 2
+  You play Cut.
+  Bog Wisp takes 3 damage (3 blocked).
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 60/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 4)
+You: HP 60/70  Block 12  Energy 0  [Dexterity 1]
+Enemies:
+ 2. Bog Wisp  HP 8/11  [Weak 1]  next: Zap · attacks 3
+Hand:
+ 1. Fade [1] skill: Gain 8 Block. Discard 1.  (can't play)
+Piles: draw 7, discard 6, exhausted 1
+Do: play H [T], end
+> end
+  You discard Fade.
+  Bog Wisp uses Zap.
+  You take 0 damage (3 blocked).
+  Bog Wisp: -1 Weak.
+  -- Turn 5 --
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 60/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 5)
+You: HP 60/70  Block 0  Energy 3  [Dexterity 1]
+Enemies:
+ 2. Bog Wisp  HP 8/11  next: Flicker · blocks 6
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 5. Shroud [1] skill: Gain 6 Block.
+Piles: draw 2, discard 7, exhausted 1
+Do: play H [T], end
+> play 1 2
+  You play Cut.
+  Bog Wisp takes 6 damage.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 60/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 5)
+You: HP 60/70  Block 0  Energy 2  [Dexterity 1]
+Enemies:
+ 2. Bog Wisp  HP 2/11  next: Flicker · blocks 6
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 4. Shroud [1] skill: Gain 6 Block.
+Piles: draw 2, discard 8, exhausted 1
+Do: play H [T], end
+> play 1 2
+  You play Cut.
+  Bog Wisp takes 2 damage.
+  Bog Wisp dies.
+  Victory!
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 60/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Hound and Wisp (turn 5)
+You: HP 60/70  Block 0  Energy 1  [Dexterity 1]
+Enemies:
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  (target)
+ 2. Cut [1] attack: Deal 6 damage.  (target)
+ 3. Shroud [1] skill: Gain 6 Block.
+Piles: draw 2, discard 9, exhausted 1
+VICTORY. Do: continue
+> continue
+== Rewards  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 60/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+ 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 1
+== Rewards  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 60/70 · 15 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+ 1. Gale  [1] — Deal 4 damage to ALL enemies.
+ 2. Dread Gaze  [1] — Apply 1 Weak and 1 Vulnerable to ALL enemies.
+ 3. Needle Storm  [2] — Deal 3 damage 2 times to ALL enemies.
+ 4. Back — Close this without taking a card.
+Do: choose N, deck, relics
+> choose 1
+== Map  The Haunter · seed 4K1M-7PQR · act 1 floor 1 · HP 60/70 · 16 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Choose where to go next:
+ 1. Fight  (floor 2)  leads to: Shop
+Do: node N, map, deck
+> node 1
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 2 · HP 60/70 · 16 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 1)
+You: HP 60/70  Block 0  Energy 3  [Dexterity 1]
+Enemies:
+ 1. Mire Leech A  HP 14/14  next: Bite · attacks 5
+ 2. Mire Leech B  HP 15/15  next: Bite · attacks 5
+Hand:
+ 1. Sting [0] attack: Deal 3 damage. Apply 1 Weak.  [damage vs 1: 3, 2: 3]  (target)
+ 2. Shroud [1] skill: Gain 6 Block.
+ 3. Fade [1] skill: Gain 8 Block. Discard 1.
+ 4. Shroud [1] skill: Gain 6 Block.
+ 5. Shroud [1] skill: Gain 6 Block.
+ 6. Gale [1] attack: Deal 4 damage to ALL enemies.
+ 7. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 9, discard 0, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Sting.
+  Mire Leech A takes 3 damage.
+  Mire Leech A: +1 Weak.
+  ! enemy intents moved a little: 1. Mire Leech A Bite · attacks 3
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 2 · HP 60/70 · 16 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 1)
+You: HP 60/70  Block 0  Energy 3  [Dexterity 1]
+Enemies:
+ 1. Mire Leech A  HP 11/14  [Weak 1]  next: Bite · attacks 3
+ 2. Mire Leech B  HP 15/15  next: Bite · attacks 5
+Hand:
+ 1. Shroud [1] skill: Gain 6 Block.
+ 2. Fade [1] skill: Gain 8 Block. Discard 1.
+ 3. Shroud [1] skill: Gain 6 Block.
+ 4. Shroud [1] skill: Gain 6 Block.
+ 5. Gale [1] attack: Deal 4 damage to ALL enemies.
+ 6. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 9, discard 1, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Shroud.
+  You gain 6 Block.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 2 · HP 60/70 · 16 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 1)
+You: HP 60/70  Block 6  Energy 2  [Dexterity 1]
+Enemies:
+ 1. Mire Leech A  HP 11/14  [Weak 1]  next: Bite · attacks 3
+ 2. Mire Leech B  HP 15/15  next: Bite · attacks 5
+Hand:
+ 1. Fade [1] skill: Gain 8 Block. Discard 1.
+ 2. Shroud [1] skill: Gain 6 Block.
+ 3. Shroud [1] skill: Gain 6 Block.
+ 4. Gale [1] attack: Deal 4 damage to ALL enemies.
+ 5. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 9, discard 2, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Fade.
+  You gain 8 Block.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 2 · HP 60/70 · 16 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 1)
+You: HP 60/70  Block 14  Energy 1  [Dexterity 1]
+Enemies:
+ 1. Mire Leech A  HP 11/14  [Weak 1]  next: Bite · attacks 3
+ 2. Mire Leech B  HP 15/15  next: Bite · attacks 5
+Hand:
+ 1. Shroud [1] skill: Gain 6 Block.
+ 2. Shroud [1] skill: Gain 6 Block.
+ 3. Gale [1] attack: Deal 4 damage to ALL enemies.
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 9, discard 3, exhausted 0
+Discard 1 more card(s): discard H
+> discard 1
+  You discard Shroud.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 2 · HP 60/70 · 16 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 1)
+You: HP 60/70  Block 14  Energy 1  [Dexterity 1]
+Enemies:
+ 1. Mire Leech A  HP 11/14  [Weak 1]  next: Bite · attacks 3
+ 2. Mire Leech B  HP 15/15  next: Bite · attacks 5
+Hand:
+ 1. Shroud [1] skill: Gain 6 Block.
+ 2. Gale [1] attack: Deal 4 damage to ALL enemies.
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 9, discard 4, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Shroud.
+  You gain 6 Block.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 2 · HP 60/70 · 16 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 1)
+You: HP 60/70  Block 20  Energy 0  [Dexterity 1]
+Enemies:
+ 1. Mire Leech A  HP 11/14  [Weak 1]  next: Bite · attacks 3
+ 2. Mire Leech B  HP 15/15  next: Bite · attacks 5
+Hand:
+ 1. Gale [1] attack: Deal 4 damage to ALL enemies.  (can't play)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target, can't play)
+Piles: draw 9, discard 5, exhausted 0
+Do: play H [T], end
+> end
+  You discard Gale.
+  You discard Cut.
+  Mire Leech A uses Bite.
+  You take 0 damage (3 blocked).
+  Mire Leech B uses Bite.
+  You take 0 damage (5 blocked).
+  Mire Leech A: -1 Weak.
+  -- Turn 2 --
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 2 · HP 60/70 · 16 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 2)
+You: HP 60/70  Block 0  Energy 3  [Dexterity 1]
+Enemies:
+ 1. Mire Leech A  HP 11/14  next: Latch · attacks 2 · debuffs you (+1 Weak)
+ 2. Mire Leech B  HP 15/15  next: Bite · attacks 5
+Hand:
+ 1. Cold Rush [0] skill: Gain 1 Energy. Draw 2. Exhaust.
+ 2. Shuffle Step [0] skill: Draw 2. Discard 1.
+ 3. Gale [1] attack: Deal 4 damage to ALL enemies.
+ 4. Shroud [1] skill: Gain 6 Block.
+ 5. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 4, discard 7, exhausted 0
+Do: play H [T], end
+> play 1 1
+  You play Cold Rush.
+  Cold Rush is exhausted.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 2 · HP 60/70 · 16 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 2)
+You: HP 60/70  Block 0  Energy 4  [Dexterity 1]
+Enemies:
+ 1. Mire Leech A  HP 11/14  next: Latch · attacks 2 · debuffs you (+1 Weak)
+ 2. Mire Leech B  HP 15/15  next: Bite · attacks 5
+Hand:
+ 1. Shuffle Step [0] skill: Draw 2. Discard 1.
+ 2. Gale [1] attack: Deal 4 damage to ALL enemies.
+ 3. Shroud [1] skill: Gain 6 Block.
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 5. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 6. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 2, discard 7, exhausted 1
+Do: play H [T], end
+> play 1 1
+  You play Shuffle Step.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 2 · HP 60/70 · 16 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 2)
+You: HP 60/70  Block 0  Energy 4  [Dexterity 1]
+Enemies:
+ 1. Mire Leech A  HP 11/14  next: Latch · attacks 2 · debuffs you (+1 Weak)
+ 2. Mire Leech B  HP 15/15  next: Bite · attacks 5
+Hand:
+ 1. Gale [1] attack: Deal 4 damage to ALL enemies.
+ 2. Shroud [1] skill: Gain 6 Block.
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 5. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 6. Shroud [1] skill: Gain 6 Block.
+ 7. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 0, discard 8, exhausted 1
+Discard 1 more card(s): discard H
+> discard 1
+  You discard Gale.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 2 · HP 60/70 · 16 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 2)
+You: HP 60/70  Block 0  Energy 4  [Dexterity 1]
+Enemies:
+ 1. Mire Leech A  HP 11/14  next: Latch · attacks 2 · debuffs you (+1 Weak)
+ 2. Mire Leech B  HP 15/15  next: Bite · attacks 5
+Hand:
+ 1. Shroud [1] skill: Gain 6 Block.
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 5. Shroud [1] skill: Gain 6 Block.
+ 6. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 0, discard 9, exhausted 1
+Do: play H [T], end
+> play 1 1
+  You play Shroud.
+  You gain 6 Block.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 2 · HP 60/70 · 16 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 2)
+You: HP 60/70  Block 6  Energy 3  [Dexterity 1]
+Enemies:
+ 1. Mire Leech A  HP 11/14  next: Latch · attacks 2 · debuffs you (+1 Weak)
+ 2. Mire Leech B  HP 15/15  next: Bite · attacks 5
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 4. Shroud [1] skill: Gain 6 Block.
+ 5. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 0, discard 10, exhausted 1
+Do: play H [T], end
+> play 1 1
+  You play Cut.
+  Mire Leech A takes 6 damage.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 2 · HP 60/70 · 16 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 2)
+You: HP 60/70  Block 6  Energy 2  [Dexterity 1]
+Enemies:
+ 1. Mire Leech A  HP 5/14  next: Latch · attacks 2 · debuffs you (+1 Weak)
+ 2. Mire Leech B  HP 15/15  next: Bite · attacks 5
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 3. Shroud [1] skill: Gain 6 Block.
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+Piles: draw 0, discard 11, exhausted 1
+Do: play H [T], end
+> play 1 1
+  You play Cut.
+  Mire Leech A takes 5 damage.
+  Mire Leech A dies.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 2 · HP 60/70 · 16 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 2)
+You: HP 60/70  Block 6  Energy 1  [Dexterity 1]
+Enemies:
+ 2. Mire Leech B  HP 15/15  next: Bite · attacks 5
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 2. Shroud [1] skill: Gain 6 Block.
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+Piles: draw 0, discard 12, exhausted 1
+Do: play H [T], end
+> play 1 2
+  You play Cut.
+  Mire Leech B takes 6 damage.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 2 · HP 60/70 · 16 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 2)
+You: HP 60/70  Block 6  Energy 0  [Dexterity 1]
+Enemies:
+ 2. Mire Leech B  HP 9/15  next: Bite · attacks 5
+Hand:
+ 1. Shroud [1] skill: Gain 6 Block.  (can't play)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target, can't play)
+Piles: draw 0, discard 13, exhausted 1
+Do: play H [T], end
+> end
+  You discard Shroud.
+  You discard Cut.
+  Mire Leech B uses Bite.
+  You take 0 damage (5 blocked).
+  -- Turn 3 --
+  The discard pile is shuffled into your draw pile.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 2 · HP 60/70 · 16 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 3)
+You: HP 60/70  Block 0  Energy 3  [Dexterity 1]
+Enemies:
+ 2. Mire Leech B  HP 9/15  next: Latch · attacks 2 · debuffs you (+1 Weak)
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 2. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 3. Shuffle Step [0] skill: Draw 2. Discard 1.
+ 4. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 5. Shroud [1] skill: Gain 6 Block.
+Piles: draw 10, discard 0, exhausted 1
+Do: play H [T], end
+> play 1 2
+  You play Cut.
+  Mire Leech B takes 6 damage.
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 2 · HP 60/70 · 16 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 3)
+You: HP 60/70  Block 0  Energy 2  [Dexterity 1]
+Enemies:
+ 2. Mire Leech B  HP 3/15  next: Latch · attacks 2 · debuffs you (+1 Weak)
+Hand:
+ 1. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 2. Shuffle Step [0] skill: Draw 2. Discard 1.
+ 3. Cut [1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 4. Shroud [1] skill: Gain 6 Block.
+Piles: draw 10, discard 1, exhausted 1
+Do: play H [T], end
+> play 1 2
+  You play Cut.
+  Mire Leech B takes 3 damage.
+  Mire Leech B dies.
+  Victory!
+== Combat  The Haunter · seed 4K1M-7PQR · act 1 floor 2 · HP 60/70 · 16 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Leech Pair (turn 3)
+You: HP 60/70  Block 0  Energy 1  [Dexterity 1]
+Enemies:
+Hand:
+ 1. Shuffle Step [0] skill: Draw 2. Discard 1.
+ 2. Cut [1] attack: Deal 6 damage.  (target)
+ 3. Shroud [1] skill: Gain 6 Block.
+Piles: draw 10, discard 2, exhausted 1
+VICTORY. Do: continue
+> continue
+== Rewards  The Haunter · seed 4K1M-7PQR · act 1 floor 2 · HP 60/70 · 16 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+ 1.  Add a card to your deck — Choose one of 3 cards, or none.
+ 2. Continue to the map — Leave the rest for now. You can come back for it until you enter the next room.
+Do: choose N, deck, relics
+> choose 1
+== Rewards  The Haunter · seed 4K1M-7PQR · act 1 floor 2 · HP 60/70 · 16 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+ 1. Deep Sleep+  [2] — Gain 15 Block. If discarded: Draw 2.
+ 2. Gale  [1] — Deal 4 damage to ALL enemies.
+ 3. Fleeting Cut  [0] — Deal 7 damage. Ethereal.
+ 4. Back — Close this without taking a card.
+Do: choose N, deck, relics
+> choose 1
+== Map  The Haunter · seed 4K1M-7PQR · act 1 floor 2 · HP 60/70 · 17 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Choose where to go next:
+ 1. Shop  (floor 3)  leads to: Fight
+Do: node N, map, deck
+> node 1
+== QuickShop  The Haunter · seed 4K1M-7PQR · act 1 floor 3 · HP 60/70 · 17 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+ 1. Vitality — +8 max HP and heal 8 (60 / 70).
+ 2. Pick an upgrade — Choose a card of your deck to upgrade.
+ 3. Heal — Heal to full (60 / 70).
+ 4. Rare card choice — Pick 1 of 3 rare cards: Grudge, Wither, Swift Shadow.
+      Grudge [1] power: On discard: 3 damage to ALL enemies.
+      Wither [2] attack: Deal damage equal to 2x the target's Poison. Exhaust.
+      Swift Shadow [1] power: Gain 2 Dexterity.
+ 5. Random relic — Pewter Rod: Each hit that gets through your Block deals 1 less.
+      Pewter Rod: Each hit that gets through your Block deals 1 less.
+ 6. Remove a card — Choose a card to remove from your deck.
+ 7. Leave — Leave the shop.
+Do: choose N, deck, relics
+> choose 1
+== QuickShop  The Haunter · seed 4K1M-7PQR · act 1 floor 3 · HP 68/78 · 17 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+ 1. TAKEN  Vitality — +8 max HP and heal 8 (68 / 78).  (can't: not available now)
+ 2. Pick an upgrade — Choose a card of your deck to upgrade.
+ 3. Heal — Heal to full (68 / 78).
+ 4. Rare card choice — Pick 1 of 3 rare cards: Grudge, Wither, Swift Shadow.
+      Grudge [1] power: On discard: 3 damage to ALL enemies.
+      Wither [2] attack: Deal damage equal to 2x the target's Poison. Exhaust.
+      Swift Shadow [1] power: Gain 2 Dexterity.
+ 5. Random relic — Pewter Rod: Each hit that gets through your Block deals 1 less.
+      Pewter Rod: Each hit that gets through your Block deals 1 less.
+ 6. Remove a card — Choose a card to remove from your deck.
+ 7. Leave — Leave the shop.
+Do: choose N, deck, relics
+> choose 2
+== QuickShop  The Haunter · seed 4K1M-7PQR · act 1 floor 3 · HP 68/78 · 17 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
+ 1.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 2.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 3.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 4.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 5.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 6.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 7.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 8.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 9.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 10.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 11.  Fade  [1] — Gain 7 Block. Discard 1.  →  Gain 10 Block. Discard 1.  [1]
+ 12.  Sting  [0] — Deal 3 damage. Apply 1 Weak.  →  Deal 4 damage. Apply 2 Weak.  [0]
+ 13.  Shuffle Step  [0] — Draw 2. Discard 1.  →  Draw 3. Discard 1.  [0]
+ 14.  Cold Rush  [0] — Gain 1 Energy. Draw 2. Exhaust.  →  Gain 1 Energy. Draw 3. Exhaust.  [0]
+ 15.  Gale  [1] — Deal 4 damage to ALL enemies.  →  Deal 6 damage to ALL enemies.  [1]
+ 16.  Gale  [1] — Deal 4 damage to ALL enemies.  →  Deal 6 damage to ALL enemies.  [1]
+ 17.  Deep Sleep+  [2] — Already upgraded.  (can't: not available now)
+ 18. Back — Choose something else.
+Do: choose N, deck, relics
+> choose 1
+== QuickShop  The Haunter · seed 4K1M-7PQR · act 1 floor 3 · HP 68/78 · 17 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
+ 1.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 2.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 3.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 4.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 5.  Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
+ 6.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 7.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 8.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 9.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 10.  Shroud  [1] — Gain 5 Block.  →  Gain 8 Block.  [1]
+ 11.  Fade  [1] — Gain 7 Block. Discard 1.  →  Gain 10 Block. Discard 1.  [1]
+ 12.  Sting  [0] — Deal 3 damage. Apply 1 Weak.  →  Deal 4 damage. Apply 2 Weak.  [0]
+ 13.  Shuffle Step  [0] — Draw 2. Discard 1.  →  Draw 3. Discard 1.  [0]
+ 14.  Cold Rush  [0] — Gain 1 Energy. Draw 2. Exhaust.  →  Gain 1 Energy. Draw 3. Exhaust.  [0]
+ 15.  Gale  [1] — Deal 4 damage to ALL enemies.  →  Deal 6 damage to ALL enemies.  [1]
+ 16.  Gale  [1] — Deal 4 damage to ALL enemies.  →  Deal 6 damage to ALL enemies.  [1]
+ 17.  Deep Sleep+  [2] — Already upgraded.  (can't: not available now)
+ 18. Back — Choose something else.
+Do: choose N, deck, relics
+> choose 1
+== QuickShop  The Haunter · seed 4K1M-7PQR · act 1 floor 3 · HP 68/78 · 17 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+ 1. TAKEN  Vitality — +8 max HP and heal 8 (68 / 78).  (can't: not available now)
+ 2. TAKEN  Pick an upgrade — Choose a card of your deck to upgrade.  (can't: not available now)
+ 3. Heal — Heal to full (68 / 78).
+ 4. Rare card choice — Pick 1 of 3 rare cards: Grudge, Wither, Swift Shadow.
+      Grudge [1] power: On discard: 3 damage to ALL enemies.
+      Wither [2] attack: Deal damage equal to 2x the target's Poison. Exhaust.
+      Swift Shadow [1] power: Gain 2 Dexterity.
+ 5. Random relic — Pewter Rod: Each hit that gets through your Block deals 1 less.
+      Pewter Rod: Each hit that gets through your Block deals 1 less.
+ 6. Remove a card — Choose a card to remove from your deck.
+ 7. Leave — Leave the shop.
+Do: choose N, deck, relics
+> choose 3
+== QuickShop  The Haunter · seed 4K1M-7PQR · act 1 floor 3 · HP 78/78 · 17 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+ 1. TAKEN  Vitality — +8 max HP and heal 8 (78 / 78).  (can't: not available now)
+ 2. TAKEN  Pick an upgrade — Choose a card of your deck to upgrade.  (can't: not available now)
+ 3. TAKEN  Heal — Heal to full (78 / 78).  (can't: not available now)
+ 4. Rare card choice — Pick 1 of 3 rare cards: Grudge, Wither, Swift Shadow.  (can't: you already took 3 offers)
+      Grudge [1] power: On discard: 3 damage to ALL enemies.
+      Wither [2] attack: Deal damage equal to 2x the target's Poison. Exhaust.
+      Swift Shadow [1] power: Gain 2 Dexterity.
+ 5. Random relic — Pewter Rod: Each hit that gets through your Block deals 1 less.  (can't: you already took 3 offers)
+      Pewter Rod: Each hit that gets through your Block deals 1 less.
+ 6. Remove a card — Choose a card to remove from your deck.  (can't: you already took 3 offers)
+ 7. Leave — Leave the shop.
+Do: choose N, deck, relics
+> choose leave
+== Map  The Haunter · seed 4K1M-7PQR · act 1 floor 3 · HP 78/78 · 17 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
+Choose where to go next:
+ 1. Fight  (floor 4)  leads to: Elite
+Do: node N, map, deck
