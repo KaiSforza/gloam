@@ -8,7 +8,7 @@ use crate::historyview::HistoryView;
 use crate::libview::{
     self, CardFilter, EffectFilter, EnemyFilter, Filters, IncenseFilter, RelicFilter,
 };
-use crate::store::{RunSummary, SavedRun};
+use crate::store::RunSummary;
 use crate::theme;
 use gloam_core::card::{CardId, CardRef};
 use gloam_core::combat::Phase;
@@ -17,7 +17,7 @@ use gloam_core::event_room::PickKind;
 use gloam_core::incense::{IncenseId, SLOTS};
 use gloam_core::relic::RelicId;
 use gloam_core::run::RunError;
-use gloam_core::score::{RunRecord, Score, ScoreEntry, best, score_for};
+use gloam_core::score::{Score, score_for};
 use gloam_core::seed::Seed;
 use gloam_middle::command::CombatCommand;
 use gloam_middle::event::{ClaimKind, GameEvent};
@@ -213,15 +213,6 @@ pub enum ConfirmSel {
     No,
 }
 
-/// What the caller should do about the saved run.
-#[derive(Clone, Debug)]
-pub enum SaveOp {
-    /// Keep this as the run in progress.
-    Write(Box<SavedRun>),
-    /// There is no run in progress any more (it ended or was abandoned).
-    Clear,
-}
-
 pub const LIB_COLS: usize = 7;
 pub const LIB_ROWS: usize = 2;
 /// Columns of Quick Play's card pool grid.
@@ -358,7 +349,7 @@ pub struct HitRegion {
 
 pub use gloam_middle::command::Command as Choice;
 pub use gloam_middle::entry::{Entry, Preview};
-pub use gloam_middle::session::{MainMenu, Mode, Pick, Screen, Session};
+pub use gloam_middle::session::{MainMenu, Mode, Pick, SaveOp, Screen, Session};
 
 pub use gloam_middle::text::run_error_text;
 
@@ -373,8 +364,6 @@ pub struct App {
     /// How the deck viewer is filtered and sorted.
     pub deck_view: CardView,
     pub history: HistoryState,
-    /// The run history should be read from the database (the caller does it).
-    pub history_wanted: bool,
     /// The map room the pointer is over.
     pub map_hover: Option<usize>,
     pub overlay_cursor: usize,
@@ -393,8 +382,6 @@ pub struct App {
     /// Regions registered by the last draw, for mouse input.
     pub hits: Vec<HitRegion>,
     pub library: LibraryState,
-    /// Whether a run was ever started (so quitting can print its seed).
-    pub run_started: bool,
     /// Animation state. Off unless switched on, so tests see final states.
     pub anim: Anim,
     /// Where things were on screen in the last frame.
@@ -415,14 +402,8 @@ pub struct App {
     pub hover: Option<(HoverTarget, u64)>,
     /// How long explanations take to appear.
     pub tip_delay: TipDelay,
-    /// The best finished runs, highest first (loaded by the caller).
-    pub scores: Vec<ScoreEntry>,
-    /// Finished runs not yet written anywhere; the caller drains these.
-    pub unsaved: Vec<RunRecord>,
     /// The options menu, with its highlighted row, while it is open.
     pub options: Option<usize>,
-    /// What to do about the saved run; the caller drains this.
-    pub pending_save: Option<SaveOp>,
 }
 
 /// The game's fields (`app.run`, `app.combat`, ...) are reached through the session.
@@ -479,9 +460,7 @@ impl App {
             },
             deck_view: CardView::default(),
             history: HistoryState::default(),
-            history_wanted: false,
             map_hover: None,
-            run_started: false,
             anim: Anim::default(),
             anchors: Anchors::default(),
             prev_frame: None,
@@ -492,10 +471,7 @@ impl App {
             tip: None,
             hover: None,
             tip_delay: TipDelay::default(),
-            scores: Vec::new(),
-            unsaved: Vec::new(),
             options: None,
-            pending_save: None,
         }
     }
 
@@ -854,56 +830,6 @@ impl App {
         )
     }
 
-    /// Add the run's result to the score list, once.
-    fn record_run(&mut self) {
-        if self.recorded || !self.run_started {
-            return;
-        }
-        self.recorded = true;
-        let record = self.run.record(self.run_ms / 1000);
-        self.add_score(record.entry.clone());
-        self.unsaved.push(record);
-    }
-
-    /// Put an entry in the best-scores list (also used to load saved ones).
-    pub fn add_score(&mut self, entry: ScoreEntry) {
-        let mut all = std::mem::take(&mut self.scores);
-        all.push(entry);
-        self.scores = best(all, 5);
-    }
-
-    /// Call when the game is closing: a win on the victory screen is kept
-    /// however you leave.
-    pub fn on_exit(&mut self) {
-        if self.mode == Mode::Run && self.screen() == Screen::Victory {
-            self.record_run();
-        }
-        // Leave the time played up to date.
-        self.queue_save();
-    }
-
-    /// Note that the saved run should follow the one being played, or go
-    /// when it is over.
-    fn queue_save(&mut self) {
-        if self.mode != Mode::Run {
-            return;
-        }
-        self.pending_save = Some(match self.screen() {
-            Screen::GameOver | Screen::Victory => SaveOp::Clear,
-            _ => SaveOp::Write(Box::new(self.snapshot())),
-        });
-    }
-
-    /// A death or a finished victory has not been recorded yet: record it.
-    fn record_if_ended(&mut self) {
-        if matches!(self.screen(), Screen::GameOver | Screen::Victory) && self.mode == Mode::Run {
-            // A victory is recorded when you finish; dying records at once.
-            if self.screen() == Screen::GameOver {
-                self.record_run();
-            }
-        }
-    }
-
     /// Begin a fresh run with the menu's seed.
     pub fn start_run(&mut self) {
         self.begin_ui();
@@ -948,16 +874,11 @@ impl App {
         self.options = None;
         self.incense_menu = None;
         self.hover = None;
-        self.run_started = true;
     }
 
     /// Abandon the current run. Its seed stays in the seed field, so Start
     /// replays it; press `r` there for a new one.
     pub fn back_to_menu(&mut self) {
-        // Leaving the victory screen any way at all keeps the win.
-        if self.screen() == Screen::Victory {
-            self.record_run();
-        }
         for event in self.session.apply(Choice::BackToMenu) {
             self.on_game_event(event, None);
         }
@@ -1050,12 +971,6 @@ impl App {
         } else {
             None
         };
-        // A run that ends is scored first: the score list is not the session's.
-        match choice {
-            Choice::BackToMenu if self.screen() == Screen::Victory => self.record_run(),
-            Choice::FinishRun => self.record_run(),
-            _ => {}
-        }
         // The game's commands are done by the session; what a screen adds is below.
         for event in self.session.apply(choice) {
             self.on_game_event(event, claimed_spot);

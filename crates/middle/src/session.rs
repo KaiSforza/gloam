@@ -9,6 +9,7 @@ use gloam_core::event_room::PickKind;
 use gloam_core::map::NodeId;
 use gloam_core::quick_shop::OfferKind;
 use gloam_core::run::{Room, Run, RunMode};
+use gloam_core::score::{RunRecord, ScoreEntry};
 use gloam_core::seed::Seed;
 
 mod combat;
@@ -16,10 +17,13 @@ mod entries;
 mod event;
 mod map;
 mod menu;
+mod persist;
 mod pick;
 mod quick;
 mod rewards;
 mod shop;
+
+pub use persist::{BEST_RUNS, SaveOp};
 
 /// What the app is showing at the top level.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -151,6 +155,16 @@ pub struct Session<C = CombatSession> {
     /// The run saved by an earlier session, offered by the main menu
     /// (loaded by the caller).
     pub resume: Option<SavedRun>,
+    /// The best finished runs, highest first (loaded by the caller).
+    pub scores: Vec<ScoreEntry>,
+    /// Finished runs not yet written anywhere; the caller takes these.
+    pub unsaved: Vec<RunRecord>,
+    /// What to do about the saved run; the caller takes this.
+    pub pending_save: Option<SaveOp>,
+    /// The run history should be read (the caller does it).
+    pub history_wanted: bool,
+    /// Whether a run was ever started (so quitting can print its seed).
+    pub run_started: bool,
 }
 
 impl<C: Fight> Session<C> {
@@ -178,6 +192,11 @@ impl<C: Fight> Session<C> {
             confirm_new: false,
             quit: false,
             resume: None,
+            scores: Vec::new(),
+            unsaved: Vec::new(),
+            pending_save: None,
+            history_wanted: false,
+            run_started: false,
         }
     }
 
@@ -282,6 +301,7 @@ impl<C: Fight> Session<C> {
         self.checkpoint = None;
         self.run_ms = run_ms;
         self.recorded = false;
+        self.run_started = true;
         self.run = run;
         self.combat = None;
         self.picking = None;

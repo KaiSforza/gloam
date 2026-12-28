@@ -1,6 +1,6 @@
 //! The main menu and the way out of a run: which screen is open, not what is on it.
 
-use super::{Fight, Mode, Session};
+use super::{Fight, Mode, Screen, Session};
 use crate::command::Command;
 use crate::event::GameEvent;
 
@@ -13,9 +13,6 @@ impl<C: Fight> Session<C> {
 
     /// Do `cmd` if it is the main menu's or the end of a run's. `None` when it is some other
     /// command's (or the settings', which a screen keeps): nothing was done.
-    ///
-    /// Recording a finished run in the score list is the caller's, before `BackToMenu` or
-    /// `FinishRun`: the scores are not the session's.
     pub(super) fn apply_menu(&mut self, cmd: Command) -> Option<Vec<GameEvent>> {
         match cmd {
             Command::Quit => {
@@ -42,6 +39,11 @@ impl<C: Fight> Session<C> {
                 }
             }
             Command::BackToMenu | Command::FinishRun => {
+                // A run that ends is scored first; leaving the victory screen any way
+                // at all keeps the win.
+                if cmd == Command::FinishRun || self.screen() == Screen::Victory {
+                    self.record_run();
+                }
                 self.back_to_menu();
                 Some(vec![GameEvent::LeftRun])
             }

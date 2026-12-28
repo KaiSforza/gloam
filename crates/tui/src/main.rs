@@ -1,6 +1,7 @@
 use gloam_core::seed::Seed;
+use gloam_middle::storage::{Effect, Kept, run_effects_kept};
 use gloam_tui::anim::AnimSpeed;
-use gloam_tui::app::{App, SaveOp};
+use gloam_tui::app::App;
 use gloam_tui::store::{self, Store};
 use gloam_tui::view;
 use ratatui::crossterm::event::{self, DisableMouseCapture, EnableMouseCapture};
@@ -75,28 +76,20 @@ fn parse_args() -> Result<Args, String> {
     })
 }
 
-/// Write what the app has recorded since last time. A failure to save must
-/// never interrupt the game, so it is ignored.
-fn save_runs(app: &mut App, store: &mut Option<Store>, last: &mut Option<String>) {
-    let Some(s) = store.as_mut() else {
-        app.unsaved.clear();
-        app.pending_save = None;
-        return;
+/// Do what the app has asked to be kept since last time: finished runs, the run in
+/// progress (an unchanged one is not rewritten), and the run history. A failure to save
+/// must never interrupt the game, so it is ignored.
+fn save_runs(app: &mut App, store: &mut Option<Store>, kept: &mut Kept) {
+    let effects = app.take_effects();
+    let history = match store.as_mut() {
+        Some(s) => run_effects_kept(s, effects, kept),
+        None => effects
+            .iter()
+            .any(|e| matches!(e, Effect::LoadHistory))
+            .then(Vec::new),
     };
-    for record in app.unsaved.drain(..) {
-        let _ = s.save(&record);
-    }
-    // The run in progress is kept up to date; an unchanged one is not rewritten.
-    match app.pending_save.take() {
-        Some(SaveOp::Write(saved)) => {
-            let state = serde_json::to_string(&saved.run).ok();
-            if state != *last && s.save_run(&saved).is_ok() {
-                *last = state;
-            }
-        }
-        Some(SaveOp::Clear) if s.clear_run().is_ok() => *last = None,
-        Some(SaveOp::Clear) => {}
-        None => {}
+    if let Some(rows) = history {
+        app.set_history(rows);
     }
 }
 
@@ -104,7 +97,7 @@ fn run(
     terminal: &mut ratatui::DefaultTerminal,
     app: &mut App,
     store: &mut Option<Store>,
-    kept: &mut Option<String>,
+    kept: &mut Kept,
 ) -> io::Result<()> {
     let mut last = Instant::now();
     while !app.quit {
@@ -115,10 +108,6 @@ fn run(
             let ev = event::read()?;
             app.handle_event(&ev);
             save_runs(app, store, kept);
-            if app.history_wanted {
-                let rows = store.as_ref().and_then(|s| s.runs().ok());
-                app.set_history(rows.unwrap_or_default());
-            }
         }
         let now = Instant::now();
         app.tick(now.duration_since(last).as_millis() as u64);
@@ -168,21 +157,18 @@ fn main() -> ExitCode {
     app.set_anim_speed(args.speed);
     let mut store = store;
     if let Some(s) = &store {
-        for entry in s.best(5).unwrap_or_default() {
-            app.add_score(entry);
-        }
-        app.resume = s.load_run().ok().flatten();
+        app.session.load(s);
     }
-    let mut last = None;
-    let result = run(&mut terminal, &mut app, &mut store, &mut last);
+    let mut kept = Kept::default();
+    let result = run(&mut terminal, &mut app, &mut store, &mut kept);
 
     let _ = execute!(io::stdout(), DisableMouseCapture);
     ratatui::restore();
     // A win left unrecorded by quitting is kept too.
     app.on_exit();
     // The time played is kept even if nothing else changed.
-    last = None;
-    save_runs(&mut app, &mut store, &mut last);
+    kept.forget();
+    save_runs(&mut app, &mut store, &mut kept);
     if app.run_started {
         println!("Seed: {}", app.run.seed);
     }

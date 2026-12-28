@@ -18,6 +18,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 const VERSION: i32 = 3;
 
 pub use gloam_middle::save::{RunSummary, SAVE_VERSION, SavedRun};
+use gloam_middle::storage::{Storage, StorageError};
 
 /// Added in version 2. One row at most: there is only one run to resume.
 const SAVED_SCHEMA: &str = "
@@ -378,6 +379,40 @@ impl Store {
     #[cfg(test)]
     fn conn(&self) -> &Connection {
         &self.db
+    }
+}
+
+fn failed(e: rusqlite::Error) -> StorageError {
+    StorageError(e.to_string())
+}
+
+impl Storage for Store {
+    fn record(&mut self, run: &RunRecord) -> Result<i64, StorageError> {
+        self.save(run).map_err(failed)
+    }
+
+    fn save_run(&mut self, saved: &SavedRun) -> Result<(), StorageError> {
+        Store::save_run(self, saved).map_err(failed)
+    }
+
+    fn load_run(&self) -> Result<Option<SavedRun>, StorageError> {
+        Store::load_run(self).map_err(failed)
+    }
+
+    fn clear_run(&mut self) -> Result<(), StorageError> {
+        Store::clear_run(self).map_err(failed)
+    }
+
+    fn best(&self, n: usize) -> Result<Vec<ScoreEntry>, StorageError> {
+        Store::best(self, n).map_err(failed)
+    }
+
+    fn runs(&self) -> Result<Vec<RunSummary>, StorageError> {
+        Store::runs(self).map_err(failed)
+    }
+
+    fn count(&self) -> Result<i64, StorageError> {
+        Store::count(self).map_err(failed)
     }
 }
 

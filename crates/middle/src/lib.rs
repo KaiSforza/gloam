@@ -13,5 +13,10 @@ pub mod library;
 pub mod play_text;
 pub mod save;
 pub mod session;
+pub mod storage;
 pub mod text;
 pub mod tone;
+
+pub use storage::{
+    Effect, Kept, MemoryStorage, Storage, StorageError, run_effects, run_effects_kept,
+};
