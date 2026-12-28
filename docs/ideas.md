@@ -20,6 +20,40 @@ and be fairly rare, so they can be strong. Open questions:
 - A third colour in the card pool and the library, and a "no character" filter.
 - Which ones are too strong for a starter deck but fine as a late find?
 
+Saved from the gray card design, not built:
+
+- **Pawn Ticket** (0, Skill, Exhaust): lose 4 HP, gain 12 gold. Held back until gold has
+  more uses in a fight.
+- A run-long Debt: an event that gives gold now and puts a Debt curse in the deck. It
+  would be an event option, not a card. See [The Salesman](#the-salesman-wip-name).
+
+## New characters
+
+Ideas for characters built around a new system, not built yet. Names are placeholders.
+
+### The Salesman (WIP name)
+
+Built around two systems used together, **Fuses** and **Debt**. The character builds up
+damage, status or energy for later, and pays for it now with gold or energy.
+
+- **Fuses:** a card goes into a new zone and fires N turns later, usually bigger than
+  the same effect played now. The UI shows a countdown on the card. Enemy intents are
+  shown a turn early, so this is the player's version of a telegraphed move.
+- **Debt:** a status card for one combat only, like Burn. Unplayable. When drawn, lose 1
+  Energy next turn and it exhausts itself. Borrowing means gaining Energy now and
+  shuffling Debt into the draw pile, so the cost comes back later. If the fight ends
+  first, it is never paid.
+- **Gold as a resource in combat:** the Salesman can spend gold in a fight, which no
+  other character does. This needs a way to spend gold from a card, and hidden gold
+  cards in Quick Play (it has no gold).
+- Example cards (rough): Quick Loan (0, gain 3 Energy, shuffle in 1 Debt), Time Bomb (1,
+  in 2 turns deal 30 damage to ALL enemies), Long Game (0, in 3 turns gain 3 Energy and
+  draw 4), Mortgage (Power, gain 1 Energy each turn, add a Debt each turn).
+
+Open: starting Energy, the starter deck and relic, what Debt does to a deck with many
+loans, how Fuses interact with Exhaust and with the end of a fight, and whether a Fuse
+that never fires (the fight ends) is a loss or a freebie.
+
 ## More Witch cards (saved)
 
 Left over from the first batch (Deep Roots, Needle Rot, Pustule and Moss Shield are built):
