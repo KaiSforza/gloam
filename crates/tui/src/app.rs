@@ -6,7 +6,6 @@ use crate::theme;
 use gloam_core::card::{CardId, CardRef};
 use gloam_core::combat::Phase;
 use gloam_core::enemy::EnemyKind;
-use gloam_core::event_room::PickKind;
 use gloam_core::incense::{IncenseId, SLOTS};
 use gloam_core::relic::RelicId;
 use gloam_core::run::RunError;
@@ -593,14 +592,9 @@ impl App {
                 target: None,
             }),
             IncenseAct::Pick => self.combat_command(CombatCommand::PickIncense(m.slot)),
-            IncenseAct::Discard => match self.session.combat.as_ref() {
-                Some(_) => self.combat_command(CombatCommand::DiscardIncense(m.slot)),
-                None => {
-                    if let Err(e) = self.session.run.discard_incense(m.slot) {
-                        self.session.notice = Some(run_error_text(e).to_string());
-                    }
-                }
-            },
+            IncenseAct::Discard => {
+                let _ = self.session.apply(Command::DropIncense(m.slot));
+            }
         }
     }
 
@@ -836,6 +830,8 @@ impl App {
             GameEvent::LeftRun => self.leave_run_ui(),
             GameEvent::Opened(Mode::Library) => self.reset_library(),
             GameEvent::Opened(_) => self.reset_history(),
+            GameEvent::PreviewCleared(i) => self.cursor = i,
+            GameEvent::PreviewShown(_) => {}
             // The fight's events are queued for the animator in the fight itself.
             // Nothing else on screen reacts to these yet.
             GameEvent::Entered(_)
@@ -880,16 +876,18 @@ impl App {
         self.cursor = 0;
     }
 
-    /// Start a fight when the run is standing in a fight room.
+    /// A fight or a pick the session started puts the highlight on top. The commands sync
+    /// themselves; the call here also catches a run moved by hand (the UI tests do that).
     fn start_fight_if_due(&mut self) {
-        if self.session.sync() {
+        let began = self.session.sync();
+        if self.session.take_top() || began {
             self.cursor = 0;
         }
     }
 
     /// Hand the finished fight back to the run.
     fn hand_back_fight(&mut self) {
-        self.session.finish_fight();
+        let _ = self.session.apply(Command::LeaveFight);
         self.cursor = 0;
     }
 
@@ -932,22 +930,17 @@ impl App {
         }
     }
 
-    fn activate(&mut self, choice: Command) {
-        // The ancient plants their staff before an offer is taken. Any key skips it.
-        if matches!(choice, Command::Boon(_))
+    /// The ancient plants their staff before an offer is taken. Any key skips it.
+    fn flourish_due(&self, choice: Command) -> bool {
+        matches!(choice, Command::Boon(_))
             && self.anim.enabled()
             && self.flourish.is_none()
             && self.session.screen() == Screen::Ancient
-        {
-            self.flourish = Some((choice, self.clock));
-            return;
-        }
-        self.activate_now(choice);
     }
 
-    fn activate_now(&mut self, choice: Command) {
-        // Where the card being claimed is on screen, before it disappears.
-        let claimed_spot = if self.anim.enabled() && matches!(choice, Command::RewardCard(_)) {
+    /// Where the card being claimed is on screen, before it disappears.
+    fn claimed_spot(&self, choice: Command) -> Option<Rect> {
+        if self.anim.enabled() && matches!(choice, Command::RewardCard(_)) {
             self.session
                 .entries()
                 .iter()
@@ -956,9 +949,24 @@ impl App {
                 .map(|h| h.rect)
         } else {
             None
-        };
+        }
+    }
+
+    fn activate_now(&mut self, choice: Command) {
+        let claimed_spot = self.claimed_spot(choice);
         // The game's commands are done by the session; what a screen adds is below.
-        for event in self.session.apply(choice) {
+        let events = self.session.apply(choice);
+        self.after_choice(choice, events, claimed_spot);
+    }
+
+    /// What a screen does once the session has done `choice`.
+    fn after_choice(
+        &mut self,
+        choice: Command,
+        events: Vec<GameEvent>,
+        claimed_spot: Option<Rect>,
+    ) {
+        for event in events {
             self.on_game_event(event, claimed_spot);
         }
         // The settings are a screen's own state, not the game's.
@@ -1515,30 +1523,27 @@ impl App {
         let Some(entry) = entries.get(self.cursor) else {
             return;
         };
-        if !entry.enabled {
-            self.session.notice = Some(if entry.price.is_some() {
-                "You can't buy that.".to_string()
-            } else {
-                "You can't choose that.".to_string()
-            });
+        let (choice, enabled) = (entry.choice, entry.enabled);
+        if enabled && self.flourish_due(choice) {
+            self.flourish = Some((choice, self.clock));
             return;
         }
-        if self.session.pick_kind() == Some(PickKind::Upgrade) {
-            match entry.choice {
-                // The first Enter shows the card and what it becomes; the
-                // second one upgrades it.
-                Command::Pick(i) if self.session.pick_preview != Some(i) => {
-                    self.session.pick_preview = Some(i);
-                    return;
-                }
-                Command::BackFromPick if let Some(i) = self.session.pick_preview.take() => {
-                    self.cursor = i;
-                    return;
-                }
-                _ => {}
+        let claimed_spot = self.claimed_spot(choice);
+        // The session refuses, previews or does the choice; a refusal left its notice.
+        let Ok(events) = self.session.choose(self.cursor) else {
+            return;
+        };
+        // Showing or putting away the upgrade preview is all there is to it.
+        if events
+            .iter()
+            .any(|e| matches!(e, GameEvent::PreviewShown(_) | GameEvent::PreviewCleared(_)))
+        {
+            for event in events {
+                self.on_game_event(event, None);
             }
+            return;
         }
-        self.activate(entry.choice);
+        self.after_choice(choice, events, claimed_spot);
     }
 
     // ---- map ------------------------------------------------------------

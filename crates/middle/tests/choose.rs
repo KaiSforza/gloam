@@ -1,0 +1,268 @@
+//! Choosing an entry by its place, leaving a finished fight, dropping incense, and the
+//! session starting the next fight by itself: what a driver without a screen relies on.
+
+use gloam_core::card::{CardId, CardRef};
+use gloam_core::combat::Phase;
+use gloam_core::incense::IncenseId;
+use gloam_core::map::NodeKind;
+use gloam_core::relic::RelicId;
+use gloam_core::run::{Room, RunError};
+use gloam_core::seed::Seed;
+use gloam_core::shop::{Shop, ShopItem};
+use gloam_middle::command::Command;
+use gloam_middle::event::{BuyKind, GameEvent};
+use gloam_middle::session::{Pick, Screen, Session};
+use gloam_middle::text::run_error_text;
+
+type S = Session;
+
+fn on_the_map() -> S {
+    let seed: Seed = "K7QM-X2PA".parse().unwrap();
+    let mut s: S = Session::new(seed);
+    s.start_run();
+    s.run.offers.clear();
+    assert_eq!(s.screen(), Screen::Map);
+    s
+}
+
+fn at_rest() -> S {
+    let mut s = on_the_map();
+    s.run.room = Some(Room::Rest);
+    s
+}
+
+/// A shop with one card for 40, one already sold.
+fn in_the_shop(gold: i32) -> S {
+    let mut s = on_the_map();
+    let cut = CardRef::from(CardId::Cut);
+    let item = |sold| ShopItem {
+        item: cut,
+        price: 40,
+        was: None,
+        sold,
+    };
+    s.run.gold = gold;
+    s.run.room = Some(Room::Shop(Shop {
+        cards: vec![item(false), item(true)],
+        relics: vec![ShopItem {
+            item: RelicId::PaleWick,
+            price: 40,
+            was: None,
+            sold: false,
+        }],
+        incense: vec![],
+        gray: vec![],
+        removal_price: 75,
+        removal_used: false,
+    }));
+    s
+}
+
+/// A fight, begun the way the game begins one: by entering a fight room.
+fn in_a_fight() -> S {
+    let mut s = on_the_map();
+    let fight = s
+        .available_nodes()
+        .into_iter()
+        .find(|&n| s.run.map.node(n).kind == NodeKind::Fight)
+        .expect("the first floor has a fight");
+    s.apply(Command::EnterNode(fight));
+    assert_eq!(s.screen(), Screen::Combat);
+    s
+}
+
+// ---- choose: refusals ----
+
+#[test]
+fn a_disabled_entry_is_refused_with_its_notice_and_nothing_changes() {
+    let mut s = at_rest();
+    s.run.deck = vec![CardRef::from(CardId::Brand)];
+    s.apply(Command::RestUpgrade);
+    let (run, picking) = (s.run.clone(), s.picking);
+    // The only card is already upgraded: the entry is there but disabled.
+    assert!(!s.entries()[0].enabled);
+    assert_eq!(s.choose(0), Err("You can't choose that.".to_string()));
+    assert_eq!(s.notice.as_deref(), Some("You can't choose that."));
+    assert_eq!((s.picking, s.pick_preview), (picking, None));
+    assert_eq!(s.run.deck, run.deck);
+    assert!(matches!(s.run.room, Some(Room::Rest)));
+}
+
+#[test]
+fn a_shop_entry_that_cannot_be_bought_says_buy() {
+    let mut s = in_the_shop(10);
+    let entries = s.entries();
+    let at = entries
+        .iter()
+        .position(|e| e.choice == Command::BuyCard(0))
+        .expect("the card is on the shelf");
+    assert!(!entries[at].enabled, "10 gold is too little");
+    assert_eq!(s.choose(at), Err("You can't buy that.".to_string()));
+    assert_eq!(s.notice.as_deref(), Some("You can't buy that."));
+    assert_eq!(s.run.gold, 10);
+    // The sold one is refused the same way.
+    let sold = s
+        .entries()
+        .iter()
+        .position(|e| e.choice == Command::BuyCard(1))
+        .expect("the sold card shows");
+    assert!(s.choose(sold).is_err());
+    assert_eq!(s.notice.as_deref(), Some("You can't buy that."));
+}
+
+#[test]
+fn buying_with_enough_gold_goes_through_choose() {
+    let mut s = in_the_shop(100);
+    let at = s
+        .entries()
+        .iter()
+        .position(|e| e.choice == Command::BuyCard(0))
+        .unwrap();
+    let deck = s.run.deck.len();
+    let events = s.choose(at).unwrap();
+    assert_eq!(
+        events,
+        vec![GameEvent::Bought {
+            kind: BuyKind::Card,
+            index: 0
+        }]
+    );
+    assert_eq!((s.run.deck.len(), s.run.gold), (deck + 1, 60));
+    assert!(s.notice.is_none());
+}
+
+#[test]
+fn a_choice_that_is_not_on_the_screen_is_an_error_and_no_notice() {
+    let mut s = on_the_map();
+    let run_seed = s.run.seed;
+    assert!(s.choose(999).is_err());
+    assert!(s.notice.is_none());
+    assert_eq!(s.run.seed, run_seed);
+}
+
+// ---- choose: the upgrade preview ----
+
+#[test]
+fn the_first_choice_of_an_upgrade_only_previews_the_second_applies_it() {
+    let mut s = at_rest();
+    s.apply(Command::RestUpgrade);
+    assert_eq!(s.choose(0), Ok(vec![GameEvent::PreviewShown(0)]));
+    assert_eq!(s.pick_preview, Some(0));
+    assert!(!s.run.deck[0].upgraded);
+    assert_eq!(s.picking, Some(Pick::RestUpgrade));
+    assert!(s.notice.is_none());
+
+    assert_eq!(s.choose(0), Ok(vec![GameEvent::Picked]));
+    assert!(s.run.deck[0].upgraded);
+    assert_eq!((s.picking, s.pick_preview), (None, None));
+    assert!(s.run.room.is_none());
+}
+
+#[test]
+fn choosing_another_card_moves_the_preview() {
+    let mut s = at_rest();
+    s.apply(Command::RestUpgrade);
+    s.choose(0).unwrap();
+    assert_eq!(s.choose(1), Ok(vec![GameEvent::PreviewShown(1)]));
+    assert_eq!(s.pick_preview, Some(1));
+    assert!(!s.run.deck[0].upgraded && !s.run.deck[1].upgraded);
+}
+
+#[test]
+fn going_back_with_a_preview_only_clears_it() {
+    let mut s = at_rest();
+    s.apply(Command::RestUpgrade);
+    let back = s.entries().len() - 1;
+    assert_eq!(s.entries()[back].choice, Command::BackFromPick);
+    s.choose(2).unwrap();
+    assert_eq!(s.choose(back), Ok(vec![GameEvent::PreviewCleared(2)]));
+    assert_eq!(s.pick_preview, None);
+    assert_eq!(s.picking, Some(Pick::RestUpgrade), "the picker stays open");
+    // With no preview, back closes the picker.
+    assert_eq!(s.choose(back), Ok(Vec::new()));
+    assert_eq!(s.picking, None);
+}
+
+#[test]
+fn a_removal_pick_has_no_preview_step() {
+    let mut s = in_the_shop(200);
+    s.apply(Command::ShopRemoval);
+    let deck = s.run.deck.len();
+    assert_eq!(s.choose(0), Ok(vec![GameEvent::Picked]));
+    assert_eq!(s.run.deck.len(), deck - 1);
+}
+
+// ---- LeaveFight ----
+
+#[test]
+fn leaving_a_won_fight_hands_back_the_spoils() {
+    let mut s = in_a_fight();
+    s.combat.as_mut().unwrap().combat.phase = Phase::Won;
+    assert!(s.apply(Command::LeaveFight).is_empty());
+    assert!(s.combat.is_none());
+    assert!(s.run.rewards.is_some() && s.rewards_open);
+    assert_eq!(s.screen(), Screen::Rewards);
+}
+
+#[test]
+fn leaving_a_lost_fight_ends_the_run() {
+    let mut s = in_a_fight();
+    s.combat.as_mut().unwrap().combat.phase = Phase::Lost;
+    assert!(s.apply(Command::LeaveFight).is_empty());
+    assert!(s.combat.is_none());
+    assert!(s.run.dead);
+    assert_eq!(s.screen(), Screen::GameOver);
+}
+
+#[test]
+fn a_fight_still_going_is_not_left() {
+    let mut s = in_a_fight();
+    assert!(s.apply(Command::LeaveFight).is_empty());
+    assert!(s.combat.is_some());
+    assert_eq!(s.screen(), Screen::Combat);
+}
+
+// ---- DropIncense ----
+
+#[test]
+fn dropping_a_held_incense_outside_a_fight_empties_the_slot() {
+    let mut s = on_the_map();
+    s.run.incense[0] = Some(IncenseId::Stone);
+    assert!(s.apply(Command::DropIncense(0)).is_empty());
+    assert_eq!(s.run.incense[0], None);
+    assert!(s.notice.is_none());
+}
+
+#[test]
+fn dropping_from_an_empty_slot_leaves_a_notice() {
+    let mut s = on_the_map();
+    s.run.incense = Default::default();
+    assert!(s.apply(Command::DropIncense(1)).is_empty());
+    assert_eq!(
+        s.notice.as_deref(),
+        Some(run_error_text(RunError::NoIncense))
+    );
+}
+
+#[test]
+fn dropping_incense_in_a_fight_is_the_fights_own_discard() {
+    let mut s = in_a_fight();
+    s.combat.as_mut().unwrap().combat.incense[0] = Some(IncenseId::Stone);
+    s.apply(Command::DropIncense(0));
+    assert_eq!(s.combat.as_ref().unwrap().combat.incense[0], None);
+}
+
+// ---- apply syncs ----
+
+#[test]
+fn apply_starts_the_fight_that_is_due_without_a_manual_sync() {
+    let mut s = on_the_map();
+    s.run.room = Some(Room::Fight);
+    assert!(s.combat.is_none());
+    // A command that changes nothing still leaves the session consistent.
+    s.apply(Command::ReturnToRoom);
+    assert!(s.combat.is_some());
+    assert!(s.checkpoint.is_some());
+    assert!(s.take_top(), "a fight began: the highlight goes to the top");
+    assert!(!s.take_top(), "and only once");
+}

@@ -61,6 +61,12 @@ pub enum Command {
     EnterNode(NodeId),
     /// Walk back into the shop or rest site that was just left.
     ReturnToRoom,
+    /// Leave a won or lost fight: the run takes the result (rewards, or the end).
+    LeaveFight,
+    /// Throw away the incense in `slot` (in a fight this is
+    /// [`CombatCommand::DiscardIncense`]; outside one the run does it, a refusal is a
+    /// notice).
+    DropIncense(usize),
     /// An input to the fight in progress.
     Combat(CombatCommand),
 }

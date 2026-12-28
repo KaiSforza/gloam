@@ -12,6 +12,7 @@ use gloam_core::run::{Room, Run, RunMode};
 use gloam_core::score::{RunRecord, ScoreEntry};
 use gloam_core::seed::Seed;
 
+mod choose;
 mod combat;
 mod entries;
 mod event;
@@ -130,6 +131,8 @@ pub struct Session {
     pub history_wanted: bool,
     /// Whether a run was ever started (so quitting can print its seed).
     pub run_started: bool,
+    /// A fight or a pick began (see [`Session::take_top`]).
+    top: bool,
 }
 
 impl Session {
@@ -162,6 +165,7 @@ impl Session {
             pending_save: None,
             history_wanted: false,
             run_started: false,
+            top: false,
         }
     }
 
@@ -329,6 +333,21 @@ impl Session {
     /// the settings menu (which is a screen's own state): that gives no events and is left
     /// to the caller.
     pub fn apply(&mut self, cmd: Command) -> Vec<GameEvent> {
+        let events = self.do_command(cmd);
+        // A fight (or a pick) that is now due starts without the caller asking.
+        if self.sync() {
+            self.top = true;
+        }
+        events
+    }
+
+    /// Whether a fight or a pick began since the last call: a screen's highlight should go
+    /// back to the top.
+    pub fn take_top(&mut self) -> bool {
+        std::mem::take(&mut self.top)
+    }
+
+    fn do_command(&mut self, cmd: Command) -> Vec<GameEvent> {
         self.apply_rewards(cmd)
             .or_else(|| self.apply_shop(cmd))
             .or_else(|| self.apply_event(cmd))
@@ -337,6 +356,7 @@ impl Session {
             .or_else(|| self.apply_map(cmd))
             .or_else(|| self.apply_menu(cmd))
             .or_else(|| self.apply_combat(cmd))
+            .or_else(|| self.apply_upkeep(cmd))
             .unwrap_or_default()
     }
 
