@@ -1,21 +1,37 @@
 # Architecture
 
-Three crates, each knowing only the one before it:
+Four crates, each knowing only the ones below it:
 
 ```
-core  <-  middle  <-  tui        (later: gui, a harness crate)
+harness      gloam-play, Game, command parser, text for AI players
+  |  (features: tui, gui; both off by default)
+  +-- tui    key-driven backend: drives App with key presses
+  +-- gui    placeholder
+middle       Session, Command, Entry, wording
+core         rules
 ```
 
-| Crate    | Package        | Holds                                                    |
-| -------- | -------------- | -------------------------------------------------------- |
-| `core`   | `gloam-core`   | The rules and the state of a run. Deterministic.         |
-| `middle` | `gloam-middle` | The game as a player drives it, and the words it says.   |
-| `tui`    | `gloam`        | What you see and touch: drawing, keys, mouse, animation. |
+`tui` is also a front end of its own (the game you play), above `middle` like the
+harness. The harness reaches it only through its optional feature `tui`.
+
+| Crate     | Package         | Holds                                                    |
+| --------- | --------------- | -------------------------------------------------------- |
+| `core`    | `gloam-core`    | The rules and the state of a run. Deterministic.         |
+| `middle`  | `gloam-middle`  | The game as a player drives it, and the words it says.   |
+| `tui`     | `gloam`         | What you see and touch: drawing, keys, mouse, animation. |
+| `harness` | `gloam-harness` | The game as text: `gloam-play`, for scripts and agents.  |
 
 `core` has no I/O and no presentation of its own: no art, icon or glyph. `middle` has
 no `ratatui`, `crossterm` or `rusqlite`, ever: a front end that is not a terminal (a
 window, a test, a script) uses it as it is. `tui` has the terminal, the animation clock
-and the SQLite database.
+and the SQLite database. `harness` depends on `core`, `middle`, `serde` and `serde_json`
+only, so a build of it has no terminal library in it.
+
+**The rule: `tui` and a future `gui` hold no game logic.** They read input, draw,
+animate, lay out and keep their own settings; what a command means, what is refused and
+why, and every word the game says is in `middle` (or `core`). A front end turns a key or a
+click into a `Command` and draws the state that comes back. Anything that looks like a
+rule found in `tui` moves to `middle` first.
 
 ## Session
 
@@ -29,7 +45,8 @@ the score list and the run clock. It has no clock of its own and reads no input.
   and the `Command` it gives).
 
 `App` in `tui` holds a `Session` as `app.session` and the state of the screen around
-it: the cursor, overlays, hover, animation, the hit regions of the last frame.
+it: the cursor, overlays, hover, animation, the hit regions of the last frame. The
+harness's default backend holds a bare `Session` and nothing around it.
 
 ## Command
 
@@ -84,24 +101,41 @@ takes it:
 | Art: cards, enemies, characters, ancients      | `tui/src/art`                           |
 | Map, relic, incense, status and menu icons     | `tui/src/{art,icons*}`                  |
 | SQLite                                         | `tui/src/store.rs`                      |
-| `gloam-play`, the text harness                 | `tui/src/{play,play_main}.rs`           |
+| `gloam-play`: parser, `Game`, text, `Backend`  | `harness/src`                           |
+| The terminal's backend of the harness (keys)   | `harness/src/backend/tui.rs`            |
 
 Words that a player reads are built in `middle` as lines of `Span`s with a `Tone` (a
 role such as `Good` or `Gold`), not a colour. The tui maps each `Tone` to a colour in
 `theme.rs`; the harness drops them.
 
-All glyphs and art live in `tui`, none in `core` or `middle`. An `Entry` that leads with
-an icon names it as an `IconKind` (a relic, an incense, the deck, gold, resting,
-upgrading, removing); `Entry::full_title` and `play_text::entry_line` take the front
-end's lookup (`tui::icons::entry_icon`) and put the character before the words. A test
+All glyphs and art live in `tui`, none in `core`, `middle` or `harness`. An `Entry` that
+leads with an icon names it as an `IconKind` (a relic, an incense, the deck, gold,
+resting, upgrading, removing); `Entry::full_title` takes the front end's lookup
+(`tui::icons::entry_icon`) and puts the character before the words. The harness text has
+the words only: an AI player gets nothing from a private-use glyph. A test
 (`middle/tests/no_glyphs.rs`) fails if a private-use character or a symbol other than a
 few wording marks (`·`, `—`, `→`) turns up in `middle/src`.
 
 ## Tests
 
 Each crate tests its own layer: `core` the rules, `middle` the commands, events and
-wording on a bare `Session`, `tui` the screens (`tests/ui.rs`). Three more guard the
-whole: the golden transcripts of seven scripted games (`crates/tui/tests/golden`, rewrite
-them with `nu scripts/golden.nu`), the playthrough test (the same game by `Command`
-and by key press ends in the same state), and the effects test (the save and record
-calls of two games, in order).
+wording on a bare `Session`, `tui` the screens (`tests/ui.rs`), `harness` the commands
+(27 play tests, each on both backends). Four more guard the whole:
+
+- the golden transcripts of seven scripted games (`crates/harness/tests/golden`, rewrite
+  them with `nu scripts/golden.nu`), played on both backends;
+- the parity test (`crates/harness/tests/parity.rs`, feature `tui`): the same seven
+  games, and a list of refused commands, and a won run, on the headless backend and on
+  the terminal's `App` in lockstep. The text after every command, what `after_input`
+  leaves (scores, saves, flags) and the final `Run` must be equal;
+- the playthrough test (the same game by `Command` and by key press ends in the same
+  state);
+- the effects test (the save and record calls of two games, in order).
+
+Run the harness with the terminal's backend, and so the parity test, with
+`cargo test -p gloam-harness --features tui` (the `tests` check of the flake does).
+
+The headless backend is not faster than the key-driven one: a whole game is about 3 ms on
+either, since the time is the game and the text built after every command, not the key
+mapping. What it gives is a build with no `ratatui`, `crossterm` or SQLite, and no hidden
+`App` state.

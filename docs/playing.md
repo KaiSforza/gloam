@@ -5,15 +5,15 @@
 Needs a terminal of at least 150x40 with mouse support.
 
 ```sh
-nix develop path:. --command cargo run -p gloam -- --seed K7QM-X2PA
+nix develop --command cargo run -p gloam -- --seed K7QM-X2PA
 ```
 
 Or build it with the flake (a release build, via naersk) and run that:
 
 ```sh
-nix run path:. -- --seed K7QM-X2PA
-nix build path:.        # the binary lands in ./result/bin/gloam
-nix flake check path:.  # builds it, runs the tests and clippy
+nix run . -- --seed K7QM-X2PA
+nix build               # the binary lands in ./result/bin/gloam
+nix flake check         # builds it, runs the tests and clippy
 ```
 
 The game opens on the main menu. `--seed` only fills in the start-run dialog's seed;

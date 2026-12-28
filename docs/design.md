@@ -21,6 +21,8 @@ other deckbuilders but not their names, text or art. For local testing only.
   controls. The UI keeps no game rules: it turns input into commands and draws the
   session's state. Each frame records clickable regions, so mouse input always matches
   what is on screen. The layout is designed for a 150x40 minimum terminal.
+- `crates/harness` (`gloam-harness`): the game as text, `gloam-play`, on a bare
+  `Session`; the terminal's `App` is an optional backend. See [harness][harness].
 - `cargo run -p gloam --example dump` prints each screen as plain text, for checking
   layout without a terminal.
 - The engine emits an **event log** (`Event`). The UI animates from the log, so
@@ -122,13 +124,13 @@ are renormalised over what remains.
 
 ## Dev notes
 
-- Toolchain comes from `flake.nix`. Run commands with `nix develop path:.
-  --command cargo test`.
+- Toolchain comes from `flake.nix`. Run commands with `nix develop --command cargo test`.
 - In the sandbox, set `XDG_CACHE_HOME` and `CARGO_HOME` to a writable temp dir.
 - After editing docs, run `nu scripts/mdtable.nu docs/*.md` to align tables.
 
 [architecture]: architecture.md
 [enemies]: enemies.md
+[harness]: harness.md
 [map]: map.md
 [playing]: playing.md
 [relics]: relics.md

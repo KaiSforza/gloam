@@ -2,6 +2,7 @@
 #
 #   nu scripts/balance_runs.nu --bin PATH --dir DIR
 #
+# `--bin` is the built gloam-play (`nix build .#gloam-play`, or `cargo build -p gloam-harness`).
 # `--dir` holds one folder per run, each with a `g.json` made by `gloam-play new`.
 # Prints a markdown table (run, character, seed, outcome, where it ended, HP, commands,
 # deck size and bosses beaten), narrow enough for a 90 column markdown file.

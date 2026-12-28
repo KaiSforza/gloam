@@ -2,7 +2,7 @@
 #
 #   nu scripts/balance.nu [GAMES] [START] [haunter|keeper|both]
 #
-# Needs `cargo build --release -p gloam --example balance` first. The bot is greedy and
+# Needs `cargo build --release -p gloam-harness --example balance` first. The bot is greedy and
 # plays like a modest player, so read the numbers as a floor, and compare enemies with
 # each other rather than trusting any single value.
 

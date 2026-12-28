@@ -1,6 +1,6 @@
 //! A simple bot that plays whole runs with no model, for balance numbers.
 //!
-//! Usage: cargo run --release -p gloam --example balance -- [GAMES] [START] [haunter|keeper|both]
+//! Usage: cargo run --release -p gloam-harness --example balance -- [GAMES] [START] [haunter|keeper|both]
 //!
 //! Prints one `FIGHT` line per fight (tab separated) and one `RESULT` line per run.
 //! The bot is greedy: block when the enemies' intents need it, play powers, then attack the
@@ -12,9 +12,9 @@ use gloam_core::combat::Phase;
 use gloam_core::incense::Reach;
 use gloam_core::rewards::RoomKind;
 use gloam_core::seed::Seed;
+use gloam_harness::{Game, parse_character};
 use gloam_middle::entry::Preview;
 use gloam_middle::session::Screen;
-use gloam_tui::play::{Game, parse_character};
 
 const STEP_LIMIT: usize = 6000;
 
@@ -61,21 +61,20 @@ fn play_run(mut g: Game, name: &str) {
     let mut steps = 0;
     while !g.is_over() && steps < STEP_LIMIT {
         steps += 1;
-        let cmd = match g.app.session.screen() {
+        let cmd = match g.session().screen() {
             Screen::Combat => {
-                let ui = g.app.session.combat.as_ref().expect("combat");
+                let ui = g.session().combat.as_ref().expect("combat");
                 let c = &ui.combat;
                 if fight.is_none() {
                     fight = Some(Fight {
                         enc: ui.encounter.name().to_string(),
                         tier: tier_name(ui.encounter.tier()),
-                        act: g.app.session.run.act,
+                        act: g.session().run.act,
                         floor: g
-                            .app
-                            .session
+                            .session()
                             .run
                             .position
-                            .map(|id| g.app.session.run.map.node(id).floor as u32 + 1)
+                            .map(|id| g.session().run.map.node(id).floor as u32 + 1)
                             .unwrap_or(0),
                         hp_before: c.player.hp,
                         max_hp: c.player.max_hp,
@@ -86,7 +85,7 @@ fn play_run(mut g: Game, name: &str) {
                         let f = fight.take().expect("fight");
                         println!(
                             "FIGHT\t{name}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
-                            g.app.session.run.seed,
+                            g.session().run.seed,
                             f.act,
                             f.floor,
                             f.enc,
@@ -97,7 +96,7 @@ fn play_run(mut g: Game, name: &str) {
                             c.turn,
                         );
                         if c.phase == Phase::Lost {
-                            println!("DEATH\t{name}\t{}\t{}", g.app.session.run.seed, f.enc);
+                            println!("DEATH\t{name}\t{}\t{}", g.session().run.seed, f.enc);
                         }
                         "continue".to_string()
                     }
@@ -121,7 +120,7 @@ fn play_run(mut g: Game, name: &str) {
         };
         if g.apply(&cmd).is_err() {
             // Whatever it was, step past it.
-            if g.apply("end").is_err() && g.apply("choose 1").is_err() {
+            if g.apply("end anyway").is_err() && g.apply("choose 1").is_err() {
                 g.apply("continue").ok();
             }
         }
@@ -172,7 +171,7 @@ fn combat_move(c: &gloam_core::combat::Combat) -> String {
             .or(if need > 0 { block_card } else { None })
     };
     let Some(i) = pick else {
-        return "end".to_string();
+        return "end anyway".to_string();
     };
     let def = c.hand[i].def();
     if def.target == CardTarget::Enemy {
@@ -188,11 +187,11 @@ fn combat_move(c: &gloam_core::combat::Combat) -> String {
 
 /// Rest when hurt, shop with gold, avoid elites unless healthy, else the first fight.
 fn map_move(g: &Game) -> String {
-    let run = &g.app.session.run;
+    let run = &g.session().run;
     let hurt = run.hp * 100 < run.max_hp * 65;
     let healthy = run.hp * 100 >= run.max_hp * 80;
     let mut best = (i32::MIN, 0);
-    for (i, id) in g.app.session.available_nodes().into_iter().enumerate() {
+    for (i, id) in g.session().available_nodes().into_iter().enumerate() {
         let s = match run.map.node(id).kind.name() {
             "Rest" if hurt => 9,
             "Rest" => 3,
@@ -213,10 +212,10 @@ fn map_move(g: &Game) -> String {
 
 /// Which option to take on a screen that is not a fight or the map.
 fn choose(g: &Game) -> String {
-    let app = &g.app;
-    let run = &app.session.run;
-    let entries = app.session.entries();
-    if app.session.pick_kind().is_some() {
+    let session = g.session();
+    let run = &session.run;
+    let entries = session.entries();
+    if session.pick_kind().is_some() {
         let first = entries.iter().position(|e| e.enabled).unwrap_or(0);
         return format!("choose {}", first + 1);
     }

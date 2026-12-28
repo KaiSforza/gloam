@@ -3,9 +3,12 @@
 #   nu scripts/playtest5_status.nu --root SCRATCH --asked '{R1: 1}'
 def main [
     --root: string   # scratchpad dir that holds playtest5/, icons.tsv, rarities.tsv
-    --bin: string = '/nix/store/1fr3x5gdmngvpw3a092ya9yaa12sw4ba-rust-workspace-0.3.0/bin/gloam-play'
+    --bin: string = ''   # a built gloam-play; default: nix build .#gloam-play
     --asked: string = '{}'
 ] {
+    let bin = if $bin == '' {
+        (^nix build .#gloam-play --no-link --print-out-paths | str trim | path join bin gloam-play)
+    } else { $bin }
     let p = $"($root)/playtest5"
     let st = $"($p)/status"
     ls $p | where type == dir | get name | where {|d| ($d | path basename) =~ '^R\d+$' } | each {|d|

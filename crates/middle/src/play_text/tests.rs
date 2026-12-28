@@ -1,4 +1,4 @@
-//! Expected strings are lines of the golden transcripts (`crates/tui/tests/golden`).
+//! Expected strings are lines of the golden transcripts (`crates/harness/tests/golden`).
 
 use super::*;
 use crate::command::Command;

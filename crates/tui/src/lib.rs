@@ -9,7 +9,6 @@ pub mod anim;
 pub mod app;
 pub mod art;
 pub mod icons;
-pub mod play;
 pub mod store;
 pub mod theme;
 pub mod view;

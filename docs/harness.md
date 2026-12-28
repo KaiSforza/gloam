@@ -1,18 +1,37 @@
 # The text harness
 
 `gloam-play` plays Gloam with no screen: you give commands, it prints what a player
-would see. It drives the real game (the same `App` the terminal uses, fed the same keys),
-so every rule and menu behaves exactly as in the game. It is made for scripts and agents,
-for example to test balance with many games. The commands are mapped to keys in
-`crates/tui/src/play.rs`; the text it prints is built in `crates/middle/src/play_text.rs`
-(see [architecture][architecture]).
+would see. It drives the real game, the same `Session` the terminal uses, so every rule
+and menu behaves exactly as in the game. It is made for scripts and agents, for example
+to test balance with many games. It is the crate `crates/harness` (package
+`gloam-harness`): the parser and the game file are in `src/game.rs`, the backends in
+`src/backend*`, the text it prints in `src/text.rs` and `src/looks.rs`, with the words
+shared with a window in `crates/middle/src/play_text.rs` (see
+[architecture][architecture]).
 
 ```sh
-nix run path:.#gloam-play -- help
+nix run .#gloam-play -- help
 ```
 
-Or, inside the dev shell, `cargo build -p gloam` puts `target/debug/gloam-play` in
-place for repeated calls.
+Or, inside the dev shell, `cargo build -p gloam-harness` puts `target/debug/gloam-play`
+in place for repeated calls, and `nix build .#gloam-play` gives `result/bin/gloam-play`.
+Neither builds the terminal game.
+
+## Backends
+
+A command is done by a backend; the text is always built from the game's `Session`, so
+the two print the same. `--frontend NAME` (anywhere in the arguments) chooses:
+
+| `--frontend` | Does the command by                      | Built                 |
+| ------------ | ---------------------------------------- | --------------------- |
+| `session`    | `Session::apply`, straight on the game   | always; the default   |
+| `tui`        | key presses on the terminal's real `App` | with `--features tui` |
+| `gui`        | nothing yet: says it is not built        | with `--features gui` |
+
+The `tui` backend is the oracle: `cargo test -p gloam-harness --features tui` plays the
+seven golden games on both and fails on the first command whose text, scores, saves or
+`Run` differ. Use `session` for balance work. It is not faster (both take about 3 ms for
+a whole game); what it has is a build without `ratatui`, `crossterm` and SQLite.
 
 ## A game is a file
 
@@ -23,7 +42,7 @@ adds your commands, and prints the game as it is now. Games never touch the real
 
 | Call                               | Does                                             |
 | ---------------------------------- | ------------------------------------------------ |
-| `gloam-play new FILE [--seed S]`   | Start a game in FILE (`-c haunter\               |
+| `gloam-play new FILE [--seed S]`   | Start a game in FILE (`--character` picks who).  |
 | `gloam-play new FILE --mode quick` | Start a Quick Play game (the default is normal). |
 | `gloam-play show FILE`             | Print the game as it is now.                     |
 | `gloam-play do FILE CMD...`        | Do commands, one per argument, then print.       |
@@ -108,8 +127,8 @@ what you can do.
   each command the log lines it caused are printed.
 - **The map** lists the rooms you can go to and what each one leads to.
 - **Everything else** lists the options with prices, text, and for cards and relics what
-  they are. Titles are the words only: the harness text has no icon glyphs (it had
-  Nerd Font ones before H4).
+  they are. Titles are the words only: the harness text has no icon glyphs, on any
+  backend.
 
 When the run is over a `RESULT` line is printed: one line of JSON with the outcome
 (`won`, `lost` or `ongoing`), seed, character, act, HP, gold, deck and relic counts,
@@ -124,6 +143,10 @@ out the speed bonus, since no clock runs here.
 - Combat is replayed from the start of the file each call, so very long games get slower
   to continue (still fast: a whole run is a few hundred commands).
 - If the rules change, old files may stop replaying. The call says which command failed.
+- The golden transcripts (`crates/harness/tests/golden`) are this text for seven games;
+  rewrite them, after a change that is meant, with `nu scripts/golden.nu`.
+- `examples/balance.rs` is a greedy bot on the same `Game`:
+  `cargo run --release -p gloam-harness --example balance`.
 
 [architecture]: architecture.md
 [qp]: quick-play.md

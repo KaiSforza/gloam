@@ -1,15 +1,15 @@
 #!/usr/bin/env nu
-# Write the golden transcripts again (crates/tui/tests/golden/*.txt) with the built
-# gloam-play of the harness crate (the text has no glyphs since H4). Run it only after a
-# change that is meant to alter the game's output; the test crates/tui/tests/golden.rs
-# compares against these files, and has the same games and seeds (keep the two tables the
-# same). Check a re-recording of the glyph change with scripts/golden-strip-check.nu.
+# Write the golden transcripts again (crates/harness/tests/golden/*.txt) with the built
+# gloam-play of the harness crate (the text has no glyphs). Run it only after a change that
+# is meant to alter the game's output; the tests crates/harness/tests/golden.rs (headless)
+# and golden_tui.rs (the terminal's backend) compare against these files, and
+# crates/harness/tests/golden/cases.rs has the same games and seeds (keep the two tables
+# the same). Check a re-recording of the glyph change with scripts/golden-strip-check.nu.
 #
-# Build first: `cargo build -p gloam-harness` (the package `gloam` has an older
-# gloam-play of the same name, which writes glyphs; do not build it in between), then
+# Build first (`cargo build -p gloam-harness`, or `nix build .#gloam-play`), then
 #   nu scripts/golden.nu              # uses target/debug/gloam-play
 #   nu scripts/golden.nu --bin PATH   # uses another gloam-play
-# and run the golden test right after.
+# and run the golden tests right after.
 
 # Seeds are spelled as the game spells them (L reads as 1), so `new` prints no note.
 const GAMES = [
@@ -37,7 +37,7 @@ def main [--bin: path = "target/debug/gloam-play"] {
     if not ($bin | path exists) {
         error make { msg: $"($bin) is not built: run cargo build -p gloam-harness" }
     }
-    let dir = ($env.FILE_PWD | path dirname | path join crates tui tests golden)
+    let dir = ($env.FILE_PWD | path dirname | path join crates harness tests golden)
     let tmp = (mktemp --directory)
     try {
         $GAMES | each {|g|

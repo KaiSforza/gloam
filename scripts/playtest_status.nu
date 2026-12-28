@@ -4,6 +4,7 @@
 #   nu scripts/playtest_status.nu --bin PATH --dir DIR --icons FILE --rarities FILE \
 #       --ledger FILE --asked '{n1: 1}'   (a nuon record)
 #
+# `--bin` is the built gloam-play (`nix build .#gloam-play`, or `cargo build -p gloam-harness`).
 # `--dir` holds one folder per runner, each with a `g.json` made by `gloam-play new`.
 # `--icons` is the output of `cargo run -q -p gloam --example relic_icons` (name, tab, icon).
 # `--rarities` is the output of `cargo run -q -p gloam --example card_rarities`.

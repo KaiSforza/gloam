@@ -58,7 +58,7 @@ fn transcript_saved_at(character: &str, mode: &str, seed: &str, list: &str, at: 
 
 fn golden_path(name: &str, extension: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../tui/tests/golden")
+        .join("tests/golden")
         .join(format!("{name}.{extension}"))
 }
 

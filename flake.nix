@@ -24,50 +24,63 @@
           pkgs = inputs'.nixpkgs.legacyPackages;
           naersk' = pkgs.callPackage naersk { };
 
+          lock = [
+            ./Cargo.toml
+            ./Cargo.lock
+          ];
+
           # Only what cargo needs, so editing docs or scripts rebuilds nothing.
           src = pkgs.lib.fileset.toSource {
             root = ./.;
-            fileset = pkgs.lib.fileset.unions [
-              ./Cargo.toml
-              ./Cargo.lock
-              ./crates
-            ];
-          };
-          root = pkgs.lib.fileset.toSource {
-            root = ./.;
-            fileset = pkgs.lib.fileset.unions [
-              ./Cargo.toml
-              ./Cargo.lock
-              ./crates/tui/Cargo.toml
-              ./crates/core/Cargo.toml
-              ./crates/middle/Cargo.toml
-              ./crates/harness/Cargo.toml
-            ];
+            fileset = pkgs.lib.fileset.unions (lock ++ [ ./crates ]);
           };
 
-          gloam =
-            let
-              cargoToml = builtins.fromTOML (builtins.readFile ./Cargo.toml);
-              tui = builtins.fromTOML (builtins.readFile ./crates/tui/Cargo.toml);
-            in
-            naersk'.buildPackage {
-              pname = tui.package.name;
-              # One place for the version: the workspace's Cargo.toml.
-              version = cargoToml.workspace.package.version;
-              inherit src root;
-              # The sandbox has no repository, so the game is told its commit here.
-              # Only the main build gets it, so a new commit never rebuilds the
-              # dependencies.
-              overrideMain = _: {
-                GLOAM_REV = inputs.self.shortRev or inputs.self.dirtyShortRev or "unknown";
-              };
-              cargoBuildOptions = opts: opts ++ [ "--package" "gloam" ];
-              meta.mainProgram = tui.package.default-run;
+          # What the dependencies are built from: the manifests alone.
+          root = pkgs.lib.fileset.toSource {
+            root = ./.;
+            fileset = pkgs.lib.fileset.unions (
+              lock
+              ++ [
+                ./crates/tui/Cargo.toml
+                ./crates/core/Cargo.toml
+                ./crates/middle/Cargo.toml
+                ./crates/harness/Cargo.toml
+              ]
+            );
+          };
+
+          cargoToml = builtins.fromTOML (builtins.readFile ./Cargo.toml);
+          tui = builtins.fromTOML (builtins.readFile ./crates/tui/Cargo.toml);
+          # One place for the version: the workspace's Cargo.toml.
+          version = cargoToml.workspace.package.version;
+
+          # The game: only `bin/gloam`.
+          gloam = naersk'.buildPackage {
+            name = tui.package.name;
+            inherit version src root;
+            # The sandbox has no repository, so the game is told its commit here.
+            # Only this build gets it, so a new commit never rebuilds the
+            # dependencies.
+            overrideMain = _: {
+              GLOAM_REV = inputs.self.shortRev or inputs.self.dirtyShortRev or "unknown";
             };
+            cargoBuildOptions = opts: opts ++ [ "--package" "gloam" ];
+            meta.mainProgram = tui.package.default-run;
+          };
+
+          # The text harness (docs/harness.md): only `bin/gloam-play`. Its own derivation
+          # and output, built from the same sources (cargo needs every workspace member's
+          # sources, including the terminal's, to load the workspace).
+          gloam-play = naersk'.buildPackage {
+            name = "gloam-play";
+            inherit version src root;
+            cargoBuildOptions = opts: opts ++ [ "--package" "gloam-harness" ];
+            meta.mainProgram = "gloam-play";
+          };
         in
         {
           packages = {
-            inherit gloam;
+            inherit gloam gloam-play;
             default = gloam;
           };
 
@@ -79,15 +92,17 @@
             # Plays the game as text, for scripts and agents (docs/harness.md).
             gloam-play = {
               type = "app";
-              program = "${gloam}/bin/gloam-play";
+              program = "${gloam-play}/bin/gloam-play";
             };
           };
 
           checks = {
-            inherit gloam;
+            inherit gloam gloam-play;
+            # The harness's terminal backend is on here, so that the parity test runs.
             tests = naersk'.buildPackage {
               inherit src;
               mode = "test";
+              cargoTestOptions = opts: opts ++ [ "--features" "gloam-harness/tui" ];
             };
             clippy = naersk'.buildPackage {
               inherit src;

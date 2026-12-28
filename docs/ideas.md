@@ -39,21 +39,20 @@ Ideas from the same design talk, not built:
 
 ## Crate split
 
-An idea, not built. Today `gloam-core` holds the rules and `gloam` (the `tui` crate)
-holds the screens and the text harness. A cleaner split, with arrows meaning "depends
-on":
+Built, except the `gui`: `core`, `middle`, `tui` and `harness` exist (see
+[architecture][architecture]). With arrows meaning "depends on":
 
     harness <- {gui, tui} <- middle <- core
 
 - **core:** rules, data and the run, with no I/O.
-- **middle:** what every front end shares: the app state, views as data, input as
-  commands and the save and replay code.
-- **gui, tui:** two front ends that only draw and read keys or the mouse.
+- **middle:** what every front end shares: the session, input as commands, views as data
+  and the save format.
+- **gui, tui:** two front ends that only draw and read keys or the mouse, and hold no
+  game logic. Only `tui` exists.
 - **harness:** a headless backend that drives `middle` with no screen, so it can run
-  many games at once for balance work.
+  many games for balance work (`gloam-play`).
 
-Open: where `App` and the `Screen` types would live, and how much of the layout code
-the two front ends can share.
+Open: how much of the layout code the two front ends can share.
 
 ## New characters
 
@@ -143,6 +142,7 @@ for relics, a hook for powers once the hand is drawn, and exhausting the whole h
 - Nothing in the Keeper's pool gives Block or heals beyond Shutter; he may need more.
 - Upgrades are first guesses, and none of the numbers have been balanced.
 
+[architecture]: architecture.md
 [cards]: cards.md
 [incense]: incense.md
 [playing]: playing.md

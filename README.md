@@ -20,8 +20,8 @@ Slay the Spire or Slay the Spire 2.
 ## Run it
 
 ```sh
-nix run path:.                      # a release build, straight from the flake
-nix develop path:. --command cargo run -p gloam    # or, from a dev shell
+nix run .                           # a release build, straight from the flake
+nix develop --command cargo run -p gloam    # or, from a dev shell
 ```
 
 | Option               | What it does                                        |
@@ -38,7 +38,7 @@ is always in the top bar and is printed when you quit.
 
 1. Pick a character and start a run. The game saves after every move, so you can close it
    at any time and pick up with *Continue run*.
-2. Each act is a map of 15 floors. Choose a path: fights, elites, shops, rest sites,
+2. Each act is a map of 15 floors. Choose a route: fights, elites, shops, rest sites,
    events and treasure. Ancients offer gifts and bargains along the way.
 3. In a fight you draw a hand each turn and spend energy to play cards. Attacks hurt
    enemies, Skills give Block and other effects, Powers last for the whole fight.
@@ -79,10 +79,12 @@ Rest the pointer on a card, relic, enemy or status for a moment to read what it 
 
 The full guide is in [docs/playing.md][playing]: every screen, the library of cards,
 relics and enemies, and the run history. The characters' picture poses are in
-[docs/poses.md][poses]. How the code is layered (`core`, `middle`, `tui`) is in
-[docs/architecture.md][architecture].
+[docs/poses.md][poses]. How the code is layered (`core`, `middle`, `tui`, `harness`) is
+in [docs/architecture.md][architecture]. To play it as text, for scripts and AI players
+(`nix run .#gloam-play -- help`), see [docs/harness.md][harness].
 
 [architecture]: docs/architecture.md
+[harness]: docs/harness.md
 [nix]: https://nixos.org/
 [playing]: docs/playing.md
 [poses]: docs/poses.md
