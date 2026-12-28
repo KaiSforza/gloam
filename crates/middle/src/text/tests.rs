@@ -1,7 +1,6 @@
 use super::*;
 use crate::cards::{kind_label, rarity_label};
-use gloam_core::card::CardKind;
-use gloam_core::card::{CardId, CardRarity, CardRef, haunter_starter_deck};
+use gloam_core::card::{CardId, CardKind, CardRarity, CardRef, haunter_starter_deck};
 use gloam_core::enemy::EnemyKind;
 use gloam_core::seed::Seed;
 

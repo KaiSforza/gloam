@@ -3,6 +3,7 @@
 
 use crate::anim::mix;
 use crate::app::{App, Hit, HitRegion};
+use crate::art::Pose as CharacterPose;
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::view::pick_title;
@@ -11,7 +12,6 @@ use crate::widgets::{
     draw_info_tooltip, plain_segments, player_lines_posed, relic_tooltip_lines,
 };
 use gloam_core::card::CardRef;
-use gloam_core::character::Pose as CharacterPose;
 use gloam_core::event_room::{Gain as EventGain, PickKind};
 use gloam_core::rewards::RoomKind;
 use gloam_core::run::Run;
@@ -539,7 +539,7 @@ fn draw_figure(
     flame: Option<u64>,
 ) -> Rect {
     const GAP: u16 = 3;
-    let frame = character.frame(pose);
+    let frame = crate::art::frame(character, pose);
     let width = frame
         .art
         .iter()

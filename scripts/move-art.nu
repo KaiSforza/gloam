@@ -26,8 +26,13 @@
 #   nu scripts/move-art.nu art crates/core/src/enemy --id-fn kind
 # Task 15 (relic/incense `icon`, status `glyph`): a trailing `// note` after the value
 # now ends up after the comma; status files key on `fn status`, so `--id-fn status`.
-# relic/probe.rs (three specs in one file, cfg(test)) is done by hand. Adapt only if a spec's method returns more than one expression (state-dependent
-# art) or the key function is not a bare `Type::Variant`.
+# relic/probe.rs (three specs in one file, cfg(test)) is done by hand. Adapt only if a
+# spec's method returns more than one expression (state-dependent art) or the key
+# function is not a bare `Type::Variant`.
+# Task 16 (ancient art/emblem, character poses): not a fit, because the ancient art is a
+# `const` table and the emblem a block with a comment, and the character art comes from
+# `.poses` files. Done with scripts/move-ancient-art.nu (3 ancients) and by hand
+# (3 characters).
 
 def strip-strings [line: string]: nothing -> string {
     $line | str replace --all --regex '"(?:[^"\\]|\\.)*"' '""'

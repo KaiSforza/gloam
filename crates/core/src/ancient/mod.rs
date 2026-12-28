@@ -17,14 +17,6 @@ mod ashweather;
 mod gravewarden;
 mod lamplighter;
 
-pub const EMBLEM_H: usize = 5;
-pub const EMBLEM_MAX_W: usize = 10;
-
-/// A picture for the map: each row is its cells, one character each, and a string of the
-/// same length naming what colours them: `F` fold (thin outline), `B` body, `G` glow
-/// (lamps, fire, eyes), `M` mote (smoke, ash, sparks); a space for an empty cell.
-pub type Emblem = [(&'static str, &'static str); EMBLEM_H];
-
 /// Everything an ancient is: who they are and what they offer. Each is a unit struct in
 /// its own file under `ancient/`; [`Ancient::spec`] finds it.
 ///
@@ -37,12 +29,6 @@ pub trait AncientSpec: Send + Sync {
     /// How they ask you to choose, in their own voice (and to whoever is asking). It should make clear that a gift
     /// is free and a bargain is not.
     fn prompt(&self, who: Character) -> &'static str;
-    /// A big picture of them in block and box-drawing characters: up to 30 lines and 116
-    /// columns. The front end centres it and lays the choices over its bottom.
-    fn art(&self) -> &'static [&'static str];
-    /// A small emblem for the map, [`EMBLEM_H`] rows tall and up to [`EMBLEM_MAX_W`] cells
-    /// wide (every row of one emblem the same width).
-    fn emblem(&self) -> Emblem;
     /// Every [`Tier::Gift`] this ancient can offer, before filtering by what the run can take.
     fn gifts(&self) -> Vec<Boon>;
     /// Every [`Tier::Bargain`] this ancient can offer, before filtering.
@@ -170,14 +156,6 @@ impl Ancient {
 
     pub fn prompt(self, who: Character) -> &'static str {
         self.spec().prompt(who)
-    }
-
-    pub fn art(self) -> &'static [&'static str] {
-        self.spec().art()
-    }
-
-    pub fn emblem(self) -> Emblem {
-        self.spec().emblem()
     }
 
     /// Every boon this ancient can offer in `tier`, before filtering by what

@@ -3,6 +3,7 @@
 use crate::anim::death::{self, Exit, flee_hop, flee_shift};
 use crate::anim::{Anchors, Anim, EnemySnap, SlotView, dissolve as dissolve_art};
 use crate::app::{Hit, HitRegion};
+use crate::art::Pose;
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::view::controls::{CONTROLS_H, draw_controls};
@@ -13,7 +14,7 @@ use crate::widgets::{
     status_lines,
 };
 use gloam_core::card::CardRef;
-use gloam_core::character::{Character, Pose};
+use gloam_core::character::Character;
 use gloam_core::combat::{Combat, Phase, PickPurpose};
 use gloam_core::enemy::{EnemyKind, EnemyMove};
 use gloam_core::event::Combatant;

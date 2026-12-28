@@ -18,7 +18,7 @@ fn text(grid: &[Vec<Cell>]) -> Vec<String> {
 fn a_still_picture_is_the_art() {
     for who in Ancient::ALL {
         let grid = picture(who, &Pose::default());
-        for (got, want) in text(&grid).iter().zip(who.art()) {
+        for (got, want) in text(&grid).iter().zip(crate::art::ancient(who)) {
             assert_eq!(got.trim_end(), want.trim_end(), "{who:?}");
         }
     }
@@ -39,7 +39,10 @@ fn ashweather_stove_smoke_rises_from_the_chimney() {
 fn every_box_lies_on_the_picture() {
     for who in Ancient::ALL {
         let look = look(who);
-        let art: Vec<Vec<char>> = who.art().iter().map(|l| l.chars().collect()).collect();
+        let art: Vec<Vec<char>> = crate::art::ancient(who)
+            .iter()
+            .map(|l| l.chars().collect())
+            .collect();
         let at = |x: u16, y: u16| art[y as usize].get(x as usize).copied().unwrap_or(' ');
         for p in look.parts {
             assert!(p.area.1 < 116 && p.area.3 < 30, "{who:?}");

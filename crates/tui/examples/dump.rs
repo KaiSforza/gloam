@@ -144,7 +144,7 @@ fn main() {
         use gloam_core::encounter::EncounterId;
         for who in Ancient::ALL {
             println!("=== {} ===", who.name());
-            for (cells, _) in who.emblem() {
+            for (cells, _) in gloam_tui::art::emblem(who) {
                 println!("  |{cells}|");
             }
             for boss in EncounterId::bosses(who) {

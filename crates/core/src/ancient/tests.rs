@@ -272,33 +272,6 @@ fn every_ancient_asks_in_their_own_voice_to_whoever_is_asking() {
 }
 
 #[test]
-fn every_ancient_has_a_big_picture() {
-    for a in Ancient::ALL {
-        let art = a.art();
-        assert!(
-            (25..=30).contains(&art.len()),
-            "{a:?} is {} lines",
-            art.len()
-        );
-        let widest = art.iter().map(|l| l.chars().count()).max().unwrap();
-        assert!((90..=116).contains(&widest), "{a:?} is {widest} wide");
-        for line in art {
-            assert!(
-                line.chars().all(|c| c == ' ' || !c.is_ascii()),
-                "{a:?}: plain ASCII in {line:?}"
-            );
-        }
-        // The eyes use multiple glowing cells, even under Sethe's narrow brow.
-        let eyes = art
-            .iter()
-            .take(14)
-            .map(|l| l.chars().filter(|c| *c == '◉').count())
-            .sum::<usize>();
-        assert!(eyes >= 8, "{a:?}: eyes are only {eyes} glyphs");
-    }
-}
-
-#[test]
 fn every_boon_has_a_name_and_description() {
     let r = run();
     for a in Ancient::ALL {

@@ -1920,7 +1920,7 @@ fn the_boss_is_a_wide_icon_and_the_ancient_stands_at_the_foot_of_the_map() {
 
     // The emblem is whole, inside the frame, and linked to the first rooms.
     let rows: Vec<&str> = text.lines().take(40).collect();
-    let emblem = app.session.run.ancient.emblem();
+    let emblem = gloam_tui::art::emblem(app.session.run.ancient);
     let top = emblem[0].0.trim();
     let at = rows
         .iter()
@@ -2893,7 +2893,7 @@ fn the_characters_tab_shows_each_character_whole() {
             );
         }
         // The whole figure, every row of it, head to hem.
-        for (y, row) in who.art().iter().enumerate() {
+        for (y, row) in gloam_tui::art::character(who).iter().enumerate() {
             assert!(
                 text.contains(row.trim()),
                 "{who:?}: row {y} of the art is missing\n{text}"
@@ -2925,7 +2925,7 @@ fn enter_on_an_ancient_opens_their_whole_picture_and_a_key_closes_it() {
     );
     assert!(text.contains("Sethe, Gravewarden"), "{text}");
     // The picture itself is under the banner, not just the words.
-    let art = gloam_core::ancient::Ancient::ALL[1].art();
+    let art = gloam_tui::art::ancient(gloam_core::ancient::Ancient::ALL[1]);
     let row = art
         .iter()
         .map(|r| r.trim())
@@ -3311,10 +3311,10 @@ fn upgrading_a_card_at_a_rest_site() {
 
 #[test]
 fn you_rest_by_the_fire_in_your_resting_pose() {
-    use gloam_core::character::Pose;
+    use gloam_tui::art::Pose;
     let mut app = at_a_rest_site();
     let screen = render(&mut app);
-    let frame = app.session.run.character.frame(Pose::Resting);
+    let frame = gloam_tui::art::frame(app.session.run.character, Pose::Resting);
     let row = frame
         .art
         .iter()
@@ -3323,7 +3323,7 @@ fn you_rest_by_the_fire_in_your_resting_pose() {
         .expect("the resting pose has its eyes shut");
     assert!(screen.contains(row), "no {row:?} on the screen:\n{screen}");
     // The standing pose is not there.
-    let standing = app.session.run.character.art()[4].trim();
+    let standing = gloam_tui::art::character(app.session.run.character)[4].trim();
     assert!(!screen.contains(standing), "{standing:?}");
 }
 

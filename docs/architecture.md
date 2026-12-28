@@ -12,10 +12,10 @@ core  <-  middle  <-  tui        (later: gui, a harness crate)
 | `middle` | `gloam-middle` | The game as a player drives it, and the words it says.   |
 | `tui`    | `gloam`        | What you see and touch: drawing, keys, mouse, animation. |
 
-`core` has no I/O and no presentation of its own (see [Pending][pending] for the art
-that has not left yet). `middle` has no `ratatui`, `crossterm` or `rusqlite`, ever: a
-front end that is not a terminal (a window, a test, a script) uses it as it is. `tui`
-has the terminal, the animation clock and the SQLite database.
+`core` has no I/O and no presentation of its own: no art, icon or glyph. `middle` has
+no `ratatui`, `crossterm` or `rusqlite`, ever: a front end that is not a terminal (a
+window, a test, a script) uses it as it is. `tui` has the terminal, the animation clock
+and the SQLite database.
 
 ## Session
 
@@ -82,9 +82,8 @@ takes it:
 | Keys, mouse, cursor, overlays                  | `tui/src/app.rs`                        |
 | Animation                                      | `tui/src/anim*`                         |
 | Colours (a `Tone` to a colour)                 | `tui/src/theme.rs`                      |
-| Card and enemy art, boss map icons, relic,     | `tui/src/art`                           |
-| incense and status icons                       |                                         |
-| Other icons and art (see Pending)              | `core` for now; `tui/src/icons*`        |
+| Art: cards, enemies, characters, ancients      | `tui/src/art`                           |
+| Map icons, relic, incense and status icons     | `tui/src/{art,icons*}`                  |
 | SQLite                                         | `tui/src/store.rs`                      |
 | `gloam-play`, the text harness                 | `tui/src/{play,play_main}.rs`           |
 
@@ -100,15 +99,3 @@ whole: the golden transcripts of seven scripted games (`crates/tui/tests/golden`
 them with `nu scripts/golden.nu`), the playthrough test (the same game by `Command`
 and by key press ends in the same state), and the effects test (the save and record
 calls of two games, in order).
-
-## Pending
-
-Art still lives in `core` for the ancient and character art and the `.poses` files.
-(Card art, enemy art, the boss map icons and the relic, incense and status icons
-already live in `tui/src/art`; `scripts/move-art.nu` lifts the rest.) They move to `tui`
-in the last step of the middle-crate work; until then `core` still has some
-presentation in it. An `Entry` whose title leads with a relic's or incense's icon
-carries an `IconKind` instead of the glyph, and `tui` draws it (`icons::entry_icon`);
-the harness is handed the same function.
-
-[Pending]: #pending

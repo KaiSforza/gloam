@@ -343,9 +343,8 @@ impl Session {
     /// Hand the finished fight back to the run.
     pub fn finish_fight(&mut self) {
         if let Some(ui) = self.combat.take() {
-            let fight = &ui;
-            if fight.is_over() {
-                self.run.finish_combat(&fight.combat, fight.kind);
+            if ui.is_over() {
+                self.run.finish_combat(&ui.combat, ui.kind);
                 self.rewards_open = self.run.rewards.is_some();
             } else {
                 self.combat = Some(ui);

@@ -464,7 +464,7 @@ fn paint(look: &Look, pose: &Pose, x: u16, y: u16, c: char, rows: usize) -> (cha
 /// The picture at this moment, one [`Cell`] per column and row of the art.
 pub fn picture(who: Ancient, pose: &Pose) -> Vec<Vec<Cell>> {
     let look = look(who);
-    let art = who.art();
+    let art = crate::art::ancient(who);
     let rows = art.len();
     let width = art.iter().map(|l| l.chars().count()).max().unwrap_or(0);
     let mut grid: Vec<Vec<Cell>> = vec![vec![None; width]; rows];

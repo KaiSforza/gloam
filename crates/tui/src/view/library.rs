@@ -972,14 +972,14 @@ fn draw_ancients(f: &mut Frame, area: Rect, app: &mut App) {
             hx,
             inner.y + 1,
             inner.right().saturating_sub(hx + 2),
-            gloam_core::ancient::EMBLEM_H as u16,
+            crate::art::EMBLEM_H as u16,
         ),
     );
 
     // The whole picture is a click away.
     let button_row = Rect::new(
         inner.x + 2,
-        inner.y + gloam_core::ancient::EMBLEM_H as u16 + 1,
+        inner.y + crate::art::EMBLEM_H as u16 + 1,
         34.min(inner.width.saturating_sub(4)),
         1,
     );
@@ -1000,7 +1000,7 @@ fn draw_ancients(f: &mut Frame, area: Rect, app: &mut App) {
     lines.push(Line::raw(""));
     lines.push(Line::styled("Bargains", bold(theme::ATTACK)));
     lines.extend(who.pool(Tier::Bargain).into_iter().map(boon_line));
-    let top = inner.y + gloam_core::ancient::EMBLEM_H as u16 + 3;
+    let top = inner.y + crate::art::EMBLEM_H as u16 + 3;
     f.render_widget(
         Paragraph::new(lines).wrap(Wrap { trim: false }),
         Rect::new(

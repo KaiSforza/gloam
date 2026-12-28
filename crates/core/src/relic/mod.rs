@@ -1,7 +1,7 @@
 //! Relics: permanent passive items carried for the rest of a run.
 //!
 //! Every relic is a unit struct in its own file that implements [`Relic`]: its name,
-//! text, rarity, icon and what it does all live together. [`RelicId`] is the small,
+//! text, rarity and what it does all live together. [`RelicId`] is the small,
 //! serializable key a run carries; [`RelicId::def`] resolves it to the struct.
 //!
 //! To add a relic: write its file, add a [`RelicId`] variant, and list it in

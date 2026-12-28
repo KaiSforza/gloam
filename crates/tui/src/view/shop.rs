@@ -2,6 +2,7 @@
 //! relics, a crossed-out box for card removal and a wonky cash register.
 
 use crate::app::{App, Hit, HitRegion};
+use crate::art::Pose;
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::widgets::{
@@ -9,7 +10,6 @@ use crate::widgets::{
     draw_info_tooltip, incense_tooltip_lines, plain_segments, player_lines_posed,
     relic_tooltip_lines, wrap_text,
 };
-use gloam_core::character::Pose;
 use gloam_core::map::NodeKind;
 use gloam_core::run::{Room, Run};
 use gloam_core::shop::{Shop, removal_price};

@@ -24,9 +24,4 @@ impl CharacterSpec for Haunter {
     fn starter_relic(&self) -> RelicId {
         RelicId::PaleWick
     }
-    /// Seen from the side, facing right (towards the enemies). The letters in the poses:
-    /// N horns, F face, V shadow, E eye, C cloak, A reaching hand, T tatters, S sparks.
-    fn poses(&self) -> &'static str {
-        include_str!("haunter.poses")
-    }
 }

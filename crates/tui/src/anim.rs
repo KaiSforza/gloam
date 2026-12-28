@@ -10,11 +10,11 @@
 //! each frame's drawing fills in. That way a moving card follows its target
 //! even if the layout changes under it.
 
+use crate::art::Pose;
 use crate::icons;
 use crate::theme;
 use death::Exit;
 use gloam_core::card::{Card, CardRef, CardTarget};
-use gloam_core::character::Pose;
 use gloam_core::enemy::{EnemyKind, EnemyMove};
 use gloam_core::event::{Combatant, Event};
 use gloam_core::status::{Status, Statuses};

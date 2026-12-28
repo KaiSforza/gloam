@@ -773,7 +773,7 @@ impl App {
             return;
         };
         self.activate_now(choice);
-        self.sync();
+        self.start_fight_if_due();
         self.session.record_if_ended();
         self.session.queue_save();
         self.flush_anim();
@@ -881,14 +881,14 @@ impl App {
     }
 
     /// Start a fight when the run is standing in a fight room.
-    fn sync(&mut self) {
+    fn start_fight_if_due(&mut self) {
         if self.session.sync() {
             self.cursor = 0;
         }
     }
 
     /// Hand the finished fight back to the run.
-    fn finish_fight(&mut self) {
+    fn hand_back_fight(&mut self) {
         self.session.finish_fight();
         self.cursor = 0;
     }
@@ -983,7 +983,7 @@ impl App {
         ) {
             self.cursor = 0;
         }
-        self.sync();
+        self.start_fight_if_due();
     }
 
     // ---- main menu and library -------------------------------------------
@@ -1596,7 +1596,7 @@ impl App {
             Event::Mouse(m) => self.on_mouse(*m),
             _ => {}
         }
-        self.sync();
+        self.start_fight_if_due();
         self.session.record_if_ended();
         self.session.queue_save();
         self.update_tip(event);
@@ -2098,7 +2098,7 @@ impl App {
         };
         if ui.is_over() {
             if matches!(code, KeyCode::Enter | KeyCode::Char(' ') | KeyCode::Esc) {
-                self.finish_fight();
+                self.hand_back_fight();
             }
             return;
         }
@@ -2476,7 +2476,7 @@ impl App {
                     self.combat_command(CombatCommand::EndTurn);
                 }
             }
-            Hit::Anywhere => self.finish_fight(),
+            Hit::Anywhere => self.hand_back_fight(),
             Hit::Pile(kind) => {
                 if self.session.combat.is_some() {
                     self.open_overlay(Overlay::Piles);

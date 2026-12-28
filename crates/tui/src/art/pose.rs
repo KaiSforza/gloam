@@ -1,6 +1,6 @@
 //! A character's full-length picture, in every pose it can strike.
 //!
-//! Each character keeps its poses in one text file next to its Rust file (for example
+//! Each character keeps its poses in one text file next to this one (for example
 //! `witch.poses`). Every pose is a header line, 18 rows of art, a line with `--`, and 18
 //! rows of letters saying which part of the picture each cell is, so the screen can
 //! colour the parts:
@@ -16,7 +16,7 @@
 //! may be left off, and an empty row is an empty line. `normal` is the picture the
 //! character select, the library and the shop show.
 
-use super::Character;
+use gloam_core::character::Character;
 use std::sync::OnceLock;
 
 /// What a character is doing in its picture.
@@ -175,5 +175,6 @@ impl PoseSet {
 pub fn poses(who: Character) -> &'static PoseSet {
     static SETS: [OnceLock<PoseSet>; Character::ALL.len()] =
         [const { OnceLock::new() }; Character::ALL.len()];
-    SETS[who as usize].get_or_init(|| PoseSet::parse(who.spec().poses(), who.name()))
+    SETS[who as usize]
+        .get_or_init(|| PoseSet::parse(super::characters::poses_text(who), who.name()))
 }

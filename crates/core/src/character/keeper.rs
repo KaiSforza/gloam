@@ -24,10 +24,4 @@ impl CharacterSpec for Keeper {
     fn starter_relic(&self) -> RelicId {
         RelicId::KeepersLantern
     }
-    /// Seen from the side, facing right (towards the enemies). The letters in the poses:
-    /// H hood, F face, E eye, C cloak, A arm, L the lamp's frame, G its flame and sparks,
-    /// B hem.
-    fn poses(&self) -> &'static str {
-        include_str!("keeper.poses")
-    }
 }

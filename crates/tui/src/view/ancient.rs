@@ -149,7 +149,7 @@ pub fn draw_picture(f: &mut Frame, inner: Rect, who: Ancient, pose: &Pose) {
     let look = look(who);
 
     // The picture: centred, under the banner, running down behind the offers.
-    let art = who.art();
+    let art = crate::art::ancient(who);
     let art_w = art
         .iter()
         .map(|l| l.chars().count() as u16)

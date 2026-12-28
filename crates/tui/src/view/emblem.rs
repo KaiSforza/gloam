@@ -3,8 +3,9 @@
 //! and places them, in the ancient's colors.
 
 use super::ancient_look::look;
+use crate::art::EMBLEM_H;
 use crate::theme::DIM;
-use gloam_core::ancient::{Ancient, EMBLEM_H};
+use gloam_core::ancient::Ancient;
 use ratatui::Frame;
 use ratatui::style::{Color, Modifier, Style};
 
@@ -12,7 +13,7 @@ pub const H: u16 = EMBLEM_H as u16;
 
 /// How wide this ancient's emblem is.
 pub fn width(who: Ancient) -> u16 {
-    who.emblem()
+    crate::art::emblem(who)
         .iter()
         .map(|(t, _)| t.chars().count())
         .max()
@@ -63,7 +64,7 @@ pub fn paint(f: &mut Frame, x: u16, y: u16, rows: &[(&str, &str)], who: Ancient,
 /// Draw the emblem. `dim` greys it (the act is under way).
 pub fn draw(f: &mut Frame, x: u16, y: u16, who: Ancient, dim: bool) {
     let how = if dim { Paint::Grey } else { Paint::Full };
-    paint(f, x, y, &who.emblem(), who, how);
+    paint(f, x, y, &crate::art::emblem(who), who, how);
 }
 
 #[cfg(test)]

@@ -1,8 +1,9 @@
 # Character poses
 
 Each playable character has a full-length picture in twelve poses. They live in one text
-file next to the character's Rust file: `crates/core/src/character/witch.poses`,
-`haunter.poses` and `keeper.poses`. The loader is `crates/core/src/character/pose.rs`.
+file in the art tables of the front end: `crates/tui/src/art/witch.poses`,
+`haunter.poses` and `keeper.poses`. The loader is `crates/tui/src/art/pose.rs`; the
+`core` crate knows nothing of them.
 
 ## The file
 
@@ -13,8 +14,9 @@ line. Every pose is 18 rows tall and at most 32 columns wide (the combat panel i
 and a pose may reach 8 past it). The character stands where `normal` puts it, so keep the
 body where it is and move only what the pose changes.
 
-The letters are each character's own (see the comment on `poses` in its Rust file). `E`
-is always an eye: `◉`, or `×` and `─` when it is shut.
+The letters are each character's own (see the comment on `poses_text` in
+`crates/tui/src/art/characters.rs`). `E` is always an eye: `◉`, or `×` and `─` when it is
+shut.
 
 ## The poses
 
@@ -42,5 +44,5 @@ except after it, when `victory` and `defeated` show.
 
 ## Adding to them
 
-Edit the `.poses` file, then run `cargo test -p gloam-core character`: it checks every
+Edit the `.poses` file, then run `cargo test -p gloam art`: it checks every
 pose for the right size and for letters that line up with the art cell for cell.

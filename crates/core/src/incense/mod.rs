@@ -7,7 +7,7 @@
 //! turn: on the map, in a shop, over a reward screen.
 //!
 //! Every incense is a unit struct in its own file that implements [`Incense`]: its name,
-//! text, icon, price and what it does all live together. [`IncenseId`] is the small,
+//! text, price and what it does all live together. [`IncenseId`] is the small,
 //! serializable key a run carries; [`IncenseId::def`] resolves it to the struct.
 //!
 //! To add an incense: write its file, add an [`IncenseId`] variant, and list it in

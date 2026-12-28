@@ -1,5 +1,5 @@
 use super::*;
-use gloam_core::ancient::EMBLEM_MAX_W;
+use crate::art::EMBLEM_MAX_W;
 use gloam_core::encounter::EncounterId;
 use gloam_core::map::NodeKind;
 use std::collections::HashSet;
@@ -27,7 +27,7 @@ fn well_formed(rows: Rows, width: Option<usize>, who: &str) {
 #[test]
 fn every_emblem_is_a_rectangle_of_the_right_height_with_a_color_for_every_cell() {
     for who in Ancient::ALL {
-        let rows = who.emblem();
+        let rows = crate::art::emblem(who);
         assert_eq!(rows.len(), H as usize);
         well_formed(&rows, None, who.name());
         let w = width(who) as usize;
@@ -51,7 +51,7 @@ fn each_emblem_has_its_own_glyphs_and_none_is_a_room_icon() {
     .collect();
     let mut seen: HashSet<char> = HashSet::new();
     for who in Ancient::ALL {
-        let own = glyphs(&who.emblem());
+        let own = glyphs(&crate::art::emblem(who));
         assert!(!own.is_empty(), "{who:?} wants a glyph");
         assert!(own.is_disjoint(&rooms), "{who:?} reuses a room icon");
         assert!(own.is_disjoint(&seen), "{who:?} shares a glyph");

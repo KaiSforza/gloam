@@ -4,15 +4,18 @@ mod button;
 
 pub use button::{button_width, draw_solid_button};
 
+use crate::art::Pose;
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use gloam_core::card::{CardDef, CardId, CardRef, Segment};
-use gloam_core::character::{Character, Pose};
+use gloam_core::character::Character;
 use gloam_core::combat::Combat;
 use gloam_core::enemy::EnemyKind;
 use gloam_core::relic::RelicId;
 use gloam_core::status::Statuses;
+use gloam_middle::cards::kind_label;
 use gloam_middle::text as mt;
+use gloam_middle::text::badge_text;
 use gloam_middle::tone::Tone as Role;
 use ratatui::Frame;
 use ratatui::buffer::Buffer;
@@ -126,7 +129,7 @@ pub fn enemy_art(kind: EnemyKind) -> &'static [&'static str] {
 
 /// A character's portrait: each character owns its own.
 pub fn player_art(character: gloam_core::character::Character) -> &'static [&'static str] {
-    character.art()
+    crate::art::character(character)
 }
 
 /// How a character's picture is lit.
@@ -142,7 +145,7 @@ pub enum Tone {
 }
 
 /// The colour of one labelled part of a character's picture (see
-/// [`gloam_core::character::CharacterSpec::art_parts`]).
+/// [`crate::art::character_parts`]).
 pub fn player_part_color(character: gloam_core::character::Character, part: char) -> Color {
     let rgb = Color::Rgb;
     match (character, part) {
@@ -206,8 +209,7 @@ pub fn flame_level(ms: u64) -> f32 {
 
 /// The width of a character's portrait standing there: the room it is centred in.
 pub fn portrait_width(character: gloam_core::character::Character) -> usize {
-    character
-        .art()
+    crate::art::character(character)
         .iter()
         .map(|row| row.chars().count())
         .max()
@@ -224,7 +226,7 @@ pub fn player_lines_posed(
     blink: bool,
     flame: Option<u64>,
 ) -> Vec<Line<'static>> {
-    let frame = character.frame(pose);
+    let frame = crate::art::frame(character, pose);
     let (art, parts) = (&frame.art, &frame.parts);
     art.iter()
         .zip(parts)
@@ -734,9 +736,6 @@ pub fn segment_spans(segs: &[Segment], base: Style, colorize: bool) -> Vec<Span<
 pub fn plain_segments(card: CardRef) -> Vec<Segment> {
     card.def().segments(&Statuses::default(), None)
 }
-
-use gloam_middle::cards::kind_label;
-use gloam_middle::text::badge_text;
 
 pub fn draw_card(f: &mut Frame, area: Rect, card: CardRef, look: CardLook, desc: &[Segment]) {
     draw_card_with_cost(f, area, card, look, desc, None);
