@@ -1,7 +1,8 @@
 //! What burning, throwing and discarding incense does in a fight.
 
-use super::{ActionError, Combat, Phase};
+use super::{ActionError, Combat, CostUntil, Phase};
 use crate::card::{CardId, CardKind};
+use crate::character::Character;
 use crate::event::{Combatant, Event};
 use crate::incense::Reach;
 
@@ -99,6 +100,35 @@ impl Combat {
         }
     }
 
+    /// Offer three different cards from the pools of the other characters (Borrowed
+    /// Hand). The one taken costs 0 this turn. Cards that need Mush are skipped unless
+    /// you are the Witch.
+    pub(crate) fn offer_borrowed_cards(&mut self) {
+        let mut pool: Vec<CardId> = CardId::REWARD_POOL
+            .into_iter()
+            .filter(|c| {
+                c.character()
+                    .is_some_and(|owner| Some(owner) != self.character)
+            })
+            .filter(|c| self.character == Some(Character::Witch) || !c.def().requires_mush())
+            .collect();
+        self.rng_shuffle.shuffle(&mut pool);
+        if let [a, b, c, ..] = pool[..] {
+            self.phase = Phase::Choosing { choices: [a, b, c] };
+            self.offer_is_free = true;
+        }
+    }
+
+    /// Upgrade every card in hand until the fight ends (Temper). Status cards, Curses and
+    /// cards already upgraded are left alone. The deck is not touched.
+    pub(crate) fn upgrade_hand_for_fight(&mut self) {
+        for card in &mut self.hand {
+            if card.card_ref().upgradable() {
+                card.upgraded = true;
+            }
+        }
+    }
+
     /// Take one of the cards an incense offered.
     pub(super) fn choose_offered_card(&mut self, index: usize) -> Result<(), ActionError> {
         let Phase::Choosing { choices } = self.phase else {
@@ -106,7 +136,13 @@ impl Combat {
         };
         let card = *choices.get(index).ok_or(ActionError::BadHandIndex)?;
         self.phase = Phase::PlayerTurn;
+        let free = std::mem::take(&mut self.offer_is_free);
+        let before = self.hand.len();
         self.add_to_hand(card);
+        if free && self.hand.len() > before {
+            let uid = self.hand[before].uid;
+            self.cut_cost(uid, i32::MAX / 2, CostUntil::EndOfTurn);
+        }
         Ok(())
     }
 }

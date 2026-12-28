@@ -205,6 +205,8 @@ pub struct Combat {
     ethereal_uids: Vec<u32>,
     /// Cards a relic made exhaust when played, for this fight (by uid).
     exhaust_uids: Vec<u32>,
+    /// The cards on offer cost 0 this turn once taken (Borrowed Hand).
+    offer_is_free: bool,
     pub(crate) events: Vec<Event>,
 }
 
@@ -451,6 +453,7 @@ impl Combat {
             enemy_phase_hp_lost: 0,
             ethereal_uids: Vec::new(),
             exhaust_uids: Vec::new(),
+            offer_is_free: false,
             events: Vec::new(),
         };
         c.each_relic(|r, c| r.on_combat_start(c));

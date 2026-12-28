@@ -16,6 +16,7 @@ pub mod barbed_wick;
 pub mod bark_tea;
 pub mod black_morel;
 pub mod blood_price;
+pub mod borrowed_hand;
 pub mod bramble_veil;
 pub mod brand;
 pub mod briar_hide;
@@ -102,6 +103,7 @@ pub mod stem;
 pub mod sting;
 pub mod stoke;
 pub mod swift_shadow;
+pub mod temper;
 pub mod the_long_night;
 pub mod torpor;
 pub mod trim_the_wick;
@@ -868,6 +870,8 @@ pub enum CardId {
     AcornSeedBed,
     // Gray cards: no character; found in shops, Ancient relics and events.
     BloodPrice,
+    Temper,
+    BorrowedHand,
     /// Test cards: not in any list.
     #[cfg(test)]
     ProbeEnergyNext,
@@ -890,7 +894,7 @@ pub enum CardId {
 }
 
 impl CardId {
-    pub const ALL: [CardId; 100] = [
+    pub const ALL: [CardId; 102] = [
         CardId::Cut,
         CardId::Shroud,
         CardId::Fade,
@@ -991,11 +995,13 @@ impl CardId {
         CardId::NettleCap,
         CardId::AcornSeedBed,
         CardId::BloodPrice,
+        CardId::Temper,
+        CardId::BorrowedHand,
     ];
 
     /// The gray cards: no character, never in [`CardId::REWARD_POOL`]. Found in shops,
     /// Ancient relics and events.
-    pub const GRAY: [CardId; 1] = [CardId::BloodPrice];
+    pub const GRAY: [CardId; 3] = [CardId::BloodPrice, CardId::Temper, CardId::BorrowedHand];
 
     /// Cards that can appear as combat rewards and in shops: everything but
     /// the starters and cards that only exist by being created.
@@ -1182,6 +1188,8 @@ impl CardId {
             CardId::NettleCap => &nettle_cap::NettleCap,
             CardId::AcornSeedBed => &acorn_seed_bed::AcornSeedBed,
             CardId::BloodPrice => &blood_price::BloodPrice,
+            CardId::Temper => &temper::Temper,
+            CardId::BorrowedHand => &borrowed_hand::BorrowedHand,
             #[cfg(test)]
             CardId::ProbeEnergyNext => &probe::ENERGY_NEXT,
             #[cfg(test)]

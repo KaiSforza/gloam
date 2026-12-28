@@ -1566,6 +1566,9 @@ fn every_card_can_be_played_from_a_fresh_fight() {
         while matches!(c.phase, Phase::Discarding { .. }) {
             c.apply(Action::Discard { hand_index: 0 }).unwrap();
         }
+        if matches!(c.phase, Phase::Choosing { .. }) {
+            c.apply(Action::ChooseCard { index: 0 }).unwrap();
+        }
         // A card that wins the fight leaves nothing to end.
         if c.phase != Phase::Won {
             c.apply(Action::EndTurn).unwrap();
@@ -2001,6 +2004,7 @@ fn cards_are_conserved_across_random_play_with_every_card() {
                 Phase::Discarding { .. } => Action::Discard {
                     hand_index: rng.below(c.hand.len() as u64) as usize,
                 },
+                Phase::Choosing { .. } => Action::ChooseCard { index: 0 },
                 _ => {
                     let playable: Vec<usize> =
                         (0..c.hand.len()).filter(|&i| c.can_play(i)).collect();
@@ -4532,4 +4536,148 @@ fn power_leaves_phase_strength_alone() {
     assert_eq!(hp_lost_ending_turn(&mut c), 23);
     assert_eq!(c.enemies[0].statuses.get(Status::Strength), 2);
     assert_eq!(titan_power(&c), 0);
+}
+
+// ---- Temper and Borrowed Hand ----------------------------------------
+
+fn fight_as(character: crate::character::Character, hand: &[CardId]) -> Combat {
+    let mut c = Combat::with_character(
+        seed(),
+        0,
+        &haunter_starter_deck(),
+        80,
+        80,
+        &[LEECH],
+        &[],
+        character,
+    );
+    set_hand(&mut c, hand);
+    c.player.energy = 3;
+    c
+}
+
+#[test]
+fn temper_upgrades_every_card_in_hand_for_the_fight() {
+    let mut c = keeper_with(&[
+        CardId::Temper,
+        CardId::BloodPrice,
+        CardId::Cut,
+        CardId::Burn,
+        CardId::Doubt,
+    ]);
+    c.hand[2].upgraded = true;
+    play(&mut c, 0, None);
+    assert_eq!(c.hand.len(), 4);
+    assert!(c.hand[0].upgraded, "Blood Price is upgraded");
+    assert!(c.hand[1].upgraded, "Cut stays upgraded");
+    assert!(!c.hand[2].upgraded, "a status card is untouched");
+    assert!(!c.hand[3].upgraded, "a Curse is untouched");
+    assert_eq!(c.exhaust.len(), 1);
+    assert_eq!(c.exhaust[0].id, CardId::Temper);
+}
+
+#[test]
+fn temper_upgrade_ends_with_the_fight() {
+    let deck = [CardId::Temper, CardId::BloodPrice];
+    let mut c = Combat::new(seed(), 0, &deck, 80, 80, &[LEECH]);
+    set_hand(&mut c, &[CardId::Temper, CardId::BloodPrice]);
+    c.player.energy = 3;
+    play(&mut c, 0, None);
+    assert!(c.hand[0].upgraded);
+    assert!(deck.iter().all(|&id| !CardRef::new(id).upgraded));
+    let again = Combat::new(seed(), 0, &deck, 80, 80, &[LEECH]);
+    assert!(
+        again
+            .hand
+            .iter()
+            .chain(&again.draw)
+            .all(|card| !card.upgraded)
+    );
+}
+
+#[test]
+fn borrowed_hand_offers_three_distinct_cards_from_other_characters() {
+    use crate::character::Character;
+    for seed_bit in 0..20 {
+        let mut c = fight_as(Character::Haunter, &[CardId::BorrowedHand]);
+        c.rng_shuffle = crate::seed::Seed::from_bits(seed_bit).stream(Stream::Combat);
+        play(&mut c, 0, None);
+        let Phase::Choosing { choices } = c.phase else {
+            panic!("no offer");
+        };
+        assert!(choices[0] != choices[1] && choices[1] != choices[2] && choices[0] != choices[2]);
+        for id in choices {
+            assert_ne!(id.character(), Some(Character::Haunter), "{id:?}");
+            assert!(id.character().is_some() && !id.is_gray(), "{id:?}");
+            assert!(!id.def().requires_mush(), "{id:?}");
+        }
+    }
+}
+
+#[test]
+fn borrowed_hand_witch_can_be_offered_haunter_and_keeper_cards() {
+    use crate::character::Character;
+    let mut seen = std::collections::HashSet::new();
+    for seed_bit in 0..60 {
+        let mut c = fight_as(Character::Witch, &[CardId::BorrowedHand]);
+        c.rng_shuffle = crate::seed::Seed::from_bits(seed_bit).stream(Stream::Combat);
+        play(&mut c, 0, None);
+        let Phase::Choosing { choices } = c.phase else {
+            panic!("no offer");
+        };
+        for id in choices {
+            assert_ne!(id.character(), Some(Character::Witch), "{id:?}");
+            seen.insert(id.character());
+        }
+    }
+    assert!(seen.contains(&Some(Character::Haunter)));
+    assert!(seen.contains(&Some(Character::Keeper)));
+}
+
+#[test]
+fn borrowed_hand_chosen_card_costs_0_this_turn_and_next_turn_costs_normal() {
+    use crate::character::Character;
+    let mut c = fight_as(Character::Haunter, &[CardId::BorrowedHand]);
+    play(&mut c, 0, None);
+    let Phase::Choosing { choices } = c.phase else {
+        panic!("no offer");
+    };
+    c.apply(Action::ChooseCard { index: 0 }).unwrap();
+    assert_eq!(c.phase, Phase::PlayerTurn);
+    let card = c.hand[0];
+    assert_eq!(card.id, choices[0]);
+    assert_eq!(c.cost_of(&card), 0);
+    end_harmlessly(&mut c);
+    let card = c
+        .hand
+        .iter()
+        .chain(&c.draw)
+        .chain(&c.discard)
+        .find(|x| x.uid == card.uid)
+        .copied()
+        .unwrap();
+    assert_eq!(c.cost_of(&card), card.def().cost);
+}
+
+#[test]
+fn a_card_incense_offer_does_not_make_the_card_free() {
+    let mut c = fight_as(crate::character::Character::Haunter, &[]);
+    c.offer_cards(CardKind::Attack);
+    c.apply(Action::ChooseCard { index: 0 }).unwrap();
+    let card = c.hand[0];
+    assert_eq!(c.cost_of(&card), card.def().cost);
+}
+
+#[test]
+fn borrowed_hand_is_exhausted_and_the_borrowed_card_is_gone_after_the_fight() {
+    use crate::character::Character;
+    let mut c = fight_as(Character::Haunter, &[CardId::BorrowedHand]);
+    play(&mut c, 0, None);
+    assert_eq!(c.exhaust.len(), 1);
+    assert_eq!(c.exhaust[0].id, CardId::BorrowedHand);
+    let deck = haunter_starter_deck();
+    c.apply(Action::ChooseCard { index: 0 }).unwrap();
+    let borrowed = c.hand[0].id;
+    assert!(!deck.contains(&borrowed), "the deck never held it");
+    assert!(c.hand[0].uid >= deck.len() as u32);
 }
