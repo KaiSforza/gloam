@@ -262,10 +262,7 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
     let held = app.incense_held();
     let mut hits: Vec<HitRegion> = Vec::new();
     let run: &Run = &app.session.run;
-    let floor = match run.position {
-        Some(p) => run.map.node(p).floor + 1,
-        None => 0,
-    };
+    let floor = app.session.floor_shown();
     // In a fight, the fight's HP (as the animation has got to it): the run only learns
     // it when the fight is over.
     let hp = match (app.session.screen(), app.session.combat.as_ref()) {
@@ -496,10 +493,11 @@ fn draw_hover(f: &mut Frame, app: &App) {
                     end_turn_tooltip_lines(c, width),
                 ),
                 HoverTarget::Pile(kind) => {
-                    let (name, count) = match kind {
-                        PileKind::Draw => ("Draw pile", c.draw.len()),
-                        PileKind::Discard => ("Discard pile", c.discard.len()),
-                        PileKind::Exhaust => ("Exhaust pile", c.exhaust.len()),
+                    let name = kind.title();
+                    let count = match kind {
+                        PileKind::Draw => c.draw.len(),
+                        PileKind::Discard => c.discard.len(),
+                        PileKind::Exhaust => c.exhaust.len(),
                     };
                     (
                         Hit::Pile(kind),

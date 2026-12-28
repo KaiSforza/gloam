@@ -195,6 +195,20 @@ impl Filters for CardFilter {
 }
 
 impl CardFilter {
+    /// Every card of the game, in its plain or upgraded form, filtered and sorted.
+    pub fn list(&self, upgraded: bool) -> Vec<CardRef> {
+        self.apply(
+            gloam_core::card::CardId::ALL
+                .iter()
+                .map(|&id| CardRef {
+                    id,
+                    upgraded,
+                    innate: false,
+                })
+                .collect(),
+        )
+    }
+
     /// Keep what the boxes allow, in the chosen order (equal cards keep their order).
     pub fn apply(&self, cards: Vec<CardRef>) -> Vec<CardRef> {
         let kept = cards

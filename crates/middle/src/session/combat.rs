@@ -16,9 +16,26 @@ impl Session {
         let Some(fight) = self.combat.as_mut() else {
             return Some(Vec::new());
         };
+        // Once the fight is over it takes no input but leaving it, which is not a fight
+        // command. The four that used to be refused by the rules (and say so in the log)
+        // still are, so that the log reads as it always did.
+        if !fight.input_open()
+            && !matches!(
+                cmd,
+                CombatCommand::EndTurn
+                    | CombatCommand::UseIncense { .. }
+                    | CombatCommand::PickIncense(_)
+                    | CombatCommand::DiscardIncense(_)
+            )
+        {
+            return Some(Vec::new());
+        }
         let before = fight.queued_events().len();
         match cmd {
             CombatCommand::Select(i) => fight.select(i),
+            CombatCommand::HoverCard(i) => fight.hover_card(i),
+            CombatCommand::HoverOffer(i) => fight.hover_offer(i),
+            CombatCommand::HoverAway => fight.hover_away(),
             CombatCommand::Play(i) | CombatCommand::PickCard(i) | CombatCommand::Discard(i) => {
                 fight.play(i)
             }
@@ -36,6 +53,11 @@ impl Session {
                 }
             }
             CombatCommand::ConfirmTarget => fight.confirm_target(),
+            CombatCommand::AimAndConfirm(enemy) => fight.click_enemy(enemy),
+            CombatCommand::CancelTargeting => fight.cancel_targeting(),
+            CombatCommand::MoveTarget(delta) => fight.move_target(delta),
+            CombatCommand::MoveOffer(delta) => fight.move_offer(delta),
+            CombatCommand::MoveSelection(delta) => fight.move_selection(delta),
             CombatCommand::EndTurn => fight.end_turn(),
             CombatCommand::UseIncense { slot, target } => {
                 let s = &mut *fight;

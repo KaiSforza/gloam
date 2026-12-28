@@ -5268,7 +5268,7 @@ fn a_run_is_kept_as_it_goes_and_resumes_from_the_main_menu() {
     into_fight(&mut a);
     let hand = a.session.combat.as_ref().unwrap().combat.hand.clone();
     let fights = a.session.run.fights;
-    let saved = match a.session.pending_save.take() {
+    let saved = match a.session.take_pending_save() {
         Some(SaveOp::Write(s)) => *s,
         other => panic!("{other:?}"),
     };
@@ -5300,22 +5300,22 @@ fn the_saved_run_follows_the_run_and_goes_when_it_ends() {
     use gloam_middle::session::SaveOp;
     let mut app = App::new(seed());
     into_fight(&mut app);
-    assert!(matches!(app.session.pending_save, Some(SaveOp::Write(_))));
+    assert!(matches!(app.session.pending_save(), Some(SaveOp::Write(_))));
     // Dying clears it.
     app.session.combat.as_mut().unwrap().combat.phase = Phase::Lost;
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.session.screen(), Screen::GameOver);
-    assert!(matches!(app.session.pending_save, Some(SaveOp::Clear)));
+    assert!(matches!(app.session.pending_save(), Some(SaveOp::Clear)));
     // So does abandoning one.
     let mut app = App::new(seed());
-    app.session.pending_save = None;
+    app.session.drop_pending_save();
     ch(&mut app, 'q');
     ch(&mut app, 'm');
-    assert!(matches!(app.session.pending_save, Some(SaveOp::Clear)));
+    assert!(matches!(app.session.pending_save(), Some(SaveOp::Clear)));
     // Starting another puts a new one in its place.
     key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Enter);
-    assert!(matches!(app.session.pending_save, Some(SaveOp::Write(_))));
+    assert!(matches!(app.session.pending_save(), Some(SaveOp::Write(_))));
 }
 
 #[test]
@@ -7038,7 +7038,7 @@ fn menu_with_saved_run() -> App {
     use gloam_middle::session::SaveOp;
     let mut a = App::new(seed());
     into_fight(&mut a);
-    let saved = match a.session.pending_save.take() {
+    let saved = match a.session.take_pending_save() {
         Some(SaveOp::Write(s)) => *s,
         other => panic!("{other:?}"),
     };
@@ -7899,7 +7899,7 @@ fn a_quick_run_resumes_from_a_save_mid_pool() {
     let mut a = quick_app();
     choose(&mut a, Command::PoolToggle(4));
     let pool = a.session.run.quick_pool.clone();
-    let saved = match a.session.pending_save.take() {
+    let saved = match a.session.take_pending_save() {
         Some(SaveOp::Write(s)) => *s,
         other => panic!("{other:?}"),
     };

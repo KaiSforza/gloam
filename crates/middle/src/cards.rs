@@ -83,6 +83,15 @@ fn rarity_rank(rarity: CardRarity) -> usize {
     RARITIES.iter().position(|r| *r == rarity).unwrap_or(0)
 }
 
+/// Show every card upgraded (the viewers' `u`). What a card costs now is for the card as
+/// it is, so that note goes.
+pub fn show_upgraded(items: &mut [(CardRef, Option<i32>)]) {
+    for (card, cost) in items {
+        card.upgraded = true;
+        *cost = None;
+    }
+}
+
 /// How the cards on show are narrowed and ordered.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct CardView {

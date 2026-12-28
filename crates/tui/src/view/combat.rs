@@ -15,13 +15,13 @@ use crate::widgets::{
 };
 use gloam_core::card::CardRef;
 use gloam_core::character::Character;
-use gloam_core::combat::{Combat, Phase, PickPurpose};
+use gloam_core::combat::{Combat, Phase};
 use gloam_core::enemy::{EnemyKind, EnemyMove};
 use gloam_core::event::Combatant;
-use gloam_core::rewards::RoomKind;
 use gloam_core::run::Run;
 use gloam_core::status::{Status, Statuses};
-use gloam_middle::combat_session::CombatSession;
+use gloam_middle::combat_session::{CombatSession, PromptKind, damage_through_block};
+use gloam_middle::text::fight_banner;
 use ratatui::Frame;
 use ratatui::buffer::Buffer;
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
@@ -113,7 +113,7 @@ fn draw_stage(
             flame: anim.clock(),
             pose: if ui.is_over() && !anim.busy() {
                 // The fight is done and has played out: you stand over it, or lie in it.
-                if c.player.hp > 0 {
+                if ui.victorious() {
                     Pose::Victory
                 } else {
                     Pose::Defeated
@@ -185,7 +185,7 @@ fn draw_stage(
                 stage_right: area.right(),
             },
         );
-        if c.enemies[i].is_alive() && view == SlotView::Normal {
+        if ui.enemy_alive(i) && view == SlotView::Normal {
             hits.push(HitRegion {
                 rect,
                 hit: Hit::Enemy(i),
@@ -723,9 +723,9 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
     );
     let mut lines = stack(head, art, v.lift);
     // What the aimed attack would take off after Block soaks some of it.
-    let doomed = v
-        .preview
-        .map_or(0, |(shown, _, hits)| (shown * hits as i32 - v.block).max(0));
+    let doomed = v.preview.map_or(0, |(shown, _, hits)| {
+        damage_through_block(shown, hits, v.block)
+    });
     lines.push(health_bar(v.hp, e.max_hp, v.block, doomed, v.pulse_ms));
     lines.push(hp_number(v.hp, e.max_hp));
     lines.push(match v.preview {
@@ -827,58 +827,19 @@ pub(super) fn key_lines() -> Vec<(&'static str, &'static str)> {
 /// A bar across the screen for the states where a click does something other
 /// than play a card, so a stray one can't be mistaken for a play.
 fn mode_bar(ui: &CombatSession) -> Option<(String, Color)> {
-    if let Some(t) = ui.targeting {
-        let what = if t.incense.is_some() {
-            "THROWING"
-        } else {
-            "AIMING"
-        };
-        return Some((
-            format!(
-                "  {what}   Choose a target: click an enemy, or ←/→ and Enter.   Esc cancels  "
-            ),
+    let p = ui.prompt()?;
+    // What is asked is the session's; the keys that answer it are this screen's.
+    let (hint, color) = match p.kind {
+        PromptKind::Aiming | PromptKind::Throwing => (
+            ": click an enemy, or ←/→ and Enter.   Esc cancels",
             theme::SELECT,
-        ));
-    }
-    if let Phase::Discarding { count } = ui.combat.phase {
-        let what = if count == 1 {
-            "a card".to_string()
-        } else {
-            format!("{count} cards")
-        };
-        return Some((
-            format!(
-                "  DISCARD   Choose {what} to throw away: this is not a play.   ←/→ select, Enter discards  "
-            ),
-            theme::BAD,
-        ));
-    }
-    if ui.combat.phase == Phase::PickingIncense {
-        return Some((
-            "  PICK   Choose an incense to use again and keep.   F1-F3 or click an incense  "
-                .to_string(),
-            theme::SELECT,
-        ));
-    }
-    if let Phase::PickingCard {
-        purpose: PickPurpose::CostCut { amount },
-    } = ui.combat.phase
-    {
-        return Some((
-            format!(
-                "  PICK   Choose a card: it costs {amount} less this fight.   ←/→ select, Enter picks  "
-            ),
-            theme::SELECT,
-        ));
-    }
-    if ui.offered().is_some() {
-        return Some((
-            "  CHOOSE   Take 1 of these cards for this combat.   ←/→ select, Enter takes  "
-                .to_string(),
-            theme::SELECT,
-        ));
-    }
-    None
+        ),
+        PromptKind::Discarding => ("   ←/→ select, Enter discards", theme::BAD),
+        PromptKind::PickingIncense => ("   F1-F3 or click an incense", theme::SELECT),
+        PromptKind::PickingCard => ("   ←/→ select, Enter picks", theme::SELECT),
+        PromptKind::Choosing => ("   ←/→ select, Enter takes", theme::SELECT),
+    };
+    Some((format!("  {}   {}{hint}  ", p.tag, p.text), color))
 }
 
 /// Give a card's frame a color, leaving its text and cost alone.
@@ -956,7 +917,7 @@ fn draw_hand(
         let aiming_elsewhere = ui
             .targeting
             .is_some_and(|t| t.incense.is_some() || t.hand_index != i);
-        let playable = (discarding || picking || c.can_play(i)) && !aiming_elsewhere;
+        let playable = ui.card_usable(i) && !aiming_elsewhere;
         // A card still flying in from the draw pile isn't there yet.
         let arrived = !anim.hidden(card.uid);
         if arrived {
@@ -1008,20 +969,8 @@ fn draw_banner(
     hits: &mut Vec<HitRegion>,
 ) {
     let won = ui.combat.phase == Phase::Won;
-    let (title, color) = if won {
-        ("VICTORY", theme::GOOD)
-    } else {
-        ("DEFEATED", theme::BAD)
-    };
-    let sub = if won {
-        match ui.kind {
-            RoomKind::Normal => "The way is clear.",
-            RoomKind::Elite => "A great foe falls.",
-            RoomKind::Boss => "The Mire loosens its grip.",
-        }
-    } else {
-        "The Mire claims another."
-    };
+    let (title, sub) = fight_banner(won, ui.kind);
+    let color = if won { theme::GOOD } else { theme::BAD };
     let r = centered(stage, 44, 7);
     f.render_widget(Clear, r);
     let block = Block::bordered()

@@ -115,20 +115,7 @@ pub fn kind_color(kind: NodeKind) -> Color {
 }
 
 fn kind_blurb(kind: NodeKind, quick: bool) -> &'static str {
-    match kind {
-        NodeKind::Fight if quick => "A fight against a group of enemies. Reward: a card.",
-        NodeKind::Elite if quick => "A dangerous fight. Rewards: a card and a relic.",
-        NodeKind::Shop if quick => "A free shop: take 3 offers, nothing costs anything.",
-        NodeKind::Fight => "A fight against a group of enemies. Rewards: gold and a card.",
-        NodeKind::Elite => "A dangerous fight. Rewards: gold, a card and a relic.",
-        NodeKind::Rest => "A quiet place. Heal, or upgrade a card.",
-        NodeKind::Shop => "Spend gold on cards, relics and card removal.",
-        NodeKind::Event => {
-            "Something unknown: a story with choices. A gamble, a bargain or a trap."
-        }
-        NodeKind::Treasure => "A chest. Inside is a common or uncommon relic.",
-        NodeKind::Boss => "The guardian of this act.",
-    }
+    gloam_middle::text::room_blurb(kind, quick)
 }
 
 /// The three-cell token for a node: the same vertical bar on both sides
@@ -190,7 +177,11 @@ pub fn draw_overlay(f: &mut Frame, area: Rect, app: &mut App) {
             Span::styled("You are at ", fg(theme::DIM)),
             Span::styled(token(node.kind, true), bold(kind_color(node.kind))),
             Span::styled(
-                format!(" {} (floor {})", node.kind.name(), node.floor + 1),
+                format!(
+                    " {} (floor {})",
+                    node.kind.name(),
+                    gloam_middle::text::shown_floor(node.floor)
+                ),
                 bold(theme::TEXT),
             ),
         ])),
@@ -386,33 +377,7 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App, interactive: bool) {
 /// The rooms on the way to `target` from where you stand (both ends
 /// included), or just `target` when it can't be reached from here.
 pub fn path_to(run: &Run, target: usize) -> Vec<usize> {
-    let map = &run.map;
-    let mut ahead: Vec<usize> = run.available_nodes();
-    ahead.extend(run.position);
-    let mut i = 0;
-    while i < ahead.len() {
-        for &n in &map.node(ahead[i]).next {
-            if !ahead.contains(&n) {
-                ahead.push(n);
-            }
-        }
-        i += 1;
-    }
-    if !ahead.contains(&target) {
-        return vec![target];
-    }
-    // Back from the target, keeping only rooms that are ahead of you.
-    let mut path = vec![target];
-    let mut i = 0;
-    while i < path.len() {
-        for (id, node) in map.nodes.iter().enumerate() {
-            if node.next.contains(&path[i]) && ahead.contains(&id) && !path.contains(&id) {
-                path.push(id);
-            }
-        }
-        i += 1;
-    }
-    path
+    run.path_to(target)
 }
 
 fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
@@ -431,7 +396,11 @@ fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
         lines.push(Line::from(vec![
             Span::styled(token(node.kind, false), bold(kind_color(node.kind))),
             Span::styled(
-                format!(" {}  (floor {})", node.kind.name(), node.floor + 1),
+                format!(
+                    " {}  (floor {})",
+                    node.kind.name(),
+                    gloam_middle::text::shown_floor(node.floor)
+                ),
                 bold(theme::TEXT),
             ),
         ]));

@@ -40,11 +40,16 @@ impl Session {
     /// Call when the game is closing: a win on the victory screen is kept
     /// however you leave.
     pub fn on_exit(&mut self) {
+        self.keep_a_win();
+        // Leave the time played up to date.
+        self.queue_save();
+    }
+
+    /// A win on the victory screen is kept however you leave.
+    pub(super) fn keep_a_win(&mut self) {
         if self.mode == Mode::Run && self.screen() == Screen::Victory {
             self.record_run();
         }
-        // Leave the time played up to date.
-        self.queue_save();
     }
 
     /// Note that the saved run should follow the one being played, or go
@@ -53,10 +58,44 @@ impl Session {
         if self.mode != Mode::Run {
             return;
         }
-        self.pending_save = Some(match self.screen() {
-            Screen::GameOver | Screen::Victory => SaveOp::Clear,
-            _ => SaveOp::Write(Box::new(self.snapshot())),
-        });
+        match self.screen() {
+            Screen::GameOver | Screen::Victory => {
+                // (The flag stays: leaving the run clears once more, which is harmless
+                // and keeps the order of effects a front end has always seen.)
+                self.pending_save = Some(SaveOp::Clear);
+            }
+            _ => {
+                self.pending_save = Some(SaveOp::Write(Box::new(self.snapshot())));
+                self.saved_on_disk = true;
+            }
+        }
+    }
+
+    /// The run was abandoned (or is over): its save goes, if there is one.
+    pub(super) fn forget_saved_run(&mut self) {
+        if std::mem::take(&mut self.saved_on_disk) {
+            self.pending_save = Some(SaveOp::Clear);
+        }
+    }
+
+    /// What is to be done about the saved run, if anything, without taking it.
+    pub fn pending_save(&self) -> Option<&SaveOp> {
+        self.pending_save.as_ref()
+    }
+
+    /// Take what is to be done about the saved run (usually [`Session::take_effects`] does).
+    pub fn take_pending_save(&mut self) -> Option<SaveOp> {
+        self.pending_save.take()
+    }
+
+    /// Give up what was to be done about the saved run.
+    pub fn drop_pending_save(&mut self) {
+        self.pending_save = None;
+    }
+
+    /// Whether a saved run may exist for this run (see [`Session::queue_save`]).
+    pub fn saved_on_disk(&self) -> bool {
+        self.saved_on_disk
     }
 
     /// A death has not been recorded yet: record it. (A victory is recorded when you
@@ -92,5 +131,6 @@ impl Session {
             self.add_score(entry);
         }
         self.resume = storage.load_run().ok().flatten();
+        self.saved_on_disk = self.resume.is_some();
     }
 }

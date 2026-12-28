@@ -119,6 +119,12 @@ impl Price {
     }
 }
 
+/// Whether the entry at `idx` can be taken: the session says (for a shop, that it is not sold and
+/// can be paid for).
+fn open(entries: &[gloam_middle::entry::Entry], idx: usize) -> bool {
+    entries.get(idx).is_some_and(|e| e.enabled)
+}
+
 /// The index of the entry for `choice`.
 fn index_of(entries: &[gloam_middle::entry::Entry], choice: Command) -> usize {
     entries.iter().position(|e| e.choice == choice).unwrap_or(0)
@@ -205,7 +211,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         if item.sold {
             sold_slot(f, rect, selected);
         } else {
-            let affordable = gold >= item.price;
+            let affordable = open(&entries, idx);
             draw_card(
                 f,
                 rect,
@@ -230,7 +236,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
             sold_slot(f, rect, idx == cursor);
         } else {
             // Like the cards, what can't be paid for is grayed out.
-            let affordable = gold >= item.price;
+            let affordable = open(&entries, idx);
             let (color, name) = if affordable {
                 (theme::ACCENT, bold(theme::TEXT))
             } else {
@@ -251,7 +257,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         if item.sold {
             sold_slot(f, rect, idx == cursor);
         } else {
-            let affordable = gold >= item.price;
+            let affordable = open(&entries, idx);
             let (color, name) = if affordable {
                 (theme::incense_color(item.item), bold(theme::TEXT))
             } else {
@@ -286,7 +292,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         if item.sold {
             sold_slot(f, rect, idx == cursor);
         } else {
-            let affordable = gold >= item.price;
+            let affordable = open(&entries, idx);
             draw_gray_tile(f, rect, item.item, affordable, idx == cursor);
             st.price(f, x, GRAY_Y + TILE_H, gray_w, Price::of(item), affordable);
         }
@@ -295,7 +301,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
 
     // Card removal: a box with a cross through it.
     let idx = index_of(&entries, Command::ShopRemoval);
-    let can = !shop.removal_used && gold >= shop.removal_price;
+    let can = open(&entries, idx);
     let rect = st.rect(REMOVAL_X, REMOVAL_Y, TILE_W, TILE_H);
     if shop.removal_used {
         sold_slot(f, rect, idx == cursor);
@@ -316,7 +322,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
             REMOVAL_Y + TILE_H + 1,
             TILE_W,
             Price::plain(shop.removal_price),
-            gold >= shop.removal_price,
+            can,
         );
     }
     regions.push((st.rect(REMOVAL_X, REMOVAL_Y, TILE_W, SLOT_H), idx));

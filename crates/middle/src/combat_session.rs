@@ -3,13 +3,49 @@
 
 use crate::text::{action_error_text, describe};
 use gloam_core::card::{CardRef, Segment};
-use gloam_core::combat::{Action, ActionError, Combat, Phase};
+use gloam_core::combat::{Action, ActionError, Combat, Phase, PickPurpose};
 use gloam_core::encounter::EncounterId;
 use gloam_core::enemy::EnemyKind;
 use gloam_core::event::Event;
 use gloam_core::rewards::RoomKind;
 
 const LOG_LIMIT: usize = 1000;
+
+/// What the fight is waiting for, when it is not simply the player's turn.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PromptKind {
+    /// A card is being aimed at an enemy.
+    Aiming,
+    /// An incense is being thrown at an enemy.
+    Throwing,
+    /// A card must be discarded.
+    Discarding,
+    /// An incense must be picked (Second Breath).
+    PickingIncense,
+    /// A card of the hand must be picked (Etching Needle).
+    PickingCard,
+    /// One of three offered cards must be taken.
+    Choosing,
+}
+
+/// A message for the state a fight waits in: a word for the state, and what is asked.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Prompt {
+    pub kind: PromptKind,
+    /// The state in one word, as a label ("AIMING").
+    pub tag: &'static str,
+    /// What the player is asked to do, as a sentence without the keys that do it.
+    pub text: String,
+}
+
+/// How many cards an incense offers.
+pub const OFFERS: usize = 3;
+
+/// What an attack of `per_hit` damage, `hits` times, takes off after `block` has soaked up
+/// what it can.
+pub fn damage_through_block(per_hit: i32, hits: u32, block: i32) -> i32 {
+    (per_hit * hits as i32 - block).max(0)
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Targeting {
@@ -65,6 +101,12 @@ impl CombatSession {
 
     pub fn is_over(&self) -> bool {
         self.combat.is_over()
+    }
+
+    /// Whether the fight still takes input: once it is over, only leaving it (
+    /// [`Command::LeaveFight`](crate::command::Command::LeaveFight)) does anything.
+    pub fn input_open(&self) -> bool {
+        !self.is_over()
     }
 
     /// The events since the last call, for the animator.
@@ -128,7 +170,39 @@ impl CombatSession {
     }
 
     pub fn move_offer(&mut self, delta: i32) {
-        self.offer_cursor = (self.offer_cursor as i32 + delta).clamp(0, 2) as usize;
+        self.offer_cursor = (self.offer_cursor as i32 + delta).clamp(0, OFFERS as i32 - 1) as usize;
+    }
+
+    /// The pointer is over the offered card at `index`.
+    pub fn hover_offer(&mut self, index: usize) {
+        self.offer_cursor = index.min(OFFERS - 1);
+    }
+
+    /// The pointer is over the hand card at `index`: it is lifted, unless an enemy is being
+    /// aimed at or the fight is over.
+    pub fn hover_card(&mut self, index: usize) {
+        if self.targeting.is_none() && !self.is_over() {
+            self.select(index);
+        }
+    }
+
+    /// The pointer is over nothing of the hand: no card is lifted (while aiming, the aimed
+    /// card stays up).
+    pub fn hover_away(&mut self) {
+        if self.targeting.is_none() {
+            self.focused = false;
+        }
+    }
+
+    /// Whether the player is still standing: a fight that is over was won if so, else lost.
+    pub fn victorious(&self) -> bool {
+        self.combat.player.hp > 0
+    }
+
+    /// Whether the enemy in slot `index` is alive (a dead one can be neither pointed at nor
+    /// aimed at).
+    pub fn enemy_alive(&self, index: usize) -> bool {
+        self.combat.enemies.get(index).is_some_and(|e| e.is_alive())
     }
 
     pub fn choose_selected(&mut self) {
@@ -138,7 +212,7 @@ impl CombatSession {
     /// Take the offered card at `index`.
     pub fn choose(&mut self, index: usize) {
         self.targeting = None;
-        if self.offered().is_none() || index > 2 {
+        if self.offered().is_none() || index >= OFFERS {
             return;
         }
         self.offer_cursor = 0;
@@ -344,6 +418,73 @@ impl CombatSession {
     /// the exhaust pile.
     pub fn pile_refs(&self, which: usize) -> Vec<CardRef> {
         self.pile_costs(which).into_iter().map(|(c, _)| c).collect()
+    }
+
+    /// What the fight is asking of the player, if it is asking something other than a play.
+    pub fn prompt(&self) -> Option<Prompt> {
+        let say = |kind, tag, text: String| Some(Prompt { kind, tag, text });
+        if let Some(t) = self.targeting {
+            return if t.incense.is_some() {
+                say(PromptKind::Throwing, "THROWING", "Choose a target".into())
+            } else {
+                say(PromptKind::Aiming, "AIMING", "Choose a target".into())
+            };
+        }
+        if let Phase::Discarding { count } = self.combat.phase {
+            let what = if count == 1 {
+                "a card".to_string()
+            } else {
+                format!("{count} cards")
+            };
+            return say(
+                PromptKind::Discarding,
+                "DISCARD",
+                format!("Choose {what} to throw away: this is not a play."),
+            );
+        }
+        if self.combat.phase == Phase::PickingIncense {
+            return say(
+                PromptKind::PickingIncense,
+                "PICK",
+                "Choose an incense to use again and keep.".into(),
+            );
+        }
+        if let Phase::PickingCard {
+            purpose: PickPurpose::CostCut { amount },
+        } = self.combat.phase
+        {
+            return say(
+                PromptKind::PickingCard,
+                "PICK",
+                format!("Choose a card: it costs {amount} less this fight."),
+            );
+        }
+        if self.offered().is_some() {
+            return say(
+                PromptKind::Choosing,
+                "CHOOSE",
+                "Take 1 of these cards for this combat.".into(),
+            );
+        }
+        None
+    }
+
+    /// A pile as the viewer shows it: always sorted by name, so a pile doesn't give away
+    /// what comes next.
+    pub fn pile_view(&self, which: usize) -> Vec<(CardRef, Option<i32>)> {
+        let mut v = self.pile_costs(which);
+        v.sort_by_key(|(c, _)| (c.id.def().name, c.upgraded));
+        v
+    }
+
+    /// Whether the card at `hand_index` can be chosen now: played, or while the game asks
+    /// for a card to discard or pick, any card in hand will do.
+    pub fn card_usable(&self, hand_index: usize) -> bool {
+        hand_index < self.combat.hand.len()
+            && (matches!(
+                self.combat.phase,
+                Phase::Discarding { .. } | Phase::PickingCard { .. }
+            ) || self.combat.can_play(hand_index))
     }
 
     /// [`CombatSession::pile_refs`], each with what the card costs now.

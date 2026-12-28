@@ -14,7 +14,8 @@ use std::str::FromStr;
 const ALPHABET: &[u8; 32] = b"0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 const SEED_BITS: u32 = 40;
 const SEED_MASK: u64 = (1 << SEED_BITS) - 1;
-const SEED_CHARS: usize = 8;
+/// How many letters and digits a seed has (the dash does not count).
+pub const SEED_CHARS: usize = 8;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub struct Seed(u64);

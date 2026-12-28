@@ -5,6 +5,14 @@ use crate::save::RunSummary;
 pub const SORTS: [&str; 4] = ["Newest", "Oldest", "Score", "Fastest"];
 pub const OUTCOMES: [&str; 3] = ["All", "Won", "Died"];
 
+/// Whether `c` can be part of a seed (or of a search for one): a letter, a digit or a dash.
+pub fn is_seed_char(c: char) -> bool {
+    c.is_ascii_alphanumeric() || c == '-'
+}
+
+/// The longest seed search: a whole seed, with its dash.
+const SEARCH_LEN: usize = gloam_core::seed::SEED_CHARS + 1;
+
 /// How the runs on show are narrowed and ordered.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct HistoryView {
@@ -36,6 +44,14 @@ impl HistoryView {
             ),
             _ if self.search.is_empty() => ("Seed: any".to_string(), false),
             _ => (format!("Seed: {}", self.search), true),
+        }
+    }
+
+    /// Type `c` into the seed search: capitals, and no more than a seed's length. A
+    /// character that is not part of a seed is ignored.
+    pub fn push_search(&mut self, c: char) {
+        if is_seed_char(c) && self.search.len() < SEARCH_LEN {
+            self.search.push(c.to_ascii_uppercase());
         }
     }
 

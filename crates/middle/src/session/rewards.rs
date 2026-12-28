@@ -1,6 +1,6 @@
 //! The ancient's offer and the spoils: taking, closing and leaving them.
 
-use super::Session;
+use super::{Screen, Session};
 use crate::command::Command;
 use crate::event::{ClaimKind, GameEvent};
 use crate::text::run_error_text;
@@ -66,6 +66,16 @@ impl Session {
             Command::RewardRelic => self.run.claim_relic(),
             Command::Proceed => {
                 self.leave_rewards();
+                Ok(())
+            }
+            Command::CloseSpoils => {
+                if self.screen() == Screen::Rewards {
+                    if self.reward_cards_open {
+                        self.close_card_picker();
+                    } else {
+                        self.leave_rewards();
+                    }
+                }
                 Ok(())
             }
             Command::ReviewRewards => {

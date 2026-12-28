@@ -1,6 +1,6 @@
 //! The map: walking to a room, going back to the last one, and on to the next act.
 
-use super::Session;
+use super::{Screen, Session};
 use crate::command::Command;
 use crate::event::GameEvent;
 use gloam_core::map::NodeKind;
@@ -26,6 +26,20 @@ impl Session {
                 let r = self.run.return_to_room();
                 Some(self.settle(r, Some(GameEvent::Returned)))
             }
+            Command::GoBack => Some(match self.screen() {
+                Screen::Map => {
+                    if self.reopen_rewards() {
+                        Vec::new()
+                    } else {
+                        self.do_command(Command::ReturnToRoom)
+                    }
+                }
+                Screen::ActComplete | Screen::Victory => {
+                    self.reopen_rewards();
+                    Vec::new()
+                }
+                _ => Vec::new(),
+            }),
             Command::NextAct => {
                 let r = self.run.next_act();
                 self.rewards_open = false;

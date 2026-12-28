@@ -14,8 +14,10 @@ use gloam_core::seed::Seed;
 
 mod choose;
 mod combat;
+mod dialogs;
 mod entries;
 mod event;
+mod incense;
 mod map;
 mod menu;
 mod persist;
@@ -24,6 +26,8 @@ mod quick;
 mod rewards;
 mod shop;
 
+pub use dialogs::PickCancel;
+pub use incense::{IncenseAct, IncenseTry};
 pub use persist::{BEST_RUNS, SaveOp};
 
 /// What the app is showing at the top level.
@@ -126,7 +130,11 @@ pub struct Session {
     /// Finished runs not yet written anywhere; the caller takes these.
     pub unsaved: Vec<RunRecord>,
     /// What to do about the saved run; the caller takes this.
-    pub pending_save: Option<SaveOp>,
+    pending_save: Option<SaveOp>,
+    /// A saved run may exist for this run (read at the start, or written or queued
+    /// since): leaving the run clears it, and only then. Set by [`Session::queue_save`] and
+    /// [`Session::load`], consumed by leaving the run.
+    saved_on_disk: bool,
     /// The run history should be read (the caller does it).
     pub history_wanted: bool,
     /// Whether a run was ever started (so quitting can print its seed).
@@ -163,6 +171,7 @@ impl Session {
             scores: Vec::new(),
             unsaved: Vec::new(),
             pending_save: None,
+            saved_on_disk: false,
             history_wanted: false,
             run_started: false,
             top: false,
@@ -288,8 +297,9 @@ impl Session {
     pub fn back_to_menu(&mut self) {
         self.menu.seed = self.run.seed;
         self.menu.editing = None;
-        // Abandoned, finished or lost: there is nothing to resume.
+        // Abandoned, finished or lost: there is nothing to resume, and no save to keep.
         self.resume = None;
+        self.forget_saved_run();
         self.combat = None;
         self.picking = None;
         self.pick_preview = None;

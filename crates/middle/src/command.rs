@@ -21,6 +21,12 @@ pub enum Command {
     Proceed,
     /// Reopen unclaimed rewards.
     ReviewRewards,
+    /// Back out of the spoils (Esc): shut the card picker if it is open, else walk away
+    /// from them as [`Command::Proceed`] does.
+    CloseSpoils,
+    /// Go back (the `r` key): on the map, reopen the spoils you skipped if there are any,
+    /// else walk back into the room you left; after an act or a win, reopen the spoils.
+    GoBack,
     RestHeal,
     RestUpgrade,
     ShopRemoval,
@@ -77,6 +83,13 @@ pub enum Command {
 pub enum CombatCommand {
     /// Highlight the card at this place in the hand.
     Select(usize),
+    /// The pointer is over the card at this place: highlight it, unless an enemy is being
+    /// aimed at or the fight is over.
+    HoverCard(usize),
+    /// The pointer is over the offered card at this place (it is clamped to the offer).
+    HoverOffer(usize),
+    /// The pointer is over nothing of the hand: the hand rests (unless aiming).
+    HoverAway,
     /// Play the card at this place (while discarding, discard it; while a card is being
     /// picked, pick it): the phase of the fight decides. A card aimed at an enemy asks
     /// for a target first.
@@ -87,6 +100,17 @@ pub enum CombatCommand {
     Target(usize),
     /// While aiming, play the card (or throw the incense) at the highlighted enemy.
     ConfirmTarget,
+    /// While aiming, aim at this enemy (if it is alive) and play the card (or throw the
+    /// incense) at it at once: a click on an enemy.
+    AimAndConfirm(usize),
+    /// Stop aiming.
+    CancelTargeting,
+    /// While aiming, move the highlight to the next (1) or previous (-1) living enemy.
+    MoveTarget(i32),
+    /// While choosing an offered card, move the highlight by this much.
+    MoveOffer(i32),
+    /// Move the highlight over the hand by this much.
+    MoveSelection(i32),
     EndTurn,
     /// Burn the incense in `slot`. One aimed at an enemy asks for a target first; with a
     /// `target` it is aimed and thrown at once.

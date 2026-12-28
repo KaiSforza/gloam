@@ -81,17 +81,16 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         });
     }
 
+    // A card the pick can't take (already upgraded, eternal, already Innate) is greyed:
+    // the session's entry for it says so.
+    let entries = app.session.entries();
     let items: Vec<Item> = deck
         .iter()
-        .map(|&card| Item {
+        .enumerate()
+        .map(|(i, &card)| Item {
             card,
             cost: None,
-            // Already upgraded cards can't be upgraded again.
-            dim: match kind {
-                Some(PickKind::Upgrade) => !card.upgradable(),
-                Some(PickKind::Remove | PickKind::Transform) => !card.removable(),
-                None => pick == Pick::Innate && !card.can_be_made_innate(),
-            },
+            dim: !entries.get(i).is_some_and(|e| e.enabled),
         })
         .collect();
     let cursor = app.cursor.min(if pick == Pick::Innate {

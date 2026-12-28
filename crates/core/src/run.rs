@@ -367,6 +367,38 @@ impl Run {
         }
     }
 
+    /// The rooms on the way to `target` from where you stand (both ends included), or just
+    /// `target` when it can't be reached from here.
+    pub fn path_to(&self, target: NodeId) -> Vec<NodeId> {
+        let map = &self.map;
+        let mut ahead: Vec<NodeId> = self.available_nodes();
+        ahead.extend(self.position);
+        let mut i = 0;
+        while i < ahead.len() {
+            for &n in &map.node(ahead[i]).next {
+                if !ahead.contains(&n) {
+                    ahead.push(n);
+                }
+            }
+            i += 1;
+        }
+        if !ahead.contains(&target) {
+            return vec![target];
+        }
+        // Back from the target, keeping only rooms that are ahead of you.
+        let mut path = vec![target];
+        let mut i = 0;
+        while i < path.len() {
+            for (id, node) in map.nodes.iter().enumerate() {
+                if node.next.contains(&path[i]) && ahead.contains(&id) && !path.contains(&id) {
+                    path.push(id);
+                }
+            }
+            i += 1;
+        }
+        path
+    }
+
     /// Step onto a node. Fights are then started with [`Run::start_combat`].
     pub fn enter_node(&mut self, id: NodeId) -> Result<NodeKind, RunError> {
         if self.dead {

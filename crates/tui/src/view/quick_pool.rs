@@ -36,7 +36,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     let pool = app.session.run.quick_pool.clone();
     let selected = app.session.quick_selected.clone();
     let cursor = app.cursor.min(pool.len());
-    let full = selected.len() >= POOL_PICKS;
+    let entries = app.session.entries();
 
     // The banner, with Confirm at its right.
     f.render_widget(
@@ -89,7 +89,9 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
             break;
         }
         let on = selected.contains(&i);
-        draw_tile(f, tile, CardRef::from(*id), on, i == cursor, on || !full);
+        // A card is open to take unless the pool is full: the session's entry says so.
+        let open = entries.get(i).is_some_and(|e| e.enabled);
+        draw_tile(f, tile, CardRef::from(*id), on, i == cursor, open);
         app.hits.push(HitRegion {
             rect: tile,
             hit: Hit::PoolCard(i),

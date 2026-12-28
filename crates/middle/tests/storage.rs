@@ -4,7 +4,7 @@ use gloam_core::map::NodeKind;
 use gloam_core::seed::Seed;
 use gloam_middle::command::Command;
 use gloam_middle::save::{SAVE_VERSION, SavedRun};
-use gloam_middle::session::{Mode, SaveOp, Screen, Session};
+use gloam_middle::session::{Mode, Screen, Session};
 use gloam_middle::storage::{Effect, Kept, MemoryStorage, Storage, run_effects, run_effects_kept};
 
 type S = Session;
@@ -178,7 +178,7 @@ fn a_save_on_another_screen_is_the_live_run() {
 fn nothing_is_saved_outside_a_run() {
     let mut s: S = Session::new(seed());
     s.queue_save();
-    assert!(s.pending_save.is_none());
+    assert!(s.pending_save().is_none());
     assert!(s.take_effects().is_empty());
 }
 
@@ -228,7 +228,7 @@ fn the_effects_come_in_order_and_are_taken_once() {
     s.run.dead = true;
     s.record_run();
     s.history_wanted = true;
-    s.pending_save = Some(SaveOp::Clear);
+    s.queue_save();
     let effects = s.take_effects();
     assert!(
         matches!(
@@ -237,7 +237,7 @@ fn the_effects_come_in_order_and_are_taken_once() {
         ),
         "{effects:?}"
     );
-    assert!(!s.history_wanted && s.pending_save.is_none() && s.unsaved.is_empty());
+    assert!(!s.history_wanted && s.pending_save().is_none() && s.unsaved.is_empty());
 }
 
 // ---- doing them --------------------------------------------------------------------

@@ -91,6 +91,73 @@ pub enum PileKind {
     Exhaust,
 }
 
+/// A floor of the map as the screens count it: from 1.
+pub fn shown_floor(floor: usize) -> usize {
+    floor + 1
+}
+
+/// What floats up from a claimed reward: the gold, the relic, the incense. A card flies to
+/// the deck instead, and says nothing.
+pub fn claim_float(kind: crate::event::ClaimKind) -> Option<String> {
+    use crate::event::ClaimKind;
+    match kind {
+        ClaimKind::Gold(g) => Some(format!("+{g} gold")),
+        ClaimKind::Relic => Some("New relic".to_string()),
+        ClaimKind::Incense => Some("New incense".to_string()),
+        ClaimKind::Card(_) => None,
+    }
+}
+
+impl PileKind {
+    /// What the pile is called over its tooltip.
+    pub fn title(self) -> &'static str {
+        match self {
+            PileKind::Draw => "Draw pile",
+            PileKind::Discard => "Discard pile",
+            PileKind::Exhaust => "Exhaust pile",
+        }
+    }
+}
+
+/// The banner over a finished fight: its title, and a line under it.
+pub fn fight_banner(
+    won: bool,
+    kind: gloam_core::rewards::RoomKind,
+) -> (&'static str, &'static str) {
+    use gloam_core::rewards::RoomKind;
+    if !won {
+        return ("DEFEATED", "The Mire claims another.");
+    }
+    (
+        "VICTORY",
+        match kind {
+            RoomKind::Normal => "The way is clear.",
+            RoomKind::Elite => "A great foe falls.",
+            RoomKind::Boss => "The Mire loosens its grip.",
+        },
+    )
+}
+
+/// What a kind of room is, for the map's side panel. In Quick Play there is no gold, and the
+/// shop is free.
+pub fn room_blurb(kind: gloam_core::map::NodeKind, quick: bool) -> &'static str {
+    use gloam_core::map::NodeKind;
+    match kind {
+        NodeKind::Fight if quick => "A fight against a group of enemies. Reward: a card.",
+        NodeKind::Elite if quick => "A dangerous fight. Rewards: a card and a relic.",
+        NodeKind::Shop if quick => "A free shop: take 3 offers, nothing costs anything.",
+        NodeKind::Fight => "A fight against a group of enemies. Rewards: gold and a card.",
+        NodeKind::Elite => "A dangerous fight. Rewards: gold, a card and a relic.",
+        NodeKind::Rest => "A quiet place. Heal, or upgrade a card.",
+        NodeKind::Shop => "Spend gold on cards, relics and card removal.",
+        NodeKind::Event => {
+            "Something unknown: a story with choices. A gamble, a bargain or a trap."
+        }
+        NodeKind::Treasure => "A chest. Inside is a common or uncommon relic.",
+        NodeKind::Boss => "The guardian of this act.",
+    }
+}
+
 pub fn run_error_text(e: RunError) -> &'static str {
     match e {
         RunError::BoonPending => "Choose a boon first.",
