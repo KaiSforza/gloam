@@ -6,14 +6,14 @@ pub use button::{button_width, draw_solid_button};
 
 use crate::icons;
 use crate::theme::{self, bold, fg};
-use gloam_core::card::{CardDef, CardId, CardKind, CardRef, Segment};
+use gloam_core::card::{CardDef, CardId, CardRef, Segment};
 use gloam_core::character::{Character, Pose};
 use gloam_core::combat::Combat;
-use gloam_core::effect::{CustomIntent, Effect};
-use gloam_core::enemy::{EnemyKind, EnemyMove};
-use gloam_core::keyword::split_keywords;
+use gloam_core::enemy::EnemyKind;
 use gloam_core::relic::RelicId;
-use gloam_core::status::{Status, Statuses};
+use gloam_core::status::Statuses;
+use gloam_middle::text as mt;
+use gloam_middle::tone::Tone as Role;
 use ratatui::Frame;
 use ratatui::buffer::Buffer;
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
@@ -735,18 +735,7 @@ pub fn plain_segments(card: CardRef) -> Vec<Segment> {
     card.def().segments(&Statuses::default(), None)
 }
 
-pub fn kind_name(kind: CardKind) -> &'static str {
-    gloam_middle::cards::kind_label(kind)
-}
-
-/// What the cost badge says: the label for an X or unplayable card, else the cost now.
-pub fn badge_text(def: &gloam_core::card::CardDef, cost_now: Option<i32>) -> String {
-    if def.unplayable || def.x_cost {
-        def.cost_label()
-    } else {
-        cost_now.unwrap_or(def.cost).to_string()
-    }
-}
+pub use gloam_middle::text::{badge_text, kind_name};
 
 pub fn draw_card(f: &mut Frame, area: Rect, card: CardRef, look: CardLook, desc: &[Segment]) {
     draw_card_with_cost(f, area, card, look, desc, None);
@@ -931,56 +920,108 @@ pub fn wrap_text(text: &str, width: usize) -> Vec<String> {
 /// A line of ordinary text with game words highlighted.
 pub(crate) fn keyworded(text: &str, base: Style) -> Line<'static> {
     Line::from(
-        split_keywords(text)
+        mt::keyworded(text)
             .into_iter()
-            .map(|(k, s)| match k {
-                Some(_) => Span::styled(s, bold(theme::KEYWORD)),
-                None => Span::styled(s, base),
-            })
+            .map(|s| styled_span(&s, base))
             .collect::<Vec<_>>(),
     )
+}
+
+/// How a span of `gloam_middle` text looks: plain text takes `base`, the rest the color
+/// of its tone.
+fn span_style(tone: Role, bold: bool, base: Style) -> Style {
+    match (tone, bold) {
+        (Role::Text, false) => base,
+        (_, true) => self::bold(theme::tone_color(tone)),
+        (_, false) => fg(theme::tone_color(tone)),
+    }
+}
+
+fn styled_span(s: &mt::Span, base: Style) -> Span<'static> {
+    Span::styled(s.text.clone(), span_style(s.tone, s.bold, base))
+}
+
+/// Break the paragraph `spans` into rows of at most `width` characters, at spaces. Each
+/// row has the words it holds, one space apart, with their tones.
+fn wrap_spans(spans: &[mt::Span], width: usize, base: Style) -> Vec<Line<'static>> {
+    type Char = (char, Role, bool);
+    let mut words: Vec<Vec<Char>> = Vec::new();
+    let mut open = false;
+    for s in spans {
+        for c in s.text.chars() {
+            if c.is_whitespace() {
+                open = false;
+            } else {
+                if !open {
+                    words.push(Vec::new());
+                    open = true;
+                }
+                words.last_mut().unwrap().push((c, s.tone, s.bold));
+            }
+        }
+    }
+    let mut rows: Vec<Vec<Char>> = Vec::new();
+    let mut cur: Vec<Char> = Vec::new();
+    for word in words {
+        let len = cur.len();
+        if len > 0 && len + 1 + word.len() > width {
+            rows.push(std::mem::take(&mut cur));
+        }
+        if !cur.is_empty() {
+            // The space between two words looks like the word before it, unless that one
+            // is highlighted and the next is not.
+            let before = cur[cur.len() - 1];
+            let after = word[0];
+            let like = if before.2 && !after.2 { after } else { before };
+            cur.push((' ', like.1, like.2));
+        }
+        cur.extend(word);
+    }
+    if !cur.is_empty() {
+        rows.push(cur);
+    }
+    rows.into_iter()
+        .map(|row| {
+            let mut out: Vec<mt::Span> = Vec::new();
+            for (c, tone, bold) in row {
+                match out.last_mut() {
+                    Some(last) if last.tone == tone && last.bold == bold => last.text.push(c),
+                    _ => out.push(mt::Span {
+                        text: c.to_string(),
+                        tone,
+                        bold,
+                    }),
+                }
+            }
+            Line::from(out.iter().map(|s| styled_span(s, base)).collect::<Vec<_>>())
+        })
+        .collect()
+}
+
+/// Lines of `gloam_middle` text for the screen: the paragraphs broken to `width`, the
+/// rest as they are, and plain text in `base`.
+pub fn screen_lines(lines: Vec<mt::Line>, width: usize, base: Style) -> Vec<Line<'static>> {
+    lines
+        .into_iter()
+        .flat_map(|l| {
+            if l.wrap {
+                wrap_spans(&l.spans, width, base)
+            } else {
+                vec![Line::from(
+                    l.spans
+                        .iter()
+                        .map(|s| styled_span(s, base))
+                        .collect::<Vec<_>>(),
+                )]
+            }
+        })
+        .collect()
 }
 
 /// What the popup next to a card says: which card it is, what its upgrade
 /// would do (or that it has one), and what each of its game words means.
 pub fn tooltip_lines(card: CardRef, width: usize) -> Vec<Line<'static>> {
-    let def = card.def();
-    let mut lines: Vec<Line<'static>> = Vec::new();
-    let kind = kind_name(def.kind);
-    let rarity = card.id.rarity();
-    lines.push(Line::from(vec![
-        Span::styled(
-            rarity.name(),
-            bold(theme::rarity_color(rarity).unwrap_or(theme::DIM)),
-        ),
-        Span::styled(
-            format!("  {kind}  Cost {}", def.cost_label()),
-            fg(theme::DIM),
-        ),
-    ]));
-    if def.upgraded {
-        lines.push(Line::styled("Upgraded", bold(theme::GOOD)));
-    } else {
-        let up = card.id.upgraded_def();
-        lines.push(Line::styled("Upgrade:", fg(theme::DIM)));
-        for l in wrap_text(&up.description(), width) {
-            lines.push(keyworded(&l, fg(theme::TEXT)));
-        }
-        if up.cost < def.cost {
-            lines.push(Line::styled(
-                format!("Costs {} instead of {}.", up.cost, def.cost),
-                fg(theme::GOOD),
-            ));
-        }
-    }
-    for k in def.keywords() {
-        lines.push(Line::raw(""));
-        lines.push(Line::styled(k.name(), bold(theme::KEYWORD)));
-        for l in wrap_text(k.explain(), width) {
-            lines.push(keyworded(&l, fg(theme::TEXT)));
-        }
-    }
-    lines
+    screen_lines(mt::card_tooltip(card), width, fg(theme::TEXT))
 }
 
 /// Where a tooltip goes relative to the card it describes.
@@ -1019,24 +1060,11 @@ pub fn tooltip_rect(bounds: Rect, anchor: Rect, side: TipSide, w: u16, h: u16) -
     Rect::new(x, y, w, h)
 }
 
-/// What a status does at `n` stacks.
-pub fn status_text(status: Status, n: i32) -> String {
-    status.describe(n)
-}
+pub use gloam_middle::text::status_text;
 
 /// What the popup over your energy says.
 pub fn energy_tooltip_lines(c: &Combat, width: usize) -> Vec<Line<'static>> {
-    let mut lines: Vec<Line<'static>> =
-        wrap_text(gloam_core::keyword::Keyword::Energy.explain(), width)
-            .into_iter()
-            .map(|l| keyworded(&l, fg(theme::TEXT)))
-            .collect();
-    lines.push(Line::raw(""));
-    lines.push(Line::styled(
-        format!("You start each turn with {}.", c.energy_per_turn()),
-        bold(theme::ENERGY),
-    ));
-    lines
+    screen_lines(mt::energy_tooltip(c), width, fg(theme::TEXT))
 }
 
 /// What the popup over a pile says: how many cards are in it and what it is for.
@@ -1045,226 +1073,42 @@ pub fn pile_tooltip_lines(
     count: usize,
     width: usize,
 ) -> Vec<Line<'static>> {
-    use crate::app::PileKind;
-    let what = match kind {
-        PileKind::Draw => {
-            "Where the cards you draw come from. When it runs out, the discard pile is shuffled into it."
-        }
-        PileKind::Discard => {
-            "Cards you have played or discarded wait here until they are shuffled back into the draw pile."
-        }
-        PileKind::Exhaust => "Exhausted cards are gone for the rest of the fight.",
-    };
-    let mut lines = vec![
-        Line::styled(
-            format!("{count} {}", if count == 1 { "card" } else { "cards" }),
-            bold(theme::TEXT),
-        ),
-        Line::raw(""),
-    ];
-    lines.extend(
-        wrap_text(what, width)
-            .into_iter()
-            .map(|l| Line::styled(l, fg(theme::TEXT))),
-    );
-    lines.push(Line::raw(""));
-    lines.push(Line::styled("Click to look inside.", fg(theme::DIM)));
-    lines
+    screen_lines(mt::pile_tooltip(kind, count), width, fg(theme::TEXT))
 }
 
 /// What the popup over End Turn says.
 pub fn end_turn_tooltip_lines(c: &Combat, width: usize) -> Vec<Line<'static>> {
-    let mut lines = vec![Line::styled(format!("Turn {}", c.turn), bold(theme::TEXT))];
-    lines.extend(
-        wrap_text(
-            "Ends your turn. Cards left in your hand are discarded, then the enemies act.",
-            width,
-        )
-        .into_iter()
-        .map(|l| Line::styled(l, fg(theme::TEXT))),
-    );
-    lines
+    screen_lines(mt::end_turn_tooltip(c), width, fg(theme::TEXT))
 }
 
 /// What the popup over an enemy says: HP and Block, what kind of thing it is,
 /// what it intends to do (in words, no move names) and what each of its
 /// statuses means.
 pub fn enemy_tooltip_lines(c: &Combat, i: usize, width: usize) -> Vec<Line<'static>> {
-    let e = &c.enemies[i];
-    let mut lines: Vec<Line<'static>> = Vec::new();
-    lines.push(Line::from(vec![
-        Span::styled(format!("HP {}/{}", e.hp, e.max_hp), bold(theme::HP)),
-        Span::styled(
-            if e.block > 0 {
-                format!("   Block {}", e.block)
-            } else {
-                String::new()
-            },
-            bold(theme::BLOCK),
-        ),
-    ]));
-    for l in wrap_text(e.kind.blurb(), width) {
-        lines.push(Line::styled(l, fg(theme::DIM)));
-    }
-    if e.is_alive() {
-        lines.push(Line::raw(""));
-        let sentence = if e.statuses.get(Status::Stunned) > 0 {
-            "Is stunned: it will skip its turn.".to_string()
-        } else {
-            intent_sentence(c, i, e.intent)
-        };
-        for l in wrap_text(&sentence, width) {
-            lines.push(intent_colored(&l));
-        }
-    }
-    for (s, n) in e.statuses.iter() {
-        lines.push(Line::raw(""));
-        lines.push(Line::styled(
-            if s.counted() {
-                format!("{} {} {n}", icons::status_glyphs(s), s.name_at(n))
-            } else {
-                format!("{} {}", icons::status_glyphs(s), s.name())
-            },
-            bold(theme::status_color_at(s, n)),
-        ));
-        for l in wrap_text(&status_text(s, n), width) {
-            lines.push(keyworded(&l, fg(theme::TEXT)));
-        }
-    }
-    lines
-}
-
-/// One line of an intent sentence with its key words colored like the intent
-/// icons: damage red, block blue, debuffs purple, buffs green.
-fn intent_colored(line: &str) -> Line<'static> {
-    let spans: Vec<Span<'static>> = line
-        .split_inclusive(' ')
-        .map(|chunk| {
-            let word = chunk.trim_end_matches(|c: char| !c.is_alphanumeric());
-            let style = match word {
-                "deal" | "damage" => bold(theme::ATTACK),
-                w if !w.is_empty() && w.chars().all(|c| c.is_ascii_digit()) => bold(theme::ATTACK),
-                "block" => bold(theme::BLOCK),
-                "debuff" | "steal" | "junk" => bold(theme::POWER),
-                "buff" | "summon" => bold(theme::GOOD),
-                "strong" | "weak" => bold(theme::GOLD),
-                "stunned" => bold(theme::status_color(Status::Stunned)),
-                _ => fg(theme::TEXT),
-            };
-            Span::styled(chunk.to_string(), style)
-        })
-        .collect();
-    Line::from(spans)
-}
-
-/// Amount at which a buff or debuff counts as strong.
-const STRONG: i32 = 3;
-
-fn strength_word(amount: i32) -> &'static str {
-    if amount >= STRONG { "strong" } else { "weak" }
-}
-
-/// "Intends to deal 8 damage 2 times and apply a weak debuff." Damage is
-/// already adjusted for the statuses in play.
-fn intent_sentence(c: &Combat, i: usize, mv: EnemyMove) -> String {
-    let mut parts: Vec<String> = Vec::new();
-    for effect in mv.effects() {
-        let part = match effect {
-            Effect::Damage { .. } => match c.intent_shown(i, mv).attack {
-                Some((d, 1)) => format!("deal {d} damage"),
-                Some((d, n)) => format!("deal {d} damage {n} times"),
-                None => continue,
-            },
-            Effect::Block(_) => "gain block".to_string(),
-            Effect::Apply { amount, .. } => {
-                format!("apply a {} debuff", strength_word(amount))
-            }
-            Effect::ApplySelf { amount, .. } => {
-                format!("gain a {} buff", strength_word(amount))
-            }
-            Effect::ApplyAllies { amount, .. } => {
-                format!("give its allies a {} buff", strength_word(amount))
-            }
-            Effect::AddToDiscard { .. } => "add junk cards to your deck".to_string(),
-            Effect::Custom(custom, _) => match custom.intent {
-                CustomIntent::Steal => "steal a card".to_string(),
-                CustomIntent::Summon => "summon an ally".to_string(),
-                CustomIntent::Nothing => continue,
-            },
-            _ => continue,
-        };
-        parts.push(part);
-    }
-    match parts.len() {
-        0 => "Intends to do nothing.".to_string(),
-        1 => format!("Intends to {}.", parts[0]),
-        n => format!(
-            "Intends to {} and {}.",
-            parts[..n - 1].join(", "),
-            parts[n - 1]
-        ),
-    }
+    screen_lines(
+        mt::enemy_tooltip(c, i, &icons::status_glyphs),
+        width,
+        fg(theme::TEXT),
+    )
 }
 
 /// What the popup over you says: your numbers and what each status does.
 pub fn player_tooltip_lines(c: &Combat, width: usize) -> Vec<Line<'static>> {
-    let p = &c.player;
-    let mut lines = vec![Line::from(vec![
-        Span::styled(format!("HP {}/{}", p.hp, p.max_hp), bold(theme::HP)),
-        Span::styled(
-            if p.block > 0 {
-                format!("   Block {}", p.block)
-            } else {
-                String::new()
-            },
-            bold(theme::BLOCK),
-        ),
-    ])];
-    let mut any = false;
-    for (s, n) in p.statuses.iter() {
-        any = true;
-        lines.push(Line::raw(""));
-        lines.push(Line::styled(
-            if s.counted() {
-                format!("{} {} {n}", icons::status_glyphs(s), s.name_at(n))
-            } else {
-                format!("{} {}", icons::status_glyphs(s), s.name())
-            },
-            bold(theme::status_color_at(s, n)),
-        ));
-        for l in wrap_text(&status_text(s, n), width) {
-            lines.push(keyworded(&l, fg(theme::TEXT)));
-        }
-    }
-    if !any {
-        lines.push(Line::styled("No buffs or debuffs.", fg(theme::DIM)));
-    }
-    lines
+    screen_lines(
+        mt::player_tooltip(c, &icons::status_glyphs),
+        width,
+        fg(theme::TEXT),
+    )
 }
 
 /// What the popup over Mush says: his HP, and how he fights beside you.
 pub fn mush_tooltip_lines(mush: gloam_core::combat::Mush, width: usize) -> Vec<Line<'static>> {
-    let mut lines = vec![Line::styled(
-        format!("HP {}/{}", mush.hp, mush.max_hp),
-        bold(theme::HP),
-    )];
-    lines.push(Line::raw(""));
-    lines.extend(
-        wrap_text(gloam_core::keyword::Keyword::Mush.explain(), width)
-            .into_iter()
-            .map(|l| keyworded(&l, fg(theme::TEXT))),
-    );
-    lines
+    screen_lines(mt::mush_tooltip(mush), width, fg(theme::TEXT))
 }
 
 /// What the popup over a relic says.
 pub fn relic_tooltip_lines(relic: RelicId, width: usize) -> Vec<Line<'static>> {
-    let mut lines = vec![Line::styled(
-        format!("{:?} relic", relic.rarity()),
-        fg(theme::DIM),
-    )];
-    lines.extend(relic_text_lines(relic, width, fg(theme::TEXT)));
-    lines
+    screen_lines(mt::relic_tooltip(relic), width, fg(theme::TEXT))
 }
 
 /// What the mouse resting on an incense says: what it does, and what can be done with it.
@@ -1272,47 +1116,12 @@ pub fn incense_tooltip_lines(
     id: gloam_core::incense::IncenseId,
     width: usize,
 ) -> Vec<Line<'static>> {
-    let mut lines = vec![Line::styled(
-        format!("{} incense", id.verb().to_lowercase()),
-        fg(theme::DIM),
-    )];
-    lines.extend(
-        wrap_text(id.description(), width)
-            .into_iter()
-            .map(|l| keyworded(&l, fg(theme::TEXT))),
-    );
-    lines.push(Line::styled("Click to use or discard it.", fg(theme::DIM)));
-    lines
+    screen_lines(mt::incense_tooltip(id), width, fg(theme::TEXT))
 }
 
 /// A relic's description wrapped to `width`, with the price it carries (if any) in red.
 pub fn relic_text_lines(relic: RelicId, width: usize, base: Style) -> Vec<Line<'static>> {
-    let (what, price) = relic.split_description();
-    // How many visible characters are the relic's good part; wrapping eats spaces, so
-    // count the rest and ignore them.
-    let keep = what.chars().filter(|c| !c.is_whitespace()).count();
-    let mut seen = 0usize;
-    wrap_text(relic.description(), width)
-        .into_iter()
-        .map(|l| {
-            if price.is_none() {
-                return keyworded(&l, base);
-            }
-            let (mut good, mut bad) = (String::new(), String::new());
-            for c in l.chars() {
-                let priced = seen >= keep;
-                if !c.is_whitespace() {
-                    seen += 1;
-                }
-                if priced { &mut bad } else { &mut good }.push(c);
-            }
-            let mut spans = keyworded(&good, base).spans;
-            if !bad.is_empty() {
-                spans.push(Span::styled(bad, fg(theme::BAD)));
-            }
-            Line::from(spans)
-        })
-        .collect()
+    screen_lines(vec![mt::relic_text(relic)], width, base)
 }
 
 /// A plain titled popup next to `anchor`, sized to its lines.

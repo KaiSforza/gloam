@@ -69,12 +69,7 @@ impl TipDelay {
 }
 
 /// The three piles of cards in a fight.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum PileKind {
-    Draw,
-    Discard,
-    Exhaust,
-}
+pub use gloam_middle::text::PileKind;
 
 /// A thing other than a card that explains itself when the mouse rests on it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -593,36 +588,7 @@ impl Entry {
     }
 }
 
-pub fn run_error_text(e: RunError) -> &'static str {
-    match e {
-        RunError::BoonPending => "Choose a boon first.",
-        RunError::InnatePending => "Choose a card for the Heirloom Locket first.",
-        RunError::NoBoonPending => "There is nothing to choose.",
-        RunError::RewardsPending => "Claim or leave your rewards first.",
-        RunError::NothingToClaim => "That is already taken.",
-        RunError::BadChoice => "No such choice.",
-        RunError::RunOver => "The run is over.",
-        RunError::ActNotComplete => "The boss still lives.",
-        RunError::NotAvailable => "You can't reach that yet.",
-        RunError::RoomPending => "Finish this room first.",
-        RunError::WrongRoom => "Not here.",
-        RunError::NotEnoughGold => "Not enough gold.",
-        RunError::AlreadySold => "Already sold.",
-        RunError::AlreadyUpgraded => "That card is already upgraded.",
-        RunError::CannotHeal => "The Chalice of Rot forbids healing.",
-        RunError::Eternal => "An Eternal card can't leave your deck.",
-        RunError::Unavailable => "You can't do that right now.",
-        RunError::NeedsCard => "Choose a card first.",
-        RunError::IncenseFull => "Your incense is full: discard one first.",
-        RunError::NoIncense => "There is no incense there.",
-        RunError::PoolPending => "Choose your cards from the pool first.",
-        RunError::NoPoolPending => "There is no card pool to pick from.",
-        RunError::TooManyPicks => "You may take at most 3 cards.",
-        RunError::NoQuickShop => "There is no shop here.",
-        RunError::OfferTaken => "That offer is already taken.",
-        RunError::ShopFull => "You have taken all three offers.",
-    }
-}
+pub use gloam_middle::text::run_error_text;
 
 pub struct App {
     pub run: Run,

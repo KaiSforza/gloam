@@ -95,12 +95,37 @@ pub fn card_border(id: gloam_core::card::CardId) -> Color {
     }
 }
 
+/// The gem of a common card.
+pub const COMMON: Color = Color::Rgb(170, 170, 185);
+/// The gem of an uncommon card.
+pub const UNCOMMON: Color = Color::Rgb(110, 190, 240);
+
+/// The color for a role in the words `gloam_middle` builds.
+pub fn tone_color(tone: gloam_middle::tone::Tone) -> Color {
+    use gloam_middle::tone::Tone;
+    match tone {
+        Tone::Text => TEXT,
+        Tone::Dim => DIM,
+        Tone::Good => GOOD,
+        Tone::Bad => BAD,
+        Tone::Keyword => KEYWORD,
+        Tone::Energy => ENERGY,
+        Tone::Hp => HP,
+        Tone::Block => BLOCK,
+        Tone::Attack => ATTACK,
+        Tone::Power => POWER,
+        Tone::Gold => GOLD,
+        Tone::Common => COMMON,
+        Tone::Uncommon => UNCOMMON,
+    }
+}
+
 /// The color of a card's rarity gem. Starter and special cards have none.
 pub fn rarity_color(rarity: gloam_core::card::CardRarity) -> Option<Color> {
     use gloam_core::card::CardRarity::*;
     match rarity {
-        Common => Some(Color::Rgb(170, 170, 185)),
-        Uncommon => Some(Color::Rgb(110, 190, 240)),
+        Common => Some(COMMON),
+        Uncommon => Some(UNCOMMON),
         Rare => Some(GOLD),
         Starter | Special | Status | Curse => None,
     }

@@ -6,3 +6,5 @@ pub mod cards;
 pub mod history;
 pub mod library;
 pub mod save;
+pub mod text;
+pub mod tone;
