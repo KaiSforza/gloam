@@ -62,6 +62,7 @@ seed and commands):
                the ancient, choosing a card, ...), or in a fight when an incense
                offers 3 cards: take card N (1-3). Quick Play: N toggles a pool
                card (up to 3) or takes a shop offer; `choose done` confirms the pool
+  buy gray N   in a shop, buy its gray card N (same as choose on its line)
   burn S       burn the incense in slot S (it works on you, or on everyone it
                reaches), in a fight on your turn
   throw S [T]  throw the incense in slot S at enemy T (or at Mush, if it is aimed
@@ -192,9 +193,11 @@ impl Game {
             self.choose(n)?;
             return Ok(String::new());
         }
+        // `buy gray N` has a word before its number.
+        let skip = if words.first() == Some(&"buy") { 2 } else { 1 };
         let nums: Vec<usize> = words
             .iter()
-            .skip(1)
+            .skip(skip)
             .map(|w| {
                 w.parse::<usize>()
                     .map_err(|_| format!("{w:?} is not a number"))
@@ -298,6 +301,8 @@ impl Game {
             (Some("throw"), [s]) => self.use_incense(*s, None, true)?,
             (Some("throw"), [s, t]) => self.use_incense(*s, Some(*t), true)?,
             (Some("drop"), [s]) => self.drop_incense(*s)?,
+            (Some("buy"), [n]) if words.get(1) == Some(&"gray") => self.buy_gray(*n)?,
+            (Some("buy"), _) => return Err("use: buy gray N".into()),
             (Some("burn" | "throw" | "drop"), _) => {
                 return Err("use: burn S, throw S [T], drop S".into());
             }
@@ -587,6 +592,20 @@ impl Game {
             .position(|e| wanted(e.choice))
             .map(|i| i + 1)
             .ok_or(format!("no \"{word}\" line on this screen"))
+    }
+
+    /// Buy the shop's gray card number `n` (1-based), whichever line it is listed on.
+    fn buy_gray(&mut self, n: usize) -> Result<(), String> {
+        use crate::app::Choice;
+        if self.app.screen() != Screen::Shop {
+            return Err("not in a shop".into());
+        }
+        let entries = self.app.entries();
+        let line = entries
+            .iter()
+            .position(|e| n > 0 && e.choice == Choice::BuyGray(n - 1))
+            .ok_or_else(|| format!("no gray card {n} in this shop"))?;
+        self.choose(line + 1)
     }
 
     fn choose(&mut self, n: usize) -> Result<(), String> {

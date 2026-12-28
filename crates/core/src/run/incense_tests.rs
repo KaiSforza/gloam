@@ -160,6 +160,8 @@ fn in_a_shop() -> Run {
         Character::Haunter,
         &r.relics,
         0,
+        2,
+        0,
         &mut Seed::from_bits(8).stream(Stream::Shop),
     );
     r.gold = 1000;
@@ -180,6 +182,8 @@ fn a_shop_sells_two_different_incense_at_prices_around_the_usual() {
         let shop = Shop::roll(
             Character::Haunter,
             &[],
+            0,
+            2,
             0,
             &mut Seed::from_bits(n).stream(Stream::Shop),
         );

@@ -239,6 +239,8 @@ fn main() {
             gloam_core::character::Character::Haunter,
             &app.run.relics,
             1,
+            2,
+            0,
             &mut rng,
         )));
         let _ = app.run.buy_card(2);

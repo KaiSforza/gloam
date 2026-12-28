@@ -602,6 +602,55 @@ fn ending_with_playable_cards_asks_first_and_anyway_ends() {
 }
 
 #[test]
+fn buy_gray_buys_the_shops_gray_card_by_its_own_number() {
+    use gloam_core::run::Room;
+    use gloam_core::seed::Stream;
+    use gloam_core::shop::Shop;
+    let mut g = Game::new(seed(), Character::Haunter);
+    assert!(g.apply("buy gray 1").unwrap_err().contains("not in a shop"));
+    g.app.run.offers.clear();
+    g.app.run.gold = 1000;
+    let mut rng = seed().stream_n(Stream::Shop, 1);
+    let relics = g.app.run.relics.clone();
+    g.app.run.room = Some(Room::Shop(Shop::roll(
+        Character::Haunter,
+        &relics,
+        0,
+        2,
+        0,
+        &mut rng,
+    )));
+    assert_eq!(g.app.screen(), Screen::Shop);
+    let gray = match &g.app.run.room {
+        Some(Room::Shop(s)) => s.gray.clone(),
+        _ => unreachable!(),
+    };
+    for bad in [
+        "buy gray 0",
+        "buy gray 3",
+        "buy gray",
+        "buy relic 1",
+        "buy gray x",
+    ] {
+        assert!(g.apply(bad).is_err(), "{bad}");
+    }
+    assert_eq!(g.app.run.gold, 1000, "nothing was bought");
+    g.apply("buy gray 2").unwrap();
+    assert_eq!(g.app.run.gold, 1000 - gray[1].price);
+    assert_eq!(g.app.run.deck.last(), Some(&gray[1].item));
+    assert!(g.view().contains("SOLD"), "{}", g.view());
+    // Asking for it again does not charge twice.
+    let _ = g.apply("buy gray 2");
+    assert_eq!(g.app.run.gold, 1000 - gray[1].price);
+    g.apply("buy gray 1").unwrap();
+    assert_eq!(
+        g.app.run.gold,
+        1000 - gray[0].price - gray[1].price,
+        "both bought, once each"
+    );
+}
+
+#[test]
 fn a_reward_can_be_chosen_by_name_so_the_numbers_do_not_matter() {
     let mut g = Game::new(seed(), Character::Haunter);
     g.apply("choose 1").unwrap();

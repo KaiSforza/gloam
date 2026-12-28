@@ -454,6 +454,7 @@ pub enum Choice {
     BuyCard(usize),
     BuyRelic(usize),
     BuyIncense(usize),
+    BuyGray(usize),
     Leave,
     /// The shop's cash register: nothing to do, but it prints a receipt.
     Register,
@@ -1521,6 +1522,21 @@ impl App {
                                 .enabled(!it.sold && run.gold >= it.price),
                         );
                     }
+                    for (i, it) in shop.gray.iter().enumerate() {
+                        let def = it.item.def();
+                        let title = if it.sold {
+                            format!("SOLD  {}", def.display_name())
+                        } else {
+                            format!("{}  [{}]", def.display_name(), def.cost)
+                        };
+                        v.push(
+                            Entry::new(Choice::BuyGray(i), title, def.description())
+                                .preview(Some(Preview::Card(it.item)))
+                                .color(theme::kind_color(def.kind))
+                                .price(it.price)
+                                .enabled(!it.sold && run.gold >= it.price),
+                        );
+                    }
                     v.push(
                         Entry::new(
                             Choice::ShopRemoval,
@@ -2077,6 +2093,7 @@ impl App {
             Choice::BuyCard(i) => self.run.buy_card(i),
             Choice::BuyRelic(i) => self.run.buy_relic(i),
             Choice::BuyIncense(i) => self.run.buy_incense(i),
+            Choice::BuyGray(i) => self.run.buy_gray(i),
             Choice::Leave if self.run.event().is_some() => self.run.leave_event(),
             Choice::Leave => self.run.leave_room(),
             Choice::Register => Ok(()),
@@ -2138,6 +2155,7 @@ impl App {
             Choice::BuyCard(_)
                 | Choice::BuyRelic(_)
                 | Choice::BuyIncense(_)
+                | Choice::BuyGray(_)
                 | Choice::OpenLibrary
                 | Choice::OpenHistory
                 | Choice::OpenSettings

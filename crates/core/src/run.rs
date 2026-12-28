@@ -438,6 +438,8 @@ impl Run {
                     self.character,
                     &self.relics,
                     self.removals,
+                    crate::shop::GRAY_SLOTS,
+                    0,
                     &mut rng,
                 ))
             }
@@ -614,6 +616,32 @@ impl Run {
         self.stats.spent += price as u32;
         self.gain_relic(relic);
         self.log(HistoryEntry::new(HistoryKind::RelicBought, relic.name()).nums(price as i64, 0));
+        Ok(())
+    }
+
+    /// Buy the gray card at `index`.
+    pub fn buy_gray(&mut self, index: usize) -> Result<(), RunError> {
+        let gold = self.gold;
+        let item = self
+            .shop_mut()?
+            .gray
+            .get_mut(index)
+            .ok_or(RunError::BadChoice)?;
+        if item.sold {
+            return Err(RunError::AlreadySold);
+        }
+        if item.price > gold {
+            return Err(RunError::NotEnoughGold);
+        }
+        item.sold = true;
+        let (card, price) = (item.item, item.price);
+        self.gold -= price;
+        self.stats.spent += price as u32;
+        self.deck.push(card);
+        self.log(
+            HistoryEntry::new(HistoryKind::CardBought, card.def().display_name())
+                .nums(price as i64, card.upgraded as i64),
+        );
         Ok(())
     }
 

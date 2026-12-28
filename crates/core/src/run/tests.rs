@@ -85,6 +85,8 @@ fn a_keeper_is_never_offered_the_haunters_cards() {
         Character::Keeper,
         &[],
         0,
+        2,
+        0,
         &mut Seed::from_bits(3).stream(Stream::Rewards),
     );
     assert_eq!(shop.cards.len(), 5);
@@ -984,6 +986,37 @@ fn buying_a_card() {
     assert_eq!(r.gold, second_price - 1);
     assert_eq!(r.buy_card(99), Err(RunError::BadChoice));
     assert_eq!(r.deck.len(), 13);
+}
+
+#[test]
+fn buy_gray_adds_the_card_and_takes_gold() {
+    let mut r = in_shop();
+    r.gold = 1000;
+    let first = shop(&r).gray[0];
+    let decks = r.deck.len();
+    r.buy_gray(0).unwrap();
+    assert_eq!(r.gold, 1000 - first.price);
+    assert_eq!(r.stats.spent, first.price as u32);
+    assert_eq!(r.deck.len(), decks + 1);
+    assert_eq!(*r.deck.last().unwrap(), first.item);
+    assert!(shop(&r).gray[0].sold);
+    assert!(!shop(&r).gray[1].sold);
+    assert_eq!(r.history.last().unwrap().kind, HistoryKind::CardBought);
+    assert_eq!(r.buy_gray(0), Err(RunError::AlreadySold));
+    assert_eq!(r.buy_gray(9), Err(RunError::BadChoice));
+}
+
+#[test]
+fn buy_gray_without_the_gold_is_refused() {
+    let mut r = in_shop();
+    let price = shop(&r).gray[0].price;
+    r.gold = price - 1;
+    let decks = r.deck.len();
+    assert_eq!(r.buy_gray(0), Err(RunError::NotEnoughGold));
+    assert_eq!(r.gold, price - 1);
+    assert_eq!(r.deck.len(), decks);
+    assert!(!shop(&r).gray[0].sold);
+    assert_eq!(run().buy_gray(0), Err(RunError::WrongRoom));
 }
 
 #[test]

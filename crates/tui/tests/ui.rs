@@ -5236,6 +5236,8 @@ fn at_a_shop() -> App {
         gloam_core::character::Character::Haunter,
         &app.run.relics,
         0,
+        2,
+        0,
         &mut rng,
     )));
     assert_eq!(app.screen(), Screen::Shop);
@@ -5346,13 +5348,110 @@ fn resting_the_mouse_on_the_shops_incense_explains_it_and_shows_the_price() {
     let at = entry_index(&app, Choice::BuyIncense(0));
     hover(&mut app, Hit::Choice(at));
     let before = render(&mut app);
-    assert!(!before.contains("Price"), "not before a pause\n{before}");
+    // A gray card named "Blood Price" may be on the shelf: count the tooltip's label.
+    let labels = before.matches("Price").count();
     app.tick(1000);
     let text = render(&mut app);
+    assert!(
+        text.matches("Price").count() > labels,
+        "not before a pause\n{before}"
+    );
     let first_words = item.description().split_whitespace().next().unwrap();
     assert!(text.contains(first_words), "{first_words}\n{text}");
     assert!(text.contains("Price"), "{text}");
     assert!(text.contains(&price.to_string()), "{text}");
+}
+
+fn shop_of(app: &App) -> gloam_core::shop::Shop {
+    match &app.run.room {
+        Some(gloam_core::run::Room::Shop(s)) => s.clone(),
+        _ => unreachable!(),
+    }
+}
+
+fn region_of(app: &App, choice: gloam_tui::app::Choice) -> ratatui::layout::Rect {
+    let at = entry_index(app, choice);
+    app.hits
+        .iter()
+        .find(|h| h.hit == Hit::Choice(at))
+        .unwrap_or_else(|| panic!("no region for {choice:?}"))
+        .rect
+}
+
+#[test]
+fn the_shop_draws_two_gray_cards_below_the_cards_next_to_the_incense() {
+    use gloam_tui::app::Choice;
+    let mut app = at_a_shop();
+    let shop = shop_of(&app);
+    assert_eq!(shop.gray.len(), 2);
+    let text = render(&mut app);
+    let card = region_of(&app, Choice::BuyCard(0));
+    let incense = region_of(&app, Choice::BuyIncense(1));
+    let reg = region_of(&app, Choice::Register);
+    let mut last_right = incense.x + incense.width;
+    for (i, g) in shop.gray.iter().enumerate() {
+        let r = region_of(&app, Choice::BuyGray(i));
+        assert!(r.y >= card.y + card.height, "{r:?} is below the cards");
+        assert_eq!(r.y, incense.y, "{r:?} is on the incense row");
+        assert!(r.x >= last_right, "{r:?} is beside the incense");
+        assert!(r.x + r.width <= reg.x, "{r:?} stays clear of the register");
+        last_right = r.x + r.width;
+        let name = g.item.def().display_name();
+        let first = name.split_whitespace().next().unwrap();
+        assert!(text.contains(first), "{name} missing\n{text}");
+        assert!(text.contains(&g.price.to_string()), "{}\n{text}", g.price);
+        assert!(!text.contains(&format!("SALE {}", g.price)));
+    }
+    // Buying one leaves a sold slot, and the other still for sale.
+    let price = shop.gray[0].price;
+    app.cursor = entry_index(&app, Choice::BuyGray(0));
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.run.gold, 400 - price);
+    assert_eq!(app.run.deck.last(), Some(&shop.gray[0].item));
+    let after = render(&mut app);
+    assert!(after.contains("SOLD"), "{after}");
+    assert!(after.contains(&shop.gray[1].price.to_string()), "{after}");
+}
+
+#[test]
+fn four_gray_cards_still_fit_before_the_register() {
+    use gloam_core::seed::Stream;
+    use gloam_tui::app::Choice;
+    let mut app = at_a_shop();
+    let mut rng = seed().stream_n(Stream::Shop, 1);
+    app.run.room = Some(gloam_core::run::Room::Shop(gloam_core::shop::Shop::roll(
+        gloam_core::character::Character::Haunter,
+        &app.run.relics,
+        0,
+        4,
+        40,
+        &mut rng,
+    )));
+    render(&mut app);
+    let reg = region_of(&app, Choice::Register);
+    let mut last = 0;
+    for i in 0..4 {
+        let r = region_of(&app, Choice::BuyGray(i));
+        assert!(r.x >= last && r.x + r.width <= reg.x, "{r:?} vs {reg:?}");
+        last = r.x + r.width;
+    }
+}
+
+#[test]
+fn resting_the_mouse_on_a_shops_gray_card_shows_the_card_and_its_price() {
+    use gloam_tui::app::Choice;
+    let mut app = at_a_shop();
+    let g = shop_of(&app).gray[1];
+    let at = entry_index(&app, Choice::BuyGray(1));
+    hover(&mut app, Hit::Choice(at));
+    let before = render(&mut app);
+    app.tick(1000);
+    let text = render(&mut app);
+    assert_ne!(text, before, "a pause shows the card's tooltip");
+    let desc = g.item.def().description();
+    let word = desc.split_whitespace().next().unwrap();
+    assert!(text.contains(word), "{word}\n{text}");
+    assert!(text.contains(&g.price.to_string()), "{text}");
 }
 
 #[test]

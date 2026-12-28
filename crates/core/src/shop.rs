@@ -1,6 +1,6 @@
 //! The shop: a few cards and relics for gold, plus card removal.
 
-use crate::card::{CardRarity, CardRef};
+use crate::card::{CardRarity, CardRef, gray_choice};
 use crate::character::Character;
 use crate::incense::IncenseId;
 use crate::relic::{Rarity, RelicId, roll_relic_where};
@@ -10,6 +10,8 @@ use crate::seed::Rng;
 pub const CARD_SLOTS: usize = 5;
 pub const RELIC_SLOTS: usize = 2;
 pub const INCENSE_SLOTS: usize = 2;
+/// Gray cards a shop stocks unless something says otherwise.
+pub const GRAY_SLOTS: usize = 2;
 /// Cards and relics cost their usual price give or take this many percent.
 pub const PRICE_SWING: i32 = 20;
 /// The one discounted card costs this many percent less.
@@ -34,6 +36,9 @@ pub struct Shop {
     /// A couple of incense, each a different one.
     #[serde(default)]
     pub incense: Vec<ShopItem<IncenseId>>,
+    /// Gray cards: never marked down, never upgraded.
+    #[serde(default)]
+    pub gray: Vec<ShopItem<CardRef>>,
     pub removal_price: i32,
     pub removal_used: bool,
 }
@@ -65,6 +70,15 @@ pub fn card_price(card: CardRef) -> i32 {
     }
 }
 
+/// What a gray card usually costs: one and a half times a normal card of its rarity.
+pub fn gray_price(rarity: CardRarity) -> i32 {
+    match rarity {
+        CardRarity::Common => 75,
+        CardRarity::Uncommon => 110,
+        _ => 225,
+    }
+}
+
 /// The nearest multiple of 5 (and at least 5).
 fn round5(n: i32) -> i32 {
     ((n + 2) / 5 * 5).max(5)
@@ -87,6 +101,8 @@ impl Shop {
         character: Character,
         owned_relics: &[RelicId],
         removals_so_far: u32,
+        gray_slots: usize,
+        gray_discount_pct: i32,
         rng: &mut Rng,
     ) -> Shop {
         let odds = CardOdds::for_relics(owned_relics);
@@ -146,10 +162,30 @@ impl Shop {
             }
         }
 
+        // Even later, so the cards, relics and incense are what they were before gray cards.
+        let gray = gray_choice(rng, gray_slots)
+            .into_iter()
+            .map(|id| {
+                let price = rolled(gray_price(id.rarity()), rng);
+                let price = if gray_discount_pct > 0 {
+                    round5(price * (100 - gray_discount_pct) / 100)
+                } else {
+                    price
+                };
+                ShopItem {
+                    item: CardRef::new(id),
+                    price,
+                    was: None,
+                    sold: false,
+                }
+            })
+            .collect();
+
         Shop {
             cards,
             relics,
             incense,
+            gray,
             removal_price: removal_price(removals_so_far),
             removal_used: false,
         }

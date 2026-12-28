@@ -33,6 +33,9 @@ const SLOT_H: u16 = TILE_H + 2;
 const RELICS_X: u16 = 110;
 const INCENSE_X: u16 = 27;
 const INCENSE_Y: u16 = 20;
+/// The gray cards stand right of the incense, on the same row.
+const GRAY_X: u16 = 62;
+const GRAY_Y: u16 = INCENSE_Y;
 const REMOVAL_X: u16 = 119;
 const REMOVAL_Y: u16 = 11;
 const REGISTER_X: u16 = 110;
@@ -267,6 +270,22 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         regions.push((st.rect(x, INCENSE_Y, TILE_W, SLOT_H), idx));
     }
 
+    // The gray cards, on the row below the cards, beside the incense: small tiles.
+    let gray_w = gray_tile_w(shop.gray.len());
+    for (j, item) in shop.gray.iter().enumerate() {
+        let x = gray_x(j, gray_w);
+        let idx = index_of(&entries, Choice::BuyGray(j));
+        let rect = st.rect(x, GRAY_Y, gray_w, TILE_H);
+        if item.sold {
+            sold_slot(f, rect, idx == cursor);
+        } else {
+            let affordable = gold >= item.price;
+            draw_gray_tile(f, rect, item.item, affordable, idx == cursor);
+            st.price(f, x, GRAY_Y + TILE_H, gray_w, Price::of(item), affordable);
+        }
+        regions.push((st.rect(x, GRAY_Y, gray_w, TILE_H + 1), idx));
+    }
+
     // Card removal: a box with a cross through it.
     let idx = index_of(&entries, Choice::ShopRemoval);
     let can = !shop.removal_used && gold >= shop.removal_price;
@@ -413,6 +432,13 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
                     );
                 }
             }
+            Choice::BuyGray(j) => {
+                if let Some(item) = shop.gray.get(j).filter(|it| !it.sold) {
+                    let w = gray_tile_w(shop.gray.len());
+                    let anchor = st.rect(gray_x(j, w), GRAY_Y, w, TILE_H + 1);
+                    draw_card_tooltip(f, bounds, anchor, TipSide::Beside, item.item);
+                }
+            }
             Choice::ShopRemoval => {
                 draw_info_tooltip(
                     f,
@@ -428,6 +454,48 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
             _ => {}
         }
     }
+}
+
+/// A gray card's tile: wide enough for two, narrower to fit four before the register.
+fn gray_tile_w(count: usize) -> u16 {
+    if count > 2 { 11 } else { TILE_W }
+}
+
+fn gray_x(j: usize, w: u16) -> u16 {
+    GRAY_X + j as u16 * (w + 1)
+}
+
+/// A card as a small tile: its name, and what it costs to play, in its kind's color.
+fn draw_gray_tile(f: &mut Frame, rect: Rect, card: gloam_core::card::CardRef, ok: bool, sel: bool) {
+    let def = card.def();
+    let color = if ok {
+        theme::kind_color(def.kind)
+    } else {
+        theme::DIM
+    };
+    let (kind, border) = if sel {
+        (BorderType::Double, bold(theme::SELECT))
+    } else {
+        (BorderType::Rounded, fg(color))
+    };
+    let block = Block::bordered().border_type(kind).border_style(border);
+    let inner = block.inner(rect);
+    f.render_widget(block, rect);
+    let name_style = if ok {
+        bold(theme::TEXT)
+    } else {
+        fg(theme::DIM)
+    };
+    let mut lines: Vec<Line> = wrap_text(&def.display_name(), inner.width as usize)
+        .into_iter()
+        .take(2)
+        .map(|l| Line::styled(l, name_style))
+        .collect();
+    while lines.len() < 2 {
+        lines.push(Line::raw(""));
+    }
+    lines.push(Line::styled(format!("[{}]", def.cost_label()), bold(color)));
+    f.render_widget(Paragraph::new(lines).alignment(Alignment::Center), inner);
 }
 
 /// "Price 250", and how short you are when you can't pay it.
@@ -538,6 +606,9 @@ fn draw_receipt(f: &mut Frame, st: &Stage, run: &Run, shop: &Shop) {
 
     let mut bought: Vec<(String, i32)> = Vec::new();
     for it in shop.cards.iter().filter(|it| it.sold) {
+        bought.push((it.item.def().display_name(), it.price));
+    }
+    for it in shop.gray.iter().filter(|it| it.sold) {
         bought.push((it.item.def().display_name(), it.price));
     }
     for it in shop.relics.iter().filter(|it| it.sold) {
