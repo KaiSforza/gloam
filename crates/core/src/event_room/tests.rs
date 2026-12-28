@@ -273,3 +273,209 @@ fn entering_an_event_node_picks_an_event_that_blocks_the_map() {
     assert_eq!(r.events_seen.len(), 1);
     assert!(r.available_nodes().is_empty(), "finish the event first");
 }
+
+// ---- gray card events --------------------------------------------------------
+
+fn gray_cards(r: &Run) -> Vec<CardId> {
+    r.deck
+        .iter()
+        .map(|c| c.id)
+        .filter(|id| CardId::GRAY.contains(id))
+        .collect()
+}
+
+fn distinct(ids: &[CardId]) -> bool {
+    ids.iter()
+        .enumerate()
+        .all(|(i, a)| ids[i + 1..].iter().all(|b| a != b))
+}
+
+fn pending_gray_choice(r: &Run) -> Vec<CardId> {
+    let rw = r.rewards.as_ref().expect("a reward");
+    assert!(rw.gold.is_none() && rw.relic.is_none() && rw.incense.is_none());
+    let cards = rw.cards.clone().expect("a card choice");
+    assert_eq!(cards.len(), 3);
+    let ids: Vec<CardId> = cards.iter().map(|c| c.id).collect();
+    assert!(ids.iter().all(|id| CardId::GRAY.contains(id)), "{ids:?}");
+    assert!(distinct(&ids), "three distinct cards: {ids:?}");
+    ids
+}
+
+#[test]
+fn tinkers_cart_60_gold_offers_three_gray_cards() {
+    let mut r = at(EventId::TinkersCart);
+    r.event_choose(0).unwrap();
+    assert_eq!(r.gold, 99 - 60);
+    pending_gray_choice(&r);
+    assert_eq!(r.deck.len(), 12, "nothing joins until one is chosen");
+    assert!(
+        done(&r).iter().any(|l| l.contains("gray")),
+        "{:?}",
+        done(&r)
+    );
+}
+
+#[test]
+fn tinkers_cart_trade_removes_a_card_and_gives_a_random_gray_card() {
+    let mut r = at(EventId::TinkersCart);
+    assert_eq!(r.event_choose(1), Err(RunError::NeedsCard));
+    let gone = r.deck[3].id;
+    let before = r.deck.iter().filter(|c| c.id == gone).count();
+    r.event_pick(1, 3).unwrap();
+    assert_eq!(r.gold, 99, "the trade is free");
+    assert_eq!(r.deck.len(), 12, "one out, one in");
+    assert_eq!(r.deck.iter().filter(|c| c.id == gone).count(), before - 1);
+    assert_eq!(gray_cards(&r).len(), 1);
+    assert!(CardId::GRAY.contains(&r.deck.last().unwrap().id));
+    assert!(r.rewards.is_none(), "it goes straight into the deck");
+}
+
+#[test]
+fn lost_and_found_rummage_gives_a_gray_card_half_the_time_for_a_seed() {
+    let mut found = 0;
+    for bits in 0..60 {
+        let mut r = at(EventId::LostAndFound);
+        r.seed = crate::seed::Seed::from_bits(bits);
+        r.event_choose(0).unwrap();
+        assert_eq!((r.gold, r.hp), (99, 70), "rummaging is free");
+        let grays = gray_cards(&r).len();
+        assert_eq!(r.deck.len(), 12 + grays);
+        assert!(grays <= 1);
+        found += grays;
+    }
+    assert!((15..=45).contains(&found), "about half find one: {found}");
+}
+
+#[test]
+fn lost_and_found_pays_10_percent_hp_for_a_choice_of_three() {
+    let mut r = at(EventId::LostAndFound);
+    r.event_choose(1).unwrap();
+    assert_eq!((r.hp, r.max_hp), (70 - 7, 70));
+    pending_gray_choice(&r);
+    assert_eq!(r.deck.len(), 12);
+}
+
+#[test]
+fn strangers_ledger_gives_a_gray_choice_and_a_doubt_or_two_gray_cards_and_a_gnaw() {
+    let mut r = at(EventId::StrangersLedger);
+    r.event_choose(0).unwrap();
+    pending_gray_choice(&r);
+    assert_eq!(r.deck.len(), 13);
+    assert_eq!(r.deck.last().unwrap().id, CardId::Doubt);
+    assert!(gray_cards(&r).is_empty());
+
+    let mut r = at(EventId::StrangersLedger);
+    r.event_choose(1).unwrap();
+    assert!(r.rewards.is_none());
+    assert_eq!(r.deck.len(), 12 + 2 + 1);
+    assert_eq!(r.deck.last().unwrap().id, CardId::Gnaw);
+    let grays = gray_cards(&r);
+    assert_eq!(grays.len(), 2);
+    assert!(distinct(&grays));
+}
+
+#[test]
+fn auction_gives_two_random_gray_cards_for_120_gold_or_one_rare_for_20_percent_max_hp() {
+    let mut r = at(EventId::Auction);
+    r.gold = 200;
+    r.event_choose(0).unwrap();
+    assert_eq!(r.gold, 80);
+    assert_eq!(r.deck.len(), 14);
+    let grays = gray_cards(&r);
+    assert_eq!(grays.len(), 2);
+    assert!(distinct(&grays));
+
+    for bits in 0..40 {
+        let mut r = at(EventId::Auction);
+        r.seed = crate::seed::Seed::from_bits(bits);
+        r.event_choose(1).unwrap();
+        assert_eq!((r.max_hp, r.gold), (70 - 14, 99));
+        assert!(r.hp <= r.max_hp);
+        let grays = gray_cards(&r);
+        assert_eq!(grays.len(), 1);
+        assert_eq!(
+            grays[0].rarity(),
+            crate::card::CardRarity::Rare,
+            "{grays:?}"
+        );
+        assert_eq!(r.deck.len(), 13);
+    }
+}
+
+#[test]
+fn gray_events_are_grayed_out_when_you_cannot_pay() {
+    let mut r = at(EventId::TinkersCart);
+    r.gold = 59;
+    assert!(!r.event_options()[0].1);
+    assert_eq!(r.event_choose(0), Err(RunError::Unavailable));
+    assert_eq!((r.gold, r.rewards.is_none()), (59, true));
+    assert!(r.event_options()[2].1, "walking on is always possible");
+    r.deck = vec![CardRef::new(CardId::Brand)];
+    assert!(!r.event_options()[1].1, "nothing to remove but a Brand");
+
+    let mut r = at(EventId::LostAndFound);
+    r.hp = 7;
+    assert!(!r.event_options()[1].1);
+    assert!(r.event_options()[0].1, "rummaging is free");
+
+    let mut r = at(EventId::Auction);
+    r.gold = 119;
+    assert!(!r.event_options()[0].1);
+    assert!(r.event_options()[1].1);
+    assert_eq!(r.event_choose(0), Err(RunError::Unavailable));
+    assert_eq!(r.deck.len(), 12);
+}
+
+#[test]
+fn gray_random_never_repeats_a_card() {
+    for bits in 0..50 {
+        let mut rng = crate::seed::Seed::from_bits(bits).stream(Stream::Events);
+        let two = gray_random(&mut rng, 2, false);
+        assert_eq!(two.len(), 2);
+        assert!(distinct(&two), "seed {bits}");
+    }
+    let mut rng = crate::seed::Seed::from_bits(1).stream(Stream::Events);
+    // More than there are: everything once, no panic.
+    let all = gray_random(&mut rng, 40, false);
+    assert_eq!(all.len(), CardId::GRAY.len());
+    assert!(distinct(&all));
+    let rare = gray_random(&mut rng, 40, true);
+    assert!(!rare.is_empty() && rare.len() < CardId::GRAY.len());
+    assert!(distinct(&rare));
+    assert!(
+        rare.iter()
+            .all(|c| c.rarity() == crate::card::CardRarity::Rare)
+    );
+}
+
+#[test]
+fn the_auction_is_rarer_and_the_other_gray_events_are_common() {
+    assert_eq!(EventId::Auction.weight(), 2);
+    for id in [
+        EventId::TinkersCart,
+        EventId::LostAndFound,
+        EventId::StrangersLedger,
+    ] {
+        assert_eq!(id.weight(), 10);
+    }
+}
+
+#[test]
+fn a_gray_choice_from_an_event_can_be_claimed_or_left_behind() {
+    let mut r = at(EventId::LostAndFound);
+    r.event_choose(1).unwrap();
+    let ids = pending_gray_choice(&r);
+    r.claim_card(1).unwrap();
+    assert_eq!(r.deck.last().unwrap().id, ids[1]);
+    assert!(r.rewards.is_none());
+    r.leave_event().unwrap();
+    assert!(r.room.is_none());
+
+    // Skipping: the price is paid, nothing joins, and the run walks on.
+    let mut r = at(EventId::LostAndFound);
+    r.event_choose(1).unwrap();
+    r.leave_rewards();
+    r.leave_event().unwrap();
+    assert_eq!((r.deck.len(), r.hp), (12, 63));
+    assert!(r.rewards.is_none() && r.room.is_none());
+}

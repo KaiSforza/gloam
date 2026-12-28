@@ -716,6 +716,32 @@ fn note(gain: EventGain, count: usize, width: usize) -> (String, Color, Vec<Line
             theme::ATTACK,
             text("The room becomes a fight, with the usual rewards."),
         ),
+        EventGain::GrayChoice => (
+            "Choose 1 of 3 gray cards".to_string(),
+            theme::CARD_GRAY,
+            text(
+                "Three different gray cards are shown, as after a fight. Pick one for your \
+                 deck, or none. Gray cards belong to no character.",
+            ),
+        ),
+        EventGain::GrayRandom { count, rare_only } => {
+            let kind = if rare_only { "rare gray" } else { "gray" };
+            let (title, body) = if count == 1 {
+                (
+                    format!("1 random {kind} card"),
+                    format!("One {kind} card, chosen at random, joins your deck at once."),
+                )
+            } else {
+                (
+                    format!("{count} random {kind} cards"),
+                    format!(
+                        "{count} different {kind} cards, chosen at random, join your deck at \
+                         once."
+                    ),
+                )
+            };
+            (title, theme::CARD_GRAY, text(&body))
+        }
     }
 }
 

@@ -6449,6 +6449,91 @@ fn an_event_option_that_works_on_a_card_says_so() {
 }
 
 #[test]
+fn gray_event_options_say_what_you_get_when_looked_at() {
+    use gloam_core::event_room::EventId;
+    let mut app = at_event(EventId::TinkersCart);
+    let text = render(&mut app);
+    assert!(text.contains("Choose 1 of 3 gray cards."), "{text}");
+    key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Up);
+    app.tick(5000);
+    let text = render(&mut app);
+    assert!(text.contains("Choose 1 of 3 gray cards"), "{text}");
+    assert!(text.contains("Three different gray cards"), "{text}");
+
+    let mut app = at_event(EventId::Auction);
+    key(&mut app, KeyCode::Down);
+    app.tick(5000);
+    let text = render(&mut app);
+    assert!(text.contains("1 random rare gray card"), "{text}");
+    assert!(text.contains("One rare gray card"), "{text}");
+    key(&mut app, KeyCode::Up);
+    app.tick(5000);
+    let text = render(&mut app);
+    assert!(text.contains("2 random gray cards"), "{text}");
+}
+
+#[test]
+fn a_gray_choice_from_an_event_opens_the_card_screen_and_can_be_set_aside() {
+    use gloam_core::event_room::EventId;
+    let mut app = at_event(EventId::TinkersCart);
+    let deck = app.run.deck.len();
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.run.gold, 99 - 60);
+    assert_eq!(app.screen(), Screen::Rewards);
+    key(&mut app, KeyCode::Enter); // opens the picker
+    let text = render(&mut app);
+    for c in app.run.rewards.as_ref().unwrap().cards.as_ref().unwrap() {
+        assert!(CardId::GRAY.contains(&c.id));
+        assert!(
+            text.contains(c.def().name),
+            "{} missing\n{text}",
+            c.def().name
+        );
+    }
+    key(&mut app, KeyCode::Esc); // back to the screen, then away
+    key(&mut app, KeyCode::Esc);
+    assert_eq!(
+        app.screen(),
+        Screen::Event,
+        "the event's result, not a dead end"
+    );
+    assert_eq!(app.run.deck.len(), deck);
+    let text = render(&mut app);
+    assert!(
+        text.contains("Choose a card") && text.contains("Continue"),
+        "{text}"
+    );
+
+    // Reopen it and take the first card; the event is still there to leave.
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Rewards);
+    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.run.deck.len(), deck + 1);
+    assert!(CardId::GRAY.contains(&app.run.deck.last().unwrap().id));
+    assert_eq!(app.screen(), Screen::Event);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Map);
+}
+
+#[test]
+fn leaving_a_gray_choice_unclaimed_forfeits_it_on_the_way_out() {
+    use gloam_core::event_room::EventId;
+    let mut app = at_event(EventId::LostAndFound);
+    key(&mut app, KeyCode::Down); // dig deep
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Rewards);
+    key(&mut app, KeyCode::Esc);
+    assert_eq!(app.screen(), Screen::Event);
+    let deck = app.run.deck.len();
+    key(&mut app, KeyCode::Down); // Continue
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.screen(), Screen::Map);
+    assert_eq!(app.run.deck.len(), deck);
+}
+
+#[test]
 fn energy_on_its_way_shows_as_a_status() {
     use gloam_core::status::Status;
     let mut app = fight_against(&[gloam_core::enemy::EnemyKind::MireLeech]);

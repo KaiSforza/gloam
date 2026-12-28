@@ -1482,6 +1482,16 @@ impl App {
             Screen::Event => {
                 let mut v = Vec::new();
                 if run.event().is_some_and(|e| e.result.is_some()) {
+                    if run.rewards.is_some() {
+                        v.push(
+                            Entry::new(
+                                Choice::ReviewRewards,
+                                "Choose a card",
+                                "Anything left behind is lost when you move on.",
+                            )
+                            .color(theme::GOLD),
+                        );
+                    }
                     v.push(Entry::new(Choice::Leave, "Continue", "Back to the map."));
                 } else {
                     for (i, (o, ok)) in run.event_options().into_iter().enumerate() {
@@ -2049,7 +2059,11 @@ impl App {
                     self.picking = Some(Pick::Event(i));
                     Ok(())
                 } else {
-                    self.run.event_choose(i)
+                    let r = self.run.event_choose(i);
+                    // A choice of gray cards opens as the usual card reward screen.
+                    self.rewards_open = r.is_ok() && self.run.rewards.is_some();
+                    self.reward_cards_open = false;
+                    r
                 }
             }
             Choice::PoolToggle(i) => {

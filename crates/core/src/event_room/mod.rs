@@ -8,21 +8,25 @@
 //! (or [`Run::event_pick`] when the prize is a card from your deck).
 
 use crate::ancient::{Cost, percent_of};
-use crate::card::{CardId, CardRef};
+use crate::card::{CardId, CardRarity, CardRef};
 use crate::history::{HistoryEntry, HistoryKind};
 use crate::relic::{RelicId, roll_elite_relic};
 use crate::rewards::RoomKind;
 use crate::run::{Room, Run, RunError};
 use crate::seed::{Rng, Stream};
 
+mod auction;
 mod faceless_smith;
 mod fog_peddler;
 mod hungry_reeds;
 mod knucklebone_hag;
 mod lamp_in_the_reeds;
+mod lost_and_found;
 mod mirror_pool;
 mod pale_tithe;
 mod sleepers_bed;
+mod strangers_ledger;
+mod tinkers_cart;
 mod wick_shrine;
 
 /// Everything an event is: a short story with two or three choices. Each event is a unit
@@ -62,6 +66,14 @@ pub enum EventId {
     SleepersBed,
     /// A smith with no face: two relics and a Brand that never leaves. Very rare.
     FacelessSmith,
+    /// A tinker with gray cards: buy a choice, or swap a card of yours.
+    TinkersCart,
+    /// A heap of what the water gave back: rummage for luck, or dig deep for a choice.
+    LostAndFound,
+    /// A ledger of debts: gray cards, and a curse in the margin.
+    StrangersLedger,
+    /// A bone gavel and a crate of unclaimed cards. Very rare.
+    Auction,
 }
 
 /// A card from your deck an option works on.
@@ -86,6 +98,14 @@ pub enum Gain {
     Pick(PickKind),
     /// The room becomes a fight, with that fight's rewards.
     Fight(RoomKind),
+    /// Choose 1 of 3 gray cards, on the usual card reward screen.
+    GrayChoice,
+    /// This many distinct random gray cards go straight into the deck (only Rare ones if
+    /// `rare_only`). Fewer if fewer exist.
+    GrayRandom {
+        count: u8,
+        rare_only: bool,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -126,7 +146,7 @@ fn walk_on() -> EventOption {
 }
 
 impl EventId {
-    pub const ALL: [EventId; 9] = [
+    pub const ALL: [EventId; 13] = [
         EventId::KnuckleboneHag,
         EventId::WickShrine,
         EventId::MirrorPool,
@@ -136,6 +156,10 @@ impl EventId {
         EventId::HungryReeds,
         EventId::SleepersBed,
         EventId::FacelessSmith,
+        EventId::TinkersCart,
+        EventId::LostAndFound,
+        EventId::StrangersLedger,
+        EventId::Auction,
     ];
 
     /// The event itself.
@@ -150,6 +174,10 @@ impl EventId {
             EventId::HungryReeds => &hungry_reeds::HungryReeds,
             EventId::SleepersBed => &sleepers_bed::SleepersBed,
             EventId::FacelessSmith => &faceless_smith::FacelessSmith,
+            EventId::TinkersCart => &tinkers_cart::TinkersCart,
+            EventId::LostAndFound => &lost_and_found::LostAndFound,
+            EventId::StrangersLedger => &strangers_ledger::StrangersLedger,
+            EventId::Auction => &auction::Auction,
         }
     }
 
@@ -243,6 +271,14 @@ impl Gain {
             Gain::Pick(PickKind::Transform) => "Transform a card into a random one.".to_string(),
             Gain::Fight(RoomKind::Elite) => "Fight an elite, with an elite's rewards.".to_string(),
             Gain::Fight(_) => "Fight, with the usual rewards.".to_string(),
+            Gain::GrayChoice => "Choose 1 of 3 gray cards.".to_string(),
+            Gain::GrayRandom { count, rare_only } => {
+                let kind = if rare_only { "rare gray" } else { "gray" };
+                match count {
+                    1 => format!("Gain 1 random {kind} card."),
+                    n => format!("Gain {n} random {kind} cards."),
+                }
+            }
         }
     }
 
@@ -256,9 +292,24 @@ impl Gain {
             Gain::Pick(PickKind::Remove | PickKind::Transform) => {
                 run.deck.iter().any(|c| c.removable())
             }
+            Gain::GrayChoice => run.rewards.is_none() && !CardId::GRAY.is_empty(),
+            Gain::GrayRandom { rare_only, .. } => CardId::GRAY
+                .iter()
+                .any(|c| !rare_only || c.rarity() == CardRarity::Rare),
             Gain::Gold(_) | Gain::Card(_) | Gain::Fight(_) => true,
         }
     }
+}
+
+/// `count` distinct random gray cards (only Rare ones if `rare_only`); fewer if fewer exist.
+fn gray_random(rng: &mut Rng, count: u8, rare_only: bool) -> Vec<CardId> {
+    let mut pool: Vec<CardId> = CardId::GRAY
+        .into_iter()
+        .filter(|c| !rare_only || c.rarity() == CardRarity::Rare)
+        .collect();
+    rng.shuffle(&mut pool);
+    pool.truncate(count as usize);
+    pool
 }
 
 impl Run {
@@ -408,6 +459,19 @@ impl Run {
                                 self.deck[i] = CardRef::new(new);
                                 lines.push(format!("{name} becomes {}.", new.def().display_name()));
                             }
+                        }
+                    }
+                    Gain::GrayChoice => {
+                        if self.offer_gray_choice() {
+                            lines.push("Choose 1 of 3 gray cards.".to_string());
+                        } else {
+                            lines.push("There is nothing left to give you.".to_string());
+                        }
+                    }
+                    Gain::GrayRandom { count, rare_only } => {
+                        for c in gray_random(&mut rng, count, rare_only) {
+                            self.deck.push(CardRef::new(c));
+                            lines.push(format!("{} joins your deck.", c.def().display_name()));
                         }
                     }
                     Gain::Fight(kind) => {
