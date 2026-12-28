@@ -1,9 +1,10 @@
 use super::*;
+use crate::text::enemy_label;
 use gloam_core::card::{Card, CardId, haunter_starter_deck};
 use gloam_core::enemy::EnemyKind;
 use gloam_core::seed::Seed;
 
-fn ui(enemies: &[EnemyKind]) -> CombatUi {
+fn ui(enemies: &[EnemyKind]) -> CombatSession {
     let c = Combat::new(
         Seed::from_bits(1),
         0,
@@ -12,10 +13,10 @@ fn ui(enemies: &[EnemyKind]) -> CombatUi {
         70,
         enemies,
     );
-    CombatUi::new(c, RoomKind::Normal, EncounterId::LeechPair)
+    CombatSession::new(c, RoomKind::Normal, EncounterId::LeechPair)
 }
 
-fn set_hand(ui: &mut CombatUi, cards: &[CardId]) {
+fn set_hand(ui: &mut CombatSession, cards: &[CardId]) {
     ui.combat.hand = cards
         .iter()
         .enumerate()
@@ -43,7 +44,7 @@ fn a_card_a_relic_made_exhausting_says_so_in_its_text() {
         &[RelicId::LuckyFolio],
         Character::Haunter,
     );
-    let u = CombatUi::new(c, RoomKind::Normal, EncounterId::LeechPair);
+    let u = CombatSession::new(c, RoomKind::Normal, EncounterId::LeechPair);
     // The one card whose printed text doesn't exhaust but whose copy in this fight does.
     let made: Vec<usize> = (0..u.combat.hand.len())
         .filter(|&i| {
@@ -308,4 +309,52 @@ fn the_log_names_the_cluster_that_was_hit_not_the_sporeling_that_replaced_it() {
     assert!(text.contains("Spore Cluster dies"), "{text}");
     assert!(text.contains("A Sporeling appears"), "{text}");
     assert!(!text.contains("Sporeling A takes"), "{text}");
+}
+
+#[test]
+fn playing_a_card_through_the_session_aims_then_spends_it() {
+    let mut u = ui(&[LEECH, LEECH]);
+    set_hand(&mut u, &[CardId::Cut]);
+    let hp = u.combat.enemies[1].hp;
+    u.play(0);
+    assert_eq!(
+        u.targeting,
+        Some(Targeting {
+            hand_index: 0,
+            cursor: 0,
+            incense: None
+        })
+    );
+    assert_eq!(u.combat.hand.len(), 1, "nothing is spent while aiming");
+    u.move_target(1);
+    u.confirm_target();
+    assert!(u.targeting.is_none());
+    assert!(u.combat.hand.is_empty());
+    assert_eq!(u.combat.enemies[1].hp, hp - 6);
+    assert!(u.log.join("\n").contains("You play Cut."));
+    assert!(!u.take_events().is_empty());
+}
+
+#[test]
+fn throwing_an_incense_opens_targeting() {
+    use gloam_core::incense::IncenseId;
+    let mut u = ui(&[LEECH, LEECH]);
+    u.combat.incense[0] = Some(IncenseId::Needle);
+    let hp = u.combat.enemies[0].hp;
+    u.use_incense(0);
+    assert_eq!(
+        u.targeting,
+        Some(Targeting {
+            hand_index: 0,
+            cursor: 0,
+            incense: Some(0)
+        })
+    );
+    assert_eq!(
+        u.combat.enemies[0].hp, hp,
+        "nothing is thrown until confirmed"
+    );
+    u.confirm_target();
+    assert!(u.targeting.is_none());
+    assert!(u.combat.enemies[0].hp < hp);
 }

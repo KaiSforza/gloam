@@ -478,7 +478,7 @@ impl Game {
             return Ok(());
         }
         // The card is waiting for its target.
-        let ui = self.app.combat.as_mut().expect("still in the fight");
+        let ui = self.app.combat.as_deref_mut().expect("still in the fight");
         let Some(t) = ui.targeting.as_mut() else {
             return Ok(());
         };
@@ -538,7 +538,7 @@ impl Game {
                 "you can't do that right now (Mush has to be out, and it is your turn)".into(),
             );
         }
-        let ui = self.app.combat.as_mut().expect("in the fight");
+        let ui = self.app.combat.as_deref_mut().expect("in the fight");
         let Some(t) = ui.targeting.as_mut() else {
             return Ok(());
         };

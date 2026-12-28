@@ -3,6 +3,7 @@
 //! move here step by step.
 
 pub mod cards;
+pub mod combat_session;
 pub mod history;
 pub mod library;
 pub mod play_text;

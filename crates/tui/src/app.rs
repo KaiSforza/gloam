@@ -3630,7 +3630,7 @@ impl App {
                 }
             }
             Some(Hit::Enemy(i)) => {
-                if let Some(ui) = self.combat.as_mut()
+                if let Some(ui) = self.combat.as_deref_mut()
                     && let Some(t) = ui.targeting.as_mut()
                     && ui.combat.enemies.get(i).is_some_and(|e| e.is_alive())
                 {
