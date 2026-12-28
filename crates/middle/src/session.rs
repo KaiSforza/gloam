@@ -1,6 +1,8 @@
 //! The game application: everything a screen shows or a player does that is not drawing.
 
 use crate::combat_session::CombatSession;
+use crate::command::Command;
+use crate::event::GameEvent;
 use crate::save::SavedRun;
 use gloam_core::character::Character;
 use gloam_core::event_room::PickKind;
@@ -10,6 +12,7 @@ use gloam_core::run::{Room, Run, RunMode};
 use gloam_core::seed::Seed;
 
 mod entries;
+mod rewards;
 
 /// What the app is showing at the top level.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -312,6 +315,12 @@ impl<C: Fight> Session<C> {
             }
         }
         top
+    }
+
+    /// Do what the player chose and say what happened. The commands of the ancient and
+    /// the spoils are done here; any other gives no events and is left to the caller.
+    pub fn apply(&mut self, cmd: Command) -> Vec<GameEvent> {
+        self.apply_rewards(cmd).unwrap_or_default()
     }
 
     /// Hand the finished fight back to the run.

@@ -21,6 +21,7 @@ use gloam_core::relic::RelicId;
 use gloam_core::run::{Room, RunError};
 use gloam_core::score::{RunRecord, Score, ScoreEntry, best, score_for};
 use gloam_core::seed::Seed;
+use gloam_middle::event::{ClaimKind, GameEvent};
 use ratatui::crossterm::event::{
     Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
@@ -968,19 +969,9 @@ impl App {
 
     // ---- menus ----------------------------------------------------------
 
-    /// Walk away from the spoils. In Quick Play's shop the rare-card choice is an
-    /// offer that is spent once opened, so what is left of it is gone.
-    fn leave_rewards(&mut self) {
-        self.rewards_open = false;
-        self.reward_cards_open = false;
-        if matches!(self.run.room, Some(Room::QuickShop(_))) {
-            self.run.rewards = None;
-        }
-    }
-
     /// Shut the card picker and put the cursor back on the way into it.
     fn close_card_picker(&mut self) {
-        self.reward_cards_open = false;
+        self.session.close_card_picker();
         self.cursor = self
             .entries()
             .iter()
@@ -989,37 +980,28 @@ impl App {
     }
 
     /// Show a claimed reward heading for the deck, the gold or the relics.
-    fn animate_claim(
-        &mut self,
-        choice: Choice,
-        card: Option<CardRef>,
-        gold: Option<i32>,
-        spot: Option<Rect>,
-    ) {
+    fn animate_claim(&mut self, kind: ClaimKind, spot: Option<Rect>) {
         if !self.anim.enabled() {
             return;
         }
-        match choice {
-            Choice::RewardCard(_) => {
-                if let (Some(card), Some(rect)) = (card, spot) {
+        match kind {
+            ClaimKind::Card(card) => {
+                if let Some(rect) = spot {
                     self.anim.fly_to_deck(card, rect);
                 }
             }
-            Choice::Gold | Choice::RewardGoldInstead => {
-                if let Some(g) = gold {
-                    self.anim
-                        .float_at(format!("+{g} gold"), theme::GOLD, Anchor::Gold);
-                }
+            ClaimKind::Gold(g) => {
+                self.anim
+                    .float_at(format!("+{g} gold"), theme::GOLD, Anchor::Gold);
             }
-            Choice::RewardRelic => {
+            ClaimKind::Relic => {
                 self.anim
                     .float_at("New relic", theme::ACCENT, Anchor::Relics);
             }
-            Choice::RewardIncense => {
+            ClaimKind::Incense => {
                 self.anim
                     .float_at("New incense", theme::ACCENT, Anchor::Relics);
             }
-            _ => {}
         }
     }
 
@@ -1047,49 +1029,22 @@ impl App {
         } else {
             None
         };
-        let (claimed_card, claimed_gold) = match (choice, &self.run.rewards) {
-            (Choice::RewardCard(i), Some(rw)) => {
-                (rw.cards.as_ref().and_then(|c| c.get(i)).copied(), None)
-            }
-            (Choice::Gold, Some(rw)) => (None, rw.gold),
-            (Choice::RewardGoldInstead, Some(_)) => {
-                (None, Some(self.run.gold_for_skipping_cards()))
-            }
-            _ => (None, None),
-        };
+        // The ancient's and the spoils' commands are done by the session; the rest below.
+        for event in self.session.apply(choice) {
+            let GameEvent::Claimed { kind, .. } = event;
+            self.animate_claim(kind, claimed_spot);
+        }
         let result: Result<(), RunError> = match choice {
-            Choice::Boon(i) => {
-                let r = self.run.choose_boon(i);
-                // A card choice arrives as rewards.
-                self.rewards_open = self.run.rewards.is_some();
-                r
-            }
-            Choice::Gold => self.run.claim_gold(),
-            Choice::RewardGoldInstead => self.run.claim_gold_instead_of_card(),
-            Choice::RewardCards => {
-                self.reward_cards_open = true;
-                self.cursor = 0;
-                Ok(())
-            }
-            Choice::CloseCards => {
-                self.close_card_picker();
-                Ok(())
-            }
-            Choice::RewardCard(i) => {
-                self.reward_cards_open = false;
-                self.run.claim_card(i)
-            }
-            Choice::RewardIncense => self.run.claim_incense(),
-            Choice::RewardRelic => self.run.claim_relic(),
-            Choice::Proceed => {
-                self.leave_rewards();
-                Ok(())
-            }
-            Choice::ReviewRewards => {
-                self.rewards_open = self.run.rewards.is_some();
-                self.reward_cards_open = false;
-                Ok(())
-            }
+            Choice::Boon(_)
+            | Choice::Gold
+            | Choice::RewardGoldInstead
+            | Choice::RewardCards
+            | Choice::CloseCards
+            | Choice::RewardCard(_)
+            | Choice::RewardIncense
+            | Choice::RewardRelic
+            | Choice::Proceed
+            | Choice::ReviewRewards => Ok(()),
             Choice::RestHeal => self.run.rest_heal().map(|_| ()),
             Choice::RestUpgrade => {
                 self.picking = Some(Pick::RestUpgrade);
@@ -1235,8 +1190,6 @@ impl App {
         };
         if let Err(e) = result {
             self.notice = Some(run_error_text(e).to_string());
-        } else {
-            self.animate_claim(choice, claimed_card, claimed_gold, claimed_spot);
         }
         // Buying keeps you in the shop and keeps your place in the list; the
         // main menu keeps its highlight too.
