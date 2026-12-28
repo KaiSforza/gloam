@@ -1,23 +1,28 @@
 # Cards
 
-64 cards: 8 starters (4 each for the Haunter and the Keeper), 48 you can be offered, 2
-that only exist mid-fight (the Sliver token and the Burn status card) and 6 curses from
-events. Numbers are base values,
-before Strength, Weak, Dexterity and so on.
+110 cards: 13 starters (4 each for the Haunter and the Keeper, 5 for the Witch), 77 you
+can be offered as rewards (29 Haunter, 22 Keeper, 26 Witch), 11 gray cards that come
+from other places (see "Gray cards"), 2 that only exist mid-fight (the Sliver and the
+Acorn Seed), the Burn status card and 6 curses from events. Numbers are base values,
+before Strength, Weak, Dexterity and so on. This page lists the Haunter's and the
+Keeper's cards; the Witch's are in [witch].
 
 Rarity decides how often a card shows up (see [rewards]) and what it costs in a shop
 (common 50, uncommon 75, rare 150). A colored `◆` at the bottom of a card marks it:
 grey common, blue uncommon, gold rare.
 
-| Rarity   | Normal fight | Elite fight | Haunter | Keeper |
-| -------- | ------------ | ----------- | ------- | ------ |
-| Common   | 55%          | 40%         | 11      | 6      |
-| Uncommon | 40%          | 50%         | 9       | 8      |
-| Rare     | 5%           | 10%         | 7       | 4      |
+| Rarity   | Normal fight | Elite fight | Haunter | Keeper | Witch |
+| -------- | ------------ | ----------- | ------- | ------ | ----- |
+| Common   | 55%          | 40%         | 11      | 6      | 10    |
+| Uncommon | 40%          | 50%         | 10      | 9      | 10    |
+| Rare     | 5%           | 10%         | 8       | 7      | 6     |
 
-The rest are never offered. Starter cards are only in your first deck. Special cards
-(the Sliver) only exist when another card makes them. Status cards (Burn) are put in your
-deck by enemies, and Curse cards by events. All of these have no gem.
+These are the cards a fight can offer: 77 in the reward pool (`REWARD_POOL`). The rest
+are never offered. Starter cards are only in your first deck. Special cards (the Sliver)
+only exist when another card makes them. Status cards (Burn) are put in your deck by
+enemies, and Curse cards by events. Gray cards have a rarity too, but it only sets their
+shop price: they are never in a card reward. Starter, special, status and curse cards
+have no gem.
 
 ## Keywords
 
@@ -47,7 +52,7 @@ deck by enemies, and Curse cards by events. All of these have no gem.
 ## The Keeper's starters
 
 The Keeper's starting deck is 5 Singe, 5 Shutter, 1 Kindling and 1 Flare. He is
-playable from the main menu, and has 21 cards of his own to be offered (below).
+playable from the main menu, and has 22 cards of his own to be offered (below).
 Shutter is his only dedicated Block card, so many of his others give a little Block
 too.
 
@@ -152,6 +157,82 @@ too.
 | Cold Rush    | Rare     | 0    | Gain 1 Energy. Draw 2. Exhaust.               |
 | Fleeting Cut | Uncommon | 0    | Deal 7 damage. Ethereal.                      |
 
+## Gray cards
+
+Cards that belong to no character: any character can have them. They are scarce, and
+several bend a rule. A gray card is never in a card reward. See "Where gray cards come
+from" below. Only Temper, Borrowed Hand, Censer, Second Breath and Stolen Hour exhaust.
+
+| Card           | Rarity   | Cost | Type   | Effect                                         |
+| -------------- | -------- | ---- | ------ | ---------------------------------------------- |
+| Blood Price    | Common   | 1    | Attack | Deal 15 damage. Lose 4 HP.                     |
+| Hired Knife    | Common   | 2    | Attack | Deal 18 damage. If this kills, gain 25 gold.   |
+| Temper         | Uncommon | 1    | Skill  | Upgrade all cards in your hand for this fight. |
+|                |          |      |        | Exhaust.                                       |
+| Borrowed Hand  | Uncommon | 1    | Skill  | Take 1 of 3 cards from other characters. Costs |
+|                |          |      |        | 0 this turn. Exhaust.                          |
+| Censer         | Uncommon | 1    | Skill  | Gain a random incense. Needs a free slot.      |
+|                |          |      |        | Exhaust.                                       |
+| Second Breath  | Uncommon | 1    | Skill  | Choose an incense you hold. Burn or throw it,  |
+|                |          |      |        | and keep it. Exhaust.                          |
+| Etching Needle | Uncommon | 1    | Skill  | Choose a card in your hand. It costs 1 less    |
+|                |          |      |        | this fight.                                    |
+| Last Stand     | Rare     | 2    | Power  | Once a fight, an enemy hit that would kill you |
+|                |          |      |        | leaves you at 1 HP.                            |
+| Echo Chamber   | Rare     | 3    | Power  | The first card you play each turn is played    |
+|                |          |      |        | twice.                                         |
+| Still Water    | Rare     | 2    | Power  | You keep your hand at end of turn. Draw 2      |
+|                |          |      |        | fewer each turn.                               |
+| Stolen Hour    | Rare     | 3    | Skill  | Take another turn after this one. The enemies  |
+|                |          |      |        | skip theirs. Exhaust.                          |
+
+The upgrades are in the upgrade table below.
+
+- **Blood Price:** the HP loss is plain loss, as with Guttering: Block does not stop it,
+  and it does not trigger Last Stand.
+- **Hired Knife:** only a kill by this card's own damage pays. The gold is added to the
+  fight's gold on the rewards screen. A lost fight pays nothing.
+- **Temper:** upgrades every card in the hand that can still be upgraded, for this
+  fight only. The deck is not changed.
+- **Borrowed Hand:** three distinct cards from the reward pools of the other characters
+  (never a gray card, and no card that needs Mush unless you are the Witch). The one you
+  pick goes to your hand and costs 0 until the end of this turn. It is gone after the
+  fight. With a full hand it goes to the discard pile, at its usual cost.
+- **Censer:** can't be played while all three incense slots are full.
+- **Second Breath:** played on an enemy. You choose a held incense on a pick screen: a
+  burn takes effect, a throw hits the enemy the card was played on, and the slot keeps
+  the incense. Seedling Incense can't be chosen. It can't be played with no incense.
+- **Etching Needle:** you choose a card in your hand on a pick screen. Its cost drops
+  by 1 (2 upgraded) until the fight ends, and never below 0. Cuts add up. With an empty
+  hand nothing happens.
+- **Last Stand:** guards only enemy hits, after Block and Pewter Rod; it is spent when
+  it saves you. Poison and your own HP loss do not count.
+- **Echo Chamber:** the first card each turn resolves a second time for no Energy
+  (an X card with the same X). Exhaust and discard happen once. It is skipped when the
+  card opens a pick or discard screen, or when its one target is already dead.
+- **Still Water:** you keep the whole hand at end of turn. Ethereal cards still exhaust
+  (unless they also Retain). You draw 2 fewer cards each turn (1 upgraded), never below
+  0. The 10-card hand cap still applies.
+- **Stolen Hour:** at end of turn the enemies do not act: their intents, Block and
+  Poison stay as they are. You get a fresh turn: Block resets, Energy is refilled, a new
+  hand is drawn, and start-of-turn relics and Powers run. Your own Weak, Vulnerable and
+  Frail tick once. Two copies played in one turn still give one extra turn. A fight
+  won on the extra turn rewards once.
+
+### Where gray cards come from
+
+Never from combat rewards. They come from:
+
+- the gray row of a [shop][map] (two cards, 75 / 110 / 225 by rarity; see "Shop");
+- Pedlar's Coin, Grave-robber's Hook and Haggler's Lamp (see [relics]), and Bone Chime,
+  which puts one in your hand for a fight only;
+- four [events][event]: The Tinker's Cart, The Lost and Found, The Stranger's Ledger and
+  The Auction.
+
+Gray cards are never offered by combat rewards, Lucky Folio, Dust Mote, Talon, Mantle
+or Sigil Incense, Quick Play, event transforms or the Ancient's card choice. The library
+lists them, under "Neutral".
+
 ## Status cards
 
 Junk that enemies put in your deck. They never appear as rewards, can't be upgraded and
@@ -199,51 +280,63 @@ Energized and Drained show with your other statuses.
 At a rest site you can **upgrade a card** instead of resting. Each
 card can be upgraded once, for the rest of the run. An upgrade is a modest bump: a few
 points, one more stack, or a lower cost. It never changes what the card is, and its
-keywords (Retain, ...) stay; a few upgrades drop Exhaust. Upgraded cards show a green name with a `+`.
+keywords (Retain, ...) stay; a few upgrades drop Exhaust. Upgraded cards show a green
+name with a `+`.
 
-| Card         | Before                         | After                          |
-| ------------ | ------------------------------ | ------------------------------ |
-| Singe        | Deal 6 damage.                 | Deal 8 damage.                 |
-| Shutter      | Gain 5 Block.                  | Gain 8 Block.                  |
-| Kindling     | Draw 1.                        | Draw 2.                        |
-| Flare        | Deal 4 damage.                 | Deal 6 damage.                 |
-| Cut          | Deal 6 damage.                 | Deal 8 damage.                 |
-| Shroud       | Gain 5 Block.                  | Gain 8 Block.                  |
-| Fade         | Gain 7 Block.                  | Gain 10 Block.                 |
-| Sting        | Deal 3 damage. Apply 1 Weak.   | Deal 4 damage. Apply 2 Weak.   |
-| Venom Kiss   | Apply 5 Poison.                | Apply 7 Poison.                |
-| Flurry       | Deal 3 damage 3 times.         | Deal 4 damage 3 times.         |
-| Gale         | Deal 4 damage to ALL enemies.  | Deal 6 damage to ALL enemies.  |
-| Siphon       | Exhaust.                       | No longer exhausts.            |
-| Creeping Rot | Apply 4 Poison.                | Apply 6 Poison.                |
-| Septic Cut   | Deal 4 damage. Apply 3 Poison. | Deal 5 damage. Apply 4 Poison. |
-| Curdle       | Costs 2.                       | Costs 1.                       |
-| Wither       | Costs 2.                       | Costs 1.                       |
-| Plague Cloud | Apply 3 Poison to ALL.         | Apply 4 Poison to ALL.         |
-| Miasma       | Costs 1.                       | Costs 0.                       |
-| Fangs        | Costs 1.                       | Costs 0.                       |
-| Skitter      | Deal 2 damage 2 times.         | Deal 3 damage 2 times.         |
-| Needle Storm | Deal 3 damage 2 times to ALL.  | Deal 4 damage 2 times to ALL.  |
-| Sliver Storm | Exhaust.                       | No longer exhausts.            |
-| Sliver       | Deal 4 damage.                 | Deal 6 damage.                 |
-| Shuffle Step | Draw 2.                        | Draw 3.                        |
-| Lost Lullaby | Gain 6 Block.                  | Gain 9 Block.                  |
-| Deep Sleep   | Gain 12 Block.                 | Gain 15 Block.                 |
-| Wild Dash    | Costs 1.                       | Costs 0.                       |
-| Grudge       | 3 damage per discard.          | 4 damage per discard.          |
-| Dusk Cloak   | Turn end: 3 Block.             | Turn end: 4 Block.             |
-| Slink        | Gain 8 Block.                  | Gain 11 Block.                 |
-| Slipstream   | Gain 4 Block.                  | Gain 6 Block.                  |
-| Swift Shadow | Gain 2 Dexterity.              | Gain 3 Dexterity.              |
-| Dread Gaze   | 1 Weak, 1 Vulnerable to ALL.   | 2 Weak, 2 Vulnerable to ALL.   |
-| Cold Rush    | Draw 2.                        | Draw 3.                        |
-| Ambush       | Deal 8 damage.                 | Deal 11 damage.                |
-| Fleeting Cut | Deal 7 damage.                 | Deal 10 damage.                |
-| Bank Coals   | Gain 2 Energized.              | Gain 3 Energized.              |
-| Pyre         | Exhaust.                       | No longer exhausts.            |
-| Bramble Veil | Gain 5 Block.                  | Gain 7 Block.                  |
-| Briar Hide   | Gain 3 Thorns.                 | Gain 4 Thorns.                 |
-| Barbed Wick  | Gain 4 Block.                  | Gain 6 Block.                  |
+| Card           | Before                         | After                          |
+| -------------- | ------------------------------ | ------------------------------ |
+| Singe          | Deal 6 damage.                 | Deal 8 damage.                 |
+| Shutter        | Gain 5 Block.                  | Gain 8 Block.                  |
+| Kindling       | Draw 1.                        | Draw 2.                        |
+| Flare          | Deal 4 damage.                 | Deal 6 damage.                 |
+| Cut            | Deal 6 damage.                 | Deal 8 damage.                 |
+| Shroud         | Gain 5 Block.                  | Gain 8 Block.                  |
+| Fade           | Gain 7 Block.                  | Gain 10 Block.                 |
+| Sting          | Deal 3 damage. Apply 1 Weak.   | Deal 4 damage. Apply 2 Weak.   |
+| Venom Kiss     | Apply 5 Poison.                | Apply 7 Poison.                |
+| Flurry         | Deal 3 damage 3 times.         | Deal 4 damage 3 times.         |
+| Gale           | Deal 4 damage to ALL enemies.  | Deal 6 damage to ALL enemies.  |
+| Siphon         | Exhaust.                       | No longer exhausts.            |
+| Creeping Rot   | Apply 4 Poison.                | Apply 6 Poison.                |
+| Septic Cut     | Deal 4 damage. Apply 3 Poison. | Deal 5 damage. Apply 4 Poison. |
+| Curdle         | Costs 2.                       | Costs 1.                       |
+| Wither         | Costs 2.                       | Costs 1.                       |
+| Plague Cloud   | Apply 3 Poison to ALL.         | Apply 4 Poison to ALL.         |
+| Miasma         | Costs 1.                       | Costs 0.                       |
+| Fangs          | Costs 1.                       | Costs 0.                       |
+| Skitter        | Deal 2 damage 2 times.         | Deal 3 damage 2 times.         |
+| Needle Storm   | Deal 3 damage 2 times to ALL.  | Deal 4 damage 2 times to ALL.  |
+| Sliver Storm   | Exhaust.                       | No longer exhausts.            |
+| Sliver         | Deal 4 damage.                 | Deal 6 damage.                 |
+| Shuffle Step   | Draw 2.                        | Draw 3.                        |
+| Lost Lullaby   | Gain 6 Block.                  | Gain 9 Block.                  |
+| Deep Sleep     | Gain 12 Block.                 | Gain 15 Block.                 |
+| Wild Dash      | Costs 1.                       | Costs 0.                       |
+| Grudge         | 3 damage per discard.          | 4 damage per discard.          |
+| Dusk Cloak     | Turn end: 3 Block.             | Turn end: 4 Block.             |
+| Slink          | Gain 8 Block.                  | Gain 11 Block.                 |
+| Slipstream     | Gain 4 Block.                  | Gain 6 Block.                  |
+| Swift Shadow   | Gain 2 Dexterity.              | Gain 3 Dexterity.              |
+| Dread Gaze     | 1 Weak, 1 Vulnerable to ALL.   | 2 Weak, 2 Vulnerable to ALL.   |
+| Cold Rush      | Draw 2.                        | Draw 3.                        |
+| Ambush         | Deal 8 damage.                 | Deal 11 damage.                |
+| Fleeting Cut   | Deal 7 damage.                 | Deal 10 damage.                |
+| Bank Coals     | Gain 2 Energized.              | Gain 3 Energized.              |
+| Pyre           | Exhaust.                       | No longer exhausts.            |
+| Bramble Veil   | Gain 5 Block.                  | Gain 7 Block.                  |
+| Briar Hide     | Gain 3 Thorns.                 | Gain 4 Thorns.                 |
+| Barbed Wick    | Gain 4 Block.                  | Gain 6 Block.                  |
+| Blood Price    | Deal 15 damage.                | Deal 20 damage.                |
+| Hired Knife    | Deal 18 damage, 25 gold.       | Deal 24 damage, 35 gold.       |
+| Temper         | Costs 1.                       | Costs 0.                       |
+| Borrowed Hand  | Costs 1.                       | Costs 0.                       |
+| Censer         | Costs 1.                       | Costs 0.                       |
+| Second Breath  | Costs 1.                       | Costs 0.                       |
+| Etching Needle | 1 less this fight.             | 2 less this fight.             |
+| Last Stand     | Costs 2.                       | Costs 1.                       |
+| Echo Chamber   | Costs 3.                       | Costs 2.                       |
+| Still Water    | Draw 2 fewer each turn.        | Draw 1 fewer each turn.        |
+| Stolen Hour    | Costs 3.                       | Costs 2.                       |
 
 Only the changed part is listed; everything else on the card stays the same. Sting is the
 example from the design: Weak lasts 2 turns instead of 1, and it hits for 1 more.
@@ -259,3 +352,6 @@ The explanations live in `crates/core/src/keyword.rs`.
 
 [rewards]: design.md
 [event]: events.md
+[map]: map.md
+[relics]: relics.md
+[witch]: witch.md

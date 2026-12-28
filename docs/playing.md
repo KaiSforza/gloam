@@ -136,9 +136,9 @@ the mouse, clickable or not, and the way to it from where you stand lights up.
 `p` shows what is in
 this fight's draw, discard and exhaust piles. They are different things, so they have
 different keys. `c` (or the Log button, top right) opens the combat log, which is hidden
-otherwise: everything said this fight (the last 1000
-lines), newest at the bottom. Up/Down, PgUp/PgDn or the wheel scroll back, Home goes to the
-oldest line and End to the newest. Esc, `c` or a click closes it.
+otherwise: everything said this fight (the last 1000 lines), newest at the bottom.
+Up/Down, PgUp/PgDn or the wheel scroll back, Home goes to the oldest line and End to the
+newest. Esc, `c` or a click closes it.
 
 Both are grids of cards, like the library: arrows or the mouse move, the highlighted
 card is explained beside the grid, every card is shown (five Cuts are five cards), `u`
@@ -163,19 +163,19 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
   each card: its name and the top of its picture. The card you point at (or pick with a
   key) is lifted out whole, in front of the others; its neighbours show most of the
   card, then the picture and a line of text, then less. Move the mouse off the cards
-  and the whole hand rests again; a key brings the selected card back up. While you aim, the hand
-  lowers a level so the enemies stay in view. Rest the mouse on a card and its
-  explanation appears beside it. A hand of four or fewer cards does not overlap; more cards
-  overlap more, to three columns at ten, and the cards open up around the one you point at
-  so they overlap least there.
+  and the whole hand rests again; a key brings the selected card back up. While you
+  aim, the hand lowers a level so the enemies stay in view. Rest the mouse on a card and
+  its explanation appears beside it. A hand of four or fewer cards does not overlap; more
+  cards overlap more, to three columns at ten, and the cards open up around the one you
+  point at so they overlap least there.
 - **The controls row** is the row above the hand: Draw and Energy at the left, Exhaust,
   Discard and End Turn at the right. They are small boxes with round corners and no
   words, just an icon and a count (energy is `2/3`, and dims when none is left); rest
   the mouse on one to read what it is. Exhaust only appears once a card has been
-  exhausted this fight. The aiming and discarding message is a small window above the enemies, clear of
-  the hand and the controls. A lifted card covers the controls under it while you point at
-  it. The deck count is top right next to the options gear, and the turn is in the top
-  bar during a fight. Cards fly between them.
+  exhausted this fight. The aiming and discarding message is a small window above the
+  enemies, clear of the hand and the controls. A lifted card covers the controls under
+  it while you point at it. The deck count is top right next to the options gear, and
+  the turn is in the top bar during a fight. Cards fly between them.
 - **Keys** are not written on the combat screen. The options menu (`o`, `?` or the
   gear) lists them.
 - **Relics:** the top bar shows one icon per relic. Rest the mouse on one to read it.
@@ -229,6 +229,12 @@ Ctrl-C while it is open quits straight away.
   DISCARD window appears above the enemies and your hand gets red frames, so a click
   there can't be mistaken for playing a card. While aiming, a yellow AIMING window shows,
   the hand lowers and the cards you are not aiming are dimmed.
+- **Pick screens.** Some [gray cards][cards] stop the fight until you choose: Etching
+  Needle (click or Enter on a card in your hand; a PICK banner shows), Second Breath
+  (pick one of your incense slots with its key or a click) and Borrowed Hand (the usual
+  choose-1-of-3 cards). While one is open you can't end the turn, and Esc does nothing.
+  Outside a fight, Heirloom Locket opens the deck picker by itself when you take it, and
+  has no Back button: you must pick a card.
 
 ## A run
 
@@ -247,7 +253,7 @@ Ctrl-C while it is open quits straight away.
    continuing to the map.
 4. Rest sites heal 35% of max HP or **upgrade a card** (once per card, see [cards]).
    Every path has a rest site halfway up, and one before the boss. Shops sell cards,
-   relics and card removal.
+   a row of gray cards, relics and card removal.
 
 **Leaving a shop or rest site isn't final either.** Once you leave one without using
 it up, the map offers "[r] go back in" and you find it as you left it (a shop keeps what
@@ -261,7 +267,8 @@ back. They are only lost when you enter the next room.
 
 - **Animations** move cards, numbers and enemies; see [animations]. Any key skips them.
 - **All art is placeholder**, drawn with box-drawing and block characters.
-- **33 cards exist** (see [cards]); more are planned, plus curses.
+- **110 cards exist** (see [cards]), including 11 gray cards that only shops, some
+  relics and events give.
 - Bosses offer 90–110 gold and a choice of three rare cards. Enter the next act to
   heal fully and choose one of the ancient's [relics].
 - Gold has no use outside shops. There are no random events or potions.

@@ -12,13 +12,14 @@ Built: see [incense]. Still open:
 
 ## Gray cards
 
-Cards that belong to no character. Things that don't fit one class: good draw, odd
-powers, attacks with a special effect. They should be in shops and come from some events,
-and be fairly rare, so they can be strong. Open questions:
+Built: 11 cards, a shop row, six Ancient relics and four events (see [cards]). Open
+questions:
 
-- How rare: a slot in the shop, a small chance on a card reward, or events only?
+- How rare: they come only from shops, relics and events. Should there be a small chance
+  on a card reward too?
 - A third colour in the card pool and the library, and a "no character" filter.
-- Which ones are too strong for a starter deck but fine as a late find?
+- Which ones are too strong for a starter deck but fine as a late find? None of the
+  numbers have been balanced.
 
 Saved from the gray card design, not built:
 
@@ -26,6 +27,24 @@ Saved from the gray card design, not built:
   more uses in a fight.
 - A run-long Debt: an event that gives gold now and puts a Debt curse in the deck. It
   would be an event option, not a card. See [The Salesman](#the-salesman-wip-name).
+
+## Crate split
+
+An idea, not built. Today `gloam-core` holds the rules and `gloam` (the `tui` crate)
+holds the screens and the text harness. A cleaner split, with arrows meaning "depends
+on":
+
+    harness <- {gui, tui} <- middle <- core
+
+- **core:** rules, data and the run, with no I/O.
+- **middle:** what every front end shares: the app state, views as data, input as
+  commands and the save and replay code.
+- **gui, tui:** two front ends that only draw and read keys or the mouse.
+- **harness:** a headless backend that drives `middle` with no screen, so it can run
+  many games at once for balance work.
+
+Open: where `App` and the `Screen` types would live, and how much of the layout code
+the two front ends can share.
 
 ## New characters
 
@@ -56,13 +75,15 @@ that never fires (the fight ends) is a loss or a freebie.
 
 ## More Witch cards (saved)
 
-Left over from the first batch (Deep Roots, Needle Rot, Pustule and Moss Shield are built):
+Left over from the first batch (Deep Roots, Needle Rot, Pustule and Moss Shield are
+built):
 
 - **Spore Bloom** (Power, 1): whenever you apply Spore, Grow 1, at most once a card. Links
   her Spore cards to Mush's HP.
 - **Mycelial Mat** (Power, 2): at the start of your turn, Grow 2.
 - **Rotting Gaze** (Skill, 1): apply 3 Spore and 1 Weak, draw 1. Judged a bit much.
-- **Spore Tide** (Skill, 1, Exhaust): double the Spore on an enemy, a "Curdle" for the Witch.
+- **Spore Tide** (Skill, 1, Exhaust): double the Spore on an enemy, a "Curdle" for the
+  Witch.
 
 ## The combat screen
 

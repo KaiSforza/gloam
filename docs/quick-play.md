@@ -70,7 +70,21 @@ Rules worth knowing:
 
 Gold is not given or used in Quick Play. Fights offer a card (and a relic for elites),
 never gold; the status bar, the spoils, the harness header and the result do not show
-it. A relic that pays gold may still add to a hidden total that nothing can spend.
+it. The Ancient does not offer Oil Purse, Merchant's Lamp or Tithe Chest here. A relic
+that pays gold from another source (Gilded Tooth) may still add to a hidden total that
+nothing can spend.
+
+## Gray cards
+
+Quick Play has no [gray cards][cards] and no gray relics. They are not in the card pool
+or the free shop, and the Ancient never offers Pedlar's Coin, Haggler's Lamp,
+Grave-robber's Hook, Bone Chime, Pressed Posy or Heirloom Locket. The Ancient's other
+offers are the same as in a normal run.
+
+## The Ancient
+
+Each Ancient heals you to full HP at the start of an act, before you choose, as in a
+normal run. The deck, relics and incense carry over from one act to the next.
 
 ## Records
 
@@ -95,4 +109,5 @@ the column with every old run as `normal`). The run history marks it with a "Qui
 - The enemies, easy floors and bosses are the normal run's (`EASY_FLOORS` and the act
   pools in `crates/core/src/encounter/`).
 
+[cards]: cards.md
 [harness]: harness.md

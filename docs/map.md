@@ -84,11 +84,19 @@ Choose one. **(review)**
 | ------------ | ---------------------- | ------------------------------------------- |
 | Cards        | Up to 5, distinct      | 50 / 75 / 150 by rarity, 20% either way     |
 | Relics       | 2, distinct, not owned | Common 150, uncommon 250, rare 300, 20% too |
+| Gray cards   | 2, distinct            | 75 / 110 / 225 by rarity, 20% either way    |
 | Card removal | 1 per shop             | 75, plus 25 for each removal earlier in run |
 
 Every card and relic price is rolled for the shop: its usual price give or take 20%, in
 steps of 5. An upgraded card costs the same as a plain one. One of the five cards, picked
 at random, is marked down by half; it shows SALE and the old price struck through.
+
+The gray row is a second row of small cards, below the cards and next to the incense.
+These are [gray cards][cards], from no character's pool. They are never marked down by
+SALE and never offered upgraded. The row is rolled last, so the rest of a shop is the
+same as it was before gray cards existed. With **Haggler's Lamp** a shop has 4 gray
+cards, and each costs 40% less than its rolled price (rounded to 5). Buy one with Enter
+or a click, or `buy gray N` in the [harness][harness].
 
 ### The shop screen
 
@@ -110,7 +118,6 @@ its price), a crossed-out box for card removal, and a wonky cash register.
 Each card in a shop or card reward has a 25% chance of being offered already upgraded.
 
 Relics use the same rarity weights as elite drops (common 50, uncommon 33, rare 17).
-Only 4 non-starter cards exist, so shops currently stock at most 4 cards. **(review)**
 
 ## Not built yet
 
@@ -118,4 +125,6 @@ Only 4 non-starter cards exist, so shops currently stock at most 4 cards. **(rev
   `Run` only tracks the room, and the caller picks the fight.
 - Treasure rooms. More events (see [events]).
 
+[cards]: cards.md
 [events]: events.md
+[harness]: harness.md

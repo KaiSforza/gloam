@@ -45,39 +45,52 @@ once will overwrite each other.
 
 Numbers start at 1, as listed on screen.
 
-| Command          | Where         | Does                                                |
-| ---------------- | ------------- | --------------------------------------------------- |
-| `choose N`       | most screens  | Take option N: the ancient, rewards, shops, rests,  |
-|                  |               | events, choosing a card to upgrade or remove, the   |
-|                  |               | end of an act or a run.                             |
-| `choose N`       | Quick Play    | Toggle card N of the pool (up to 3), or take offer  |
-|                  | pool, shop    | N of the free shop. See [Quick Play][qp].           |
-| `choose done`    | Quick Play    | Confirm the pool (0 to 3 cards) and set out.        |
-|                  | pool          |                                                     |
-| `choose N`       | fight, when   | Take card N (1 to 3) of the three an incense offers |
-|                  | an incense    | (Talon, Mantle, Sigil). Nothing else works until.   |
-|                  | offers 3      |                                                     |
-| `node N`         | map           | Walk to node N of the ones you can reach.           |
-| `play H [T]`     | fight         | Play hand card H, on enemy T when it needs a target |
-|                  |               | (T may be left out when one enemy is alive).        |
-| `discard H`      | fight         | Discard card H when asked to (same as play).        |
-| `end`            | fight         | End your turn. The enemies then act.                |
-| `continue`       | fight         | Leave a fight that is won (or lost).                |
-| `burn S`         | fight         | Burn the incense in slot S (1 to 3).                |
-| `throw S [T]`    | fight         | Throw slot S at enemy T (T may be left out when one |
-|                  |               | enemy is alive; Seedling needs none).               |
-| `drop S`         | any but the   | Discard the incense in slot S, unused.              |
-|                  | enemies' turn |                                                     |
-| `deck`, `relics` | any           | Look only: the deck, or the relics with their text. |
-| `incense`        | any           | Look only: the three slots and what they do.        |
-| `piles`          | fight         | Look only: draw (sorted, not in order), discard,    |
-|                  |               | exhausted.                                          |
-| `map`            | any           | Look only: every floor of the map and where you     |
-|                  |               | are.                                                |
-| `log [N]`        | fight         | Look only: the last N lines of the fight log.       |
+| Command          | Where          | Does                                                 |
+| ---------------- | -------------- | ---------------------------------------------------- |
+| `choose N`       | most screens   | Take option N: the ancient, rewards, shops, rests,   |
+|                  |                | events, choosing a card to upgrade or remove, the    |
+|                  |                | end of an act or a run.                              |
+| `choose N`       | Quick Play     | Toggle card N of the pool (up to 3), or take offer   |
+|                  | pool, shop     | N of the free shop. See [Quick Play][qp].            |
+| `choose done`    | Quick Play     | Confirm the pool (0 to 3 cards) and set out.         |
+|                  | pool           |                                                      |
+| `choose N`       | fight, when    | Take card N (1 to 3) of the three an incense offers  |
+|                  | an incense     | (Talon, Mantle, Sigil). Nothing else works until.    |
+|                  | offers 3       |                                                      |
+| `buy gray N`     | shop           | Buy gray card N of the shop's gray row (the same as  |
+|                  |                | `choose` on its line).                               |
+| `pick H`         | fight, Etching | Choose hand card H when Etching Needle asks. Other   |
+|                  | Needle         | commands are refused until you do.                   |
+| `pick S`         | fight, Second  | Choose incense slot S when Second Breath asks. Other |
+|                  | Breath         | commands are refused until you do.                   |
+| `node N`         | map            | Walk to node N of the ones you can reach.            |
+| `play H [T]`     | fight          | Play hand card H, on enemy T when it needs a target  |
+|                  |                | (T may be left out when one enemy is alive).         |
+| `discard H`      | fight          | Discard card H when asked to (same as play).         |
+| `end`            | fight          | End your turn. The enemies then act.                 |
+| `continue`       | fight          | Leave a fight that is won (or lost).                 |
+| `burn S`         | fight          | Burn the incense in slot S (1 to 3).                 |
+| `throw S [T]`    | fight          | Throw slot S at enemy T (T may be left out when one  |
+|                  |                | enemy is alive; Seedling needs none).                |
+| `drop S`         | any but the    | Discard the incense in slot S, unused.               |
+|                  | enemies' turn  |                                                      |
+| `deck`, `relics` | any            | Look only: the deck, or the relics with their text.  |
+| `incense`        | any            | Look only: the three slots and what they do.         |
+| `piles`          | fight          | Look only: draw (sorted, not in order), discard,     |
+|                  |                | exhausted.                                           |
+| `map`            | any            | Look only: every floor of the map and where you      |
+|                  |                | are.                                                 |
+| `log [N]`        | fight          | Look only: the last N lines of the fight log.        |
 
 Choosing a card to upgrade shows the card and what it becomes first; choose it again to
 confirm, exactly as in the game. Looking commands are not kept in the file.
+
+Some gray cards open a pick screen mid-fight. Borrowed Hand offers 3 cards: take one
+with `choose N`, as with an incense offer. Etching Needle asks for a hand card
+(`pick H`) and Second Breath for an incense slot (`pick S`; an empty slot is refused,
+and so is Seedling Incense). `pick` with nothing to pick says so. Heirloom Locket's deck
+picker ("Make which card Innate?") and the gray choices from relics and events work
+with `choose N`.
 
 ## What it prints
 
@@ -99,8 +112,8 @@ When the run is over a `RESULT` line is printed: one line of JSON with the outco
 (`won`, `lost` or `ongoing`), seed, character, act, HP, gold, deck and relic counts,
 rooms, enemies, elites and bosses beaten, the score and the number of commands. It is
 the line to collect when running many games. In a fight, `hp` is the fight's HP, and a
-fight you have lost already reads `lost`, before you press `continue`. The score leaves out the speed bonus, since
-no clock runs here.
+fight you have lost already reads `lost`, before you press `continue`. The score leaves
+out the speed bonus, since no clock runs here.
 
 ## Limits
 
