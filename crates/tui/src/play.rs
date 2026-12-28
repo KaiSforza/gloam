@@ -14,16 +14,17 @@
 //! - incense, any time but the enemies' turn: `drop S`;
 //! - looking only: `deck`, `relics`, `incense`, `piles`, `map`, `log [N]`, `help`.
 
-use crate::app::{App, Entry, Mode, Preview, Screen};
+use crate::app::{App, Mode, Preview, Screen};
 use crate::combat_ui::{CombatUi, enemy_label};
-use gloam_core::card::{CardKind, CardRef, CardTarget, Segment};
+use gloam_core::card::{CardRef, CardTarget};
 use gloam_core::character::Character;
-use gloam_core::combat::{Phase, PickPurpose};
-use gloam_core::enemy::Enemy;
+use gloam_core::combat::Phase;
 use gloam_core::incense::{IncenseId, SLOTS};
-use gloam_core::map::NodeId;
 use gloam_core::seed::Seed;
-use gloam_core::status::Statuses;
+use gloam_middle::play_text::{
+    EntryFacts, INNATE_HINT, MENU_DO, card_line, combat_text, enemy_text, entry_line, header,
+    incense_text, map_choices, map_text, numbers, pick_card_hint,
+};
 use ratatui::crossterm::event::{Event, KeyCode, KeyEvent, KeyModifiers};
 use serde::{Deserialize, Serialize};
 
@@ -387,7 +388,7 @@ impl Game {
             .enumerate()
             .filter(|(_, e)| e.is_alive())
             .map(|(i, e)| {
-                let line = enemy_text(ui, i, e);
+                let line = enemy_text(&ui.combat, i, e);
                 let next = line.split("next: ").last().unwrap_or_default().to_string();
                 let it = ui.combat.intent(i);
                 let shape = IntentShape {
@@ -703,8 +704,8 @@ impl Game {
                 ]
                 .join("\n")
             }
-            "map" => map_text(app),
-            "incense" => incense_text(app),
+            "map" => map_text(&app.run, &app.available_nodes()),
+            "incense" => incense_text(&app.incense_held()),
             "log" => {
                 let n = words.next().and_then(|w| w.parse().ok()).unwrap_or(20);
                 match app.combat.as_ref() {
@@ -724,10 +725,25 @@ impl Game {
     /// Everything a player would see, as text, plus what they can do.
     pub fn view(&self) -> String {
         let app = &self.app;
-        let mut out = vec![header(app)];
+        // In a fight the HP that counts is the fight's, which the run only learns at its end.
+        let fight_hp = match (app.screen(), app.combat.as_ref()) {
+            (Screen::Combat, Some(ui)) => Some(ui.combat.player.hp),
+            _ => None,
+        };
+        let mut out = vec![header(
+            &format!("{:?}", app.screen()),
+            &app.run,
+            fight_hp,
+            &app.incense_held(),
+        )];
         match app.screen() {
-            Screen::Combat => out.extend(combat_text(app.combat.as_ref().expect("in a fight"))),
-            Screen::Map => out.extend(map_choices(app)),
+            Screen::Combat => {
+                let ui = app.combat.as_ref().expect("in a fight");
+                out.extend(combat_text(&ui.combat, ui.encounter.name(), |i| {
+                    ui.card_segments(i)
+                }))
+            }
+            Screen::Map => out.extend(map_choices(&app.run, &app.available_nodes())),
             _ if self.is_over() => out.push(self.result()),
             _ => out.extend(entry_text(app)),
         }
@@ -784,405 +800,6 @@ impl Game {
     }
 }
 
-/// The three incense slots, as they are numbered for `burn`, `throw` and `drop`.
-fn incense_text(app: &App) -> String {
-    let lines: Vec<String> = app
-        .incense_held()
-        .iter()
-        .enumerate()
-        .map(|(i, slot)| match slot {
-            Some(id) => format!(" {}. {}: {}", i + 1, id.name(), id.description()),
-            None => format!(" {}. (empty)", i + 1),
-        })
-        .collect();
-    format!("Incense:\n{}", lines.join("\n"))
-}
-
-fn numbers(living: &[usize]) -> String {
-    living
-        .iter()
-        .map(|i| (i + 1).to_string())
-        .collect::<Vec<_>>()
-        .join(", ")
-}
-
-fn header(app: &App) -> String {
-    let run = &app.run;
-    let floor = run
-        .position
-        .map(|id| format!(" floor {}", run.map.node(id).floor + 1))
-        .unwrap_or_default();
-    let relics: Vec<&str> = run.relics.iter().map(|r| r.name()).collect();
-    // In a fight the HP that counts is the fight''s, which the run only learns at its end.
-    let hp = match (app.screen(), app.combat.as_ref()) {
-        (Screen::Combat, Some(ui)) => ui.combat.player.hp.max(0),
-        _ => run.hp,
-    };
-    let incense: Vec<String> = app
-        .incense_held()
-        .iter()
-        .map(|slot| slot.map_or("-".to_string(), |id| id.name().to_string()))
-        .collect();
-    // Gold is not given or used in Quick Play.
-    let gold = if run.mode == gloam_core::run::RunMode::Quick {
-        String::new()
-    } else {
-        format!(" · {} gold", run.gold)
-    };
-    format!(
-        "== {:?}  {} · seed {} · act {}{floor} · HP {}/{}{gold} · {} cards · relics: {} · incense: [{}]",
-        app.screen(),
-        run.character.name(),
-        run.seed,
-        run.act,
-        hp,
-        run.max_hp,
-        run.deck.len(),
-        if relics.is_empty() {
-            "none".to_string()
-        } else {
-            relics.join(", ")
-        },
-        incense.join(" | ")
-    )
-}
-
-fn plain(segments: &[Segment]) -> String {
-    segments
-        .iter()
-        .map(|s| match s {
-            Segment::Text(t) | Segment::Keyword(_, t) => t.clone(),
-            Segment::Number { shown, .. } => shown.to_string(),
-        })
-        .collect()
-}
-
-fn kind_word(kind: CardKind) -> &'static str {
-    match kind {
-        CardKind::Attack => "attack",
-        CardKind::Skill => "skill",
-        CardKind::Power => "power",
-        _ => "other",
-    }
-}
-
-/// "Cut [1] attack: Deal 6 damage."
-fn card_line(card: &CardRef) -> String {
-    let def = card.def();
-    format!(
-        "{} [{}] {}: {}",
-        def.display_name(),
-        def.cost_label(),
-        kind_word(def.kind),
-        def.description()
-    )
-}
-
-fn statuses_text(s: &Statuses) -> String {
-    let all: Vec<String> = s
-        .iter()
-        .map(|(st, n)| {
-            if st.counted() {
-                format!("{} {n}", st.name_at(n))
-            } else {
-                st.name().to_string()
-            }
-        })
-        .collect();
-    if all.is_empty() {
-        String::new()
-    } else {
-        format!("  [{}]", all.join(", "))
-    }
-}
-
-fn enemy_text(ui: &CombatUi, i: usize, e: &Enemy) -> String {
-    let c = &ui.combat;
-    let mut intent = vec![e.intent.name().to_string()];
-    let it = c.intent(i);
-    if let Some((dmg, hits)) = it.attack {
-        intent.push(if hits > 1 {
-            format!("attacks {dmg}x{hits}")
-        } else {
-            format!("attacks {dmg}")
-        });
-    }
-    // What the move puts on you and on itself, so a Thorns or a Strength is not a surprise.
-    let (mut shield, mut puts, mut gains) = (0, Vec::new(), Vec::new());
-    for effect in e.intent.effects() {
-        match effect {
-            gloam_core::effect::Effect::Block(n) => shield += n,
-            gloam_core::effect::Effect::Apply { status, amount } => {
-                puts.push(format!("{amount:+} {}", status.name()))
-            }
-            gloam_core::effect::Effect::AddToDiscard { card, count } => {
-                puts.push(format!("{count} {} into your discard", card.def().name))
-            }
-            gloam_core::effect::Effect::ApplySelf { status, amount } => {
-                gains.push(format!("{amount:+} {}", status.name()))
-            }
-            gloam_core::effect::Effect::ApplyAllies { status, amount } => {
-                gains.push(format!("{amount:+} {} to the others", status.name()))
-            }
-            _ => {}
-        }
-    }
-    let with = |word: &str, list: &[String]| {
-        if list.is_empty() {
-            word.to_string()
-        } else {
-            format!("{word} ({})", list.join(", "))
-        }
-    };
-    for (on, word) in [
-        (
-            it.block,
-            if shield > 0 {
-                format!("blocks {shield}")
-            } else {
-                "blocks".to_string()
-            },
-        ),
-        (it.debuff, with("debuffs you", &puts)),
-        (it.buff, with("buffs itself", &gains)),
-        (it.steal, "steals a card".to_string()),
-        (it.summon, "summons".to_string()),
-    ] {
-        if on {
-            intent.push(word.to_string());
-        }
-    }
-    format!(
-        " {}. {}  HP {}/{}{}{}  next: {}",
-        i + 1,
-        enemy_label(c, i),
-        e.hp,
-        e.max_hp,
-        if e.block > 0 {
-            format!("  Block {}", e.block)
-        } else {
-            String::new()
-        },
-        statuses_text(&e.statuses),
-        if e.statuses.get(gloam_core::status::Status::Stunned) > 0 {
-            "does nothing this turn (Stunned)".to_string()
-        } else {
-            intent.join(" · ")
-        }
-    )
-}
-
-fn combat_text(ui: &CombatUi) -> Vec<String> {
-    let c = &ui.combat;
-    let p = &c.player;
-    let mut out = vec![format!("{} (turn {})", ui.encounter.name(), c.turn)];
-    out.push(format!(
-        "You: HP {}/{}  Block {}  Energy {}{}",
-        p.hp,
-        p.max_hp,
-        p.block,
-        p.energy,
-        statuses_text(&p.statuses)
-    ));
-    if let Some(mush) = c.mush() {
-        out.push(format!("Mush: HP {}/{}", mush.hp, mush.max_hp));
-    }
-    out.push("Enemies:".into());
-    for (i, e) in c.enemies.iter().enumerate().filter(|(_, e)| e.is_alive()) {
-        out.push(enemy_text(ui, i, e));
-    }
-    out.push("Hand:".into());
-    for (i, card) in c.hand.iter().enumerate() {
-        let def = card.def();
-        let cost = if def.x_cost || def.unplayable {
-            def.cost_label()
-        } else {
-            c.cost_of(card).to_string()
-        };
-        let mut flags = Vec::new();
-        if def.target == CardTarget::Enemy {
-            flags.push("target");
-        }
-        if matches!(c.phase, Phase::PlayerTurn) && !c.can_play(i) {
-            flags.push("can't play");
-        }
-        // What an attack would really do to each living enemy (their Spore and Vulnerable
-        // counted), since the card text cannot know which one you will aim at.
-        let mut vs = String::new();
-        if def.target == CardTarget::Enemy {
-            let each: Vec<String> = c
-                .living_enemies()
-                .into_iter()
-                .filter_map(|e| {
-                    let (shown, _, hits) = c.card_damage_preview(&def, e)?;
-                    let times = if hits > 1 {
-                        format!("x{hits}")
-                    } else {
-                        String::new()
-                    };
-                    Some(format!("{}: {shown}{times}", e + 1))
-                })
-                .collect();
-            if !each.is_empty() {
-                vs = format!("  [damage vs {}]", each.join(", "));
-            }
-        }
-        out.push(format!(
-            " {}. {} [{}] {}: {}{}{}",
-            i + 1,
-            def.display_name(),
-            cost,
-            kind_word(def.kind),
-            plain(&ui.card_segments(i)),
-            vs,
-            if flags.is_empty() {
-                String::new()
-            } else {
-                format!("  ({})", flags.join(", "))
-            }
-        ));
-    }
-    if c.incense.iter().any(Option::is_some) {
-        out.push("Incense:".into());
-        for (i, slot) in c.incense.iter().enumerate() {
-            if let Some(id) = slot {
-                out.push(format!(
-                    " {}. {} ({}): {}",
-                    i + 1,
-                    id.name(),
-                    id.verb().to_lowercase(),
-                    id.description()
-                ));
-            }
-        }
-    }
-    out.push(format!(
-        "Piles: draw {}, discard {}, exhausted {}",
-        c.draw.len(),
-        c.discard.len(),
-        c.exhaust.len()
-    ));
-    if let Phase::Choosing { choices } = c.phase {
-        out.push("Offered (take one for this combat):".into());
-        for (i, id) in choices.into_iter().enumerate() {
-            let def = id.def();
-            let cost = if def.x_cost || def.unplayable {
-                def.cost_label()
-            } else {
-                def.cost.to_string()
-            };
-            out.push(format!(
-                " {}. {} [{}] {}: {}",
-                i + 1,
-                def.display_name(),
-                cost,
-                kind_word(def.kind),
-                plain(&def.segments(&p.statuses, None)),
-            ));
-        }
-    }
-    out.push(match c.phase {
-        Phase::PlayerTurn if c.incense.iter().any(Option::is_some) => {
-            "Do: play H [T], burn S, throw S [T], drop S, end".into()
-        }
-        Phase::PlayerTurn => "Do: play H [T], end".into(),
-        Phase::Discarding { count } => {
-            format!("Discard {count} more card(s): discard H")
-        }
-        Phase::Choosing { .. } => "Do: choose N (1-3)".into(),
-        Phase::PickingIncense => {
-            "Choose an incense to use again and keep. Do: pick S (its slot)".into()
-        }
-        Phase::PickingCard {
-            purpose: PickPurpose::CostCut { amount },
-        } => format!("Choose a card: it costs {amount} less this fight. Do: pick H"),
-        Phase::Won => "VICTORY. Do: continue".into(),
-        Phase::Lost => "DEFEAT. Do: continue".into(),
-    });
-    out
-}
-
-fn map_choices(app: &App) -> Vec<String> {
-    let run = &app.run;
-    let mut out = vec!["Choose where to go next:".to_string()];
-    for (i, id) in app.available_nodes().into_iter().enumerate() {
-        let node = run.map.node(id);
-        let next: Vec<&str> = node
-            .next
-            .iter()
-            .map(|&n| run.map.node(n).kind.name())
-            .collect();
-        out.push(format!(
-            " {}. {}  (floor {}){}",
-            i + 1,
-            node.kind.name(),
-            node.floor + 1,
-            if next.is_empty() {
-                String::new()
-            } else {
-                format!("  leads to: {}", next.join(", "))
-            }
-        ));
-    }
-    if run.rewards.is_some() {
-        out.push(
-            "(You left rewards behind: choose is not needed; they stay until the next room.)"
-                .into(),
-        );
-    }
-    out.push("Do: node N, map, deck".into());
-    out
-}
-
-/// The whole map, one floor per line from the top. Every node says where it leads, so a
-/// route can be planned: `Fight[1]->0,1` is the Fight in column 1, which leads to columns 0
-/// and 1 of the next floor. `*2` marks a node you can go to now, and 2 is its number for
-/// `node N`.
-fn map_text(app: &App) -> String {
-    let run = &app.run;
-    let here = run.position;
-    let avail = app.available_nodes();
-    let mark = |id: NodeId| {
-        let n = run.map.node(id);
-        let tag = if Some(id) == here {
-            "@".to_string()
-        } else if let Some(i) = avail.iter().position(|&a| a == id) {
-            format!("*{}", i + 1)
-        } else if run.visited.contains(&id) {
-            "+".to_string()
-        } else {
-            String::new()
-        };
-        let leads: Vec<String> = n
-            .next
-            .iter()
-            .map(|&next| {
-                if next == run.map.boss() {
-                    "boss".to_string()
-                } else {
-                    run.map.node(next).col.to_string()
-                }
-            })
-            .collect();
-        if leads.is_empty() {
-            format!("{tag}{}[{}]", n.kind.name(), n.col)
-        } else {
-            format!("{tag}{}[{}]->{}", n.kind.name(), n.col, leads.join(","))
-        }
-    };
-    let mut rows = Vec::new();
-    for floor in (0..run.map.floor_count()).rev() {
-        let nodes: Vec<String> = run.map.floor_nodes(floor).into_iter().map(mark).collect();
-        rows.push(format!("{:>2}: {}", floor + 1, nodes.join(" | ")));
-    }
-    rows.push(format!("boss: {}", mark(run.map.boss())));
-    rows.push(
-        "([c] column, ->c the columns it leads to on the next floor; @ you, *N you can go: `node N`, + visited)"
-            .into(),
-    );
-    rows.join("\n")
-}
-
 fn preview_text(p: &Preview) -> Option<String> {
     match p {
         Preview::Card(c) => Some(card_line(c)),
@@ -1191,47 +808,28 @@ fn preview_text(p: &Preview) -> Option<String> {
     }
 }
 
-fn entry_line(i: usize, e: &Entry, gold: i32) -> Vec<String> {
-    let mut line = format!(" {}. {}", i + 1, e.title);
-    if let Some(p) = e.price {
-        line.push_str(&format!("  [{p} gold]"));
-    }
-    if !e.detail.is_empty() {
-        line.push_str(&format!(" — {}", e.detail));
-    }
-    if !e.enabled {
-        // Say why, when it is the money.
-        match e.price {
-            Some(p) if gold < p => line.push_str(&format!("  (can't: costs {p}, you have {gold})")),
-            _ => match e.why_not {
-                Some(why) => line.push_str(&format!("  (can't: {why})")),
-                None => line.push_str("  (can't: not available now)"),
-            },
-        }
-    }
-    let mut out = vec![line];
-    out.extend(
-        e.previews
-            .iter()
-            .filter_map(preview_text)
-            .map(|t| format!("      {t}")),
-    );
-    out
-}
-
 fn entry_text(app: &App) -> Vec<String> {
     let entries = app.entries();
     let mut out = Vec::new();
     if let Some(kind) = app.pick_kind() {
-        out.push(format!(
-            "Choose a card ({kind:?}); an upgrade shows first, choose again to confirm."
-        ));
+        out.push(pick_card_hint(kind));
     } else if app.picking == Some(crate::app::Pick::Innate) {
-        out.push("Make which card Innate? It is in your opening hand every fight.".into());
+        out.push(INNATE_HINT.into());
     }
     for (i, e) in entries.iter().enumerate() {
-        out.extend(entry_line(i, e, app.run.gold));
+        out.extend(entry_line(
+            i,
+            &EntryFacts {
+                title: &e.title,
+                detail: &e.detail,
+                price: e.price,
+                enabled: e.enabled,
+                why_not: e.why_not,
+                previews: e.previews.iter().filter_map(preview_text).collect(),
+            },
+            app.run.gold,
+        ));
     }
-    out.push("Do: choose N, deck, relics".into());
+    out.push(MENU_DO.into());
     out
 }
