@@ -28,9 +28,6 @@ impl Relic for BoneChime {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0a2}' // bell-o
-    }
 
     fn bonus_draw(&self, _: &mut Combat) -> i32 {
         -1

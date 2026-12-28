@@ -17,9 +17,6 @@ impl StatusSpec for Minion {
     fn counted(&self) -> bool {
         false
     }
-    fn glyph(&self) -> char {
-        '\u{f0c0}'
-    }
     fn tone(&self) -> Tone {
         Tone::Power
     }

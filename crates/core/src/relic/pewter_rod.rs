@@ -19,9 +19,6 @@ impl Relic for PewterRod {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f068}' // minus
-    }
 
     fn hit_reduction(&self) -> i32 {
         1

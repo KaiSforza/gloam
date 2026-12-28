@@ -2,10 +2,12 @@
 //! icon), so each is drawn as a single character. Most come from the Font
 //! Awesome block (`U+F000..`); the room icons are newer Nerd Font glyphs.
 
-use crate::theme;
+use crate::{art, theme};
+use gloam_core::incense::IncenseId;
 use gloam_core::map::NodeKind;
 use gloam_core::relic::RelicId;
 use gloam_core::status::{Status, Tone};
+use gloam_middle::entry::IconKind;
 use ratatui::style::Color;
 
 pub const DRAW: char = '\u{f0c5}'; // files-o
@@ -38,7 +40,20 @@ pub fn room(kind: NodeKind) -> char {
 
 /// One distinct glyph per relic; each relic owns its own.
 pub fn relic(id: RelicId) -> char {
-    id.icon()
+    art::relic_icon(id)
+}
+
+/// One distinct glyph per incense.
+pub fn incense(id: IncenseId) -> char {
+    art::incense_icon(id)
+}
+
+/// The glyph that leads a menu entry's title.
+pub fn entry_icon(kind: IconKind) -> char {
+    match kind {
+        IconKind::Relic(id) => relic(id),
+        IconKind::Incense(id) => incense(id),
+    }
 }
 
 const X: char = ''; // times
@@ -47,9 +62,9 @@ const X: char = ''; // times
 /// such as Weak uses a grey base and a red cross.
 pub fn status(s: Status) -> Vec<(char, Color)> {
     if s.broken() {
-        return vec![(s.glyph(), theme::DIM), (X, theme::BAD)];
+        return vec![(art::status_glyph(s), theme::DIM), (X, theme::BAD)];
     }
-    vec![(s.glyph(), tone_color(s.tone()))]
+    vec![(art::status_glyph(s), tone_color(s.tone()))]
 }
 
 /// The shade this front end draws a tone in.

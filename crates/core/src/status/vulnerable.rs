@@ -13,9 +13,6 @@ impl StatusSpec for Vulnerable {
         "Takes 50% more attack damage. Lasts that many turns, \
                  counting down by 1 at the end of its owner's turn."
     }
-    fn glyph(&self) -> char {
-        '\u{f05b}'
-    }
     fn tone(&self) -> Tone {
         Tone::Bad
     }

@@ -16,9 +16,6 @@ impl StatusSpec for Power {
     fn describe(&self, n: i32) -> String {
         format!("The next Attack deals {n} extra damage with every hit.")
     }
-    fn glyph(&self) -> char {
-        '\u{f1e2}'
-    }
     fn tone(&self) -> Tone {
         Tone::Attack
     }

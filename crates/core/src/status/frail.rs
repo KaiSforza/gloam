@@ -13,9 +13,6 @@ impl StatusSpec for Frail {
         "Gains 25% less Block. Lasts that many turns, \
                  counting down by 1 at the end of its owner's turn."
     }
-    fn glyph(&self) -> char {
-        '󰦜' // nf-md-shield_off_outline
-    }
     fn tone(&self) -> Tone {
         Tone::Bad
     }

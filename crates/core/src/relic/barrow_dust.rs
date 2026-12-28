@@ -22,9 +22,6 @@ impl Relic for BarrowDust {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f1ce}' // circle-o-notch
-    }
 
     fn on_card_played(&self, c: &mut Combat, card: &CardDef) {
         if card.kind == CardKind::Power {

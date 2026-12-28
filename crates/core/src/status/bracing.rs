@@ -16,9 +16,6 @@ impl StatusSpec for Bracing {
     fn describe(&self, n: i32) -> String {
         format!("Next turn start: gain {n} Block.")
     }
-    fn glyph(&self) -> char {
-        '\u{f0e9}'
-    }
     fn tone(&self) -> Tone {
         Tone::Block
     }

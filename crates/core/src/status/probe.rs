@@ -16,9 +16,6 @@ impl StatusSpec for ProbeHush {
     fn explain(&self) -> &'static str {
         "Attacks cost less."
     }
-    fn glyph(&self) -> char {
-        '\u{f0eb}'
-    }
     fn tone(&self) -> Tone {
         Tone::Dim
     }

@@ -20,9 +20,6 @@ impl Relic for MendersAsh {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f12e}' // puzzle-piece
-    }
 
     fn on_combat_won(&self, run: &mut Run) {
         run.hp = (run.hp + 6).min(run.max_hp);

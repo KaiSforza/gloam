@@ -13,9 +13,6 @@ impl StatusSpec for Poison {
         "At the start of its turn, loses that much HP (Block \
                  does not help), then Poison drops by 1."
     }
-    fn glyph(&self) -> char {
-        '\u{f043}'
-    }
     fn tone(&self) -> Tone {
         Tone::Good
     }

@@ -15,9 +15,6 @@ impl StatusSpec for Spite {
     fn describe(&self, n: i32) -> String {
         format!("On discard: {n} damage to ALL enemies.")
     }
-    fn glyph(&self) -> char {
-        '\u{f0e7}'
-    }
     fn tone(&self) -> Tone {
         Tone::Gold
     }

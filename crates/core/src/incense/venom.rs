@@ -16,9 +16,6 @@ impl Incense for Venom {
     fn description(&self) -> &'static str {
         "Throw: apply 10 Poison to an enemy."
     }
-    fn icon(&self) -> char {
-        '\u{f188}' // nf-fa-bug
-    }
     fn reach(&self) -> Reach {
         Reach::Enemy
     }

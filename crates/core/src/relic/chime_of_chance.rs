@@ -24,9 +24,6 @@ impl Relic for ChimeOfChance {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f074}' // random
-    }
 
     fn on_card_played(&self, c: &mut Combat, _card: &CardDef) {
         if c.plays.is_multiple_of(EVERY) && c.return_card_from_discard() {

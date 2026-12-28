@@ -22,9 +22,6 @@ impl Relic for WidowsComb {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0e8}' // sitemap
-    }
 
     fn on_enemy_death(&self, c: &mut Combat, dead: usize) {
         let poison = c.enemies[dead].statuses.get(Status::Poison);

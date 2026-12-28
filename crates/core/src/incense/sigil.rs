@@ -14,9 +14,6 @@ impl Incense for Sigil {
     fn description(&self) -> &'static str {
         "Burn: choose 1 of 3 Powers to add to your hand for this combat."
     }
-    fn icon(&self) -> char {
-        '\u{f0d0}' // nf-fa-magic
-    }
     fn reach(&self) -> Reach {
         Reach::Yourself
     }

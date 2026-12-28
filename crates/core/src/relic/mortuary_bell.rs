@@ -20,9 +20,6 @@ impl Relic for MortuaryBell {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0b7f}' // nf-md-coffin
-    }
 
     fn exhausts_drawn(&self, card: &CardDef) -> bool {
         card.kind == CardKind::StatusCard

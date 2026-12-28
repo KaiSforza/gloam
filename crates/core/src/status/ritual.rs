@@ -15,9 +15,6 @@ impl StatusSpec for Ritual {
     fn describe(&self, n: i32) -> String {
         format!("At the end of its turn, it gains {n} Strength.")
     }
-    fn glyph(&self) -> char {
-        '\u{f0d0}'
-    }
     fn tone(&self) -> Tone {
         Tone::Power
     }

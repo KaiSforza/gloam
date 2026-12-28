@@ -16,9 +16,6 @@ impl StatusSpec for Dawnward {
     fn describe(&self, n: i32) -> String {
         format!("Turn start: gain {n} Block.")
     }
-    fn glyph(&self) -> char {
-        '\u{f185}'
-    }
     fn tone(&self) -> Tone {
         Tone::Block
     }

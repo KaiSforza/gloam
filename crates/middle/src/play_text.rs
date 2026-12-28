@@ -2,7 +2,7 @@
 //! map and menu lines. Plain `String` builders over core types; nothing here knows a
 //! screen. Where a line needs a value from the UI, the caller passes it in.
 
-use crate::entry::{Entry, Preview};
+use crate::entry::{Entry, IconKind, Preview};
 use crate::text::enemy_label;
 use gloam_core::card::{CardKind, CardRef, CardTarget, Segment};
 use gloam_core::combat::{Combat, Phase, PickPurpose};
@@ -424,9 +424,10 @@ pub fn preview_line(p: &Preview) -> Option<String> {
     }
 }
 
-/// One numbered menu entry, then its preview lines.
-pub fn entry_line(i: usize, e: &Entry, gold: i32) -> Vec<String> {
-    let mut line = format!(" {}. {}", i + 1, e.title);
+/// One numbered menu entry, then its preview lines. `icon` draws the relic or incense
+/// glyph that leads some titles.
+pub fn entry_line(i: usize, e: &Entry, gold: i32, icon: &dyn Fn(IconKind) -> char) -> Vec<String> {
+    let mut line = format!(" {}. {}", i + 1, e.full_title(icon));
     if let Some(p) = e.price {
         line.push_str(&format!("  [{p} gold]"));
     }

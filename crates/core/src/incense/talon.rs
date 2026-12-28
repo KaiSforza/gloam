@@ -14,9 +14,6 @@ impl Incense for Talon {
     fn description(&self) -> &'static str {
         "Burn: choose 1 of 3 Attacks to add to your hand for this combat."
     }
-    fn icon(&self) -> char {
-        '\u{f0e7}' // nf-fa-bolt
-    }
     fn reach(&self) -> Reach {
         Reach::Yourself
     }

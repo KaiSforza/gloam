@@ -15,9 +15,6 @@ impl StatusSpec for Fangs {
     fn describe(&self, n: i32) -> String {
         format!("Unblocked hits apply {n} Poison.")
     }
-    fn glyph(&self) -> char {
-        '\u{f1b0}'
-    }
     fn tone(&self) -> Tone {
         Tone::Good
     }

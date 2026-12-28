@@ -21,9 +21,6 @@ impl Relic for HollowAcorn {
     fn character(&self) -> Option<Character> {
         Some(Character::Witch)
     }
-    fn icon(&self) -> char {
-        '󰹫'
-    }
 
     fn script(&self, when: Trigger, s: &mut Script) {
         if when == Trigger::MushKilled {

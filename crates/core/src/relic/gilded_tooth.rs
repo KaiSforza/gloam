@@ -20,9 +20,6 @@ impl Relic for GildedTooth {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f155}' // usd
-    }
 
     fn gold_return(&self) -> i32 {
         80

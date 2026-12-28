@@ -22,9 +22,6 @@ impl Relic for SootLens {
     fn character(&self) -> Option<Character> {
         Some(Character::Keeper)
     }
-    fn icon(&self) -> char {
-        '\u{f06e}' // eye
-    }
 
     fn on_combat_start(&self, c: &mut Combat) {
         c.apply_status(Combatant::Player, Status::Soot, 1);

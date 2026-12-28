@@ -19,9 +19,6 @@ impl Relic for BankedEmber {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0f2}' // suitcase
-    }
 
     fn saves_first_exhaust(&self) -> bool {
         true

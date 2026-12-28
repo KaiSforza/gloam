@@ -29,9 +29,6 @@ impl Relic for AshCrown {
     fn character(&self) -> Option<Character> {
         Some(Character::Keeper)
     }
-    fn icon(&self) -> char {
-        '\u{f005}' // star
-    }
 
     fn energy_bonus(&self) -> i32 {
         1

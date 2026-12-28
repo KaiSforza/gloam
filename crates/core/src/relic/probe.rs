@@ -26,9 +26,6 @@ impl Relic for ProbeLantern {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0eb}'
-    }
 
     fn cost_modifier(&self, _c: &Combat, card: &CardDef) -> i32 {
         if card.kind == CardKind::Attack { -1 } else { 0 }
@@ -54,9 +51,6 @@ impl Relic for ProbeCandle {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0eb}'
-    }
 
     fn x_bonus(&self) -> i32 {
         1
@@ -81,9 +75,6 @@ impl Relic for ProbeAsh {
     }
     fn character(&self) -> Option<Character> {
         None
-    }
-    fn icon(&self) -> char {
-        '\u{f0eb}'
     }
 
     fn on_exhaust(&self, c: &mut Combat, _card: &Card) {

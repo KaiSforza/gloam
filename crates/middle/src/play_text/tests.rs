@@ -173,23 +173,37 @@ fn entry_line_prices_and_reasons() {
         e
     };
     assert_eq!(
-        entry_line(6, &facts(Some(170), false, None), 123),
+        entry_line(6, &facts(Some(170), false, None), 123, &|_| '?'),
         vec![
             " 7. Whetstone Chip  [170 gold] — Hit harder.  (can't: costs 170, you have 123)",
             preview.as_str(),
         ]
     );
     assert_eq!(
-        entry_line(0, &facts(None, false, None), 0)[0],
+        entry_line(0, &facts(None, false, None), 0, &|_| '?')[0],
         " 1. Whetstone Chip — Hit harder.  (can't: not available now)"
     );
     assert_eq!(
-        entry_line(0, &facts(None, false, Some("too tired")), 0)[0],
+        entry_line(0, &facts(None, false, Some("too tired")), 0, &|_| '?')[0],
         " 1. Whetstone Chip — Hit harder.  (can't: too tired)"
     );
     assert_eq!(
-        entry_line(0, &facts(None, true, None), 0)[0],
+        entry_line(0, &facts(None, true, None), 0, &|_| '?')[0],
         " 1. Whetstone Chip — Hit harder."
+    );
+}
+
+#[test]
+fn entry_line_puts_the_icon_the_front_end_draws_before_the_title() {
+    let e = Entry::new(Command::RewardRelic, "Relic: Whetstone Chip", "")
+        .icon(IconKind::Relic(RelicId::WhetstoneChip));
+    let draw = |k: IconKind| match k {
+        IconKind::Relic(_) => 'R',
+        IconKind::Incense(_) => 'I',
+    };
+    assert_eq!(
+        entry_line(0, &e, 0, &draw)[0],
+        " 1. R Relic: Whetstone Chip"
     );
 }
 

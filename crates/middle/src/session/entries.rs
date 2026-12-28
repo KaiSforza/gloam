@@ -2,7 +2,7 @@
 
 use super::{Pick, Screen, Session};
 use crate::command::Command;
-use crate::entry::{Entry, Preview};
+use crate::entry::{Entry, IconKind, Preview};
 use crate::glyph;
 use crate::tone::{Tone, kind_tone};
 use gloam_core::ancient::Tier;
@@ -197,13 +197,19 @@ impl Session {
                         let title = if it.sold {
                             format!("SOLD  {}", it.item.name())
                         } else {
-                            format!("{} {}", it.item.icon(), it.item.name())
+                            it.item.name().to_string()
                         };
+                        let entry =
+                            Entry::new(Command::BuyIncense(i), title, it.item.description());
                         v.push(
-                            Entry::new(Command::BuyIncense(i), title, it.item.description())
-                                .color(Tone::Accent)
-                                .price(it.price)
-                                .enabled(!it.sold && run.gold >= it.price),
+                            (if it.sold {
+                                entry
+                            } else {
+                                entry.icon(IconKind::Incense(it.item))
+                            })
+                            .color(Tone::Accent)
+                            .price(it.price)
+                            .enabled(!it.sold && run.gold >= it.price),
                         );
                     }
                     for (i, it) in shop.gray.iter().enumerate() {
@@ -532,9 +538,10 @@ impl Session {
                 v.push(
                     Entry::new(
                         Command::RewardIncense,
-                        format!("{} {}", id.icon(), id.name()),
+                        id.name(),
                         format!("{}{full}", id.description()),
                     )
+                    .icon(IconKind::Incense(id))
                     .color(Tone::Incense)
                     .icon_color(Tone::IncenseOf(id)),
                 );
@@ -543,9 +550,10 @@ impl Session {
                 v.push(
                     Entry::new(
                         Command::RewardRelic,
-                        format!("{} Relic: {}", r.icon(), r.name()),
+                        format!("Relic: {}", r.name()),
                         r.description(),
                     )
+                    .icon(IconKind::Relic(r))
                     .preview(Some(Preview::Relic(r)))
                     .color(Tone::Accent),
                 );

@@ -15,9 +15,6 @@ impl Incense for Fervor {
     fn description(&self) -> &'static str {
         "Burn: gain 3 Strength for this combat."
     }
-    fn icon(&self) -> char {
-        '\u{f006}' // nf-fa-star_o
-    }
     fn reach(&self) -> Reach {
         Reach::Yourself
     }

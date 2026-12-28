@@ -16,9 +16,6 @@ impl StatusSpec for Tally {
     fn describe(&self, n: i32) -> String {
         format!("Enemy dies: gain {n} Strength. Minions don't count.")
     }
-    fn glyph(&self) -> char {
-        '\u{f0cb}'
-    }
     fn tone(&self) -> Tone {
         Tone::Good
     }

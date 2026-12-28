@@ -25,9 +25,6 @@ impl StatusSpec for Energized {
             format!("Next turn you start with {n} more Energy.")
         }
     }
-    fn glyph(&self) -> char {
-        '\u{f1e6}' // plug
-    }
     fn tone(&self) -> Tone {
         Tone::Good
     }

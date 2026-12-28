@@ -20,9 +20,6 @@ impl Relic for AdderFang {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0c3}' // flask
-    }
 
     fn on_apply_poison(&self, c: &mut Combat, amount: i32) -> i32 {
         c.relic_triggered(self.id());

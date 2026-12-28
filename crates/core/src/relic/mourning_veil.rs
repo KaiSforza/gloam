@@ -21,9 +21,6 @@ impl Relic for MourningVeil {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f186}' // moon-o
-    }
 
     fn script(&self, when: Trigger, s: &mut Script) {
         if when == Trigger::CombatStart {

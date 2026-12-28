@@ -21,9 +21,6 @@ impl Relic for RustedSpur {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0ad}' // wrench
-    }
 
     fn script(&self, when: Trigger, s: &mut Script) {
         if when == Trigger::CombatStart {

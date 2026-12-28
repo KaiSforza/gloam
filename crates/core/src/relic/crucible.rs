@@ -20,9 +20,6 @@ impl Relic for Crucible {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f1b3}' // cubes
-    }
 
     /// The Crucible is spent: the starter relic takes its own place on the belt.
     fn on_pickup(&self, run: &mut Run) {

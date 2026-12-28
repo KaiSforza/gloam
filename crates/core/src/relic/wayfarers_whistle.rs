@@ -20,9 +20,6 @@ impl Relic for WayfarersWhistle {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0a1}' // bullhorn
-    }
 
     fn bonus_draw(&self, _c: &mut Combat) -> i32 {
         1

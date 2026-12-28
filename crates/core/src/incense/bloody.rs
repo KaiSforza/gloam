@@ -13,9 +13,6 @@ impl Incense for Bloody {
     fn description(&self) -> &'static str {
         "Burn: deal 10 damage to ALL enemies."
     }
-    fn icon(&self) -> char {
-        '\u{f043}' // nf-fa-tint
-    }
     fn reach(&self) -> Reach {
         Reach::AllEnemies
     }

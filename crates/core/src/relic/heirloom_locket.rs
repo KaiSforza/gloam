@@ -20,9 +20,6 @@ impl Relic for HeirloomLocket {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0a0}' // hdd (a small closed case)
-    }
 
     /// The card is picked from the deck once the relic is in hand: see
     /// [`Run::choose_innate`].

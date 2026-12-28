@@ -20,9 +20,6 @@ impl Relic for GraveSalt {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f10c}' // circle-o
-    }
 
     fn script(&self, when: Trigger, s: &mut Script) {
         if when == Trigger::EnemyDeath {

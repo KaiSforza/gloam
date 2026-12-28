@@ -21,9 +21,6 @@ impl Relic for Fogbank {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '󰖑' // nf-md-weather_fog
-    }
 
     fn script(&self, when: Trigger, s: &mut Script) {
         if matches!(when, Trigger::TurnStart(_)) {

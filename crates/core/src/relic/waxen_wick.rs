@@ -25,9 +25,6 @@ impl Relic for WaxenWick {
     fn character(&self) -> Option<Character> {
         Some(Character::Haunter)
     }
-    fn icon(&self) -> char {
-        '\u{f0ed}' // cloud-download
-    }
 
     fn bonus_draw(&self, c: &mut Combat) -> i32 {
         c.relic_triggered(self.id());

@@ -17,9 +17,6 @@ impl StatusSpec for Ashen {
     fn describe(&self, n: i32) -> String {
         format!("Cards that cost 0 cost {n} more.")
     }
-    fn glyph(&self) -> char {
-        '\u{f071}'
-    }
     fn tone(&self) -> Tone {
         Tone::Bad
     }

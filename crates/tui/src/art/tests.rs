@@ -1,10 +1,13 @@
-use super::{ICON_W, boss_icon, card, enemy, enemy_icon};
+use super::{ICON_W, boss_icon, card, enemy, enemy_icon, incense_icon, relic_icon, status_glyph};
 use crate::widgets::CARD_W;
 use gloam_core::ancient::Ancient;
 use gloam_core::card::CardId;
 use gloam_core::encounter::EncounterId;
 use gloam_core::enemy::EnemyKind;
+use gloam_core::incense::IncenseId;
+use gloam_core::relic::RelicId;
 use gloam_core::rewards::RoomKind;
+use gloam_core::status::Status;
 
 #[test]
 fn every_card_has_art_that_fits_the_face() {
@@ -122,4 +125,82 @@ fn enemy_art_matches_the_recorded_copy() {
         seen += 1;
     }
     assert_eq!(seen, EnemyKind::ALL.len(), "every enemy is recorded");
+}
+
+#[test]
+fn no_two_relics_share_an_icon() {
+    let mut icons = std::collections::HashSet::new();
+    for id in RelicId::ALL {
+        assert!(icons.insert(relic_icon(id)), "{id:?}");
+    }
+}
+
+#[test]
+fn no_two_incense_share_an_icon() {
+    let mut icons = std::collections::HashSet::new();
+    for id in IncenseId::ALL {
+        assert!(icons.insert(incense_icon(id)), "{id:?} shares an icon");
+    }
+}
+
+#[test]
+fn no_two_statuses_share_a_glyph() {
+    let mut glyphs = std::collections::HashSet::new();
+    for s in Status::ALL {
+        // Weak is Strength's gavel and Frail is Dexterity's shield, crossed out.
+        assert!(glyphs.insert((status_glyph(s), s.broken())), "{s:?}");
+    }
+}
+
+#[test]
+fn icons_are_single_private_use_characters() {
+    let all = RelicId::ALL
+        .into_iter()
+        .map(relic_icon)
+        .chain(IncenseId::ALL.into_iter().map(incense_icon))
+        .chain(Status::ALL.into_iter().map(status_glyph));
+    for c in all {
+        let private = ('\u{e000}'..='\u{f8ff}').contains(&c) || c >= '\u{f0000}';
+        assert!(private, "{c:?} is not a Nerd Font glyph");
+    }
+}
+
+#[test]
+fn icons_match_the_recorded_copy() {
+    let golden = include_str!("../../tests/golden/icons.txt");
+    let (mut relics, mut incense, mut statuses) = (0, 0, 0);
+    for line in golden.lines() {
+        let (kind, rest) = line.split_once(' ').unwrap();
+        let (name, want) = rest.split_once(' ').unwrap();
+        match kind {
+            "relic" => {
+                let id = RelicId::ALL
+                    .into_iter()
+                    .find(|id| format!("{id:?}") == name)
+                    .unwrap_or_else(|| panic!("recorded relic {name} is gone"));
+                assert_eq!(format!("{:?}", relic_icon(id)), want, "{id:?}");
+                relics += 1;
+            }
+            "incense" => {
+                let id = IncenseId::ALL
+                    .into_iter()
+                    .find(|id| format!("{id:?}") == name)
+                    .unwrap_or_else(|| panic!("recorded incense {name} is gone"));
+                assert_eq!(format!("{:?}", incense_icon(id)), want, "{id:?}");
+                incense += 1;
+            }
+            "status" => {
+                let s = Status::ALL
+                    .into_iter()
+                    .find(|s| format!("{s:?}") == name)
+                    .unwrap_or_else(|| panic!("recorded status {name} is gone"));
+                assert_eq!(format!("{:?}", status_glyph(s)), want, "{s:?}");
+                statuses += 1;
+            }
+            other => panic!("unknown record {other}"),
+        }
+    }
+    assert_eq!(relics, RelicId::ALL.len(), "every relic is recorded");
+    assert_eq!(incense, IncenseId::ALL.len(), "every incense is recorded");
+    assert_eq!(statuses, Status::ALL.len(), "every status is recorded");
 }

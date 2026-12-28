@@ -2178,7 +2178,10 @@ fn a_held_incense_shows_its_icon_and_a_free_slot_stays_dashed() {
     app.session.combat.as_mut().unwrap().combat.incense[1] = Some(IncenseId::Needle);
     let text = render(&mut app);
     let bar = text.lines().next().unwrap();
-    assert!(bar.contains(IncenseId::Needle.icon()), "{bar}");
+    assert!(
+        bar.contains(gloam_tui::icons::incense(IncenseId::Needle)),
+        "{bar}"
+    );
     assert_eq!(bar.matches('◌').count(), 2, "{bar}");
 }
 
@@ -2281,7 +2284,7 @@ fn a_reward_incense_has_a_colored_icon_and_a_name_in_the_incense_color() {
         .lines()
         .enumerate()
         .find_map(|(y, l)| {
-            l.find(IncenseId::Venom.icon())
+            l.find(gloam_tui::icons::incense(IncenseId::Venom))
                 .map(|b| (l[..b].chars().count() as u16, y as u16))
         })
         .unwrap();
@@ -5561,7 +5564,7 @@ fn held_incense_keep_their_own_color_in_the_top_bar() {
     render(&mut app);
     let buf = render_buf(&mut app);
     for id in [IncenseId::Stone, IncenseId::Hex] {
-        let icon = id.icon().to_string();
+        let icon = gloam_tui::icons::incense(id).to_string();
         assert!(
             count_fg(&buf, &icon, theme::incense_color(id)) >= 1,
             "{id:?} lost its color"

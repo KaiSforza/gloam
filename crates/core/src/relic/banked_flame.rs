@@ -20,9 +20,6 @@ impl Relic for BankedFlame {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f19c}' // bank
-    }
 
     fn on_turn_end(&self, c: &mut Combat) {
         let kept = c.player.energy.max(0);

@@ -20,9 +20,6 @@ impl Relic for MerchantsLamp {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f1ea}' // newspaper-o
-    }
 
     fn on_combat_won(&self, run: &mut Run) {
         run.gold += 25;

@@ -14,9 +14,6 @@ impl Incense for Mantle {
     fn description(&self) -> &'static str {
         "Burn: choose 1 of 3 Skills to add to your hand for this combat."
     }
-    fn icon(&self) -> char {
-        '\u{f132}' // nf-fa-shield
-    }
     fn reach(&self) -> Reach {
         Reach::Yourself
     }

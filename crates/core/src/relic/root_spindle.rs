@@ -21,9 +21,6 @@ impl Relic for RootSpindle {
     fn character(&self) -> Option<Character> {
         Some(Character::Witch)
     }
-    fn icon(&self) -> char {
-        '󰉉'
-    }
 
     fn on_mush_overheal(&self, c: &mut Combat, excess: i32) {
         c.gain_block(Combatant::Player, excess);

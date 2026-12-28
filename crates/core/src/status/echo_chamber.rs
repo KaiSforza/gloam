@@ -12,9 +12,6 @@ impl StatusSpec for EchoChamber {
     fn explain(&self) -> &'static str {
         "The first card you play each turn is played twice."
     }
-    fn glyph(&self) -> char {
-        '\u{f01e}'
-    }
     fn tone(&self) -> Tone {
         Tone::Power
     }

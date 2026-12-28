@@ -186,8 +186,6 @@ pub trait Relic: Send + Sync {
     }
     /// Whose relic it is. `None` means every character can have it.
     fn character(&self) -> Option<Character>;
-    /// A Nerd Font glyph, distinct from every other relic's.
-    fn icon(&self) -> char;
 
     // ---- run hooks --------------------------------------------------------
 
@@ -717,10 +715,6 @@ impl RelicId {
             Some(tail) => (all.strip_suffix(tail).unwrap_or(all).trim_end(), Some(tail)),
             None => (all, None),
         }
-    }
-
-    pub fn icon(self) -> char {
-        self.def().icon()
     }
 }
 

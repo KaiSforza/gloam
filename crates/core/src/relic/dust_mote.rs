@@ -20,9 +20,6 @@ impl Relic for DustMote {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f111}' // circle
-    }
 
     fn on_shuffle(&self, c: &mut Combat) {
         if c.add_ethereal_card_to_draw() {

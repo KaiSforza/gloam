@@ -10,6 +10,7 @@ use gloam_core::run::Room;
 use gloam_core::run::RunError;
 use gloam_core::seed::Seed;
 use gloam_middle::command::Command;
+use gloam_middle::entry::IconKind;
 use gloam_middle::event::{ClaimKind, GameEvent};
 use gloam_middle::session::{Screen, Session};
 use gloam_middle::text::run_error_text;
@@ -323,10 +324,22 @@ fn the_rewards_and_victory_screens_offer_these_entries() {
     s.run.rewards.as_mut().unwrap().cards = Some(cards);
     let mut got = Vec::new();
     let mut note = |label: &str, s: &S| {
-        let titles: Vec<String> = s.entries().into_iter().map(|e| e.title).collect();
+        let titles: Vec<String> = s
+            .entries()
+            .into_iter()
+            .map(|e| e.full_title(&|_| '*'))
+            .collect();
         got.push(format!("{label}: {}", titles.join(" | ")));
     };
     note("rewards", &s);
+    let icons: Vec<_> = s.entries().into_iter().filter_map(|e| e.icon).collect();
+    assert_eq!(
+        icons,
+        [
+            IconKind::Incense(IncenseId::Venom),
+            IconKind::Relic(RelicId::ThriftyScribe)
+        ]
+    );
     s.apply(Command::RewardCards);
     note("picker", &s);
     s.apply(Command::CloseCards);
@@ -340,8 +353,9 @@ fn the_rewards_and_victory_screens_offer_these_entries() {
 }
 
 /// The titles as the app gave them before the entries moved here (the glyphs are the
-/// private-use icons of the nerd font).
+/// private-use icons of the nerd font; a relic's or incense's own icon is a `*`, for the
+/// front end draws that one).
 const EXPECTED_ENTRIES: &str = "rewards: \u{ede8} 15 gold | \u{f24d} Add a card to your deck | \
-\u{f188} Venom Incense | \u{f040} Relic: Thrifty Scribe | Continue to the map\n\
+* Venom Incense | * Relic: Thrifty Scribe | Continue to the map\n\
 picker: Cut  [1] | Shroud  [1] | Back\n\
 victory: Finish the run";

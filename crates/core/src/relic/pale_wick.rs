@@ -23,9 +23,6 @@ impl Relic for PaleWick {
     fn character(&self) -> Option<Character> {
         Some(Character::Haunter)
     }
-    fn icon(&self) -> char {
-        '\u{f0eb}' // lightbulb-o
-    }
 
     fn awakened(&self) -> Option<RelicId> {
         Some(RelicId::WaxenWick)

@@ -15,9 +15,6 @@ impl Incense for Hex {
     fn description(&self) -> &'static str {
         "Throw: apply 3 Weak and 3 Vulnerable to an enemy."
     }
-    fn icon(&self) -> char {
-        '\u{f12a}' // nf-fa-exclamation
-    }
     fn reach(&self) -> Reach {
         Reach::Enemy
     }

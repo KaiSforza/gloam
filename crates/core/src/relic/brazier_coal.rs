@@ -19,9 +19,6 @@ impl Relic for BrazierCoal {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0e4}' // tachometer
-    }
 
     fn energy_bonus(&self) -> i32 {
         1

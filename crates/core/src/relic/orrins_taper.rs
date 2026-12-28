@@ -21,9 +21,6 @@ impl Relic for OrrinsTaper {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f06c}' // leaf
-    }
 
     fn script(&self, when: Trigger, s: &mut Script) {
         if when == Trigger::CombatStart {

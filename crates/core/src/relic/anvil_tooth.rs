@@ -19,9 +19,6 @@ impl Relic for AnvilTooth {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0e3}' // gavel
-    }
 
     fn upgraded_card_chance_bonus(&self) -> u32 {
         25

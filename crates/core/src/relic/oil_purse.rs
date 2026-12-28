@@ -20,9 +20,6 @@ impl Relic for OilPurse {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0c2}' // cloud
-    }
 
     fn on_combat_won(&self, run: &mut Run) {
         run.gold += 8;

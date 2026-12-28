@@ -20,9 +20,6 @@ impl Relic for BeaconLens {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0c8}' // square
-    }
 
     fn bonus_draw(&self, _c: &mut Combat) -> i32 {
         2

@@ -22,9 +22,6 @@ impl Relic for SaggingPlate {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f132}' // shield
-    }
 
     fn enemy_turn_hp_cap(&self) -> Option<i32> {
         Some(CAP)

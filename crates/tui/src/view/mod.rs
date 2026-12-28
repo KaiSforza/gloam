@@ -286,7 +286,7 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
         match held {
             Some(id) => {
                 spans.push(Span::styled(
-                    format!("{} ", id.icon()),
+                    format!("{} ", icons::incense(*id)),
                     bold(theme::incense_color(*id)),
                 ));
                 hits.push(HitRegion {
@@ -532,7 +532,7 @@ fn draw_hover(f: &mut Frame, app: &App) {
                 bounds,
                 anchor,
                 TipSide::Below,
-                &format!("{} {}", id.icon(), id.name()),
+                &format!("{} {}", icons::incense(id), id.name()),
                 theme::incense_color(id),
                 incense_tooltip_lines(id, width),
             );
@@ -593,7 +593,7 @@ fn draw_incense_menu(f: &mut Frame, area: Rect, app: &mut App) {
         .border_type(BorderType::Double)
         .border_style(bold(theme::SELECT))
         .title(Line::from(vec![
-            Span::styled(format!(" {} ", id.icon()), bold(color)),
+            Span::styled(format!(" {} ", icons::incense(id)), bold(color)),
             Span::styled(format!("{} ", id.name()), bold(theme::TEXT)),
         ]));
     let inner = block.inner(r);

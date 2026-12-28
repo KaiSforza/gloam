@@ -15,9 +15,6 @@ impl Incense for Grace {
     fn description(&self) -> &'static str {
         "Burn: gain 3 Dexterity for this combat."
     }
-    fn icon(&self) -> char {
-        '\u{f0a3}' // nf-fa-certificate
-    }
     fn reach(&self) -> Reach {
         Reach::Yourself
     }

@@ -19,9 +19,6 @@ impl Relic for WideLoom {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0ce}' // table
-    }
 
     fn extra_card_reward_every(&self) -> u32 {
         2

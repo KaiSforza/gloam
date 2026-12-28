@@ -17,9 +17,6 @@ impl StatusSpec for Ward {
             "The next {n} hits from your cards or Mush do only 1 damage each. Poison is not a hit."
         )
     }
-    fn glyph(&self) -> char {
-        '\u{f09c}'
-    }
     fn tone(&self) -> Tone {
         Tone::Block
     }

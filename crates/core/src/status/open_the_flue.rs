@@ -21,9 +21,6 @@ impl StatusSpec for OpenTheFlue {
             format!("Turn start: {n} random cards in your hand cost 1 less.")
         }
     }
-    fn glyph(&self) -> char {
-        '\u{f0e4}'
-    }
     fn tone(&self) -> Tone {
         Tone::Good
     }

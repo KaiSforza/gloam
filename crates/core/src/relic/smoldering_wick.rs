@@ -22,9 +22,6 @@ impl Relic for SmolderingWick {
     fn character(&self) -> Option<Character> {
         Some(Character::Keeper)
     }
-    fn icon(&self) -> char {
-        '\u{f1e6}' // plug
-    }
 
     fn on_card_played(&self, c: &mut Combat, card: &CardDef) {
         if card.x_cost {

@@ -22,9 +22,6 @@ impl Relic for Heartwood {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f1bb}' // tree
-    }
 
     fn on_pickup(&self, run: &mut Run) {
         run.gain_max_hp(MAX_HP);

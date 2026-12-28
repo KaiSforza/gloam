@@ -825,20 +825,21 @@ pub(super) fn draw_entry(f: &mut Frame, row: Rect, e: &Entry, selected: bool, pu
     };
     let width = row.width as usize;
     let price = e.price.map(|p| format!("{p} gold")).unwrap_or_default();
-    let title_len = marker.len() + e.title.chars().count();
+    let full_title = e.full_title(&icons::entry_icon);
+    let title_len = marker.len() + full_title.chars().count();
     let pad = width.saturating_sub(title_len + price.chars().count() + 1);
     // An icon with a color of its own keeps it, unless the row is highlighted or dimmed.
     let lead = match e.icon_color {
-        Some(color) if e.enabled && !selected => e.title.chars().next().map(|c| (c, color)),
+        Some(color) if e.enabled && !selected => full_title.chars().next().map(|c| (c, color)),
         _ => None,
     };
     let mut title_spans = match lead {
         Some((icon, color)) => vec![
             Span::styled(marker, title_style),
             Span::styled(icon.to_string(), bold(theme::tone_color(color))),
-            Span::styled(e.title[icon.len_utf8()..].to_string(), title_style),
+            Span::styled(full_title[icon.len_utf8()..].to_string(), title_style),
         ],
-        None => vec![Span::styled(format!("{marker}{}", e.title), title_style)],
+        None => vec![Span::styled(format!("{marker}{full_title}"), title_style)],
     };
     title_spans.push(Span::styled(" ".repeat(pad), title_style));
     title_spans.push(Span::styled(

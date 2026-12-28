@@ -30,9 +30,6 @@ impl Relic for FurnaceDoor {
     fn character(&self) -> Option<Character> {
         Some(Character::Keeper)
     }
-    fn icon(&self) -> char {
-        '\u{f090}' // sign-in
-    }
 
     fn on_combat_start(&self, c: &mut Combat) {
         let uids: Vec<u32> = c.draw.iter().map(|x| x.uid).collect();

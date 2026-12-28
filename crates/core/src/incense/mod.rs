@@ -80,8 +80,6 @@ pub trait Incense: Send + Sync {
     fn name(&self) -> &'static str;
     /// Starts with "Burn:" or "Throw:", whichever its [`Incense::reach`] says.
     fn description(&self) -> &'static str;
-    /// A Nerd Font glyph, distinct from every other incense's.
-    fn icon(&self) -> char;
     fn reach(&self) -> Reach;
     /// Whose it is. `None` means every character can have it.
     fn character(&self) -> Option<Character> {
@@ -157,10 +155,6 @@ impl IncenseId {
 
     pub fn name(self) -> &'static str {
         self.def().name()
-    }
-
-    pub fn icon(self) -> char {
-        self.def().icon()
     }
 
     pub fn description(self) -> &'static str {

@@ -21,9 +21,6 @@ impl Relic for TinCandle {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0e9}' // umbrella
-    }
 
     fn script(&self, when: Trigger, s: &mut Script) {
         if when == Trigger::CombatStart {

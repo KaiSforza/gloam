@@ -21,9 +21,6 @@ impl Relic for ReapersTally {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0ca}' // list-ul
-    }
 
     fn script(&self, when: Trigger, s: &mut Script) {
         if when == Trigger::CombatStart {

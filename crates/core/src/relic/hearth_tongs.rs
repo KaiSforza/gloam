@@ -20,9 +20,6 @@ impl Relic for HearthTongs {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f06b}' // gift
-    }
 
     fn on_rest(&self, run: &mut Run) {
         run.upgrade_random_cards(None, 1);

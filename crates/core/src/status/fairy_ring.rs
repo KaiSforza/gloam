@@ -12,9 +12,6 @@ impl StatusSpec for FairyRing {
     fn explain(&self) -> &'static str {
         "At the end of your turn, apply Spore to all enemies if Mush is alive."
     }
-    fn glyph(&self) -> char {
-        '󰽎'
-    }
     fn tone(&self) -> Tone {
         Tone::Power
     }

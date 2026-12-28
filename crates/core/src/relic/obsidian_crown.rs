@@ -27,9 +27,6 @@ impl Relic for ObsidianCrown {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f091}' // trophy
-    }
 
     fn energy_bonus(&self) -> i32 {
         1

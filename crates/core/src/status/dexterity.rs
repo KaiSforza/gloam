@@ -12,9 +12,6 @@ impl StatusSpec for Dexterity {
     fn explain(&self) -> &'static str {
         "Adds to each Block you gain. Lasts the whole fight."
     }
-    fn glyph(&self) -> char {
-        '\u{f132}'
-    }
     fn tone(&self) -> Tone {
         Tone::Good
     }

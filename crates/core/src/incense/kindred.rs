@@ -14,9 +14,6 @@ impl Incense for Kindred {
     fn description(&self) -> &'static str {
         "Burn: you and Mush each heal 8."
     }
-    fn icon(&self) -> char {
-        '\u{f0c0}' // nf-fa-users
-    }
     fn reach(&self) -> Reach {
         Reach::AllAllies
     }

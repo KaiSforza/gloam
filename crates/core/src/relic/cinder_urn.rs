@@ -24,9 +24,6 @@ impl Relic for CinderUrn {
     fn character(&self) -> Option<Character> {
         Some(Character::Haunter)
     }
-    fn icon(&self) -> char {
-        '\u{f065a}' // nf-md-pot_steam
-    }
 
     fn on_exhaust(&self, c: &mut Combat, _card: &Card) {
         if let Some(enemy) = c.random_living_enemy() {

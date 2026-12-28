@@ -17,9 +17,6 @@ impl StatusSpec for Soot {
     fn describe(&self, n: i32) -> String {
         format!("Cards that cost 3 or more cost {n} less.")
     }
-    fn glyph(&self) -> char {
-        '\u{f06e}'
-    }
     fn tone(&self) -> Tone {
         Tone::Good
     }

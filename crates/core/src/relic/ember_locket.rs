@@ -20,9 +20,6 @@ impl Relic for EmberLocket {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0a3}' // certificate
-    }
 
     fn script(&self, when: Trigger, s: &mut Script) {
         if when == Trigger::Exhaust {

@@ -15,9 +15,6 @@ impl Incense for Wildfire {
     fn description(&self) -> &'static str {
         "Burn: deal 14 damage to all enemies and 7 damage to allies."
     }
-    fn icon(&self) -> char {
-        '\u{f1e2}' // nf-fa-bomb
-    }
     fn reach(&self) -> Reach {
         Reach::AllUnits
     }

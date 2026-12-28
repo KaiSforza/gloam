@@ -15,9 +15,6 @@ impl StatusSpec for StillWater {
     fn describe(&self, n: i32) -> String {
         format!("You keep your hand at end of turn. Draw {n} fewer each turn.")
     }
-    fn glyph(&self) -> char {
-        '\u{f0ac}'
-    }
     fn tone(&self) -> Tone {
         Tone::Power
     }

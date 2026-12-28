@@ -24,7 +24,9 @@
 # 'icon' the 'None' default arm is added by hand). Leading '//' lines inside a body are
 # hoisted above the arm. Tasks 15-16 reuse it with their own method and key function, e.g.
 #   nu scripts/move-art.nu art crates/core/src/enemy --id-fn kind
-# Adapt only if a spec's method returns more than one expression (state-dependent
+# Task 15 (relic/incense `icon`, status `glyph`): a trailing `// note` after the value
+# now ends up after the comma; status files key on `fn status`, so `--id-fn status`.
+# relic/probe.rs (three specs in one file, cfg(test)) is done by hand. Adapt only if a spec's method returns more than one expression (state-dependent
 # art) or the key function is not a bare `Type::Variant`.
 
 def strip-strings [line: string]: nothing -> string {
@@ -88,7 +90,10 @@ def main [
         }
         let first = ($body | first | str trim --left)
         let rest = ($body | skip 1)
-        let arm = ([$"        ($key) => ($first)" ...$rest] | str join "\n")
+        let joined = ([$"        ($key) => ($first)" ...$rest] | str join "\n")
+        # A `// note` after the last line stays after the comma: `'x', // note`.
+        let cm = ($joined | parse --regex '(?s)^(?<a>.*\S)[ \t]+(?<c>//[^\n"]*)$')
+        let arm = if ($cm | is-empty) or ($cm.0.a | str contains "//") { $"($joined)," } else { $"($cm.0.a), ($cm.0.c)" }
         if $remove {
             mut start = $m
             while $start > 0 and (($lines | get ($start - 1)) =~ '^\s*(///|#\[)') { $start = $start - 1 }
@@ -96,7 +101,7 @@ def main [
             ($kept | str join "\n") + "\n" | save --force $f
         }
         let note_lines = ($notes | each {|l| '        ' + ($l | str trim --left) })
-        ($note_lines ++ [$"($arm),"]) | str join "\n"
+        ($note_lines ++ [$arm]) | str join "\n"
     } | compact)
     $arms | str join "\n"
 }

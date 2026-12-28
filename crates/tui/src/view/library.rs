@@ -678,7 +678,7 @@ fn draw_characters(f: &mut Frame, area: Rect, app: &mut App) {
         Line::raw(""),
         Line::styled("Starting relic", fg(theme::DIM)),
         Line::from(vec![
-            Span::styled(format!("{} ", relic.icon()), bold(theme::GOLD)),
+            Span::styled(format!("{} ", icons::relic(relic)), bold(theme::GOLD)),
             Span::styled(relic.name(), bold(theme::TEXT)),
         ]),
         Line::styled(relic.description(), fg(theme::TEXT)),
@@ -716,7 +716,7 @@ fn draw_incense(f: &mut Frame, area: Rect, app: &mut App) {
         .iter()
         .map(|i| {
             (
-                format!("{} {}", i.icon(), i.name()),
+                format!("{} {}", icons::incense(*i), i.name()),
                 i.verb().to_string(),
                 theme::incense_color(*i),
             )
@@ -738,7 +738,7 @@ fn draw_incense(f: &mut Frame, area: Rect, app: &mut App) {
     let width = inner.width.saturating_sub(4) as usize;
     let mut lines = vec![
         Line::from(vec![
-            Span::styled(format!("{}  ", id.icon()), bold(color)),
+            Span::styled(format!("{}  ", icons::incense(id)), bold(color)),
             Span::styled(format!("{} incense", id.verb()), bold(color)),
         ]),
         Line::raw(""),

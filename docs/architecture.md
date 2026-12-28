@@ -82,7 +82,8 @@ takes it:
 | Keys, mouse, cursor, overlays                  | `tui/src/app.rs`                        |
 | Animation                                      | `tui/src/anim*`                         |
 | Colours (a `Tone` to a colour)                 | `tui/src/theme.rs`                      |
-| Card art, enemy art, boss map icons            | `tui/src/art`                           |
+| Card and enemy art, boss map icons, relic,     | `tui/src/art`                           |
+| incense and status icons                       |                                         |
 | Other icons and art (see Pending)              | `core` for now; `tui/src/icons*`        |
 | SQLite                                         | `tui/src/store.rs`                      |
 | `gloam-play`, the text harness                 | `tui/src/{play,play_main}.rs`           |
@@ -102,11 +103,12 @@ calls of two games, in order).
 
 ## Pending
 
-Art and icons still live in `core`: the relic, incense and status icons, the ancient
-and character art and the `.poses` files. (Card art, enemy art and the boss map icons
-already live in `tui/src/art`; `scripts/move-art.nu` lifts the rest.) They
-move to `tui` in the last steps of the middle-crate work; until then `core` still has
-some presentation in it, and `middle` calls `RelicId::icon()` and `IncenseId::icon()`
-for the glyph in three entry titles (`session/entries.rs`).
+Art still lives in `core` for the ancient and character art and the `.poses` files.
+(Card art, enemy art, the boss map icons and the relic, incense and status icons
+already live in `tui/src/art`; `scripts/move-art.nu` lifts the rest.) They move to `tui`
+in the last step of the middle-crate work; until then `core` still has some
+presentation in it. An `Entry` whose title leads with a relic's or incense's icon
+carries an `IconKind` instead of the glyph, and `tui` draws it (`icons::entry_icon`);
+the harness is handed the same function.
 
 [Pending]: #pending

@@ -23,9 +23,6 @@ impl Relic for PressedPosy {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f024a}' // nf-md-flower
-    }
 
     fn on_first_gray_card_played(&self, c: &mut Combat) {
         c.relic_triggered(self.id());

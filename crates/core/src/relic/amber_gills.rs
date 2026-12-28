@@ -20,9 +20,6 @@ impl Relic for AmberGills {
     fn character(&self) -> Option<Character> {
         Some(Character::Witch)
     }
-    fn icon(&self) -> char {
-        '󰋏'
-    }
 
     fn on_mush_blocked_hit(&self, c: &mut Combat, enemy: usize) {
         c.apply_spore(enemy, 3);

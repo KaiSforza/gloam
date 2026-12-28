@@ -20,9 +20,6 @@ impl Relic for QuietBell {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0f3}' // bell
-    }
 
     fn script(&self, when: Trigger, s: &mut Script) {
         if when == Trigger::Shuffle {

@@ -20,9 +20,6 @@ impl Relic for OpeningSpark {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0d0}' // magic
-    }
 
     fn on_combat_start(&self, c: &mut Combat) {
         c.relic_triggered(self.id());

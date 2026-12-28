@@ -13,9 +13,6 @@ impl StatusSpec for Weak {
         "Deals 25% less attack damage. Lasts that many turns, \
                  counting down by 1 at the end of its owner's turn."
     }
-    fn glyph(&self) -> char {
-        '󰔳' // nf-md-trending_down
-    }
     fn tone(&self) -> Tone {
         Tone::Bad
     }

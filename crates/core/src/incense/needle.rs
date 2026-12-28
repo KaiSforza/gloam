@@ -14,9 +14,6 @@ impl Incense for Needle {
     fn description(&self) -> &'static str {
         "Throw: deal 20 damage to an enemy."
     }
-    fn icon(&self) -> char {
-        '\u{f05b}' // nf-fa-crosshairs
-    }
     fn reach(&self) -> Reach {
         Reach::Enemy
     }

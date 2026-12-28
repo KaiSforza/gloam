@@ -16,9 +16,6 @@ impl StatusSpec for Steadfast {
     fn describe(&self, n: i32) -> String {
         format!("Turn start: keep up to {n} Block.")
     }
-    fn glyph(&self) -> char {
-        '\u{f023}'
-    }
     fn tone(&self) -> Tone {
         Tone::Block
     }

@@ -19,9 +19,6 @@ impl Relic for ThriftyScribe {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f040}' // pencil
-    }
 
     fn gold_for_skipped_card_reward(&self) -> i32 {
         25

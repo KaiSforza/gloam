@@ -20,9 +20,6 @@ impl Relic for PedlarsCoin {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f153}' // eur
-    }
 
     fn on_pickup(&self, run: &mut Run) {
         run.offer_gray_choice();

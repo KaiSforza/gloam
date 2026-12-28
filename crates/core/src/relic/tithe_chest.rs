@@ -20,9 +20,6 @@ impl Relic for TitheChest {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f1b2}' // cube
-    }
 
     /// The part of the description that is the price, shown in red.
     fn drawback_text(&self) -> Option<&'static str> {

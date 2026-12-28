@@ -20,9 +20,6 @@ impl Relic for CorkWaterer {
     fn character(&self) -> Option<Character> {
         Some(Character::Witch)
     }
-    fn icon(&self) -> char {
-        '󰍃'
-    }
 
     fn on_turn_start(&self, c: &mut Combat) {
         if c.mush_hurt_last_turn() {

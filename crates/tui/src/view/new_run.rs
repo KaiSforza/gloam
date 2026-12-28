@@ -1,6 +1,7 @@
 //! The start-run dialog: who to play, what they start with, the seed.
 
 use crate::app::{App, Hit, HitRegion};
+use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::view::grid::button;
 use crate::widgets::{Tone, centered, player_lines};
@@ -170,7 +171,7 @@ fn draw_details(f: &mut Frame, rect: Rect, ch: Character) {
         Line::raw(""),
         Line::styled("Starting relic", fg(theme::DIM)),
         Line::from(vec![
-            Span::styled(format!("{} ", relic.icon()), bold(theme::GOLD)),
+            Span::styled(format!("{} ", icons::relic(relic)), bold(theme::GOLD)),
             Span::styled(relic.name(), bold(theme::TEXT)),
         ]),
         Line::styled(relic.description(), fg(theme::TEXT)),

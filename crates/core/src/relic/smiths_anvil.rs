@@ -21,9 +21,6 @@ impl Relic for SmithsAnvil {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f089b}' // nf-md-anvil
-    }
 
     fn on_pickup(&self, run: &mut Run) {
         run.upgrade_random_cards(Some(CardKind::Attack), 2);

@@ -30,9 +30,6 @@ impl Relic for ChaliceOfRot {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f000}' // glass
-    }
 
     fn blocks_rest_heal(&self) -> bool {
         true

@@ -2,15 +2,12 @@ use super::*;
 use crate::seed::Seed;
 
 #[test]
-fn every_incense_has_a_name_a_text_and_its_own_icon() {
-    let mut icons = Vec::new();
+fn every_incense_has_a_name_and_a_text() {
     for id in IncenseId::ALL {
         assert!(
             !id.name().is_empty() && !id.description().is_empty(),
             "{id:?}"
         );
-        assert!(!icons.contains(&id.icon()), "{id:?} shares an icon");
-        icons.push(id.icon());
     }
 }
 

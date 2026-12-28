@@ -257,7 +257,13 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
             } else {
                 (theme::DIM, fg(theme::DIM))
             };
-            tile(f, rect, Some(item.item.icon()), color, idx == cursor);
+            tile(
+                f,
+                rect,
+                Some(icons::incense(item.item)),
+                color,
+                idx == cursor,
+            );
             st.centered(f, x, INCENSE_Y + TILE_H, TILE_W, item.item.name(), name);
             st.price(
                 f,
@@ -427,7 +433,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
                         bounds,
                         st.rect(x, INCENSE_Y, TILE_W, SLOT_H),
                         TipSide::Beside,
-                        &format!("{} {}", item.item.icon(), item.item.name()),
+                        &format!("{} {}", icons::incense(item.item), item.item.name()),
                         theme::incense_color(item.item),
                         lines,
                     );

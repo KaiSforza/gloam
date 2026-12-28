@@ -1,12 +1,9 @@
 use super::*;
 
 #[test]
-fn every_status_resolves_to_its_own_spec_and_glyph() {
-    let mut glyphs = std::collections::HashSet::new();
+fn every_status_resolves_to_its_own_spec() {
     for s in Status::ALL {
         assert_eq!(s.spec().status(), s);
-        // Weak is Strength's gavel and Frail is Dexterity's shield, crossed out.
-        assert!(glyphs.insert((s.glyph(), s.broken())), "{s:?}");
         assert!(!s.explain().is_empty() && !s.name().is_empty(), "{s:?}");
     }
 }

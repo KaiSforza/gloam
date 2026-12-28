@@ -18,9 +18,6 @@ impl StatusSpec for FirstLight {
     fn describe(&self, n: i32) -> String {
         format!("The first card you play this turn costs {n} less.")
     }
-    fn glyph(&self) -> char {
-        '\u{f06d}'
-    }
     fn tone(&self) -> Tone {
         Tone::Good
     }

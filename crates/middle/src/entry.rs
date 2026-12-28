@@ -5,7 +5,15 @@ use crate::tone::Tone;
 use gloam_core::ancient::Gain;
 use gloam_core::card::CardRef;
 use gloam_core::event_room::Gain as EventGain;
+use gloam_core::incense::IncenseId;
 use gloam_core::relic::RelicId;
+
+/// Whose icon leads an entry's title. The front end owns the glyphs and draws it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum IconKind {
+    Relic(RelicId),
+    Incense(IncenseId),
+}
 
 /// What a menu entry gives or takes, shown beside it when it is looked at.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,6 +51,8 @@ pub struct Entry {
     pub choice: Command,
     /// What it gives or takes, shown beside it when it is looked at.
     pub previews: Vec<Preview>,
+    /// The words of the title. When `icon` is set the icon comes first, then a space
+    /// (see [`Entry::full_title`]).
     pub title: String,
     pub detail: String,
     pub price: Option<i32>,
@@ -52,6 +62,8 @@ pub struct Entry {
     pub color: Tone,
     /// A tone for the title's first character (an icon), when it has its own.
     pub icon_color: Option<Tone>,
+    /// The relic or incense whose icon leads the title.
+    pub icon: Option<IconKind>,
 }
 
 impl Entry {
@@ -77,6 +89,21 @@ impl Entry {
             why_not: None,
             color: Tone::Text,
             icon_color: None,
+            icon: None,
+        }
+    }
+
+    /// The icon of a relic or incense leads the title.
+    pub fn icon(mut self, icon: IconKind) -> Entry {
+        self.icon = Some(icon);
+        self
+    }
+
+    /// The title as it reads: the icon (drawn by `glyph`) and a space, then the words.
+    pub fn full_title(&self, glyph: &dyn Fn(IconKind) -> char) -> String {
+        match self.icon {
+            Some(icon) => format!("{} {}", glyph(icon), self.title),
+            None => self.title.clone(),
         }
     }
 

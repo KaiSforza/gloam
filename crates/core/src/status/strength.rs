@@ -12,9 +12,6 @@ impl StatusSpec for Strength {
     fn explain(&self) -> &'static str {
         "Adds to each attack's damage. Lasts the whole fight."
     }
-    fn glyph(&self) -> char {
-        '󰿖' // nf-md-arm_flex_outline
-    }
     fn tone(&self) -> Tone {
         Tone::Attack
     }

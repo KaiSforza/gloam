@@ -20,9 +20,6 @@ impl Relic for GraveRobbersHook {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0c1}' // link
-    }
 
     fn on_elite_won(&self, run: &mut Run) {
         run.queue_gray_choice();

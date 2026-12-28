@@ -15,9 +15,6 @@ impl StatusSpec for Miasma {
     fn describe(&self, n: i32) -> String {
         format!("Turn start: {n} Poison to ALL enemies.")
     }
-    fn glyph(&self) -> char {
-        '\u{f0c2}'
-    }
     fn tone(&self) -> Tone {
         Tone::Good
     }

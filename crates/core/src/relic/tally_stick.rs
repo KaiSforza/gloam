@@ -24,9 +24,6 @@ impl Relic for TallyStick {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0cb}' // list-ol
-    }
 
     fn on_exhaust(&self, c: &mut Combat, _card: &Card) {
         if c.exhausts_turn > 0 && c.exhausts_turn.is_multiple_of(EVERY) {

@@ -21,9 +21,6 @@ impl Relic for BloodLedger {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f21e}' // heartbeat
-    }
 
     fn script(&self, when: Trigger, s: &mut Script) {
         if when == Trigger::EnemyDeath {

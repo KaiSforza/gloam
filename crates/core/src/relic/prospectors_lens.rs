@@ -19,9 +19,6 @@ impl Relic for ProspectorsLens {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f002}' // search
-    }
 
     fn rare_card_boost(&self) -> u32 {
         2

@@ -24,7 +24,4 @@ impl Relic for HagglersLamp {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f06b5}' // nf-md-lamp
-    }
 }

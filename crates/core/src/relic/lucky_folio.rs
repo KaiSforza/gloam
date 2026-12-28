@@ -20,9 +20,6 @@ impl Relic for LuckyFolio {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f02e}' // bookmark
-    }
 
     fn on_combat_start(&self, c: &mut Combat) {
         if c.add_free_exhausting_card() {

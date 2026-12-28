@@ -24,9 +24,6 @@ impl Relic for StillwaterPearl {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f192}' // dot-circle-o
-    }
 
     fn script(&self, when: Trigger, s: &mut Script) {
         if when == Trigger::CombatStart {

@@ -14,9 +14,6 @@ impl Incense for Stone {
     fn description(&self) -> &'static str {
         "Burn: gain 14 Block."
     }
-    fn icon(&self) -> char {
-        '\u{f219}' // nf-fa-diamond
-    }
     fn reach(&self) -> Reach {
         Reach::Yourself
     }

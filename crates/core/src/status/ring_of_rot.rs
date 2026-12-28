@@ -12,9 +12,6 @@ impl StatusSpec for RingOfRot {
     fn explain(&self) -> &'static str {
         "When a card restores Mush's HP, apply Spore to all enemies."
     }
-    fn glyph(&self) -> char {
-        '󰴋'
-    }
     fn tone(&self) -> Tone {
         Tone::Power
     }

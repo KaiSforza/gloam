@@ -21,9 +21,6 @@ impl Relic for WickClippings {
     fn character(&self) -> Option<Character> {
         Some(Character::Keeper)
     }
-    fn icon(&self) -> char {
-        '\u{f0c4}' // scissors
-    }
 
     fn script(&self, when: Trigger, s: &mut Script) {
         if when == Trigger::Exhaust {

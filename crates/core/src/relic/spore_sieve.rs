@@ -20,9 +20,6 @@ impl Relic for SporeSieve {
     fn character(&self) -> Option<Character> {
         Some(Character::Witch)
     }
-    fn icon(&self) -> char {
-        '󰪺'
-    }
 
     fn on_apply_spore(&self, c: &mut Combat, amount: i32) -> i32 {
         if c.mush().is_some() {

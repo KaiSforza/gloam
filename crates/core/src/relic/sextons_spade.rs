@@ -21,9 +21,6 @@ impl Relic for SextonsSpade {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '󰜐' // nf-md-shovel
-    }
 
     fn script(&self, when: Trigger, s: &mut Script) {
         if when == Trigger::CombatStart {

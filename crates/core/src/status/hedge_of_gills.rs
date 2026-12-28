@@ -12,9 +12,6 @@ impl StatusSpec for HedgeOfGills {
     fn explain(&self) -> &'static str {
         "When an enemy attack costs Mush HP, apply Spore to the attacker."
     }
-    fn glyph(&self) -> char {
-        '󰓦'
-    }
     fn tone(&self) -> Tone {
         Tone::Power
     }

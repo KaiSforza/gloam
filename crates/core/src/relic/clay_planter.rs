@@ -19,9 +19,6 @@ impl Relic for ClayPlanter {
     fn character(&self) -> Option<Character> {
         Some(Character::Witch)
     }
-    fn icon(&self) -> char {
-        '󰓜'
-    }
 
     fn mush_replant_hp(&self, _hp: i32) -> i32 {
         8

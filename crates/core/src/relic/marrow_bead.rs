@@ -22,9 +22,6 @@ impl Relic for MarrowBead {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f004}' // heart
-    }
 
     fn on_combat_won(&self, run: &mut Run) {
         run.hp = (run.hp + HEAL).min(run.max_hp);

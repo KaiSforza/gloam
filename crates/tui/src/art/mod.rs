@@ -3,9 +3,11 @@
 
 mod cards;
 mod enemies;
+mod icons;
 
 pub use cards::card;
 pub use enemies::{enemy, enemy_icon};
+pub use icons::{incense_icon, relic_icon, status_glyph};
 
 /// A one-row icon for the map, [ICON_W] cells wide: its cells, one character each, and
 /// a string of the same length naming what colours them: F fold (thin outline), B

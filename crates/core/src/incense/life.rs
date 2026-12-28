@@ -13,9 +13,6 @@ impl Incense for Life {
     fn description(&self) -> &'static str {
         "Burn: heal 20% of your max HP."
     }
-    fn icon(&self) -> char {
-        '\u{f08a}' // nf-fa-heart_o
-    }
     fn reach(&self) -> Reach {
         Reach::Yourself
     }

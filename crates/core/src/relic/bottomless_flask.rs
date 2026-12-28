@@ -19,9 +19,6 @@ impl Relic for BottomlessFlask {
     fn character(&self) -> Option<Character> {
         Some(Character::Keeper)
     }
-    fn icon(&self) -> char {
-        '\u{f0fc}' // beer
-    }
 
     fn x_bonus(&self) -> i32 {
         1

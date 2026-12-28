@@ -15,9 +15,6 @@ impl StatusSpec for Murk {
     fn describe(&self, n: i32) -> String {
         format!("Turn end: gain {n} Block.")
     }
-    fn glyph(&self) -> char {
-        '\u{f186}'
-    }
     fn tone(&self) -> Tone {
         Tone::Block
     }

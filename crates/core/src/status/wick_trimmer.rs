@@ -16,9 +16,6 @@ impl StatusSpec for WickTrimmer {
     fn describe(&self, n: i32) -> String {
         format!("Your Attacks cost {n} less.")
     }
-    fn glyph(&self) -> char {
-        '\u{f0c4}'
-    }
     fn tone(&self) -> Tone {
         Tone::Good
     }

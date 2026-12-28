@@ -16,11 +16,9 @@ fn offerable_is_neither_starter_nor_ancient() {
 #[test]
 fn every_id_resolves_to_its_own_distinct_relic() {
     let mut names = std::collections::HashSet::new();
-    let mut icons = std::collections::HashSet::new();
     for id in RelicId::ALL {
         assert_eq!(id.def().id(), id);
         assert!(names.insert(id.name()), "{id:?}");
-        assert!(icons.insert(id.icon()), "{id:?}");
     }
 }
 

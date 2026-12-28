@@ -21,9 +21,6 @@ impl Relic for CutpursesGlove {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0d6}' // money
-    }
 
     fn on_card_played(&self, c: &mut Combat, _card: &CardDef) {
         if c.cost_paid == 0 && !c.glove_used {

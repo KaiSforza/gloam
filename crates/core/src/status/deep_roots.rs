@@ -12,9 +12,6 @@ impl StatusSpec for DeepRoots {
     fn explain(&self) -> &'static str {
         "If Mush would die, he survives at 3 HP instead. Each stack saves him once."
     }
-    fn glyph(&self) -> char {
-        '\u{f1bb}'
-    }
     fn tone(&self) -> Tone {
         Tone::Power
     }

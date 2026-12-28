@@ -15,9 +15,6 @@ impl StatusSpec for Thorns {
     fn describe(&self, n: i32) -> String {
         format!("Whoever hits this combatant takes {n} damage per hit.")
     }
-    fn glyph(&self) -> char {
-        '\u{f069}'
-    }
     fn tone(&self) -> Tone {
         Tone::Attack
     }

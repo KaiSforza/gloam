@@ -31,9 +31,6 @@ impl Relic for OverfullSatchel {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0b1}' // briefcase
-    }
 
     fn bonus_draw(&self, _: &mut Combat) -> i32 {
         EXTRA_CARDS

@@ -22,9 +22,6 @@ impl Relic for Hailstone {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '󰖒' // nf-md-weather_hail
-    }
 
     fn on_card_played(&self, c: &mut Combat, card: &CardDef) {
         if card.kind == CardKind::Attack {

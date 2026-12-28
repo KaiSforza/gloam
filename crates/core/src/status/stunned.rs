@@ -12,9 +12,6 @@ impl StatusSpec for Stunned {
     fn explain(&self) -> &'static str {
         "Skips its next turn."
     }
-    fn glyph(&self) -> char {
-        '\u{f04c}'
-    }
     fn tone(&self) -> Tone {
         Tone::Gold
     }

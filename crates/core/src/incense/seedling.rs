@@ -14,9 +14,6 @@ impl Incense for Seedling {
     fn description(&self) -> &'static str {
         "Throw: Grow Mush 8. He has to be out."
     }
-    fn icon(&self) -> char {
-        '\u{f18c}' // nf-fa-pagelines
-    }
     fn reach(&self) -> Reach {
         Reach::Ally
     }

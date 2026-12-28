@@ -20,9 +20,6 @@ impl Relic for TinTerrarium {
     fn character(&self) -> Option<Character> {
         Some(Character::Witch)
     }
-    fn icon(&self) -> char {
-        '󰟟'
-    }
 
     fn awakened(&self) -> Option<RelicId> {
         Some(RelicId::DarkCave)

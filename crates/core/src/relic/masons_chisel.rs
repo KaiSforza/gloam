@@ -21,9 +21,6 @@ impl Relic for MasonsChisel {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f0c6}' // paperclip
-    }
 
     fn on_pickup(&self, run: &mut Run) {
         run.upgrade_random_cards(Some(CardKind::Skill), 2);

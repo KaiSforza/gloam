@@ -835,7 +835,12 @@ fn entry_text(app: &App) -> Vec<String> {
         out.push(INNATE_HINT.into());
     }
     for (i, e) in entries.iter().enumerate() {
-        out.extend(entry_line(i, e, app.session.run.gold));
+        out.extend(entry_line(
+            i,
+            e,
+            app.session.run.gold,
+            &crate::icons::entry_icon,
+        ));
     }
     out.push(MENU_DO.into());
     out

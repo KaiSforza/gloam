@@ -21,9 +21,6 @@ impl Relic for WardensKeyring {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '󱕴' // nf-md-key_chain
-    }
 
     fn script(&self, when: Trigger, s: &mut Script) {
         if when == Trigger::CombatStart {

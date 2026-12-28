@@ -73,12 +73,10 @@ pub trait StatusSpec: Send + Sync {
     fn power_text(&self, n: i32) -> String {
         self.describe(n)
     }
-    /// A Nerd Font glyph, distinct from every other status's.
     /// The name at `n` stacks, for the ones that read differently below zero.
     fn name_at(&self, _n: i32) -> &'static str {
         self.name()
     }
-    fn glyph(&self) -> char;
     fn tone(&self) -> Tone;
     /// It may be negative, and then it is a debuff (Strength, Dexterity, Energized).
     fn signed(&self) -> bool {
@@ -317,10 +315,6 @@ impl Status {
     /// Duration statuses lose one stack at the end of their owner's turn.
     pub fn decays(self) -> bool {
         self.spec().decays()
-    }
-
-    pub fn glyph(self) -> char {
-        self.spec().glyph()
     }
 
     pub fn tone(self) -> Tone {

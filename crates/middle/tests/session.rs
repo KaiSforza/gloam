@@ -14,7 +14,10 @@ fn seed() -> Seed {
 }
 
 fn titles(s: &S) -> Vec<String> {
-    s.entries().into_iter().map(|e| e.title).collect()
+    s.entries()
+        .into_iter()
+        .map(|e| e.full_title(&|_| '*'))
+        .collect()
 }
 
 fn line(label: &str, s: &S) -> String {
@@ -99,7 +102,7 @@ title: Start run | Quick Play | Library | Run history | Settings | Quit
 ancient: [Gift] Pedlar's Coin | [Bargain] Haggler's Lamp | [Bargain] Beacon Lens
 rest:  Rest |  Upgrade a card | Leave
 pick upgrade:  Cut  [1] |  Cut  [1] |  Cut  [1] |  Cut  [1] |  Cut  [1] |  Shroud  [1] |  Shroud  [1] |  Shroud  [1] |  Shroud  [1] |  Shroud  [1] |  Fade  [1] |  Sting  [0] | Back
-shop: Wild Dash+  [0] | Septic Cut  [1] | Ambush  [1] | Flurry  [1] | Skitter  [0] |  Heartwood |  Adder Fang |  Venom Incense |  Life Incense | Borrowed Hand  [1] | Blood Price  [1] |  Remove a card | Register | Leave
+shop: Wild Dash+  [0] | Septic Cut  [1] | Ambush  [1] | Flurry  [1] | Skitter  [0] |  Heartwood |  Adder Fang | * Venom Incense | * Life Incense | Borrowed Hand  [1] | Blood Price  [1] |  Remove a card | Register | Leave
 event KnuckleboneHag: Wager gold | Give blood | Walk on
 event WickShrine: Light a wick | Snuff a wick | Walk on
 event MirrorPool: Step through | Drink | Walk on
@@ -123,7 +126,7 @@ title: Start run | Quick Play | Library | Run history | Settings | Quit
 ancient: [Gift] Oil Purse | [Bargain] Overfull Satchel | [Bargain] Merchant's Lamp
 rest:  Rest |  Upgrade a card | Leave
 pick upgrade:  Cut  [1] |  Cut  [1] |  Cut  [1] |  Cut  [1] |  Cut  [1] |  Shroud  [1] |  Shroud  [1] |  Shroud  [1] |  Shroud  [1] |  Shroud  [1] |  Fade  [1] |  Sting  [0] | Back
-shop: Venom Kiss  [1] | Sliver Storm+  [1] | Slipstream  [1] | Ambush  [1] | Siphon  [1] |  Tin Candle |  Hearth Tongs |  Grace Incense |  Hex Incense | Still Water  [2] | Censer  [1] |  Remove a card | Register | Leave
+shop: Venom Kiss  [1] | Sliver Storm+  [1] | Slipstream  [1] | Ambush  [1] | Siphon  [1] |  Tin Candle |  Hearth Tongs | * Grace Incense | * Hex Incense | Still Water  [2] | Censer  [1] |  Remove a card | Register | Leave
 event KnuckleboneHag: Wager gold | Give blood | Walk on
 event WickShrine: Light a wick | Snuff a wick | Walk on
 event MirrorPool: Step through | Drink | Walk on
@@ -147,7 +150,7 @@ title: Start run | Quick Play | Library | Run history | Settings | Quit
 ancient: [Gift] Oil Purse | [Bargain] Overfull Satchel | [Bargain] Merchant's Lamp
 rest:  Rest |  Upgrade a card | Leave
 pick upgrade:  Cut  [1] |  Cut  [1] |  Cut  [1] |  Cut  [1] |  Cut  [1] |  Shroud  [1] |  Shroud  [1] |  Shroud  [1] |  Shroud  [1] |  Shroud  [1] |  Fade  [1] |  Sting  [0] | Back
-shop: Creeping Rot  [1] | Slink  [1] | Lost Lullaby  [1] | Shuffle Step+  [0] | Flurry  [1] |  Wayfarer's Whistle |  Whetstone Chip |  Fervor Incense |  Venom Incense | Last Stand  [2] | Hired Knife  [2] |  Remove a card | Register | Leave
+shop: Creeping Rot  [1] | Slink  [1] | Lost Lullaby  [1] | Shuffle Step+  [0] | Flurry  [1] |  Wayfarer's Whistle |  Whetstone Chip | * Fervor Incense | * Venom Incense | Last Stand  [2] | Hired Knife  [2] |  Remove a card | Register | Leave
 event KnuckleboneHag: Wager gold | Give blood | Walk on
 event WickShrine: Light a wick | Snuff a wick | Walk on
 event MirrorPool: Step through | Drink | Walk on

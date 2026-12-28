@@ -24,9 +24,6 @@ impl Relic for BloodiedBanner {
     fn character(&self) -> Option<Character> {
         None
     }
-    fn icon(&self) -> char {
-        '\u{f024}' // flag
-    }
 
     /// The part of the description that is the price, shown in red.
     fn drawback_text(&self) -> Option<&'static str> {
