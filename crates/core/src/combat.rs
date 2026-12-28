@@ -169,6 +169,10 @@ pub struct Combat {
     pending_discard: u32,
     /// Extra damage for every hit of the card being played.
     pub(crate) bonus_damage: i32,
+    /// Gold earned in this fight (Hired Knife), paid into the fight's reward when it is won.
+    pub gold_gained: i32,
+    /// The card being played took an enemy to 0 HP with its own damage.
+    pub(crate) card_killed: bool,
     /// Set on the copy that plays the enemy turn out for a preview: what each enemy does.
     recorder: Option<Vec<Option<EnemyPreview>>>,
     /// Enemies killed so far this fight.
@@ -443,6 +447,8 @@ impl Combat {
             rng_ai,
             pending_discard: 0,
             bonus_damage: 0,
+            gold_gained: 0,
+            card_killed: false,
             recorder: None,
             kills: 0,
             opened_with,
@@ -769,6 +775,7 @@ impl Combat {
         }
         self.each_relic(|r, c| r.on_card_played(c, &def));
 
+        self.card_killed = false;
         let repeats = if def.x_cost && def.x_repeats {
             x.max(0)
         } else {
@@ -1295,6 +1302,9 @@ impl Combat {
                         );
                         self.spend_ward(t, d);
                         let lost = self.hit(Combatant::Enemy(t), d, false);
+                        if !self.enemies[t].is_alive() {
+                            self.card_killed = true;
+                        }
                         self.fangs_bite(t, lost);
                         if self.mush().is_none() {
                             self.reflect_thorns(t);

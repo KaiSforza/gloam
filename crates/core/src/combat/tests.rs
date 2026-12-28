@@ -4785,3 +4785,88 @@ fn other_actions_are_refused_while_picking_a_card() {
     c.apply(Action::PickCard(0)).unwrap();
     assert_eq!(c.apply(Action::PickCard(0)), Err(ActionError::WrongPhase));
 }
+
+#[test]
+fn hired_knife_deals_18_and_pays_25_gold_on_a_kill() {
+    let mut c = keeper_with(&[CardId::HiredKnife]);
+    c.enemies[0].hp = 18;
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, 0);
+    assert_eq!(c.gold_gained, 25);
+}
+
+#[test]
+fn hired_knife_pays_nothing_when_the_target_survives() {
+    let mut c = keeper_with(&[CardId::HiredKnife]);
+    c.enemies[0].hp = 19;
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, 1);
+    assert_eq!(c.gold_gained, 0);
+    let mut c = keeper_with(&[CardId::HiredKnife]);
+    c.enemies[0].hp = 5;
+    c.enemies[0].block = 30;
+    play(&mut c, 0, Some(0));
+    assert!(c.enemies[0].is_alive());
+    assert_eq!(c.gold_gained, 0, "a hit Block soaked entirely pays nothing");
+}
+
+#[test]
+fn hired_knife_pays_nothing_when_another_card_made_the_kill() {
+    let mut c = keeper_fight(&[], &[LEECH, LEECH]);
+    set_hand(&mut c, &[CardId::BloodPrice, CardId::HiredKnife]);
+    c.player.energy = 3;
+    c.enemies[0].hp = 1;
+    c.enemies[1].hp = 100;
+    play(&mut c, 0, Some(0));
+    assert!(!c.enemies[0].is_alive(), "Blood Price made a kill");
+    play(&mut c, 0, Some(1));
+    assert_eq!(c.enemies[1].hp, 82);
+    assert_eq!(
+        c.gold_gained, 0,
+        "the earlier kill must not pay for this card"
+    );
+}
+
+#[test]
+fn hired_knife_pays_nothing_when_poison_made_the_kill() {
+    let mut c = keeper_fight(&[], &[LEECH, LEECH]);
+    set_hand(&mut c, &[CardId::HiredKnife]);
+    c.enemies[0].hp = 1;
+    c.enemies[1].hp = 100;
+    c.apply_status(Combatant::Enemy(0), Status::Poison, 5);
+    end_harmlessly(&mut c);
+    assert!(!c.enemies[0].is_alive());
+    assert_eq!(c.gold_gained, 0);
+}
+
+#[test]
+fn hired_knife_pays_nothing_when_ward_cuts_the_hit_and_the_target_lives() {
+    let mut c = keeper_with(&[CardId::HiredKnife]);
+    c.enemies[0].hp = 5;
+    c.enemies[0].statuses.add(Status::Ward, 1);
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, 4, "Ward cut the hit to 1");
+    assert_eq!(c.gold_gained, 0);
+}
+
+#[test]
+fn hired_knife_still_pays_when_the_killed_target_had_thorns() {
+    let mut c = keeper_with(&[CardId::HiredKnife]);
+    c.enemies[0].hp = 18;
+    c.enemies[0].statuses.add(Status::Thorns, 3);
+    let hp = c.player.hp;
+    play(&mut c, 0, Some(0));
+    assert!(!c.enemies[0].is_alive());
+    assert!(c.player.hp > 0 && c.player.hp <= hp);
+    assert_eq!(c.gold_gained, 25);
+}
+
+#[test]
+fn hired_knife_upgraded_deals_24_and_pays_35() {
+    let mut c = keeper_with(&[CardId::HiredKnife]);
+    c.hand[0].upgraded = true;
+    c.enemies[0].hp = 24;
+    play(&mut c, 0, Some(0));
+    assert_eq!(c.enemies[0].hp, 0);
+    assert_eq!(c.gold_gained, 35);
+}

@@ -963,6 +963,9 @@ impl Run {
                 if self.mode == RunMode::Quick {
                     // Gold is not given or used in Quick Play.
                     rewards.gold = None;
+                } else if combat.gold_gained > 0 {
+                    // Gold earned in the fight joins the fight's own gold on the screen.
+                    rewards.gold = Some(rewards.gold.unwrap_or(0) + combat.gold_gained);
                 }
                 // Wide Loom: every so often a second card choice follows the first.
                 let every = self

@@ -58,6 +58,7 @@ pub mod guttering;
 pub mod haunting_gaze;
 pub mod haze;
 pub mod hedge_of_gills;
+pub mod hired_knife;
 pub mod kindling;
 pub mod lamp_oil;
 pub mod lantern_swing;
@@ -874,6 +875,7 @@ pub enum CardId {
     Temper,
     BorrowedHand,
     EtchingNeedle,
+    HiredKnife,
     /// Test cards: not in any list.
     #[cfg(test)]
     ProbeEnergyNext,
@@ -896,7 +898,7 @@ pub enum CardId {
 }
 
 impl CardId {
-    pub const ALL: [CardId; 103] = [
+    pub const ALL: [CardId; 104] = [
         CardId::Cut,
         CardId::Shroud,
         CardId::Fade,
@@ -1000,15 +1002,17 @@ impl CardId {
         CardId::Temper,
         CardId::BorrowedHand,
         CardId::EtchingNeedle,
+        CardId::HiredKnife,
     ];
 
     /// The gray cards: no character, never in [`CardId::REWARD_POOL`]. Found in shops,
     /// Ancient relics and events.
-    pub const GRAY: [CardId; 4] = [
+    pub const GRAY: [CardId; 5] = [
         CardId::BloodPrice,
         CardId::Temper,
         CardId::BorrowedHand,
         CardId::EtchingNeedle,
+        CardId::HiredKnife,
     ];
 
     /// Cards that can appear as combat rewards and in shops: everything but
@@ -1199,6 +1203,7 @@ impl CardId {
             CardId::Temper => &temper::Temper,
             CardId::BorrowedHand => &borrowed_hand::BorrowedHand,
             CardId::EtchingNeedle => &etching_needle::EtchingNeedle,
+            CardId::HiredKnife => &hired_knife::HiredKnife,
             #[cfg(test)]
             CardId::ProbeEnergyNext => &probe::ENERGY_NEXT,
             #[cfg(test)]

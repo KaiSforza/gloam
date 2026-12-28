@@ -1658,3 +1658,49 @@ fn a_quick_win_says_three_bosses() {
         .unwrap();
     assert_eq!(line.detail, "3 bosses beaten");
 }
+
+#[test]
+fn hired_knife_gold_is_paid_when_the_fight_is_won() {
+    let mut r = ready();
+    let mut c = r.start_combat(&[EnemyKind::MireLeech]).unwrap();
+    c.gold_gained = 25;
+    c.phase = Phase::Won;
+    let gold = r.gold;
+    r.finish_combat(&c, RoomKind::Normal);
+    let fight_gold = Rewards::roll(
+        RoomKind::Normal,
+        r.character,
+        &r.relics,
+        &mut r.seed.stream_n(Stream::Rewards, r.fights.saturating_sub(1)),
+    )
+    .gold
+    .unwrap();
+    assert_eq!(r.rewards.as_ref().unwrap().gold, Some(fight_gold + 25));
+    r.claim_gold().unwrap();
+    assert_eq!(r.gold, gold + fight_gold + 25);
+}
+
+#[test]
+fn hired_knife_gold_is_lost_if_you_die() {
+    let mut r = ready();
+    let mut c = r.start_combat(&[EnemyKind::MireLeech]).unwrap();
+    c.gold_gained = 25;
+    c.phase = Phase::Lost;
+    let gold = r.gold;
+    r.finish_combat(&c, RoomKind::Normal);
+    assert_eq!(r.gold, gold);
+    assert!(r.rewards.is_none());
+}
+
+#[test]
+fn quick_play_pays_no_combat_gold() {
+    let mut q = Run::with_mode(seed(1), Character::Haunter, RunMode::Quick);
+    q.offers.clear();
+    let mut c = q.start_combat(&[EnemyKind::MireLeech]).unwrap();
+    c.gold_gained = 25;
+    c.phase = Phase::Won;
+    let gold = q.gold;
+    q.finish_combat(&c, RoomKind::Normal);
+    assert_eq!(q.rewards.as_ref().unwrap().gold, None);
+    assert_eq!(q.gold, gold);
+}
