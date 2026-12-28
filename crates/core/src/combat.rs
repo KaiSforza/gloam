@@ -191,6 +191,8 @@ pub struct Combat {
     pub(crate) pending_spawns: Vec<(usize, EnemyKind, bool)>,
     /// The enemies are taking their turns.
     in_enemy_phase: bool,
+    /// Stolen Hour was played: the next end of turn skips the enemy phase once.
+    pub(crate) extra_turn: bool,
     /// An enemy's attack hit is being resolved (Last Stand guards these, not your own HP loss).
     in_enemy_hit: bool,
     /// Cards to draw fewer at the start of the next turn.
@@ -464,6 +466,7 @@ impl Combat {
             glove_used: false,
             pending_spawns: Vec::new(),
             in_enemy_phase: false,
+            extra_turn: false,
             in_enemy_hit: false,
             draw_penalty: 0,
             relic_energy: 0,
@@ -1044,6 +1047,24 @@ impl Combat {
         if self.temp_dexterity != 0 {
             let temp = mem::take(&mut self.temp_dexterity);
             self.apply_status(Combatant::Player, Status::Dexterity, -temp);
+        }
+
+        // Stolen Hour: the enemies' turn is skipped, once however many were played. Only
+        // a real enemy phase advances enemy Poison, statuses, Block and intents. Your own
+        // Weak, Vulnerable and Frail still wear down at the end of every turn of yours,
+        // so an extra turn uses one extra tick of them.
+        if mem::take(&mut self.extra_turn) {
+            for s in TIMED {
+                if self.player.statuses.get(s) > 0 {
+                    self.apply_status(Combatant::Player, s, -1);
+                }
+            }
+            if self.temp_thorns != 0 {
+                let temp = mem::take(&mut self.temp_thorns);
+                self.apply_status(Combatant::Player, Status::Thorns, -temp);
+            }
+            self.start_player_turn();
+            return Ok(());
         }
 
         self.in_enemy_phase = true;

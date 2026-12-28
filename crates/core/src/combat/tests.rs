@@ -5136,3 +5136,148 @@ fn still_water_upgraded_draws_one_fewer() {
     play(&mut c, 0, None);
     assert_eq!(c.player.statuses.get(Status::StillWater), 2);
 }
+
+// ---- Stolen Hour ----------------------------------------------------------
+
+/// A Keeper fight against one sturdy Leech that is about to Bite, holding these cards.
+fn stolen_hour_fight(hand: &[CardId], energy: i32) -> Combat {
+    let mut c = keeper_with(hand);
+    c.enemies[0].hp = 100;
+    c.enemies[0].intent = crate::enemy::mire_leech::BITE;
+    c.player.energy = energy;
+    c
+}
+
+#[test]
+fn stolen_hour_skips_the_enemy_phase_once() {
+    let mut c = stolen_hour_fight(&[CardId::StolenHour], 3);
+    c.enemies[0].statuses.add(Status::Poison, 3);
+    c.enemies[0].block = 4;
+    play(&mut c, 0, None);
+    let ev = c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.player.hp, 80, "the enemy did not attack");
+    assert_eq!(c.enemies[0].hp, 100, "Poison did not tick");
+    assert_eq!(c.enemies[0].statuses.get(Status::Poison), 3);
+    assert_eq!(c.enemies[0].block, 4, "its Block did not go");
+    assert!(!ev.iter().any(|e| matches!(e, Event::EnemyActed { .. })));
+    assert_eq!((c.turn, c.phase), (2, Phase::PlayerTurn));
+    // The next end of turn is a real one.
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.player.hp, 75, "the Bite lands now");
+    assert_eq!(c.enemies[0].hp, 97, "Poison ticks now");
+    assert_eq!(c.turn, 3);
+}
+
+#[test]
+fn stolen_hour_gives_a_fresh_hand_energy_and_resets_block() {
+    let mut c = stolen_hour_fight(&[CardId::StolenHour, CardId::Cut, CardId::Cut], 3);
+    c.player.block = 7;
+    play(&mut c, 0, None);
+    assert_eq!(c.player.energy, 0);
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.hand.len(), HAND_SIZE as usize);
+    assert_eq!(c.player.energy, 2);
+    assert_eq!(c.player.block, 0);
+    assert_eq!(c.cards_played, 0, "per-turn counts start over");
+    assert!(c.exhaust.iter().any(|x| x.id == CardId::StolenHour));
+    assert!(!c.extra_turn, "the extra turn was used up");
+}
+
+#[test]
+fn stolen_hour_runs_start_of_turn_relics_and_powers_again() {
+    let mut c = keeper_fight(&[RelicId::Fogbank], &[LEECH]);
+    set_hand(&mut c, &[CardId::StolenHour]);
+    c.enemies[0].hp = 100;
+    c.enemies[0].intent = crate::enemy::mire_leech::BITE;
+    c.player.energy = 3;
+    c.player.statuses.add(Status::Dawnward, 3);
+    let poison = c.enemies[0].statuses.get(Status::Poison);
+    play(&mut c, 0, None);
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.enemies[0].statuses.get(Status::Poison), poison + 1);
+    assert_eq!(c.player.block, 3, "old Block gone, Dawnward gives it again");
+}
+
+#[test]
+fn stolen_hour_does_not_stack_into_two_skips_when_played_twice_before_ending_the_turn() {
+    let mut c = stolen_hour_fight(&[CardId::StolenHour, CardId::StolenHour], 6);
+    play(&mut c, 0, None);
+    play(&mut c, 0, None);
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.player.hp, 80);
+    assert_eq!(c.turn, 2);
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.player.hp, 75, "only one enemy phase was skipped");
+    assert_eq!(c.turn, 3);
+}
+
+#[test]
+fn stolen_hour_does_not_end_the_fight_early_if_enemies_are_still_alive() {
+    let mut c = stolen_hour_fight(&[CardId::StolenHour], 3);
+    play(&mut c, 0, None);
+    let ev = c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.phase, Phase::PlayerTurn);
+    assert!(!ev.contains(&Event::Victory));
+    assert!(c.enemies[0].is_alive());
+}
+
+#[test]
+fn stolen_hour_with_a_won_fight_pays_rewards_once() {
+    let mut c = stolen_hour_fight(&[CardId::StolenHour, CardId::Cut], 4);
+    c.enemies[0].hp = 1;
+    let mut ev = play(&mut c, 0, None);
+    ev.extend(play(&mut c, 0, Some(0)));
+    assert_eq!(c.phase, Phase::Won);
+    assert_eq!(ev.iter().filter(|e| **e == Event::Victory).count(), 1);
+    let turn = c.turn;
+    assert!(matches!(
+        c.apply(Action::EndTurn),
+        Err(ActionError::WrongPhase)
+    ));
+    assert_eq!(
+        (c.phase, c.turn),
+        (Phase::Won, turn),
+        "no extra turn begins"
+    );
+}
+
+#[test]
+fn stolen_hour_enemy_intents_are_unchanged_after_the_extra_turn() {
+    let mut c = stolen_hour_fight(&[CardId::StolenHour], 3);
+    play(&mut c, 0, None);
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.enemies[0].intent, crate::enemy::mire_leech::BITE);
+    assert_eq!(c.enemies[0].turns, 0, "its move cycle did not advance");
+}
+
+#[test]
+fn stolen_hour_upgraded_costs_2() {
+    let mut c = stolen_hour_fight(&[CardId::StolenHour], 2);
+    assert!(!c.can_play(0), "3 Energy base");
+    c.hand[0].upgraded = true;
+    assert!(c.can_play(0));
+    play(&mut c, 0, None);
+    assert_eq!(c.player.energy, 0);
+}
+
+#[test]
+fn stolen_hour_with_still_water_keeps_the_hand_across_the_extra_turn() {
+    let mut c = stolen_hour_fight(&[CardId::StolenHour, CardId::Cut, CardId::Cut], 3);
+    c.player.statuses.add(Status::StillWater, 2);
+    let kept: Vec<u32> = c.hand.iter().skip(1).map(|x| x.uid).collect();
+    play(&mut c, 0, None);
+    c.apply(Action::EndTurn).unwrap();
+    assert!(kept.iter().all(|u| c.hand.iter().any(|x| x.uid == *u)));
+    assert_eq!(c.hand.len(), 2 + HAND_SIZE as usize - 2);
+}
+
+#[test]
+fn stolen_hour_wears_down_your_own_weak_once_per_end_of_turn() {
+    // The extra turn costs one tick of your own timed debuffs: they tick at the end
+    // of every turn of yours, as they do now.
+    let mut c = stolen_hour_fight(&[CardId::StolenHour], 3);
+    c.player.statuses.add(Status::Weak, 3);
+    play(&mut c, 0, None);
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.player.statuses.get(Status::Weak), 2);
+}

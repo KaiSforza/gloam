@@ -109,6 +109,7 @@ pub mod stem;
 pub mod still_water;
 pub mod sting;
 pub mod stoke;
+pub mod stolen_hour;
 pub mod swift_shadow;
 pub mod temper;
 pub mod the_long_night;
@@ -893,6 +894,7 @@ pub enum CardId {
     LastStand,
     EchoChamber,
     StillWater,
+    StolenHour,
     /// Test cards: not in any list.
     #[cfg(test)]
     ProbeEnergyNext,
@@ -915,7 +917,7 @@ pub enum CardId {
 }
 
 impl CardId {
-    pub const ALL: [CardId; 109] = [
+    pub const ALL: [CardId; 110] = [
         CardId::Cut,
         CardId::Shroud,
         CardId::Fade,
@@ -1025,11 +1027,12 @@ impl CardId {
         CardId::LastStand,
         CardId::EchoChamber,
         CardId::StillWater,
+        CardId::StolenHour,
     ];
 
     /// The gray cards: no character, never in [`CardId::REWARD_POOL`]. Found in shops,
     /// Ancient relics and events.
-    pub const GRAY: [CardId; 10] = [
+    pub const GRAY: [CardId; 11] = [
         CardId::BloodPrice,
         CardId::Temper,
         CardId::BorrowedHand,
@@ -1040,6 +1043,7 @@ impl CardId {
         CardId::LastStand,
         CardId::EchoChamber,
         CardId::StillWater,
+        CardId::StolenHour,
     ];
 
     /// Cards that can appear as combat rewards and in shops: everything but
@@ -1236,6 +1240,7 @@ impl CardId {
             CardId::LastStand => &last_stand::LastStand,
             CardId::EchoChamber => &echo_chamber::EchoChamber,
             CardId::StillWater => &still_water::StillWater,
+            CardId::StolenHour => &stolen_hour::StolenHour,
             #[cfg(test)]
             CardId::ProbeEnergyNext => &probe::ENERGY_NEXT,
             #[cfg(test)]
