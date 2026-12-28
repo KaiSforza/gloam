@@ -117,6 +117,13 @@ pub fn tone_color(tone: gloam_middle::tone::Tone) -> Color {
         Tone::Gold => GOLD,
         Tone::Common => COMMON,
         Tone::Uncommon => UNCOMMON,
+        Tone::Skill => SKILL,
+        Tone::Status => STATUS,
+        Tone::Curse => CURSE,
+        Tone::Accent => ACCENT,
+        Tone::Select => SELECT,
+        Tone::Incense => INCENSE,
+        Tone::IncenseOf(id) => incense_color(id),
     }
 }
 

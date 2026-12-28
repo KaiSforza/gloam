@@ -4,9 +4,13 @@
 
 pub mod cards;
 pub mod combat_session;
+pub mod command;
+pub mod entry;
+pub mod glyph;
 pub mod history;
 pub mod library;
 pub mod play_text;
 pub mod save;
+pub mod session;
 pub mod text;
 pub mod tone;

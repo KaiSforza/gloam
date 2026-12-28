@@ -1,7 +1,9 @@
 //! Expected strings are lines of the golden transcripts (`crates/tui/tests/golden`).
 
 use super::*;
+use crate::command::Command;
 use gloam_core::character::Character;
+use gloam_core::relic::RelicId;
 use gloam_core::seed::Seed;
 
 /// The golden "witch" game's run: seed 4NP5-QR6S, after taking the first boon.
@@ -160,19 +162,21 @@ Do: play H [T], end"
 
 #[test]
 fn entry_line_prices_and_reasons() {
-    let facts = |price, enabled, why_not| EntryFacts {
-        title: "Whetstone Chip",
-        detail: "Hit harder.",
-        price,
-        enabled,
-        why_not,
-        previews: vec!["Whetstone Chip: Hit harder.".to_string()],
+    let relic = RelicId::WhetstoneChip;
+    let preview = format!("      {}: {}", relic.name(), relic.description());
+    let facts = |price, enabled, why_not| {
+        let mut e = Entry::new(Command::Leave, "Whetstone Chip", "Hit harder.")
+            .previews(vec![Preview::Relic(relic)])
+            .enabled(enabled);
+        e.price = price;
+        e.why_not = why_not;
+        e
     };
     assert_eq!(
         entry_line(6, &facts(Some(170), false, None), 123),
         vec![
             " 7. Whetstone Chip  [170 gold] — Hit harder.  (can't: costs 170, you have 123)",
-            "      Whetstone Chip: Hit harder.",
+            preview.as_str(),
         ]
     );
     assert_eq!(

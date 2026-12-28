@@ -228,7 +228,7 @@ pub fn draw_overlay(f: &mut Frame, area: Rect, app: &mut App) {
 }
 
 fn draw_map(f: &mut Frame, area: Rect, app: &mut App, interactive: bool) {
-    let run: &Run = &app.run;
+    let run: &Run = &app.session.run;
     let block = Block::bordered()
         .border_type(BorderType::Rounded)
         .border_style(fg(theme::DIM))

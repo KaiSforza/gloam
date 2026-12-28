@@ -30,6 +30,19 @@ impl DerefMut for CombatUi {
     }
 }
 
+impl gloam_middle::session::Fight for CombatUi {
+    fn from_session(session: CombatSession) -> CombatUi {
+        CombatUi {
+            session,
+            focused: false,
+        }
+    }
+
+    fn session(&self) -> &CombatSession {
+        &self.session
+    }
+}
+
 impl CombatUi {
     pub fn new(combat: Combat, kind: RoomKind, encounter: EncounterId) -> CombatUi {
         CombatUi {

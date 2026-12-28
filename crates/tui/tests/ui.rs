@@ -3274,15 +3274,6 @@ fn upgraded_cards_are_greyed_out_in_the_upgrade_picker() {
 }
 
 #[test]
-fn a_fully_upgraded_deck_cannot_use_the_upgrade_option() {
-    let mut app = at_a_rest_site();
-    app.run.deck.iter_mut().for_each(|c| c.upgraded = true);
-    let entries = app.entries();
-    assert!(!entries[1].enabled);
-    assert!(entries[1].detail.contains("already upgraded"));
-}
-
-#[test]
 fn the_selected_hand_card_gets_a_tooltip_after_a_pause() {
     let mut app = App::new(seed());
     into_fight(&mut app);
@@ -3631,7 +3622,8 @@ fn relic_effects_show_up_in_the_combat_log() {
     let mut app = App::new(seed());
     app.run.offers.clear();
     app.run.gain_relic(RelicId::BloodiedBanner);
-    app.run.enter_node(app.run.available_nodes()[0]).unwrap();
+    let first = app.run.available_nodes()[0];
+    app.run.enter_node(first).unwrap();
     // The first fight starts with the Banner's Strength.
     key(&mut app, KeyCode::Char('x')); // let the app sync
     let ui = app.combat.as_ref().expect("in a fight");

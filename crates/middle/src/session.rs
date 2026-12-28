@@ -1,0 +1,329 @@
+//! The game application: everything a screen shows or a player does that is not drawing.
+
+use crate::combat_session::CombatSession;
+use crate::save::SavedRun;
+use gloam_core::character::Character;
+use gloam_core::event_room::PickKind;
+use gloam_core::map::NodeId;
+use gloam_core::quick_shop::OfferKind;
+use gloam_core::run::{Room, Run, RunMode};
+use gloam_core::seed::Seed;
+
+mod entries;
+
+/// What the app is showing at the top level.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mode {
+    Menu,
+    /// Choosing who to play and the seed, before a run begins.
+    NewRun,
+    Library,
+    History,
+    Run,
+}
+
+/// The main menu's own state.
+#[derive(Clone, Debug)]
+pub struct MainMenu {
+    /// The seed the next run will use.
+    pub seed: Seed,
+    /// Text being typed into the seed field, if it is being edited.
+    pub editing: Option<String>,
+    /// Who the next run is played as.
+    pub character: gloam_core::character::Character,
+    /// The next run is a Quick Play run.
+    pub quick: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Screen {
+    /// The main menu.
+    Title,
+    /// The start-run dialog: character, seed, begin.
+    NewRun,
+    Library,
+    History,
+    GameOver,
+    /// The third boss has fallen: the run is won.
+    Victory,
+    Combat,
+    Ancient,
+    Rewards,
+    /// Quick Play: the pool of cards to take up to three from.
+    QuickPool,
+    Rest,
+    Shop,
+    /// Quick Play's free shop.
+    QuickShop,
+    Event,
+    ActComplete,
+    Map,
+}
+
+/// Choosing a card from the deck to remove.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Pick {
+    RestUpgrade,
+    ShopRemoval,
+    /// A card for an event option (index into the event's options).
+    Event(usize),
+    /// A card of the deck for a Quick Play shop offer (index into its offers).
+    QuickOffer(usize),
+    /// The card the Heirloom Locket makes Innate. It can't be put off: nothing else moves
+    /// until a card is chosen.
+    Innate,
+}
+
+/// How a screen holds a fight. A front end that keeps more than the game's input (a
+/// highlight, say) wraps [`CombatSession`] and says how to reach it here; the session
+/// itself needs only the game half.
+pub trait Fight {
+    /// Wrap the game half of a new fight.
+    fn from_session(session: CombatSession) -> Self;
+    fn session(&self) -> &CombatSession;
+}
+
+impl Fight for CombatSession {
+    fn from_session(session: CombatSession) -> CombatSession {
+        session
+    }
+
+    fn session(&self) -> &CombatSession {
+        self
+    }
+}
+
+/// The game, without a screen: the run, the fight in progress, and what is being chosen.
+#[derive(Clone, Debug)]
+pub struct Session<C = CombatSession> {
+    pub run: Run,
+    pub combat: Option<C>,
+    pub picking: Option<Pick>,
+    /// The deck card an upgrade is being previewed for.
+    pub pick_preview: Option<usize>,
+    /// Whether the rewards screen is showing. Closing it (to look at the map)
+    /// doesn't forfeit anything; that only happens on entering the next room.
+    pub rewards_open: bool,
+    /// The card picker is open over the spoils.
+    pub reward_cards_open: bool,
+    /// Quick Play: the pool cards toggled so far, in the order they were picked.
+    pub quick_selected: Vec<usize>,
+    pub mode: Mode,
+    /// The settings of the next run.
+    pub menu: MainMenu,
+    /// Wall-clock milliseconds spent in this run (stops when it ends).
+    pub run_ms: u64,
+    /// The run's result has been added to the score list.
+    pub recorded: bool,
+    /// The run as it was just before the current fight began. A fight is not
+    /// saved part-way: resuming starts it again, with the same draws.
+    pub checkpoint: Option<Run>,
+    pub notice: Option<String>,
+    /// Asking whether to throw away the saved run for a new one (main menu).
+    pub confirm_new: bool,
+    pub quit: bool,
+    /// The run saved by an earlier session, offered by the main menu
+    /// (loaded by the caller).
+    pub resume: Option<SavedRun>,
+}
+
+impl<C: Fight> Session<C> {
+    /// A session on the main menu, with `seed` filled in for the next run.
+    pub fn new(seed: Seed) -> Session<C> {
+        Session {
+            run: Run::new(seed),
+            combat: None,
+            picking: None,
+            pick_preview: None,
+            rewards_open: false,
+            reward_cards_open: false,
+            quick_selected: Vec::new(),
+            mode: Mode::Menu,
+            menu: MainMenu {
+                seed,
+                editing: None,
+                character: Character::default(),
+                quick: false,
+            },
+            run_ms: 0,
+            recorded: false,
+            checkpoint: None,
+            notice: None,
+            confirm_new: false,
+            quit: false,
+            resume: None,
+        }
+    }
+
+    pub fn screen(&self) -> Screen {
+        match self.mode {
+            Mode::Menu => return Screen::Title,
+            Mode::NewRun => return Screen::NewRun,
+            Mode::Library => return Screen::Library,
+            Mode::History => return Screen::History,
+            Mode::Run => {}
+        }
+        if self.run.dead && self.combat.is_none() {
+            Screen::GameOver
+        } else if self.combat.is_some() {
+            Screen::Combat
+        } else if !self.run.offers.is_empty() {
+            Screen::Ancient
+        } else if self.picking == Some(Pick::Innate) {
+            // The Locket's card is picked from the deck like an event option's is: the
+            // picker is all there is to see until it is done.
+            Screen::Event
+        } else if self.run.rewards.is_some() && self.rewards_open {
+            Screen::Rewards
+        } else if self.run.pool_pending() {
+            Screen::QuickPool
+        } else {
+            match self.run.room {
+                Some(Room::Rest) => Screen::Rest,
+                Some(Room::Shop(_)) => Screen::Shop,
+                Some(Room::QuickShop(_)) => Screen::QuickShop,
+                Some(Room::Event(_)) => Screen::Event,
+                _ if self.run.is_finished_victory() => Screen::Victory,
+                _ if self.run.act_complete => Screen::ActComplete,
+                _ => Screen::Map,
+            }
+        }
+    }
+
+    /// What the card being picked from the deck is for.
+    pub fn pick_kind(&self) -> Option<PickKind> {
+        match self.picking? {
+            Pick::Innate => None,
+            Pick::RestUpgrade => Some(PickKind::Upgrade),
+            Pick::ShopRemoval => Some(PickKind::Remove),
+            Pick::QuickOffer(offer) => match &self.run.room {
+                Some(Room::QuickShop(shop)) => match shop.offers.get(offer)?.kind {
+                    OfferKind::PickUpgrade => Some(PickKind::Upgrade),
+                    _ => Some(PickKind::Remove),
+                },
+                _ => None,
+            },
+            Pick::Event(option) => self
+                .run
+                .event_options()
+                .get(option)
+                .and_then(|(o, _)| o.pick()),
+        }
+    }
+
+    pub fn available_nodes(&self) -> Vec<NodeId> {
+        self.run.available_nodes()
+    }
+
+    /// The run as it should be kept: a fight in progress counts as not yet
+    /// begun.
+    pub fn snapshot(&self) -> SavedRun {
+        let run = match (&self.combat, &self.checkpoint) {
+            (Some(_), Some(before)) => before.clone(),
+            _ => self.run.clone(),
+        };
+        SavedRun::new(run, self.run_ms)
+    }
+
+    /// Count `ms` of play. The run's clock stops once it is over.
+    pub fn add_play_time(&mut self, ms: u64) {
+        if self.mode == Mode::Run && !matches!(self.screen(), Screen::GameOver | Screen::Victory) {
+            self.run_ms += ms;
+        }
+    }
+
+    /// Begin a fresh run with the menu's seed.
+    pub fn start_run(&mut self) {
+        let mode = if self.menu.quick {
+            RunMode::Quick
+        } else {
+            RunMode::Normal
+        };
+        self.begin(Run::with_mode(self.menu.seed, self.menu.character, mode), 0);
+    }
+
+    /// Pick up the saved run, if there is one.
+    pub fn continue_run(&mut self) {
+        if let Some(saved) = self.resume.take() {
+            self.begin(saved.run, saved.run_ms);
+        }
+    }
+
+    /// Play `run`, which has been going for `run_ms` already. Any saved run
+    /// is replaced by it.
+    fn begin(&mut self, run: Run, run_ms: u64) {
+        self.resume = None;
+        self.checkpoint = None;
+        self.run_ms = run_ms;
+        self.recorded = false;
+        self.run = run;
+        self.combat = None;
+        self.picking = None;
+        self.pick_preview = None;
+        self.rewards_open = self.run.rewards.is_some();
+        self.quick_selected.clear();
+        self.notice = None;
+        self.menu.editing = None;
+        self.mode = Mode::Run;
+        self.sync();
+    }
+
+    /// Abandon the current run. Its seed stays in the seed field, so Start
+    /// replays it; press `r` there for a new one.
+    pub fn back_to_menu(&mut self) {
+        self.menu.seed = self.run.seed;
+        self.menu.editing = None;
+        // Abandoned, finished or lost: there is nothing to resume.
+        self.resume = None;
+        self.combat = None;
+        self.picking = None;
+        self.pick_preview = None;
+        self.mode = Mode::Menu;
+    }
+
+    /// Start a fight when the run is standing in a fight room. True when a screen's
+    /// highlight should go back to the top (a card pick or a fight just began).
+    pub fn sync(&mut self) -> bool {
+        let mut top = false;
+        if self.mode != Mode::Run {
+            return top;
+        }
+        if self.run.rewards.is_none() {
+            self.rewards_open = false;
+        }
+        if self.combat.is_some() || self.run.dead || !self.run.offers.is_empty() {
+            return top;
+        }
+        // The Heirloom Locket waits for a card.
+        if self.run.innate_pending > 0 && self.picking.is_none() {
+            self.picking = Some(Pick::Innate);
+            self.pick_preview = None;
+            top = true;
+        }
+        if matches!(
+            self.run.room,
+            Some(Room::Fight) | Some(Room::Elite) | Some(Room::Boss)
+        ) {
+            let before = self.run.clone();
+            if let Ok((combat, kind, enc)) = self.run.start_room_combat() {
+                self.checkpoint = Some(before);
+                self.combat = Some(C::from_session(CombatSession::new(combat, kind, enc)));
+                top = true;
+            }
+        }
+        top
+    }
+
+    /// Hand the finished fight back to the run.
+    pub fn finish_fight(&mut self) {
+        if let Some(ui) = self.combat.take() {
+            let fight = ui.session();
+            if fight.is_over() {
+                self.run.finish_combat(&fight.combat, fight.kind);
+                self.rewards_open = self.run.rewards.is_some();
+            } else {
+                self.combat = Some(ui);
+            }
+        }
+    }
+}

@@ -5,30 +5,26 @@ use crate::anim::{Anchor, Anchors, Anim, AnimSpeed, SchedCtx};
 use crate::cardview::CardView;
 use crate::combat_ui::CombatUi;
 use crate::historyview::HistoryView;
-use crate::icons;
 use crate::libview::{
     self, CardFilter, EffectFilter, EnemyFilter, Filters, IncenseFilter, RelicFilter,
 };
 use crate::store::{RunSummary, SavedRun};
 use crate::theme;
-use gloam_core::ancient::{Gain, Tier};
 use gloam_core::card::{CardId, CardRef};
 use gloam_core::combat::Phase;
 use gloam_core::enemy::EnemyKind;
-use gloam_core::event_room::{Gain as EventGain, PickKind};
+use gloam_core::event_room::PickKind;
 use gloam_core::incense::{IncenseId, SLOTS};
-use gloam_core::map::NodeId;
 use gloam_core::quick::{POOL_PICKS, SHOP_PICKS};
-use gloam_core::quick_shop::{OfferKind, VITALITY};
+use gloam_core::quick_shop::OfferKind;
 use gloam_core::relic::RelicId;
-use gloam_core::run::{REST_HEAL_PERCENT, Room, Run, RunError, RunMode};
+use gloam_core::run::{Room, RunError};
 use gloam_core::score::{RunRecord, Score, ScoreEntry, best, score_for};
 use gloam_core::seed::Seed;
 use ratatui::crossterm::event::{
     Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
 use ratatui::layout::Rect;
-use ratatui::style::Color;
 
 /// How long the pointer (or the keyboard selection) rests on a card before
 /// its explanation appears.
@@ -226,30 +222,6 @@ pub enum SaveOp {
     Clear,
 }
 
-/// What the app is showing at the top level.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Mode {
-    Menu,
-    /// Choosing who to play and the seed, before a run begins.
-    NewRun,
-    Library,
-    History,
-    Run,
-}
-
-/// The main menu's own state.
-#[derive(Clone, Debug)]
-pub struct MainMenu {
-    /// The seed the next run will use.
-    pub seed: Seed,
-    /// Text being typed into the seed field, if it is being edited.
-    pub editing: Option<String>,
-    /// Who the next run is played as.
-    pub character: gloam_core::character::Character,
-    /// The next run is a Quick Play run.
-    pub quick: bool,
-}
-
 pub const LIB_COLS: usize = 7;
 pub const LIB_ROWS: usize = 2;
 /// Columns of Quick Play's card pool grid.
@@ -384,218 +356,17 @@ pub struct HitRegion {
     pub hit: Hit,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Screen {
-    /// The main menu.
-    Title,
-    /// The start-run dialog: character, seed, begin.
-    NewRun,
-    Library,
-    History,
-    GameOver,
-    /// The third boss has fallen: the run is won.
-    Victory,
-    Combat,
-    Ancient,
-    Rewards,
-    /// Quick Play: the pool of cards to take up to three from.
-    QuickPool,
-    Rest,
-    Shop,
-    /// Quick Play's free shop.
-    QuickShop,
-    Event,
-    ActComplete,
-    Map,
-}
-
-/// Choosing a card from the deck to remove.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Pick {
-    RestUpgrade,
-    ShopRemoval,
-    /// A card for an event option (index into the event's options).
-    Event(usize),
-    /// A card of the deck for a Quick Play shop offer (index into its offers).
-    QuickOffer(usize),
-    /// The card the Heirloom Locket makes Innate. It can't be put off: nothing else moves
-    /// until a card is chosen.
-    Innate,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Choice {
-    Boon(usize),
-    Gold,
-    /// Open the picker over the spoils to choose one of the cards on offer.
-    RewardCards,
-    /// Close that picker without choosing.
-    CloseCards,
-    /// Take the gold a relic offers instead of any of the cards.
-    RewardGoldInstead,
-    RewardCard(usize),
-    /// Take the incense a fight dropped (it needs a free slot).
-    RewardIncense,
-    RewardRelic,
-    /// Close the rewards screen and return to the map; unclaimed rewards stay
-    /// available until the next room is entered.
-    Proceed,
-    /// Reopen unclaimed rewards.
-    ReviewRewards,
-    RestHeal,
-    RestUpgrade,
-    ShopRemoval,
-    /// An option of an event room.
-    EventOption(usize),
-    Pick(usize),
-    BackFromPick,
-    BuyCard(usize),
-    BuyRelic(usize),
-    BuyIncense(usize),
-    BuyGray(usize),
-    Leave,
-    /// The shop's cash register: nothing to do, but it prints a receipt.
-    Register,
-    NextAct,
-    /// Record the won run and go back to the main menu.
-    FinishRun,
-    Quit,
-    /// Quick Play: select or deselect a card of the pool.
-    PoolToggle(usize),
-    /// Quick Play: take the selected cards (0 to 3) and set out.
-    PoolConfirm,
-    /// Quick Play: take an offer of the free shop.
-    TakeOffer(usize),
-    // Main menu.
-    StartRun,
-    /// Start a Quick Play run (the same dialog as Start run).
-    QuickPlay,
-    /// Pick up the saved run.
-    Continue,
-    OpenLibrary,
-    OpenHistory,
-    /// The settings sub-menu.
-    OpenSettings,
-    /// Abandon the run (or leave the game-over screen) for the main menu.
-    BackToMenu,
-}
-
-/// What a menu entry gives or takes, shown beside it when it is looked at.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Preview {
-    Card(CardRef),
-    Relic(RelicId),
-    /// Anything else an event option gives: gold, healing, a card to work on, a fight,
-    /// a relic that isn't picked yet.
-    Note(EventGain),
-}
-
-impl Preview {
-    /// What a boon gives (or, for removals, takes), if it is a card or relic.
-    pub fn of_gain(gain: Gain) -> Option<Preview> {
-        match gain {
-            Gain::GainCard(id) | Gain::RemoveCards { card: id, .. } => {
-                Some(Preview::Card(CardRef::new(id)))
-            }
-            Gain::Relic(r) => Some(Preview::Relic(r)),
-            _ => None,
-        }
-    }
-
-    /// What an event option gives: the card itself for a card, a note for the rest.
-    pub fn of_event_gain(gain: EventGain) -> Preview {
-        match gain {
-            EventGain::Card(id) => Preview::Card(CardRef::new(id)),
-            other => Preview::Note(other),
-        }
-    }
-}
-
-#[derive(Clone, Debug)]
-pub struct Entry {
-    pub choice: Choice,
-    /// What it gives or takes, shown beside it when it is looked at.
-    pub previews: Vec<Preview>,
-    pub title: String,
-    pub detail: String,
-    pub price: Option<i32>,
-    pub enabled: bool,
-    /// Why it can't be chosen right now, when it is not the price.
-    pub why_not: Option<&'static str>,
-    pub color: Color,
-    /// A color for the title's first character (an icon), when it has its own.
-    pub icon_color: Option<Color>,
-}
-
-impl Entry {
-    /// A reward card, an incense for sale, or anything with a card or relic to show beside it.
-    pub fn explains_itself(&self) -> bool {
-        matches!(
-            self.choice,
-            Choice::RewardCard(_) | Choice::ShopRemoval | Choice::Register | Choice::BuyIncense(_)
-        ) || !self.previews.is_empty()
-    }
-
-    fn new(choice: Choice, title: impl Into<String>, detail: impl Into<String>) -> Entry {
-        Entry {
-            choice,
-            previews: Vec::new(),
-            title: title.into(),
-            detail: detail.into(),
-            price: None,
-            enabled: true,
-            why_not: None,
-            color: theme::TEXT,
-            icon_color: None,
-        }
-    }
-
-    fn icon_color(mut self, color: Color) -> Entry {
-        self.icon_color = Some(color);
-        self
-    }
-
-    fn preview(mut self, preview: Option<Preview>) -> Entry {
-        self.previews = preview.into_iter().collect();
-        self
-    }
-
-    fn previews(mut self, previews: Vec<Preview>) -> Entry {
-        self.previews = previews;
-        self
-    }
-
-    fn color(mut self, color: Color) -> Entry {
-        self.color = color;
-        self
-    }
-
-    fn price(mut self, price: i32) -> Entry {
-        self.price = Some(price);
-        self
-    }
-
-    fn enabled(mut self, enabled: bool) -> Entry {
-        self.enabled = enabled;
-        self
-    }
-
-    /// Turn it off, saying why.
-    fn disabled_because(mut self, why: &'static str) -> Entry {
-        self.enabled = false;
-        self.why_not = Some(why);
-        self
-    }
-}
+pub use gloam_middle::command::Command as Choice;
+pub use gloam_middle::entry::{Entry, Preview};
+pub use gloam_middle::session::{MainMenu, Mode, Pick, Screen, Session};
 
 pub use gloam_middle::text::run_error_text;
 
 pub struct App {
-    pub run: Run,
-    pub combat: Option<CombatUi>,
+    /// The game: the run, the fight and what is being chosen.
+    pub session: Session<CombatUi>,
     /// Highlighted entry (menus) or available node (map).
     pub cursor: usize,
-    pub picking: Option<Pick>,
     /// Deck / pile viewer.
     pub overlay: Option<Overlay>,
     /// The card being looked at in the deck / piles viewer.
@@ -611,31 +382,16 @@ pub struct App {
     pub overlay_tab: usize,
     /// How many lines the combat log is scrolled back from the newest.
     pub log_scroll: usize,
-    /// The deck card an upgrade is being previewed for.
-    pub pick_preview: Option<usize>,
     /// The deck / piles viewer shows every card upgraded.
     pub show_upgrades: bool,
-    /// Whether the rewards screen is showing. Closing it (to look at the map)
-    /// doesn't forfeit anything; that only happens on entering the next room.
-    pub rewards_open: bool,
-    /// The card picker is open over the spoils.
-    pub reward_cards_open: bool,
-    /// Quick Play: the pool cards toggled so far, in the order they were picked.
-    pub quick_selected: Vec<usize>,
-    pub notice: Option<String>,
     /// Asking whether to quit. Nothing else reacts while this is open.
     pub confirm_quit: bool,
     /// The menu over one incense slot: burn or throw it, or discard it.
     pub incense_menu: Option<IncenseMenu>,
     /// Which button of the quit dialog is highlighted (starts on No).
     pub confirm_sel: ConfirmSel,
-    /// Asking whether to throw away the saved run for a new one (main menu).
-    pub confirm_new: bool,
     /// Regions registered by the last draw, for mouse input.
     pub hits: Vec<HitRegion>,
-    pub quit: bool,
-    pub mode: Mode,
-    pub menu: MainMenu,
     pub library: LibraryState,
     /// Whether a run was ever started (so quitting can print its seed).
     pub run_started: bool,
@@ -659,24 +415,28 @@ pub struct App {
     pub hover: Option<(HoverTarget, u64)>,
     /// How long explanations take to appear.
     pub tip_delay: TipDelay,
-    /// Wall-clock milliseconds spent in this run (stops when it ends).
-    pub run_ms: u64,
-    /// The run's result has been added to the score list.
-    pub recorded: bool,
     /// The best finished runs, highest first (loaded by the caller).
     pub scores: Vec<ScoreEntry>,
     /// Finished runs not yet written anywhere; the caller drains these.
     pub unsaved: Vec<RunRecord>,
     /// The options menu, with its highlighted row, while it is open.
     pub options: Option<usize>,
-    /// The run saved by an earlier session, offered by the main menu
-    /// (loaded by the caller).
-    pub resume: Option<SavedRun>,
     /// What to do about the saved run; the caller drains this.
     pub pending_save: Option<SaveOp>,
-    /// The run as it was just before the current fight began. A fight is not
-    /// saved part-way: resuming starts it again, with the same draws.
-    checkpoint: Option<Run>,
+}
+
+/// The game's fields (`app.run`, `app.combat`, ...) are reached through the session.
+impl std::ops::Deref for App {
+    type Target = Session<CombatUi>;
+    fn deref(&self) -> &Session<CombatUi> {
+        &self.session
+    }
+}
+
+impl std::ops::DerefMut for App {
+    fn deref_mut(&mut self) -> &mut Session<CombatUi> {
+        &mut self.session
+    }
 }
 
 impl App {
@@ -690,33 +450,17 @@ impl App {
     /// An app on the main menu, with `seed` filled in for the next run.
     pub fn main_menu(seed: Seed) -> App {
         App {
-            run: Run::new(seed),
-            combat: None,
+            session: Session::new(seed),
             cursor: 0,
-            picking: None,
             overlay: None,
             overlay_cursor: 0,
             overlay_tab: 0,
             log_scroll: 0,
-            pick_preview: None,
             show_upgrades: false,
-            rewards_open: false,
-            reward_cards_open: false,
-            quick_selected: Vec::new(),
-            notice: None,
             confirm_quit: false,
             incense_menu: None,
             confirm_sel: ConfirmSel::No,
-            confirm_new: false,
             hits: Vec::new(),
-            quit: false,
-            mode: Mode::Menu,
-            menu: MainMenu {
-                seed,
-                editing: None,
-                character: gloam_core::character::Character::default(),
-                quick: false,
-            },
             library: LibraryState {
                 tab: LibTab::Cards,
                 cursor: 0,
@@ -748,14 +492,10 @@ impl App {
             tip: None,
             hover: None,
             tip_delay: TipDelay::default(),
-            run_ms: 0,
-            recorded: false,
             scores: Vec::new(),
             unsaved: Vec::new(),
             options: None,
-            resume: None,
             pending_save: None,
-            checkpoint: None,
         }
     }
 
@@ -1054,9 +794,7 @@ impl App {
     pub fn tick(&mut self, dt_ms: u64) {
         self.clock += dt_ms;
         // The run's clock stops once it is over.
-        if self.mode == Mode::Run && !matches!(self.screen(), Screen::GameOver | Screen::Victory) {
-            self.run_ms += dt_ms;
-        }
+        self.session.add_play_time(dt_ms);
         self.anim.tick(dt_ms, &self.anchors);
         if self
             .flourish
@@ -1088,7 +826,7 @@ impl App {
 
     /// Hand the fight's new events to the animator.
     fn flush_anim(&mut self) {
-        let Some(ui) = self.combat.as_mut() else {
+        let Some(ui) = self.session.combat.as_mut() else {
             return;
         };
         let events = ui.take_events();
@@ -1149,16 +887,6 @@ impl App {
         self.queue_save();
     }
 
-    /// The run as it should be kept: a fight in progress counts as not yet
-    /// begun.
-    pub fn snapshot(&self) -> SavedRun {
-        let run = match (&self.combat, &self.checkpoint) {
-            (Some(_), Some(before)) => before.clone(),
-            _ => self.run.clone(),
-        };
-        SavedRun::new(run, self.run_ms)
-    }
-
     /// Note that the saved run should follow the one being played, or go
     /// when it is over.
     fn queue_save(&mut self) {
@@ -1183,46 +911,28 @@ impl App {
 
     /// Begin a fresh run with the menu's seed.
     pub fn start_run(&mut self) {
-        let mode = if self.menu.quick {
-            RunMode::Quick
-        } else {
-            RunMode::Normal
-        };
-        self.begin(Run::with_mode(self.menu.seed, self.menu.character, mode), 0);
+        self.begin_ui();
+        self.session.start_run();
     }
 
     /// Pick up the saved run, if there is one.
     pub fn continue_run(&mut self) {
-        if let Some(saved) = self.resume.take() {
-            self.begin(saved.run, saved.run_ms);
+        if self.resume.is_some() {
+            self.begin_ui();
+            self.session.continue_run();
         }
     }
 
-    /// Play `run`, which has been going for `run_ms` already. Any saved run
-    /// is replaced by it.
-    fn begin(&mut self, run: Run, run_ms: u64) {
-        self.resume = None;
-        self.checkpoint = None;
-        self.run_ms = run_ms;
-        self.recorded = false;
-        self.run = run;
-        self.combat = None;
+    /// A run begins: nothing of the last one's screens stays open.
+    fn begin_ui(&mut self) {
         self.cursor = 0;
-        self.picking = None;
-        self.pick_preview = None;
         self.overlay = None;
-        self.rewards_open = self.run.rewards.is_some();
-        self.quick_selected.clear();
-        self.notice = None;
         self.confirm_quit = false;
         self.confirm_sel = ConfirmSel::No;
         self.options = None;
         self.incense_menu = None;
         self.hover = None;
-        self.menu.editing = None;
-        self.mode = Mode::Run;
         self.run_started = true;
-        self.sync();
     }
 
     /// Abandon the current run. Its seed stays in the seed field, so Start
@@ -1232,14 +942,8 @@ impl App {
         if self.screen() == Screen::Victory {
             self.record_run();
         }
-        self.menu.seed = self.run.seed;
-        self.menu.editing = None;
-        // Abandoned, finished or lost: there is nothing to resume.
-        self.resume = None;
+        self.session.back_to_menu();
         self.pending_save = Some(SaveOp::Clear);
-        self.combat = None;
-        self.picking = None;
-        self.pick_preview = None;
         self.overlay = None;
         self.confirm_quit = false;
         self.confirm_sel = ConfirmSel::No;
@@ -1247,532 +951,22 @@ impl App {
         self.incense_menu = None;
         self.hover = None;
         self.cursor = 0;
-        self.mode = Mode::Menu;
-    }
-
-    pub fn screen(&self) -> Screen {
-        match self.mode {
-            Mode::Menu => return Screen::Title,
-            Mode::NewRun => return Screen::NewRun,
-            Mode::Library => return Screen::Library,
-            Mode::History => return Screen::History,
-            Mode::Run => {}
-        }
-        if self.run.dead && self.combat.is_none() {
-            Screen::GameOver
-        } else if self.combat.is_some() {
-            Screen::Combat
-        } else if !self.run.offers.is_empty() {
-            Screen::Ancient
-        } else if self.picking == Some(Pick::Innate) {
-            // The Locket's card is picked from the deck like an event option's is: the
-            // picker is all there is to see until it is done.
-            Screen::Event
-        } else if self.run.rewards.is_some() && self.rewards_open {
-            Screen::Rewards
-        } else if self.run.pool_pending() {
-            Screen::QuickPool
-        } else {
-            match self.run.room {
-                Some(Room::Rest) => Screen::Rest,
-                Some(Room::Shop(_)) => Screen::Shop,
-                Some(Room::QuickShop(_)) => Screen::QuickShop,
-                Some(Room::Event(_)) => Screen::Event,
-                _ if self.run.is_finished_victory() => Screen::Victory,
-                _ if self.run.act_complete => Screen::ActComplete,
-                _ => Screen::Map,
-            }
-        }
     }
 
     /// Start a fight when the run is standing in a fight room.
     fn sync(&mut self) {
-        if self.mode != Mode::Run {
-            return;
-        }
-        if self.run.rewards.is_none() {
-            self.rewards_open = false;
-        }
-        if self.combat.is_some() || self.run.dead || !self.run.offers.is_empty() {
-            return;
-        }
-        // The Heirloom Locket waits for a card.
-        if self.run.innate_pending > 0 && self.picking.is_none() {
-            self.picking = Some(Pick::Innate);
-            self.pick_preview = None;
+        if self.session.sync() {
             self.cursor = 0;
-        }
-        if matches!(
-            self.run.room,
-            Some(Room::Fight) | Some(Room::Elite) | Some(Room::Boss)
-        ) {
-            let before = self.run.clone();
-            if let Ok((combat, kind, enc)) = self.run.start_room_combat() {
-                self.checkpoint = Some(before);
-                self.combat = Some(CombatUi::new(combat, kind, enc));
-                self.cursor = 0;
-            }
         }
     }
 
     /// Hand the finished fight back to the run.
     fn finish_fight(&mut self) {
-        if let Some(ui) = self.combat.take() {
-            if ui.is_over() {
-                self.run.finish_combat(&ui.combat, ui.kind);
-                self.rewards_open = self.run.rewards.is_some();
-            } else {
-                self.combat = Some(ui);
-            }
-        }
+        self.session.finish_fight();
         self.cursor = 0;
     }
 
     // ---- menus ----------------------------------------------------------
-
-    pub fn entries(&self) -> Vec<Entry> {
-        let run = &self.run;
-        if self.picking.is_some() {
-            let kind = self.pick_kind();
-            let mut v: Vec<Entry> = run
-                .deck
-                .iter()
-                .enumerate()
-                .map(|(i, card)| {
-                    let def = card.def();
-                    let title = format!("{} {}  [{}]", icons::DECK, def.display_name(), def.cost);
-                    let color = if def.upgraded {
-                        theme::GOOD
-                    } else {
-                        theme::kind_color(def.kind)
-                    };
-                    if kind == Some(PickKind::Upgrade) {
-                        // Show what the upgrade does: before, then after.
-                        if !card.upgradable() {
-                            let why = if card.upgraded {
-                                "Already upgraded."
-                            } else {
-                                "Can't be improved."
-                            };
-                            return Entry::new(Choice::Pick(i), title, why).enabled(false);
-                        }
-                        let up = card.id.upgraded_def();
-                        let detail = format!(
-                            "{}  →  {}  [{}]",
-                            def.description(),
-                            up.description(),
-                            up.cost
-                        );
-                        return Entry::new(Choice::Pick(i), title, detail).color(color);
-                    }
-                    if matches!(kind, Some(PickKind::Remove | PickKind::Transform))
-                        && !card.removable()
-                    {
-                        return Entry::new(
-                            Choice::Pick(i),
-                            title,
-                            "Eternal: it can't leave your deck.",
-                        )
-                        .enabled(false);
-                    }
-                    if self.picking == Some(Pick::Innate) && !card.can_be_made_innate() {
-                        return Entry::new(Choice::Pick(i), title, "Already Innate, or only junk.")
-                            .enabled(false);
-                    }
-                    Entry::new(Choice::Pick(i), title, def.description()).color(color)
-                })
-                .collect();
-            // The Locket's pick can't be put off: no Back.
-            if self.picking != Some(Pick::Innate) {
-                v.push(Entry::new(
-                    Choice::BackFromPick,
-                    "Back",
-                    "Choose something else.",
-                ));
-            }
-            return v;
-        }
-        match self.screen() {
-            Screen::Ancient => run
-                .offers
-                .iter()
-                .enumerate()
-                .map(|(i, b)| {
-                    let (tag, color) = match b.tier() {
-                        Tier::Gift => ("Gift", theme::GOOD),
-                        Tier::Bargain => ("Bargain", theme::GOLD),
-                    };
-                    Entry::new(
-                        Choice::Boon(i),
-                        format!("[{tag}] {}", b.name()),
-                        b.description(run),
-                    )
-                    .preview(Preview::of_gain(b.gain))
-                    .color(color)
-                })
-                .collect(),
-            Screen::Rewards => self.reward_entries(self.cards_open()),
-            Screen::QuickPool => self.pool_entries(),
-            Screen::QuickShop => self.quick_shop_entries(),
-            Screen::Rest => {
-                let heal = (run.max_hp * REST_HEAL_PERCENT / 100)
-                    .max(1)
-                    .min(run.max_hp - run.hp);
-                let cursed = !run.can_rest_heal();
-                vec![
-                    Entry::new(
-                        Choice::RestHeal,
-                        format!("{} Rest", icons::HEAL),
-                        if cursed {
-                            "The Chalice of Rot forbids healing.".to_string()
-                        } else {
-                            format!("Heal {heal} HP ({} / {}).", run.hp, run.max_hp)
-                        },
-                    )
-                    .color(theme::GOOD)
-                    .enabled(!cursed),
-                    Entry::new(
-                        Choice::RestUpgrade,
-                        format!("{} Upgrade a card", icons::UPGRADE),
-                        if run.has_upgradable_card() {
-                            "Improve a card in your deck for the rest of the run."
-                        } else {
-                            "Every card in your deck is already upgraded."
-                        },
-                    )
-                    .color(theme::KEYWORD)
-                    .enabled(run.has_upgradable_card()),
-                    Entry::new(Choice::Leave, "Leave", "Move on without doing anything."),
-                ]
-            }
-            Screen::Event => {
-                let mut v = Vec::new();
-                if run.event().is_some_and(|e| e.result.is_some()) {
-                    if run.rewards.is_some() {
-                        v.push(
-                            Entry::new(
-                                Choice::ReviewRewards,
-                                "Choose a card",
-                                "Anything left behind is lost when you move on.",
-                            )
-                            .color(theme::GOLD),
-                        );
-                    }
-                    v.push(Entry::new(Choice::Leave, "Continue", "Back to the map."));
-                } else {
-                    for (i, (o, ok)) in run.event_options().into_iter().enumerate() {
-                        let mut entry =
-                            Entry::new(Choice::EventOption(i), o.label, o.description(run))
-                                .previews(
-                                    o.gains.iter().map(|g| Preview::of_event_gain(*g)).collect(),
-                                );
-                        if !o.is_leaving() {
-                            entry = entry.color(theme::SELECT);
-                        }
-                        v.push(entry.enabled(ok));
-                    }
-                }
-                v
-            }
-            Screen::Shop => {
-                let mut v = Vec::new();
-                if let Some(Room::Shop(shop)) = &run.room {
-                    for (i, it) in shop.cards.iter().enumerate() {
-                        let def = it.item.def();
-                        let title = if it.sold {
-                            format!("SOLD  {}", def.display_name())
-                        } else {
-                            format!("{}  [{}]", def.display_name(), def.cost)
-                        };
-                        v.push(
-                            Entry::new(Choice::BuyCard(i), title, def.description())
-                                .preview(Some(Preview::Card(it.item)))
-                                .color(theme::kind_color(def.kind))
-                                .price(it.price)
-                                .enabled(!it.sold && run.gold >= it.price),
-                        );
-                    }
-                    for (i, it) in shop.relics.iter().enumerate() {
-                        let title = if it.sold {
-                            format!("SOLD  {}", it.item.name())
-                        } else {
-                            format!("{} {}", icons::RELIC, it.item.name())
-                        };
-                        v.push(
-                            Entry::new(Choice::BuyRelic(i), title, it.item.description())
-                                .preview(Some(Preview::Relic(it.item)))
-                                .color(theme::ACCENT)
-                                .price(it.price)
-                                .enabled(!it.sold && run.gold >= it.price),
-                        );
-                    }
-                    for (i, it) in shop.incense.iter().enumerate() {
-                        let title = if it.sold {
-                            format!("SOLD  {}", it.item.name())
-                        } else {
-                            format!("{} {}", it.item.icon(), it.item.name())
-                        };
-                        v.push(
-                            Entry::new(Choice::BuyIncense(i), title, it.item.description())
-                                .color(theme::ACCENT)
-                                .price(it.price)
-                                .enabled(!it.sold && run.gold >= it.price),
-                        );
-                    }
-                    for (i, it) in shop.gray.iter().enumerate() {
-                        let def = it.item.def();
-                        let title = if it.sold {
-                            format!("SOLD  {}", def.display_name())
-                        } else {
-                            format!("{}  [{}]", def.display_name(), def.cost)
-                        };
-                        v.push(
-                            Entry::new(Choice::BuyGray(i), title, def.description())
-                                .preview(Some(Preview::Card(it.item)))
-                                .color(theme::kind_color(def.kind))
-                                .price(it.price)
-                                .enabled(!it.sold && run.gold >= it.price),
-                        );
-                    }
-                    v.push(
-                        Entry::new(
-                            Choice::ShopRemoval,
-                            format!("{} Remove a card", icons::REMOVE),
-                            "Pay to remove a card from your deck.",
-                        )
-                        .price(shop.removal_price)
-                        .enabled(!shop.removal_used && run.gold >= shop.removal_price),
-                    );
-                }
-                v.push(Entry::new(
-                    Choice::Register,
-                    "Register",
-                    "Gold spent at shops this run.",
-                ));
-                v.push(Entry::new(Choice::Leave, "Leave", "Leave the shop."));
-                v
-            }
-            Screen::ActComplete => {
-                let mut v = Vec::new();
-                if run.rewards.is_some() {
-                    v.push(
-                        Entry::new(
-                            Choice::ReviewRewards,
-                            "Collect your rewards",
-                            "Anything left behind is lost when you move on.",
-                        )
-                        .color(theme::GOLD),
-                    );
-                }
-                v.push(Entry::new(
-                    Choice::NextAct,
-                    "Onward",
-                    "Descend to the next act.",
-                ));
-                v
-            }
-            Screen::Victory => {
-                let mut v = Vec::new();
-                if run.rewards.is_some() {
-                    v.push(
-                        Entry::new(
-                            Choice::ReviewRewards,
-                            "Collect your rewards",
-                            "Take what the last boss left behind before you finish.",
-                        )
-                        .color(theme::GOLD),
-                    );
-                }
-                v.push(
-                    Entry::new(
-                        Choice::FinishRun,
-                        "Finish the run",
-                        "Keep this score and return to the main menu.",
-                    )
-                    .color(theme::GOOD),
-                );
-                v
-            }
-            Screen::GameOver => vec![
-                Entry::new(
-                    Choice::BackToMenu,
-                    "Main menu",
-                    "Start another run, or browse the library.",
-                ),
-                Entry::new(Choice::Quit, "Quit", "Leave the game."),
-            ],
-            Screen::Title => {
-                let mut v = Vec::new();
-                if let Some(saved) = &self.resume {
-                    let r = &saved.run;
-                    v.push(
-                        Entry::new(
-                            Choice::Continue,
-                            "Continue run",
-                            format!(
-                                "Act {}, {}/{} HP, {}{} played. Seed {}.",
-                                r.act,
-                                r.hp,
-                                r.max_hp,
-                                // Gold is not used in Quick Play.
-                                if r.mode == RunMode::Quick {
-                                    String::new()
-                                } else {
-                                    format!("{} gold, ", r.gold)
-                                },
-                                gloam_core::score::format_time(saved.run_ms / 1000),
-                                r.seed
-                            ),
-                        )
-                        .color(theme::GOOD),
-                    );
-                }
-                let (start, start_detail) = if self.resume.is_some() {
-                    ("Start new run", "Asks first: it replaces the saved run.")
-                } else {
-                    ("Start run", "Choose who to play, then begin.")
-                };
-                v.push(Entry::new(Choice::StartRun, start, start_detail).color(theme::GOOD));
-                v.push(
-                    Entry::new(
-                        Choice::QuickPlay,
-                        "Quick Play",
-                        "A short run: pick your cards, then three short acts with a free shop each.",
-                    )
-                    .color(theme::GOOD),
-                );
-                v.extend([
-                    Entry::new(
-                        Choice::OpenLibrary,
-                        "Library",
-                        "Every card, relic and enemy in the game.",
-                    ),
-                    Entry::new(
-                        Choice::OpenHistory,
-                        "Run history",
-                        "Every finished run: scroll through them, sort and filter.",
-                    ),
-                    Entry::new(
-                        Choice::OpenSettings,
-                        "Settings",
-                        "How much things move, and how long explanations take to appear.",
-                    ),
-                    Entry::new(Choice::Quit, "Quit", "Leave the game."),
-                ]);
-                v
-            }
-            Screen::NewRun | Screen::Library | Screen::History | Screen::Combat | Screen::Map => {
-                Vec::new()
-            }
-        }
-    }
-
-    /// Quick Play's card pool: every card (selected ones marked), then Confirm.
-    fn pool_entries(&self) -> Vec<Entry> {
-        let full = self.quick_selected.len() >= POOL_PICKS;
-        let mut v: Vec<Entry> = self
-            .run
-            .quick_pool
-            .iter()
-            .enumerate()
-            .map(|(i, id)| {
-                let card = CardRef::from(*id);
-                let def = card.def();
-                let on = self.quick_selected.contains(&i);
-                let title = format!(
-                    "[{}] {}  [{}]",
-                    if on { 'x' } else { ' ' },
-                    def.display_name(),
-                    def.cost
-                );
-                let color = if on {
-                    theme::GOOD
-                } else {
-                    theme::kind_color(def.kind)
-                };
-                Entry::new(Choice::PoolToggle(i), title, def.description())
-                    .preview(Some(Preview::Card(card)))
-                    .color(color)
-                    .enabled(on || !full)
-            })
-            .collect();
-        let n = self.quick_selected.len();
-        v.push(
-            Entry::new(
-                Choice::PoolConfirm,
-                format!("Confirm ({n}/{POOL_PICKS})"),
-                match n {
-                    0 => "Take no cards and set out.".to_string(),
-                    1 => "Add the selected card to your deck and set out.".to_string(),
-                    _ => format!("Add the {n} selected cards to your deck and set out."),
-                },
-            )
-            .color(theme::SELECT),
-        );
-        v
-    }
-
-    /// Quick Play's free shop: what each offer gives (taken ones marked), then Leave.
-    fn quick_shop_entries(&self) -> Vec<Entry> {
-        let mut v = Vec::new();
-        if let Some(Room::QuickShop(shop)) = &self.run.room {
-            for (i, o) in shop.offers.iter().enumerate() {
-                let name = o.kind.name();
-                let title = if o.taken {
-                    format!("TAKEN  {name}")
-                } else {
-                    name.to_string()
-                };
-                let card_names = || {
-                    o.cards
-                        .iter()
-                        .map(|c| c.def().display_name())
-                        .collect::<Vec<_>>()
-                        .join(", ")
-                };
-                let detail = match o.kind {
-                    OfferKind::Relic => match o.relic {
-                        Some(r) => format!("{}: {}", r.name(), r.description()),
-                        None => "A relic.".to_string(),
-                    },
-                    OfferKind::RareCards => format!("Pick 1 of 3 rare cards: {}.", card_names()),
-                    OfferKind::TwoCards => {
-                        format!("Two uncommon cards, both added: {}.", card_names())
-                    }
-                    OfferKind::RandomUpgrade => {
-                        "One random card of your deck is upgraded.".to_string()
-                    }
-                    OfferKind::PickUpgrade => "Choose a card of your deck to upgrade.".to_string(),
-                    OfferKind::Removal => "Choose a card to remove from your deck.".to_string(),
-                    OfferKind::Incense => match o.incense {
-                        Some(id) => format!("{}: {}", id.name(), id.description()),
-                        None => "An incense.".to_string(),
-                    },
-                    OfferKind::Heal => {
-                        format!("Heal to full ({} / {}).", self.run.hp, self.run.max_hp)
-                    }
-                    OfferKind::Vitality => format!(
-                        "+{VITALITY} max HP and heal {VITALITY} ({} / {}).",
-                        self.run.hp, self.run.max_hp
-                    ),
-                };
-                let mut entry = Entry::new(Choice::TakeOffer(i), title, detail)
-                    .color(if o.taken { theme::DIM } else { theme::ACCENT })
-                    .enabled(!o.taken);
-                if !o.taken && shop.taken >= SHOP_PICKS {
-                    entry = entry.disabled_because("you already took 3 offers");
-                }
-                if let Some(r) = o.relic {
-                    entry = entry.preview(Some(Preview::Relic(r)));
-                } else if !o.cards.is_empty() {
-                    entry = entry.previews(o.cards.iter().map(|c| Preview::Card(*c)).collect());
-                }
-                v.push(entry);
-            }
-        }
-        v.push(Entry::new(Choice::Leave, "Leave", "Leave the shop."));
-        v
-    }
 
     /// Walk away from the spoils. In Quick Play's shop the rare-card choice is an
     /// offer that is spent once opened, so what is left of it is gone.
@@ -1792,116 +986,6 @@ impl App {
             .iter()
             .position(|e| e.choice == Choice::RewardCards)
             .unwrap_or(0);
-    }
-
-    /// The card picker over the spoils is open (and there are cards to pick from).
-    pub fn cards_open(&self) -> bool {
-        self.reward_cards_open && self.run.rewards.as_ref().is_some_and(|r| r.cards.is_some())
-    }
-
-    /// The spoils: the gold, a way to choose a card, the relic, and always last the way
-    /// out. With the picker open it is the cards on offer and a way back instead.
-    pub fn reward_entries(&self, picking_a_card: bool) -> Vec<Entry> {
-        let run = &self.run;
-        let mut v = Vec::new();
-        if let Some(rw) = &run.rewards {
-            if picking_a_card {
-                for (i, id) in rw.cards.iter().flatten().enumerate() {
-                    let def = id.def();
-                    v.push(
-                        Entry::new(
-                            Choice::RewardCard(i),
-                            format!("{}  [{}]", def.display_name(), def.cost),
-                            def.description(),
-                        )
-                        .color(theme::kind_color(def.kind)),
-                    );
-                }
-                v.push(Entry::new(
-                    Choice::CloseCards,
-                    "Back",
-                    "Close this without taking a card.",
-                ));
-                return v;
-            }
-            if let Some(g) = rw.gold {
-                v.push(
-                    Entry::new(
-                        Choice::Gold,
-                        format!("{} {g} gold", icons::GOLD),
-                        "Take the gold.",
-                    )
-                    .color(theme::GOLD),
-                );
-            }
-            if let Some(cards) = &rw.cards {
-                let more = if rw.extra_cards.is_some() {
-                    " Another choice follows."
-                } else {
-                    ""
-                };
-                v.push(
-                    Entry::new(
-                        Choice::RewardCards,
-                        format!("{} Add a card to your deck", icons::DECK),
-                        format!("Choose one of {} cards, or none.{more}", cards.len()),
-                    )
-                    .color(theme::TEXT),
-                );
-                let instead = run.gold_for_skipping_cards();
-                if instead > 0 {
-                    v.push(
-                        Entry::new(
-                            Choice::RewardGoldInstead,
-                            format!("{} {instead} gold instead of a card", icons::GOLD),
-                            "Take the gold and leave the cards.",
-                        )
-                        .color(theme::GOLD),
-                    );
-                }
-            }
-            if let Some(id) = rw.incense {
-                let full = if run.incense_has_room() {
-                    ""
-                } else {
-                    " Your incense is full: discard one first."
-                };
-                v.push(
-                    Entry::new(
-                        Choice::RewardIncense,
-                        format!("{} {}", id.icon(), id.name()),
-                        format!("{}{full}", id.description()),
-                    )
-                    .color(theme::INCENSE)
-                    .icon_color(theme::incense_color(id)),
-                );
-            }
-            if let Some(r) = rw.relic {
-                v.push(
-                    Entry::new(
-                        Choice::RewardRelic,
-                        format!("{} Relic: {}", icons::relic(r), r.name()),
-                        r.description(),
-                    )
-                    .preview(Some(Preview::Relic(r)))
-                    .color(theme::ACCENT),
-                );
-            }
-        }
-        v.push(Entry::new(
-            Choice::Proceed,
-            if run.act_complete {
-                "Continue"
-            } else {
-                "Continue to the map"
-            },
-            if run.act_complete {
-                "Review unclaimed rewards before leaving this act."
-            } else {
-                "Leave the rest for now. You can come back for it until you enter the next room."
-            },
-        ));
-        v
     }
 
     /// Show a claimed reward heading for the deck, the gold or the relics.
@@ -2697,27 +1781,6 @@ impl App {
         }
     }
 
-    /// What the card being picked from the deck is for.
-    pub fn pick_kind(&self) -> Option<PickKind> {
-        match self.picking? {
-            Pick::Innate => None,
-            Pick::RestUpgrade => Some(PickKind::Upgrade),
-            Pick::ShopRemoval => Some(PickKind::Remove),
-            Pick::QuickOffer(offer) => match &self.run.room {
-                Some(Room::QuickShop(shop)) => match shop.offers.get(offer)?.kind {
-                    OfferKind::PickUpgrade => Some(PickKind::Upgrade),
-                    _ => Some(PickKind::Remove),
-                },
-                _ => None,
-            },
-            Pick::Event(option) => self
-                .run
-                .event_options()
-                .get(option)
-                .and_then(|(o, _)| o.pick()),
-        }
-    }
-
     fn activate_cursor(&mut self) {
         let entries = self.entries();
         let Some(entry) = entries.get(self.cursor) else {
@@ -2750,10 +1813,6 @@ impl App {
     }
 
     // ---- map ------------------------------------------------------------
-
-    pub fn available_nodes(&self) -> Vec<NodeId> {
-        self.run.available_nodes()
-    }
 
     fn enter_cursor_node(&mut self) {
         let nodes = self.available_nodes();

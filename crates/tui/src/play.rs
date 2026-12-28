@@ -14,7 +14,7 @@
 //! - incense, any time but the enemies' turn: `drop S`;
 //! - looking only: `deck`, `relics`, `incense`, `piles`, `map`, `log [N]`, `help`.
 
-use crate::app::{App, Mode, Preview, Screen};
+use crate::app::{App, Mode, Screen};
 use crate::combat_ui::{CombatUi, enemy_label};
 use gloam_core::card::{CardRef, CardTarget};
 use gloam_core::character::Character;
@@ -22,8 +22,8 @@ use gloam_core::combat::Phase;
 use gloam_core::incense::{IncenseId, SLOTS};
 use gloam_core::seed::Seed;
 use gloam_middle::play_text::{
-    EntryFacts, INNATE_HINT, MENU_DO, card_line, combat_text, enemy_text, entry_line, header,
-    incense_text, map_choices, map_text, numbers, pick_card_hint,
+    INNATE_HINT, MENU_DO, card_line, combat_text, enemy_text, entry_line, header, incense_text,
+    map_choices, map_text, numbers, pick_card_hint,
 };
 use ratatui::crossterm::event::{Event, KeyCode, KeyEvent, KeyModifiers};
 use serde::{Deserialize, Serialize};
@@ -800,14 +800,6 @@ impl Game {
     }
 }
 
-fn preview_text(p: &Preview) -> Option<String> {
-    match p {
-        Preview::Card(c) => Some(card_line(c)),
-        Preview::Relic(r) => Some(format!("{}: {}", r.name(), r.description())),
-        Preview::Note(_) => None,
-    }
-}
-
 fn entry_text(app: &App) -> Vec<String> {
     let entries = app.entries();
     let mut out = Vec::new();
@@ -817,18 +809,7 @@ fn entry_text(app: &App) -> Vec<String> {
         out.push(INNATE_HINT.into());
     }
     for (i, e) in entries.iter().enumerate() {
-        out.extend(entry_line(
-            i,
-            &EntryFacts {
-                title: &e.title,
-                detail: &e.detail,
-                price: e.price,
-                enabled: e.enabled,
-                why_not: e.why_not,
-                previews: e.previews.iter().filter_map(preview_text).collect(),
-            },
-            app.run.gold,
-        ));
+        out.extend(entry_line(i, e, app.run.gold));
     }
     out.push(MENU_DO.into());
     out

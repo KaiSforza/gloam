@@ -130,11 +130,11 @@ fn draw_screen(app: &mut App, f: &mut Frame) {
                 .combat
                 .as_ref()
                 .is_some_and(|ui| app.tip_ready(ui.selected));
-            if let Some(ui) = app.combat.as_ref() {
+            if let Some(ui) = app.session.combat.as_ref() {
                 combat::draw(
                     f,
                     body,
-                    &app.run,
+                    &app.session.run,
                     ui,
                     &mut app.hits,
                     &mut app.anchors,
@@ -260,7 +260,7 @@ fn draw_too_small(f: &mut Frame, area: Rect) {
 fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
     let held = app.incense_held();
     let mut hits: Vec<HitRegion> = Vec::new();
-    let run: &Run = &app.run;
+    let run: &Run = &app.session.run;
     let floor = match run.position {
         Some(p) => run.map.node(p).floor + 1,
         None => 0,

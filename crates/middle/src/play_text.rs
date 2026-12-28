@@ -2,6 +2,7 @@
 //! map and menu lines. Plain `String` builders over core types; nothing here knows a
 //! screen. Where a line needs a value from the UI, the caller passes it in.
 
+use crate::entry::{Entry, Preview};
 use crate::text::enemy_label;
 use gloam_core::card::{CardKind, CardRef, CardTarget, Segment};
 use gloam_core::combat::{Combat, Phase, PickPurpose};
@@ -413,19 +414,17 @@ pub fn map_text(run: &Run, avail: &[NodeId]) -> String {
     rows.join("\n")
 }
 
-/// What a menu entry says, for `entry_line`: the parts of a screen entry the words use.
-pub struct EntryFacts<'a> {
-    pub title: &'a str,
-    pub detail: &'a str,
-    pub price: Option<i32>,
-    pub enabled: bool,
-    pub why_not: Option<&'static str>,
-    /// What it gives or takes, one line each (already worded).
-    pub previews: Vec<String>,
+/// What an entry gives or takes, as one line, when it is a card or a relic.
+pub fn preview_line(p: &Preview) -> Option<String> {
+    match p {
+        Preview::Card(c) => Some(card_line(c)),
+        Preview::Relic(r) => Some(format!("{}: {}", r.name(), r.description())),
+        Preview::Note(_) => None,
+    }
 }
 
 /// One numbered menu entry, then its preview lines.
-pub fn entry_line(i: usize, e: &EntryFacts, gold: i32) -> Vec<String> {
+pub fn entry_line(i: usize, e: &Entry, gold: i32) -> Vec<String> {
     let mut line = format!(" {}. {}", i + 1, e.title);
     if let Some(p) = e.price {
         line.push_str(&format!("  [{p} gold]"));
@@ -444,7 +443,12 @@ pub fn entry_line(i: usize, e: &EntryFacts, gold: i32) -> Vec<String> {
         }
     }
     let mut out = vec![line];
-    out.extend(e.previews.iter().map(|t| format!("      {t}")));
+    out.extend(
+        e.previews
+            .iter()
+            .filter_map(preview_line)
+            .map(|t| format!("      {t}")),
+    );
     out
 }
 

@@ -11,20 +11,15 @@ use ratatui::style::Color;
 pub const DRAW: char = '\u{f0c5}'; // files-o
 pub const DISCARD: char = '󰄠'; // nf-md-tray_arrow_down
 pub const EXHAUST: char = '󰈸'; // nf-md-fire
-pub const DECK: char = '\u{f24d}'; // clone
 /// What an enemy means to do.
 pub const INTENT_ATTACK: char = '󰓥'; // nf-md-sword
 pub const INTENT_BLOCK: char = ''; // shield
 pub const INTENT_DEBUFF: char = ''; // arrow-down
 pub const INTENT_STUNNED: char = ''; // debian swirl, nf-linux-debian
 pub const INTENT_BUFF: char = ''; // arrow-up
-/// Gold, as a coin.
-pub const GOLD: char = ''; // nf-fa-coins
-/// Rest site and shop choices.
-pub const HEAL: char = ''; // heart
-pub const UPGRADE: char = ''; // arrow-up
-pub const REMOVE: char = ''; // trash
-pub const RELIC: char = ''; // star
+// Gold, the rest and shop choices, and the deck: these are in menu entry titles, so they
+// live with the entries.
+pub use gloam_middle::glyph::{DECK, GOLD, HEAL, RELIC, REMOVE, UPGRADE};
 pub const MAP: char = ''; // map
 pub const LOG: char = ''; // file-text-o
 pub const GEAR: char = ''; // cog = '\u{f013}'; // cog

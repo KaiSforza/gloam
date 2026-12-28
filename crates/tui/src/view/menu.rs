@@ -809,7 +809,7 @@ pub(super) fn draw_entry(f: &mut Frame, row: Rect, e: &Entry, selected: bool, pu
             fg(theme::TEXT),
         )
     } else {
-        (bold(e.color), fg(theme::DIM))
+        (bold(theme::tone_color(e.color)), fg(theme::DIM))
     };
     let width = row.width as usize;
     let price = e.price.map(|p| format!("{p} gold")).unwrap_or_default();
@@ -823,7 +823,7 @@ pub(super) fn draw_entry(f: &mut Frame, row: Rect, e: &Entry, selected: bool, pu
     let mut title_spans = match lead {
         Some((icon, color)) => vec![
             Span::styled(marker, title_style),
-            Span::styled(icon.to_string(), bold(color)),
+            Span::styled(icon.to_string(), bold(theme::tone_color(color))),
             Span::styled(e.title[icon.len_utf8()..].to_string(), title_style),
         ],
         None => vec![Span::styled(format!("{marker}{}", e.title), title_style)],
