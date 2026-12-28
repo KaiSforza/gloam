@@ -304,8 +304,8 @@ fn reviewing_the_rewards_opens_them_again_with_the_picker_shut() {
 fn other_commands_are_left_alone() {
     let mut s = with_spoils(spoils(Some(9), None));
     let (gold, hp, rewards) = (s.run.gold, s.run.hp, s.run.rewards.clone());
-    assert!(s.apply(Command::Leave).is_empty());
-    assert!(s.apply(Command::RestHeal).is_empty());
+    assert!(s.apply(Command::Quit).is_empty());
+    assert!(s.apply(Command::NextAct).is_empty());
     assert_eq!(
         (s.run.gold, s.run.hp, s.run.rewards.clone()),
         (gold, hp, rewards)

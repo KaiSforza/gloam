@@ -14,8 +14,23 @@ pub enum ClaimKind {
     Incense,
 }
 
+/// What was bought in the shop.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BuyKind {
+    Card,
+    Relic,
+    Incense,
+    Gray,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GameEvent {
     /// A reward was claimed. `index` is the card's place in the choice for a card, else 0.
     Claimed { kind: ClaimKind, index: usize },
+    /// The shop sold the item of `kind` at `index` of its row.
+    Bought { kind: BuyKind, index: usize },
+    /// A card of the deck was chosen and the pick done.
+    Picked,
+    /// The player walked out of the room (or the event).
+    Left,
 }

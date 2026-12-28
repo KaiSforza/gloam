@@ -12,7 +12,10 @@ use gloam_core::run::{Room, Run, RunMode};
 use gloam_core::seed::Seed;
 
 mod entries;
+mod event;
+mod pick;
 mod rewards;
+mod shop;
 
 /// What the app is showing at the top level.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -317,10 +320,14 @@ impl<C: Fight> Session<C> {
         top
     }
 
-    /// Do what the player chose and say what happened. The commands of the ancient and
-    /// the spoils are done here; any other gives no events and is left to the caller.
+    /// Do what the player chose and say what happened. The commands of the ancient, the
+    /// spoils, the rest site, shop, events and deck picks are done here; any other gives no events and is left to the caller.
     pub fn apply(&mut self, cmd: Command) -> Vec<GameEvent> {
-        self.apply_rewards(cmd).unwrap_or_default()
+        self.apply_rewards(cmd)
+            .or_else(|| self.apply_shop(cmd))
+            .or_else(|| self.apply_event(cmd))
+            .or_else(|| self.apply_pick(cmd))
+            .unwrap_or_default()
     }
 
     /// Hand the finished fight back to the run.

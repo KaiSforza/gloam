@@ -1029,10 +1029,13 @@ impl App {
         } else {
             None
         };
-        // The ancient's and the spoils' commands are done by the session; the rest below.
+        // The game's commands are done by the session; the rest below.
         for event in self.session.apply(choice) {
-            let GameEvent::Claimed { kind, .. } = event;
-            self.animate_claim(kind, claimed_spot);
+            match event {
+                GameEvent::Claimed { kind, .. } => self.animate_claim(kind, claimed_spot),
+                // Nothing on screen reacts to these yet.
+                GameEvent::Bought { .. } | GameEvent::Picked | GameEvent::Left => {}
+            }
         }
         let result: Result<(), RunError> = match choice {
             Choice::Boon(_)
@@ -1045,32 +1048,18 @@ impl App {
             | Choice::RewardRelic
             | Choice::Proceed
             | Choice::ReviewRewards => Ok(()),
-            Choice::RestHeal => self.run.rest_heal().map(|_| ()),
-            Choice::RestUpgrade => {
-                self.picking = Some(Pick::RestUpgrade);
-                Ok(())
-            }
-            Choice::ShopRemoval => {
-                self.picking = Some(Pick::ShopRemoval);
-                Ok(())
-            }
-            Choice::EventOption(i) => {
-                let needs_card = self
-                    .run
-                    .event_options()
-                    .get(i)
-                    .is_some_and(|(o, ok)| *ok && o.pick().is_some());
-                if needs_card {
-                    self.picking = Some(Pick::Event(i));
-                    Ok(())
-                } else {
-                    let r = self.run.event_choose(i);
-                    // A choice of gray cards opens as the usual card reward screen.
-                    self.rewards_open = r.is_ok() && self.run.rewards.is_some();
-                    self.reward_cards_open = false;
-                    r
-                }
-            }
+            Choice::RestHeal
+            | Choice::RestUpgrade
+            | Choice::ShopRemoval
+            | Choice::EventOption(_)
+            | Choice::Pick(_)
+            | Choice::BackFromPick
+            | Choice::BuyCard(_)
+            | Choice::BuyRelic(_)
+            | Choice::BuyIncense(_)
+            | Choice::BuyGray(_)
+            | Choice::Leave
+            | Choice::Register => Ok(()),
             Choice::PoolToggle(i) => {
                 if let Some(at) = self.quick_selected.iter().position(|&s| s == i) {
                     self.quick_selected.remove(at);
@@ -1114,34 +1103,6 @@ impl App {
                     r
                 }
             }
-            Choice::Pick(i) => {
-                self.pick_preview = None;
-                let pick = self.picking.take();
-                match pick {
-                    Some(Pick::QuickOffer(offer)) => self.run.take_offer(offer, Some(i)),
-                    Some(Pick::RestUpgrade) => self.run.rest_upgrade(i).map(|_| ()),
-                    Some(Pick::ShopRemoval) => self.run.buy_removal(i).map(|_| ()),
-                    Some(Pick::Event(option)) => self.run.event_pick(option, i),
-                    Some(Pick::Innate) => self.run.choose_innate(i),
-                    None => Ok(()),
-                }
-            }
-            Choice::BackFromPick if self.picking == Some(Pick::Innate) => {
-                self.notice = Some(run_error_text(RunError::InnatePending).to_string());
-                Ok(())
-            }
-            Choice::BackFromPick => {
-                self.picking = None;
-                self.pick_preview = None;
-                Ok(())
-            }
-            Choice::BuyCard(i) => self.run.buy_card(i),
-            Choice::BuyRelic(i) => self.run.buy_relic(i),
-            Choice::BuyIncense(i) => self.run.buy_incense(i),
-            Choice::BuyGray(i) => self.run.buy_gray(i),
-            Choice::Leave if self.run.event().is_some() => self.run.leave_event(),
-            Choice::Leave => self.run.leave_room(),
-            Choice::Register => Ok(()),
             Choice::NextAct => {
                 let r = self.run.next_act();
                 self.rewards_open = false;
