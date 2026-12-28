@@ -14,6 +14,7 @@ use gloam_core::seed::Seed;
 mod entries;
 mod event;
 mod pick;
+mod quick;
 mod rewards;
 mod shop;
 
@@ -321,12 +322,14 @@ impl<C: Fight> Session<C> {
     }
 
     /// Do what the player chose and say what happened. The commands of the ancient, the
-    /// spoils, the rest site, shop, events and deck picks are done here; any other gives no events and is left to the caller.
+    /// spoils, the rest site, shop, events, deck picks and Quick Play are done here; any
+    /// other gives no events and is left to the caller.
     pub fn apply(&mut self, cmd: Command) -> Vec<GameEvent> {
         self.apply_rewards(cmd)
             .or_else(|| self.apply_shop(cmd))
             .or_else(|| self.apply_event(cmd))
             .or_else(|| self.apply_pick(cmd))
+            .or_else(|| self.apply_quick(cmd))
             .unwrap_or_default()
     }
 

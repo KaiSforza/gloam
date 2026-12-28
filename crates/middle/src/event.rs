@@ -21,6 +21,8 @@ pub enum BuyKind {
     Relic,
     Incense,
     Gray,
+    /// An offer of Quick Play's free shop.
+    Offer,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -29,6 +31,8 @@ pub enum GameEvent {
     Claimed { kind: ClaimKind, index: usize },
     /// The shop sold the item of `kind` at `index` of its row.
     Bought { kind: BuyKind, index: usize },
+    /// The Quick Play pool's picks changed (a card toggled, or the picks confirmed).
+    PoolChanged,
     /// A card of the deck was chosen and the pick done.
     Picked,
     /// The player walked out of the room (or the event).

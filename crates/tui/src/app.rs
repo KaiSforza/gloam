@@ -15,10 +15,8 @@ use gloam_core::combat::Phase;
 use gloam_core::enemy::EnemyKind;
 use gloam_core::event_room::PickKind;
 use gloam_core::incense::{IncenseId, SLOTS};
-use gloam_core::quick::{POOL_PICKS, SHOP_PICKS};
-use gloam_core::quick_shop::OfferKind;
 use gloam_core::relic::RelicId;
-use gloam_core::run::{Room, RunError};
+use gloam_core::run::RunError;
 use gloam_core::score::{RunRecord, Score, ScoreEntry, best, score_for};
 use gloam_core::seed::Seed;
 use gloam_middle::event::{ClaimKind, GameEvent};
@@ -1034,7 +1032,10 @@ impl App {
             match event {
                 GameEvent::Claimed { kind, .. } => self.animate_claim(kind, claimed_spot),
                 // Nothing on screen reacts to these yet.
-                GameEvent::Bought { .. } | GameEvent::Picked | GameEvent::Left => {}
+                GameEvent::Bought { .. }
+                | GameEvent::PoolChanged
+                | GameEvent::Picked
+                | GameEvent::Left => {}
             }
         }
         let result: Result<(), RunError> = match choice {
@@ -1060,49 +1061,7 @@ impl App {
             | Choice::BuyGray(_)
             | Choice::Leave
             | Choice::Register => Ok(()),
-            Choice::PoolToggle(i) => {
-                if let Some(at) = self.quick_selected.iter().position(|&s| s == i) {
-                    self.quick_selected.remove(at);
-                } else if self.quick_selected.len() < POOL_PICKS {
-                    self.quick_selected.push(i);
-                }
-                Ok(())
-            }
-            Choice::PoolConfirm => {
-                let picks = self.quick_selected.clone();
-                let r = self.run.confirm_pool(&picks);
-                if r.is_ok() {
-                    self.quick_selected.clear();
-                }
-                r
-            }
-            Choice::TakeOffer(i) => {
-                let needs_card = match &self.run.room {
-                    Some(Room::QuickShop(shop)) => {
-                        shop.offers
-                            .get(i)
-                            .is_some_and(|o| o.kind.needs_deck_card() && !o.taken)
-                            && shop.taken < SHOP_PICKS
-                    }
-                    _ => false,
-                };
-                if needs_card {
-                    self.picking = Some(Pick::QuickOffer(i));
-                    Ok(())
-                } else {
-                    let rare = matches!(
-                        &self.run.room,
-                        Some(Room::QuickShop(shop))
-                            if shop.offers.get(i).is_some_and(|o| o.kind == OfferKind::RareCards)
-                    );
-                    let r = self.run.take_offer(i, None);
-                    // Only the rare-card choice just taken arrives as rewards.
-                    if rare && r.is_ok() {
-                        self.rewards_open = self.run.rewards.is_some();
-                    }
-                    r
-                }
-            }
+            Choice::PoolToggle(_) | Choice::PoolConfirm | Choice::TakeOffer(_) => Ok(()),
             Choice::NextAct => {
                 let r = self.run.next_act();
                 self.rewards_open = false;

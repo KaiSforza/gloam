@@ -75,6 +75,23 @@ fn scenario(seed: &str) -> Vec<String> {
     q.start_run();
     q.run.offers.clear();
     out.push(line("quick pool", &q));
+    q.apply(gloam_middle::command::Command::PoolConfirm);
+    let card = q.run.deck[0];
+    let offer = |kind| gloam_core::quick_shop::Offer {
+        kind,
+        taken: false,
+        relic: None,
+        incense: None,
+        cards: vec![card, card],
+    };
+    q.run.room = Some(Room::QuickShop(gloam_core::quick_shop::QuickShop {
+        offers: gloam_core::quick_shop::OfferKind::ALL
+            .into_iter()
+            .map(offer)
+            .collect(),
+        taken: 0,
+    }));
+    out.push(line("quick shop", &q));
     out
 }
 /// The titles of every screen's entries, taken from the app before they moved here.
@@ -101,6 +118,7 @@ act complete: Onward
 game over: Main menu | Quit
 title with a saved run: Continue run | Start new run | Quick Play | Library | Run history | Settings | Quit
 quick pool: [ ] Gale  [1] | [ ] Slipstream  [1] | [ ] Ambush  [1] | [ ] Sliver Storm  [1] | [ ] Creeping Rot  [1] | [ ] Needle Storm  [2] | [ ] Skitter  [0] | [ ] Septic Cut  [1] | [ ] Dusk Cloak  [1] | [ ] Slink  [1] | [ ] Flurry  [1] | [ ] Dread Gaze  [1] | [ ] Lost Lullaby  [1] | [ ] Grudge  [1] | [ ] Fleeting Cut  [0] | [ ] Venom Kiss  [1] | [ ] Deep Sleep  [2] | [ ] Shuffle Step  [0] | [ ] Siphon  [1] | [ ] Curdle  [2] | Confirm (0/3)
+quick shop: Random relic | Rare card choice | Two cards | Random upgrade | Pick an upgrade | Remove a card | Incense | Heal | Vitality | Leave
 ## 4NP5-QR6S
 title: Start run | Quick Play | Library | Run history | Settings | Quit
 ancient: [Gift] Oil Purse | [Bargain] Overfull Satchel | [Bargain] Merchant's Lamp
@@ -124,6 +142,7 @@ act complete: Onward
 game over: Main menu | Quit
 title with a saved run: Continue run | Start new run | Quick Play | Library | Run history | Settings | Quit
 quick pool: [ ] Fleeting Cut  [0] | [ ] Gale  [1] | [ ] Skitter  [0] | [ ] Sliver Storm  [1] | [ ] Slipstream  [1] | [ ] Plague Cloud  [1] | [ ] Deep Sleep  [2] | [ ] Bramble Veil  [1] | [ ] Needle Storm  [2] | [ ] Venom Kiss  [1] | [ ] Curdle  [2] | [ ] Flurry  [1] | [ ] Wild Dash  [1] | [ ] Siphon  [1] | [ ] Lost Lullaby  [1] | [ ] Miasma  [1] | [ ] Dread Gaze  [1] | [ ] Ambush  [1] | [ ] Shuffle Step  [0] | [ ] Dusk Cloak  [1] | Confirm (0/3)
+quick shop: Random relic | Rare card choice | Two cards | Random upgrade | Pick an upgrade | Remove a card | Incense | Heal | Vitality | Leave
 ## 2H9J-6B4D
 title: Start run | Quick Play | Library | Run history | Settings | Quit
 ancient: [Gift] Oil Purse | [Bargain] Overfull Satchel | [Bargain] Merchant's Lamp
@@ -146,7 +165,8 @@ event Auction: Bid gold | Bid blood | Walk on
 act complete: Onward
 game over: Main menu | Quit
 title with a saved run: Continue run | Start new run | Quick Play | Library | Run history | Settings | Quit
-quick pool: [ ] Ambush  [1] | [ ] Bramble Veil  [1] | [ ] Plague Cloud  [1] | [ ] Siphon  [1] | [ ] Wild Dash  [1] | [ ] Creeping Rot  [1] | [ ] Skitter  [0] | [ ] Fleeting Cut  [0] | [ ] Slipstream  [1] | [ ] Gale  [1] | [ ] Venom Kiss  [1] | [ ] Flurry  [1] | [ ] Slink  [1] | [ ] Lost Lullaby  [1] | [ ] Curdle  [2] | [ ] Sliver Storm  [1] | [ ] Shuffle Step  [0] | [ ] Septic Cut  [1] | [ ] Dread Gaze  [1] | [ ] Fangs  [1] | Confirm (0/3)"##;
+quick pool: [ ] Ambush  [1] | [ ] Bramble Veil  [1] | [ ] Plague Cloud  [1] | [ ] Siphon  [1] | [ ] Wild Dash  [1] | [ ] Creeping Rot  [1] | [ ] Skitter  [0] | [ ] Fleeting Cut  [0] | [ ] Slipstream  [1] | [ ] Gale  [1] | [ ] Venom Kiss  [1] | [ ] Flurry  [1] | [ ] Slink  [1] | [ ] Lost Lullaby  [1] | [ ] Curdle  [2] | [ ] Sliver Storm  [1] | [ ] Shuffle Step  [0] | [ ] Septic Cut  [1] | [ ] Dread Gaze  [1] | [ ] Fangs  [1] | Confirm (0/3)
+quick shop: Random relic | Rare card choice | Two cards | Random upgrade | Pick an upgrade | Remove a card | Incense | Heal | Vitality | Leave"##;
 
 #[test]
 fn every_screens_entries_have_the_titles_they_always_had() {
