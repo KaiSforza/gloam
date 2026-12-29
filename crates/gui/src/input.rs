@@ -9,7 +9,7 @@ use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::input::mouse::MouseWheel;
 use bevy::prelude::*;
 use gloam_middle::command::Command;
-use gloam_middle::session::Overlay;
+use gloam_middle::session::{Overlay, Screen};
 
 // A system takes what it reads as parameters, and there are many of them.
 #[allow(clippy::too_many_arguments)]
@@ -26,9 +26,13 @@ pub fn point(
 ) {
     // The wheel scrolls the log, when it is open.
     for turn in wheel.read() {
+        let up = turn.y > 0.0;
         if game.0.viewer.open == Some(Overlay::Log) {
-            let by = if turn.y > 0.0 { 3 } else { -3 };
+            let by = if up { 3 } else { -3 };
             run(&mut game, &mut happened, Command::ScrollLog(by));
+        } else if game.0.screen() == Screen::History {
+            let by = if up { -3 } else { 3 };
+            run(&mut game, &mut happened, Command::HistoryMove(by));
         }
     }
     if (keys.just_pressed(KeyCode::Escape) || buttons.just_pressed(MouseButton::Right))
@@ -85,14 +89,23 @@ pub fn type_seed(
     mut game: ResMut<Game>,
     mut happened: ResMut<Happened>,
 ) {
-    let editing = game.0.menu.editing.is_some();
+    let searching = game.0.history.searching;
+    let editing = game.0.menu.editing.is_some() || searching;
     for key in typed.read() {
         if !editing || !key.state.is_pressed() {
             continue;
         }
         let cmd = match &key.logical_key {
-            Key::Character(s) => s.chars().next().map(Command::SeedChar),
+            Key::Character(s) => s.chars().next().map(|c| {
+                if searching {
+                    Command::SearchChar(c)
+                } else {
+                    Command::SeedChar(c)
+                }
+            }),
+            Key::Backspace if searching => Some(Command::SearchBackspace),
             Key::Backspace => Some(Command::SeedBackspace),
+            Key::Enter if searching => Some(Command::SearchDone),
             Key::Enter => Some(Command::CommitSeed),
             _ => None,
         };

@@ -4,6 +4,7 @@
 //! does not compile here until it has a place.
 
 mod combat;
+mod history;
 mod hud;
 mod map;
 mod menu;
@@ -267,8 +268,8 @@ pub fn draw(
         Screen::Combat => combat::draw(&mut ctx),
         Screen::Map => map::draw(&mut ctx),
         // Until each has a screen of its own, every other screen is its list of choices.
+        Screen::History => history::draw(&mut ctx),
         Screen::Library
-        | Screen::History
         | Screen::GameOver
         | Screen::Victory
         | Screen::Ancient

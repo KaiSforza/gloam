@@ -81,9 +81,8 @@ pub fn keep(time: Res<Time>, mut game: ResMut<Game>, mut saves: ResMut<Saves>) {
             .then(Vec::new),
     };
     if let Some(rows) = history {
-        let _ = rows;
-        // The history screen takes these (milestone M5).
-        session.history_wanted = false;
+        // Through the game itself, so that the screen is drawn again with them.
+        game.0.set_history(rows);
     }
 }
 

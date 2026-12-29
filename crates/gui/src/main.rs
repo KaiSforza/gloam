@@ -136,6 +136,39 @@ fn main() {
         };
         session.apply(cmd);
     }
+    // GLOAM_FAKE_RUNS=n puts n made-up kept runs into the history, for looking at it.
+    if let Some(n) = std::env::var("GLOAM_FAKE_RUNS")
+        .ok()
+        .and_then(|v| v.parse::<i64>().ok())
+    {
+        let rows = (0..n)
+            .map(|i| gloam_middle::save::RunSummary {
+                id: i,
+                finished_at: 1_766_000_000 + i * 86_400,
+                seed: "K7QM-X2PA".to_string(),
+                won: i % 3 == 0,
+                score: 300 + i * 37,
+                secs: 900 + (i as u64) * 61,
+                act: 1 + (i as u32 % 3),
+                rooms: 5 + i as u32,
+                enemies: 6,
+                elites: 1,
+                bosses: i as u32 % 2,
+                hp: 20,
+                max_hp: 70,
+                gold: 120,
+                mode: gloam_core::run::RunMode::Normal,
+                lines: vec![("Rooms climbed".to_string(), "10 x 10".to_string(), 100)],
+                deck: vec![
+                    ("Cut".to_string(), false),
+                    ("Cut".to_string(), true),
+                    ("Shroud".to_string(), false),
+                ],
+                relics: vec!["Pale Wick".to_string()],
+            })
+            .collect();
+        session.set_history(rows);
+    }
 
     App::new()
         .add_plugins(DefaultPlugins.set(WindowPlugin {
