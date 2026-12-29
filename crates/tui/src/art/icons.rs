@@ -30,7 +30,6 @@ pub fn relic_icon(id: RelicId) -> char {
         RelicId::ChaliceOfRot => '\u{f000}',  // glass
         RelicId::ChimeOfChance => '\u{f074}', // random
         RelicId::CinderUrn => '\u{f065a}',    // nf-md-pot_steam
-        RelicId::ClayPlanter => '󰓜',
         RelicId::CorkWaterer => '󰍃',
         RelicId::Crucible => '\u{f1b3}',       // cubes
         RelicId::CutpursesGlove => '\u{f0d6}', // money

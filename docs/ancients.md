@@ -29,6 +29,7 @@ Otherwise, the ancient charges a percentage of max HP.
 | ---------- | ----------------------------------------------------------------- |
 | HP percent | That % of max HP as current HP. Never kills: you keep at least 1. |
 | Max HP %   | That % of max HP, permanently (current HP drops with it).         |
+| Gold       | That much gold (Pedlar's Coin: 50). Not offered if you have less. |
 
 A bargain is not offered if you can't pay: not enough HP to survive the loss, or max HP
 that would fall below 10. Percentages are of max HP (70 at the start, so 15% is 10 HP).
@@ -39,7 +40,7 @@ that would fall below 10. Percentages are of max HP (70 at the start, so 15% is 
 | ---------- | ------- | ------------------- | ------------------------------------ | ---------- |
 | Orrin      | Gift    | Orrin's Taper       | Combat start: 1 Dexterity            | free       |
 | Orrin      | Gift    | Oil Purse           | After a fight: 8 gold                | free       |
-| Orrin      | Gift    | Pedlar's Coin       | Choose 1 of 3 gray cards             | free       |
+| Orrin      | Bargain | Pedlar's Coin       | Choose 1 of 3 gray cards             | 50 gold    |
 | Orrin      | Bargain | Burning Wick        | Combat start: 2 Strength             | 20% HP     |
 | Orrin      | Bargain | Beacon Lens         | Draw 2 extra cards a turn            | 12% max HP |
 | Orrin      | Bargain | Merchant's Lamp     | After a fight: 25 gold               | 8% max HP  |

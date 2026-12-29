@@ -113,7 +113,7 @@ fn each_ancient_has_its_own_relics_and_nobody_else_offers_them() {
     }
     for a in Ancient::ALL {
         let bargains = match a {
-            Ancient::Lamplighter => 6,
+            Ancient::Lamplighter => 7,
             Ancient::Gravewarden => 9,
             Ancient::Ashweather => 8,
         };
@@ -123,8 +123,8 @@ fn each_ancient_has_its_own_relics_and_nobody_else_offers_them() {
                 .filter(|b| matches!(b.gain, Gain::Relic(_)))
                 .count()
         };
-        // Sethe's third gift is the Crucible; the others' are Pedlar's Coin and Pressed Posy.
-        let gifts = 3;
+        // Sethe's third gift is the Crucible, Ashweather's is Pressed Posy; Orrin has two.
+        let gifts = if a == Ancient::Lamplighter { 2 } else { 3 };
         assert_eq!(relics(Tier::Gift), gifts, "{a:?}");
         assert_eq!(relics(Tier::Bargain), bargains, "{a:?}");
         // And that is everything they offer.
@@ -332,7 +332,12 @@ fn the_gray_card_relics_are_in_their_ancients_pools_with_the_right_tier_and_cost
     };
     // (ancient, tier, relic, cost)
     let table = [
-        (Ancient::Lamplighter, Tier::Gift, RelicId::PedlarsCoin, None),
+        (
+            Ancient::Lamplighter,
+            Tier::Bargain,
+            RelicId::PedlarsCoin,
+            Some(Cost::Gold(50)),
+        ),
         (
             Ancient::Lamplighter,
             Tier::Bargain,
@@ -374,6 +379,30 @@ fn the_gray_card_relics_are_in_their_ancients_pools_with_the_right_tier_and_cost
     }
     // The Bone Chime's price is its own: one fewer card drawn each turn.
     assert!(RelicId::BoneChime.def().drawback_text().is_some());
+}
+
+#[test]
+fn pedlars_coin_is_a_bargain_for_fifty_gold_and_never_a_gift() {
+    let coin = Gain::Relic(RelicId::PedlarsCoin);
+    let pool = Ancient::Lamplighter;
+    assert!(pool.pool(Tier::Gift).iter().all(|b| b.gain != coin));
+    let deal = pool
+        .pool(Tier::Bargain)
+        .into_iter()
+        .find(|b| b.gain == coin)
+        .unwrap();
+    assert_eq!(deal.cost, Some(Cost::Gold(50)));
+
+    let mut r = run();
+    r.gold = 49;
+    assert!(!deal.available(&r), "49 gold cannot buy it");
+    r.gold = 120;
+    assert!(deal.available(&r));
+    r.offers = vec![deal];
+    r.choose_boon(0).unwrap();
+    assert_eq!(r.gold, 70);
+    assert!(r.relics.contains(&RelicId::PedlarsCoin));
+    assert_eq!(r.rewards.as_ref().unwrap().cards.as_ref().unwrap().len(), 3);
 }
 
 #[test]

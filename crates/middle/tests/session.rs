@@ -99,7 +99,7 @@ fn scenario(seed: &str) -> Vec<String> {
 /// The titles of every screen's entries, taken from the app before they moved here.
 const GOLDEN: &str = r##"## K7QM-X2PA
 title: Start run | Quick Play | Library | Run history | Settings | Quit
-ancient: [Gift] Pedlar's Coin | [Bargain] Haggler's Lamp | [Bargain] Beacon Lens
+ancient: [Gift] Orrin's Taper | [Bargain] Beacon Lens | [Bargain] Tithe Chest
 rest: * Rest | * Upgrade a card | Leave
 pick upgrade: * Cut  [1] | * Cut  [1] | * Cut  [1] | * Cut  [1] | * Cut  [1] | * Shroud  [1] | * Shroud  [1] | * Shroud  [1] | * Shroud  [1] | * Shroud  [1] | * Fade  [1] | * Sting  [0] | Back
 shop: Wild Dash+  [0] | Septic Cut  [1] | Ambush  [1] | Flurry  [1] | Skitter  [0] | * Heartwood | * Adder Fang | * Venom Incense | * Life Incense | Borrowed Hand  [1] | Blood Price  [1] | * Remove a card | Register | Leave
@@ -123,7 +123,7 @@ quick pool: [ ] Gale  [1] | [ ] Slipstream  [1] | [ ] Ambush  [1] | [ ] Sliver S
 quick shop: Random relic | Rare card choice | Two cards | Random upgrade | Pick an upgrade | Remove a card | Incense | Heal | Vitality | Leave
 ## 4NP5-QR6S
 title: Start run | Quick Play | Library | Run history | Settings | Quit
-ancient: [Gift] Oil Purse | [Bargain] Overfull Satchel | [Bargain] Merchant's Lamp
+ancient: [Gift] Orrin's Taper | [Bargain] Haggler's Lamp | [Bargain] Overfull Satchel
 rest: * Rest | * Upgrade a card | Leave
 pick upgrade: * Cut  [1] | * Cut  [1] | * Cut  [1] | * Cut  [1] | * Cut  [1] | * Shroud  [1] | * Shroud  [1] | * Shroud  [1] | * Shroud  [1] | * Shroud  [1] | * Fade  [1] | * Sting  [0] | Back
 shop: Venom Kiss  [1] | Sliver Storm+  [1] | Slipstream  [1] | Ambush  [1] | Siphon  [1] | * Tin Candle | * Hearth Tongs | * Grace Incense | * Hex Incense | Still Water  [2] | Censer  [1] | * Remove a card | Register | Leave
@@ -147,7 +147,7 @@ quick pool: [ ] Fleeting Cut  [0] | [ ] Gale  [1] | [ ] Skitter  [0] | [ ] Slive
 quick shop: Random relic | Rare card choice | Two cards | Random upgrade | Pick an upgrade | Remove a card | Incense | Heal | Vitality | Leave
 ## 2H9J-6B4D
 title: Start run | Quick Play | Library | Run history | Settings | Quit
-ancient: [Gift] Oil Purse | [Bargain] Overfull Satchel | [Bargain] Merchant's Lamp
+ancient: [Gift] Oil Purse | [Bargain] Tithe Chest | [Bargain] Beacon Lens
 rest: * Rest | * Upgrade a card | Leave
 pick upgrade: * Cut  [1] | * Cut  [1] | * Cut  [1] | * Cut  [1] | * Cut  [1] | * Shroud  [1] | * Shroud  [1] | * Shroud  [1] | * Shroud  [1] | * Shroud  [1] | * Fade  [1] | * Sting  [0] | Back
 shop: Creeping Rot  [1] | Slink  [1] | Lost Lullaby  [1] | Shuffle Step+  [0] | Flurry  [1] | * Wayfarer's Whistle | * Whetstone Chip | * Fervor Incense | * Venom Incense | Last Stand  [2] | Hired Knife  [2] | * Remove a card | Register | Leave

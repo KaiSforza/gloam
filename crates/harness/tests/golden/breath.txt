@@ -1,10 +1,10 @@
 == Ancient  The Keeper · seed 4A2B-C4D7 · act 1 · HP 70/70 · 99 gold · 12 cards · relics: Keeper's Lantern · incense: [- | - | -]
  1. [Gift] Oil Purse — After each fight, gain 8 gold.
       Oil Purse: After each fight, gain 8 gold.
- 2. [Bargain] Beacon Lens — Draw 2 extra cards each turn. Lose 8 max HP.
-      Beacon Lens: Draw 2 extra cards each turn.
- 3. [Bargain] Burning Wick — At the start of each combat, gain 2 Strength. Lose 14 HP.
-      Burning Wick: At the start of each combat, gain 2 Strength.
+ 2. [Bargain] Pedlar's Coin — Choose 1 of 3 gray cards to add to your deck. Lose 50 gold.
+      Pedlar's Coin: Choose 1 of 3 gray cards to add to your deck.
+ 3. [Bargain] Tithe Chest — Upon pickup, gain 250 gold. Lose 10 max HP.
+      Tithe Chest: Upon pickup, gain 250 gold. Lose 10 max HP.
 Do: choose N, deck, relics
 > choose 1
 == Map  The Keeper · seed 4A2B-C4D7 · act 1 · HP 70/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Oil Purse · incense: [- | - | -]

@@ -25,7 +25,7 @@ the field.
 
 Draft stage thresholds use **max HP**, so a wounded mushroom keeps its
 silhouette. Dim the cap when it is hurt. Seed Bed's 2/2 regrowth starts at
-Button; Clay Planter's 8/8 regrowth starts at Cap. Keep the roots on the same
+Button. Keep the roots on the same
 ground line. The growth animation can unfold the cap in place; reserve
 the forward snap for card-directed attacks.
 

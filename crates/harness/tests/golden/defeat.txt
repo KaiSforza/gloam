@@ -1,10 +1,10 @@
 == Ancient  The Witch · seed 9WX2-YZ3A · act 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium · incense: [- | - | -]
  1. [Gift] Orrin's Taper — At the start of each combat, gain 1 Dexterity.
       Orrin's Taper: At the start of each combat, gain 1 Dexterity.
- 2. [Bargain] Merchant's Lamp — After each fight, gain 25 gold. Lose 5 max HP.
+ 2. [Bargain] Overfull Satchel — Draw 2 extra cards each turn. Lose 3 HP at the start of each combat.
+      Overfull Satchel: Draw 2 extra cards each turn. Lose 3 HP at the start of each combat.
+ 3. [Bargain] Merchant's Lamp — After each fight, gain 25 gold. Lose 5 max HP.
       Merchant's Lamp: After each fight, gain 25 gold.
- 3. [Bargain] Haggler's Lamp — Shops have 4 gray cards, and gray cards cost 40% less. Lose 5 max HP.
-      Haggler's Lamp: Shops have 4 gray cards, and gray cards cost 40% less.
 Do: choose N, deck, relics
 > choose 1
 == Map  The Witch · seed 9WX2-YZ3A · act 1 · HP 64/64 · 99 gold · 12 cards · relics: Tin Terrarium, Orrin's Taper · incense: [- | - | -]

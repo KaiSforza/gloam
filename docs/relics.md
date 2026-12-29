@@ -1,6 +1,6 @@
 # Gloam: Relics
 
-85 relics: 6 starters (3 of them awakened), 17 common, 17 uncommon, 13 rare and 32
+84 relics: 6 starters (3 of them awakened), 17 common, 16 uncommon, 13 rare and 32
 ancient. All are built in `gloam-core`. Ancients are only offered by the three
 [ancients][ancients]; the awakened starters come only from the Crucible; the rest come
 from elites, shops and treasure chests (see "Where they come from").
@@ -46,13 +46,12 @@ the live list. Ideas not yet built are in [relic-ideas][ideas].
 | Whetstone Chip      | common   | any     | The first Attack each combat deals 4 extra  |
 |                     |          |         | on every hit                                |
 | Wick Clippings      | common   | Keeper  | When you exhaust a card: gain 1 Energized   |
-| Adder Fang          | uncommon | any     | Applying Poison applies 1 more              |
+| Adder Fang          | uncommon | Haunter | Applying Poison applies 1 more              |
 | Ash Ledger          | uncommon | any     | Whenever you exhaust a card, a random card  |
 |                     |          |         | in your hand costs 1 less this turn         |
 | Bottomless Flask    | uncommon | Keeper  | X is 1 higher                               |
 | Cinder Urn          | uncommon | Haunter | When you exhaust a card: 3 damage to a      |
 |                     |          |         | random enemy                                |
-| Clay Planter        | uncommon | Witch   | If Mush is gone, Grow Mush 8 instead        |
 | Cutpurse's Glove    | uncommon | any     | The first 0-cost card each turn draws a     |
 |                     |          |         | card                                        |
 | Ember Locket        | uncommon | any     | Whenever you exhaust a card: gain 3 Block   |
@@ -138,7 +137,7 @@ the live list. Ideas not yet built are in [relic-ideas][ideas].
 | Overfull Satchel    | ancient  | any     | Draw 2 extra cards each turn. Lose 3 HP at  |
 |                     |          |         | the start of each combat                    |
 | Pedlar's Coin       | ancient  | any     | Choose 1 of 3 gray cards to add to your     |
-|                     |          |         | deck                                        |
+|                     |          |         | deck. 50 gold                               |
 | Pressed Posy        | ancient  | any     | The first gray card you play each fight     |
 |                     |          |         | heals 5 HP                                  |
 | Rain Charm          | ancient  | any     | Start of your turn: gain 3 Block. 10% max   |
@@ -154,8 +153,8 @@ the live list. Ideas not yet built are in [relic-ideas][ideas].
 
 ## Who offers the ancients
 
-- **Lamplighter:** gifts Orrin's Taper, Oil Purse and Pedlar's Coin. Bargains: Burning
-  Wick, Beacon Lens, Merchant's Lamp, Haggler's Lamp. Built-in price: Tithe Chest,
+- **Lamplighter:** gifts Orrin's Taper and Oil Purse. Bargains: Pedlar's Coin (50
+  gold), Burning Wick, Beacon Lens, Merchant's Lamp, Haggler's Lamp. Built-in price: Tithe Chest,
   Overfull Satchel.
 - **Gravewarden:** gifts Warden's Keyring, Barrow Dust and the Crucible. Bargains:
   Brazier Coal, Sexton's Spade, Blood Ledger, Grave Wax, Reaper's Tally, Grave-robber's
@@ -228,8 +227,8 @@ the live list. Ideas not yet built are in [relic-ideas][ideas].
   an event's heal.
 - **Oil Purse, Merchant's Lamp and Mender's Ash** pay after every won fight: normal,
   elite and boss.
-- **The gray relics** (see "Gray cards" in [cards][cards]): **Pedlar's Coin** opens a
-  choice of 3 gray cards as soon as you take it. **Grave-robber's Hook** queues a choice
+- **The gray relics** (see "Gray cards" in [cards][cards]): **Pedlar's Coin** (a 50 gold
+  bargain) opens a choice of 3 gray cards as soon as you take it. **Grave-robber's Hook** queues a choice
   of 3 behind the card reward of every elite fight (after Wide Loom's second one).
   **Haggler's Lamp** makes each shop you enter have 4 gray cards for 40% less.
   **Bone Chime** adds a random gray card to your hand as each fight starts, for that

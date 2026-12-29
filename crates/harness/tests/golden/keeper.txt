@@ -1,10 +1,10 @@
 == Ancient  The Keeper · seed 6FG7-HJ8K · act 1 · HP 70/70 · 99 gold · 12 cards · relics: Keeper's Lantern · incense: [- | - | -]
  1. [Gift] Orrin's Taper — At the start of each combat, gain 1 Dexterity.
       Orrin's Taper: At the start of each combat, gain 1 Dexterity.
- 2. [Bargain] Overfull Satchel — Draw 2 extra cards each turn. Lose 3 HP at the start of each combat.
-      Overfull Satchel: Draw 2 extra cards each turn. Lose 3 HP at the start of each combat.
- 3. [Bargain] Burning Wick — At the start of each combat, gain 2 Strength. Lose 14 HP.
+ 2. [Bargain] Burning Wick — At the start of each combat, gain 2 Strength. Lose 14 HP.
       Burning Wick: At the start of each combat, gain 2 Strength.
+ 3. [Bargain] Pedlar's Coin — Choose 1 of 3 gray cards to add to your deck. Lose 50 gold.
+      Pedlar's Coin: Choose 1 of 3 gray cards to add to your deck.
 Do: choose N, deck, relics
 > choose 1
 == Map  The Keeper · seed 6FG7-HJ8K · act 1 · HP 70/70 · 99 gold · 12 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
@@ -569,10 +569,10 @@ Do: node N, map, deck
       Cinder Pass+ [0] skill: Gain 5 Block. Your next card costs 3 less.
  5. Barbed Wick  [1]  [65 gold] — Gain 4 Block. Gain 2 Thorns until your next turn.
       Barbed Wick [1] skill: Gain 4 Block. Gain 2 Thorns until your next turn.
- 6. Pewter Rod  [275 gold] — Each hit that gets through your Block deals 1 less.  (can't: costs 275, you have 132)
-      Pewter Rod: Each hit that gets through your Block deals 1 less.
- 7. Opening Spark  [210 gold] — Start each combat with 1 extra Energy on the first turn.  (can't: costs 210, you have 132)
-      Opening Spark: Start each combat with 1 extra Energy on the first turn.
+ 6. Prospector's Lens  [260 gold] — Rare cards appear twice as often when cards are offered.  (can't: costs 260, you have 132)
+      Prospector's Lens: Rare cards appear twice as often when cards are offered.
+ 7. Marrow Bead  [125 gold] — After winning a fight, heal 4 HP.
+      Marrow Bead: After winning a fight, heal 4 HP.
  8. Needle Incense  [60 gold] — Throw: deal 20 damage to an enemy.
  9. Hex Incense  [50 gold] — Throw: apply 3 Weak and 3 Vulnerable to an enemy.
  10. Censer  [1]  [125 gold] — Gain a random incense. Needs a free slot. Exhaust.
@@ -595,10 +595,10 @@ Do: choose N, deck, relics
       Cinder Pass+ [0] skill: Gain 5 Block. Your next card costs 3 less.
  5. Barbed Wick  [1]  [65 gold] — Gain 4 Block. Gain 2 Thorns until your next turn.
       Barbed Wick [1] skill: Gain 4 Block. Gain 2 Thorns until your next turn.
- 6. Pewter Rod  [275 gold] — Each hit that gets through your Block deals 1 less.  (can't: costs 275, you have 72)
-      Pewter Rod: Each hit that gets through your Block deals 1 less.
- 7. Opening Spark  [210 gold] — Start each combat with 1 extra Energy on the first turn.  (can't: costs 210, you have 72)
-      Opening Spark: Start each combat with 1 extra Energy on the first turn.
+ 6. Prospector's Lens  [260 gold] — Rare cards appear twice as often when cards are offered.  (can't: costs 260, you have 72)
+      Prospector's Lens: Rare cards appear twice as often when cards are offered.
+ 7. Marrow Bead  [125 gold] — After winning a fight, heal 4 HP.  (can't: costs 125, you have 72)
+      Marrow Bead: After winning a fight, heal 4 HP.
  8. SOLD  Needle Incense  [60 gold] — Throw: deal 20 damage to an enemy.  (can't: not available now)
  9. Hex Incense  [50 gold] — Throw: apply 3 Weak and 3 Vulnerable to an enemy.
  10. Censer  [1]  [125 gold] — Gain a random incense. Needs a free slot. Exhaust.  (can't: costs 125, you have 72)

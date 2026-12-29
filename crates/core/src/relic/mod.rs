@@ -20,7 +20,6 @@ mod beacon_lantern;
 mod cap_hook;
 mod chime_of_chance;
 mod cinder_urn;
-mod clay_planter;
 mod cork_waterer;
 mod crucible;
 mod dark_cave;
@@ -276,9 +275,6 @@ pub trait Relic: Send + Sync {
     fn on_apply_spore(&self, _c: &mut Combat, amount: i32) -> i32 {
         amount
     }
-    fn mush_replant_hp(&self, hp: i32) -> i32 {
-        hp
-    }
 
     /// Percentage points added to the chance that a card on offer is already upgraded
     /// (Anvil Tooth).
@@ -384,7 +380,6 @@ pub enum RelicId {
     CapHook,
     RootSpindle,
     SporeSieve,
-    ClayPlanter,
     RainCatcher,
     AmberGills,
     HollowAcorn,
@@ -429,7 +424,7 @@ pub enum RelicId {
 }
 
 impl RelicId {
-    pub const ALL: [RelicId; 85] = [
+    pub const ALL: [RelicId; 84] = [
         RelicId::PaleWick,
         RelicId::KeepersLantern,
         RelicId::RustedSpur,
@@ -484,7 +479,6 @@ impl RelicId {
         RelicId::CapHook,
         RelicId::RootSpindle,
         RelicId::SporeSieve,
-        RelicId::ClayPlanter,
         RelicId::RainCatcher,
         RelicId::AmberGills,
         RelicId::HollowAcorn,
@@ -518,7 +512,7 @@ impl RelicId {
     ];
 
     /// Relics that can drop from elites or be sold (neither starter nor ancient).
-    pub const OFFERABLE: [RelicId; 47] = [
+    pub const OFFERABLE: [RelicId; 46] = [
         RelicId::RustedSpur,
         RelicId::MourningVeil,
         RelicId::AdderFang,
@@ -545,7 +539,6 @@ impl RelicId {
         RelicId::CapHook,
         RelicId::RootSpindle,
         RelicId::SporeSieve,
-        RelicId::ClayPlanter,
         RelicId::RainCatcher,
         RelicId::AmberGills,
         RelicId::HollowAcorn,
@@ -633,7 +626,6 @@ impl RelicId {
             RelicId::CapHook => &cap_hook::CapHook,
             RelicId::RootSpindle => &root_spindle::RootSpindle,
             RelicId::SporeSieve => &spore_sieve::SporeSieve,
-            RelicId::ClayPlanter => &clay_planter::ClayPlanter,
             RelicId::RainCatcher => &rain_catcher::RainCatcher,
             RelicId::AmberGills => &amber_gills::AmberGills,
             RelicId::HollowAcorn => &hollow_acorn::HollowAcorn,

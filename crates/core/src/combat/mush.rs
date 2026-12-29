@@ -36,10 +36,7 @@ impl Combat {
         let hp = if self.turn == 0 {
             hp
         } else {
-            self.relics
-                .iter()
-                .fold(hp, |hp, id| id.def().mush_replant_hp(hp))
-                .max(MIN_REPLANT_HP)
+            hp.max(MIN_REPLANT_HP)
         };
         self.mush = Some(Mush {
             hp,

@@ -297,7 +297,6 @@ fn witch_relics_apply_to_the_right_plant_and_hit() {
         &[LEECH],
         &[
             RelicId::TinTerrarium,
-            RelicId::ClayPlanter,
             RelicId::DewVial,
             RelicId::CorkWaterer,
             RelicId::RainCatcher,
@@ -318,7 +317,7 @@ fn witch_relics_apply_to_the_right_plant_and_hit() {
     c.enemy_attack_hit(0, 8);
     set_hand(&mut c, &[CardId::SeedBed]);
     play(&mut c, 0, None);
-    assert_eq!(c.mush().map(|m| (m.hp, m.max_hp)), Some((8, 8)));
+    assert_eq!(c.mush().map(|m| (m.hp, m.max_hp)), Some((3, 3)));
     assert_eq!(c.player.block, 3);
     assert_eq!(c.enemies[0].statuses.get(Status::Spore), 6);
 }

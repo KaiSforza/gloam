@@ -49,7 +49,6 @@ fn character_relics_are_bound_to_their_owner() {
         RelicId::CapHook,
         RelicId::RootSpindle,
         RelicId::SporeSieve,
-        RelicId::ClayPlanter,
         RelicId::RainCatcher,
         RelicId::AmberGills,
         RelicId::HollowAcorn,
@@ -58,11 +57,13 @@ fn character_relics_are_bound_to_their_owner() {
         let bound = id.rarity() == Rarity::Starter
             || keepers.contains(&id)
             || witches.contains(&id)
-            || id == RelicId::CinderUrn;
+            || id == RelicId::CinderUrn
+            || id == RelicId::AdderFang;
         assert_eq!(id.character().is_some(), bound, "{id:?}");
     }
     assert_eq!(RelicId::PaleWick.character(), Some(Character::Haunter));
     assert_eq!(RelicId::CinderUrn.character(), Some(Character::Haunter));
+    assert_eq!(RelicId::AdderFang.character(), Some(Character::Haunter));
     for id in keepers {
         assert_eq!(id.character(), Some(Character::Keeper), "{id:?}");
     }
@@ -84,7 +85,16 @@ fn each_character_is_only_offered_their_own_relics() {
         );
     }
     assert_eq!(RelicId::offerable_for(Character::Haunter).len(), 34);
-    assert_eq!(RelicId::offerable_for(Character::Keeper).len(), 37);
+    assert_eq!(RelicId::offerable_for(Character::Keeper).len(), 36);
+}
+
+#[test]
+fn adder_fang_is_offered_to_the_haunter_only() {
+    assert_eq!(RelicId::AdderFang.character(), Some(Character::Haunter));
+    assert!(RelicId::offerable_for(Character::Haunter).contains(&RelicId::AdderFang));
+    for who in [Character::Keeper, Character::Witch] {
+        assert!(!RelicId::offerable_for(who).contains(&RelicId::AdderFang));
+    }
 }
 
 #[test]
@@ -173,7 +183,7 @@ fn the_relic_set_matches_the_design() {
             count(Rarity::Rare),
             count(Rarity::Ancient)
         ],
-        [6, 17, 17, 13, 32]
+        [6, 17, 16, 13, 32]
     );
 }
 

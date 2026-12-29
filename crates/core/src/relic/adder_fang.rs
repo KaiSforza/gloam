@@ -18,7 +18,7 @@ impl Relic for AdderFang {
         Rarity::Uncommon
     }
     fn character(&self) -> Option<Character> {
-        None
+        Some(Character::Haunter)
     }
 
     fn on_apply_poison(&self, c: &mut Combat, amount: i32) -> i32 {

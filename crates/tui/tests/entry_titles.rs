@@ -119,7 +119,7 @@ fn the_entries_of_every_menu_screen_read_the_same_with_their_glyphs() {
     assert_eq!(got, EXPECTED);
 }
 
-const EXPECTED: &str = r#"ancient: [Gift] Pedlar's Coin | [Bargain] Haggler's Lamp | [Bargain] Beacon Lens
+const EXPECTED: &str = r#"ancient: [Gift] Orrin's Taper | [Bargain] Beacon Lens | [Bargain] Tithe Chest
 ancient gold: [Gift] 40 Gold
 rewards: \u{ede8} 15 gold | \u{f24d} Add a card to your deck | \u{f188} Venom Incense | \u{f040} Relic: Thrifty Scribe | Continue to the map
 reward cards: Cut  [1] | Shroud  [1] | Back

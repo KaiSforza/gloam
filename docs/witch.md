@@ -7,7 +7,7 @@ damage when she commands it to strike.
 
 **Starting stats:** 64 max HP, 3 Energy per turn, and a 12-card deck:
 4 Stem, 5 Cap, 1 Seed Bed, 1 Spore Shot, 1 Mush Jab. Numbers are first-pass
-playtest values. The list has 26 cards, including the five starters, and 10
+playtest values. The list has 26 cards, including the five starters, and 9
 Witch-only relics, including her starter.
 
 ## The mushroom
@@ -195,7 +195,7 @@ and sacrifice cards that already have it.
 | Moss Shield    | Block: +4 on top of the Spore total.                 |
 | Deep Roots     | Stacks: 1 → 2 (saves Mush twice). Cost stays 2.      |
 
-## Witch-only relics (10)
+## Witch-only relics (9)
 
 | Relic         | Rarity   | Effect                                          |
 | ------------- | -------- | ----------------------------------------------- |
@@ -211,7 +211,6 @@ and sacrifice cards that already have it.
 |               |          | an equal amount of Block for you.               |
 | Spore Sieve   | Uncommon | While the mushroom is alive, whenever you apply |
 |               |          | Spore to an enemy, apply 2 more.                |
-| Clay Planter  | Uncommon | If Mush is gone, Grow Mush 8 instead.           |
 | Rain Catcher  | Rare     | Keep up to 4 Block at the start of your turn.   |
 | Amber Gills   | Rare     | Whenever your Block stops an entire attack hit  |
 |               |          | while the mushroom is out, apply 3 Spore to the |
@@ -271,7 +270,7 @@ the field.
 
 Draft stage thresholds use **max HP**, so a wounded mushroom keeps its
 silhouette. Dim the cap when it is hurt. Seed Bed's 2/2 regrowth starts at
-Button; Clay Planter's 8/8 regrowth starts at Cap. Keep the roots on the same
+Button. Keep the roots on the same
 ground line. The growth animation can unfold the cap in place; reserve
 the forward snap for card-directed attacks.
 

@@ -119,9 +119,9 @@ fn card_line_reads_name_cost_kind_text() {
 #[test]
 fn statuses_text_counts_and_brackets() {
     let (_, mut c) = witch_fight();
-    assert_eq!(statuses_text(&c.player.statuses), "");
+    assert_eq!(statuses_text(&c.player.statuses), "  [Dexterity 1]");
     c.player.statuses.add(Status::Weak, 1);
-    assert_eq!(statuses_text(&c.player.statuses), "  [Weak 1]");
+    assert_eq!(statuses_text(&c.player.statuses), "  [Dexterity 1, Weak 1]");
 }
 
 #[test]
@@ -143,7 +143,7 @@ fn combat_text_matches_the_golden_opening() {
     assert_eq!(
         text,
         "Wisp Swarm (turn 1)
-You: HP 64/64  Block 0  Energy 3
+You: HP 64/64  Block 0  Energy 3  [Dexterity 1]
 Mush: HP 5/5
 Enemies:
  1. Bog Wisp A  HP 8/8  next: Flicker · blocks 6
@@ -151,10 +151,10 @@ Enemies:
  3. Bog Wisp C  HP 8/8  next: Flicker · blocks 6
 Hand:
  1. Stem [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
- 2. Cap [1] skill: Gain 6 Block.
+ 2. Cap [1] skill: Gain 7 Block.
  3. Stem [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
- 4. Cap [1] skill: Gain 6 Block.
- 5. Cap [1] skill: Gain 6 Block.
+ 4. Cap [1] skill: Gain 7 Block.
+ 5. Cap [1] skill: Gain 7 Block.
 Piles: draw 7, discard 0, exhausted 0
 Do: play H [T], end"
     );
