@@ -6,7 +6,6 @@ use crate::app::{App, Hit, HitRegion};
 use crate::art::Pose as CharacterPose;
 use crate::icons;
 use crate::theme::{self, bold, fg};
-use crate::view::pick_title;
 use crate::widgets::{
     CARD_H, CARD_W, CardLook, TIP_W, TipSide, Tone, centered, draw_card, draw_card_tooltip,
     draw_info_tooltip, plain_segments, player_lines_posed, relic_tooltip_lines,
@@ -14,7 +13,6 @@ use crate::widgets::{
 use gloam_core::card::CardRef;
 use gloam_core::event_room::{Gain as EventGain, PickKind};
 use gloam_core::rewards::RoomKind;
-use gloam_core::run::Run;
 use gloam_middle::command::Command;
 use gloam_middle::entry::{Entry, Preview};
 use gloam_middle::session::Screen;
@@ -29,152 +27,30 @@ const MENU_W: u16 = 100;
 const REWARDS_W: u16 = 144;
 
 fn header(app: &App) -> (String, Vec<Line<'static>>) {
-    let run: &Run = &app.session.run;
-    if let Some(pick) = app.session.picking {
-        return (
-            pick_title(pick).to_string(),
-            vec![Line::styled("Esc or Back to cancel.", fg(theme::DIM))],
-        );
-    }
-    match app.session.screen() {
-        Screen::Ancient => (
-            run.ancient.name().to_string(),
-            vec![
-                Line::styled(
-                    format!("\"{}\"", run.ancient.greeting(run.character)),
-                    Style::new().fg(theme::TEXT).add_modifier(Modifier::ITALIC),
-                ),
-                Line::raw(""),
-                Line::styled(run.ancient.prompt(run.character), fg(theme::DIM)),
-            ],
-        ),
-        Screen::Rewards
-            if run
-                .position
-                .is_some_and(|p| run.map.node(p).kind == gloam_core::map::NodeKind::Treasure) =>
-        {
-            (
-                "A chest".to_string(),
-                vec![Line::styled(
-                    "Left here for whoever came next.",
-                    fg(theme::DIM),
-                )],
-            )
+    let h = app.session.heading();
+    let mut lines: Vec<Line<'static>> = Vec::new();
+    for l in &h.lines {
+        let mut style = fg(theme::tone_color(l.tone));
+        if l.bold {
+            style = style.add_modifier(Modifier::BOLD);
         }
-        Screen::Rewards => (
-            "Spoils".to_string(),
-            vec![Line::styled(
-                if run.mode == gloam_core::run::RunMode::Quick {
-                    format!("Deck {} cards", run.deck.len())
-                } else {
-                    format!("Gold {}   Deck {} cards", run.gold, run.deck.len())
-                },
-                fg(theme::GOLD),
-            )],
-        ),
-        Screen::QuickShop => {
-            let taken = match &run.room {
-                Some(gloam_core::run::Room::QuickShop(shop)) => shop.taken,
-                _ => 0,
-            };
-            (
-                "The free shop".to_string(),
-                vec![Line::styled(
-                    format!(
-                        "Nothing costs gold. Take {} offers: {taken} taken.",
-                        gloam_core::quick::SHOP_PICKS
-                    ),
-                    fg(theme::GOLD),
-                )],
-            )
-        }
-        Screen::Rest => (
-            "A quiet place".to_string(),
-            vec![Line::styled(
-                "A fire still burns here. Choose one.",
-                fg(theme::DIM),
-            )],
-        ),
-        Screen::Event => match run.event() {
-            Some(e) => {
-                let mut head: Vec<Line<'static>> = wrap(e.id.story(), 90)
+        if l.italic {
+            style = style.add_modifier(Modifier::ITALIC);
+            lines.extend(
+                wrap(&l.text, 90)
                     .into_iter()
-                    .map(|l| {
-                        Line::styled(
-                            l,
-                            Style::new().fg(theme::TEXT).add_modifier(Modifier::ITALIC),
-                        )
-                    })
-                    .collect();
-                if let Some(result) = &e.result {
-                    head.push(Line::raw(""));
-                    head.extend(
-                        result
-                            .iter()
-                            .map(|l| Line::styled(l.clone(), bold(theme::GOLD))),
-                    );
-                } else {
-                    head.push(Line::raw(""));
-                    head.push(Line::styled("Choose one.", fg(theme::DIM)));
-                }
-                (e.id.name().to_string(), head)
-            }
-            None => (String::new(), Vec::new()),
-        },
-        Screen::Shop => (
-            "The Peddler".to_string(),
-            vec![Line::styled(
-                format!("You have {} gold.", run.gold),
-                fg(theme::GOLD),
-            )],
-        ),
-        Screen::ActComplete => (
-            format!("Act {} complete", run.act),
-            vec![Line::styled(
-                "The guardian falls. The path descends further.",
-                fg(theme::GOOD),
-            )],
-        ),
-        Screen::Victory => {
-            let mut head = vec![
-                Line::styled(
-                    {
-                        let n = run.bosses_to_win();
-                        let (bosses, have) = if n == 1 {
-                            ("boss", "has")
-                        } else {
-                            ("bosses", "have")
-                        };
-                        format!("{n} {bosses} {have} fallen. The Mire loosens its grip for good.")
-                    },
-                    bold(theme::GOOD),
-                ),
-                Line::styled(format!("Seed {}", run.seed), bold(theme::SELECT)),
-                Line::raw(""),
-            ];
-            head.extend(score_lines(app));
-            ("VICTORY".to_string(), head)
+                    .map(|w| Line::styled(w, style)),
+            );
+        } else if l.text.is_empty() {
+            lines.push(Line::raw(""));
+        } else {
+            lines.push(Line::styled(l.text.clone(), style));
         }
-        Screen::GameOver => {
-            let mut head = vec![
-                Line::styled(
-                    format!("Seed {}   Act {}", run.seed, run.act),
-                    bold(theme::SELECT),
-                ),
-                Line::raw(""),
-            ];
-            head.extend(score_lines(app));
-            ("Your run ends".to_string(), head)
-        }
-        Screen::Combat
-        | Screen::Map
-        | Screen::Title
-        | Screen::NewRun
-        | Screen::Library
-        | Screen::History
-        // The pool is a grid of its own, drawn without this header.
-        | Screen::QuickPool => (String::new(), Vec::new()),
     }
+    if let Some(score) = &h.score {
+        lines.extend(score_lines(score));
+    }
+    (h.title, lines)
 }
 
 /// `text` broken into lines of at most `width` columns.
@@ -197,16 +73,15 @@ fn wrap(text: &str, width: usize) -> Vec<String> {
 }
 
 /// The score breakdown: a row per thing earned, the time, and the total.
-fn score_lines(app: &App) -> Vec<Line<'static>> {
-    let s = app.score();
+fn score_lines(s: &gloam_middle::session::ScoreTable) -> Vec<Line<'static>> {
     let mut lines: Vec<Line<'static>> = s
-        .lines
+        .rows
         .iter()
-        .map(|l| {
+        .map(|[label, detail, points]| {
             Line::from(vec![
-                Span::styled(format!("{:<18}", l.label), fg(theme::TEXT)),
-                Span::styled(format!("{:>16}", l.detail), fg(theme::DIM)),
-                Span::styled(format!("{:>10}", l.points), bold(theme::GOLD)),
+                Span::styled(format!("{label:<18}"), fg(theme::TEXT)),
+                Span::styled(format!("{detail:>16}"), fg(theme::DIM)),
+                Span::styled(format!("{points:>10}"), bold(theme::GOLD)),
             ])
         })
         .collect();
@@ -216,15 +91,7 @@ fn score_lines(app: &App) -> Vec<Line<'static>> {
         Span::styled(format!("{:>16}", ""), fg(theme::DIM)),
         Span::styled(format!("{:>10}", s.total), bold(theme::SELECT)),
     ]));
-    lines.push(Line::styled(
-        format!(
-            "Time {}   {} floors   {} cards in deck",
-            gloam_core::score::format_time(app.session.run_ms / 1000),
-            app.session.run.stats.rooms,
-            app.session.run.deck.len()
-        ),
-        fg(theme::DIM),
-    ));
+    lines.push(Line::styled(s.note.clone(), fg(theme::DIM)));
     lines
 }
 

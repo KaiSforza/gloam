@@ -35,7 +35,7 @@ use crate::widgets::{
 use crate::{MIN_HEIGHT, MIN_WIDTH};
 use gloam_core::card::CardRef;
 use gloam_core::run::{Run, RunMode};
-use gloam_middle::session::{Mode, Pick, Screen};
+use gloam_middle::session::{Mode, Screen};
 use gloam_middle::text::PileKind;
 use gloam_middle::text::enemy_label;
 use ratatui::Frame;
@@ -733,15 +733,7 @@ fn draw_options(f: &mut Frame, area: Rect, app: &mut App) {
 }
 
 /// Title for the card-removal picker.
-pub(crate) fn pick_title(pick: Pick) -> &'static str {
-    match pick {
-        Pick::RestUpgrade => "Upgrade which card?",
-        Pick::ShopRemoval => "Pay to remove which card?",
-        Pick::Event(_) => "Choose a card",
-        Pick::QuickOffer(_) => "Choose a card for the offer",
-        Pick::Innate => "Make which card Innate?",
-    }
-}
+pub(crate) use gloam_middle::session::pick_title;
 
 // ---- animation on top of a finished screen -----------------------------------
 

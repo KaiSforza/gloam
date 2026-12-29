@@ -17,6 +17,7 @@ mod combat;
 mod dialogs;
 mod entries;
 mod event;
+mod heading;
 mod incense;
 mod map;
 mod menu;
@@ -29,6 +30,7 @@ mod shop;
 mod tip;
 
 pub use dialogs::PickCancel;
+pub use heading::{HeadLine, Heading, ScoreTable, pick_title};
 pub use incense::{IncenseAct, IncenseTry};
 pub use numbered::{
     AimError, Answer, Awaiting, IncenseUse, LineName, Outcome, PickWhat, PlayVerb, Refusal, Summary,
