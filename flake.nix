@@ -114,10 +114,11 @@
           # and audio need. `nix develop .#gui -c cargo run --manifest-path crates/gui/Cargo.toml`.
           devShells.gui =
             let
-              inherit (pkgs) lib stdenv;
+              inherit (pkgs) lib;
+              isLinux = pkgs.stdenv.hostPlatform.isLinux;
               # Linux only: windowing, GPU and audio come from these. On macOS the SDK in
               # stdenv supplies Metal, AppKit and CoreAudio, so nothing is added there.
-              libs = lib.optionals stdenv.isLinux (
+              libs = lib.optionals isLinux (
                 with pkgs;
                 [
                   alsa-lib
@@ -144,7 +145,7 @@
               ]
               ++ libs
               # mold is a Linux linker.
-              ++ lib.optionals stdenv.isLinux [ pkgs.clang pkgs.mold ];
+              ++ lib.optionals isLinux [ pkgs.clang pkgs.mold ];
               shellHook = ''
                 root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
                 export CARGO_HOME="$root/.cargo-home"
@@ -152,7 +153,7 @@
                 export CARGO_TARGET_DIR="$root/target-gui"
               '';
             }
-            // lib.optionalAttrs stdenv.isLinux {
+            // lib.optionalAttrs isLinux {
               PKG_CONFIG_PATH = lib.makeSearchPath "lib/pkgconfig" (map lib.getDev libs);
               LD_LIBRARY_PATH = lib.makeLibraryPath libs;
             });

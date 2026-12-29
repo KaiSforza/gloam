@@ -144,8 +144,8 @@ fn draw_hand(
                 p.spawn((
                     Text2d::new(rules),
                     TextFont::from_font_size(20.0),
-                    TextLayout::new_with_justify(Justify::Center),
-                    TextBounds::new_horizontal(200.0),
+                    TextLayout::justify(Justify::Center),
+                    bevy::text::TextBounds::new_horizontal(200.0),
                     Transform::from_xyz(0.0, -90.0, 1.0),
                 ));
             });
