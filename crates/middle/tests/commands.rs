@@ -188,6 +188,27 @@ fn looking_at_a_room_is_forgotten_on_entering_one() {
 }
 
 #[test]
+fn resting_on_a_relic_gives_a_popup_and_a_fight_thing_needs_a_fight() {
+    use gloam_middle::session::Tip;
+    let mut s = on_the_map();
+    s.apply(Command::Tip(Some(Tip::Relic(0))));
+    let p = s.popup().expect("a popup for the first relic");
+    assert_eq!(p.title, s.run.relics[0].name());
+    s.apply(Command::Tip(Some(Tip::Player)));
+    assert!(s.popup().is_none(), "you are not in a fight");
+    s.apply(Command::Tip(None));
+    assert!(s.tip.is_none());
+}
+
+#[test]
+fn the_incense_menu_opens_only_over_an_incense() {
+    let mut s = on_the_map();
+    s.apply(Command::OpenIncense(0));
+    assert_eq!(s.incense_menu, None, "no incense in the slot");
+    s.apply(Command::CloseIncense);
+}
+
+#[test]
 fn the_settings_open_close_and_step_by_commands() {
     let mut s: S = Session::new(seed());
     s.apply(Command::OpenSettings);

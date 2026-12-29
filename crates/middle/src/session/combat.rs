@@ -13,6 +13,9 @@ impl Session {
         let Command::Combat(cmd) = cmd else {
             return None;
         };
+        if matches!(cmd, CombatCommand::HoverAway | CombatCommand::HoverCard(_)) {
+            self.tip = None;
+        }
         let Some(fight) = self.combat.as_mut() else {
             return Some(Vec::new());
         };

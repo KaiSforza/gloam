@@ -26,6 +26,7 @@ mod pick;
 mod quick;
 mod rewards;
 mod shop;
+mod tip;
 
 pub use dialogs::PickCancel;
 pub use incense::{IncenseAct, IncenseTry};
@@ -33,6 +34,7 @@ pub use numbered::{
     AimError, Answer, Awaiting, IncenseUse, LineName, Outcome, PickWhat, PlayVerb, Refusal, Summary,
 };
 pub use persist::{BEST_RUNS, SaveOp};
+pub use tip::{Popup, Tip};
 
 /// What the app is showing at the top level.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -119,6 +121,10 @@ pub struct Session {
     pub options: crate::options::Options,
     /// The room of the map being looked at, if any.
     pub map_peek: Option<gloam_core::map::NodeId>,
+    /// What the pointer rests on (besides a card), to be told what it is.
+    pub tip: Option<Tip>,
+    /// The slot of the incense whose menu is open.
+    pub incense_menu: Option<usize>,
     /// Wall-clock milliseconds spent in this run (stops when it ends).
     pub run_ms: u64,
     /// The run's result has been added to the score list.
@@ -171,6 +177,8 @@ impl Session {
             },
             options: crate::options::Options::default(),
             map_peek: None,
+            tip: None,
+            incense_menu: None,
             run_ms: 0,
             recorded: false,
             checkpoint: None,
@@ -394,6 +402,7 @@ impl Session {
             .or_else(|| self.apply_quick(cmd))
             .or_else(|| self.apply_map(cmd))
             .or_else(|| self.apply_menu(cmd))
+            .or_else(|| self.apply_tip(cmd))
             .or_else(|| self.apply_combat(cmd))
             .or_else(|| self.apply_upkeep(cmd))
             .unwrap_or_default()

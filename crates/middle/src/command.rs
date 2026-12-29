@@ -1,5 +1,6 @@
 //! What a player can choose: every action of the game that a screen offers.
 
+use crate::session::Tip;
 use gloam_core::map::NodeId;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -90,6 +91,13 @@ pub enum Command {
     AnswerNewRun(bool),
     /// Look at a room of the map (or at none): the one the pointer or the cursor is on.
     PeekRoom(Option<NodeId>),
+    /// The pointer rests on this (or on nothing): its popup shows.
+    Tip(Option<Tip>),
+    /// Open the menu over the incense in this slot.
+    OpenIncense(usize),
+    CloseIncense,
+    /// Do this row of the menu over the incense in this slot.
+    IncenseRow(usize, usize),
     /// Walk to a room of the map that can be entered now.
     EnterNode(NodeId),
     /// Walk back into the shop or rest site that was just left.

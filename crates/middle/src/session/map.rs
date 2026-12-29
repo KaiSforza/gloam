@@ -12,6 +12,7 @@ impl Session {
         match cmd {
             Command::PeekRoom(id) => {
                 self.map_peek = id;
+                self.tip = None;
                 Some(Vec::new())
             }
             Command::EnterNode(id) => Some(match self.run.enter_node(id) {
