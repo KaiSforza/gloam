@@ -132,6 +132,11 @@ impl<B: Backend> Game<B> {
         self.backend.session_mut()
     }
 
+    /// What the screen's lines are now (see `Session::lines_key`).
+    pub fn lines_key(&self) -> Vec<String> {
+        self.session().lines_key()
+    }
+
     /// Whether the run is over (won and recorded, or lost and left).
     pub fn is_over(&self) -> bool {
         !self.session().in_run()

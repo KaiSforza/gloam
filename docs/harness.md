@@ -54,8 +54,15 @@ Quote each command so it is one argument:
 
 ```sh
 gloam-play new g1.json --seed K7QM-X2PA --character keeper
-gloam-play do g1.json 'choose 1' 'choose 1' 'node 1' 'play 1' 'end'
+gloam-play do g1.json 'choose 1' 'choose leave' 'node 1' 'play 1' 'end'
 ```
+
+A batch stops, with `! paused: the screen's lines changed`, before a `choose N` that
+follows a command that moved the screen's lines (a reward taken, a card bought, a new
+screen). The number would be a guess about lines nobody has read, and it once bought the
+wrong card. Read the screen and choose again. A word names its line and is never
+stopped: `choose gold`, `choose card`, `choose incense`, `choose relic`, `choose leave`,
+`buy gray N`. Replaying a saved game is not a batch and is not stopped.
 
 A command that fails stops the rest and says why (the exit code is 1); the ones before
 it still count, and a failed command changes nothing. Without `--seed` a random one is

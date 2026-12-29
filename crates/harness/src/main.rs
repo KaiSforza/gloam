@@ -97,6 +97,12 @@ fn new_game<B: Backend>(args: &[String], make: Make<B>) -> Result<(), String> {
     Ok(())
 }
 
+/// `choose` followed by a number (a word names its line, so it is never out of date).
+fn is_numbered_choose(command: &str) -> bool {
+    let mut words = command.split_whitespace();
+    words.next() == Some("choose") && words.next().is_some_and(|w| w.parse::<usize>().is_ok())
+}
+
 fn do_commands<B: Backend>(path: &str, args: &[String], make: Make<B>) -> Result<(), String> {
     let mut game = read(path, make)?;
     let mut commands = Vec::new();
@@ -117,9 +123,23 @@ fn do_commands<B: Backend>(path: &str, args: &[String], make: Make<B>) -> Result
     }
     let mut failure = None;
     let mut paused = false;
+    let mut lines_moved = false;
     for (n, c) in commands.iter().enumerate() {
+        // The player read the screen's lines before this batch. Once a command has moved
+        // them, a number is a guess about a screen nobody has seen: stop instead of taking
+        // whatever now has that number.
+        if lines_moved && is_numbered_choose(c) {
+            println!(
+                "! paused: the screen's lines changed. {c} and the commands after it did not run; read the screen and choose again."
+            );
+            write(path, &game)?;
+            finish(&game);
+            return Ok(());
+        }
+        let before = game.lines_key();
         match game.apply(c) {
             Ok(said) => {
+                lines_moved |= game.lines_key() != before;
                 println!("{}", echo(c, &said));
                 // The enemies will do something else now: a batch that carries on would be
                 // playing on a plan that is out of date. Stop so the screen can be read.

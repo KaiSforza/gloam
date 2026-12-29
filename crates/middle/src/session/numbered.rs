@@ -345,6 +345,17 @@ impl Session {
         }
     }
 
+    /// What the lines of this screen are, as a key: two keys are the same when the
+    /// numbers `choose N` takes still name the same things. A driver that runs several
+    /// commands without showing the screen in between uses it to tell that a number it was
+    /// given is out of date.
+    pub fn lines_key(&self) -> Vec<String> {
+        self.entries()
+            .iter()
+            .map(|e| format!("{:?}|{}|{:?}|{}", e.choice, e.title, e.price, e.enabled))
+            .collect()
+    }
+
     /// The number of the line on this screen that `name` names.
     pub fn named_line(&self, name: LineName) -> Option<usize> {
         let wanted = |c: Command| match name {

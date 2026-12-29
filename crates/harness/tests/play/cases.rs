@@ -579,14 +579,45 @@ fn a_failed_command_is_printed_on_the_screen_not_only_on_stderr() {
             .status
             .success()
     );
-    let out = run(&["do", f, "choose 1", "choose 99", "choose 1"]);
+    let out = run(&["do", f, "choose 1", "play 1", "choose 1"]);
     let _ = std::fs::remove_dir_all(&dir);
     assert!(!out.status.success());
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(
-        stdout.contains("! stopped at choose 99") && stdout.contains("did not run"),
+        stdout.contains("! stopped at play 1") && stdout.contains("did not run"),
         "{stdout}"
     );
+}
+
+#[test]
+fn a_batch_stops_before_a_numbered_choose_when_the_lines_have_moved() {
+    let dir = std::env::temp_dir().join(format!("gloam-play-lines-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("g.json");
+    let exe = env!("CARGO_BIN_EXE_gloam-play");
+    let run = |args: &[&str]| std::process::Command::new(exe).args(args).output().unwrap();
+    let f = file.to_str().unwrap();
+    assert!(
+        run(&["new", f, "--seed", "8TCQ-2NHJ", "--character", "haunter"])
+            .status
+            .success()
+    );
+    // The first `choose 1` opens a list of cards: the lines are not the ones the player
+    // read, so the second `choose 1` must not run on them.
+    let out = run(&["do", f, "choose 1", "choose 1"]);
+    let stdout = String::from_utf8_lossy(&out.stdout).to_string();
+    assert!(
+        stdout.contains("! paused: the screen's lines changed") && stdout.contains("did not run"),
+        "{stdout}"
+    );
+    let result = run(&["result", f]);
+    let said = String::from_utf8_lossy(&result.stdout).to_string();
+    assert!(said.contains("\"commands\":1"), "{said}");
+    // A word names its line whatever the numbers do, so it goes on.
+    let again = run(&["do", f, "choose leave", "choose gold"]);
+    let _ = std::fs::remove_dir_all(&dir);
+    let stdout = String::from_utf8_lossy(&again.stdout).to_string();
+    assert!(!stdout.contains("paused"), "{stdout}");
 }
 
 #[test]
