@@ -578,3 +578,71 @@ fn the_history_asks_for_the_runs_and_types_a_seed_search_only_when_asked_to() {
     s.apply(Command::HistoryMove(5));
     assert_eq!(s.history.cursor, 0);
 }
+
+// ---- the library screen -----------------------------------------------------
+
+fn library() -> Session {
+    let mut s = Session::new(seed());
+    s.apply(Command::OpenLibrary);
+    s
+}
+
+#[test]
+fn library_tab_switch_resets_the_cursor() {
+    let mut s = library();
+    s.apply(Command::LibraryMove(7));
+    assert_eq!(s.library.cursor, 7);
+    s.apply(Command::LibraryTab(1));
+    assert_eq!(s.library.tab, gloam_middle::session::LibTab::Relics);
+    assert_eq!(s.library.cursor, 0);
+    assert_eq!(s.library.scroll, 0);
+}
+
+#[test]
+fn library_move_clamps_at_both_ends() {
+    let mut s = library();
+    let len = s.library_len();
+    s.apply(Command::LibraryMove(-5));
+    assert_eq!(s.library.cursor, 0);
+    s.apply(Command::LibraryMove(100_000));
+    assert_eq!(s.library.cursor, len - 1);
+    s.apply(Command::LibrarySelect(usize::MAX));
+    assert_eq!(s.library.cursor, len - 1);
+}
+
+#[test]
+fn library_filters_shrink_the_cards_and_clear_restores_them() {
+    let mut s = library();
+    let all = s.library_rows().len();
+    assert_eq!(all, s.library_len());
+    let item = s
+        .library_filter_rows()
+        .iter()
+        .find(|r| !r.group && r.label == "Attack")
+        .and_then(|r| r.index)
+        .expect("a type filter");
+    s.apply(Command::LibraryFilter(item));
+    let kept = s.library_rows().len();
+    assert!(kept > 0 && kept < all);
+    s.apply(Command::LibraryClearFilters);
+    assert_eq!(s.library_rows().len(), all);
+}
+
+#[test]
+fn library_detail_is_filled_for_every_tab() {
+    let mut s = library();
+    (0..gloam_middle::session::LibTab::ALL.len()).for_each(|i| {
+        s.apply(Command::LibraryTab(i));
+        let d = s.library_detail();
+        assert!(!d.title.is_empty(), "tab {i}");
+        assert!(!d.lines.is_empty(), "tab {i}");
+    });
+}
+
+#[test]
+fn library_upgraded_shows_upgraded_cards() {
+    let mut s = library();
+    assert!(s.library_rows().iter().all(|r| !r.card.unwrap().upgraded));
+    s.apply(Command::LibraryUpgraded);
+    assert!(s.library_rows().iter().all(|r| r.card.unwrap().upgraded));
+}

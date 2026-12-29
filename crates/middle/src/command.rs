@@ -108,6 +108,18 @@ pub enum Command {
     ViewerUpgrades,
     /// Scroll the log this many lines back (negative: forward).
     ScrollLog(i32),
+    /// Open this tab of the library (its place in `LibTab::ALL`), from the top.
+    LibraryTab(usize),
+    /// Move the library's cursor this many entries down (negative: up), within the list.
+    LibraryMove(i32),
+    /// Look at this entry of the library's open tab.
+    LibrarySelect(usize),
+    /// Press this item of the library's filter column (its `index` in `FilterRow`).
+    LibraryFilter(usize),
+    /// Put every filter box of the library's open tab back to off.
+    LibraryClearFilters,
+    /// Show the library's cards upgraded, or as they are (the cards tab only).
+    LibraryUpgraded,
     /// The history's chips: 0 steps the sort, 1 the result, 2 starts typing a seed to find.
     HistoryChip(usize),
     /// Look at this run of the history.

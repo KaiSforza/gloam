@@ -101,6 +101,7 @@ impl Session {
             }
             Command::OpenLibrary => {
                 self.mode = Mode::Library;
+                self.library = super::LibraryScreen::default();
                 Some(vec![GameEvent::Opened(Mode::Library)])
             }
             Command::OpenHistory => {

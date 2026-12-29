@@ -20,6 +20,7 @@ mod event;
 mod heading;
 mod history_screen;
 mod incense;
+mod library_screen;
 mod map;
 mod menu;
 mod numbered;
@@ -35,6 +36,10 @@ pub use dialogs::PickCancel;
 pub use heading::{HeadLine, Heading, ScoreTable, pick_title};
 pub use history_screen::HistoryScreen;
 pub use incense::{IncenseAct, IncenseTry};
+pub use library_screen::{
+    DetailLine, FilterRow, LibDetail, LibFocus, LibRow, LibTab, LibraryScreen, action_text,
+    boon_line, cost_text, found_in,
+};
 pub use numbered::{
     AimError, Answer, Awaiting, IncenseUse, LineName, Outcome, PickWhat, PlayVerb, Refusal, Summary,
 };
@@ -135,6 +140,8 @@ pub struct Session {
     pub viewer: Viewer,
     /// The run history screen.
     pub history: HistoryScreen,
+    /// The library screen.
+    pub library: LibraryScreen,
     /// The slot of the incense whose menu is open.
     pub incense_menu: Option<usize>,
     /// Wall-clock milliseconds spent in this run (stops when it ends).
@@ -193,6 +200,7 @@ impl Session {
             look: None,
             viewer: Viewer::default(),
             history: HistoryScreen::default(),
+            library: LibraryScreen::default(),
             incense_menu: None,
             run_ms: 0,
             recorded: false,
@@ -420,6 +428,7 @@ impl Session {
             .or_else(|| self.apply_tip(cmd))
             .or_else(|| self.apply_overlay(cmd))
             .or_else(|| self.apply_history(cmd))
+            .or_else(|| self.apply_library(cmd))
             .or_else(|| self.apply_combat(cmd))
             .or_else(|| self.apply_upkeep(cmd))
             .unwrap_or_default()
