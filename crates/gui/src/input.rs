@@ -20,6 +20,7 @@ pub fn point(
     cameras: Query<(&Camera, &GlobalTransform), With<Camera2d>>,
     things: Query<(&Reach, &GlobalTransform, Option<&Click>, Option<&Hover>)>,
     mut wheel: MessageReader<MouseWheel>,
+    time: Res<Time>,
     mut pointer: ResMut<Pointer>,
     mut game: ResMut<Game>,
     mut happened: ResMut<Happened>,
@@ -53,6 +54,14 @@ pub fn point(
             run(&mut game, &mut happened, cmd);
         }
     }
+    if let Some((cmd, left)) = pointer.waiting {
+        if left <= time.delta_secs() {
+            pointer.waiting = None;
+            run(&mut game, &mut happened, cmd);
+        } else {
+            pointer.waiting = Some((cmd, left - time.delta_secs()));
+        }
+    }
     let Ok(window) = windows.single() else {
         return;
     };
@@ -78,7 +87,13 @@ pub fn point(
     let hover = over.and_then(|(_, _, _, hover)| hover).map(|h| h.0);
     if hover != pointer.hovering {
         pointer.hovering = hover;
+        pointer.waiting = None;
+        // An explanation waits as long as the Explanations setting says.
+        let delay = [0.0, 0.3, 0.8][game.0.options.at[1].min(2)];
         match (hover, pointer.away) {
+            (Some(cmd @ Command::Tip(Some(_))), _) if delay > 0.0 => {
+                pointer.waiting = Some((cmd, delay));
+            }
             (Some(cmd), _) | (None, Some(cmd)) => run(&mut game, &mut happened, cmd),
             (None, None) => {}
         }

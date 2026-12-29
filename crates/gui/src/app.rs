@@ -24,6 +24,8 @@ pub struct Pointer {
     pub hovering: Option<Command>,
     /// Done when the pointer leaves everything that can be pointed at.
     pub away: Option<Command>,
+    /// A hover held back by the Explanations setting, and the seconds still to wait.
+    pub waiting: Option<(Command, f32)>,
     /// Esc and the right button.
     pub back: Option<Command>,
     /// Keys, and what each does on the screen drawn.
