@@ -231,7 +231,15 @@ pub fn combat_text(
         let cost = if def.x_cost || def.unplayable {
             def.cost_label()
         } else {
-            c.cost_of(card).to_string()
+            let now = c.cost_of(card);
+            let later = c.cost_after_a_play(card);
+            // A discount that goes once another card is played (the first card of the turn
+            // costs less) would be easy to plan on: say what it costs after that too.
+            if later == now {
+                now.to_string()
+            } else {
+                format!("{now}\u{2192}{later}")
+            }
         };
         let mut flags = Vec::new();
         if def.target == CardTarget::Enemy {

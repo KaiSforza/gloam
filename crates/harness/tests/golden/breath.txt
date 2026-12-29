@@ -24,11 +24,11 @@ Enemies:
  3. Mire Midge C  HP 7/7  next: Sting · attacks 3
  4. Mire Midge D  HP 9/9  next: Sting · attacks 3
 Hand:
- 1. Shutter [0] skill: Gain 5 Block.
- 2. Shutter [0] skill: Gain 5 Block.
- 3. Shutter [0] skill: Gain 5 Block.
- 4. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
- 5. Shutter [0] skill: Gain 5 Block.
+ 1. Shutter [0→1] skill: Gain 5 Block.
+ 2. Shutter [0→1] skill: Gain 5 Block.
+ 3. Shutter [0→1] skill: Gain 5 Block.
+ 4. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
+ 5. Shutter [0→1] skill: Gain 5 Block.
 Piles: draw 7, discard 0, exhausted 0
 Do: play H [T], end
 > play 1 1
@@ -106,10 +106,10 @@ Enemies:
  4. Mire Midge D  HP 9/9  next: Sting · attacks 3
 Hand:
  1. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 1: 4, 2: 4, 3: 4, 4: 4]  (target)
- 2. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
+ 2. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
  3. Kindling [0] skill: Gain 1 Energized. Draw 1.
- 4. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
- 5. Shutter [0] skill: Gain 5 Block.
+ 4. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
+ 5. Shutter [0→1] skill: Gain 5 Block.
 Piles: draw 2, discard 5, exhausted 0
 Do: play H [T], end
 > play 1 1
@@ -213,11 +213,11 @@ Enemies:
  3. Mire Midge C  HP 7/7  next: Sting · attacks 3
  4. Mire Midge D  HP 9/9  next: Sting · attacks 3
 Hand:
- 1. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
- 2. Shutter [0] skill: Gain 5 Block.
- 3. Shutter [0] skill: Gain 5 Block.
+ 1. Singe [0→1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
+ 2. Shutter [0→1] skill: Gain 5 Block.
+ 3. Shutter [0→1] skill: Gain 5 Block.
  4. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 2: 4, 3: 4, 4: 4]  (target)
- 5. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
+ 5. Singe [0→1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
 Piles: draw 7, discard 0, exhausted 0
 Do: play H [T], end
 > play 1 2
@@ -303,11 +303,11 @@ You: HP 66/70  Block 0  Energy 2  [First Light 1]
 Enemies:
  4. Mire Midge D  HP 9/9  next: Sting · attacks 3
 Hand:
- 1. Shutter [0] skill: Gain 5 Block.
- 2. Shutter [0] skill: Gain 5 Block.
- 3. Singe [0] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
- 4. Singe [0] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
- 5. Shutter [0] skill: Gain 5 Block.
+ 1. Shutter [0→1] skill: Gain 5 Block.
+ 2. Shutter [0→1] skill: Gain 5 Block.
+ 3. Singe [0→1] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
+ 4. Singe [0→1] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
+ 5. Shutter [0→1] skill: Gain 5 Block.
 Piles: draw 2, discard 5, exhausted 0
 Do: play H [T], end
 > play 1 4
@@ -368,10 +368,10 @@ Enemies:
  4. Mire Midge D  HP 3/9  next: Drone · debuffs you (+1 Weak)
 Hand:
  1. Kindling [0] skill: Gain 1 Energized. Draw 1.
- 2. Singe [0] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
- 3. Shutter [0] skill: Gain 5 Block.
- 4. Singe [0] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
- 5. Shutter [0] skill: Gain 5 Block.
+ 2. Singe [0→1] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
+ 3. Shutter [0→1] skill: Gain 5 Block.
+ 4. Singe [0→1] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
+ 5. Shutter [0→1] skill: Gain 5 Block.
 Piles: draw 7, discard 0, exhausted 0
 Do: play H [T], end
 > play 1 4
@@ -606,11 +606,11 @@ Enemies:
  2. Tallow Brute  HP 43/43  next: Roar · blocks 8 · buffs itself (+1 Strength)
  3. Mire Midge B  HP 8/8  next: Drone · debuffs you (+1 Weak)
 Hand:
- 1. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
- 2. Guttering+ [0] skill: Gain 4 Block. Gain 2 Energy. Lose 1 HP. Exhaust.
+ 1. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 2. Guttering+ [0→1] skill: Gain 4 Block. Gain 2 Energy. Lose 1 HP. Exhaust.
  3. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 1: 4, 2: 4, 3: 4]  (target)
- 4. Shutter [0] skill: Gain 5 Block.
- 5. Second Breath [0] skill: Choose an incense you hold. Burn or throw it, and keep it. Exhaust.  (target)
+ 4. Shutter [0→1] skill: Gain 5 Block.
+ 5. Second Breath [0→1] skill: Choose an incense you hold. Burn or throw it, and keep it. Exhaust.  (target)
 Incense:
  1. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
 Piles: draw 10, discard 0, exhausted 0
@@ -728,10 +728,10 @@ Enemies:
  2. Tallow Brute  HP 39/43  Block 8  [Strength 1]  next: Cleave · attacks 12
  3. Mire Midge B  HP 8/8  next: Sting · attacks 3
 Hand:
- 1. Singe [0] attack: Deal 4 damage.  [damage vs 2: 4, 3: 4]  (target)
- 2. Shutter [0] skill: Gain 8 Block.
- 3. Shutter [0] skill: Gain 8 Block.
- 4. Singe [0] attack: Deal 4 damage.  [damage vs 2: 4, 3: 4]  (target)
+ 1. Singe [0→1] attack: Deal 4 damage.  [damage vs 2: 4, 3: 4]  (target)
+ 2. Shutter [0→1] skill: Gain 8 Block.
+ 3. Shutter [0→1] skill: Gain 8 Block.
+ 4. Singe [0→1] attack: Deal 4 damage.  [damage vs 2: 4, 3: 4]  (target)
  5. Gnaw [-] other: Unplayable. End of turn, if in hand: Take 3 damage. Ethereal.  (can't play)
 Incense:
  1. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.

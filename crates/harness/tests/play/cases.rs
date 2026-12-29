@@ -912,3 +912,18 @@ fn an_event_says_its_story_and_what_came_of_the_choice() {
     let said = g.apply("choose 1").unwrap();
     assert!(!said.contains("You gain"), "{said}");
 }
+
+#[test]
+fn a_cost_that_rises_after_another_card_is_played_says_so() {
+    use gloam_core::status::Status;
+    let mut g = Game::new(seed(), Character::Haunter);
+    g.apply("choose 1").unwrap();
+    g.apply("node 1").unwrap();
+    let plain = g.view();
+    assert!(!plain.contains('\u{2192}'), "no discount, no marker: {plain}");
+    let c = &mut g.session_mut().combat.as_mut().unwrap().combat;
+    c.player.statuses.add(Status::FirstLight, 1);
+    let view = g.view();
+    // The 1-cost cards cost 0 now and 1 once another card is played.
+    assert!(view.contains("[0\u{2192}1]"), "{view}");
+}

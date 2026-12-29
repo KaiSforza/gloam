@@ -4091,6 +4091,26 @@ fn cost_relics_are_statuses() {
 }
 
 #[test]
+fn the_cost_after_a_play_loses_the_first_card_discount_and_keeps_the_rest() {
+    let mut c = fight_relics(&[RelicId::KeepersLantern, RelicId::SootLens], &[LEECH]);
+    set_hand(
+        &mut c,
+        &[CardId::Shutter, CardId::Shutter, CardId::LanternSwing],
+    );
+    // Now: 1 First Light off. After another card: it is spent, the soot stays.
+    assert_eq!(c.cost_of(&c.hand[0]), 0);
+    assert_eq!(c.cost_after_a_play(&c.hand[0]), 1);
+    assert_eq!(c.cost_of(&c.hand[2]), 1);
+    assert_eq!(c.cost_after_a_play(&c.hand[2]), 2);
+    // Asking changes nothing.
+    assert_eq!(c.player.statuses.get(Status::FirstLight), 1);
+    assert_eq!(c.cards_played, 0);
+    // Once it is spent the two are the same.
+    play(&mut c, 0, None);
+    assert_eq!(c.cost_after_a_play(&c.hand[0]), c.cost_of(&c.hand[0]));
+}
+
+#[test]
 fn ash_crown_shows_its_price() {
     let c = keeper_with_relic(RelicId::AshCrown, &[CardId::Flare]);
     assert_eq!(c.player.statuses.get(Status::Ashen), 1);

@@ -22,11 +22,11 @@ Enemies:
  1. Mire Leech A  HP 13/13  next: Bite · attacks 5
  2. Mire Leech B  HP 14/14  next: Latch · attacks 2 · debuffs you (+1 Weak)
 Hand:
- 1. Shutter [0] skill: Gain 6 Block.
- 2. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
- 3. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
- 4. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
- 5. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 1. Shutter [0→1] skill: Gain 6 Block.
+ 2. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 3. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 4. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
+ 5. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
 Piles: draw 7, discard 0, exhausted 0
 Do: play H [T], end
 > play 1 1
@@ -92,11 +92,11 @@ Enemies:
  1. Mire Leech A  HP 1/13  next: Bite · attacks 5
  2. Mire Leech B  HP 14/14  next: Bite · attacks 5
 Hand:
- 1. Shutter [0] skill: Gain 6 Block.
- 2. Singe [0] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4]  (target)
- 3. Shutter [0] skill: Gain 6 Block.
- 4. Shutter [0] skill: Gain 6 Block.
- 5. Shutter [0] skill: Gain 6 Block.
+ 1. Shutter [0→1] skill: Gain 6 Block.
+ 2. Singe [0→1] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4]  (target)
+ 3. Shutter [0→1] skill: Gain 6 Block.
+ 4. Shutter [0→1] skill: Gain 6 Block.
+ 5. Shutter [0→1] skill: Gain 6 Block.
 Piles: draw 2, discard 5, exhausted 0
 Do: play H [T], end
 > play 1 1
@@ -161,9 +161,9 @@ Enemies:
 Hand:
  1. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 2: 4]  (target)
  2. Kindling [0] skill: Gain 1 Energized. Draw 1.
- 3. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
- 4. Shutter [0] skill: Gain 6 Block.
- 5. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 3. Singe [0→1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 4. Shutter [0→1] skill: Gain 6 Block.
+ 5. Singe [0→1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
 Piles: draw 7, discard 0, exhausted 0
 Do: play H [T], end
 > play 1 2
@@ -279,10 +279,10 @@ Enemies:
  3. Bog Wisp C  HP 9/9  next: Flicker · blocks 6
 Hand:
  1. Kindling [0] skill: Gain 1 Energized. Draw 1.
- 2. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
- 3. Shutter [0] skill: Gain 6 Block.
- 4. Ember Rain [1] attack: Deal 3 damage 3 times to ALL enemies. Gain 5 Block.
- 5. Shutter [0] skill: Gain 6 Block.
+ 2. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 3. Shutter [0→1] skill: Gain 6 Block.
+ 4. Ember Rain [1→2] attack: Deal 3 damage 3 times to ALL enemies. Gain 5 Block.
+ 5. Shutter [0→1] skill: Gain 6 Block.
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
 Piles: draw 8, discard 0, exhausted 0
@@ -366,11 +366,11 @@ Enemies:
  2. Bog Wisp B  HP 8/8  Block 6  next: Zap · attacks 4
  3. Bog Wisp C  HP 9/9  Block 6  next: Zap · attacks 4
 Hand:
- 1. Shutter [0] skill: Gain 6 Block.
- 2. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
- 3. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 1. Shutter [0→1] skill: Gain 6 Block.
+ 2. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 3. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
  4. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 1: 4, 2: 4, 3: 4]  (target)
- 5. Shutter [0] skill: Gain 6 Block.
+ 5. Shutter [0→1] skill: Gain 6 Block.
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
 Piles: draw 2, discard 6, exhausted 0
@@ -473,10 +473,10 @@ Enemies:
  2. Bog Wisp B  HP 4/8  next: Zap · attacks 4
  3. Bog Wisp C  HP 9/9  next: Zap · attacks 4
 Hand:
- 1. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
- 2. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
- 3. Ember Rain [1] attack: Deal 3 damage 3 times to ALL enemies. Gain 5 Block.
- 4. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+ 1. Singe [0→1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+ 2. Singe [0→1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+ 3. Ember Rain [1→2] attack: Deal 3 damage 3 times to ALL enemies. Gain 5 Block.
+ 4. Singe [0→1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
  5. Kindling [0] skill: Gain 1 Energized. Draw 1.
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
@@ -623,11 +623,11 @@ Enemies:
  2. Marsh Crawler  HP 28/28  next: Spit · attacks 2 · debuffs you (+1 Vulnerable)
  3. Candle Wraith B  HP 22/22  next: Rake · attacks 4x2
 Hand:
- 1. Shutter [0] skill: Gain 6 Block.
- 2. Ember Rain+ [1] attack: Deal 4 damage 3 times to ALL enemies. Gain 6 Block.
- 3. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 1. Shutter [0→1] skill: Gain 6 Block.
+ 2. Ember Rain+ [1→2] attack: Deal 4 damage 3 times to ALL enemies. Gain 6 Block.
+ 3. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
  4. Kindling [0] skill: Gain 1 Energized. Draw 1.
- 5. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 5. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
  2. Needle Incense (throw): Throw: deal 20 damage to an enemy.
@@ -646,11 +646,11 @@ Enemies:
  2. Marsh Crawler  HP 28/28  next: Spit · attacks 2 · debuffs you (+1 Vulnerable)
  3. Candle Wraith B  HP 22/22  next: Rake · attacks 4x2
 Hand:
- 1. Shutter [0] skill: Gain 6 Block.
- 2. Ember Rain+ [1] attack: Deal 4 damage 3 times to ALL enemies. Gain 6 Block.
- 3. Singe [0] attack: Deal 6 damage.  [damage vs 1: 9, 2: 6, 3: 6]  (target)
+ 1. Shutter [0→1] skill: Gain 6 Block.
+ 2. Ember Rain+ [1→2] attack: Deal 4 damage 3 times to ALL enemies. Gain 6 Block.
+ 3. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 9, 2: 6, 3: 6]  (target)
  4. Kindling [0] skill: Gain 1 Energized. Draw 1.
- 5. Singe [0] attack: Deal 6 damage.  [damage vs 1: 9, 2: 6, 3: 6]  (target)
+ 5. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 9, 2: 6, 3: 6]  (target)
 Incense:
  2. Needle Incense (throw): Throw: deal 20 damage to an enemy.
 Piles: draw 9, discard 0, exhausted 0
@@ -739,11 +739,11 @@ Enemies:
  2. Marsh Crawler  HP 16/28  next: Gnaw · attacks 10
  3. Candle Wraith B  HP 10/22  next: Rake · attacks 4x2
 Hand:
- 1. Shutter [0] skill: Gain 6 Block.
- 2. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
- 3. Ember Rain [1] attack: Deal 3 damage 3 times to ALL enemies. Gain 5 Block.
+ 1. Shutter [0→1] skill: Gain 6 Block.
+ 2. Singe [0→1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+ 3. Ember Rain [1→2] attack: Deal 3 damage 3 times to ALL enemies. Gain 5 Block.
  4. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 2: 4, 3: 4]  (target)
- 5. Shutter [0] skill: Gain 6 Block.
+ 5. Shutter [0→1] skill: Gain 6 Block.
 Incense:
  2. Needle Incense (throw): Throw: deal 20 damage to an enemy.
 Piles: draw 3, discard 6, exhausted 0
@@ -848,11 +848,11 @@ You: HP 69/70  Block 0  Energy 2  [Dexterity 1, First Light 1]
 Enemies:
  3. Candle Wraith B  HP 1/22  next: Rake · attacks 3x2
 Hand:
- 1. Singe [0] attack: Deal 6 damage.  [damage vs 3: 6]  (target)
- 2. Shutter [0] skill: Gain 6 Block.
- 3. Singe [0] attack: Deal 6 damage.  [damage vs 3: 6]  (target)
- 4. Shutter [0] skill: Gain 6 Block.
- 5. Shutter [0] skill: Gain 6 Block.
+ 1. Singe [0→1] attack: Deal 6 damage.  [damage vs 3: 6]  (target)
+ 2. Shutter [0→1] skill: Gain 6 Block.
+ 3. Singe [0→1] attack: Deal 6 damage.  [damage vs 3: 6]  (target)
+ 4. Shutter [0→1] skill: Gain 6 Block.
+ 5. Shutter [0→1] skill: Gain 6 Block.
 Incense:
  2. Needle Incense (throw): Throw: deal 20 damage to an enemy.
 Piles: draw 9, discard 0, exhausted 0

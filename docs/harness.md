@@ -131,7 +131,8 @@ what you can do.
 - **Fights** list the enemies (HP, Block, statuses, and the move they will make next
   with its real damage), your hand (cost now, kind, rules text with your statuses
   applied, and whether it needs a target or can't be played), and the pile sizes. After
-  each command the log lines it caused are printed.
+  each command the log lines it caused are printed. A cost like `[0→2]` is a discount on
+  the first card of the turn: it costs 0 now and 2 once any other card has been played.
 - **The map** lists the rooms you can go to and what each one leads to.
 - **Everything else** lists the options with prices, text, and for cards and relics what
   they are. Titles are the words only: the harness text has no icon glyphs, on any

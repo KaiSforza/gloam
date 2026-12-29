@@ -250,11 +250,11 @@ Enemies:
  3. Mire Midge C  HP 8/8  next: Sting · attacks 3
  4. Mire Midge D  HP 8/8  next: Sting · attacks 3
 Hand:
- 1. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
- 2. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
- 3. Fan Flame [1] power: Gain 2 Strength.
- 4. Shutter [0] skill: Gain 6 Block.
- 5. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
+ 1. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
+ 2. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
+ 3. Fan Flame [1→2] power: Gain 2 Strength.
+ 4. Shutter [0→1] skill: Gain 6 Block.
+ 5. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6, 4: 6]  (target)
 Piles: draw 10, discard 0, exhausted 0
 Do: play H [T], end
 > play 1 1
@@ -328,10 +328,10 @@ Enemies:
  4. Mire Midge D  HP 8/8  next: Sting · attacks 3
 Hand:
  1. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 2: 4, 3: 4, 4: 4]  (target)
- 2. Shutter [0] skill: Gain 6 Block.
- 3. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
- 4. Shutter [0] skill: Gain 6 Block.
- 5. Shutter [0] skill: Gain 6 Block.
+ 2. Shutter [0→1] skill: Gain 6 Block.
+ 3. Singe [0→1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6, 4: 6]  (target)
+ 4. Shutter [0→1] skill: Gain 6 Block.
+ 5. Shutter [0→1] skill: Gain 6 Block.
 Piles: draw 5, discard 5, exhausted 0
 Do: play H [T], end
 > play 1 2
@@ -411,10 +411,10 @@ Enemies:
  3. Mire Midge C  HP 8/8  next: Sting · attacks 3
  4. Mire Midge D  HP 8/8  next: Sting · attacks 3
 Hand:
- 1. Shutter [0] skill: Gain 6 Block.
- 2. Singe [0] attack: Deal 6 damage.  [damage vs 3: 6, 4: 6]  (target)
+ 1. Shutter [0→1] skill: Gain 6 Block.
+ 2. Singe [0→1] attack: Deal 6 damage.  [damage vs 3: 6, 4: 6]  (target)
  3. Final Wick [3] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 3: 36, 4: 36]  (target, can't play)
- 4. Rekindle [0] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
+ 4. Rekindle [0→1] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
  5. Kindling [0] skill: Gain 1 Energized. Draw 1.
 Piles: draw 0, discard 10, exhausted 0
 Do: play H [T], end
@@ -430,7 +430,7 @@ Enemies:
  4. Mire Midge D  HP 8/8  next: Sting · attacks 3
 Hand:
  1. Singe [1] attack: Deal 6 damage.  [damage vs 3: 6, 4: 6]  (target)
- 2. Final Wick [3] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 3: 36, 4: 36]  (target, can't play)
+ 2. Final Wick [3→2] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 3: 36, 4: 36]  (target, can't play)
  3. Rekindle [1] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
  4. Kindling [0] skill: Gain 1 Energized. Draw 1.
 Piles: draw 0, discard 11, exhausted 0
@@ -445,7 +445,7 @@ Enemies:
  3. Mire Midge C  HP 2/8  next: Sting · attacks 3
  4. Mire Midge D  HP 8/8  next: Sting · attacks 3
 Hand:
- 1. Final Wick [2] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 3: 36, 4: 36]  (target, can't play)
+ 1. Final Wick [2→1] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 3: 36, 4: 36]  (target, can't play)
  2. Rekindle [1] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
  3. Kindling [0] skill: Gain 1 Energized. Draw 1.
 Piles: draw 0, discard 12, exhausted 0
@@ -503,11 +503,11 @@ You: HP 67/70  Block 0  Energy 3  [Dexterity 1, First Light 1]
 Enemies:
  4. Mire Midge D  HP 8/8  next: Drone · debuffs you (+1 Weak)
 Hand:
- 1. Fan Flame [1] power: Gain 2 Strength.
- 2. Singe [0] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
- 3. Shutter [0] skill: Gain 6 Block.
+ 1. Fan Flame [1→2] power: Gain 2 Strength.
+ 2. Singe [0→1] attack: Deal 6 damage.  [damage vs 4: 6]  (target)
+ 3. Shutter [0→1] skill: Gain 6 Block.
  4. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 4: 4]  (target)
- 5. Shutter [0] skill: Gain 6 Block.
+ 5. Shutter [0→1] skill: Gain 6 Block.
 Piles: draw 8, discard 2, exhausted 0
 Do: play H [T], end
 > play 1 4
@@ -567,10 +567,10 @@ Enemies:
  2. Mire Leech B  HP 14/14  next: Latch · attacks 2 · debuffs you (+1 Weak)
 Hand:
  1. Final Wick [3] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36, 2: 36]  (target, can't play)
- 2. Shutter [0] skill: Gain 6 Block.
+ 2. Shutter [0→1] skill: Gain 6 Block.
  3. Wildfire [X] attack: X times: Deal 2 damage to ALL enemies.
- 4. Shutter [0] skill: Gain 6 Block.
- 5. Shutter [0] skill: Gain 6 Block.
+ 4. Shutter [0→1] skill: Gain 6 Block.
+ 5. Shutter [0→1] skill: Gain 6 Block.
 Piles: draw 11, discard 0, exhausted 0
 Do: play H [T], end
 > play 2 1
@@ -584,7 +584,7 @@ Enemies:
  1. Mire Leech A  HP 15/15  next: Bite · attacks 5
  2. Mire Leech B  HP 14/14  next: Latch · attacks 2 · debuffs you (+1 Weak)
 Hand:
- 1. Final Wick [3] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36, 2: 36]  (target, can't play)
+ 1. Final Wick [3→2] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36, 2: 36]  (target, can't play)
  2. Wildfire [X] attack: X times: Deal 2 damage to ALL enemies.
  3. Shutter [1] skill: Gain 6 Block.
  4. Shutter [1] skill: Gain 6 Block.
@@ -603,7 +603,7 @@ Enemies:
  1. Mire Leech A  HP 11/15  next: Bite · attacks 5
  2. Mire Leech B  HP 10/14  next: Latch · attacks 2 · debuffs you (+1 Weak)
 Hand:
- 1. Final Wick [2] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36, 2: 36]  (target, can't play)
+ 1. Final Wick [2→1] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36, 2: 36]  (target, can't play)
  2. Shutter [1] skill: Gain 6 Block.  (can't play)
  3. Shutter [1] skill: Gain 6 Block.  (can't play)
 Piles: draw 11, discard 2, exhausted 0
@@ -627,10 +627,10 @@ Enemies:
  2. Mire Leech B  HP 10/14  next: Bite · attacks 5
 Hand:
  1. Flare [0] attack: Deal 3 damage. Gain 1 Energy.  [damage vs 1: 3, 2: 3]  (target)
- 2. Singe [0] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4]  (target)
- 3. Singe [0] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4]  (target)
+ 2. Singe [0→1] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4]  (target)
+ 3. Singe [0→1] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4]  (target)
  4. Kindling [0] skill: Gain 1 Energized. Draw 1.
- 5. Singe [0] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4]  (target)
+ 5. Singe [0→1] attack: Deal 4 damage.  [damage vs 1: 4, 2: 4]  (target)
 Piles: draw 6, discard 5, exhausted 0
 Do: play H [T], end
 > play 1 1
@@ -718,11 +718,11 @@ You: HP 61/70  Block 0  Energy 3  [Dexterity 1, First Light 1]
 Enemies:
  2. Mire Leech B  HP 6/14  next: Bite · attacks 5
 Hand:
- 1. Fan Flame [1] power: Gain 2 Strength.
- 2. Shutter [0] skill: Gain 6 Block.
- 3. Rekindle [0] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
- 4. Shutter [0] skill: Gain 6 Block.
- 5. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 1. Fan Flame [1→2] power: Gain 2 Strength.
+ 2. Shutter [0→1] skill: Gain 6 Block.
+ 3. Rekindle [0→1] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
+ 4. Shutter [0→1] skill: Gain 6 Block.
+ 5. Singe [0→1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
 Piles: draw 0, discard 11, exhausted 0
 Do: play H [T], end
 > play 1 2
@@ -875,11 +875,11 @@ Enemies:
  1. Reed Shade  HP 17/17  [Ward 1]  next: Snare · attacks 3 · debuffs you (+1 Weak)
  2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
 Hand:
- 1. Shutter [0] skill: Gain 6 Block.
+ 1. Shutter [0→1] skill: Gain 6 Block.
  2. Final Wick [3] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 1, 2: 36]  (target, can't play)
- 3. Singe [0] attack: Deal 6 damage.  [damage vs 1: 1, 2: 6]  (target)
+ 3. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 1, 2: 6]  (target)
  4. Trim Wick [0] skill: Gain 4 Block. Gain 1 Energy. Exhaust.
- 5. Singe [0] attack: Deal 6 damage.  [damage vs 1: 1, 2: 6]  (target)
+ 5. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 1, 2: 6]  (target)
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
 Piles: draw 12, discard 0, exhausted 0
@@ -895,7 +895,7 @@ Enemies:
  1. Reed Shade  HP 17/17  [Ward 1]  next: Snare · attacks 3 · debuffs you (+1 Weak)
  2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
 Hand:
- 1. Final Wick [3] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 1, 2: 36]  (target, can't play)
+ 1. Final Wick [3→2] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 1, 2: 36]  (target, can't play)
  2. Singe [1] attack: Deal 6 damage.  [damage vs 1: 1, 2: 6]  (target)
  3. Trim Wick [0] skill: Gain 4 Block. Gain 1 Energy. Exhaust.
  4. Singe [1] attack: Deal 6 damage.  [damage vs 1: 1, 2: 6]  (target)
@@ -914,7 +914,7 @@ Enemies:
  1. Reed Shade  HP 16/17  next: Snare · attacks 3 · debuffs you (+1 Weak)
  2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
 Hand:
- 1. Final Wick [2] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36, 2: 36]  (target, can't play)
+ 1. Final Wick [2→1] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36, 2: 36]  (target, can't play)
  2. Trim Wick [0] skill: Gain 4 Block. Gain 1 Energy. Exhaust.
  3. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
 Incense:
@@ -933,7 +933,7 @@ Enemies:
  1. Reed Shade  HP 16/17  next: Snare · attacks 3 · debuffs you (+1 Weak)
  2. Bog Wisp  HP 11/11  next: Flicker · blocks 6
 Hand:
- 1. Final Wick [1] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36, 2: 36]  (target)
+ 1. Final Wick [1→0] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36, 2: 36]  (target)
  2. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6]  (target)
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
@@ -979,10 +979,10 @@ Enemies:
  2. Bog Wisp  HP 5/11  Block 6  next: Zap · attacks 4
 Hand:
  1. Wildfire [X] attack: X times: Deal 2 damage to ALL enemies.
- 2. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
- 3. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 2. Singe [0→1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 3. Singe [0→1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
  4. Kindling [0] skill: Gain 1 Energized. Draw 1.
- 5. Shutter [0] skill: Gain 6 Block.
+ 5. Shutter [0→1] skill: Gain 6 Block.
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
 Piles: draw 7, discard 4, exhausted 1
@@ -1039,11 +1039,11 @@ You: HP 65/78  Block 0  Energy 3  [Dexterity 1, First Light 1]
 Enemies:
  2. Bog Wisp  HP 5/11  next: Zap · attacks 4
 Hand:
- 1. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
- 2. Shutter [0] skill: Gain 6 Block.
- 3. Fan Flame [1] power: Gain 2 Strength.
+ 1. Singe [0→1] attack: Deal 6 damage.  [damage vs 2: 6]  (target)
+ 2. Shutter [0→1] skill: Gain 6 Block.
+ 3. Fan Flame [1→2] power: Gain 2 Strength.
  4. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 2: 4]  (target)
- 5. Shutter [0] skill: Gain 6 Block.
+ 5. Shutter [0→1] skill: Gain 6 Block.
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
 Piles: draw 1, discard 10, exhausted 1
@@ -1091,11 +1091,11 @@ You: HP 65/78  Block 0  Energy 2  [Dexterity 1, First Light 1]
 Enemies:
  1. Drowned Warden  HP 88/88  next: Guard · blocks 10 · buffs itself (+1 Thorns)
 Hand:
- 1. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
- 2. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
+ 1. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
+ 2. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
  3. Final Wick [3] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36]  (target, can't play)
- 4. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
- 5. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
+ 4. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
+ 5. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
 Piles: draw 13, discard 0, exhausted 0
@@ -1111,7 +1111,7 @@ Enemies:
  1. Drowned Warden  HP 82/88  next: Guard · blocks 10 · buffs itself (+1 Thorns)
 Hand:
  1. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
- 2. Final Wick [3] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36]  (target, can't play)
+ 2. Final Wick [3→2] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36]  (target, can't play)
  3. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
  4. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
 Incense:
@@ -1127,7 +1127,7 @@ You: HP 65/78  Block 0  Energy 1  [Dexterity 1]
 Enemies:
  1. Drowned Warden  HP 76/88  next: Guard · blocks 10 · buffs itself (+1 Thorns)
 Hand:
- 1. Final Wick [2] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36]  (target, can't play)
+ 1. Final Wick [2→1] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36]  (target, can't play)
  2. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
  3. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
 Incense:
@@ -1143,7 +1143,7 @@ You: HP 65/78  Block 0  Energy 0  [Dexterity 1]
 Enemies:
  1. Drowned Warden  HP 70/88  next: Guard · blocks 10 · buffs itself (+1 Thorns)
 Hand:
- 1. Final Wick [1] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36]  (target, can't play)
+ 1. Final Wick [1→0] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 1: 36]  (target, can't play)
  2. Singe [1] attack: Deal 6 damage.  [damage vs 1: 6]  (target, can't play)
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
@@ -1165,9 +1165,9 @@ Enemies:
 Hand:
  1. Trim Wick [0] skill: Gain 4 Block. Gain 1 Energy. Exhaust.
  2. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 1: 4]  (target)
- 3. Shutter [0] skill: Gain 6 Block.
- 4. Shutter [0] skill: Gain 6 Block.
- 5. Shutter [0] skill: Gain 6 Block.
+ 3. Shutter [0→1] skill: Gain 6 Block.
+ 4. Shutter [0→1] skill: Gain 6 Block.
+ 5. Shutter [0→1] skill: Gain 6 Block.
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
 Piles: draw 8, discard 5, exhausted 0
@@ -1262,11 +1262,11 @@ You: HP 65/78  Block 0  Energy 2  [Dexterity 1, First Light 1]
 Enemies:
  1. Drowned Warden  HP 70/88  [Thorns 1]  next: Guard · blocks 10 · buffs itself (+1 Thorns)
 Hand:
- 1. Rekindle [0] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
+ 1. Rekindle [0→1] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
  2. Wildfire [X] attack: X times: Deal 2 damage to ALL enemies.
  3. Kindling [0] skill: Gain 1 Energized. Draw 1.
- 4. Shutter [0] skill: Gain 6 Block.
- 5. Flicker [0] attack: Deal 2 damage 3 times. Gain 4 Block.  [damage vs 1: 2x3]  (target)
+ 4. Shutter [0→1] skill: Gain 6 Block.
+ 5. Flicker [0→1] attack: Deal 2 damage 3 times. Gain 4 Block.  [damage vs 1: 2x3]  (target)
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
 Piles: draw 3, discard 9, exhausted 1
@@ -1361,11 +1361,11 @@ You: HP 65/78  Block 0  Energy 3  [Dexterity 1, First Light 1]
 Enemies:
  1. Drowned Warden  HP 60/88  Block 10  [Thorns 2]  next: Smash · attacks 15
 Hand:
- 1. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
- 2. Shutter [0] skill: Gain 6 Block.
- 3. Shutter [0] skill: Gain 6 Block.
- 4. Rekindle [0] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
- 5. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
+ 1. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
+ 2. Shutter [0→1] skill: Gain 6 Block.
+ 3. Shutter [0→1] skill: Gain 6 Block.
+ 4. Rekindle [0→1] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
+ 5. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6]  (target)
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
 Piles: draw 12, discard 0, exhausted 1
@@ -1459,11 +1459,11 @@ You: HP 63/78  Block 0  Energy 2  [Dexterity 1, First Light 1]
 Enemies:
  1. Drowned Warden  HP 58/88  [Thorns 2]  next: Guard · blocks 10 · buffs itself (+1 Thorns)
 Hand:
- 1. Shutter [0] skill: Gain 6 Block.
+ 1. Shutter [0→1] skill: Gain 6 Block.
  2. Kindling [0] skill: Gain 1 Energized. Draw 1.
- 3. Fan Flame [1] power: Gain 2 Strength.
- 4. Shutter [0] skill: Gain 6 Block.
- 5. Flicker [0] attack: Deal 2 damage 3 times. Gain 4 Block.  [damage vs 1: 2x3]  (target)
+ 3. Fan Flame [1→2] power: Gain 2 Strength.
+ 4. Shutter [0→1] skill: Gain 6 Block.
+ 5. Flicker [0→1] attack: Deal 2 damage 3 times. Gain 4 Block.  [damage vs 1: 2x3]  (target)
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
 Piles: draw 7, discard 5, exhausted 1
@@ -1563,11 +1563,11 @@ You: HP 63/78  Block 0  Energy 3  [Strength 2, Dexterity 1, First Light 1]
 Enemies:
  1. Drowned Warden  HP 52/88  Block 10  [Thorns 3]  next: Smash · attacks 15
 Hand:
- 1. Singe [0] attack: Deal 8 damage.  [damage vs 1: 8]  (target)
- 2. Singe [0] attack: Deal 8 damage.  [damage vs 1: 8]  (target)
- 3. Singe [0] attack: Deal 8 damage.  [damage vs 1: 8]  (target)
+ 1. Singe [0→1] attack: Deal 8 damage.  [damage vs 1: 8]  (target)
+ 2. Singe [0→1] attack: Deal 8 damage.  [damage vs 1: 8]  (target)
+ 3. Singe [0→1] attack: Deal 8 damage.  [damage vs 1: 8]  (target)
  4. Wildfire [X] attack: X times: Deal 4 damage to ALL enemies.
- 5. Shutter [0] skill: Gain 6 Block.
+ 5. Shutter [0→1] skill: Gain 6 Block.
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
 Piles: draw 1, discard 10, exhausted 1
@@ -1654,8 +1654,8 @@ Enemies:
 Hand:
  1. Final Wick [3] attack: Deal 38 damage. Costs 1 less for each card played this turn.  [damage vs 1: 38]  (target, can't play)
  2. Kindling [0] skill: Gain 1 Energized. Draw 1.
- 3. Singe [0] attack: Deal 8 damage.  [damage vs 1: 8]  (target)
- 4. Shutter [0] skill: Gain 6 Block.
+ 3. Singe [0→1] attack: Deal 8 damage.  [damage vs 1: 8]  (target)
+ 4. Shutter [0→1] skill: Gain 6 Block.
  5. Wildfire [X] attack: X times: Deal 4 damage to ALL enemies.
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
@@ -1671,7 +1671,7 @@ You: HP 36/78  Block 0  Energy 2  [Strength 2, Dexterity 1, Energized 1]
 Enemies:
  1. Drowned Warden  HP 34/88  [Thorns 3]  next: Guard · blocks 10 · buffs itself (+1 Thorns)
 Hand:
- 1. Final Wick [3] attack: Deal 38 damage. Costs 1 less for each card played this turn.  [damage vs 1: 38]  (target, can't play)
+ 1. Final Wick [3→2] attack: Deal 38 damage. Costs 1 less for each card played this turn.  [damage vs 1: 38]  (target, can't play)
  2. Singe [1] attack: Deal 8 damage.  [damage vs 1: 8]  (target)
  3. Shutter [1] skill: Gain 6 Block.
  4. Wildfire [X] attack: X times: Deal 4 damage to ALL enemies.
@@ -1690,7 +1690,7 @@ You: HP 33/78  Block 0  Energy 1  [Strength 2, Dexterity 1, Energized 1]
 Enemies:
  1. Drowned Warden  HP 26/88  [Thorns 3]  next: Guard · blocks 10 · buffs itself (+1 Thorns)
 Hand:
- 1. Final Wick [2] attack: Deal 38 damage. Costs 1 less for each card played this turn.  [damage vs 1: 38]  (target, can't play)
+ 1. Final Wick [2→1] attack: Deal 38 damage. Costs 1 less for each card played this turn.  [damage vs 1: 38]  (target, can't play)
  2. Shutter [1] skill: Gain 6 Block.
  3. Wildfire [X] attack: X times: Deal 4 damage to ALL enemies.
  4. Flicker [1] attack: Deal 4 damage 3 times. Gain 4 Block.  [damage vs 1: 4x3]  (target)
@@ -1707,7 +1707,7 @@ You: HP 33/78  Block 6  Energy 0  [Strength 2, Dexterity 1, Energized 1]
 Enemies:
  1. Drowned Warden  HP 26/88  [Thorns 3]  next: Guard · blocks 10 · buffs itself (+1 Thorns)
 Hand:
- 1. Final Wick [1] attack: Deal 38 damage. Costs 1 less for each card played this turn.  [damage vs 1: 38]  (target, can't play)
+ 1. Final Wick [1→0] attack: Deal 38 damage. Costs 1 less for each card played this turn.  [damage vs 1: 38]  (target, can't play)
  2. Wildfire [X] attack: X times: Deal 4 damage to ALL enemies.
  3. Flicker [1] attack: Deal 4 damage 3 times. Gain 4 Block.  [damage vs 1: 4x3]  (target, can't play)
 Incense:
@@ -1807,9 +1807,9 @@ Enemies:
  3. Bog Wisp B  HP 11/11  next: Zap · attacks 4
 Hand:
  1. Trim Wick [0] skill: Gain 4 Block. Gain 1 Energy. Exhaust.
- 2. Shutter [0] skill: Gain 6 Block.
- 3. Flicker [0] attack: Deal 2 damage 3 times. Gain 4 Block.  [damage vs 1: 2x3, 2: 2x3, 3: 2x3]  (target)
- 4. Singe [0] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
+ 2. Shutter [0→1] skill: Gain 6 Block.
+ 3. Flicker [0→1] attack: Deal 2 damage 3 times. Gain 4 Block.  [damage vs 1: 2x3, 2: 2x3, 3: 2x3]  (target)
+ 4. Singe [0→1] attack: Deal 6 damage.  [damage vs 1: 6, 2: 6, 3: 6]  (target)
  5. Cinder Pass+ [0] skill: Gain 6 Block. Your next card costs 3 less.
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
@@ -1926,11 +1926,11 @@ Enemies:
  2. The Lampwright  HP 111/111  next: Oil Slick · blocks 8 · debuffs you (+1 Frail)
  3. Bog Wisp B  HP 11/11  next: Zap · attacks 4
 Hand:
- 1. Shutter [0] skill: Gain 6 Block.
- 2. Rekindle [0] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
- 3. Shutter [0] skill: Gain 6 Block.
+ 1. Shutter [0→1] skill: Gain 6 Block.
+ 2. Rekindle [0→1] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
+ 3. Shutter [0→1] skill: Gain 6 Block.
  4. Wildfire [X] attack: X times: Deal 1 damage to ALL enemies.
- 5. Singe [0] attack: Deal 4 damage.  [damage vs 2: 4, 3: 4]  (target)
+ 5. Singe [0→1] attack: Deal 4 damage.  [damage vs 2: 4, 3: 4]  (target)
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
  2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
@@ -2026,9 +2026,9 @@ Enemies:
  3. Bog Wisp B  HP 10/11  next: Flicker · blocks 6
 Hand:
  1. Kindling [0] skill: Gain 1 Energized. Draw 1.
- 2. Singe [0] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
+ 2. Singe [0→1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
  3. Final Wick [3] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 2: 36, 3: 36]  (target, can't play)
- 4. Shutter [0] skill: Gain 4 Block.
+ 4. Shutter [0→1] skill: Gain 4 Block.
  5. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 2: 4, 3: 4]  (target)
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
@@ -2047,7 +2047,7 @@ Enemies:
  3. Bog Wisp B  HP 10/11  next: Flicker · blocks 6
 Hand:
  1. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
- 2. Final Wick [3] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 2: 36, 3: 36]  (target, can't play)
+ 2. Final Wick [3→2] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 2: 36, 3: 36]  (target, can't play)
  3. Shutter [1] skill: Gain 4 Block.
  4. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 2: 4, 3: 4]  (target)
  5. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
@@ -2066,7 +2066,7 @@ Enemies:
  2. The Lampwright  HP 110/111  Block 2  next: Snuff · attacks 8 · debuffs you (+1 Weak)
  3. Bog Wisp B  HP 10/11  next: Flicker · blocks 6
 Hand:
- 1. Final Wick [2] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 2: 36, 3: 36]  (target, can't play)
+ 1. Final Wick [2→1] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 2: 36, 3: 36]  (target, can't play)
  2. Shutter [1] skill: Gain 4 Block.
  3. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 2: 4, 3: 4]  (target)
  4. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target)
@@ -2085,7 +2085,7 @@ Enemies:
  2. The Lampwright  HP 110/111  Block 2  next: Snuff · attacks 8 · debuffs you (+1 Weak)
  3. Bog Wisp B  HP 10/11  next: Flicker · blocks 6
 Hand:
- 1. Final Wick [1] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 2: 36, 3: 36]  (target, can't play)
+ 1. Final Wick [1→0] attack: Deal 36 damage. Costs 1 less for each card played this turn.  [damage vs 2: 36, 3: 36]  (target, can't play)
  2. Flare [0] attack: Deal 4 damage. Gain 1 Energy.  [damage vs 2: 4, 3: 4]  (target)
  3. Singe [1] attack: Deal 6 damage.  [damage vs 2: 6, 3: 6]  (target, can't play)
 Incense:
@@ -2164,11 +2164,11 @@ Enemies:
  2. The Lampwright  HP 66/111  [Strength 2]  next: Blaze · attacks 18 · debuffs you (2 Burn into your discard)
  3. Bog Wisp B  HP 10/11  Block 6  next: Zap · attacks 4
 Hand:
- 1. Shutter [0] skill: Gain 6 Block.
- 2. Fan Flame [1] power: Gain 2 Strength.
- 3. Singe [0] attack: Deal 4 damage.  [damage vs 2: 4, 3: 4]  (target)
- 4. Flicker [0] attack: Deal 1 damage 3 times. Gain 4 Block.  [damage vs 2: 1x3, 3: 1x3]  (target)
- 5. Shutter [0] skill: Gain 6 Block.
+ 1. Shutter [0→1] skill: Gain 6 Block.
+ 2. Fan Flame [1→2] power: Gain 2 Strength.
+ 3. Singe [0→1] attack: Deal 4 damage.  [damage vs 2: 4, 3: 4]  (target)
+ 4. Flicker [0→1] attack: Deal 1 damage 3 times. Gain 4 Block.  [damage vs 2: 1x3, 3: 1x3]  (target)
+ 5. Shutter [0→1] skill: Gain 6 Block.
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
  2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
@@ -2248,10 +2248,10 @@ Enemies:
  2. The Lampwright  HP 60/111  [Strength 2]  next: Flare · attacks 8x3
  3. Bog Wisp B  HP 10/11  next: Zap · attacks 4
 Hand:
- 1. Singe [0] attack: Deal 8 damage.  [damage vs 2: 8, 3: 8]  (target)
+ 1. Singe [0→1] attack: Deal 8 damage.  [damage vs 2: 8, 3: 8]  (target)
  2. Wildfire [X] attack: X times: Deal 4 damage to ALL enemies.
  3. Cinder Pass+ [0] skill: Gain 6 Block. Your next card costs 3 less.
- 4. Shutter [0] skill: Gain 6 Block.
+ 4. Shutter [0→1] skill: Gain 6 Block.
  5. Flare [0] attack: Deal 6 damage. Gain 1 Energy.  [damage vs 2: 6, 3: 6]  (target)
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
@@ -2309,7 +2309,7 @@ Enemies:
  2. The Lampwright  HP 44/111  [Strength 2]  next: Flare · attacks 8x3
  3. Bog Wisp B  HP 2/11  next: Zap · attacks 4
 Hand:
- 1. Shutter [0] skill: Gain 6 Block.
+ 1. Shutter [0→1] skill: Gain 6 Block.
  2. Flare [0] attack: Deal 6 damage. Gain 1 Energy.  [damage vs 2: 6, 3: 6]  (target)
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
@@ -2363,11 +2363,11 @@ Enemies:
  2. The Lampwright  HP 38/111  [Strength 2]  next: Snuff · attacks 10 · debuffs you (+1 Weak)
  3. Bog Wisp B  HP 2/11  next: Flicker · blocks 6
 Hand:
- 1. Rekindle [0] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
+ 1. Rekindle [0→1] skill: Gain 6 Block. A random card in your hand costs 1 less this turn.
  2. Final Wick [3] attack: Deal 38 damage. Costs 1 less for each card played this turn.  [damage vs 2: 38, 3: 38]  (target, can't play)
- 3. Singe [0] attack: Deal 8 damage.  [damage vs 2: 8, 3: 8]  (target)
- 4. Shutter [0] skill: Gain 6 Block.
- 5. Shutter [0] skill: Gain 6 Block.
+ 3. Singe [0→1] attack: Deal 8 damage.  [damage vs 2: 8, 3: 8]  (target)
+ 4. Shutter [0→1] skill: Gain 6 Block.
+ 5. Shutter [0→1] skill: Gain 6 Block.
 Incense:
  1. Hex Incense (throw): Throw: apply 3 Weak and 3 Vulnerable to an enemy.
  2. Grace Incense (burn): Burn: gain 3 Dexterity for this combat.
@@ -2384,7 +2384,7 @@ Enemies:
  2. The Lampwright  HP 38/111  [Strength 2]  next: Snuff · attacks 10 · debuffs you (+1 Weak)
  3. Bog Wisp B  HP 2/11  next: Flicker · blocks 6
 Hand:
- 1. Final Wick [2] attack: Deal 38 damage. Costs 1 less for each card played this turn.  [damage vs 2: 38, 3: 38]  (target)
+ 1. Final Wick [2→1] attack: Deal 38 damage. Costs 1 less for each card played this turn.  [damage vs 2: 38, 3: 38]  (target)
  2. Singe [1] attack: Deal 8 damage.  [damage vs 2: 8, 3: 8]  (target)
  3. Shutter [1] skill: Gain 6 Block.
  4. Shutter [1] skill: Gain 6 Block.
@@ -2428,8 +2428,8 @@ You: HP 7/85  Block 5  Energy 2  [Strength 2, Dexterity 1, First Light 1]
 Enemies:
  3. Bog Wisp B  HP 2/11  Block 6  next: Zap · attacks 4
 Hand:
- 1. Singe [0] attack: Deal 8 damage.  [damage vs 3: 8]  (target)
- 2. Singe [0] attack: Deal 8 damage.  [damage vs 3: 8]  (target)
+ 1. Singe [0→1] attack: Deal 8 damage.  [damage vs 3: 8]  (target)
+ 2. Singe [0→1] attack: Deal 8 damage.  [damage vs 3: 8]  (target)
  3. Kindling [0] skill: Gain 1 Energized. Draw 1.
  4. Burn [-] other: Unplayable. End of turn, if in hand: Take 2 damage.  (can't play)
  5. Wildfire [X] attack: X times: Deal 4 damage to ALL enemies.

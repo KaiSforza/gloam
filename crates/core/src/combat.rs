@@ -602,6 +602,19 @@ impl Combat {
         (def.cost + relics + statuses - cuts - self.next_card_cut - played).max(0)
     }
 
+    /// What the card will cost once another card has been played this turn. The discount on
+    /// the first card (First Light) and the next-card cut are spent by then, and a card
+    /// that gets cheaper with every play counts that play. The same as [`Combat::cost_of`]
+    /// when nothing depends on it.
+    pub fn cost_after_a_play(&self, card: &Card) -> i32 {
+        let mut next = self.clone();
+        next.cards_played += 1;
+        let first_light = next.player.statuses.get(Status::FirstLight);
+        next.player.statuses.add(Status::FirstLight, -first_light);
+        next.next_card_cut = 0;
+        next.cost_of(card)
+    }
+
     /// Make the card with this uid cost less until the end of the turn or the combat.
     pub fn cut_cost(&mut self, uid: u32, amount: i32, until: CostUntil) {
         self.cost_cuts.push(CostCut { uid, amount, until });
