@@ -153,6 +153,8 @@
                 export CARGO_HOME="$root/.cargo-home"
                 # Its own target directory: the game's build is never rebuilt for Bevy's flags.
                 export CARGO_TARGET_DIR="$root/target-gui"
+                # Development saves stay in the repo, apart from real games.
+                export GLOAM_DB="$root/gloam.db"
               '';
             }
             // lib.optionalAttrs isLinux {
