@@ -110,6 +110,44 @@
             };
           };
 
+          # The Bevy GUI (crates/gui, its own workspace): the system libraries a window, a GPU
+          # and audio need. `nix develop .#gui -c cargo run --manifest-path crates/gui/Cargo.toml`.
+          devShells.gui =
+            let
+              libs = with pkgs; [
+                alsa-lib
+                udev
+                vulkan-loader
+                wayland
+                libxkbcommon
+                libx11
+                libxcursor
+                libxi
+                libxrandr
+              ];
+            in
+            pkgs.mkShell {
+              packages = with pkgs; [
+                rustc
+                cargo
+                clippy
+                rustfmt
+                rust-analyzer
+                pkg-config
+                clang
+                mold
+                git
+              ] ++ libs;
+              PKG_CONFIG_PATH = pkgs.lib.makeSearchPath "lib/pkgconfig" (map pkgs.lib.getDev libs);
+              LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath libs;
+              shellHook = ''
+                root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+                export CARGO_HOME="$root/.cargo-home"
+                # Its own target directory: the game's build is never rebuilt for Bevy's flags.
+                export CARGO_TARGET_DIR="$root/target-gui"
+              '';
+            };
+
           devShells.default = pkgs.mkShell {
             packages = with pkgs; [
               rustc

@@ -5,6 +5,7 @@ result
 opencode.jsonc
 sts2ext/
 target/
+target-gui/
 export-emails-test/
 .superpowers/
 gloam.db

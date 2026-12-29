@@ -1,6 +1,9 @@
 [workspace]
 resolver = "2"
 members = ["crates/core", "crates/middle", "crates/tui", "crates/harness"]
+# The GUI is its own workspace (own lockfile): Bevy's dependencies and system libraries stay
+# out of the game's build, tests and checks. Build it in the `gui` dev shell.
+exclude = ["crates/gui"]
 
 [workspace.package]
 version = "0.4.0"
