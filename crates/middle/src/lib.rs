@@ -7,6 +7,7 @@ pub mod combat_session;
 pub mod command;
 pub mod entry;
 pub mod event;
+pub mod float;
 pub mod history;
 pub mod library;
 pub mod options;
