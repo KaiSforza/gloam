@@ -152,7 +152,9 @@ fn the_first_choice_of_an_upgrade_only_previews_the_second_applies_it() {
     assert_eq!(s.picking, Some(Pick::RestUpgrade));
     assert!(s.notice.is_none());
 
-    assert_eq!(s.choose(0), Ok(vec![GameEvent::Picked]));
+    let events = s.choose(0).unwrap();
+    assert_eq!(events[0], GameEvent::Picked);
+    assert!(matches!(events[1..], [GameEvent::CardsUpgraded(_)]));
     assert!(s.run.deck[0].upgraded);
     assert_eq!((s.picking, s.pick_preview), (None, None));
     assert!(s.run.room.is_none());

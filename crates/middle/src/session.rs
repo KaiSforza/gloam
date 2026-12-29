@@ -2,7 +2,7 @@
 
 use crate::combat_session::CombatSession;
 use crate::command::Command;
-use crate::event::GameEvent;
+use crate::event::{GameEvent, UpgradedCard};
 use crate::save::SavedRun;
 use gloam_core::character::Character;
 use gloam_core::event_room::PickKind;
@@ -347,7 +347,26 @@ impl Session {
     /// the settings menu (which is a screen's own state): that gives no events and is left
     /// to the caller.
     pub fn apply(&mut self, cmd: Command) -> Vec<GameEvent> {
-        let events = self.do_command(cmd);
+        let fight = matches!(cmd, Command::Combat(_));
+        let mut events = self.do_command(cmd);
+        // Whatever the command upgraded outside a fight, once, after its own event.
+        let upgraded = self.run.take_upgraded();
+        if !upgraded.is_empty() && !fight {
+            events.push(GameEvent::CardsUpgraded(
+                upgraded
+                    .into_iter()
+                    .map(|u| {
+                        let mut after = u.card;
+                        after.upgraded = true;
+                        UpgradedCard {
+                            before: u.card,
+                            after,
+                            by: u.by,
+                        }
+                    })
+                    .collect(),
+            ));
+        }
         // A fight (or a pick) that is now due starts without the caller asking.
         if self.sync() {
             self.top = true;

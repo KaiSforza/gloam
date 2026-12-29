@@ -443,7 +443,7 @@ impl Run {
                         let name = old.def().display_name();
                         match kind {
                             PickKind::Upgrade => {
-                                self.deck[i].upgraded = true;
+                                self.upgrade_card(i, None);
                                 lines.push(format!("{name} is upgraded."));
                             }
                             PickKind::Remove => {

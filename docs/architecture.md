@@ -65,6 +65,13 @@ react. The state has already changed when they come back. The tui animates from 
 Combat events are core's `Event` wrapped as `GameEvent::Combat`, and stay queued in the
 `CombatSession` for the animator.
 
+`GameEvent::CardsUpgraded(Vec<UpgradedCard>)` says which deck cards a command upgraded
+outside a fight (a rest, an event, a quick-shop offer, a relic such as Smith's Anvil),
+each with the card before and after and the relic that did it, if one did. `core`'s `Run`
+notes them as they happen (`Run::upgraded`, not saved); `Session::apply` takes them and
+emits one event per command, after the command's own event. No fight command emits it.
+The text harness prints nothing for it.
+
 A rule: code that reads UI state (`hits`, `anim`, `clock`) does not belong in a command.
 It goes in the event handler.
 

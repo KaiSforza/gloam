@@ -1,5 +1,6 @@
 use super::*;
 use crate::map::NodeKind;
+use crate::run::Upgraded;
 
 /// A run standing in `id`'s room.
 fn at(id: EventId) -> Run {
@@ -111,6 +112,25 @@ fn the_shrine_upgrades_or_removes_a_chosen_card() {
     let before = r.deck.len();
     r.event_pick(1, 3).unwrap();
     assert_eq!((r.deck.len(), r.gold), (before - 1, 99 - 50));
+}
+
+#[test]
+fn an_event_upgrade_is_noted_and_a_removal_is_not() {
+    let mut r = at(EventId::WickShrine);
+    let before = r.deck[2];
+    r.event_pick(0, 2).unwrap();
+    assert_eq!(
+        r.take_upgraded(),
+        vec![Upgraded {
+            card: before,
+            deck_index: 2,
+            by: None
+        }]
+    );
+    let mut r = at(EventId::WickShrine);
+    r.gold = 99;
+    r.event_pick(1, 3).unwrap();
+    assert!(r.take_upgraded().is_empty());
 }
 
 #[test]

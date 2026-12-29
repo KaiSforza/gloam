@@ -22,6 +22,6 @@ impl Relic for HearthTongs {
     }
 
     fn on_rest(&self, run: &mut Run) {
-        run.upgrade_random_cards(None, 1);
+        run.upgrade_random_cards(None, 1, Some(self.id()));
     }
 }

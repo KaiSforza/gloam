@@ -23,6 +23,6 @@ impl Relic for SmithsAnvil {
     }
 
     fn on_pickup(&self, run: &mut Run) {
-        run.upgrade_random_cards(Some(CardKind::Attack), 2);
+        run.upgrade_random_cards(Some(CardKind::Attack), 2, Some(self.id()));
     }
 }

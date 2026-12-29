@@ -157,6 +157,21 @@ pub struct Run {
     /// one from the deck.
     #[serde(default)]
     pub innate_pending: u32,
+    /// Cards upgraded outside a fight that a screen has not been told of yet. Transient:
+    /// not saved, not part of the run's identity.
+    #[serde(skip)]
+    pub upgraded: Vec<Upgraded>,
+}
+
+/// A deck card that was upgraded outside a fight, for a screen to show.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Upgraded {
+    /// The card as it was before the upgrade.
+    pub card: CardRef,
+    /// Where it sits in the deck.
+    pub deck_index: usize,
+    /// The relic that did it, or `None` for a rest, an event, or a shop offer.
+    pub by: Option<RelicId>,
 }
 
 /// The kind of run: the full three acts, or the short Quick Play route.
@@ -212,6 +227,7 @@ impl Run {
             mode,
             quick_pool: Vec::new(),
             innate_pending: 0,
+            upgraded: Vec::new(),
         };
         run.begin_act();
         if mode == RunMode::Quick {
@@ -574,8 +590,13 @@ impl Run {
 
     /// Upgrade up to `count` random cards in the deck (all of one `kind` if given),
     /// chosen the same way every time for the same run. Cards that can't be upgraded
-    /// are skipped. Returns how many were upgraded.
-    pub(crate) fn upgrade_random_cards(&mut self, kind: Option<CardKind>, count: usize) -> usize {
+    /// are skipped. Returns how many were upgraded. `by` is the relic doing it, if any.
+    pub(crate) fn upgrade_random_cards(
+        &mut self,
+        kind: Option<CardKind>,
+        count: usize,
+        by: Option<RelicId>,
+    ) -> usize {
         let mut rng = self.seed.stream_n(
             Stream::Rewards,
             70_000 + self.fights * 100 + self.deck.len() as u32,
@@ -590,11 +611,28 @@ impl Run {
         rng.shuffle(&mut options);
         options.truncate(count);
         for &i in &options {
-            self.deck[i].upgraded = true;
+            self.upgrade_card(i, by);
             let name = self.deck[i].def().display_name();
             self.log(HistoryEntry::new(HistoryKind::CardUpgraded, name));
         }
         options.len()
+    }
+
+    /// Upgrade the deck card at `deck_index` and note it for a screen ([`Upgraded`]).
+    /// The caller has checked the index and that the card can be upgraded.
+    pub(crate) fn upgrade_card(&mut self, deck_index: usize, by: Option<RelicId>) {
+        let card = self.deck[deck_index];
+        self.deck[deck_index].upgraded = true;
+        self.upgraded.push(Upgraded {
+            card,
+            deck_index,
+            by,
+        });
+    }
+
+    /// The cards upgraded outside a fight since the last call, in order, and forget them.
+    pub fn take_upgraded(&mut self) -> Vec<Upgraded> {
+        std::mem::take(&mut self.upgraded)
     }
 
     /// Instead of healing, upgrade the card at `deck_index`. Each card can be
@@ -603,12 +641,12 @@ impl Run {
         if self.room != Some(Room::Rest) {
             return Err(RunError::WrongRoom);
         }
-        let card = self.deck.get_mut(deck_index).ok_or(RunError::BadChoice)?;
+        let card = self.deck.get(deck_index).ok_or(RunError::BadChoice)?;
         if !card.upgradable() {
             return Err(RunError::AlreadyUpgraded);
         }
-        card.upgraded = true;
-        let upgraded = *card;
+        self.upgrade_card(deck_index, None);
+        let upgraded = self.deck[deck_index];
         self.room = None;
         self.log(HistoryEntry::new(
             HistoryKind::CardUpgraded,
@@ -802,18 +840,18 @@ impl Run {
                 }
             }
             OfferKind::RandomUpgrade => {
-                if self.upgrade_random_cards(None, 1) == 0 {
+                if self.upgrade_random_cards(None, 1, None) == 0 {
                     return Err(RunError::Unavailable);
                 }
             }
             OfferKind::PickUpgrade => {
                 let i = deck_index.ok_or(RunError::NeedsCard)?;
-                let card = self.deck.get_mut(i).ok_or(RunError::BadChoice)?;
+                let card = self.deck.get(i).ok_or(RunError::BadChoice)?;
                 if !card.upgradable() {
                     return Err(RunError::AlreadyUpgraded);
                 }
-                card.upgraded = true;
-                let name = card.def().display_name();
+                self.upgrade_card(i, None);
+                let name = self.deck[i].def().display_name();
                 self.log(HistoryEntry::new(HistoryKind::CardUpgraded, name));
             }
             OfferKind::Removal => {

@@ -769,6 +769,7 @@ impl App {
             | GameEvent::PoolChanged
             | GameEvent::Picked
             | GameEvent::ActChanged
+            | GameEvent::CardsUpgraded(_)
             | GameEvent::Left => {}
         }
     }

@@ -23,6 +23,6 @@ impl Relic for MasonsChisel {
     }
 
     fn on_pickup(&self, run: &mut Run) {
-        run.upgrade_random_cards(Some(CardKind::Skill), 2);
+        run.upgrade_random_cards(Some(CardKind::Skill), 2, Some(self.id()));
     }
 }

@@ -135,7 +135,9 @@ fn the_free_shop_takes_three_offers_and_refuses_a_fourth() {
     assert_eq!(s.apply(Command::TakeOffer(1)), bought(1));
     assert_eq!(s.run.max_hp, max + 8);
     assert_eq!(s.apply(Command::TakeOffer(0)), bought(0));
-    assert_eq!(s.apply(Command::TakeOffer(2)), bought(2));
+    let events = s.apply(Command::TakeOffer(2));
+    assert_eq!(events[..1], bought(2));
+    assert!(matches!(events[1..], [GameEvent::CardsUpgraded(_)]));
     assert!(s.notice.is_none());
     let deck = s.run.deck.len();
     assert!(s.apply(Command::TakeOffer(3)).is_empty());
@@ -194,7 +196,9 @@ fn picking_a_card_for_the_offer_does_it() {
     s.apply(Command::TakeOffer(1));
     assert_eq!(s.picking, Some(Pick::QuickOffer(1)));
     assert!(!s.run.deck[1].upgraded);
-    assert_eq!(s.apply(Command::Pick(1)), vec![GameEvent::Picked]);
+    let events = s.apply(Command::Pick(1));
+    assert_eq!(events[0], GameEvent::Picked);
+    assert!(matches!(events[1..], [GameEvent::CardsUpgraded(_)]));
     assert!(s.run.deck[1].upgraded);
 }
 

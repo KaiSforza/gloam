@@ -103,7 +103,8 @@ fn the_upgrade_opens_the_picker_and_a_pick_upgrades_the_card() {
     assert_eq!(s.picking, Some(Pick::RestUpgrade));
     s.pick_preview = Some(0);
     let events = s.apply(Command::Pick(0));
-    assert_eq!(events, vec![GameEvent::Picked]);
+    assert_eq!(events[0], GameEvent::Picked);
+    assert!(matches!(events[1..], [GameEvent::CardsUpgraded(_)]));
     assert!(s.run.deck[0].upgraded);
     assert_eq!(s.picking, None);
     assert_eq!(s.pick_preview, None);

@@ -4,6 +4,7 @@
 use crate::session::Mode;
 use gloam_core::card::CardRef;
 use gloam_core::map::NodeKind;
+use gloam_core::relic::RelicId;
 
 /// What was taken from the spoils.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -27,8 +28,22 @@ pub enum BuyKind {
     Offer,
 }
 
+/// A deck card that was upgraded outside a fight.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct UpgradedCard {
+    /// The card as it was.
+    pub before: CardRef,
+    /// The card as it is now.
+    pub after: CardRef,
+    /// The relic that did it, if one did.
+    pub by: Option<RelicId>,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum GameEvent {
+    /// The command upgraded these deck cards (outside a fight), in the order it did. Comes
+    /// after the command's own event.
+    CardsUpgraded(Vec<UpgradedCard>),
     /// A reward was claimed. `index` is the card's place in the choice for a card, else 0.
     Claimed { kind: ClaimKind, index: usize },
     /// The shop sold the item of `kind` at `index` of its row.

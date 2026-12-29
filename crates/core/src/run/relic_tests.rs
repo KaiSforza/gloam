@@ -72,6 +72,83 @@ fn upgrading_instead_of_resting_does_not_trigger_the_tongs() {
 }
 
 #[test]
+fn a_rest_upgrade_is_noted_with_no_relic() {
+    let mut r = run();
+    r.room = Some(Room::Rest);
+    let before = r.deck[3];
+    r.rest_upgrade(3).unwrap();
+    assert_eq!(
+        r.take_upgraded(),
+        vec![Upgraded {
+            card: before,
+            deck_index: 3,
+            by: None
+        }]
+    );
+    assert!(r.take_upgraded().is_empty(), "taking drains the notes");
+}
+
+#[test]
+fn a_refused_rest_upgrade_notes_nothing() {
+    let mut r = run();
+    r.room = Some(Room::Rest);
+    r.deck[0].upgraded = true;
+    assert!(r.rest_upgrade(0).is_err());
+    assert!(r.take_upgraded().is_empty());
+}
+
+#[test]
+fn the_anvil_notes_its_two_attacks_with_its_id() {
+    let mut r = run();
+    let before = r.deck.clone();
+    r.gain_relic(RelicId::SmithsAnvil);
+    let notes = r.take_upgraded();
+    assert_eq!(notes.len(), 2);
+    for n in &notes {
+        assert_eq!(n.by, Some(RelicId::SmithsAnvil));
+        assert_eq!(n.card, before[n.deck_index]);
+        assert!(!n.card.upgraded && r.deck[n.deck_index].upgraded);
+        assert_eq!(n.card.def().kind, CardKind::Attack);
+    }
+    let mut at: Vec<usize> = notes.iter().map(|n| n.deck_index).collect();
+    at.sort();
+    let mut now: Vec<usize> = (0..r.deck.len()).filter(|&i| r.deck[i].upgraded).collect();
+    now.sort();
+    assert_eq!(at, now);
+    assert!(r.take_upgraded().is_empty());
+}
+
+#[test]
+fn the_chisel_and_the_tongs_note_themselves() {
+    let mut r = run();
+    r.gain_relic(RelicId::MasonsChisel);
+    let notes = r.take_upgraded();
+    assert_eq!(notes.len(), 2);
+    assert!(notes.iter().all(|n| n.by == Some(RelicId::MasonsChisel)));
+
+    r.gain_relic(RelicId::HearthTongs);
+    assert!(r.take_upgraded().is_empty(), "the tongs wait for a rest");
+    r.room = Some(Room::Rest);
+    r.hp = 10;
+    r.rest_heal().unwrap();
+    let notes = r.take_upgraded();
+    assert_eq!(notes.len(), 1);
+    assert_eq!(notes[0].by, Some(RelicId::HearthTongs));
+    assert!(r.deck[notes[0].deck_index].upgraded);
+}
+
+#[test]
+fn the_notes_are_not_saved() {
+    let mut r = run();
+    r.gain_relic(RelicId::SmithsAnvil);
+    assert_eq!(r.upgraded.len(), 2);
+    let json = serde_json::to_string(&r).unwrap();
+    let back: Run = serde_json::from_str(&json).unwrap();
+    assert!(back.upgraded.is_empty());
+    assert_eq!(back.deck, r.deck);
+}
+
+#[test]
 fn a_rest_without_the_tongs_upgrades_nothing() {
     let mut r = run();
     r.room = Some(Room::Rest);
