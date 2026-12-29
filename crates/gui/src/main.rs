@@ -53,18 +53,60 @@ fn main() {
         .insert_resource(ClearColor(Color::srgb(0.06, 0.05, 0.08)))
         .add_systems(Startup, setup)
         .add_systems(Update, (click_to_play, draw_hand).chain())
+        .add_systems(Update, screenshot_and_quit)
         .run();
 }
 
-fn setup(mut commands: Commands) {
-    commands.spawn((Camera2d, VelloView));
+/// With GLOAM_SHOT=path, save the window to that file after a moment and quit: a way to see
+/// what is drawn without a person at the screen.
+fn screenshot_and_quit(
+    mut commands: Commands,
+    mut frames: Local<u32>,
+    mut exit: MessageWriter<AppExit>,
+) {
+    let Ok(path) = std::env::var("GLOAM_SHOT") else {
+        return;
+    };
+    *frames += 1;
+    if *frames == 90 {
+        commands
+            .spawn(bevy::render::view::screenshot::Screenshot::primary_window())
+            .observe(bevy::render::view::screenshot::save_to_disk(path));
+    }
+    if *frames == 150 {
+        exit.write(AppExit::Success);
+    }
 }
 
-/// Where hand card `i` of `n` is: centred, in a row near the bottom of a 1280x720 view.
+/// The view is always 720 units tall (and as wide as the window is), so the layout looks
+/// the same at any resolution.
+const VIEW_H: f32 = 720.0;
+const VIEW_W: f32 = 1280.0;
+/// How big a card is drawn.
+const CARD_SCALE: f32 = 0.7;
+
+fn setup(mut commands: Commands) {
+    commands.spawn((
+        Camera2d,
+        Projection::Orthographic(OrthographicProjection {
+            scaling_mode: bevy::camera::ScalingMode::FixedVertical {
+                viewport_height: VIEW_H,
+            },
+            ..OrthographicProjection::default_2d()
+        }),
+        VelloView,
+    ));
+}
+
+/// Where hand card `i` of `n` is: centred, in a row along the bottom of the view. The cards
+/// overlap more as the hand grows, to stay inside it.
 fn slot(i: usize, n: usize) -> Vec2 {
-    let step = CARD_W - OVERLAP;
-    let width = step * (n.saturating_sub(1)) as f32;
-    Vec2::new(-width / 2.0 + step * i as f32, -250.0)
+    let card = CARD_W * CARD_SCALE;
+    let room = VIEW_W - card - 80.0;
+    let step = (card - OVERLAP * CARD_SCALE).min(room / (n.saturating_sub(1).max(1)) as f32);
+    let width = step * n.saturating_sub(1) as f32;
+    let bottom = -VIEW_H / 2.0 + CARD_H * CARD_SCALE / 2.0 + 20.0;
+    Vec2::new(-width / 2.0 + step * i as f32, bottom)
 }
 
 /// A click on a card plays it, at the first enemy.
@@ -103,12 +145,7 @@ fn click_to_play(
 
 /// A piece of centred text on a card, `at` from the card's centre (up is positive), wrapped at
 /// `width` when given.
-fn text(
-    value: impl Into<String>,
-    size: f32,
-    width: Option<f32>,
-    at: (f32, f32),
-) -> impl Bundle {
+fn text(value: impl Into<String>, size: f32, width: Option<f32>, at: (f32, f32)) -> impl Bundle {
     (
         VelloText2d {
             value: value.into(),
@@ -150,13 +187,14 @@ fn draw_hand(
                 HandCard { index: i },
                 VelloSvg2d(assets.load("card.svg")),
                 VelloSvgAnchor::Center,
-                Transform::from_translation(at.extend(i as f32)).with_scale(Vec3::splat(0.8)),
+                Transform::from_translation(at.extend(i as f32))
+                    .with_scale(Vec3::splat(CARD_SCALE)),
             ))
             .with_children(|p| {
                 // Text is drawn by Vello too, in the same pass as the card, so it can't end
                 // up under it.
                 p.spawn(text(def.display_name(), 26.0, None, (12.0, 126.0)));
-                p.spawn(text(cost.to_string(), 34.0, None, (-80.0, 122.0)));
+                p.spawn(text(cost.to_string(), 34.0, None, (-80.0, 130.0)));
                 p.spawn(text(rules, 20.0, Some(200.0), (0.0, -50.0)));
             });
     }
