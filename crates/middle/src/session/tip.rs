@@ -125,8 +125,14 @@ impl Session {
     /// command's.
     pub(super) fn apply_tip(&mut self, cmd: Command) -> Option<Vec<GameEvent>> {
         match cmd {
+            Command::Look(i) => {
+                self.look = i;
+                self.tip = None;
+                Some(Vec::new())
+            }
             Command::Tip(tip) => {
                 self.tip = tip;
+                self.look = None;
                 // Pointing at something else lets go of the hand.
                 if tip.is_some()
                     && let Some(f) = self.combat.as_mut()

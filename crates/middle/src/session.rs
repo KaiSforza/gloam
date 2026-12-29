@@ -125,6 +125,8 @@ pub struct Session {
     pub map_peek: Option<gloam_core::map::NodeId>,
     /// What the pointer rests on (besides a card), to be told what it is.
     pub tip: Option<Tip>,
+    /// The entry of the menu being looked at, which shows what it gives or takes.
+    pub look: Option<usize>,
     /// The slot of the incense whose menu is open.
     pub incense_menu: Option<usize>,
     /// Wall-clock milliseconds spent in this run (stops when it ends).
@@ -180,6 +182,7 @@ impl Session {
             options: crate::options::Options::default(),
             map_peek: None,
             tip: None,
+            look: None,
             incense_menu: None,
             run_ms: 0,
             recorded: false,

@@ -93,6 +93,8 @@ pub enum Command {
     PeekRoom(Option<NodeId>),
     /// The pointer rests on this (or on nothing): its popup shows.
     Tip(Option<Tip>),
+    /// Look at this entry of a menu (or at none), to see what it gives or takes.
+    Look(Option<usize>),
     /// Open the menu over the incense in this slot.
     OpenIncense(usize),
     CloseIncense,
