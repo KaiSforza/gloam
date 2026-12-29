@@ -4,7 +4,7 @@ use crate::app::{App, HISTORY_ROWS, Hit, HitRegion};
 use crate::theme::{self, bold, fg};
 use gloam_core::run::RunMode;
 use gloam_core::score::format_time;
-use gloam_middle::history::format_date;
+use gloam_middle::history::{deck_text, format_date};
 use gloam_middle::save::RunSummary;
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
@@ -159,27 +159,6 @@ fn draw_list(
         )),
         Rect::new(area.x, area.y + 2 + rows as u16, w, 1),
     );
-}
-
-/// "Cut ×5, Shroud ×4, Sting+": the deck as names with counts.
-fn deck_text(deck: &[(String, bool)]) -> String {
-    let mut counted: Vec<(String, usize)> = Vec::new();
-    for (name, up) in deck {
-        let label = if *up {
-            format!("{name}+")
-        } else {
-            name.clone()
-        };
-        match counted.iter_mut().find(|(l, _)| *l == label) {
-            Some((_, n)) => *n += 1,
-            None => counted.push((label, 1)),
-        }
-    }
-    counted
-        .into_iter()
-        .map(|(l, n)| if n > 1 { format!("{l} ×{n}") } else { l })
-        .collect::<Vec<_>>()
-        .join(", ")
 }
 
 fn draw_detail(f: &mut Frame, area: Rect, run: &RunSummary) {

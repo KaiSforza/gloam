@@ -104,5 +104,8 @@ pub fn format_date(secs: i64) -> String {
     )
 }
 
+mod detail;
+pub use detail::{RunDetail, deck_text, run_detail};
+
 #[cfg(test)]
 mod tests;
