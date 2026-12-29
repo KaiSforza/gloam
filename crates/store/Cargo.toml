@@ -1,0 +1,13 @@
+[package]
+name = "gloam-store"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "gloam_store"
+
+[dependencies]
+gloam-core = { path = "../core" }
+gloam-middle = { path = "../middle" }
+rusqlite = { workspace = true }
+serde_json = { workspace = true }

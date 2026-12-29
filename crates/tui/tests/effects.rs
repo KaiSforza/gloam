@@ -108,7 +108,7 @@ fn the_effects_of_a_scripted_game_are_what_the_old_queues_held() {
 #[test]
 fn the_sqlite_store_does_the_effects_like_the_memory_storage() {
     use gloam_middle::storage::{MemoryStorage, Storage, run_effects};
-    use gloam_tui::store::Store;
+    use gloam_store::Store;
     let mut sql = Store::open_in_memory().unwrap();
     let mut mem = MemoryStorage::new();
     let mut app = App::new("3JTR-5BWM".parse().unwrap());

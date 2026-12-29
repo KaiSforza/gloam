@@ -1,8 +1,8 @@
 use gloam_core::seed::Seed;
 use gloam_middle::storage::{Effect, Kept, run_effects_kept};
+use gloam_store::{self as store, Store};
 use gloam_tui::anim::AnimSpeed;
 use gloam_tui::app::App;
-use gloam_tui::store::{self, Store};
 use gloam_tui::view;
 use ratatui::crossterm::event::{self, DisableMouseCapture, EnableMouseCapture};
 use ratatui::crossterm::execute;

@@ -45,6 +45,7 @@
                 ./crates/core/Cargo.toml
                 ./crates/middle/Cargo.toml
                 ./crates/harness/Cargo.toml
+                ./crates/store/Cargo.toml
               ]
             );
           };

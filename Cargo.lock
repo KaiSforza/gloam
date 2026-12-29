@@ -487,8 +487,8 @@ version = "0.4.0"
 dependencies = [
  "gloam-core",
  "gloam-middle",
+ "gloam-store",
  "ratatui",
- "rusqlite",
  "serde",
  "serde_json",
 ]
@@ -520,6 +520,16 @@ version = "0.4.0"
 dependencies = [
  "gloam-core",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "gloam-store"
+version = "0.4.0"
+dependencies = [
+ "gloam-core",
+ "gloam-middle",
+ "rusqlite",
  "serde_json",
 ]
 

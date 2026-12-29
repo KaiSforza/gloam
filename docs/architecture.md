@@ -1,6 +1,6 @@
 # Architecture
 
-Four crates, each knowing only the ones below it:
+Five crates, each knowing only the ones below it:
 
 ```
 harness      gloam-play, Game, command parser, text for AI players
@@ -18,14 +18,15 @@ harness. The harness reaches it only through its optional feature `tui`.
 | --------- | --------------- | -------------------------------------------------------- |
 | `core`    | `gloam-core`    | The rules and the state of a run. Deterministic.         |
 | `middle`  | `gloam-middle`  | The game as a player drives it, and the words it says.   |
+| `store`   | `gloam-store`   | The SQLite database: `Storage` over `rusqlite`.          |
 | `tui`     | `gloam`         | What you see and touch: drawing, keys, mouse, animation. |
 | `harness` | `gloam-harness` | The game as text: `gloam-play`, for scripts and agents.  |
 
 `core` has no I/O and no presentation of its own: no art, icon or glyph. `middle` has
 no `ratatui`, `crossterm` or `rusqlite`, ever: a front end that is not a terminal (a
-window, a test, a script) uses it as it is. `tui` has the terminal, the animation clock
-and the SQLite database. `harness` depends on `core`, `middle`, `serde` and `serde_json`
-only, so a build of it has no terminal library in it.
+window, a test, a script) uses it as it is. `store` has the SQLite database. `tui` has the terminal and the
+animation clock. `harness` depends on `core`, `middle`, `serde` and `serde_json` only, so a
+build of it has no terminal library in it.
 
 **The rule: `tui` and a future `gui` hold no game logic.** They read input, draw,
 animate, lay out and keep their own settings; what a command means, what is refused and
@@ -85,7 +86,7 @@ takes it:
 - `trait Storage` (`middle/src/storage.rs`) is what a store offers: `record`,
   `save_run`, `load_run`, `clear_run`, `best`, `runs`, `count`.
 - `run_effects(&mut dyn Storage, effects)` carries them out. `MemoryStorage` is the
-  store for tests and scripts; `tui::store::Store` (SQLite) is the real one.
+  store for tests and scripts; `gloam_store::Store` (SQLite) is the real one.
 - `SavedRun`, `RunSummary` and `SAVE_VERSION` (`middle/src/save.rs`) are the save
   format. Old saves must keep loading: change them with care.
 
@@ -107,7 +108,7 @@ takes it:
 | Colours (a `Tone` to a colour)                 | `tui/src/theme.rs`                      |
 | Art: cards, enemies, characters, ancients      | `tui/src/art`                           |
 | Map, relic, incense, status and menu icons     | `tui/src/{art,icons*}`                  |
-| SQLite                                         | `tui/src/store.rs`                      |
+| SQLite                                         | `store/src/lib.rs`                      |
 | `gloam-play`: parser, `Game`, text, `Backend`  | `harness/src`                           |
 | The terminal's backend of the harness (keys)   | `harness/src/backend/tui.rs`            |
 

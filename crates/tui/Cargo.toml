@@ -15,6 +15,6 @@ path = "src/main.rs"
 gloam-core = { path = "../core" }
 gloam-middle = { path = "../middle" }
 ratatui = { workspace = true }
-rusqlite = { workspace = true }
+gloam-store = { path = "../store" }
 serde = { workspace = true }
 serde_json = { workspace = true }
