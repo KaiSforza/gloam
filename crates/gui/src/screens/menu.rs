@@ -298,20 +298,24 @@ fn row(ctx: &mut Ctx, e: &Entry, i: usize, at: Vec2, size: Vec2, lit: bool) {
     let big = size.y > 44.0;
     row.with_children(|p| {
         p.spawn(
-            txt(format!("{}  {}", i + 1, e.title))
-                .size(if big { 24.0 } else { 20.0 })
-                .bold()
-                .color(tone)
-                .left()
-                .at(
-                    -size.x / 2.0 + 18.0,
-                    if big && !e.detail.is_empty() {
-                        11.0
-                    } else {
-                        0.0
-                    },
-                )
-                .build(fonts),
+            txt(if i < 9 {
+                format!("{}  {}", i + 1, e.title)
+            } else {
+                e.title.clone()
+            })
+            .size(if big { 24.0 } else { 20.0 })
+            .bold()
+            .color(tone)
+            .left()
+            .at(
+                -size.x / 2.0 + 18.0,
+                if big && !e.detail.is_empty() {
+                    11.0
+                } else {
+                    0.0
+                },
+            )
+            .build(fonts),
         );
         let detail = e
             .why_not
