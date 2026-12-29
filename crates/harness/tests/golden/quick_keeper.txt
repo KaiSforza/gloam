@@ -2472,6 +2472,8 @@ Do: choose N, deck, relics
 Do: choose N, deck, relics
 > choose 1
 == ActComplete  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 7/85 · 20 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+Act 1 complete
+The guardian falls. The path descends further.
  1. Onward — Descend to the next act.
 Do: choose N, deck, relics
 > relics
@@ -2482,6 +2484,8 @@ Do: choose N, deck, relics
   Heartwood: Upon pickup, gain 7 max HP.
   Quiet Bell: When your discard pile is reshuffled, gain 4 Block.
 == ActComplete  The Keeper · seed 5MNP-2XYZ · act 1 floor 8 · HP 7/85 · 20 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
+Act 1 complete
+The guardian falls. The path descends further.
  1. Onward — Descend to the next act.
 Do: choose N, deck, relics
 > choose 1

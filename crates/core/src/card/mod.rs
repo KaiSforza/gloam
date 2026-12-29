@@ -642,10 +642,20 @@ impl CardDef {
     /// What the card's first attack does to `target`: (damage per hit
     /// with statuses applied, printed damage, number of hits).
     pub fn damage_preview(&self, player: &Statuses, target: &Statuses) -> Option<(i32, i32, u32)> {
+        // Power is spent by the next Attack, and adds to every hit of it.
+        let power = if self.kind == CardKind::Attack {
+            player.get(Status::Power)
+        } else {
+            0
+        };
         self.effects.iter().find_map(|e| match *e {
             Effect::Damage { amount, hits } => {
                 let spore = target.get(Status::Spore);
-                Some((calc_attack(amount + spore, player, target), amount, hits))
+                Some((
+                    calc_attack(amount + power + spore, player, target),
+                    amount,
+                    hits,
+                ))
             }
             Effect::DamageFromStatus {
                 status,
@@ -653,7 +663,7 @@ impl CardDef {
                 base,
             } => {
                 let base = target.get(status) * multiplier + base;
-                Some((calc_attack(base, player, target), base, 1))
+                Some((calc_attack(base + power, player, target), base, 1))
             }
             _ => None,
         })

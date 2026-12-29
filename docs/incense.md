@@ -26,7 +26,7 @@ Using an incense costs no energy and no card.
 | Mantle Incense   | Burn: choose 1 of 3 Skills to add to your hand this combat.  | 70    |
 | Sigil Incense    | Burn: choose 1 of 3 Powers to add to your hand this combat.  | 70    |
 | Kindred Incense  | Burn: you and Mush each heal 8. The Witch's only.            | 45    |
-| Wildfire Incense | Burn: 14 damage to ALL enemies, 7 to allies. The Keeper's.   | 60    |
+| Wildfire Incense | Burn: 14 damage to ALL enemies, 7 to you (and Mush). Keeper's.| 60    |
 | Needle Incense   | Throw: deal 20 damage to an enemy.                           | 55    |
 | Venom Incense    | Throw: apply 10 Poison to an enemy. The Haunter's only.      | 55    |
 | Hex Incense      | Throw: apply 3 Weak and 3 Vulnerable to an enemy.            | 50    |

@@ -85,6 +85,11 @@ pub fn view(session: &Session, result: impl FnOnce() -> String) -> String {
             }
             out.extend(entry_text(session));
         }
+        Screen::ActComplete => {
+            out.push(format!("Act {} complete", session.run.act));
+            out.push("The guardian falls. The path descends further.".to_string());
+            out.extend(entry_text(session));
+        }
         _ => out.extend(entry_text(session)),
     }
     out.join("\n")

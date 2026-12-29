@@ -811,6 +811,24 @@ fn damage_preview() {
 }
 
 #[test]
+fn an_attacks_preview_counts_the_power_it_will_spend() {
+    let mut me = Statuses::default();
+    me.add(Status::Power, 4);
+    let target = Statuses::default();
+    // Every hit of an Attack gets the Power (Whetstone Chip), and the printed number does not.
+    assert_eq!(
+        CardId::Cut.def().damage_preview(&me, &target),
+        Some((10, 6, 1))
+    );
+    assert_eq!(
+        CardId::Flurry.def().damage_preview(&me, &target),
+        Some((7, 3, 3))
+    );
+    // A Skill is not an Attack: it would not spend the Power, and it has no damage to show.
+    assert_eq!(CardId::Shroud.def().damage_preview(&me, &target), None);
+}
+
+#[test]
 fn wither_previews_twice_the_targets_poison() {
     let wither = CardId::Wither.def();
     let me = Statuses::default();
