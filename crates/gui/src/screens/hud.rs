@@ -3,13 +3,13 @@
 
 use super::Ctx;
 use crate::theme::{self, Rgb};
-use crate::ui::{Click, Reach, panel, txt};
+use crate::ui::{Click, Drawn, Hover, Reach, panel, txt};
 use bevy::prelude::*;
 use gloam_core::combat::Phase;
 use gloam_core::map::NodeKind;
 use gloam_core::run::RunMode;
 use gloam_middle::command::{CombatCommand, Command};
-use gloam_middle::session::Screen;
+use gloam_middle::session::{Screen, Tip};
 
 /// The centre line of the bar, and how tall it is.
 pub const Y: f32 = 340.0;
@@ -47,8 +47,13 @@ pub fn draw(ctx: &mut Ctx) {
             panel(size, theme::PANEL, edge, 14.0, Vec3::new(x, Y, 2.0)),
             Reach(size / 2.0),
         ));
-        if held.is_some() && picking {
-            e.insert(Click(Command::Combat(CombatCommand::PickIncense(slot))));
+        if held.is_some() {
+            e.insert(Hover(Command::Tip(Some(Tip::Incense(slot)))));
+            e.insert(Click(if picking {
+                Command::Combat(CombatCommand::PickIncense(slot))
+            } else {
+                Command::OpenIncense(slot)
+            }));
         }
         let fonts = ctx.fonts;
         e.with_children(|p| {
@@ -96,13 +101,16 @@ pub fn draw(ctx: &mut Ctx) {
     );
     for (i, r) in run.relics.iter().enumerate() {
         let c: Rgb = theme::ACCENT;
-        ctx.text(
-            txt(r.name().chars().next().unwrap_or('?').to_string())
-                .size(20.0)
-                .bold()
-                .color(c),
-            Vec2::new(300.0 + 26.0 * i as f32, Y),
-        );
+        let at = Vec2::new(300.0 + 26.0 * i as f32, Y);
+        let mark = r.name().chars().next().unwrap_or('?').to_string();
+        ctx.text(txt(mark).size(20.0).bold().color(c), at);
+        ctx.commands.spawn((
+            Drawn,
+            Transform::from_translation(at.extend(2.0)),
+            Visibility::default(),
+            Reach(Vec2::new(13.0, 15.0)),
+            Hover(Command::Tip(Some(Tip::Relic(i)))),
+        ));
     }
 
     // The deck, and the settings at the right edge.

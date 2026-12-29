@@ -2,7 +2,7 @@
 //! the pointer's state.
 
 use bevy::prelude::*;
-use gloam_middle::command::Command;
+use gloam_middle::command::{CombatCommand, Command};
 use gloam_middle::event::GameEvent;
 use gloam_middle::session::Session;
 use gloam_middle::storage::{Effect, Kept, run_effects_kept};
@@ -42,6 +42,20 @@ pub struct Saves {
 /// Do a command, as a player's click would: the game does it, the run is scored and saved
 /// as it should be, and what happened is kept for the animations.
 pub fn run(game: &mut Game, happened: &mut Happened, cmd: Command) {
+    // A notice is read until the player does something else; pointing at things is not.
+    let only_looking = matches!(
+        cmd,
+        Command::Tip(_)
+            | Command::PeekRoom(_)
+            | Command::Combat(
+                CombatCommand::HoverCard(_)
+                    | CombatCommand::HoverAway
+                    | CombatCommand::HoverOffer(_)
+            )
+    );
+    if !only_looking {
+        game.0.notice = None;
+    }
     let events = game.0.apply(cmd);
     game.0.after_input();
     happened.0.extend(events);

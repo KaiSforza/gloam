@@ -15,7 +15,7 @@ use bevy_vello::VelloPlugin;
 use gloam_core::character::Character;
 use gloam_core::seed::Seed;
 use gloam_middle::command::{CombatCommand, Command};
-use gloam_middle::session::Session;
+use gloam_middle::session::{Session, Tip};
 use gloam_middle::storage::Kept;
 use gloam_store::Store;
 use std::sync::Mutex;
@@ -75,6 +75,15 @@ fn main() {
             "Begin" => Command::Begin,
             "Continue" => Command::Continue,
             "OpenSettings" => Command::OpenSettings,
+            "TipEnemy" => Command::Tip(Some(Tip::Enemy(n))),
+            "TipPlayer" => Command::Tip(Some(Tip::Player)),
+            "TipRelic" => Command::Tip(Some(Tip::Relic(n))),
+            "TipEnergy" => Command::Tip(Some(Tip::Energy)),
+            "OpenIncense" => Command::OpenIncense(n),
+            "Play" => Command::Combat(CombatCommand::Play(n)),
+            "Select" => Command::Combat(CombatCommand::Select(n)),
+            "EndTurn" => Command::Combat(CombatCommand::EndTurn),
+            "Leave" => Command::LeaveFight,
             "OpenLibrary" => Command::OpenLibrary,
             "OpenHistory" => Command::OpenHistory,
             "Choose" => {

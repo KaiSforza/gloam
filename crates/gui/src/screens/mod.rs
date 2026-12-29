@@ -8,17 +8,18 @@ mod hud;
 mod map;
 mod menu;
 mod new_run;
+mod popup;
 mod settings;
 mod title;
 
 use crate::app::{Game, Pointer};
 use crate::theme::{self, Rgb};
-use crate::ui::{Click, Drawn, Fonts, Reach, Txt, panel, picture, txt};
+use crate::ui::{Click, Drawn, Fonts, Hover, Reach, Txt, panel, picture, txt};
 use bevy::ecs::system::EntityCommands;
 use bevy::prelude::*;
 use bevy_vello::prelude::*;
 use gloam_middle::command::Command;
-use gloam_middle::session::{Mode, Screen, Session};
+use gloam_middle::session::{Mode, Screen, Session, Tip};
 
 /// What a card shows.
 pub struct Face {
@@ -66,7 +67,7 @@ impl Ctx<'_, '_, '_> {
         size: Vec2,
         edge: Rgb,
         cmd: Option<Command>,
-    ) {
+    ) -> Entity {
         let fonts = self.fonts;
         let mut e = self.commands.spawn((
             panel(
@@ -97,6 +98,21 @@ impl Ctx<'_, '_, '_> {
                 );
             }
         });
+        e.id()
+    }
+
+    /// A button that also says what it is when the pointer rests on it.
+    pub fn button_tip(
+        &mut self,
+        label: &str,
+        (at, size, edge): (Vec2, Vec2, Rgb),
+        cmd: Option<Command>,
+        tip: Tip,
+    ) {
+        let id = self.row(label, "", at, size, edge, cmd);
+        self.commands
+            .entity(id)
+            .insert(Hover(Command::Tip(Some(tip))));
     }
 
     /// A card face at `at` (its z is the layer), `scale` times its own size. The caller
@@ -203,7 +219,7 @@ pub fn draw(
         return;
     }
     old.iter().for_each(|e| commands.entity(e).despawn());
-    pointer.away = None;
+    pointer.away = Some(Command::Tip(None));
     pointer.back = None;
     pointer.keys.clear();
     let mut ctx = Ctx {
@@ -235,6 +251,12 @@ pub fn draw(
         | Screen::QuickShop
         | Screen::Event
         | Screen::ActComplete => menu::draw(&mut ctx),
+    }
+    popup::tip(&mut ctx);
+    popup::incense_menu(&mut ctx);
+    if let Some(n) = &ctx.session.notice {
+        let line = txt(n.clone()).size(20.0).color(theme::BAD);
+        ctx.text(line, Vec2::new(0.0, 312.0));
     }
     if ctx.session.options.open {
         settings::draw(&mut ctx);

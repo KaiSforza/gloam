@@ -10,6 +10,8 @@ use gloam_core::combat::Phase;
 use gloam_middle::combat_session::{PromptKind, damage_through_block};
 use gloam_middle::command::{CombatCommand, Command};
 use gloam_middle::play_text::{card_rules, enemy_intent_text, plain, statuses_text, takes_text};
+use gloam_middle::session::Tip;
+use gloam_middle::text::PileKind;
 use gloam_middle::text::{enemy_label, fight_banner};
 
 const CARD_W: f32 = 240.0;
@@ -107,6 +109,7 @@ pub fn draw(ctx: &mut Ctx) {
             picture(ctx.assets, "enemy.svg", Vec3::new(x, 100.0, 10.0), scale),
             Reach(Vec2::new(100.0, 100.0) * scale),
         ));
+        enemy.insert(Hover(Command::Tip(Some(Tip::Enemy(i)))));
         if aiming {
             enemy.insert(Click(Command::Combat(CombatCommand::AimAndConfirm(i))));
         }
@@ -122,16 +125,16 @@ pub fn draw(ctx: &mut Ctx) {
                 txt(enemy_label(c, i))
                     .size(24.0)
                     .bold()
-                    .wrap(240.0)
-                    .at(0.0, 130.0)
+                    .wrap(300.0)
+                    .at(0.0, 140.0)
                     .build(fonts),
             );
             p.spawn(
                 txt(enemy_intent_text(c, i, e).replace(" \u{b7} ", ", "))
-                    .size(19.0)
+                    .size(16.0)
                     .color(intent_color)
-                    .wrap(240.0)
-                    .at(0.0, 102.0)
+                    .wrap(300.0)
+                    .at(0.0, 103.0)
                     .build(fonts),
             );
         });
@@ -151,7 +154,7 @@ pub fn draw(ctx: &mut Ctx) {
             txt(format!("HP {}/{}", e.hp, e.max_hp))
                 .size(18.0)
                 .color(theme::HP),
-            Vec2::new(x, -60.0),
+            Vec2::new(if preview.is_some() { x - 55.0 } else { x }, -60.0),
         );
         let statuses = statuses_text(&e.statuses);
         if !statuses.trim().is_empty() {
@@ -167,17 +170,16 @@ pub fn draw(ctx: &mut Ctx) {
             };
             ctx.text(
                 txt(takes_text(shown, hits)).size(20.0).bold().color(color),
-                Vec2::new(x, -108.0),
+                Vec2::new(x + 60.0, -60.0),
             );
         }
     }
 
     // You, on the left, with your health and the Energy to spend.
-    ctx.commands.spawn(picture(
-        ctx.assets,
-        "player.svg",
-        Vec3::new(-360.0, 90.0, 10.0),
-        1.1,
+    ctx.commands.spawn((
+        picture(ctx.assets, "player.svg", Vec3::new(-360.0, 90.0, 10.0), 1.1),
+        Reach(Vec2::new(70.0, 100.0)),
+        Hover(Command::Tip(Some(Tip::Player))),
     ));
     bar(
         ctx,
@@ -201,6 +203,13 @@ pub fn draw(ctx: &mut Ctx) {
         );
     }
     if let Some(mush) = c.mush() {
+        ctx.commands.spawn((
+            Drawn,
+            Transform::from_xyz(-240.0, 40.0, 12.0),
+            Visibility::default(),
+            Reach(Vec2::new(80.0, 20.0)),
+            Hover(Command::Tip(Some(Tip::Mush))),
+        ));
         ctx.text(
             txt(format!("Mush {}/{}", mush.hp, mush.max_hp))
                 .size(20.0)
@@ -213,11 +222,10 @@ pub fn draw(ctx: &mut Ctx) {
     // The Energy, the draw pile at the left; End turn, the discard and exhaust piles at the
     // right.
     ctx.commands
-        .spawn(picture(
-            ctx.assets,
-            "orb.svg",
-            Vec3::new(-565.0, 60.0, 10.0),
-            1.0,
+        .spawn((
+            picture(ctx.assets, "orb.svg", Vec3::new(-565.0, 60.0, 10.0), 1.0),
+            Reach(Vec2::splat(45.0)),
+            Hover(Command::Tip(Some(Tip::Energy))),
         ))
         .with_children(|p| {
             p.spawn(
@@ -227,36 +235,33 @@ pub fn draw(ctx: &mut Ctx) {
             );
         });
     let pile = Vec2::new(150.0, 40.0);
-    ctx.button(
+    ctx.button_tip(
         &format!("Draw {}", c.draw.len()),
-        Vec2::new(-545.0, -20.0),
-        pile,
-        theme::DIM,
-        None::<Command>,
+        (Vec2::new(-545.0, -20.0), pile, theme::DIM),
+        None,
+        Tip::Pile(PileKind::Draw),
     );
-    ctx.button(
+    ctx.button_tip(
         &format!("Discard {}", c.discard.len()),
-        Vec2::new(545.0, -35.0),
-        pile,
-        theme::DIM,
-        None::<Command>,
+        (Vec2::new(545.0, -35.0), pile, theme::DIM),
+        None,
+        Tip::Pile(PileKind::Discard),
     );
     if !c.exhaust.is_empty() {
-        ctx.button(
+        ctx.button_tip(
             &format!("Exhaust {}", c.exhaust.len()),
-            Vec2::new(545.0, -83.0),
-            pile,
-            theme::STATUS,
-            None::<Command>,
+            (Vec2::new(545.0, -83.0), pile, theme::STATUS),
+            None,
+            Tip::Pile(PileKind::Exhaust),
         );
     }
     let can_end = c.phase == Phase::PlayerTurn;
-    ctx.button(
+    let end_edge = if can_end { theme::ACCENT } else { theme::DIM };
+    ctx.button_tip(
         "End turn",
-        Vec2::new(545.0, 20.0),
-        Vec2::new(170.0, 56.0),
-        if can_end { theme::ACCENT } else { theme::DIM },
+        (Vec2::new(545.0, 20.0), Vec2::new(170.0, 56.0), end_edge),
         Some(Command::Combat(CombatCommand::EndTurn)),
+        Tip::EndTurn,
     );
 
     // The hand. The card the pointer is on is lifted and shown whole.
