@@ -45,6 +45,7 @@ pub struct Txt {
     bold: bool,
     width: Option<f32>,
     at: Vec2,
+    left: bool,
 }
 
 pub fn txt(value: impl Into<String>) -> Txt {
@@ -55,6 +56,7 @@ pub fn txt(value: impl Into<String>) -> Txt {
         bold: false,
         width: None,
         at: Vec2::ZERO,
+        left: false,
     }
 }
 
@@ -77,6 +79,12 @@ impl Txt {
     /// Wrap at this width.
     pub fn wrap(mut self, width: f32) -> Txt {
         self.width = Some(width);
+        self
+    }
+
+    /// Start here and run to the right, instead of being centred on it.
+    pub fn left(mut self) -> Txt {
+        self.left = true;
         self
     }
 
@@ -104,7 +112,11 @@ impl Txt {
                 max_advance: self.width,
                 text_align: VelloTextAlign::Start,
             },
-            VelloTextAnchor::Center,
+            if self.left {
+                VelloTextAnchor::Left
+            } else {
+                VelloTextAnchor::Center
+            },
             Transform::from_xyz(self.at.x, self.at.y, 1.0),
         )
     }

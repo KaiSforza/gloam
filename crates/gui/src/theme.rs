@@ -29,6 +29,7 @@ pub const UNCOMMON: Rgb = [96, 164, 240];
 
 /// The page behind everything, and the colors of panels on it.
 pub const PAGE: Rgb = [15, 13, 20];
+pub const PANEL: Rgb = [23, 21, 28];
 pub const PANEL_LIT: Rgb = [42, 33, 64];
 
 pub fn tone(tone: Tone) -> Rgb {

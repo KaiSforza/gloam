@@ -26,6 +26,8 @@ pub struct Pointer {
     pub away: Option<Command>,
     /// Esc and the right button.
     pub back: Option<Command>,
+    /// Keys, and what each does on the screen drawn.
+    pub keys: Vec<(KeyCode, Command)>,
 }
 
 /// Where saves and history are kept. Without a store the game runs and keeps nothing.

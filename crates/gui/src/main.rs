@@ -30,10 +30,19 @@ fn main() {
         .unwrap_or_else(Seed::random);
     let mut session = Session::new(seed);
 
-    // Saves and history. If they can't be kept the game still runs.
-    let store = match gloam_store::db_path(None, |k| std::env::var_os(k)) {
-        Ok(path) => Store::open(path).ok(),
-        Err(_) => None,
+    // Saves and history. If they can't be kept the game still runs. The ways of looking at a
+    // screen without clicking there (GLOAM_SEED, GLOAM_SHOT, GLOAM_DO) keep nothing on disk
+    // and read nothing from it, unless GLOAM_KEEP is set.
+    let looking = ["GLOAM_SEED", "GLOAM_SHOT", "GLOAM_DO"]
+        .iter()
+        .any(|k| std::env::var_os(k).is_some());
+    let store = if looking && std::env::var_os("GLOAM_KEEP").is_none() {
+        Store::open_in_memory().ok()
+    } else {
+        match gloam_store::db_path(None, |k| std::env::var_os(k)) {
+            Ok(path) => Store::open(path).ok(),
+            Err(_) => None,
+        }
     };
     if let Some(store) = &store {
         session.load(store);
@@ -48,6 +57,32 @@ fn main() {
         {
             session.enter_node_numbered(n);
         }
+    }
+
+    // GLOAM_DO=a,b,c does these commands first, as a click would: StartRun, QuickPlay,
+    // PickCharacter:n, EditSeed, Begin, Continue, OpenLibrary, OpenHistory, Choose:n (the nth
+    // choice of the screen).
+    for word in std::env::var("GLOAM_DO").unwrap_or_default().split(',') {
+        let (name, n) = match word.split_once(':') {
+            Some((name, n)) => (name, n.parse::<usize>().unwrap_or(0)),
+            None => (word, 0),
+        };
+        let cmd = match name {
+            "StartRun" => Command::StartRun,
+            "QuickPlay" => Command::QuickPlay,
+            "PickCharacter" => Command::PickCharacter(n),
+            "EditSeed" => Command::EditSeed,
+            "Begin" => Command::Begin,
+            "Continue" => Command::Continue,
+            "OpenLibrary" => Command::OpenLibrary,
+            "OpenHistory" => Command::OpenHistory,
+            "Choose" => {
+                session.choose_numbered(n);
+                continue;
+            }
+            _ => continue,
+        };
+        session.apply(cmd);
     }
 
     App::new()
@@ -69,7 +104,10 @@ fn main() {
         .init_resource::<Pointer>()
         .insert_resource(ClearColor(theme::bevy(theme::PAGE)))
         .add_systems(Startup, setup)
-        .add_systems(Update, (input::point, screens::draw).chain())
+        .add_systems(
+            Update,
+            (input::type_seed, input::point, screens::draw).chain(),
+        )
         .add_systems(Update, app::keep)
         .add_systems(Update, screenshot_and_quit)
         .run();

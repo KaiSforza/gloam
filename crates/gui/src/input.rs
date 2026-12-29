@@ -5,7 +5,9 @@
 
 use crate::app::{Game, Happened, Pointer, run};
 use crate::ui::{Click, Hover, Reach};
+use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::prelude::*;
+use gloam_middle::command::Command;
 
 // A system takes what it reads as parameters, and there are many of them.
 #[allow(clippy::too_many_arguments)]
@@ -23,6 +25,11 @@ pub fn point(
         && let Some(cmd) = pointer.back
     {
         run(&mut game, &mut happened, cmd);
+    }
+    for &(key, cmd) in &pointer.keys.clone() {
+        if keys.just_pressed(key) {
+            run(&mut game, &mut happened, cmd);
+        }
     }
     let Ok(window) = windows.single() else {
         return;
@@ -58,5 +65,29 @@ pub fn point(
         && let Some((_, _, Some(click), _)) = over
     {
         run(&mut game, &mut happened, click.0);
+    }
+}
+
+/// Typing into the seed field: characters go into it, Backspace takes one out, Enter sets it.
+/// (Esc gives up, as the screen's back key.)
+pub fn type_seed(
+    mut typed: MessageReader<KeyboardInput>,
+    mut game: ResMut<Game>,
+    mut happened: ResMut<Happened>,
+) {
+    let editing = game.0.menu.editing.is_some();
+    for key in typed.read() {
+        if !editing || !key.state.is_pressed() {
+            continue;
+        }
+        let cmd = match &key.logical_key {
+            Key::Character(s) => s.chars().next().map(Command::SeedChar),
+            Key::Backspace => Some(Command::SeedBackspace),
+            Key::Enter => Some(Command::CommitSeed),
+            _ => None,
+        };
+        if let Some(cmd) = cmd {
+            run(&mut game, &mut happened, cmd);
+        }
     }
 }
