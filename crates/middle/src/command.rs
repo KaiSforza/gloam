@@ -46,6 +46,8 @@ pub enum Command {
     /// Record the won run and go back to the main menu.
     FinishRun,
     Quit,
+    /// Leave the game from inside a run: a win on the victory screen is kept.
+    QuitGame,
     /// Quick Play: select or deselect a card of the pool.
     PoolToggle(usize),
     /// Quick Play: take the selected cards (0 to 3) and set out.

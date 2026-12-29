@@ -19,6 +19,10 @@ impl Session {
                 self.quit = true;
                 Some(Vec::new())
             }
+            Command::QuitGame => {
+                self.quit_game();
+                Some(Vec::new())
+            }
             Command::StartRun | Command::QuickPlay => {
                 self.menu.quick = cmd == Command::QuickPlay;
                 // A saved run would be lost: make sure.
