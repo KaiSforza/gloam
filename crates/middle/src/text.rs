@@ -307,9 +307,18 @@ pub fn describe(kinds: &[EnemyKind], event: &Event) -> Option<String> {
             (Some(before), Some(after)) if after.max_hp > before.max_hp => {
                 format!("Mush grows to {}/{} HP.", after.hp, after.max_hp)
             }
-            (Some(before), Some(after)) if after.hp != before.hp => {
-                format!("Mush: {:+} HP.", after.hp - before.hp)
-            }
+            (Some(before), Some(after)) if after.hp < before.hp => format!(
+                "Mush takes {} damage ({}/{} HP left).",
+                before.hp - after.hp,
+                after.hp,
+                after.max_hp
+            ),
+            (Some(before), Some(after)) if after.hp != before.hp => format!(
+                "Mush heals {} ({}/{} HP).",
+                after.hp - before.hp,
+                after.hp,
+                after.max_hp
+            ),
             _ => return None,
         },
         Event::MushAttacked { enemy } => format!("Mush strikes {}.", label_in(kinds, *enemy)),

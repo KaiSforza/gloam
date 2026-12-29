@@ -1164,11 +1164,11 @@ Do: play H [T], end
   You take 0 damage (5 blocked).
   Sporeling B uses Nibble.
   You take 0 damage (2 blocked).
-  Mush: -1 HP.
+  Mush takes 1 damage (9/10 HP left).
   -- Turn 4 --
   Tin Terrarium glows.
   Mush grows to 10/11 HP.
-  Mush: +1 HP.
+  Mush heals 1 (11/11 HP).
   Cork Waterer glows.
 == Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 9 gold · 14 cards · relics: Tin Terrarium, Orrin's Taper, Cork Waterer · incense: [- | - | -]
 Spore Garden (turn 4)
@@ -1246,17 +1246,17 @@ Do: play H [T], end
   You take 0 damage (6 blocked).
   Spore Cluster uses Burst.
   You take 0 damage (1 blocked).
-  Mush: -4 HP.
+  Mush takes 4 damage (7/11 HP left).
   Hedge of Gills stirs.
   Spore Cluster: +2 Spore.
   Sporeling B uses Nibble.
-  Mush: -3 HP.
+  Mush takes 3 damage (4/11 HP left).
   Hedge of Gills stirs.
   Sporeling B: +2 Spore.
   -- Turn 5 --
   Tin Terrarium glows.
   Mush grows to 5/12 HP.
-  Mush: +3 HP.
+  Mush heals 3 (8/12 HP).
   Cork Waterer glows.
 == Combat  The Witch · seed 4NP5-QR6S · act 1 floor 6 · HP 64/64 · 9 gold · 14 cards · relics: Tin Terrarium, Orrin's Taper, Cork Waterer · incense: [- | - | -]
 Spore Garden (turn 5)

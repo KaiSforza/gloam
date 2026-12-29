@@ -97,7 +97,7 @@ Do: play H [T], end
   You discard Stem.
   You discard Stem.
   Mire Leech A uses Latch.
-  Mush: -2 HP.
+  Mush takes 2 damage (1/3 HP left).
   You: +1 Weak.
   Mire Leech B uses Bite.
   Mush is gone.
@@ -158,7 +158,7 @@ Do: play H [T], end
   You discard Mush Jab.
   You discard Stem.
   Mire Leech A uses Latch.
-  Mush: -2 HP.
+  Mush takes 2 damage (1/3 HP left).
   You: +1 Weak.
   Mire Leech B uses Bite.
   Mush is gone.
@@ -280,7 +280,7 @@ Do: play H [T], end
   You discard Cap.
   You discard Cap.
   Mire Leech A uses Latch.
-  Mush: -2 HP.
+  Mush takes 2 damage (1/3 HP left).
   You: +1 Weak.
   Mire Leech B uses Bite.
   Mush is gone.
@@ -370,7 +370,7 @@ Do: play H [T], end
   You discard Cap.
   You discard Spore Shot.
   Mire Leech A uses Latch.
-  Mush: -2 HP.
+  Mush takes 2 damage (1/3 HP left).
   You: +1 Weak.
   Mire Leech B uses Bite.
   Mush is gone.
