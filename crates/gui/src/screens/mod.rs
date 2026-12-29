@@ -4,6 +4,7 @@
 //! does not compile here until it has a place.
 
 mod combat;
+mod map;
 mod menu;
 mod new_run;
 mod settings;
@@ -154,6 +155,7 @@ pub fn draw(
         Screen::Title => title::draw(&mut ctx),
         Screen::NewRun => new_run::draw(&mut ctx),
         Screen::Combat => combat::draw(&mut ctx),
+        Screen::Map => map::draw(&mut ctx),
         // Until each has a screen of its own, every other screen is its list of choices.
         Screen::Library
         | Screen::History
@@ -166,8 +168,7 @@ pub fn draw(
         | Screen::Shop
         | Screen::QuickShop
         | Screen::Event
-        | Screen::ActComplete
-        | Screen::Map => menu::draw(&mut ctx),
+        | Screen::ActComplete => menu::draw(&mut ctx),
     }
     if ctx.session.options.open {
         settings::draw(&mut ctx);
