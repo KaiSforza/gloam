@@ -156,7 +156,7 @@ fn draw_screen(app: &mut App, f: &mut Frame) {
     }
 
     draw_notice(f, body, app);
-    match app.overlay {
+    match app.session.viewer.open {
         Some(crate::app::Overlay::Map) => map::draw_overlay(f, body, app),
         Some(crate::app::Overlay::Log) => overlay::draw_log(f, body, app),
         Some(which) => overlay::draw(f, body, app, which),
@@ -196,21 +196,13 @@ fn draw_confirm(f: &mut Frame, area: Rect, app: &mut App) {
         .title(Line::styled(" Quit? ", bold(theme::TEXT)));
     let inner = block.inner(r);
     f.render_widget(block, r);
+    let q = app.session.quit_dialog();
     f.render_widget(
         Paragraph::new(vec![
             Line::raw(""),
-            Line::styled("Leave Gloam?", bold(theme::TEXT)),
-            Line::styled(
-                format!(
-                    "Your run is saved (seed {}); Continue resumes it.",
-                    app.session.run.seed
-                ),
-                fg(theme::DIM),
-            ),
-            Line::styled(
-                "Menu abandons it, and its save, for the main menu.",
-                fg(theme::DIM),
-            ),
+            Line::styled(q.question, bold(theme::TEXT)),
+            Line::styled(q.saved, fg(theme::DIM)),
+            Line::styled(q.menu, fg(theme::DIM)),
         ])
         .centered(),
         Rect::new(inner.x, inner.y, inner.width, inner.height.min(4)),
@@ -377,7 +369,7 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
     let map = format!(" {} Map ", icons::MAP);
     let map_w = map.chars().count() as u16;
     let map_rect = Rect::new(deck_rect.x.saturating_sub(map_w + 1), area.y, map_w, 1);
-    let map_style = if app.overlay == Some(crate::app::Overlay::Map) {
+    let map_style = if app.session.viewer.open == Some(crate::app::Overlay::Map) {
         Style::new().fg(Color::Black).bg(theme::SELECT)
     } else {
         fg(theme::TEXT)
@@ -388,7 +380,7 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
         let log = format!(" {} Log ", icons::LOG);
         let log_w = log.chars().count() as u16;
         let log_rect = Rect::new(map_rect.x.saturating_sub(log_w + 1), area.y, log_w, 1);
-        let log_style = if app.overlay == Some(crate::app::Overlay::Log) {
+        let log_style = if app.session.viewer.open == Some(crate::app::Overlay::Log) {
             Style::new().fg(Color::Black).bg(theme::SELECT)
         } else {
             fg(theme::TEXT)

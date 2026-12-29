@@ -6,6 +6,7 @@ use crate::theme::{self, bold, fg};
 use crate::view::grid::{self, Item, button};
 use crate::widgets::wrap_text;
 use gloam_core::card::CardRef;
+use gloam_middle::tone::Tone;
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::text::Line;
@@ -16,7 +17,7 @@ const PILES: [&str; 3] = ["Draw pile", "Discard pile", "Exhausted"];
 
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
     f.render_widget(Clear, area);
-    let preview = app.show_upgrades;
+    let preview = app.session.viewer.upgrades;
     let title = match which {
         Overlay::Deck | Overlay::Map | Overlay::Log => {
             format!(" Your deck ({}) ", app.session.run.deck.len())
@@ -43,7 +44,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
                 f,
                 rect,
                 &format!("{name} ({})", piles[i].len()),
-                i == app.overlay_tab,
+                i == app.session.viewer.tab,
             );
             app.hits.push(HitRegion {
                 rect,
@@ -52,8 +53,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
         }
     }
     if which == Overlay::Deck {
-        let view = app.deck_view;
-        let labels: Vec<(String, bool)> = (0..3).map(|i| view.label(i)).collect();
+        let labels = app.session.viewer_labels();
         grid::view_chips(f, inner.x + 1, inner.y, &labels, &mut app.hits);
     }
     let back = Rect::new(inner.right().saturating_sub(16), inner.y, 15, 3);
@@ -64,7 +64,8 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
     });
 
     let items: Vec<Item> = app
-        .overlay_items()
+        .session
+        .viewer_cards()
         .into_iter()
         .map(|(card, cost)| Item {
             card,
@@ -143,13 +144,11 @@ pub fn draw_log(f: &mut Frame, area: Rect, app: &mut App) {
     );
     let width = text.width.max(10) as usize;
     let mut rows: Vec<(String, ratatui::style::Color)> = Vec::new();
-    for entry in app.session.combat.iter().flat_map(|ui| ui.log.iter()) {
-        let color = if entry.starts_with('!') {
-            theme::BAD
-        } else if entry.starts_with("--") {
-            theme::ACCENT
-        } else {
-            theme::TEXT
+    for (entry, tone) in &app.session.log_lines() {
+        let color = match tone {
+            Tone::Bad => theme::BAD,
+            Tone::Select => theme::ACCENT,
+            _ => theme::TEXT,
         };
         for (i, l) in wrap_text(entry, width.saturating_sub(2))
             .into_iter()
@@ -160,8 +159,9 @@ pub fn draw_log(f: &mut Frame, area: Rect, app: &mut App) {
     }
     let visible = text.height as usize;
     let max_scroll = rows.len().saturating_sub(visible);
-    app.log_scroll = app.log_scroll.min(max_scroll);
-    let end = rows.len() - app.log_scroll;
+    app.session.viewer.scroll = app.session.viewer.scroll.min(max_scroll);
+    let scroll = app.session.viewer.scroll;
+    let end = rows.len() - scroll;
     let start = end.saturating_sub(visible);
     let lines: Vec<Line<'static>> = rows[start..end]
         .iter()
@@ -169,7 +169,7 @@ pub fn draw_log(f: &mut Frame, area: Rect, app: &mut App) {
         .collect();
     f.render_widget(ratatui::widgets::Paragraph::new(lines), text);
 
-    let mut bar = ScrollbarState::new(max_scroll).position(max_scroll - app.log_scroll);
+    let mut bar = ScrollbarState::new(max_scroll).position(max_scroll - scroll);
     f.render_stateful_widget(
         Scrollbar::new(ScrollbarOrientation::VerticalRight),
         Rect::new(text.right() + 1, text.y, 1, text.height),

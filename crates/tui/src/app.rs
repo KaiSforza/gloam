@@ -4,20 +4,17 @@
 use crate::anim::{Anchor, Anchors, Anim, AnimSpeed, SchedCtx};
 use crate::theme;
 use crate::upgrade::UpgradePop;
-use gloam_core::card::{CardId, CardRef};
+use gloam_core::card::CardRef;
 use gloam_core::enemy::EnemyKind;
 use gloam_core::incense::{IncenseId, SLOTS};
 use gloam_core::relic::RelicId;
 use gloam_core::score::Score;
 use gloam_core::seed::Seed;
-use gloam_middle::cards::{CardView, show_upgraded};
 use gloam_middle::command::{CombatCommand, Command};
 use gloam_middle::event::{ClaimKind, GameEvent, UpgradedCard};
-use gloam_middle::history::{HistoryView, is_seed_char};
-use gloam_middle::library::{
-    self, CardFilter, EffectFilter, EnemyFilter, Filters, IncenseFilter, RelicFilter,
-};
+use gloam_middle::history::is_seed_char;
 use gloam_middle::save::RunSummary;
+pub use gloam_middle::session::Overlay;
 use gloam_middle::session::{IncenseAct, IncenseTry, Mode, PickCancel, Screen, Session};
 use gloam_middle::text::{PileKind, claim_float};
 use ratatui::crossterm::event::{
@@ -204,80 +201,12 @@ pub const POOL_COLS: usize = 5;
 /// Cards across in the library, which has a filter column beside them.
 pub const LIB_CARD_COLS: usize = 5;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum LibTab {
-    Cards,
-    Relics,
-    Enemies,
-    Ancients,
-    Characters,
-    Incense,
-    Effects,
-}
+pub use gloam_middle::session::{LibFocus, LibTab};
 
-impl LibTab {
-    pub const ALL: [LibTab; 7] = [
-        LibTab::Cards,
-        LibTab::Relics,
-        LibTab::Enemies,
-        LibTab::Ancients,
-        LibTab::Characters,
-        LibTab::Incense,
-        LibTab::Effects,
-    ];
-
-    pub fn name(self) -> &'static str {
-        match self {
-            LibTab::Cards => "Cards",
-            LibTab::Relics => "Relics",
-            LibTab::Enemies => "Enemies",
-            LibTab::Ancients => "Ancients",
-            LibTab::Characters => "Characters",
-            LibTab::Incense => "Incense",
-            LibTab::Effects => "Effects",
-        }
-    }
-
-    pub fn len(self) -> usize {
-        match self {
-            LibTab::Cards => CardId::ALL.len(),
-            LibTab::Relics => RelicId::ALL.len(),
-            LibTab::Enemies => EnemyKind::ALL.len(),
-            LibTab::Ancients => gloam_core::ancient::Ancient::ALL.len(),
-            LibTab::Characters => gloam_core::character::Character::ALL.len(),
-            LibTab::Incense => gloam_core::incense::IncenseId::ALL.len(),
-            LibTab::Effects => gloam_middle::library::EffectItem::all().len(),
-        }
-    }
-
-    pub fn is_empty(self) -> bool {
-        self.len() == 0
-    }
-}
-
-/// The library browser's state.
-#[derive(Clone, Copy, Debug)]
-pub struct LibraryState {
-    pub tab: LibTab,
-    pub cursor: usize,
-    /// First visible row of the card grid.
-    pub scroll: usize,
-    /// Show cards in their upgraded form.
-    pub upgraded: bool,
-    /// How the cards are filtered and sorted.
-    pub cards: CardFilter,
-    /// Which relics are shown.
-    pub relics: RelicFilter,
-    /// Which enemies are shown, and in what order.
-    pub enemies: EnemyFilter,
-    /// Which incense are shown.
-    pub incense: IncenseFilter,
-    /// Which statuses and card words are shown.
-    pub effects: EffectFilter,
-    /// Whether the keys move in the list or in the filter column.
-    pub focus: LibFocus,
-    /// The highlighted item of the filter column (index into [`library::items`]).
-    pub filter_cursor: usize,
+/// What the library screen keeps for itself: the rest of its state is the session's
+/// `library`.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct LibraryUi {
     /// The selected ancient's whole picture is showing, full screen.
     pub art: bool,
     /// The entry a click last chose; a second click on it does more (opens the picture).
@@ -288,42 +217,8 @@ pub struct LibraryState {
     pub list_top: usize,
 }
 
-/// Which part of the library the keys act on.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum LibFocus {
-    List,
-    Filters,
-}
-
 /// How many runs the history lists at once.
 pub const HISTORY_ROWS: usize = 28;
-
-/// The run history's state.
-#[derive(Clone, Debug, Default)]
-pub struct HistoryState {
-    /// Every finished run, newest first, as the database has them.
-    pub rows: Vec<RunSummary>,
-    pub view: HistoryView,
-    /// Index into the filtered list.
-    pub cursor: usize,
-    /// First visible row.
-    pub scroll: usize,
-    /// The seed search is being typed.
-    pub searching: bool,
-}
-
-/// What the viewer opened with `d` or `p` shows.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Overlay {
-    /// Your whole deck.
-    Deck,
-    /// Draw, discard and exhaust piles (combat only).
-    Piles,
-    /// The act map, to look at (not to walk).
-    Map,
-    /// Everything that has happened this fight (combat only).
-    Log,
-}
 
 #[derive(Clone, Copy, Debug)]
 pub struct HitRegion {
@@ -336,21 +231,11 @@ pub struct App {
     pub session: Session,
     /// Highlighted entry (menus) or available node (map).
     pub cursor: usize,
-    /// Deck / pile viewer.
-    pub overlay: Option<Overlay>,
-    /// The card being looked at in the deck / piles viewer.
-    /// How the deck viewer is filtered and sorted.
-    pub deck_view: CardView,
-    pub history: HistoryState,
     /// The map room the pointer is over.
     pub map_hover: Option<usize>,
+    /// The highlighted card of the deck / piles viewer (which one is open, and its
+    /// sort, pile and scroll, are the session's `viewer`).
     pub overlay_cursor: usize,
-    /// The pile showing in the piles viewer (draw, discard, exhaust).
-    pub overlay_tab: usize,
-    /// How many lines the combat log is scrolled back from the newest.
-    pub log_scroll: usize,
-    /// The deck / piles viewer shows every card upgraded.
-    pub show_upgrades: bool,
     /// Asking whether to quit. Nothing else reacts while this is open.
     pub confirm_quit: bool,
     /// The menu over one incense slot: burn or throw it, or discard it.
@@ -359,7 +244,7 @@ pub struct App {
     pub confirm_sel: ConfirmSel,
     /// Regions registered by the last draw, for mouse input.
     pub hits: Vec<HitRegion>,
-    pub library: LibraryState,
+    pub lib_ui: LibraryUi,
     /// Animation state. Off unless switched on, so tests see final states.
     pub anim: Anim,
     /// Where things were on screen in the last frame.
@@ -396,36 +281,17 @@ impl App {
 
     /// An app on the main menu, with `seed` filled in for the next run.
     pub fn main_menu(seed: Seed) -> App {
+        let mut session = Session::new(seed);
+        session.history_page = HISTORY_ROWS;
         App {
-            session: Session::new(seed),
+            session,
             cursor: 0,
-            overlay: None,
             overlay_cursor: 0,
-            overlay_tab: 0,
-            log_scroll: 0,
-            show_upgrades: false,
             confirm_quit: false,
             incense_menu: None,
             confirm_sel: ConfirmSel::No,
             hits: Vec::new(),
-            library: LibraryState {
-                tab: LibTab::Cards,
-                cursor: 0,
-                scroll: 0,
-                upgraded: false,
-                cards: CardFilter::default(),
-                relics: RelicFilter::default(),
-                enemies: EnemyFilter::default(),
-                incense: IncenseFilter::default(),
-                effects: EffectFilter::default(),
-                focus: LibFocus::List,
-                filter_cursor: 0,
-                art: false,
-                picked: None,
-                list_top: 0,
-            },
-            deck_view: CardView::default(),
-            history: HistoryState::default(),
+            lib_ui: LibraryUi::default(),
             map_hover: None,
             anim: Anim::default(),
             anchors: Anchors::default(),
@@ -488,7 +354,7 @@ impl App {
     fn menus_open(&self) -> bool {
         self.options.is_some()
             || self.confirm_quit
-            || self.overlay.is_some()
+            || self.session.viewer.open.is_some()
             || self.incense_menu.is_some()
     }
 
@@ -704,7 +570,7 @@ impl App {
             || (self.anim.enabled()
                 && self.session.mode == Mode::Run
                 && self.session.screen() == Screen::Ancient)
-            || (self.anim.enabled() && self.session.mode == Mode::Library && self.library.art)
+            || (self.anim.enabled() && self.session.mode == Mode::Library && self.lib_ui.art)
     }
 
     /// The ancient has planted their staff: now the offer is taken.
@@ -767,8 +633,8 @@ impl App {
             GameEvent::AskNewRun => self.confirm_sel = ConfirmSel::No,
             GameEvent::RunResumed => self.begin_ui(),
             GameEvent::LeftRun => self.leave_run_ui(),
-            GameEvent::Opened(Mode::Library) => self.reset_library(),
-            GameEvent::Opened(_) => self.reset_history(),
+            GameEvent::Opened(Mode::Library) => self.lib_ui = LibraryUi::default(),
+            GameEvent::Opened(_) => {}
             GameEvent::PreviewCleared(i) => self.cursor = i,
             GameEvent::PreviewShown(_) => {}
             // The fight's events are queued for the animator in the fight itself.
@@ -831,7 +697,7 @@ impl App {
     /// A run begins: nothing of the last one's screens stays open.
     fn begin_ui(&mut self) {
         self.cursor = 0;
-        self.overlay = None;
+        self.close_overlay();
         self.confirm_quit = false;
         self.confirm_sel = ConfirmSel::No;
         self.options = None;
@@ -849,7 +715,7 @@ impl App {
 
     /// The run is over: nothing of its screens stays open, and its save goes.
     fn leave_run_ui(&mut self) {
-        self.overlay = None;
+        self.close_overlay();
         self.confirm_quit = false;
         self.confirm_sel = ConfirmSel::No;
         self.options = None;
@@ -970,120 +836,51 @@ impl App {
 
     // ---- main menu and library -------------------------------------------
 
-    /// The library opens afresh (the session has put it on screen).
-    fn reset_library(&mut self) {
-        self.library = LibraryState {
-            tab: LibTab::Cards,
-            cursor: 0,
-            scroll: 0,
-            upgraded: false,
-            cards: CardFilter::default(),
-            relics: RelicFilter::default(),
-            enemies: EnemyFilter::default(),
-            incense: IncenseFilter::default(),
-            effects: EffectFilter::default(),
-            focus: LibFocus::List,
-            filter_cursor: 0,
-            art: false,
-            picked: None,
-            list_top: 0,
-        };
-    }
-
     fn close_library(&mut self) {
         self.session.close_screen();
     }
 
     // ---- run history ------------------------------------------------------
 
-    /// The history opens afresh (the session has put it on screen).
-    fn reset_history(&mut self) {
-        self.history = HistoryState {
-            rows: std::mem::take(&mut self.history.rows),
-            ..HistoryState::default()
-        };
-        self.session.history_wanted = true;
-    }
-
     fn close_history(&mut self) {
-        self.history.searching = false;
+        self.history_cmd(Command::SearchDone);
         self.session.close_screen();
     }
 
     /// Give the history the runs read from the database.
     pub fn set_history(&mut self, rows: Vec<RunSummary>) {
-        self.history.rows = rows;
-        self.session.history_wanted = false;
-        self.history_move(0);
+        self.session.set_history(rows);
     }
 
-    /// The runs the history shows: filtered and sorted.
-    pub fn history_runs(&self) -> Vec<&RunSummary> {
-        self.history.view.apply(&self.history.rows)
-    }
-
-    /// Move the history cursor by `delta` runs, keeping it on screen.
-    fn history_move(&mut self, delta: i32) {
-        let len = self.history_runs().len();
-        let h = &mut self.history;
-        if len == 0 {
-            h.cursor = 0;
-            h.scroll = 0;
-            return;
-        }
-        h.cursor = (h.cursor as i32 + delta).clamp(0, len as i32 - 1) as usize;
-        if h.cursor < h.scroll {
-            h.scroll = h.cursor;
-        } else if h.cursor >= h.scroll + HISTORY_ROWS {
-            h.scroll = h.cursor + 1 - HISTORY_ROWS;
-        }
-    }
-
-    /// Step the sort (0) or result (1) filter, or start typing a seed (2).
-    fn history_chip(&mut self, which: usize) {
-        if which >= 2 {
-            self.history.searching = true;
-            return;
-        }
-        self.history.view.cycle(which);
-        self.history.cursor = 0;
-        self.history.scroll = 0;
+    /// Send a history command to the session.
+    fn history_cmd(&mut self, cmd: Command) {
+        let _ = self.session.apply(cmd);
     }
 
     fn on_history_key(&mut self, key: KeyEvent) {
-        if self.history.searching {
+        if self.session.history.searching {
             match key.code {
-                KeyCode::Char(c) if is_seed_char(c) => self.history.view.push_search(c),
-                KeyCode::Backspace => {
-                    self.history.view.search.pop();
-                }
-                KeyCode::Enter => self.history.searching = false,
-                KeyCode::Esc => {
-                    self.history.view.search.clear();
-                    self.history.searching = false;
-                }
-                _ => return,
+                KeyCode::Char(c) if is_seed_char(c) => self.history_cmd(Command::SearchChar(c)),
+                KeyCode::Backspace => self.history_cmd(Command::SearchBackspace),
+                KeyCode::Enter => self.history_cmd(Command::SearchDone),
+                KeyCode::Esc => self.history_cmd(Command::SearchCancel),
+                _ => {}
             }
-            self.history.cursor = 0;
-            self.history.scroll = 0;
             return;
         }
+        let page = HISTORY_ROWS as i32;
         match key.code {
             KeyCode::Esc | KeyCode::Backspace | KeyCode::Char('q') => self.close_history(),
-            KeyCode::Char('s') => self.history_chip(0),
-            KeyCode::Char('f') => self.history_chip(1),
-            KeyCode::Char('/') => self.history_chip(2),
-            KeyCode::Char('x') => {
-                self.history.view.clear();
-                self.history.cursor = 0;
-                self.history.scroll = 0;
-            }
-            KeyCode::Up | KeyCode::Char('k') => self.history_move(-1),
-            KeyCode::Down | KeyCode::Char('j') => self.history_move(1),
-            KeyCode::PageUp => self.history_move(-(HISTORY_ROWS as i32)),
-            KeyCode::PageDown => self.history_move(HISTORY_ROWS as i32),
-            KeyCode::Home => self.history_move(-(self.history.cursor as i32)),
-            KeyCode::End => self.history_move(self.history_runs().len() as i32),
+            KeyCode::Char('s') => self.history_cmd(Command::HistoryChip(0)),
+            KeyCode::Char('f') => self.history_cmd(Command::HistoryChip(1)),
+            KeyCode::Char('/') => self.history_cmd(Command::HistoryChip(2)),
+            KeyCode::Char('x') => self.history_cmd(Command::HistoryClear),
+            KeyCode::Up | KeyCode::Char('k') => self.history_cmd(Command::HistoryMove(-1)),
+            KeyCode::Down | KeyCode::Char('j') => self.history_cmd(Command::HistoryMove(1)),
+            KeyCode::PageUp => self.history_cmd(Command::HistoryMove(-page)),
+            KeyCode::PageDown => self.history_cmd(Command::HistoryMove(page)),
+            KeyCode::Home => self.history_cmd(Command::HistoryMove(-i32::MAX / 2)),
+            KeyCode::End => self.history_cmd(Command::HistoryMove(i32::MAX / 2)),
             _ => {}
         }
     }
@@ -1092,18 +889,18 @@ impl App {
         match m.kind {
             MouseEventKind::Moved | MouseEventKind::Drag(_) => {
                 if let Some(Hit::HistRow(i)) = self.hit_at(m.column, m.row) {
-                    self.history.cursor = i;
+                    self.history_cmd(Command::HistoryRow(i));
                 }
             }
             MouseEventKind::Down(MouseButton::Left) => match self.hit_at(m.column, m.row) {
-                Some(Hit::HistRow(i)) => self.history.cursor = i,
-                Some(Hit::HistChip(i)) => self.history_chip(i),
+                Some(Hit::HistRow(i)) => self.history_cmd(Command::HistoryRow(i)),
+                Some(Hit::HistChip(i)) => self.history_cmd(Command::HistoryChip(i)),
                 Some(Hit::LibBack) => self.close_history(),
-                _ => self.history.searching = false,
+                _ => self.history_cmd(Command::SearchDone),
             },
             MouseEventKind::Down(MouseButton::Right) => self.close_history(),
-            MouseEventKind::ScrollUp => self.history_move(-3),
-            MouseEventKind::ScrollDown => self.history_move(3),
+            MouseEventKind::ScrollUp => self.history_cmd(Command::HistoryMove(-3)),
+            MouseEventKind::ScrollDown => self.history_cmd(Command::HistoryMove(3)),
             _ => {}
         }
     }
@@ -1203,170 +1000,100 @@ impl App {
     }
 
     fn lib_columns(&self) -> usize {
-        if self.library.tab == LibTab::Cards {
+        if self.session.library.tab == LibTab::Cards {
             LIB_CARD_COLS
         } else {
             1
         }
     }
 
-    /// Move the library cursor by `delta` items, keeping it on screen.
+    /// Send a library command to the session.
+    fn lib_cmd(&mut self, cmd: Command) {
+        let _ = self.session.apply(cmd);
+    }
+
+    /// Move the library cursor by `delta` items (the session keeps it on screen).
     fn lib_move(&mut self, delta: i32) {
-        let len = self.library_len();
-        if len == 0 {
-            self.library.cursor = 0;
-            return;
-        }
-        let cursor = (self.library.cursor as i32 + delta).clamp(0, len as i32 - 1);
-        self.library.cursor = cursor as usize;
-        self.lib_scroll_to_cursor();
+        self.lib_cmd(Command::LibraryMove(delta));
     }
 
     /// The library's cards, filtered and sorted.
     pub fn library_cards(&self) -> Vec<CardRef> {
-        self.library.cards.list(self.library.upgraded)
+        let l = &self.session.library;
+        l.cards.list(l.upgraded)
     }
 
     /// The library's relics, filtered.
     pub fn library_relics(&self) -> Vec<RelicId> {
-        self.library.relics.apply()
+        self.session.library.relics.apply()
     }
 
     /// The library's enemies, filtered and sorted.
     pub fn library_enemies(&self) -> Vec<EnemyKind> {
-        self.library.enemies.apply()
+        self.session.library.enemies.apply()
     }
 
     /// The library's incense, filtered.
     pub fn library_incense(&self) -> Vec<gloam_core::incense::IncenseId> {
-        self.library.incense.apply()
+        self.session.library.incense.apply()
     }
 
     /// The library's statuses and card words, filtered.
     pub fn library_effects(&self) -> Vec<gloam_middle::library::EffectItem> {
-        self.library.effects.apply()
+        self.session.library.effects.apply()
     }
 
     /// How many things the open library tab lists.
     pub fn library_len(&self) -> usize {
-        match self.library.tab {
-            LibTab::Cards => self.library_cards().len(),
-            LibTab::Relics => self.library_relics().len(),
-            LibTab::Enemies => self.library_enemies().len(),
-            LibTab::Incense => self.library_incense().len(),
-            LibTab::Effects => self.library_effects().len(),
-            LibTab::Ancients | LibTab::Characters => self.library.tab.len(),
-        }
+        self.session.library_len()
     }
 
-    /// The open tab's filter column, if it has one.
-    pub fn lib_filters(&self) -> Option<&dyn Filters> {
-        match self.library.tab {
-            LibTab::Cards => Some(&self.library.cards),
-            LibTab::Relics => Some(&self.library.relics),
-            LibTab::Enemies => Some(&self.library.enemies),
-            LibTab::Incense => Some(&self.library.incense),
-            LibTab::Effects => Some(&self.library.effects),
-            LibTab::Ancients | LibTab::Characters => None,
-        }
+    /// The open tab's filters, if it has a filter column.
+    pub fn lib_filters(&self) -> Option<&dyn gloam_middle::library::Filters> {
+        self.session.library.filters()
     }
 
-    fn lib_filters_mut(&mut self) -> Option<&mut dyn Filters> {
-        match self.library.tab {
-            LibTab::Cards => Some(&mut self.library.cards),
-            LibTab::Relics => Some(&mut self.library.relics),
-            LibTab::Enemies => Some(&mut self.library.enemies),
-            LibTab::Incense => Some(&mut self.library.incense),
-            LibTab::Effects => Some(&mut self.library.effects),
-            LibTab::Ancients | LibTab::Characters => None,
-        }
-    }
-
-    /// The pressable items of the open tab's filter column, as (group, item).
+    /// The pressable items of the filter column, as (group, item).
     pub fn lib_filter_items(&self) -> Vec<(usize, usize)> {
         self.lib_filters()
-            .map_or_else(Vec::new, |f| library::items(&f.groups()))
+            .map_or_else(Vec::new, |f| gloam_middle::library::items(&f.groups()))
     }
 
-    /// Press the filter item at `index` (a box steps, a radio button is chosen). The list
-    /// starts again from its first entry.
+    /// Whether the open tab has a filter column.
+    pub fn lib_has_filters(&self) -> bool {
+        !self.session.library_filter_rows().is_empty()
+    }
+
+    /// Press the item of the filter column with this index.
     fn lib_press_filter(&mut self, index: usize) {
-        let Some(&(g, i)) = self.lib_filter_items().get(index) else {
-            return;
-        };
-        if let Some(f) = self.lib_filters_mut() {
-            f.press(g, i);
-        }
-        self.library.filter_cursor = index;
-        self.library.cursor = 0;
-        self.library.scroll = 0;
-        self.library.list_top = 0;
+        self.lib_cmd(Command::LibraryFilter(index));
+        self.lib_ui.list_top = 0;
     }
 
     /// Put every filter box of the open tab back to off.
     fn lib_clear_filters(&mut self) {
-        if let Some(f) = self.lib_filters_mut() {
-            f.clear();
-        }
-        self.library.cursor = 0;
-        self.library.scroll = 0;
-        self.library.list_top = 0;
+        self.lib_cmd(Command::LibraryClearFilters);
+        self.lib_ui.list_top = 0;
     }
 
     /// Step the sort (0), type filter (1) or rarity filter (2) of the deck viewer.
     fn cycle_view(&mut self, which: usize) {
-        if self.overlay == Some(Overlay::Deck) {
-            self.deck_view.cycle(which);
+        if self.session.viewer.open == Some(Overlay::Deck) {
+            let _ = self.session.apply(Command::ViewerSort(which));
             self.overlay_cursor = 0;
         }
     }
 
-    /// Move the highlight in the filter column.
-    fn lib_filter_move(&mut self, delta: i32) {
-        let n = self.lib_filter_items().len();
-        if n > 0 {
-            self.library.filter_cursor =
-                (self.library.filter_cursor as i32 + delta).clamp(0, n as i32 - 1) as usize;
-        }
-    }
-
-    /// Give the keys to the filter column (when the tab has one) or back to the list.
-    fn lib_focus(&mut self, focus: LibFocus) {
-        if focus == LibFocus::Filters && self.lib_filters().is_none() {
-            return;
-        }
-        self.library.focus = focus;
-        let n = self.lib_filter_items().len();
-        self.library.filter_cursor = self.library.filter_cursor.min(n.saturating_sub(1));
-    }
-
-    fn lib_scroll_to_cursor(&mut self) {
-        let row = self.library.cursor / self.lib_columns();
-        if row < self.library.scroll {
-            self.library.scroll = row;
-        } else if row >= self.library.scroll + LIB_ROWS {
-            self.library.scroll = row + 1 - LIB_ROWS;
-        }
-    }
-
     fn lib_set_tab(&mut self, tab: LibTab) {
-        self.library = LibraryState {
-            tab,
-            cursor: 0,
-            scroll: 0,
-            focus: LibFocus::List,
-            filter_cursor: 0,
-            art: false,
-            picked: None,
-            list_top: 0,
-            ..self.library
-        };
+        let at = LibTab::ALL.iter().position(|t| *t == tab).unwrap_or(0);
+        self.lib_cmd(Command::LibraryTab(at));
+        self.lib_ui = LibraryUi::default();
     }
 
     fn lib_cycle_tab(&mut self, delta: i32) {
         let i = LibTab::ALL
             .iter()
-            .position(|t| *t == self.library.tab)
+            .position(|t| *t == self.session.library.tab)
             .unwrap_or(0) as i32;
         let n = LibTab::ALL.len() as i32;
         self.lib_set_tab(LibTab::ALL[(i + delta).rem_euclid(n) as usize]);
@@ -1374,15 +1101,15 @@ impl App {
 
     fn on_library_key(&mut self, key: KeyEvent) {
         let cols = self.lib_columns() as i32;
-        let cards = self.library.tab == LibTab::Cards;
+        let cards = self.session.library.tab == LibTab::Cards;
         // An ancient's whole picture: any of the usual ways out closes it.
-        if self.library.art {
+        if self.lib_ui.art {
             if matches!(
                 key.code,
                 KeyCode::Esc | KeyCode::Enter | KeyCode::Backspace | KeyCode::Char('q' | ' ')
             ) {
-                self.library.art = false;
-                self.library.picked = None;
+                self.lib_ui.art = false;
+                self.lib_ui.picked = None;
             }
             return;
         }
@@ -1390,13 +1117,7 @@ impl App {
             KeyCode::Esc | KeyCode::Backspace | KeyCode::Char('q') => self.close_library(),
             KeyCode::Tab => self.lib_cycle_tab(1),
             KeyCode::BackTab => self.lib_cycle_tab(-1),
-            KeyCode::Char('u') => {
-                self.library.upgraded = !self.library.upgraded;
-                self.library.cursor = self
-                    .library
-                    .cursor
-                    .min(self.library_len().saturating_sub(1));
-            }
+            KeyCode::Char('u') => self.lib_cmd(Command::LibraryUpgraded),
             KeyCode::Char('1') => self.lib_set_tab(LibTab::Cards),
             KeyCode::Char('2') => self.lib_set_tab(LibTab::Relics),
             KeyCode::Char('3') => self.lib_set_tab(LibTab::Enemies),
@@ -1404,20 +1125,29 @@ impl App {
             KeyCode::Char('5') => self.lib_set_tab(LibTab::Characters),
             KeyCode::Char('6') => self.lib_set_tab(LibTab::Incense),
             KeyCode::Char('7') => self.lib_set_tab(LibTab::Effects),
-            KeyCode::Enter if self.library.tab == LibTab::Ancients => self.library.art = true,
+            KeyCode::Enter if self.session.library.tab == LibTab::Ancients => {
+                self.lib_ui.art = true
+            }
             KeyCode::Char('c') => self.lib_clear_filters(),
             // `f` flips between the list and the filter column.
-            KeyCode::Char('f') => self.lib_focus(match self.library.focus {
-                LibFocus::List => LibFocus::Filters,
-                LibFocus::Filters => LibFocus::List,
-            }),
-            _ if self.library.focus == LibFocus::Filters => self.on_library_filter_key(key),
+            KeyCode::Char('f') => {
+                self.lib_cmd(Command::LibraryFocus(match self.session.library.focus {
+                    LibFocus::List => LibFocus::Filters,
+                    LibFocus::Filters => LibFocus::List,
+                }))
+            }
+            _ if self.session.library.focus == LibFocus::Filters => self.on_library_filter_key(key),
             // Left from the first card column (or from any list with a filter column).
             KeyCode::Left | KeyCode::Char('h')
-                if self.lib_filters().is_some()
-                    && (!cards || self.library.cursor.is_multiple_of(self.lib_columns())) =>
+                if self.lib_has_filters()
+                    && (!cards
+                        || self
+                            .session
+                            .library
+                            .cursor
+                            .is_multiple_of(self.lib_columns())) =>
             {
-                self.lib_focus(LibFocus::Filters)
+                self.lib_cmd(Command::LibraryFocus(LibFocus::Filters))
             }
             KeyCode::Left | KeyCode::Char('h') if cards => self.lib_move(-1),
             KeyCode::Right | KeyCode::Char('l') if cards => self.lib_move(1),
@@ -1425,8 +1155,8 @@ impl App {
             KeyCode::Right | KeyCode::Char('l') => self.lib_cycle_tab(1),
             KeyCode::Up | KeyCode::Char('k') => self.lib_move(-cols),
             KeyCode::Down | KeyCode::Char('j') => self.lib_move(cols),
-            KeyCode::Home => self.lib_move(-(self.library.cursor as i32)),
-            KeyCode::End => self.lib_move(self.library_len() as i32),
+            KeyCode::Home => self.lib_move(i32::MIN / 2),
+            KeyCode::End => self.lib_move(i32::MAX / 2),
             _ => {}
         }
     }
@@ -1435,15 +1165,15 @@ impl App {
     /// right goes back to the list.
     fn on_library_filter_key(&mut self, key: KeyEvent) {
         match key.code {
-            KeyCode::Up | KeyCode::Char('k') => self.lib_filter_move(-1),
-            KeyCode::Down | KeyCode::Char('j') => self.lib_filter_move(1),
-            KeyCode::Home => self.lib_filter_move(i32::MIN / 2),
-            KeyCode::End => self.lib_filter_move(i32::MAX / 2),
+            KeyCode::Up | KeyCode::Char('k') => self.lib_cmd(Command::LibraryFilterMove(-1)),
+            KeyCode::Down | KeyCode::Char('j') => self.lib_cmd(Command::LibraryFilterMove(1)),
+            KeyCode::Home => self.lib_cmd(Command::LibraryFilterMove(i32::MIN / 2)),
+            KeyCode::End => self.lib_cmd(Command::LibraryFilterMove(i32::MAX / 2)),
             KeyCode::Enter | KeyCode::Char(' ') => {
-                self.lib_press_filter(self.library.filter_cursor)
+                self.lib_press_filter(self.session.library.filter_cursor)
             }
             KeyCode::Right | KeyCode::Char('l') | KeyCode::Left | KeyCode::Char('h') => {
-                self.lib_focus(LibFocus::List)
+                self.lib_cmd(Command::LibraryFocus(LibFocus::List))
             }
             _ => {}
         }
@@ -1572,9 +1302,9 @@ impl App {
             self.on_incense_key(key.code);
             return;
         }
-        if self.overlay.is_some() {
+        if self.session.viewer.open.is_some() {
             if key.code == KeyCode::Char('u') {
-                self.show_upgrades = !self.show_upgrades;
+                let _ = self.session.apply(Command::ViewerUpgrades);
                 return;
             }
             if self.on_overlay_key(key.code) {
@@ -1590,7 +1320,7 @@ impl App {
                     | KeyCode::Char('c')
                     | KeyCode::Char(' ')
             ) {
-                self.overlay = None;
+                self.close_overlay();
             }
             return;
         }
@@ -1636,62 +1366,44 @@ impl App {
     }
 
     fn open_overlay(&mut self, which: Overlay) {
-        self.overlay = Some(which);
-        self.show_upgrades = false;
+        let _ = self.session.apply(Command::OpenViewer(which));
         self.overlay_cursor = 0;
-        self.overlay_tab = 0;
-        self.log_scroll = 0;
+    }
+
+    fn close_overlay(&mut self) {
+        let _ = self.session.apply(Command::CloseViewer);
     }
 
     /// How many distinct cards the viewer is showing right now.
     pub fn overlay_len(&self) -> usize {
-        self.overlay_cards().len()
+        self.session.viewer_cards().len()
     }
 
-    /// The cards the viewer lists: the deck as filtered and sorted, or a pile
-    /// (always sorted by name, so a pile doesn't give away what comes next).
+    /// The cards the viewer lists.
     pub fn overlay_cards(&self) -> Vec<CardRef> {
-        self.overlay_items().into_iter().map(|(c, _)| c).collect()
-    }
-
-    /// [`App::overlay_cards`], each with what it costs now when that differs from
-    /// the printed cost (cards in a fight's piles can have been cut).
-    pub fn overlay_items(&self) -> Vec<(CardRef, Option<i32>)> {
-        let mut items: Vec<(CardRef, Option<i32>)> = match self.overlay {
-            Some(Overlay::Deck) => self
-                .deck_view
-                .apply(self.session.run.deck.clone())
-                .into_iter()
-                .map(|c| (c, None))
-                .collect(),
-            Some(Overlay::Piles) => self
-                .session
-                .combat
-                .as_ref()
-                .map(|ui| ui.pile_view(self.overlay_tab))
-                .unwrap_or_default(),
-            Some(Overlay::Map) | Some(Overlay::Log) | None => Vec::new(),
-        };
-        if self.show_upgrades {
-            show_upgraded(&mut items);
-        }
-        items
+        self.session
+            .viewer_cards()
+            .into_iter()
+            .map(|(c, _)| c)
+            .collect()
     }
 
     fn overlay_set_tab(&mut self, tab: usize) {
-        if self.overlay == Some(Overlay::Piles) {
-            self.overlay_tab = tab.min(2);
+        if self.session.viewer.open == Some(Overlay::Piles) {
+            let _ = self.session.apply(Command::ViewerTab(tab));
             self.overlay_cursor = 0;
         }
     }
 
     /// Move around the deck / piles viewer. True if the key was used.
     fn on_overlay_key(&mut self, code: KeyCode) -> bool {
-        if self.overlay == Some(Overlay::Log) {
+        let open = self.session.viewer.open;
+        if open == Some(Overlay::Log) {
             return self.on_log_key(code);
         }
         let len = self.overlay_len() as i32;
         let cols = LIB_COLS as i32;
+        let tab = self.session.viewer.tab;
         let step = |me: &mut App, d: i32| {
             me.overlay_cursor = (me.overlay_cursor as i32 + d).clamp(0, (len - 1).max(0)) as usize;
         };
@@ -1702,16 +1414,12 @@ impl App {
             KeyCode::Down | KeyCode::Char('j') => step(self, cols),
             KeyCode::Home => step(self, -len),
             KeyCode::End => step(self, len),
-            KeyCode::Char('s') if self.overlay == Some(Overlay::Deck) => self.cycle_view(0),
-            KeyCode::Char('f') if self.overlay == Some(Overlay::Deck) => self.cycle_view(1),
-            KeyCode::Char('r') if self.overlay == Some(Overlay::Deck) => self.cycle_view(2),
-            KeyCode::Tab if self.overlay == Some(Overlay::Piles) => {
-                self.overlay_set_tab((self.overlay_tab + 1) % 3)
-            }
-            KeyCode::BackTab if self.overlay == Some(Overlay::Piles) => {
-                self.overlay_set_tab((self.overlay_tab + 2) % 3)
-            }
-            KeyCode::Char(c @ '1'..='3') if self.overlay == Some(Overlay::Piles) => {
+            KeyCode::Char('s') if open == Some(Overlay::Deck) => self.cycle_view(0),
+            KeyCode::Char('f') if open == Some(Overlay::Deck) => self.cycle_view(1),
+            KeyCode::Char('r') if open == Some(Overlay::Deck) => self.cycle_view(2),
+            KeyCode::Tab if open == Some(Overlay::Piles) => self.overlay_set_tab((tab + 1) % 3),
+            KeyCode::BackTab if open == Some(Overlay::Piles) => self.overlay_set_tab((tab + 2) % 3),
+            KeyCode::Char(c @ '1'..='3') if open == Some(Overlay::Piles) => {
                 self.overlay_set_tab(c as usize - '1' as usize)
             }
             _ => return false,
@@ -1719,34 +1427,35 @@ impl App {
         true
     }
 
-    /// Scroll the combat log. True if the key was used. (The draw clamps the far end.)
+    /// Scroll the combat log. True if the key was used. (The middle clamps the far end.)
     fn on_log_key(&mut self, code: KeyCode) -> bool {
-        const PAGE: usize = 10;
-        let s = self.log_scroll;
-        self.log_scroll = match code {
-            KeyCode::Up | KeyCode::Char('k') => s + 1,
-            KeyCode::Down | KeyCode::Char('j') => s.saturating_sub(1),
-            KeyCode::PageUp => s + PAGE,
-            KeyCode::PageDown => s.saturating_sub(PAGE),
-            KeyCode::Home => usize::MAX / 2,
-            KeyCode::End => 0,
+        const PAGE: i32 = 10;
+        let by = match code {
+            KeyCode::Up | KeyCode::Char('k') => 1,
+            KeyCode::Down | KeyCode::Char('j') => -1,
+            KeyCode::PageUp => PAGE,
+            KeyCode::PageDown => -PAGE,
+            KeyCode::Home => i32::MAX / 2,
+            KeyCode::End => i32::MIN / 2,
             _ => return false,
         };
+        let _ = self.session.apply(Command::ScrollLog(by));
         true
     }
 
     fn on_overlay_mouse(&mut self, m: MouseEvent) {
-        if self.overlay == Some(Overlay::Log)
+        if self.session.viewer.open == Some(Overlay::Log)
             && matches!(
                 m.kind,
                 MouseEventKind::ScrollUp | MouseEventKind::ScrollDown
             )
         {
-            self.log_scroll = if m.kind == MouseEventKind::ScrollUp {
-                self.log_scroll + 3
+            let by = if m.kind == MouseEventKind::ScrollUp {
+                3
             } else {
-                self.log_scroll.saturating_sub(3)
+                -3
             };
+            let _ = self.session.apply(Command::ScrollLog(by));
             return;
         }
         match m.kind {
@@ -1760,9 +1469,9 @@ impl App {
                 Some(Hit::View(i)) => self.cycle_view(i),
                 Some(Hit::LibItem(i)) => self.overlay_cursor = i,
                 // Anywhere else closes it.
-                _ => self.overlay = None,
+                _ => self.close_overlay(),
             },
-            MouseEventKind::Down(MouseButton::Right) => self.overlay = None,
+            MouseEventKind::Down(MouseButton::Right) => self.close_overlay(),
             MouseEventKind::ScrollUp => {
                 self.overlay_cursor = self.overlay_cursor.saturating_sub(LIB_COLS)
             }
@@ -1805,7 +1514,7 @@ impl App {
 
     fn open_options(&mut self) {
         self.options = Some(0);
-        self.overlay = None;
+        self.close_overlay();
         self.hover = None;
     }
 
@@ -1857,12 +1566,14 @@ impl App {
     fn ask_to_quit(&mut self) {
         self.confirm_quit = true;
         self.confirm_sel = ConfirmSel::No;
-        self.overlay = None;
+        self.close_overlay();
     }
 
     fn confirm(&mut self, sel: ConfirmSel) {
         match sel {
-            ConfirmSel::Yes => self.session.quit_game(),
+            ConfirmSel::Yes => {
+                let _ = self.session.apply(Command::QuitGame);
+            }
             ConfirmSel::Menu => self.back_to_menu(),
             ConfirmSel::No => self.confirm_quit = false,
         }
@@ -2135,22 +1846,22 @@ impl App {
         if self.incense_menu.is_some() {
             return self.on_incense_mouse(m);
         }
-        if self.overlay.is_some() {
+        if self.session.viewer.open.is_some() {
             return self.on_overlay_mouse(m);
         }
         match m.kind {
             MouseEventKind::Moved | MouseEventKind::Drag(_) => self.on_hover(m.column, m.row),
             MouseEventKind::Down(MouseButton::Left) => {
                 self.session.notice = None;
-                if self.overlay.is_some() {
-                    self.overlay = None;
+                if self.session.viewer.open.is_some() {
+                    self.close_overlay();
                     return;
                 }
                 self.on_click(m.column, m.row);
             }
             MouseEventKind::Down(MouseButton::Right) => {
-                if self.overlay.is_some() {
-                    self.overlay = None;
+                if self.session.viewer.open.is_some() {
+                    self.close_overlay();
                 } else if self.session.combat.is_some() {
                     self.combat_command(CombatCommand::CancelTargeting);
                 } else {
@@ -2244,18 +1955,18 @@ impl App {
 
     fn on_library_mouse(&mut self, m: MouseEvent) {
         // The ancient's whole picture goes away at a click.
-        if self.library.art {
+        if self.lib_ui.art {
             if matches!(m.kind, MouseEventKind::Down(_)) {
-                self.library.art = false;
-                self.library.picked = None;
+                self.lib_ui.art = false;
+                self.lib_ui.picked = None;
             }
             return;
         }
         match m.kind {
             MouseEventKind::Moved | MouseEventKind::Drag(_) => match self.hit_at(m.column, m.row) {
                 // Pointing at things moves the highlight, never the keyboard focus.
-                Some(Hit::LibItem(i)) => self.library.cursor = i,
-                Some(Hit::LibFilter(i)) => self.library.filter_cursor = i,
+                Some(Hit::LibItem(i)) => self.lib_cmd(Command::LibrarySelect(i)),
+                Some(Hit::LibFilter(i)) => self.lib_cmd(Command::LibraryFilterLook(i)),
                 _ => {}
             },
             MouseEventKind::Down(MouseButton::Left) => match self.hit_at(m.column, m.row) {
@@ -2263,15 +1974,15 @@ impl App {
                 // A second click on the same ancient opens their picture. Pointing at one
                 // does not count as the first.
                 Some(Hit::LibItem(i)) => {
-                    self.library.art =
-                        self.library.tab == LibTab::Ancients && self.library.picked == Some(i);
-                    self.library.picked = Some(i);
-                    self.library.cursor = i;
-                    self.library.focus = LibFocus::List;
+                    self.lib_ui.art = self.session.library.tab == LibTab::Ancients
+                        && self.lib_ui.picked == Some(i);
+                    self.lib_ui.picked = Some(i);
+                    self.lib_cmd(Command::LibrarySelect(i));
+                    self.lib_cmd(Command::LibraryFocus(LibFocus::List));
                 }
-                Some(Hit::LibArt) => self.library.art = true,
+                Some(Hit::LibArt) => self.lib_ui.art = true,
                 Some(Hit::LibFilter(i)) => {
-                    self.library.focus = LibFocus::Filters;
+                    self.lib_cmd(Command::LibraryFocus(LibFocus::Filters));
                     self.lib_press_filter(i);
                 }
                 Some(Hit::LibBack) => self.close_library(),
@@ -2286,7 +1997,7 @@ impl App {
     }
 
     fn on_scroll(&mut self, delta: i32) {
-        if self.overlay.is_some() {
+        if self.session.viewer.open.is_some() {
             return;
         }
         match self.session.screen() {
@@ -2320,7 +2031,7 @@ impl App {
     }
 
     fn on_hover(&mut self, x: u16, y: u16) {
-        if self.overlay.is_some() {
+        if self.session.viewer.open.is_some() {
             return;
         }
         let hit = self.hit_at(x, y);
@@ -2366,7 +2077,7 @@ impl App {
             Hit::Pile(kind) => {
                 if self.session.combat.is_some() {
                     self.open_overlay(Overlay::Piles);
-                    self.overlay_tab = match kind {
+                    self.session.viewer.tab = match kind {
                         PileKind::Draw => 0,
                         PileKind::Discard => 1,
                         PileKind::Exhaust => 2,

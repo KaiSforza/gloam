@@ -797,7 +797,7 @@ fn nothing_else_reacts_while_the_dialog_is_open() {
         Screen::Ancient,
         "the ancient is still waiting"
     );
-    assert_eq!(app.overlay, None);
+    assert_eq!(app.session.viewer.open, None);
     assert!(app.confirm_quit && !app.session.quit);
 }
 
@@ -867,7 +867,7 @@ fn the_deck_overlay_opens_and_closes() {
     let mut app = App::new(seed());
     take_first_boon(&mut app);
     ch(&mut app, 'd');
-    assert_eq!(app.overlay, Some(Overlay::Deck));
+    assert_eq!(app.session.viewer.open, Some(Overlay::Deck));
     let text = render(&mut app);
     let title = format!("Your deck ({})", app.session.run.deck.len());
     assert!(text.contains(&title), "{title} missing\n{text}");
@@ -877,7 +877,7 @@ fn the_deck_overlay_opens_and_closes() {
     assert!(!text.contains('×'), "no counts, just the cards\n{text}");
     // Other keys are ignored while it is open.
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.overlay, None);
+    assert_eq!(app.session.viewer.open, None);
     assert_eq!(app.session.screen(), Screen::Map);
 }
 
@@ -886,13 +886,13 @@ fn combat_overlay_shows_the_piles() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     ch(&mut app, 'p');
-    assert_eq!(app.overlay, Some(Overlay::Piles));
+    assert_eq!(app.session.viewer.open, Some(Overlay::Piles));
     let text = render(&mut app);
     assert!(text.contains("Draw pile"), "{text}");
     assert!(text.contains("Discard pile"));
     assert!(text.contains("Exhausted"));
     key(&mut app, KeyCode::Esc);
-    assert_eq!(app.overlay, None);
+    assert_eq!(app.session.viewer.open, None);
 }
 
 #[test]
@@ -1664,20 +1664,20 @@ fn deck_and_piles_have_separate_keys() {
     let deck_len = app.session.run.deck.len();
 
     ch(&mut app, 'd');
-    assert_eq!(app.overlay, Some(Overlay::Deck));
+    assert_eq!(app.session.viewer.open, Some(Overlay::Deck));
     let text = render(&mut app);
     assert!(text.contains(&format!("Your deck ({deck_len})")), "{text}");
     assert!(!text.contains("Draw pile"), "{text}");
     key(&mut app, KeyCode::Esc);
 
     ch(&mut app, 'p');
-    assert_eq!(app.overlay, Some(Overlay::Piles));
+    assert_eq!(app.session.viewer.open, Some(Overlay::Piles));
     let text = render(&mut app);
     assert!(text.contains("Draw pile"), "{text}");
     assert!(!text.contains("Your deck"), "{text}");
     // p toggles it closed again.
     ch(&mut app, 'p');
-    assert_eq!(app.overlay, None);
+    assert_eq!(app.session.viewer.open, None);
 }
 
 #[test]
@@ -1685,7 +1685,7 @@ fn piles_only_exist_in_combat() {
     let mut app = App::new(seed());
     key(&mut app, KeyCode::Enter);
     ch(&mut app, 'p');
-    assert_eq!(app.overlay, None);
+    assert_eq!(app.session.viewer.open, None);
 }
 
 #[test]
@@ -1694,12 +1694,12 @@ fn the_pile_and_deck_counts_are_clickable() {
     into_fight(&mut app);
     render(&mut app);
     click_hit(&mut app, Hit::Pile(PileKind::Draw));
-    assert_eq!(app.overlay, Some(Overlay::Piles));
+    assert_eq!(app.session.viewer.open, Some(Overlay::Piles));
     click(&mut app, 2, 0); // away from the cards closes it
-    assert_eq!(app.overlay, None);
+    assert_eq!(app.session.viewer.open, None);
     render(&mut app);
     click_hit(&mut app, Hit::Deck);
-    assert_eq!(app.overlay, Some(Overlay::Deck));
+    assert_eq!(app.session.viewer.open, Some(Overlay::Deck));
 }
 
 #[test]
@@ -1716,8 +1716,8 @@ fn a_pile_opens_on_the_tab_that_was_clicked() {
             continue; // the exhaust pile only shows once it has cards
         }
         click_hit(&mut app, Hit::Pile(kind));
-        assert_eq!(app.overlay, Some(Overlay::Piles));
-        assert_eq!(app.overlay_tab, tab, "{kind:?}");
+        assert_eq!(app.session.viewer.open, Some(Overlay::Piles));
+        assert_eq!(app.session.viewer.tab, tab, "{kind:?}");
         click(&mut app, 2, 0);
     }
 }
@@ -2732,27 +2732,27 @@ fn the_library_has_cards_relics_and_enemies() {
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '2');
-    assert_eq!(app.library.tab, LibTab::Relics);
+    assert_eq!(app.session.library.tab, LibTab::Relics);
     let text = render(&mut app);
     for (i, r) in gloam_core::relic::RelicId::ALL.iter().enumerate() {
-        app.library.cursor = i;
+        app.session.library.cursor = i;
         let text = render(&mut app);
         assert!(text.contains(r.name()), "{} missing\n{text}", r.name());
     }
-    app.library.cursor = 0;
+    app.session.library.cursor = 0;
     assert!(
         text.contains("draw 2 extra cards"),
         "first relic's text\n{text}"
     );
 
     ch(&mut app, '3');
-    assert_eq!(app.library.tab, LibTab::Enemies);
+    assert_eq!(app.session.library.tab, LibTab::Enemies);
     for (i, k) in gloam_core::enemy::EnemyKind::ALL.iter().enumerate() {
-        app.library.cursor = i;
+        app.session.library.cursor = i;
         let text = render(&mut app);
         assert!(text.contains(k.name()), "{} missing\n{text}", k.name());
     }
-    app.library.cursor = 0;
+    app.session.library.cursor = 0;
     let text = render(&mut app);
     assert!(text.contains("Moves") && text.contains("Bite"), "{text}");
     assert!(text.contains("Deal 5 damage"), "{text}");
@@ -2785,7 +2785,7 @@ fn every_card_can_be_reached_and_seen_in_the_library() {
         key(&mut app, KeyCode::Right);
     }
     assert_eq!(
-        app.library.cursor,
+        app.session.library.cursor,
         CardId::ALL.len() - 1,
         "stops at the last card"
     );
@@ -2797,18 +2797,27 @@ fn the_card_grid_scrolls_by_rows() {
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.session.screen(), Screen::Library);
-    assert_eq!(app.library.scroll, 0);
+    assert_eq!(app.session.library.scroll, 0);
     key(&mut app, KeyCode::Down); // row 1
-    assert_eq!((app.library.cursor, app.library.scroll), (5, 0));
+    assert_eq!(
+        (app.session.library.cursor, app.session.library.scroll),
+        (5, 0)
+    );
     key(&mut app, KeyCode::Down); // row 2: scrolls
-    assert_eq!((app.library.cursor, app.library.scroll), (10, 1));
+    assert_eq!(
+        (app.session.library.cursor, app.session.library.scroll),
+        (10, 1)
+    );
     key(&mut app, KeyCode::Up);
     key(&mut app, KeyCode::Up);
-    assert_eq!((app.library.cursor, app.library.scroll), (0, 0));
+    assert_eq!(
+        (app.session.library.cursor, app.session.library.scroll),
+        (0, 0)
+    );
     key(&mut app, KeyCode::End);
     let last = CardId::ALL.len() - 1;
-    assert_eq!(app.library.cursor, last);
-    assert_eq!(app.library.scroll, last / 5 - 1);
+    assert_eq!(app.session.library.cursor, last);
+    assert_eq!(app.session.library.scroll, last / 5 - 1);
 }
 
 #[test]
@@ -2818,10 +2827,10 @@ fn the_library_works_with_the_mouse() {
     click_hit(&mut app, Hit::Choice(2));
     render(&mut app);
     click_hit(&mut app, Hit::LibTab(2));
-    assert_eq!(app.library.tab, LibTab::Enemies);
+    assert_eq!(app.session.library.tab, LibTab::Enemies);
     render(&mut app);
     click_hit(&mut app, Hit::LibItem(2));
-    assert_eq!(app.library.cursor, 2);
+    assert_eq!(app.session.library.cursor, 2);
     let text = render(&mut app);
     assert!(
         text.contains("Rot Hound") && text.contains("Lunge"),
@@ -2846,12 +2855,12 @@ fn tab_cycles_the_library_tabs() {
     assert_eq!(app.session.screen(), Screen::Library);
     for want in &LibTab::ALL[1..] {
         key(&mut app, KeyCode::Tab);
-        assert_eq!(app.library.tab, *want);
+        assert_eq!(app.session.library.tab, *want);
     }
     key(&mut app, KeyCode::Tab);
-    assert_eq!(app.library.tab, LibTab::Cards);
+    assert_eq!(app.session.library.tab, LibTab::Cards);
     key(&mut app, KeyCode::BackTab);
-    assert_eq!(app.library.tab, *LibTab::ALL.last().unwrap());
+    assert_eq!(app.session.library.tab, *LibTab::ALL.last().unwrap());
 }
 
 #[test]
@@ -2862,10 +2871,10 @@ fn the_characters_tab_shows_each_character_whole() {
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '5');
-    assert_eq!(app.library.tab, LibTab::Characters);
+    assert_eq!(app.session.library.tab, LibTab::Characters);
     assert_eq!(app.library_len(), Character::ALL.len());
     for (i, who) in Character::ALL.into_iter().enumerate() {
-        app.library.cursor = i;
+        app.session.library.cursor = i;
         let text = render(&mut app);
         assert!(text.contains(who.name()), "{who:?}\n{text}");
         assert!(text.contains(who.tagline()), "{who:?}");
@@ -2909,11 +2918,11 @@ fn enter_on_an_ancient_opens_their_whole_picture_and_a_key_closes_it() {
     assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '4');
     key(&mut app, KeyCode::Down);
-    assert!(!app.library.art);
+    assert!(!app.lib_ui.art);
     let text = render(&mut app);
     assert!(text.contains("See the whole picture"), "{text}");
     key(&mut app, KeyCode::Enter);
-    assert!(app.library.art);
+    assert!(app.lib_ui.art);
     let text = render(&mut app);
     // Full screen: no tabs or list, the name and a way out.
     assert!(
@@ -2934,7 +2943,7 @@ fn enter_on_an_ancient_opens_their_whole_picture_and_a_key_closes_it() {
     );
     // Keys that do something else in the library do nothing here, except the ways out.
     ch(&mut app, '1');
-    assert!(app.library.art && app.library.tab == LibTab::Ancients);
+    assert!(app.lib_ui.art && app.session.library.tab == LibTab::Ancients);
     // Nor does the pointer: it keeps the choice it had.
     for kind in [
         MouseEventKind::Moved,
@@ -2943,16 +2952,16 @@ fn enter_on_an_ancient_opens_their_whole_picture_and_a_key_closes_it() {
     ] {
         mouse(&mut app, kind, 40, 12);
     }
-    assert!(app.library.art);
-    assert_eq!(app.library.cursor, 1);
+    assert!(app.lib_ui.art);
+    assert_eq!(app.session.library.cursor, 1);
     key(&mut app, KeyCode::Esc);
-    assert!(!app.library.art);
+    assert!(!app.lib_ui.art);
     assert_eq!(
         app.session.mode,
         Mode::Library,
         "Esc closed the picture, not the library"
     );
-    assert_eq!(app.library.cursor, 1);
+    assert_eq!(app.session.library.cursor, 1);
 }
 
 #[test]
@@ -2965,30 +2974,30 @@ fn the_ancients_picture_opens_from_its_button_and_from_a_second_click() {
     render(&mut app);
     let (x, y) = center_of(&app, Hit::LibArt);
     mouse(&mut app, MouseEventKind::Down(MouseButton::Left), x, y);
-    assert!(app.library.art);
+    assert!(app.lib_ui.art);
     // Any click goes back.
     mouse(&mut app, MouseEventKind::Down(MouseButton::Left), 5, 5);
-    assert!(!app.library.art);
+    assert!(!app.lib_ui.art);
     // Pointing at an ancient is not the first click: that only selects them; a second
     // click on the same one opens the picture.
     render(&mut app);
     let (lx, ly) = center_of(&app, Hit::LibItem(2));
     mouse(&mut app, MouseEventKind::Moved, lx, ly);
-    assert!(!app.library.art && app.library.cursor == 2);
+    assert!(!app.lib_ui.art && app.session.library.cursor == 2);
     mouse(&mut app, MouseEventKind::Down(MouseButton::Left), lx, ly);
-    assert!(!app.library.art, "the first click only selects");
+    assert!(!app.lib_ui.art, "the first click only selects");
     render(&mut app);
     mouse(&mut app, MouseEventKind::Down(MouseButton::Left), lx, ly);
-    assert!(app.library.art);
+    assert!(app.lib_ui.art);
     // The picture moves, so the app asks for quick redraws while it is up.
     assert!(app.animating() || !app.anim.enabled());
     // After it closes, getting it back takes two clicks again.
     key(&mut app, KeyCode::Esc);
     render(&mut app);
     mouse(&mut app, MouseEventKind::Down(MouseButton::Left), lx, ly);
-    assert!(!app.library.art, "one click only selects");
+    assert!(!app.lib_ui.art, "one click only selects");
     mouse(&mut app, MouseEventKind::Down(MouseButton::Left), lx, ly);
-    assert!(app.library.art);
+    assert!(app.lib_ui.art);
 }
 
 #[test]
@@ -3001,17 +3010,17 @@ fn pointing_at_a_row_of_a_long_list_does_not_scroll_it_under_the_pointer() {
     // Jump to the end, so the list is scrolled a long way.
     key(&mut app, KeyCode::End);
     render(&mut app);
-    let top = app.library.list_top;
+    let top = app.lib_ui.list_top;
     assert!(top > 0, "the list is scrolled");
     // Point at the first visible row, then click: it picks what is under the pointer.
     let (x, y) = center_of(&app, Hit::LibItem(top));
     mouse(&mut app, MouseEventKind::Moved, x, y);
     render(&mut app);
-    assert_eq!(app.library.list_top, top, "the list stayed put");
-    assert_eq!(app.library.cursor, top);
+    assert_eq!(app.lib_ui.list_top, top, "the list stayed put");
+    assert_eq!(app.session.library.cursor, top);
     mouse(&mut app, MouseEventKind::Down(MouseButton::Left), x, y);
     assert_eq!(
-        app.library.cursor, top,
+        app.session.library.cursor, top,
         "the click picked the row it was on"
     );
 }
@@ -3023,7 +3032,7 @@ fn the_library_lists_the_ancients_with_what_they_offer() {
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '4');
-    assert_eq!(app.library.tab, LibTab::Ancients);
+    assert_eq!(app.session.library.tab, LibTab::Ancients);
     assert_eq!(app.library_len(), 3);
     let text = render(&mut app);
     assert!(text.contains("Ancients (3)"), "{text}");
@@ -3036,7 +3045,7 @@ fn the_library_lists_the_ancients_with_what_they_offer() {
     );
     // Each one shows its relics, with their icons.
     for (i, a) in gloam_core::ancient::Ancient::ALL.into_iter().enumerate() {
-        app.library.cursor = i;
+        app.session.library.cursor = i;
         let text = render(&mut app);
         assert!(
             text.contains("Gifts") && text.contains("Bargains"),
@@ -3071,7 +3080,7 @@ fn a_max_hp_price_built_into_a_relic_reads_like_the_ancients_own() {
         (0, "(10 max HP)", "lose 10 max HP"),
         (1, "(12 max HP)", "lose 12 max HP"),
     ] {
-        app.library.cursor = who;
+        app.session.library.cursor = who;
         let text = render(&mut app);
         assert!(text.contains(price), "{price}\n{text}");
         assert!(!text.contains(gone), "said twice: {gone}\n{text}");
@@ -3112,7 +3121,7 @@ fn the_price_of_a_relic_is_red_in_the_library() {
             "Lose 3 HP at the start of each combat.",
         ),
     ] {
-        app.library.cursor = app.library_relics().iter().position(|r| *r == id).unwrap();
+        app.session.library.cursor = app.library_relics().iter().position(|r| *r == id).unwrap();
         let buf = render_buf(&mut app);
         assert_eq!(color_of(&buf, price), Some(theme::BAD), "{id:?}");
         let c = color_of(&buf, good).unwrap_or_else(|| panic!("{id:?}: {good}"));
@@ -3583,8 +3592,12 @@ fn u_shows_the_deck_upgraded_and_back() {
     let text = render(&mut app);
     assert!(!text.contains("Cut+") && text.contains("Deal 6"), "{text}");
     ch(&mut app, 'u');
-    assert!(app.show_upgrades);
-    assert_eq!(app.overlay, Some(Overlay::Deck), "u does not close it");
+    assert!(app.session.viewer.upgrades);
+    assert_eq!(
+        app.session.viewer.open,
+        Some(Overlay::Deck),
+        "u does not close it"
+    );
     let text = render(&mut app);
     assert!(text.contains("Cut+") && text.contains("Deal 8"), "{text}");
     assert!(text.contains("showing every card upgraded"), "{text}");
@@ -3612,7 +3625,7 @@ fn the_upgrade_preview_resets_when_the_viewer_reopens() {
     ch(&mut app, 'u');
     key(&mut app, KeyCode::Esc);
     ch(&mut app, 'd');
-    assert!(!app.show_upgrades);
+    assert!(!app.session.viewer.upgrades);
 }
 
 #[test]
@@ -3625,7 +3638,7 @@ fn u_shows_the_library_upgraded() {
     assert!(text.contains("Deal 6") && !text.contains("Cut+"), "{text}");
     assert!(text.contains("u: show upgraded cards"), "{text}");
     ch(&mut app, 'u');
-    assert!(app.library.upgraded);
+    assert!(app.session.library.upgraded);
     let text = render(&mut app);
     assert!(text.contains("Cut+") && text.contains("Deal 8"), "{text}");
     assert!(text.contains("u: showing upgraded cards"), "{text}");
@@ -3639,7 +3652,7 @@ fn u_shows_the_library_upgraded() {
     // It survives changing tabs and back.
     ch(&mut app, '2');
     ch(&mut app, '1');
-    assert!(app.library.upgraded);
+    assert!(app.session.library.upgraded);
 }
 
 #[test]
@@ -3676,13 +3689,13 @@ fn the_library_lists_every_relic_including_ancient_relics() {
         "{text}"
     );
     for (i, r) in RelicId::ALL.iter().enumerate() {
-        app.library.cursor = i;
+        app.session.library.cursor = i;
         let text = render(&mut app);
         assert!(text.contains(r.name()), "{} missing\n{text}", r.name());
     }
     assert!(text.contains("Ancient"), "{text}");
     // The last one is far down the list and still on screen when it is picked.
-    app.library.cursor = RelicId::ALL.len() - 1;
+    app.session.library.cursor = RelicId::ALL.len() - 1;
     let text = render(&mut app);
     assert!(text.contains("> "), "{text}");
 }
@@ -3840,11 +3853,11 @@ fn the_library_describes_every_enemy_and_its_moves() {
     assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '3');
     for (i, k) in EnemyKind::ALL.iter().enumerate() {
-        app.library.cursor = i;
+        app.session.library.cursor = i;
         let text = render(&mut app);
         assert!(text.contains(k.name()), "{} missing\n{text}", k.name());
     }
-    app.library.cursor = 0;
+    app.session.library.cursor = 0;
     // Look at the rat.
     let rat = EnemyKind::ALL
         .iter()
@@ -5132,9 +5145,9 @@ fn the_piles_viewer_has_a_tab_for_each_pile() {
     into_fight(&mut app);
     ch(&mut app, 'p');
     ch(&mut app, '2');
-    assert_eq!(app.overlay_tab, 1);
+    assert_eq!(app.session.viewer.tab, 1);
     key(&mut app, KeyCode::Tab);
-    assert_eq!(app.overlay_tab, 2);
+    assert_eq!(app.session.viewer.tab, 2);
     let text = render(&mut app);
     assert!(
         text.contains("Exhausted (0)") && text.contains("empty"),
@@ -5797,19 +5810,19 @@ fn the_map_can_be_looked_at_from_anywhere_in_a_run() {
         let text = render(&mut app);
         assert!(text.contains("Map"), "{text}");
         click_hit(&mut app, Hit::MapButton);
-        assert_eq!(app.overlay, Some(gloam_tui::app::Overlay::Map));
+        assert_eq!(app.session.viewer.open, Some(gloam_tui::app::Overlay::Map));
         let text = render(&mut app);
         assert!(text.contains("The map, act 1"), "{text}");
         assert!(text.contains("Legend"), "{text}");
         // Looking doesn't walk: there is nothing to click on it.
         assert!(!app.hits.iter().any(|h| matches!(h.hit, Hit::Node(_))));
         key(&mut app, KeyCode::Esc);
-        assert_eq!(app.overlay, None);
+        assert_eq!(app.session.viewer.open, None);
         // `m` does the same as the button, and again closes it.
         ch(&mut app, 'm');
-        assert_eq!(app.overlay, Some(gloam_tui::app::Overlay::Map));
+        assert_eq!(app.session.viewer.open, Some(gloam_tui::app::Overlay::Map));
         ch(&mut app, 'm');
-        assert_eq!(app.overlay, None);
+        assert_eq!(app.session.viewer.open, None);
     }
 }
 
@@ -5950,10 +5963,10 @@ fn the_deck_filters_work_with_the_mouse() {
     ch(&mut app, 'd');
     render(&mut app);
     click_hit(&mut app, Hit::View(1));
-    assert!(app.deck_view.kind.is_some());
+    assert!(app.session.viewer.view.kind.is_some());
     render(&mut app);
     click_hit(&mut app, Hit::View(2));
-    assert!(app.deck_view.rarity.is_some());
+    assert!(app.session.viewer.view.rarity.is_some());
 }
 
 #[test]
@@ -5964,7 +5977,7 @@ fn the_piles_are_not_filtered_and_do_not_show_their_order() {
     let text = render(&mut app);
     assert!(!text.contains("Sort:"), "{text}");
     ch(&mut app, 'f');
-    assert_eq!(app.deck_view.kind, None);
+    assert_eq!(app.session.viewer.view.kind, None);
     let names: Vec<_> = app
         .overlay_cards()
         .iter()
@@ -5976,7 +5989,7 @@ fn the_piles_are_not_filtered_and_do_not_show_their_order() {
 }
 
 fn press_filter(app: &mut App, group: usize, item: usize) {
-    if app.library.focus != gloam_tui::app::LibFocus::Filters {
+    if app.session.library.focus != gloam_tui::app::LibFocus::Filters {
         ch(app, 'f');
     }
     let at = app
@@ -6011,21 +6024,24 @@ fn the_library_cards_can_be_sorted_and_filtered() {
     // list from the top again.
     ch(&mut app, 'f');
     key(&mut app, KeyCode::End);
-    assert!(app.library.cursor < app.library_len());
-    assert!(app.library.scroll * 5 <= app.library.cursor);
+    assert!(app.session.library.cursor < app.library_len());
+    assert!(app.session.library.scroll * 5 <= app.session.library.cursor);
     press_filter(&mut app, 2, 3);
-    assert_eq!((app.library.cursor, app.library.scroll), (0, 0));
+    assert_eq!(
+        (app.session.library.cursor, app.session.library.scroll),
+        (0, 0)
+    );
     press_filter(&mut app, 2, 3);
     press_filter(&mut app, 2, 3);
     // Sorting by name changes the order, not the number.
     let n = app.library_len();
     press_filter(&mut app, 0, 1);
-    assert_eq!(app.library.cards.sort.name(), "Name");
+    assert_eq!(app.session.library.cards.sort.name(), "Name");
     assert_eq!(app.library_len(), n);
     ch(&mut app, 'c');
     assert_eq!(app.library_len(), all);
     assert_eq!(
-        app.library.cards.sort.name(),
+        app.session.library.cards.sort.name(),
         "Name",
         "a sort is not a filter"
     );
@@ -6191,20 +6207,20 @@ fn an_empty_history_says_so() {
 fn the_history_can_be_sorted_and_filtered() {
     let mut app = at_history(some_runs());
     ch(&mut app, 'f'); // won only
-    assert_eq!(app.history_runs().len(), 2);
+    assert_eq!(app.session.history_runs().len(), 2);
     assert!(render(&mut app).contains("Result: Won"));
     ch(&mut app, 's'); // oldest first
-    assert_eq!(app.history_runs()[0].id, 2);
+    assert_eq!(app.session.history_runs()[0].id, 2);
     ch(&mut app, 'f'); // died only
-    assert_eq!(app.history_runs().len(), 1);
+    assert_eq!(app.session.history_runs().len(), 1);
     ch(&mut app, 'x');
-    assert_eq!(app.history_runs().len(), 3);
+    assert_eq!(app.session.history_runs().len(), 3);
     ch(&mut app, '/');
     for c in "zzzz".chars() {
         ch(&mut app, c); // no seed contains this
     }
     key(&mut app, KeyCode::Enter);
-    assert!(app.history_runs().is_empty());
+    assert!(app.session.history_runs().is_empty());
     assert!(render(&mut app).contains("No run matches"));
 }
 
@@ -6216,14 +6232,14 @@ fn the_history_can_be_searched_by_seed() {
     for c in "aaaa".chars() {
         ch(&mut app, c);
     }
-    assert_eq!(app.history_runs().len(), 2);
+    assert_eq!(app.session.history_runs().len(), 2);
     key(&mut app, KeyCode::Backspace);
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.history.view.search, "AAA");
-    assert!(!app.history.searching);
+    assert_eq!(app.session.history.view.search, "AAA");
+    assert!(!app.session.history.searching);
     ch(&mut app, '/');
     key(&mut app, KeyCode::Esc);
-    assert_eq!(app.history.view.search, "");
+    assert_eq!(app.session.history.view.search, "");
     assert_eq!(app.session.screen(), Screen::History);
 }
 
@@ -6239,16 +6255,22 @@ fn the_history_scrolls_through_many_runs() {
         "{text}"
     );
     key(&mut app, KeyCode::End);
-    assert_eq!(app.history.cursor, 99);
+    assert_eq!(app.session.history.cursor, 99);
     let text = render(&mut app);
     assert!(
         text.contains("SEED-0001") && !text.contains("SEED-0100"),
         "{text}"
     );
     key(&mut app, KeyCode::PageUp);
-    assert_eq!(app.history.cursor, 99 - gloam_tui::app::HISTORY_ROWS);
+    assert_eq!(
+        app.session.history.cursor,
+        99 - gloam_tui::app::HISTORY_ROWS
+    );
     key(&mut app, KeyCode::Home);
-    assert_eq!((app.history.cursor, app.history.scroll), (0, 0));
+    assert_eq!(
+        (app.session.history.cursor, app.session.history.scroll),
+        (0, 0)
+    );
 }
 
 #[test]
@@ -6256,13 +6278,13 @@ fn the_history_works_with_the_mouse() {
     let mut app = at_history(some_runs());
     render(&mut app);
     click_hit(&mut app, Hit::HistChip(1));
-    assert_eq!(app.history_runs().len(), 2);
+    assert_eq!(app.session.history_runs().len(), 2);
     render(&mut app);
     let (x, y) = center_of(&app, Hit::HistRow(1));
     mouse(&mut app, MouseEventKind::Moved, x, y);
-    assert_eq!(app.history.cursor, 1);
+    assert_eq!(app.session.history.cursor, 1);
     mouse(&mut app, MouseEventKind::ScrollDown, x, y);
-    assert_eq!(app.history.cursor, 1, "clamped to the last run");
+    assert_eq!(app.session.history.cursor, 1, "clamped to the last run");
     render(&mut app);
     click_hit(&mut app, Hit::LibBack);
     assert_eq!(app.session.screen(), Screen::Title);
@@ -7267,20 +7289,20 @@ fn the_filter_column_works_with_the_mouse() {
     // The sixth item is the first Type box (five sort buttons come first).
     let (x, y) = center_of(&app, Hit::LibFilter(5));
     mouse(&mut app, MouseEventKind::Down(MouseButton::Left), x, y);
-    assert_eq!(app.library.focus, gloam_tui::app::LibFocus::Filters);
+    assert_eq!(app.session.library.focus, gloam_tui::app::LibFocus::Filters);
     assert!(app.library_len() < all, "the box was ticked");
     let text = render(&mut app);
     assert!(text.contains("[✓]"), "{text}");
     // Clicking a card hands the keys back to the list.
     let (cx, cy) = center_of(&app, Hit::LibItem(0));
     mouse(&mut app, MouseEventKind::Down(MouseButton::Left), cx, cy);
-    assert_eq!(app.library.focus, gloam_tui::app::LibFocus::List);
+    assert_eq!(app.session.library.focus, gloam_tui::app::LibFocus::List);
     // Pointing at a box lights it but does not take the keys from the list.
     render(&mut app);
     let (fx, fy) = center_of(&app, Hit::LibFilter(2));
     mouse(&mut app, MouseEventKind::Moved, fx, fy);
-    assert_eq!(app.library.focus, gloam_tui::app::LibFocus::List);
-    assert_eq!(app.library.filter_cursor, 2);
+    assert_eq!(app.session.library.focus, gloam_tui::app::LibFocus::List);
+    assert_eq!(app.session.library.filter_cursor, 2);
 }
 
 #[test]
@@ -7292,24 +7314,24 @@ fn the_keys_move_between_the_list_and_the_filter_column() {
     assert_eq!(app.session.screen(), Screen::Library);
     // Left from the first card goes to the filters; right comes back.
     key(&mut app, KeyCode::Left);
-    assert_eq!(app.library.focus, LibFocus::Filters);
+    assert_eq!(app.session.library.focus, LibFocus::Filters);
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Down);
-    assert_eq!(app.library.filter_cursor, 2);
+    assert_eq!(app.session.library.filter_cursor, 2);
     key(&mut app, KeyCode::Right);
-    assert_eq!(app.library.focus, LibFocus::List);
+    assert_eq!(app.session.library.focus, LibFocus::List);
     // From a card further in, left moves along the row.
     key(&mut app, KeyCode::Right);
     key(&mut app, KeyCode::Left);
-    assert_eq!(app.library.focus, LibFocus::List);
+    assert_eq!(app.session.library.focus, LibFocus::List);
     ch(&mut app, 'f');
-    assert_eq!(app.library.focus, LibFocus::Filters);
+    assert_eq!(app.session.library.focus, LibFocus::Filters);
     ch(&mut app, 'f');
-    assert_eq!(app.library.focus, LibFocus::List);
+    assert_eq!(app.session.library.focus, LibFocus::List);
     // The ancients have no column.
     ch(&mut app, '4');
     ch(&mut app, 'f');
-    assert_eq!(app.library.focus, LibFocus::List);
+    assert_eq!(app.session.library.focus, LibFocus::List);
     assert!(!render(&mut app).contains("Filters"));
 }
 
@@ -7434,7 +7456,7 @@ fn c_opens_the_combat_log_and_it_scrolls() {
     let top = text.lines().next().unwrap();
     assert!(top.find(" Log ") < top.find(" Map "), "{top}");
     ch(&mut app, 'c');
-    assert_eq!(app.overlay, Some(gloam_tui::app::Overlay::Log));
+    assert_eq!(app.session.viewer.open, Some(gloam_tui::app::Overlay::Log));
     let text = render(&mut app);
     assert!(
         text.contains("Combat log") && text.contains("Entry number 120."),
@@ -7448,13 +7470,13 @@ fn c_opens_the_combat_log_and_it_scrolls() {
 
     // Scroll back: the keys and the wheel.
     key(&mut app, KeyCode::PageUp);
-    assert_eq!(app.log_scroll, 10);
+    assert_eq!(app.session.viewer.scroll, 10);
     key(&mut app, KeyCode::Up);
-    assert_eq!(app.log_scroll, 11);
+    assert_eq!(app.session.viewer.scroll, 11);
     mouse(&mut app, MouseEventKind::ScrollUp, 40, 20);
-    assert_eq!(app.log_scroll, 14);
+    assert_eq!(app.session.viewer.scroll, 14);
     mouse(&mut app, MouseEventKind::ScrollDown, 40, 20);
-    assert_eq!(app.log_scroll, 11);
+    assert_eq!(app.session.viewer.scroll, 11);
     let text = render(&mut app);
     assert!(
         !text.contains("Entry number 120."),
@@ -7464,18 +7486,21 @@ fn c_opens_the_combat_log_and_it_scrolls() {
     key(&mut app, KeyCode::Home);
     let text = render(&mut app);
     assert!(text.contains("Entry number 1."), "{text}");
-    assert!(app.log_scroll < 120, "clamped to the oldest line");
+    assert!(
+        app.session.viewer.scroll < 120,
+        "clamped to the oldest line"
+    );
     key(&mut app, KeyCode::End);
-    assert_eq!(app.log_scroll, 0);
+    assert_eq!(app.session.viewer.scroll, 0);
 
     // Esc closes it, and it starts at the newest line again.
     key(&mut app, KeyCode::PageUp);
     key(&mut app, KeyCode::Esc);
-    assert_eq!(app.overlay, None);
+    assert_eq!(app.session.viewer.open, None);
     ch(&mut app, 'c');
-    assert_eq!(app.log_scroll, 0);
+    assert_eq!(app.session.viewer.scroll, 0);
     ch(&mut app, 'c');
-    assert_eq!(app.overlay, None, "c closes it too");
+    assert_eq!(app.session.viewer.open, None, "c closes it too");
 }
 
 #[test]
@@ -7484,7 +7509,7 @@ fn clicking_the_log_opens_it() {
     into_fight(&mut app);
     render(&mut app);
     click_hit(&mut app, Hit::Log);
-    assert_eq!(app.overlay, Some(gloam_tui::app::Overlay::Log));
+    assert_eq!(app.session.viewer.open, Some(gloam_tui::app::Overlay::Log));
 }
 
 #[test]
@@ -7495,10 +7520,10 @@ fn the_incense_tab_lists_every_incense_and_filters_them() {
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '6');
-    assert_eq!(app.library.tab, LibTab::Incense);
+    assert_eq!(app.session.library.tab, LibTab::Incense);
     assert_eq!(app.library_len(), IncenseId::ALL.len());
     for (i, id) in IncenseId::ALL.into_iter().enumerate() {
-        app.library.cursor = i;
+        app.session.library.cursor = i;
         let text = render(&mut app);
         assert!(text.contains(id.name()), "{id:?}\n{text}");
         assert!(text.contains(id.verb()), "{id:?}");
@@ -7518,12 +7543,12 @@ fn the_incense_tab_lists_every_incense_and_filters_them() {
         "{text}"
     );
     // One enemy only: the thrown ones.
-    app.library.cursor = 3;
+    app.session.library.cursor = 3;
     let all = app.library_len();
     press_filter(&mut app, 0, 4);
     let thrown = app.library_len();
     assert!(thrown > 0 && thrown < all);
-    assert_eq!(app.library.cursor, 0);
+    assert_eq!(app.session.library.cursor, 0);
     assert!(app.library_incense().iter().all(|i| i.verb() == "Throw"));
     ch(&mut app, 'c');
     assert_eq!(app.library_len(), all);
@@ -7537,11 +7562,11 @@ fn the_effects_tab_explains_every_status_and_card_word() {
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '7');
-    assert_eq!(app.library.tab, LibTab::Effects);
+    assert_eq!(app.session.library.tab, LibTab::Effects);
     let all = EffectItem::all();
     assert_eq!(app.library_len(), all.len());
     for (i, e) in all.iter().enumerate() {
-        app.library.cursor = i;
+        app.session.library.cursor = i;
         let text = render(&mut app);
         assert!(
             text.contains(e.name()),
@@ -7562,9 +7587,9 @@ fn the_effects_tab_explains_every_status_and_card_word() {
         "{text}"
     );
     // Only the debuffs.
-    app.library.cursor = 5;
+    app.session.library.cursor = 5;
     press_filter(&mut app, 0, 1);
-    assert_eq!(app.library.cursor, 0);
+    assert_eq!(app.session.library.cursor, 0);
     assert!(
         app.library_effects()
             .iter()
@@ -8458,7 +8483,7 @@ fn input_does_not_reach_the_screen_under_the_pop_up() {
     mouse(&mut app, MouseEventKind::Moved, 10, 10);
     assert!(app.upgrade_pop.is_some());
     ch(&mut app, 'd'); // would open the deck
-    assert_eq!(app.overlay, None);
+    assert_eq!(app.session.viewer.open, None);
 }
 
 #[test]

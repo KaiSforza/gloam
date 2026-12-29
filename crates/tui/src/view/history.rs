@@ -2,9 +2,7 @@
 
 use crate::app::{App, HISTORY_ROWS, Hit, HitRegion};
 use crate::theme::{self, bold, fg};
-use gloam_core::run::RunMode;
-use gloam_core::score::format_time;
-use gloam_middle::history::{deck_text, format_date};
+use gloam_middle::history::{empty_text, position_text, run_detail, run_row};
 use gloam_middle::save::RunSummary;
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
@@ -26,10 +24,10 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
 
     // The sort and filter chips, and the way back.
     for i in 0..3 {
-        let (mut label, active) = app.history.view.label(i);
-        let typing = i == 2 && app.history.searching;
+        let (mut label, active) = app.session.history.view.label(i);
+        let typing = i == 2 && app.session.history.searching;
         if typing {
-            label = format!("Seed: {}█", app.history.view.search);
+            label = format!("Seed: {}█", app.session.history.view.search);
         }
         let rect = Rect::new(inner.x + 1 + i as u16 * (CHIP_W + 1), inner.y, CHIP_W, 3);
         button(f, rect, &label, active || typing);
@@ -51,8 +49,8 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         inner.width.saturating_sub(2),
         inner.height.saturating_sub(5),
     );
-    let runs: Vec<RunSummary> = app.history_runs().into_iter().cloned().collect();
-    let (cursor, scroll) = (app.history.cursor, app.history.scroll);
+    let runs: Vec<RunSummary> = app.session.history_runs().into_iter().cloned().collect();
+    let (cursor, scroll) = (app.session.history.cursor, app.session.history.scroll);
     draw_list(f, content, app, &runs, cursor, scroll);
     if let Some(run) = runs.get(cursor) {
         let x = content.x + LIST_W + 2;
@@ -84,7 +82,7 @@ fn draw_list(
     scroll: usize,
 ) {
     let w = LIST_W.min(area.width);
-    let total = app.history.rows.len();
+    let total = app.session.history.rows.len();
     f.render_widget(
         Paragraph::new(Line::styled(
             format!(
@@ -96,13 +94,8 @@ fn draw_list(
         Rect::new(area.x, area.y, w, 1),
     );
     if runs.is_empty() {
-        let text = if total == 0 {
-            "No runs yet. A run is kept when it ends."
-        } else {
-            "No run matches these filters. Press x to clear them."
-        };
         f.render_widget(
-            Paragraph::new(Line::styled(text, fg(theme::DIM))),
+            Paragraph::new(Line::styled(empty_text(total), fg(theme::DIM))),
             Rect::new(area.x + 2, area.y + 2, w.saturating_sub(2), 1),
         );
         return;
@@ -111,26 +104,18 @@ fn draw_list(
     for (slot, run) in runs.iter().skip(scroll).take(rows).enumerate() {
         let i = scroll + slot;
         let selected = i == cursor;
-        let (result, color) = if run.won {
-            ("Won", theme::GOOD)
-        } else {
-            ("Died", theme::BAD)
-        };
+        let row = run_row(run);
+        let color = if row.won { theme::GOOD } else { theme::BAD };
         let text = format!(
-            "{} {:<16}  {:<6} {:>6}  {:>7}  {:>3} {:>5}  {}{}",
+            "{} {:<16}  {:<6} {:>6}  {:>7}  {:>3} {:>5}  {}",
             if selected { ">" } else { " " },
-            format_date(run.finished_at),
-            result,
-            run.score,
-            format_time(run.secs),
-            run.act,
-            run.rooms,
-            run.seed,
-            if run.mode == RunMode::Quick {
-                "  Quick"
-            } else {
-                ""
-            },
+            row.date,
+            row.result,
+            row.score,
+            row.time,
+            row.act,
+            row.rooms,
+            row.seed,
         );
         let style = if selected {
             Style::new()
@@ -149,12 +134,7 @@ fn draw_list(
     }
     f.render_widget(
         Paragraph::new(Line::styled(
-            format!(
-                "{} of {}   ({} kept in all)",
-                (cursor + 1).min(runs.len()),
-                runs.len(),
-                total
-            ),
+            position_text(cursor, runs.len(), total),
             fg(theme::DIM),
         )),
         Rect::new(area.x, area.y + 2 + rows as u16, w, 1),
@@ -172,40 +152,18 @@ fn draw_detail(f: &mut Frame, area: Rect, run: &RunSummary) {
     let inner = block.inner(area);
     f.render_widget(block, area);
 
-    let (result, color) = if run.won {
-        ("Victory", theme::GOOD)
-    } else {
-        ("Died", theme::BAD)
-    };
-    let stat = |label: &str, value: String| {
-        Line::from(vec![
+    let d = run_detail(run);
+    let color = if d.won { theme::GOOD } else { theme::BAD };
+    let mut lines = vec![Line::from(Span::styled(d.result, bold(color)))];
+    for (label, value) in &d.facts {
+        lines.push(Line::from(vec![
             Span::styled(format!("{label:<9}"), fg(theme::DIM)),
-            Span::styled(value, fg(theme::TEXT)),
-        ])
-    };
-    let mut lines = vec![
-        Line::from(Span::styled(result, bold(color))),
-        stat("Finished", format!("{} UTC", format_date(run.finished_at))),
-        stat("Time", format_time(run.secs)),
-        stat("Reached", format!("act {}, {} rooms", run.act, run.rooms)),
-        stat(
-            "Killed",
-            format!(
-                "{} enemies, {} elites, {} bosses",
-                run.enemies, run.elites, run.bosses
-            ),
-        ),
-        stat("HP", format!("{}/{}", run.hp.max(0), run.max_hp)),
-        Line::raw(""),
-        Line::styled("Score", bold(theme::TEXT)),
-    ];
-    // Gold is not used in Quick Play; its runs are marked instead.
-    if run.mode == RunMode::Quick {
-        lines.insert(1, stat("Mode", "Quick Play".to_string()));
-    } else {
-        lines.insert(6, stat("Gold", run.gold.to_string()));
+            Span::styled(value.clone(), fg(theme::TEXT)),
+        ]));
     }
-    for (label, detail, points) in &run.lines {
+    lines.push(Line::raw(""));
+    lines.push(Line::styled("Score", bold(theme::TEXT)));
+    for (label, detail, points) in &d.score {
         lines.push(Line::from(vec![
             Span::styled(format!("  {label:<16}"), fg(theme::TEXT)),
             Span::styled(format!("{detail:<16}"), fg(theme::DIM)),
@@ -214,27 +172,14 @@ fn draw_detail(f: &mut Frame, area: Rect, run: &RunSummary) {
     }
     lines.push(Line::from(vec![
         Span::styled(format!("  {:<32}", "Total"), bold(theme::GOLD)),
-        Span::styled(format!("{:>6}", run.score), bold(theme::GOLD)),
+        Span::styled(format!("{:>6}", d.total), bold(theme::GOLD)),
     ]));
     lines.push(Line::raw(""));
-    lines.push(Line::styled(
-        format!("Relics ({})", run.relics.len()),
-        bold(theme::TEXT),
-    ));
-    lines.push(Line::styled(
-        if run.relics.is_empty() {
-            "none".to_string()
-        } else {
-            run.relics.join(", ")
-        },
-        fg(theme::ACCENT),
-    ));
+    lines.push(Line::styled(d.relics_title, bold(theme::TEXT)));
+    lines.push(Line::styled(d.relics, fg(theme::ACCENT)));
     lines.push(Line::raw(""));
-    lines.push(Line::styled(
-        format!("Deck ({})", run.deck.len()),
-        bold(theme::TEXT),
-    ));
-    lines.push(Line::styled(deck_text(&run.deck), fg(theme::DIM)));
+    lines.push(Line::styled(d.deck_title, bold(theme::TEXT)));
+    lines.push(Line::styled(d.deck, fg(theme::DIM)));
     f.render_widget(
         Paragraph::new(lines).wrap(Wrap { trim: false }),
         Rect::new(

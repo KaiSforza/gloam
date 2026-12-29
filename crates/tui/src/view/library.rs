@@ -8,15 +8,14 @@ use crate::widgets::{
     CARD_H, CARD_W, CardLook, Tone, centered, draw_card, draw_tooltip_box, enemy_art, enemy_lines,
     plain_segments, player_lines, tooltip_lines,
 };
-use gloam_core::ancient::{Ancient, Boon, Cost, Gain, Tier};
+use gloam_core::ancient::{Ancient, Boon, Tier};
 use gloam_core::character::Character;
-use gloam_core::effect::Effect;
 use gloam_core::encounter::EncounterId;
-use gloam_core::enemy::EnemyKind;
-use gloam_core::relic::{Drawback, Rarity, RelicId};
-use gloam_core::rewards::RoomKind;
 use gloam_middle::library::Mark;
 use gloam_middle::library::{EffectItem, EffectKind, effect_kind_name, reach_name, tier_name};
+use gloam_middle::session::{
+    action_text, boon_parts, effect_notes, found_in, incense_note, relic_found_text,
+};
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::{Color, Modifier, Style};
@@ -29,7 +28,7 @@ const FILTER_W: u16 = 20;
 const LIST_W: u16 = 40;
 
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
-    if app.library.art {
+    if app.lib_ui.art {
         draw_ancient_art(f, area, app);
         return;
     }
@@ -48,7 +47,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         inner.height.saturating_sub(5),
     );
     // A tab with filters has them in a column on the left.
-    let body = if app.lib_filters().is_some() {
+    let body = if app.lib_has_filters() {
         let side = Rect::new(content.x, content.y, FILTER_W, content.height);
         draw_filters(f, side, app);
         let x = content.x + FILTER_W + 2;
@@ -61,7 +60,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     } else {
         content
     };
-    match app.library.tab {
+    match app.session.library.tab {
         LibTab::Cards => draw_cards(f, body, app),
         LibTab::Relics => draw_relics(f, body, app),
         LibTab::Enemies => draw_enemies(f, body, app),
@@ -72,8 +71,8 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     }
     f.render_widget(
         Paragraph::new(Line::styled(
-            match app.library.tab {
-                _ if app.library.focus == LibFocus::Filters => {
+            match app.session.library.tab {
+                _ if app.session.library.focus == LibFocus::Filters => {
                     "up/down move   space or Enter: in, out, off   c clear   f or right back to the list   Esc back"
                 }
                 LibTab::Cards => {
@@ -121,7 +120,7 @@ fn draw_tabs(f: &mut Frame, inner: Rect, app: &mut App) {
             f,
             rect,
             format!("{} ({})", tab.name(), tab.len()),
-            *tab == app.library.tab,
+            *tab == app.session.library.tab,
         );
         app.hits.push(HitRegion {
             rect,
@@ -141,86 +140,73 @@ fn draw_tabs(f: &mut Frame, inner: Rect, app: &mut App) {
 
 /// The filter column: groups of boxes (off, in, out) and radio buttons for the sort.
 fn draw_filters(f: &mut Frame, area: Rect, app: &mut App) {
-    let focused = app.library.focus == LibFocus::Filters;
+    let focused = app.session.library.focus == LibFocus::Filters;
     let block = Block::bordered()
         .border_type(BorderType::Rounded)
         .border_style(fg(if focused { theme::ACCENT } else { theme::DIM }))
         .title(Line::styled(" Filters ", bold(theme::TEXT)));
     let inner = block.inner(area);
     f.render_widget(block, area);
-    let Some(filters) = app.lib_filters() else {
-        return;
-    };
-    let groups = filters.groups();
-    // The column scrolls when it is taller than the panel (the last row is the footer), so the
-    // highlighted item is always in view. `line` counts from the top of the whole column.
-    let view_h = inner.height.saturating_sub(1) as usize;
-    let cursor_line = {
-        let mut line = 0;
-        let mut before = app.library.filter_cursor;
-        for group in &groups {
+    let rows = app.session.library_filter_rows();
+    // Each row's line in the whole column: a blank line sits before every group but the first.
+    let mut line = 0usize;
+    let mut lines = Vec::new();
+    for (n, row) in rows.iter().enumerate() {
+        if row.group && n > 0 {
             line += 1;
-            if before < group.labels.len() {
-                line += before;
-                break;
-            }
-            before -= group.labels.len();
-            line += group.labels.len() + 1;
         }
-        line
-    };
+        lines.push(line);
+        line += 1;
+    }
+    // The column scrolls when it is taller than the panel (the last row is the footer), so the
+    // highlighted item is always in view.
+    let view_h = inner.height.saturating_sub(1) as usize;
+    let cursor_line = rows
+        .iter()
+        .zip(&lines)
+        .find(|(r, _)| r.index == Some(app.session.library.filter_cursor))
+        .map_or(line, |(_, l)| *l);
     let top = (cursor_line + 1).saturating_sub(view_h);
     let on_screen = |line: usize| line >= top && line - top < view_h;
     let row_y = |line: usize| inner.y + (line - top) as u16;
-    let mut line = 0;
-    let mut index = 0;
     let mut regions = Vec::new();
-    for (g, group) in groups.iter().enumerate() {
-        if on_screen(line) {
+    for (row, &line) in rows.iter().zip(&lines) {
+        if !on_screen(line) {
+            continue;
+        }
+        let Some(index) = row.index else {
             f.render_widget(
-                Paragraph::new(Line::styled(group.title, bold(theme::ACCENT))),
+                Paragraph::new(Line::styled(row.label.clone(), bold(theme::ACCENT))),
                 Rect::new(inner.x + 1, row_y(line), inner.width.saturating_sub(1), 1),
             );
+            continue;
+        };
+        let rect = Rect::new(inner.x, row_y(line), inner.width, 1);
+        let (glyph, mut style) = match (row.radio, row.mark) {
+            (true, Mark::In) => ("(•)", bold(theme::SELECT)),
+            (true, _) => ("( )", fg(theme::TEXT)),
+            (false, Mark::Off) => ("[ ]", fg(theme::TEXT)),
+            (false, Mark::In) => ("[✓]", bold(theme::GOOD)),
+            (false, Mark::Out) => ("[✗]", bold(theme::BAD).add_modifier(Modifier::CROSSED_OUT)),
+        };
+        if focused && index == app.session.library.filter_cursor {
+            style = Style::new()
+                .fg(Color::Black)
+                .bg(theme::SELECT)
+                .add_modifier(Modifier::BOLD);
         }
-        line += 1;
-        for (i, label) in group.labels.iter().enumerate() {
-            if !on_screen(line) {
-                line += 1;
-                index += 1;
-                continue;
-            }
-            let mark = filters.mark(g, i);
-            let row = Rect::new(inner.x, row_y(line), inner.width, 1);
-            let (glyph, mut style) = match (group.radio, mark) {
-                (true, Mark::In) => ("(•)", bold(theme::SELECT)),
-                (true, _) => ("( )", fg(theme::TEXT)),
-                (false, Mark::Off) => ("[ ]", fg(theme::TEXT)),
-                (false, Mark::In) => ("[✓]", bold(theme::GOOD)),
-                (false, Mark::Out) => ("[✗]", bold(theme::BAD).add_modifier(Modifier::CROSSED_OUT)),
-            };
-            let here = focused && index == app.library.filter_cursor;
-            if here {
-                style = Style::new()
-                    .fg(Color::Black)
-                    .bg(theme::SELECT)
-                    .add_modifier(Modifier::BOLD);
-            }
-            let pad = (inner.width as usize).saturating_sub(label.chars().count() + 5);
-            f.render_widget(
-                Paragraph::new(Line::styled(
-                    format!(" {glyph} {label}{}", " ".repeat(pad)),
-                    style,
-                )),
-                row,
-            );
-            regions.push(HitRegion {
-                rect: row,
-                hit: Hit::LibFilter(index),
-            });
-            index += 1;
-            line += 1;
-        }
-        line += 1;
+        let pad = (inner.width as usize).saturating_sub(row.label.chars().count() + 5);
+        f.render_widget(
+            Paragraph::new(Line::styled(
+                format!(" {glyph} {}{}", row.label, " ".repeat(pad)),
+                style,
+            )),
+            rect,
+        );
+        regions.push(HitRegion {
+            rect,
+            hit: Hit::LibFilter(index),
+        });
     }
     app.hits.extend(regions);
     f.render_widget(
@@ -240,9 +226,9 @@ fn draw_cards(f: &mut Frame, area: Rect, app: &mut App) {
     let step = CARD_W + 1;
     let grid_w = LIB_CARD_COLS as u16 * step - 1;
     let x0 = area.x;
-    let upgraded = app.library.upgraded;
+    let upgraded = app.session.library.upgraded;
     let cards = app.library_cards();
-    let first = app.library.scroll * LIB_CARD_COLS;
+    let first = app.session.library.scroll * LIB_CARD_COLS;
     for slot in 0..LIB_CARD_COLS * LIB_ROWS {
         let i = first + slot;
         let Some(&card) = cards.get(i) else {
@@ -260,7 +246,7 @@ fn draw_cards(f: &mut Frame, area: Rect, app: &mut App) {
             rect,
             card,
             CardLook {
-                selected: i == app.library.cursor,
+                selected: i == app.session.library.cursor,
                 playable: true,
             },
             &plain_segments(card),
@@ -273,7 +259,7 @@ fn draw_cards(f: &mut Frame, area: Rect, app: &mut App) {
     if cards.is_empty() {
         f.render_widget(
             Paragraph::new(Line::styled(
-                "No card matches these filters.",
+                app.session.library_empty_text(),
                 fg(theme::DIM),
             )),
             Rect::new(x0 + 1, area.y, grid_w, 1),
@@ -285,10 +271,10 @@ fn draw_cards(f: &mut Frame, area: Rect, app: &mut App) {
     let mut status = vec![Span::styled(
         format!(
             "{} of {}   rows {}-{} of {rows}   ",
-            (app.library.cursor + 1).min(cards.len()),
+            (app.session.library.cursor + 1).min(cards.len()),
             cards.len(),
-            (app.library.scroll + 1).min(rows),
-            (app.library.scroll + LIB_ROWS).min(rows)
+            (app.session.library.scroll + 1).min(rows),
+            (app.session.library.scroll + LIB_ROWS).min(rows)
         ),
         fg(theme::DIM),
     )];
@@ -303,7 +289,7 @@ fn draw_cards(f: &mut Frame, area: Rect, app: &mut App) {
     );
 
     // The selected card, explained, in a panel beside the grid.
-    if let Some(&card) = cards.get(app.library.cursor) {
+    if let Some(&card) = cards.get(app.session.library.cursor) {
         let px = x0 + grid_w + 2;
         let panel = Rect::new(
             px,
@@ -324,21 +310,21 @@ fn draw_list(f: &mut Frame, area: Rect, app: &mut App, rows: Vec<(String, String
     let w = LIST_W.min(area.width);
     // A long list scrolls only when the highlight leaves the rows in view.
     let height = area.height.max(1) as usize;
-    let cursor = app.library.cursor;
-    let mut top = app.library.list_top;
+    let cursor = app.session.library.cursor;
+    let mut top = app.lib_ui.list_top;
     if cursor < top {
         top = cursor;
     } else if cursor >= top + height {
         top = cursor + 1 - height;
     }
     top = top.min(rows.len().saturating_sub(height));
-    app.library.list_top = top;
+    app.lib_ui.list_top = top;
     for (i, (left, right, color)) in rows.into_iter().enumerate().skip(top) {
         let row = (i - top) as u16;
         if row >= area.height {
             break;
         }
-        let selected = i == app.library.cursor;
+        let selected = i == app.session.library.cursor;
         let rect = Rect::new(area.x, area.y + row, w, 1);
         let style = if selected {
             Style::new()
@@ -387,7 +373,7 @@ fn draw_relics(f: &mut Frame, area: Rect, app: &mut App) {
     if relics.is_empty() {
         f.render_widget(
             Paragraph::new(Line::styled(
-                "No relic matches these filters.",
+                app.session.library_empty_text(),
                 fg(theme::DIM),
             )),
             list,
@@ -406,7 +392,7 @@ fn draw_relics(f: &mut Frame, area: Rect, app: &mut App) {
         .collect();
     draw_list(f, list, app, rows);
 
-    let Some(&relic) = relics.get(app.library.cursor) else {
+    let Some(&relic) = relics.get(app.session.library.cursor) else {
         return;
     };
     let block = detail_block(relic.name());
@@ -432,26 +418,7 @@ fn draw_relics(f: &mut Frame, area: Rect, app: &mut App) {
         fg(theme::TEXT),
     ));
     lines.push(Line::raw(""));
-    lines.push(Line::styled(
-        match rarity {
-            Rarity::Starter => "You begin every run with this.".to_string(),
-            Rarity::Ancient => match gloam_core::ancient::Ancient::of_relic(relic) {
-                Some(a) => match relic.character() {
-                    Some(c) => format!("{} only. Offered by {}.", c.name(), a.name()),
-                    None => format!("Only {} offers this, at the start of an act.", a.name()),
-                },
-                None => "Not obtainable yet.".to_string(),
-            },
-            _ if RelicId::OFFERABLE.contains(&relic) => format!(
-                "{}Dropped by elites and found in shops.",
-                relic
-                    .character()
-                    .map_or_else(String::new, |c| format!("{} only. ", c.name())),
-            ),
-            _ => "Not obtainable yet.".to_string(),
-        },
-        fg(theme::DIM),
-    ));
+    lines.push(Line::styled(relic_found_text(relic), fg(theme::DIM)));
     f.render_widget(
         Paragraph::new(lines).wrap(Wrap { trim: true }),
         Rect::new(
@@ -465,56 +432,13 @@ fn draw_relics(f: &mut Frame, area: Rect, app: &mut App) {
 
 // ---- enemies ----------------------------------------------------------------
 
-fn action_text(effect: Effect) -> String {
-    match effect {
-        Effect::Damage { amount, hits } if hits > 1 => {
-            format!("Deal {amount} damage {hits} times")
-        }
-        Effect::Damage { amount, .. } => format!("Deal {amount} damage"),
-        Effect::Block(n) => format!("Gain {n} Block"),
-        Effect::Apply { status, amount } => {
-            format!("Apply {amount} {} to you", status.name())
-        }
-        Effect::ApplySelf { status, amount } => format!("Gain {amount} {}", status.name()),
-        Effect::ApplyAllies { status, amount } => {
-            format!("Allies gain {amount} {}", status.name())
-        }
-        Effect::AddToDiscard { card, count } => {
-            let name = card.def().name;
-            if count == 1 {
-                format!("Add a {name} to your discard pile")
-            } else {
-                format!("Add {count} {name}s to your discard pile")
-            }
-        }
-        Effect::Custom(custom, arg) => (custom.text)(arg),
-        other => format!("{other:?}"),
-    }
-}
-
-/// Where an enemy shows up, as "Leech Pair (fight)" and so on.
-fn found_in(kind: EnemyKind) -> Vec<String> {
-    EncounterId::ALL
-        .iter()
-        .filter(|id| id.enemies().contains(&kind))
-        .map(|id| {
-            let what = match id.tier() {
-                RoomKind::Normal => "fight",
-                RoomKind::Elite => "elite",
-                RoomKind::Boss => "boss",
-            };
-            format!("{} ({what})", id.name())
-        })
-        .collect()
-}
-
 fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
     let (list, detail) = split_list_and_detail(area);
     let enemies = app.library_enemies();
     if enemies.is_empty() {
         f.render_widget(
             Paragraph::new(Line::styled(
-                "No enemy matches these filters.",
+                app.session.library_empty_text(),
                 fg(theme::DIM),
             )),
             list,
@@ -530,7 +454,7 @@ fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
         .collect();
     draw_list(f, list, app, rows);
 
-    let Some(&kind) = enemies.get(app.library.cursor) else {
+    let Some(&kind) = enemies.get(app.session.library.cursor) else {
         return;
     };
     let block = detail_block(kind.name());
@@ -599,7 +523,7 @@ fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
 /// The ancient's whole picture, full screen, with its weather and its idle motions. Esc,
 /// Enter, Backspace, `q`, Space or a click goes back.
 fn draw_ancient_art(f: &mut Frame, area: Rect, app: &App) {
-    let Some(&who) = Ancient::ALL.get(app.library.cursor) else {
+    let Some(&who) = Ancient::ALL.get(app.session.library.cursor) else {
         return;
     };
     f.render_widget(Clear, area);
@@ -640,7 +564,7 @@ fn draw_characters(f: &mut Frame, area: Rect, app: &mut App) {
         .collect();
     draw_list(f, list, app, rows);
 
-    let Some(&who) = Character::ALL.get(app.library.cursor) else {
+    let Some(&who) = Character::ALL.get(app.session.library.cursor) else {
         return;
     };
     let color = theme::character_color(who);
@@ -705,7 +629,7 @@ fn draw_incense(f: &mut Frame, area: Rect, app: &mut App) {
     if all.is_empty() {
         f.render_widget(
             Paragraph::new(Line::styled(
-                "No incense matches these filters.",
+                app.session.library_empty_text(),
                 fg(theme::DIM),
             )),
             list,
@@ -724,7 +648,7 @@ fn draw_incense(f: &mut Frame, area: Rect, app: &mut App) {
         .collect();
     draw_list(f, list, app, rows);
 
-    let Some(&id) = all.get(app.library.cursor) else {
+    let Some(&id) = all.get(app.session.library.cursor) else {
         return;
     };
     let color = theme::incense_color(id);
@@ -761,18 +685,7 @@ fn draw_incense(f: &mut Frame, area: Rect, app: &mut App) {
         ),
     ]));
     lines.push(Line::raw(""));
-    lines.push(Line::styled(
-        format!(
-            "You carry up to {} incense. Each is used once: {}, or throw it away unused at any time but the enemies' turn. Found as a reward and in shops.",
-            gloam_core::incense::SLOTS,
-            if id.reach().is_thrown() {
-                "thrown at one target"
-            } else {
-                "burned, and it works on everything it reaches"
-            },
-        ),
-        fg(theme::DIM),
-    ));
+    lines.push(Line::styled(incense_note(id), fg(theme::DIM)));
     f.render_widget(
         Paragraph::new(lines).wrap(Wrap { trim: false }),
         Rect::new(
@@ -792,7 +705,7 @@ fn draw_effects(f: &mut Frame, area: Rect, app: &mut App) {
     if all.is_empty() {
         f.render_widget(
             Paragraph::new(Line::styled(
-                "No effect matches these filters.",
+                app.session.library_empty_text(),
                 fg(theme::DIM),
             )),
             list,
@@ -815,7 +728,7 @@ fn draw_effects(f: &mut Frame, area: Rect, app: &mut App) {
         .collect();
     draw_list(f, list, app, rows);
 
-    let Some(&effect) = all.get(app.library.cursor) else {
+    let Some(&effect) = all.get(app.session.library.cursor) else {
         return;
     };
     let block = detail_block(effect.name());
@@ -844,25 +757,13 @@ fn draw_effects(f: &mut Frame, area: Rect, app: &mut App) {
             .into_iter()
             .map(|l| crate::widgets::keyworded(&l, fg(theme::TEXT))),
     );
-    if let EffectItem::Status(s) = effect {
-        let mut notes: Vec<String> = Vec::new();
-        if s.decays() {
-            notes.push("Counts down by 1 at the end of its owner's turn.".to_string());
-        }
-        if s.spec().signed() {
-            notes.push("Can go below zero, and then it is a debuff.".to_string());
-        }
-        let example = s.describe(3);
-        if example != s.explain() {
-            notes.push(format!("At 3: {example}"));
-        }
-        if !notes.is_empty() {
-            lines.push(Line::raw(""));
-        }
-        for n in notes {
-            for l in crate::widgets::wrap_text(&n, width) {
-                lines.push(Line::styled(l, fg(theme::DIM)));
-            }
+    let notes = effect_notes(effect);
+    if !notes.is_empty() {
+        lines.push(Line::raw(""));
+    }
+    for n in notes {
+        for l in crate::widgets::wrap_text(&n, width) {
+            lines.push(Line::styled(l, fg(theme::DIM)));
         }
     }
     f.render_widget(
@@ -878,50 +779,24 @@ fn draw_effects(f: &mut Frame, area: Rect, app: &mut App) {
 
 // ---- ancients ---------------------------------------------------------------
 
-/// What a bargain takes, without a run to measure it against.
-fn cost_text(cost: Cost) -> String {
-    match cost {
-        Cost::Gold(n) => format!("{n} gold"),
-        Cost::HpPercent(p) => format!("{p}% HP"),
-        Cost::MaxHpPercent(p) => format!("{p}% max HP"),
-    }
-}
-
 /// One thing an ancient offers: its icon and name, what it does, and what it takes.
 fn boon_line(boon: Boon) -> Line<'static> {
-    let (icon, name, what, price) = match boon.gain {
-        Gain::Relic(r) => {
-            let (what, price) = r.split_description();
-            // A max HP price reads like the ancients' own, in brackets; any other is
-            // the relic's own words.
-            let price = match r.def().drawback() {
-                Some(Drawback::MaxHp(n)) => Some(format!("({n} max HP)")),
-                _ => price.map(str::to_string),
-            };
-            (
-                format!("{} ", icons::relic(r)),
-                r.name().to_string(),
-                what.to_string(),
-                price,
-            )
-        }
-        _ => (String::new(), boon.name(), String::new(), None),
-    };
+    let p = boon_parts(boon);
+    let icon = p
+        .relic
+        .map_or(String::new(), |r| format!("{} ", icons::relic(r)));
     let mut spans = vec![
         Span::styled(format!("  {icon}"), bold(theme::ACCENT)),
-        Span::styled(name, bold(theme::TEXT)),
+        Span::styled(p.name, bold(theme::TEXT)),
     ];
-    if !what.is_empty() {
-        spans.push(Span::styled(format!("  {what}"), fg(theme::DIM)));
+    if !p.what.is_empty() {
+        spans.push(Span::styled(format!("  {}", p.what), fg(theme::DIM)));
     }
     // What it costs is red: the ancient's price, or the one built into the relic.
-    if let Some(cost) = boon.cost {
-        spans.push(Span::styled(
-            format!("  ({})", cost_text(cost)),
-            fg(theme::BAD),
-        ));
+    if let Some(cost) = p.cost {
+        spans.push(Span::styled(format!("  {cost}"), fg(theme::BAD)));
     }
-    if let Some(price) = price {
+    if let Some(price) = p.price {
         spans.push(Span::styled(format!(" {price}"), fg(theme::BAD)));
     }
     Line::from(spans)
@@ -936,7 +811,7 @@ fn draw_ancients(f: &mut Frame, area: Rect, app: &mut App) {
         .collect();
     draw_list(f, list, app, rows);
 
-    let Some(&who) = Ancient::ALL.get(app.library.cursor) else {
+    let Some(&who) = Ancient::ALL.get(app.session.library.cursor) else {
         return;
     };
     let block = detail_block(who.name());
