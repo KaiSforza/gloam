@@ -178,6 +178,17 @@ fn answering_the_new_run_question_opens_the_dialog_or_keeps_the_run() {
 }
 
 #[test]
+fn the_settings_open_close_and_step_by_commands() {
+    let mut s: S = Session::new(seed());
+    s.apply(Command::OpenSettings);
+    assert!(s.options.open);
+    s.apply(Command::StepSetting(0));
+    assert_eq!(s.options.value(0), "Off");
+    s.apply(Command::CloseSettings);
+    assert!(!s.options.open);
+}
+
+#[test]
 fn a_saved_run_is_asked_about_before_a_new_one() {
     let mut s: S = Session::new(seed());
     let mut other: S = Session::new(seed());

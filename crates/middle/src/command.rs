@@ -61,6 +61,10 @@ pub enum Command {
     OpenHistory,
     /// The settings sub-menu.
     OpenSettings,
+    /// Close the settings.
+    CloseSettings,
+    /// Move this setting (its place in the list) to its next value.
+    StepSetting(usize),
     /// Abandon the run (or leave the game-over screen) for the main menu.
     BackToMenu,
     // The start-run dialog and the question before it.

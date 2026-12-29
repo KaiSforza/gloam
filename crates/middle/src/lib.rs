@@ -9,6 +9,7 @@ pub mod entry;
 pub mod event;
 pub mod history;
 pub mod library;
+pub mod options;
 pub mod play_text;
 pub mod save;
 pub mod session;

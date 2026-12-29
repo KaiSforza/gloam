@@ -47,6 +47,18 @@ impl Session {
                 self.back_to_menu();
                 Some(vec![GameEvent::LeftRun])
             }
+            Command::OpenSettings => {
+                self.options.open = true;
+                Some(Vec::new())
+            }
+            Command::CloseSettings => {
+                self.options.open = false;
+                Some(Vec::new())
+            }
+            Command::StepSetting(i) => {
+                self.options.step(i);
+                Some(Vec::new())
+            }
             Command::PickCharacter(i) => {
                 self.choose_character(i);
                 Some(Vec::new())

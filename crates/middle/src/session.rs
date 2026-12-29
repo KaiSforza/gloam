@@ -115,6 +115,8 @@ pub struct Session {
     pub mode: Mode,
     /// The settings of the next run.
     pub menu: MainMenu,
+    /// The options, which a front end may show over any screen.
+    pub options: crate::options::Options,
     /// Wall-clock milliseconds spent in this run (stops when it ends).
     pub run_ms: u64,
     /// The run's result has been added to the score list.
@@ -165,6 +167,7 @@ impl Session {
                 character: Character::default(),
                 quick: false,
             },
+            options: crate::options::Options::default(),
             run_ms: 0,
             recorded: false,
             checkpoint: None,
