@@ -112,7 +112,11 @@ pub fn draw(ctx: &mut Ctx) {
         // Foes you can aim at stand a little taller while you are aiming.
         let scale = if aiming { 1.1 } else { 1.0 };
         let mut enemy = ctx.commands.spawn((
-            picture(ctx.assets, "enemy.svg", Vec3::new(x, 100.0, 10.0), scale),
+            (
+                Drawn,
+                crate::enemy_art::enemy_art(e.kind),
+                Transform::from_xyz(x, 100.0, 10.0).with_scale(Vec3::splat(scale)),
+            ),
             Reach(Vec2::new(100.0, 100.0) * scale),
         ));
         enemy.insert(Hover(Command::Tip(Some(Tip::Enemy(i)))));

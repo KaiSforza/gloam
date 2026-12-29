@@ -5,7 +5,7 @@
 use crate::app::{Game, Happened};
 use crate::screens::{Face, card_tint, enemy_spot, hand_spot, spawn_card};
 use crate::theme;
-use crate::ui::{Drawn, Fonts, picture, txt};
+use crate::ui::{Drawn, Fonts, txt};
 use bevy::prelude::*;
 use bevy_vello::prelude::*;
 use gloam_core::card::Card;
@@ -94,7 +94,7 @@ pub fn spawn(
         return;
     }
     ghosts(&mut commands, &assets, &fonts, &events, &was, c, pace);
-    hits(&mut commands, &assets, &events, c, pace);
+    hits(&mut commands, &events, c, pace);
     // Those that fell in this very batch stood in their places a moment ago.
     let acted: Vec<usize> = events
         .iter()
@@ -251,13 +251,7 @@ pub fn fly(
 }
 
 /// A flash over whoever lost health, and an enemy that fell shrinking away.
-fn hits(
-    commands: &mut Commands,
-    assets: &AssetServer,
-    events: &[GameEvent],
-    c: &gloam_core::combat::Combat,
-    pace: f32,
-) {
+fn hits(commands: &mut Commands, events: &[GameEvent], c: &gloam_core::combat::Combat, pace: f32) {
     for event in events {
         let GameEvent::Combat(event) = event else {
             continue;
@@ -295,13 +289,10 @@ fn hits(
             Event::EnemyDied { enemy } => {
                 let at = enemy_spot(c, *enemy, &acted_of(events));
                 commands
-                    .spawn(picture(
-                        assets,
-                        "enemy.svg",
-                        Vec3::new(at.x, 100.0, 570.0),
-                        1.0,
+                    .spawn((
+                        crate::enemy_art::enemy_art(c.enemies[*enemy].kind),
+                        Transform::from_xyz(at.x, 100.0, 570.0),
                     ))
-                    .remove::<Drawn>()
                     .insert(Fleeting {
                         age: 0.0,
                         life: 0.4 * pace,

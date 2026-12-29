@@ -5,6 +5,7 @@
 
 mod app;
 mod art;
+mod enemy_art;
 mod fx;
 mod input;
 mod screens;

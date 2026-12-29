@@ -90,11 +90,11 @@ fn status_motif(s: Status) -> (Motif, Rgb) {
 }
 
 /// A scene that draws things given in the card's units (y up).
-struct Pen {
-    scene: VelloScene2d,
+pub struct Pen {
+    pub scene: VelloScene2d,
 }
 
-fn pt(x: f64, y: f64) -> kurbo::Point {
+pub fn pt(x: f64, y: f64) -> kurbo::Point {
     kurbo::Point::new(x, -y)
 }
 
@@ -108,7 +108,13 @@ fn alpha(c: Rgb, a: f32) -> peniko::Color {
 }
 
 impl Pen {
-    fn fill(&mut self, shape: &impl kurbo::Shape, c: Rgb, a: f32) {
+    pub fn new() -> Self {
+        Pen {
+            scene: VelloScene2d::new(),
+        }
+    }
+
+    pub fn fill(&mut self, shape: &impl kurbo::Shape, c: Rgb, a: f32) {
         self.scene.fill(
             peniko::Fill::NonZero,
             kurbo::Affine::IDENTITY,
@@ -118,7 +124,7 @@ impl Pen {
         );
     }
 
-    fn line(&mut self, shape: &impl kurbo::Shape, c: Rgb, w: f64, a: f32) {
+    pub fn line(&mut self, shape: &impl kurbo::Shape, c: Rgb, w: f64, a: f32) {
         self.scene.stroke(
             &kurbo::Stroke::new(w)
                 .with_caps(kurbo::Cap::Round)
