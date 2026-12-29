@@ -6,8 +6,10 @@
 use crate::app::{Game, Happened, Pointer, run};
 use crate::ui::{Click, Hover, Reach};
 use bevy::input::keyboard::{Key, KeyboardInput};
+use bevy::input::mouse::MouseWheel;
 use bevy::prelude::*;
 use gloam_middle::command::Command;
+use gloam_middle::session::Overlay;
 
 // A system takes what it reads as parameters, and there are many of them.
 #[allow(clippy::too_many_arguments)]
@@ -17,10 +19,18 @@ pub fn point(
     windows: Query<&Window>,
     cameras: Query<(&Camera, &GlobalTransform), With<Camera2d>>,
     things: Query<(&Reach, &GlobalTransform, Option<&Click>, Option<&Hover>)>,
+    mut wheel: MessageReader<MouseWheel>,
     mut pointer: ResMut<Pointer>,
     mut game: ResMut<Game>,
     mut happened: ResMut<Happened>,
 ) {
+    // The wheel scrolls the log, when it is open.
+    for turn in wheel.read() {
+        if game.0.viewer.open == Some(Overlay::Log) {
+            let by = if turn.y > 0.0 { 3 } else { -3 };
+            run(&mut game, &mut happened, Command::ScrollLog(by));
+        }
+    }
     if (keys.just_pressed(KeyCode::Escape) || buttons.just_pressed(MouseButton::Right))
         && let Some(cmd) = pointer.back
     {

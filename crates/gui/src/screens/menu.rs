@@ -188,7 +188,7 @@ fn card_of(s: &Session, e: &Entry) -> Option<CardRef> {
 }
 
 /// The biggest scale at which `n` cards fit in `width` by `height`, and how many go in a row.
-fn fit(n: usize, width: f32, height: f32) -> (f32, usize) {
+pub fn fit(n: usize, width: f32, height: f32) -> (f32, usize) {
     let mut scale = 0.85_f32;
     loop {
         let (w, h) = (240.0 * scale + 10.0, 340.0 * scale + 12.0);

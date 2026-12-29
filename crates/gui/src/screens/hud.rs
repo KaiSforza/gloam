@@ -9,7 +9,7 @@ use gloam_core::combat::Phase;
 use gloam_core::map::NodeKind;
 use gloam_core::run::RunMode;
 use gloam_middle::command::{CombatCommand, Command};
-use gloam_middle::session::{Screen, Tip};
+use gloam_middle::session::{Overlay, Screen, Tip};
 
 /// The centre line of the bar, and how tall it is.
 pub const Y: f32 = 340.0;
@@ -114,9 +114,12 @@ pub fn draw(ctx: &mut Ctx) {
     }
 
     // The deck, and the settings at the right edge.
-    ctx.text(
-        txt(format!("Deck {}", run.deck.len())).size(20.0).left(),
-        Vec2::new(420.0, Y),
+    ctx.button(
+        &format!("Deck {}", run.deck.len()),
+        Vec2::new(450.0, Y),
+        Vec2::new(110.0, 30.0),
+        theme::DIM,
+        Command::OpenViewer(Overlay::Deck),
     );
     ctx.button(
         "Settings",

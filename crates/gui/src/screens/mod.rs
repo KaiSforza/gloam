@@ -11,6 +11,7 @@ mod new_run;
 mod popup;
 mod settings;
 mod title;
+mod viewer;
 
 use crate::app::{Game, Pointer};
 use crate::theme::{self, Rgb};
@@ -279,8 +280,14 @@ pub fn draw(
         | Screen::Event
         | Screen::ActComplete => menu::draw(&mut ctx),
     }
-    popup::tip(&mut ctx);
-    popup::incense_menu(&mut ctx);
+    if ctx.session.mode == Mode::Run {
+        viewer::open_keys(&mut ctx);
+    }
+    viewer::draw(&mut ctx);
+    if ctx.session.viewer.open.is_none() {
+        popup::tip(&mut ctx);
+        popup::incense_menu(&mut ctx);
+    }
     if let Some(n) = &ctx.session.notice {
         let line = txt(n.clone()).size(20.0).color(theme::BAD);
         ctx.text(line, Vec2::new(0.0, 312.0));

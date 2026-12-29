@@ -9,7 +9,7 @@ use gloam_core::combat::Phase;
 use gloam_middle::combat_session::{PromptKind, damage_through_block};
 use gloam_middle::command::{CombatCommand, Command};
 use gloam_middle::play_text::{card_rules, enemy_intent_text, plain, statuses_text, takes_text};
-use gloam_middle::session::Tip;
+use gloam_middle::session::{Overlay, Tip};
 use gloam_middle::text::PileKind;
 use gloam_middle::text::{enemy_label, fight_banner};
 
@@ -227,23 +227,30 @@ pub fn draw(ctx: &mut Ctx) {
     ctx.button_tip(
         &format!("Draw {}", c.draw.len()),
         (Vec2::new(-545.0, -20.0), pile, theme::DIM),
-        None,
+        Some(Command::OpenPile(0)),
         Tip::Pile(PileKind::Draw),
     );
     ctx.button_tip(
         &format!("Discard {}", c.discard.len()),
         (Vec2::new(545.0, -35.0), pile, theme::DIM),
-        None,
+        Some(Command::OpenPile(1)),
         Tip::Pile(PileKind::Discard),
     );
     if !c.exhaust.is_empty() {
         ctx.button_tip(
             &format!("Exhaust {}", c.exhaust.len()),
             (Vec2::new(545.0, -83.0), pile, theme::STATUS),
-            None,
+            Some(Command::OpenPile(2)),
             Tip::Pile(PileKind::Exhaust),
         );
     }
+    ctx.button(
+        "Log",
+        Vec2::new(-545.0, -68.0),
+        Vec2::new(150.0, 36.0),
+        theme::DIM,
+        Command::OpenViewer(Overlay::Log),
+    );
     let can_end = c.phase == Phase::PlayerTurn;
     let end_edge = if can_end { theme::ACCENT } else { theme::DIM };
     ctx.button_tip(
