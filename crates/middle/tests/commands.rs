@@ -531,10 +531,7 @@ fn discard_incense_throws_one_away() {
 fn the_deck_viewer_lists_the_deck_and_upgrades_show_every_card_upgraded() {
     let mut s = on_the_map();
     s.apply(Command::OpenViewer(Overlay::Deck));
-    assert_eq!(
-        s.viewer_cards().len(),
-        s.run.deck.len()
-    );
+    assert_eq!(s.viewer_cards().len(), s.run.deck.len());
     assert!(s.viewer_cards().iter().all(|(c, _)| !c.upgraded));
     s.apply(Command::ViewerUpgrades);
     assert!(s.viewer_cards().iter().all(|(c, _)| c.upgraded));

@@ -97,6 +97,8 @@ pub enum Command {
     Look(Option<usize>),
     /// Open the deck, piles or log viewer.
     OpenViewer(Overlay),
+    /// Open the piles viewer at this pile.
+    OpenPile(usize),
     CloseViewer,
     /// Show this pile (0 draw, 1 discard, 2 exhaust) in the piles viewer.
     ViewerTab(usize),

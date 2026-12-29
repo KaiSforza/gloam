@@ -93,6 +93,17 @@ impl Session {
                     ..Viewer::default()
                 };
                 self.tip = None;
+                self.look = None;
+            }
+            Command::OpenPile(tab) => {
+                self.viewer = Viewer {
+                    open: Some(Overlay::Piles),
+                    tab: tab.min(2),
+                    view: self.viewer.view,
+                    ..Viewer::default()
+                };
+                self.tip = None;
+                self.look = None;
             }
             Command::CloseViewer => self.viewer.open = None,
             Command::ViewerTab(tab) => {
