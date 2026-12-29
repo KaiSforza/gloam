@@ -96,3 +96,26 @@ fn dates_are_calendar_dates() {
     );
     assert_eq!(format_date(1_766_052_120), "2025-12-18 10:02");
 }
+
+#[test]
+fn a_list_line_says_won_or_died_and_marks_quick_runs() {
+    let mut r = run(1, "ABC", true, 120, 65);
+    let row = run_row(&r);
+    assert_eq!(
+        (row.result, row.won, row.seed.as_str()),
+        ("Won", true, "ABC")
+    );
+    assert_eq!(row.score, "120");
+    r.won = false;
+    r.mode = gloam_core::run::RunMode::Quick;
+    let row = run_row(&r);
+    assert_eq!((row.result, row.seed.as_str()), ("Died", "ABC  Quick"));
+}
+
+#[test]
+fn the_empty_list_and_the_position_have_words() {
+    assert!(empty_text(0).starts_with("No runs yet"));
+    assert!(empty_text(3).starts_with("No run matches"));
+    assert_eq!(position_text(2, 12, 40), "3 of 12   (40 kept in all)");
+    assert_eq!(position_text(0, 0, 0), "0 of 0   (0 kept in all)");
+}

@@ -34,6 +34,18 @@ impl Session {
         )
     }
 
+    /// The words of the question asked before leaving the game from inside a run.
+    pub fn quit_dialog(&self) -> QuitDialog {
+        QuitDialog {
+            question: "Leave Gloam?",
+            saved: format!(
+                "Your run is saved (seed {}); Continue resumes it.",
+                self.run.seed
+            ),
+            menu: "Menu abandons it, and its save, for the main menu.",
+        }
+    }
+
     /// Leave the game: a win on the victory screen is kept however you leave.
     pub fn quit_game(&mut self) {
         self.keep_a_win();
@@ -174,4 +186,14 @@ impl Session {
             .position
             .map_or(0, |p| crate::text::shown_floor(self.run.map.node(p).floor))
     }
+}
+
+/// What the question before leaving the game says.
+#[derive(Clone, Debug)]
+pub struct QuitDialog {
+    pub question: &'static str,
+    /// Says the run is kept, and which one.
+    pub saved: String,
+    /// Says what going to the menu instead does.
+    pub menu: &'static str,
 }

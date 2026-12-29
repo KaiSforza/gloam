@@ -83,3 +83,57 @@ pub fn run_detail(run: &RunSummary) -> RunDetail {
         deck: deck_text(&run.deck),
     }
 }
+
+/// The cells of one line of the history list.
+#[derive(Clone, Debug)]
+pub struct RunRow {
+    pub date: String,
+    /// "Won" or "Died".
+    pub result: &'static str,
+    pub won: bool,
+    pub score: String,
+    pub time: String,
+    pub act: String,
+    pub rooms: String,
+    /// The seed, with a mark after it for a Quick Play run.
+    pub seed: String,
+}
+
+/// The words for one line of the history list.
+pub fn run_row(run: &RunSummary) -> RunRow {
+    RunRow {
+        date: format_date(run.finished_at),
+        result: if run.won { "Won" } else { "Died" },
+        won: run.won,
+        score: run.score.to_string(),
+        time: format_time(run.secs),
+        act: run.act.to_string(),
+        rooms: run.rooms.to_string(),
+        seed: format!(
+            "{}{}",
+            run.seed,
+            if run.mode == RunMode::Quick {
+                "  Quick"
+            } else {
+                ""
+            }
+        ),
+    }
+}
+
+/// What the history says when it lists nothing, with `kept` runs in the store.
+pub fn empty_text(kept: usize) -> &'static str {
+    if kept == 0 {
+        "No runs yet. A run is kept when it ends."
+    } else {
+        "No run matches these filters. Press x to clear them."
+    }
+}
+
+/// "3 of 12   (40 kept in all)": where the cursor is among the `shown` runs.
+pub fn position_text(cursor: usize, shown: usize, kept: usize) -> String {
+    format!(
+        "{} of {shown}   ({kept} kept in all)",
+        (cursor + 1).min(shown)
+    )
+}

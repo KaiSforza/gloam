@@ -249,9 +249,23 @@ pub fn cost_text(cost: Cost) -> String {
     }
 }
 
-/// One thing an ancient offers: its name, what it does, and what it takes.
-pub fn boon_line(boon: Boon) -> String {
-    let (name, what, price) = match boon.gain {
+/// One thing an ancient offers, in the parts a screen can colour apart.
+#[derive(Clone, Debug)]
+pub struct BoonParts {
+    /// The relic it gives, if it gives one (for a screen to draw its icon).
+    pub relic: Option<RelicId>,
+    pub name: String,
+    /// What it does (empty when the name says it).
+    pub what: String,
+    /// What the ancient takes for it, as "(30 gold)".
+    pub cost: Option<String>,
+    /// What the relic itself takes, as "(7 max HP)" or its own words.
+    pub price: Option<String>,
+}
+
+/// The parts of one thing an ancient offers.
+pub fn boon_parts(boon: Boon) -> BoonParts {
+    let (relic, name, what, price) = match boon.gain {
         Gain::Relic(r) => {
             let (what, price) = r.split_description();
             // A max HP price reads like the ancients' own, in brackets; any other is the
@@ -260,18 +274,30 @@ pub fn boon_line(boon: Boon) -> String {
                 Some(Drawback::MaxHp(n)) => Some(format!("({n} max HP)")),
                 _ => price.map(str::to_string),
             };
-            (r.name().to_string(), what.to_string(), price)
+            (Some(r), r.name().to_string(), what.to_string(), price)
         }
-        _ => (boon.name(), String::new(), None),
+        _ => (None, boon.name(), String::new(), None),
     };
-    let mut text = format!("  {name}");
-    if !what.is_empty() {
-        text.push_str(&format!("  {what}"));
+    BoonParts {
+        relic,
+        name,
+        what,
+        cost: boon.cost.map(|c| format!("({})", cost_text(c))),
+        price,
     }
-    if let Some(cost) = boon.cost {
-        text.push_str(&format!("  ({})", cost_text(cost)));
+}
+
+/// One thing an ancient offers: its name, what it does, and what it takes.
+pub fn boon_line(boon: Boon) -> String {
+    let p = boon_parts(boon);
+    let mut text = format!("  {}", p.name);
+    if !p.what.is_empty() {
+        text.push_str(&format!("  {}", p.what));
     }
-    if let Some(price) = price {
+    if let Some(cost) = p.cost {
+        text.push_str(&format!("  {cost}"));
+    }
+    if let Some(price) = p.price {
         text.push_str(&format!(" {price}"));
     }
     text
@@ -283,7 +309,8 @@ impl LibraryScreen {
     /// Rows of cards the grid shows at once.
     pub const CARD_ROWS: usize = 2;
 
-    fn filters(&self) -> Option<&dyn Filters> {
+    /// The open tab's filters, if it has any.
+    pub fn filters(&self) -> Option<&dyn Filters> {
         match self.tab {
             LibTab::Cards => Some(&self.cards),
             LibTab::Relics => Some(&self.relics),
@@ -596,16 +623,42 @@ impl Session {
                     self.library_settle();
                 }
             }
+            Command::LibraryFocus(focus) => {
+                let n = self.library_filter_count();
+                let l = &mut self.library;
+                if focus == LibFocus::List || n > 0 {
+                    l.focus = focus;
+                    l.filter_cursor = l.filter_cursor.min(n.saturating_sub(1));
+                }
+            }
+            Command::LibraryFilterMove(by) => {
+                let n = self.library_filter_count();
+                let l = &mut self.library;
+                if n > 0 {
+                    l.filter_cursor =
+                        (l.filter_cursor as i64 + i64::from(by)).clamp(0, n as i64 - 1) as usize;
+                }
+            }
+            Command::LibraryFilterLook(i) => {
+                let n = self.library_filter_count();
+                self.library.filter_cursor = i.min(n.saturating_sub(1));
+            }
             _ => return None,
         }
         Some(Vec::new())
     }
+
+    /// How many pressable items the open tab's filter column has.
+    fn library_filter_count(&self) -> usize {
+        self.library
+            .filters()
+            .map_or(0, |f| library::items(&f.groups()).len())
+    }
 }
 
-fn relic_detail(relic: RelicId) -> LibDetail {
-    let rarity = relic.rarity();
-    let tone = relic_tone(rarity);
-    let found = match rarity {
+/// Where a relic comes from, in words.
+pub fn relic_found_text(relic: RelicId) -> String {
+    match relic.rarity() {
         Rarity::Starter => "You begin every run with this.".to_string(),
         Rarity::Ancient => match Ancient::of_relic(relic) {
             Some(a) => match relic.character() {
@@ -621,7 +674,13 @@ fn relic_detail(relic: RelicId) -> LibDetail {
                 .map_or_else(String::new, |c| format!("{} only. ", c.name())),
         ),
         _ => "Not obtainable yet.".to_string(),
-    };
+    }
+}
+
+fn relic_detail(relic: RelicId) -> LibDetail {
+    let rarity = relic.rarity();
+    let tone = relic_tone(rarity);
+    let found = relic_found_text(relic);
     LibDetail {
         title: relic.name().to_string(),
         tone,
@@ -775,6 +834,20 @@ fn character_detail(who: Character) -> LibDetail {
     }
 }
 
+/// How incense is carried and used, said under every incense.
+pub fn incense_note(id: IncenseId) -> String {
+    format!(
+        "You carry up to {} incense. Each is used once: {}, or throw it away unused at any \
+         time but the enemies' turn. Found as a reward and in shops.",
+        gloam_core::incense::SLOTS,
+        if id.reach().is_thrown() {
+            "thrown at one target"
+        } else {
+            "burned, and it works on everything it reaches"
+        },
+    )
+}
+
 fn incense_detail(id: IncenseId) -> LibDetail {
     let tone = Tone::IncenseOf(id);
     LibDetail {
@@ -799,22 +872,28 @@ fn incense_detail(id: IncenseId) -> LibDetail {
                 false,
             ),
             gap(),
-            line(
-                format!(
-                    "You carry up to {} incense. Each is used once: {}, or throw it away \
-                     unused at any time but the enemies' turn. Found as a reward and in shops.",
-                    gloam_core::incense::SLOTS,
-                    if id.reach().is_thrown() {
-                        "thrown at one target"
-                    } else {
-                        "burned, and it works on everything it reaches"
-                    },
-                ),
-                Tone::Dim,
-                false,
-            ),
+            line(incense_note(id), Tone::Dim, false),
         ],
     }
+}
+
+/// The extra facts about a status (none for a card word), one sentence each.
+pub fn effect_notes(effect: EffectItem) -> Vec<String> {
+    let EffectItem::Status(s) = effect else {
+        return Vec::new();
+    };
+    let mut notes: Vec<String> = Vec::new();
+    if s.decays() {
+        notes.push("Counts down by 1 at the end of its owner's turn.".to_string());
+    }
+    if s.spec().signed() {
+        notes.push("Can go below zero, and then it is a debuff.".to_string());
+    }
+    let example = s.describe(3);
+    if example != s.explain() {
+        notes.push(format!("At 3: {example}"));
+    }
+    notes
 }
 
 fn effect_detail(effect: EffectItem) -> LibDetail {
@@ -825,23 +904,11 @@ fn effect_detail(effect: EffectItem) -> LibDetail {
         gap(),
         line(effect.explain(), Tone::Text, false),
     ];
-    if let EffectItem::Status(s) = effect {
-        let mut notes: Vec<String> = Vec::new();
-        if s.decays() {
-            notes.push("Counts down by 1 at the end of its owner's turn.".to_string());
-        }
-        if s.spec().signed() {
-            notes.push("Can go below zero, and then it is a debuff.".to_string());
-        }
-        let example = s.describe(3);
-        if example != s.explain() {
-            notes.push(format!("At 3: {example}"));
-        }
-        if !notes.is_empty() {
-            lines.push(gap());
-        }
-        lines.extend(notes.into_iter().map(|n| line(n, Tone::Dim, false)));
+    let notes = effect_notes(effect);
+    if !notes.is_empty() {
+        lines.push(gap());
     }
+    lines.extend(notes.into_iter().map(|n| line(n, Tone::Dim, false)));
     LibDetail {
         title: effect.name().to_string(),
         tone,

@@ -37,16 +37,18 @@ impl Session {
     /// Move the cursor by `delta` runs, keeping it in the list and on show.
     fn history_move(&mut self, delta: i32) {
         let len = self.history_runs().len();
+        let page = self.history_page.max(1);
         let h = &mut self.history;
         h.cursor = (h.cursor as i32 + delta).clamp(0, (len as i32 - 1).max(0)) as usize;
         if h.cursor < h.scroll {
             h.scroll = h.cursor;
-        } else if h.cursor >= h.scroll + Self::HISTORY_ROWS {
-            h.scroll = h.cursor + 1 - Self::HISTORY_ROWS;
+        } else if h.cursor >= h.scroll + page {
+            h.scroll = h.cursor + 1 - page;
         }
     }
 
-    /// How many runs the history lists at once.
+    /// How many runs the history lists at once, unless a screen with more room says so
+    /// (`history_page`).
     pub const HISTORY_ROWS: usize = 14;
 
     /// Do `cmd` if it is about the history screen. `None` when it is some other command's.
@@ -86,6 +88,12 @@ impl Session {
                 }
             }
             Command::SearchDone => self.history.searching = false,
+            Command::SearchCancel => {
+                self.history.view.search.clear();
+                self.history.searching = false;
+                self.history.cursor = 0;
+                self.history.scroll = 0;
+            }
             _ => return None,
         }
         Some(Vec::new())

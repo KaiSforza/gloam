@@ -571,6 +571,13 @@ fn the_history_asks_for_the_runs_and_types_a_seed_search_only_when_asked_to() {
         (s.history.view.search.as_str(), s.history.searching),
         ("K", false)
     );
+    s.apply(Command::HistoryChip(2));
+    s.apply(Command::SearchChar('k'));
+    s.apply(Command::SearchCancel);
+    assert_eq!(
+        (s.history.view.search.as_str(), s.history.searching),
+        ("", false)
+    );
     s.apply(Command::HistoryChip(0));
     assert_eq!(s.history.view.sort, 1);
     s.apply(Command::HistoryClear);
@@ -645,4 +652,40 @@ fn library_upgraded_shows_upgraded_cards() {
     assert!(s.library_rows().iter().all(|r| !r.card.unwrap().upgraded));
     s.apply(Command::LibraryUpgraded);
     assert!(s.library_rows().iter().all(|r| r.card.unwrap().upgraded));
+}
+
+#[test]
+fn library_focus_goes_to_the_filters_only_where_there_are_some_and_the_highlight_stays_in_them() {
+    use gloam_middle::session::LibFocus;
+    let mut s = library();
+    s.apply(Command::LibraryFocus(LibFocus::Filters));
+    assert_eq!(s.library.focus, LibFocus::Filters);
+    let n = s
+        .library_filter_rows()
+        .iter()
+        .filter(|r| r.index.is_some())
+        .count();
+    s.apply(Command::LibraryFilterMove(100_000));
+    assert_eq!(s.library.filter_cursor, n - 1);
+    s.apply(Command::LibraryFilterMove(-100_000));
+    assert_eq!(s.library.filter_cursor, 0);
+    s.apply(Command::LibraryFilterLook(usize::MAX));
+    assert_eq!(s.library.filter_cursor, n - 1);
+    s.apply(Command::LibraryFocus(LibFocus::List));
+    assert_eq!(s.library.focus, LibFocus::List);
+    // The ancients have no filters, so the keys stay on the list.
+    s.apply(Command::LibraryTab(3));
+    s.apply(Command::LibraryFocus(LibFocus::Filters));
+    assert_eq!(s.library.focus, LibFocus::List);
+    s.apply(Command::LibraryFilterMove(1));
+    assert_eq!(s.library.filter_cursor, 0);
+}
+
+#[test]
+fn the_quit_question_names_the_seed_of_the_run_it_keeps() {
+    let s = on_the_map();
+    let q = s.quit_dialog();
+    assert!(q.question.ends_with('?'));
+    assert!(q.saved.contains(&s.run.seed.to_string()), "{}", q.saved);
+    assert!(q.menu.starts_with("Menu"));
 }

@@ -1,6 +1,6 @@
 //! What a player can choose: every action of the game that a screen offers.
 
-use crate::session::{Overlay, Tip};
+use crate::session::{LibFocus, Overlay, Tip};
 use gloam_core::map::NodeId;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -122,6 +122,13 @@ pub enum Command {
     LibraryClearFilters,
     /// Show the library's cards upgraded, or as they are (the cards tab only).
     LibraryUpgraded,
+    /// Give the keys to the filter column or back to the list (a tab without filters
+    /// keeps them on the list).
+    LibraryFocus(LibFocus),
+    /// Move the highlight of the filter column this many items down (negative: up).
+    LibraryFilterMove(i32),
+    /// Highlight this item of the filter column, without pressing it.
+    LibraryFilterLook(usize),
     /// The history's chips: 0 steps the sort, 1 the result, 2 starts typing a seed to find.
     HistoryChip(usize),
     /// Look at this run of the history.
@@ -135,6 +142,8 @@ pub enum Command {
     SearchBackspace,
     /// Stop typing the seed search.
     SearchDone,
+    /// Give up the seed search: it is emptied and typing stops.
+    SearchCancel,
     /// Open the menu over the incense in this slot.
     OpenIncense(usize),
     CloseIncense,

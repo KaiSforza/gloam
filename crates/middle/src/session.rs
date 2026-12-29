@@ -32,13 +32,14 @@ mod rewards;
 mod shop;
 mod tip;
 
-pub use dialogs::PickCancel;
+pub use dialogs::{PickCancel, QuitDialog};
 pub use heading::{HeadLine, Heading, ScoreTable, pick_title};
 pub use history_screen::HistoryScreen;
 pub use incense::{IncenseAct, IncenseTry};
 pub use library_screen::{
-    DetailLine, FilterRow, LibDetail, LibFocus, LibRow, LibTab, LibraryScreen, action_text,
-    boon_line, cost_text, found_in,
+    BoonParts, DetailLine, FilterRow, LibDetail, LibFocus, LibRow, LibTab, LibraryScreen,
+    action_text, boon_line, boon_parts, cost_text, effect_notes, found_in, incense_note,
+    relic_found_text,
 };
 pub use numbered::{
     AimError, Answer, Awaiting, IncenseUse, LineName, Outcome, PickWhat, PlayVerb, Refusal, Summary,
@@ -140,6 +141,8 @@ pub struct Session {
     pub viewer: Viewer,
     /// The run history screen.
     pub history: HistoryScreen,
+    /// How many runs the screen showing the history lists at once (its scroll window).
+    pub history_page: usize,
     /// The library screen.
     pub library: LibraryScreen,
     /// The slot of the incense whose menu is open.
@@ -200,6 +203,7 @@ impl Session {
             look: None,
             viewer: Viewer::default(),
             history: HistoryScreen::default(),
+            history_page: Session::HISTORY_ROWS,
             library: LibraryScreen::default(),
             incense_menu: None,
             run_ms: 0,
