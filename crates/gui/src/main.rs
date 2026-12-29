@@ -101,6 +101,29 @@ fn click_to_play(
     }
 }
 
+/// A piece of centred text on a card, `at` from the card's centre (up is positive), wrapped at
+/// `width` when given.
+fn text(
+    value: impl Into<String>,
+    size: f32,
+    width: Option<f32>,
+    at: (f32, f32),
+) -> impl Bundle {
+    (
+        VelloText2d {
+            value: value.into(),
+            style: VelloTextStyle {
+                font_size: size,
+                ..default()
+            },
+            max_advance: width,
+            text_align: VelloTextAlign::Middle,
+        },
+        VelloTextAnchor::Center,
+        Transform::from_xyz(at.0, at.1, 1.0),
+    )
+}
+
 /// Draw the hand again whenever the game changed.
 fn draw_hand(
     mut commands: Commands,
@@ -130,24 +153,11 @@ fn draw_hand(
                 Transform::from_translation(at.extend(i as f32)).with_scale(Vec3::splat(0.8)),
             ))
             .with_children(|p| {
-                p.spawn((
-                    Text2d::new(def.display_name()),
-                    TextFont::from_font_size(26.0),
-                    Transform::from_xyz(10.0, 128.0, 1.0),
-                ));
-                p.spawn((
-                    Text2d::new(cost.to_string()),
-                    TextFont::from_font_size(34.0),
-                    TextColor(Color::BLACK),
-                    Transform::from_xyz(-80.0, 122.0, 1.0),
-                ));
-                p.spawn((
-                    Text2d::new(rules),
-                    TextFont::from_font_size(20.0),
-                    TextLayout::justify(Justify::Center),
-                    bevy::text::TextBounds::new_horizontal(200.0),
-                    Transform::from_xyz(0.0, -90.0, 1.0),
-                ));
+                // Text is drawn by Vello too, in the same pass as the card, so it can't end
+                // up under it.
+                p.spawn(text(def.display_name(), 26.0, None, (12.0, 126.0)));
+                p.spawn(text(cost.to_string(), 34.0, None, (-80.0, 122.0)));
+                p.spawn(text(rules, 20.0, Some(200.0), (0.0, -50.0)));
             });
     }
 }

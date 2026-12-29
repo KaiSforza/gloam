@@ -122,6 +122,7 @@
                 with pkgs;
                 [
                   alsa-lib
+                  fontconfig
                   udev
                   vulkan-loader
                   wayland

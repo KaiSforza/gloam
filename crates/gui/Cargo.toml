@@ -14,7 +14,7 @@ path = "src/main.rs"
 gloam-core = { path = "../core" }
 gloam-middle = { path = "../middle" }
 bevy = "0.20"
-bevy_vello = { version = "0.15", features = ["svg"] }
+bevy_vello = { version = "0.15", features = ["svg", "text", "default_font"] }
 
 # Bevy is slow unoptimized; the game's own code is light, so only it stays at opt-level 1.
 [profile.dev]
