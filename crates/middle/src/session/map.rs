@@ -10,8 +10,13 @@ impl Session {
     /// was done. A refused command leaves a notice.
     pub(super) fn apply_map(&mut self, cmd: Command) -> Option<Vec<GameEvent>> {
         match cmd {
+            Command::PeekRoom(id) => {
+                self.map_peek = id;
+                Some(Vec::new())
+            }
             Command::EnterNode(id) => Some(match self.run.enter_node(id) {
                 Ok(kind) => {
+                    self.map_peek = None;
                     // A chest is opened on the rewards screen at once.
                     self.rewards_open = kind == NodeKind::Treasure && self.run.rewards.is_some();
                     self.sync();

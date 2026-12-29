@@ -88,6 +88,8 @@ pub enum Command {
     CloseScreen,
     /// Answer "throw away the saved run for a new one?".
     AnswerNewRun(bool),
+    /// Look at a room of the map (or at none): the one the pointer or the cursor is on.
+    PeekRoom(Option<NodeId>),
     /// Walk to a room of the map that can be entered now.
     EnterNode(NodeId),
     /// Walk back into the shop or rest site that was just left.

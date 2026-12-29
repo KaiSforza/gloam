@@ -117,6 +117,8 @@ pub struct Session {
     pub menu: MainMenu,
     /// The options, which a front end may show over any screen.
     pub options: crate::options::Options,
+    /// The room of the map being looked at, if any.
+    pub map_peek: Option<gloam_core::map::NodeId>,
     /// Wall-clock milliseconds spent in this run (stops when it ends).
     pub run_ms: u64,
     /// The run's result has been added to the score list.
@@ -168,6 +170,7 @@ impl Session {
                 quick: false,
             },
             options: crate::options::Options::default(),
+            map_peek: None,
             run_ms: 0,
             recorded: false,
             checkpoint: None,

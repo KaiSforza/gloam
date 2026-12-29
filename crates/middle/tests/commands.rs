@@ -178,6 +178,16 @@ fn answering_the_new_run_question_opens_the_dialog_or_keeps_the_run() {
 }
 
 #[test]
+fn looking_at_a_room_is_forgotten_on_entering_one() {
+    let mut s = on_the_map();
+    let id = s.run.available_nodes()[0];
+    s.apply(Command::PeekRoom(Some(id)));
+    assert_eq!(s.map_peek, Some(id));
+    s.apply(Command::EnterNode(id));
+    assert_eq!(s.map_peek, None);
+}
+
+#[test]
 fn the_settings_open_close_and_step_by_commands() {
     let mut s: S = Session::new(seed());
     s.apply(Command::OpenSettings);
