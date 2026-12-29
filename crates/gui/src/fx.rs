@@ -5,7 +5,7 @@
 use crate::app::{Game, Happened};
 use crate::screens::{Face, card_tint, enemy_spot, hand_spot, spawn_card};
 use crate::theme;
-use crate::ui::{Drawn, Fonts, txt};
+use crate::ui::{Drawn, Fonts, picture, txt};
 use bevy::prelude::*;
 use bevy_vello::prelude::*;
 use gloam_core::card::Card;
@@ -39,6 +39,14 @@ const FROM_SCALE: f32 = 0.7;
 const TO_SCALE: f32 = 0.2;
 const DISCARD_SPOT: Vec2 = Vec2::new(545.0, -35.0);
 const EXHAUST_SPOT: Vec2 = Vec2::new(0.0, 300.0);
+
+/// A flash over someone who was hit, or an enemy shrinking away as it falls.
+#[derive(Component)]
+pub struct Fleeting {
+    age: f32,
+    life: f32,
+    shrinks: bool,
+}
 
 /// A word floating up.
 #[derive(Component)]
@@ -86,6 +94,7 @@ pub fn spawn(
         return;
     }
     ghosts(&mut commands, &assets, &fonts, &events, &was, c, pace);
+    hits(&mut commands, &assets, &events, c, pace);
     // Those that fell in this very batch stood in their places a moment ago.
     let acted: Vec<usize> = events
         .iter()
@@ -237,5 +246,100 @@ pub fn fly(
         let e = 1.0 - (1.0 - t) * (1.0 - t);
         at.translation = g.from.lerp(g.to, e).extend(590.0);
         at.scale = Vec3::splat(FROM_SCALE + (TO_SCALE - FROM_SCALE) * e);
+    }
+}
+
+/// A flash over whoever lost health, and an enemy that fell shrinking away.
+fn hits(
+    commands: &mut Commands,
+    assets: &AssetServer,
+    events: &[GameEvent],
+    c: &gloam_core::combat::Combat,
+    pace: f32,
+) {
+    for event in events {
+        let GameEvent::Combat(event) = event else {
+            continue;
+        };
+        match event {
+            Event::Damage {
+                target, hp_loss, ..
+            } if *hp_loss > 0 => {
+                let (at, size) = match target {
+                    Combatant::Player => (Vec2::new(-360.0, 90.0), Vec2::new(150.0, 220.0)),
+                    Combatant::Enemy(i) => (
+                        enemy_spot(c, *i, &acted_of(events)) - Vec2::new(0.0, 20.0),
+                        Vec2::new(190.0, 220.0),
+                    ),
+                };
+                let mut scene = VelloScene2d::new();
+                let (w, h) = (size.x as f64 / 2.0, size.y as f64 / 2.0);
+                scene.fill(
+                    peniko::Fill::NonZero,
+                    kurbo::Affine::IDENTITY,
+                    peniko::Color::new([1.0, 1.0, 1.0, 0.28]),
+                    None,
+                    &kurbo::RoundedRect::new(-w, -h, w, h, 40.0),
+                );
+                commands.spawn((
+                    scene,
+                    Transform::from_translation(at.extend(580.0)),
+                    Fleeting {
+                        age: 0.0,
+                        life: 0.14 * pace,
+                        shrinks: false,
+                    },
+                ));
+            }
+            Event::EnemyDied { enemy } => {
+                let at = enemy_spot(c, *enemy, &acted_of(events));
+                commands
+                    .spawn(picture(
+                        assets,
+                        "enemy.svg",
+                        Vec3::new(at.x, 100.0, 570.0),
+                        1.0,
+                    ))
+                    .remove::<Drawn>()
+                    .insert(Fleeting {
+                        age: 0.0,
+                        life: 0.4 * pace,
+                        shrinks: true,
+                    });
+            }
+            _ => {}
+        }
+    }
+}
+
+/// The enemies a batch of events says something of, which stood where they did a moment ago
+/// even if they have fallen since.
+fn acted_of(events: &[GameEvent]) -> Vec<usize> {
+    events
+        .iter()
+        .filter_map(|e| match e {
+            GameEvent::Combat(Event::Damage {
+                target: Combatant::Enemy(i),
+                ..
+            }) => Some(*i),
+            GameEvent::Combat(Event::EnemyDied { enemy }) => Some(*enemy),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Run the flashes and the falls.
+pub fn fleet(
+    time: Res<Time>,
+    mut commands: Commands,
+    mut things: Query<(Entity, &mut Fleeting, &mut Transform)>,
+) {
+    for (id, mut f, mut at) in &mut things {
+        f.age += time.delta_secs();
+        if f.age >= f.life {
+            commands.entity(id).despawn();
+        } else if f.shrinks {
+            at.scale = Vec3::splat(1.0 - f.age / f.life);
+        }
     }
 }

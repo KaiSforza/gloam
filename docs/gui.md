@@ -36,8 +36,8 @@ puts the pointer on card `n` first.
 | M2        | Map                                                           | done         |
 | M3        | Full combat: incense, offers, discards, piles, log, tooltips  | done         |
 | M4        | Ancient, rewards, rest, shop, events, quick play, deck picker | done         |
-| M5        | Library, history, game over, victory, overlays, help, quit    | partly       |
-| M6        | Animation from `GameEvent`s                                   | not started  |
+| M5        | Library, history, game over, victory, overlays, help, quit    | done         |
+| M6        | Animation from `GameEvent`s                                   | partly       |
 | M7        | Vector art for cards, enemies, ancients and relics            | placeholders |
 | M8        | Android and iOS                                               | not started  |
 

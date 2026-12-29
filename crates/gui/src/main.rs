@@ -199,7 +199,7 @@ fn main() {
             Update,
             (input::type_seed, input::point, screens::draw).chain(),
         )
-        .add_systems(Update, (fx::float, fx::fly))
+        .add_systems(Update, (fx::float, fx::fly, fx::fleet))
         .add_systems(Update, fx::spawn.after(screens::draw))
         .add_systems(Update, (app::keep, app::leave).chain())
         .add_systems(Update, screenshot_and_quit)
@@ -263,6 +263,7 @@ fn screenshot_and_quit(
             let cmd = match name {
                 "Play" => CombatCommand::Play(n),
                 "Select" => CombatCommand::Select(n),
+                "Aim" => CombatCommand::AimAndConfirm(n),
                 "EndTurn" => CombatCommand::EndTurn,
                 _ => continue,
             };
