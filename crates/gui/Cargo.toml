@@ -13,6 +13,7 @@ path = "src/main.rs"
 [dependencies]
 gloam-core = { path = "../core" }
 gloam-middle = { path = "../middle" }
+gloam-store = { path = "../store" }
 bevy = "0.20"
 bevy_vello = { version = "0.15", features = ["svg", "text", "default_font"] }
 

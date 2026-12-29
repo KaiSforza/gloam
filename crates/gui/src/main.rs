@@ -1,42 +1,54 @@
-//! The game in Bevy: a fight, drawn from vector art, played through the same `Session` the
-//! terminal uses.
+//! The game in Bevy, played through the same `Session` the terminal uses.
 //!
 //! This holds no game logic and no sentences about the game: the numbers and words come from
 //! `gloam-middle`, and every action is a `Command` sent to the `Session`.
 
-mod scene;
+mod app;
+mod input;
+mod screens;
+mod theme;
+mod ui;
 
+use app::{Game, Happened, Pointer, Saves};
 use bevy::prelude::*;
 use bevy_vello::VelloPlugin;
 use gloam_core::character::Character;
 use gloam_core::seed::Seed;
 use gloam_middle::command::{CombatCommand, Command};
 use gloam_middle::session::Session;
-
-/// The game being played.
-#[derive(Resource)]
-struct Game(Session);
-
-/// Something on the screen the pointer can act on.
-#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
-enum Target {
-    Card(usize),
-    Enemy(usize),
-    EndTurn,
-}
-
-/// Half the size of a [`Target`]'s box, in view units, around its position.
-#[derive(Component)]
-struct Reach(Vec2);
+use gloam_middle::storage::Kept;
+use gloam_store::Store;
+use std::sync::Mutex;
+use ui::{Fonts, VIEW_H, VIEW_W};
 
 fn main() {
-    let seed: Seed = "3JTR-5BWM".parse().expect("a valid seed");
+    // GLOAM_SEED=seed starts a run at once as the Haunter, GLOAM_NODE=n then walks into the
+    // map's room n: a way to a screen without clicking there, for looking at it.
+    let seed: Seed = std::env::var("GLOAM_SEED")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or_else(Seed::random);
     let mut session = Session::new(seed);
-    session.menu.character = Character::Haunter;
-    session.start_run();
-    // The first Ancient, then the first fight.
-    session.choose_numbered(1);
-    session.enter_node_numbered(1);
+
+    // Saves and history. If they can't be kept the game still runs.
+    let store = match gloam_store::db_path(None, |k| std::env::var_os(k)) {
+        Ok(path) => Store::open(path).ok(),
+        Err(_) => None,
+    };
+    if let Some(store) = &store {
+        session.load(store);
+    }
+    if std::env::var("GLOAM_SEED").is_ok() {
+        session.menu.character = Character::Haunter;
+        session.start_run();
+        session.choose_numbered(1);
+        if let Some(n) = std::env::var("GLOAM_NODE")
+            .ok()
+            .and_then(|v| v.parse().ok())
+        {
+            session.enter_node_numbered(n);
+        }
+    }
 
     App::new()
         .add_plugins(DefaultPlugins.set(WindowPlugin {
@@ -49,106 +61,63 @@ fn main() {
         }))
         .add_plugins(VelloPlugin::default())
         .insert_resource(Game(session))
-        .insert_resource(ClearColor(Color::srgb(0.06, 0.05, 0.08)))
-        .add_systems(Startup, scene::camera)
-        .add_systems(Update, (point, scene::draw).chain())
+        .insert_resource(Saves {
+            store: Mutex::new(store),
+            kept: Kept::default(),
+        })
+        .init_resource::<Happened>()
+        .init_resource::<Pointer>()
+        .insert_resource(ClearColor(theme::bevy(theme::PAGE)))
+        .add_systems(Startup, setup)
+        .add_systems(Update, (input::point, screens::draw).chain())
+        .add_systems(Update, app::keep)
         .add_systems(Update, screenshot_and_quit)
         .run();
 }
 
-/// The pointer: what it is over, and what a click does. Hovering a card lifts it (the
-/// session keeps which card is lifted); a click plays a card, aims at an enemy, or ends the
-/// turn; a right click stops aiming.
-fn point(
-    buttons: Res<ButtonInput<MouseButton>>,
-    keys: Res<ButtonInput<KeyCode>>,
-    windows: Query<&Window>,
-    cameras: Query<(&Camera, &GlobalTransform), With<Camera2d>>,
-    targets: Query<(&Target, &Reach, &GlobalTransform)>,
-    mut game: ResMut<Game>,
-) {
-    // A look at the screen is not a change to the game: only a command is.
-    let mut changed = false;
-    let session = &mut game.bypass_change_detection().0;
-    let mut send = |session: &mut Session, cmd: CombatCommand| {
-        session.apply(Command::Combat(cmd));
-        changed = true;
-    };
-    if keys.just_pressed(KeyCode::Escape) || buttons.just_pressed(MouseButton::Right) {
-        send(session, CombatCommand::CancelTargeting);
-    }
-    // With the pointer outside the window there is nothing to react to: the hand stays as it is.
-    if windows
-        .single()
-        .is_ok_and(|w| w.cursor_position().is_none())
-    {
-        if changed {
-            game.set_changed();
-        }
-        return;
-    }
-    let over = (|| {
-        let window = windows.single().ok()?;
-        let (camera, camera_at) = cameras.single().ok()?;
-        let point = camera
-            .viewport_to_world_2d(camera_at, window.cursor_position()?)
-            .ok()?;
-        // The one on top is the one nearest the camera.
-        targets
-            .iter()
-            .filter(|(_, reach, at)| {
-                let d = point - at.translation().truncate();
-                d.x.abs() <= reach.0.x && d.y.abs() <= reach.0.y
-            })
-            .max_by(|a, b| a.2.translation().z.total_cmp(&b.2.translation().z))
-            .map(|(t, _, _)| *t)
-    })();
-
-    let Some(fight) = session.combat.as_ref() else {
-        return;
-    };
-    let aiming = fight.targeting.is_some();
-    let lifted = fight.focused.then_some(fight.selected);
-    match over {
-        Some(Target::Card(i)) if !aiming && lifted != Some(i) => {
-            send(session, CombatCommand::HoverCard(i))
-        }
-        Some(Target::Card(_)) => {}
-        _ if !aiming && lifted.is_some() => send(session, CombatCommand::HoverAway),
-        _ => {}
-    }
-    if buttons.just_pressed(MouseButton::Left) {
-        match over {
-            Some(Target::Card(i)) => send(session, CombatCommand::Play(i)),
-            Some(Target::Enemy(i)) if aiming => send(session, CombatCommand::AimAndConfirm(i)),
-            Some(Target::EndTurn) => send(session, CombatCommand::EndTurn),
-            _ => {}
-        }
-    }
-    if changed {
-        game.set_changed();
-    }
+fn setup(mut commands: Commands, assets: Res<AssetServer>) {
+    commands.insert_resource(Fonts {
+        regular: assets.load("fonts/DejaVuSans.ttf"),
+        bold: assets.load("fonts/DejaVuSans-Bold.ttf"),
+    });
+    // The view is never smaller than 1280 by 720, whatever the window is shaped like.
+    commands.spawn((
+        Camera2d,
+        Projection::Orthographic(OrthographicProjection {
+            scaling_mode: bevy::camera::ScalingMode::AutoMin {
+                min_width: VIEW_W,
+                min_height: VIEW_H,
+            },
+            ..OrthographicProjection::default_2d()
+        }),
+        bevy_vello::prelude::VelloView,
+    ));
 }
 
 /// With GLOAM_SHOT=path, save the window to that file after a moment and quit: a way to see
-/// what is drawn without a person at the screen.
+/// what is drawn without a person at the screen. GLOAM_HOVER=n first puts the pointer on card
+/// n, by the same command.
 fn screenshot_and_quit(
     mut commands: Commands,
     mut frames: Local<u32>,
     mut exit: MessageWriter<AppExit>,
     mut game: ResMut<Game>,
+    mut happened: ResMut<Happened>,
 ) {
     let Ok(path) = std::env::var("GLOAM_SHOT") else {
         return;
     };
     *frames += 1;
-    // GLOAM_HOVER=n puts the pointer on card n first (a card is lifted), by the same command.
     if *frames == 20
         && let Some(n) = std::env::var("GLOAM_HOVER")
             .ok()
             .and_then(|v| v.parse().ok())
     {
-        game.0.apply(Command::Combat(CombatCommand::HoverCard(n)));
+        app::run(
+            &mut game,
+            &mut happened,
+            Command::Combat(CombatCommand::HoverCard(n)),
+        );
     }
     if *frames == 90 {
         commands
