@@ -6,9 +6,12 @@ use super::{Ctx, Face, card_tint};
 use crate::theme::{self, Rgb};
 use crate::ui::{Click, Hover, Reach, panel, txt};
 use bevy::prelude::*;
+use gloam_core::card::CardRef;
 use gloam_middle::command::Command;
 use gloam_middle::entry::{Entry, Preview};
 use gloam_middle::play_text::{card_rules, gain_note};
+use gloam_middle::session::Session;
+use gloam_middle::tone::Tone;
 
 const LIST_X: f32 = -200.0;
 const LIST_W: f32 = 780.0;
@@ -101,7 +104,7 @@ pub fn draw(ctx: &mut Ctx) {
     }
 
     let looked = ctx.session.look.filter(|i| *i < entries.len());
-    if entries.iter().any(is_card) {
+    if entries.iter().any(|e| card_of(ctx.session, e).is_some()) {
         shelf(ctx, &entries, y, looked);
         keys(ctx, &entries, looked);
         return;
@@ -160,42 +163,86 @@ fn keys(ctx: &mut Ctx, entries: &[Entry], looked: Option<usize>) {
     }
 }
 
-/// A card to buy or to take: shown as the card itself.
-fn is_card(e: &Entry) -> bool {
-    matches!(
-        e.choice,
-        Command::BuyCard(_) | Command::BuyGray(_) | Command::RewardCard(_)
-    ) && e.previews.iter().any(|p| matches!(p, Preview::Card(_)))
+/// The card an entry stands for, when it is one: a card to buy, to take, to pick out of the
+/// pool, or to pick out of the deck.
+fn card_of(s: &Session, e: &Entry) -> Option<CardRef> {
+    match e.choice {
+        Command::BuyCard(_) | Command::BuyGray(_) | Command::PoolToggle(_) => {
+            e.previews.iter().find_map(|p| match p {
+                Preview::Card(c) => Some(*c),
+                _ => None,
+            })
+        }
+        Command::RewardCard(i) => s
+            .run
+            .rewards
+            .as_ref()?
+            .cards
+            .iter()
+            .flatten()
+            .nth(i)
+            .copied(),
+        Command::Pick(i) => s.run.deck.get(i).copied(),
+        _ => None,
+    }
 }
 
-/// The cards laid out as cards in a row, with their prices under them, and everything else
-/// as buttons below.
+/// The biggest scale at which `n` cards fit in `width` by `height`, and how many go in a row.
+fn fit(n: usize, width: f32, height: f32) -> (f32, usize) {
+    let mut scale = 0.85_f32;
+    loop {
+        let (w, h) = (240.0 * scale + 10.0, 340.0 * scale + 12.0);
+        let per_row = ((width / w).floor() as usize).max(1);
+        let rows = n.div_ceil(per_row);
+        if rows as f32 * h <= height || scale <= 0.3 {
+            return (scale, per_row);
+        }
+        scale -= 0.03;
+    }
+}
+
+/// The cards laid out as cards, with their prices under them, and everything else as
+/// buttons below.
 fn shelf(ctx: &mut Ctx, entries: &[Entry], top: f32, looked: Option<usize>) {
-    let cards: Vec<(usize, &Entry)> = entries
+    let cards: Vec<(usize, &Entry, CardRef)> = entries
         .iter()
         .enumerate()
-        .filter(|(_, e)| is_card(e))
+        .filter_map(|(i, e)| card_of(ctx.session, e).map(|c| (i, e, c)))
         .collect();
-    let n = cards.len() as f32;
-    let scale = if cards.len() <= 4 { 0.85 } else { 0.6 };
+    let rest: Vec<(usize, &Entry)> = entries
+        .iter()
+        .enumerate()
+        .filter(|(_, e)| card_of(ctx.session, e).is_none())
+        .collect();
+    let rows_of_buttons = rest.len().div_ceil(2) as f32;
+    let (bw, bh) = (600.0, 40.0);
+    let below = rows_of_buttons * (bh + 8.0) + 50.0;
+    let priced = cards.iter().any(|(_, e, _)| e.price.is_some());
+    let room = top - (-335.0 + below) - if priced { 30.0 } else { 0.0 };
+    let (scale, per_row) = fit(cards.len(), 1240.0, room);
     let (w, h) = (240.0 * scale, 340.0 * scale);
-    let step = w + 14.0;
-    let cy = top - h / 2.0 - 10.0;
-    for (k, (i, e)) in cards.iter().enumerate() {
-        let Some(Preview::Card(card)) = e.previews.first().copied() else {
-            continue;
-        };
+    let (sx, sy) = (w + 10.0, h + 12.0);
+    let rows = cards.len().div_ceil(per_row);
+    for (k, (i, e, card)) in cards.iter().enumerate() {
+        let (r, c) = (k / per_row, k % per_row);
+        let in_row = per_row.min(cards.len() - r * per_row) as f32;
+        let x = (c as f32 - (in_row - 1.0) / 2.0) * sx;
+        let y = top - h / 2.0 - 8.0 - r as f32 * (sy + if priced { 30.0 } else { 0.0 });
         let def = card.def();
-        let x = (k as f32 - (n - 1.0) / 2.0) * step;
+        let chosen = matches!(e.choice, Command::PoolToggle(_)) && e.color == Tone::Good;
         let face = Face {
             name: def.display_name(),
             cost: def.cost_label(),
-            rules: card_rules(card),
-            tint: card_tint(def.kind),
+            rules: card_rules(*card),
+            tint: if chosen {
+                theme::GOOD
+            } else {
+                card_tint(def.kind)
+            },
             usable: e.enabled,
         };
         let z = ctx.layer + 4.0 + if looked == Some(*i) { 20.0 } else { 0.0 };
-        let mut card_e = ctx.card(&face, Vec3::new(x, cy, z), scale);
+        let mut card_e = ctx.card(&face, Vec3::new(x, y, z), scale);
         card_e.insert(Hover(Command::Look(Some(*i))));
         if e.enabled {
             card_e.insert(Click(e.choice));
@@ -209,26 +256,20 @@ fn shelf(ctx: &mut Ctx, entries: &[Entry], top: f32, looked: Option<usize>) {
             };
             ctx.text(
                 txt(label).size(24.0).bold().color(color),
-                Vec2::new(x, cy - h / 2.0 - 20.0),
+                Vec2::new(x, y - h / 2.0 - 20.0),
             );
         }
     }
     // The rest, in two columns of buttons.
-    let rest: Vec<(usize, &Entry)> = entries
-        .iter()
-        .enumerate()
-        .filter(|(_, e)| !is_card(e))
-        .collect();
-    let rows = rest.len().div_ceil(2) as f32;
-    let (bw, bh) = (600.0, 40.0);
-    let base = (cy - h / 2.0 - 70.0).max(-330.0 + (rows - 1.0) * (bh + 8.0));
+    let cards_bottom = top - 8.0 - rows as f32 * (sy + if priced { 30.0 } else { 0.0 });
+    let base = (cards_bottom - 20.0).max(-300.0 + (rows_of_buttons - 1.0) * (bh + 8.0));
     for (k, (i, e)) in rest.iter().enumerate() {
         let (col, line) = ((k % 2) as f32, (k / 2) as f32);
         let at = Vec2::new(-310.0 + 620.0 * col, base - line * (bh + 8.0));
         row(ctx, e, *i, at, Vec2::new(bw, bh), looked == Some(*i));
     }
-    // What the one looked at says, when it is not a card.
-    if let Some(e) = looked.and_then(|i| entries.get(i)).filter(|e| !is_card(e)) {
+    // What the one looked at says.
+    if let Some(e) = looked.and_then(|i| entries.get(i)) {
         let detail = e
             .why_not
             .map(str::to_string)
