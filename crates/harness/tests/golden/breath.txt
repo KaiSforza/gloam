@@ -439,6 +439,8 @@ Choose where to go next:
 Do: node N, map, deck
 > node 1
 == Event  The Keeper · seed 4A2B-C4D7 · act 1 floor 2 · HP 66/70 · 123 gold · 13 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+The Hungry Reeds
+Pale reeds lean toward you without any wind. Something small and wet moves between the stalks. It is hungry, and it has picked you.
  1. Let it taste you — Upgrade a card. Add Gnaw to your deck.
       Gnaw [-] other: Unplayable. End of turn, if in hand: Take 3 damage. Ethereal.
  2. Let it feed — Gain 200 gold. Add Gnaw to your deck.
@@ -482,7 +484,14 @@ Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
  14. Back — Choose something else.
 Do: choose N, deck, relics
 > choose 1
+  Singe is upgraded.
+  Gnaw joins your deck.
 == Event  The Keeper · seed 4A2B-C4D7 · act 1 floor 2 · HP 66/70 · 123 gold · 14 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
+The Hungry Reeds
+Pale reeds lean toward you without any wind. Something small and wet moves between the stalks. It is hungry, and it has picked you.
+
+Singe is upgraded.
+Gnaw joins your deck.
  1. Continue — Back to the map.
 Do: choose N, deck, relics
 > choose 1

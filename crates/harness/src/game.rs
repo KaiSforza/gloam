@@ -45,6 +45,11 @@ fn normal_mode() -> String {
 /// What a command says when it changes what the enemies are about to do.
 pub const INTENTS_CHANGED: &str = "! enemy intents changed";
 
+/// What the event on screen has come to, once a choice is made.
+fn event_result(session: &Session) -> Option<Vec<String>> {
+    session.run.event().and_then(|e| e.result.clone())
+}
+
 /// The character named by `name` ("haunter", "keeper", or "witch"; partial names work).
 pub fn parse_character(name: &str) -> Option<Character> {
     let name = name.to_lowercase();
@@ -186,9 +191,15 @@ impl<B: Backend> Game<B> {
         let action = self.prepare(line.action(&nums)?)?;
         let before_log = self.session().log_len();
         let before_intents = self.session().enemy_intents();
+        let before_result = event_result(self.session());
         let ends = matches!(action, Action::End { .. });
         self.backend.execute(action)?;
         let mut said: Vec<String> = self.session().log_since(before_log).to_vec();
+        // The choice that settles an event says what came of it, so a batch that goes on
+        // past it still shows it.
+        if before_result.is_none() {
+            said.extend(event_result(self.session()).unwrap_or_default());
+        }
         if let Some(n) = self.session().notice.as_ref() {
             said.push(format!("! {n}"));
         }

@@ -4,6 +4,7 @@
 
 use crate::backend::Backend;
 use crate::game::Game;
+use gloam_core::run::Run;
 use gloam_middle::play_text::{
     INNATE_HINT, MENU_DO, combat_text, header, map_choices, pick_card_hint, plain_entry_line,
 };
@@ -77,9 +78,30 @@ pub fn view(session: &Session, result: impl FnOnce() -> String) -> String {
         }
         Screen::Map => out.extend(map_choices(&session.run, &session.available_nodes())),
         _ if summary.over => out.push(result()),
+        Screen::Event => {
+            // Picking a card for an option is part of choosing: the story is not said again.
+            if session.pick_kind().is_none() {
+                out.extend(event_text(&session.run));
+            }
+            out.extend(entry_text(session));
+        }
         _ => out.extend(entry_text(session)),
     }
     out.join("\n")
+}
+
+/// What an event says above its options: its name and story, and once a choice is made
+/// what came of it (the lines the screen shows in gold).
+pub fn event_text(run: &Run) -> Vec<String> {
+    let Some(event) = run.event() else {
+        return Vec::new();
+    };
+    let mut out = vec![event.id.name().to_string(), event.id.story().to_string()];
+    if let Some(result) = &event.result {
+        out.push(String::new());
+        out.extend(result.iter().cloned());
+    }
+    out
 }
 
 /// A menu screen: its hint, its numbered entries and the closing line.

@@ -722,6 +722,8 @@ Choose where to go next:
 Do: node N, map, deck
 > node 2
 == Event  The Witch · seed 4NP5-QR6S · act 1 floor 5 · HP 64/64 · 9 gold · 14 cards · relics: Tin Terrarium, Orrin's Taper, Cork Waterer · incense: [Talon Incense | Needle Incense | -]
+The Mirror Pool
+Still black water, and in it a version of you that never took the Mire's road. It does not look unhappy. It looks like it is waiting.
  1. Step through — Transform a card into a random one.
  2. Drink — Heal for 16.  (can't: not available now)
  3. Walk on — Nothing happens. Move on.
@@ -746,7 +748,12 @@ Choose a card (Transform); an upgrade shows first, choose again to confirm.
  15. Back — Choose something else.
 Do: choose N, deck, relics
 > choose 3
+  Stem becomes Fairy Ring.
 == Event  The Witch · seed 4NP5-QR6S · act 1 floor 5 · HP 64/64 · 9 gold · 14 cards · relics: Tin Terrarium, Orrin's Taper, Cork Waterer · incense: [Talon Incense | Needle Incense | -]
+The Mirror Pool
+Still black water, and in it a version of you that never took the Mire's road. It does not look unhappy. It looks like it is waiting.
+
+Stem becomes Fairy Ring.
  1. Continue — Back to the map.
 Do: choose N, deck, relics
 > choose 1

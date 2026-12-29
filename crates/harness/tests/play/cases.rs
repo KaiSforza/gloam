@@ -889,3 +889,26 @@ fn the_ancients_gray_card_relics_can_be_played_through_commands() {
         "the card is in the opening hand"
     );
 }
+
+#[test]
+fn an_event_says_its_story_and_what_came_of_the_choice() {
+    use gloam_core::event_room::{EventId, EventRoom};
+    use gloam_core::run::Room;
+    let id = EventId::KnuckleboneHag;
+    let mut g = Game::new(seed(), Character::Haunter);
+    g.session_mut().run.offers.clear();
+    g.session_mut().run.room = Some(Room::Event(EventRoom { id, result: None }));
+    let view = g.view();
+    assert!(
+        view.contains(id.name()) && view.contains(id.story()),
+        "the event names itself and tells its story: {view}"
+    );
+    // `Give blood` always pays and always gives: the command says both, and so does the screen.
+    let said = g.apply("choose 2").unwrap();
+    assert!(said.contains("You lose") && said.contains("You gain"), "{said}");
+    let view = g.view();
+    assert!(view.contains("You lose") && view.contains("You gain"), "{view}");
+    // Leaving says nothing more.
+    let said = g.apply("choose 1").unwrap();
+    assert!(!said.contains("You gain"), "{said}");
+}

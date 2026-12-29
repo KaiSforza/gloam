@@ -1410,6 +1410,8 @@ Choose where to go next:
 Do: node N, map, deck
 > node 1
 == Event  The Haunter · seed 3ABC-DEF4 · act 1 floor 6 · HP 65/65 · 47 gold · 15 cards · relics: Pale Wick, Merchant's Lamp · incense: [Fervor Incense | - | -]
+The Fog Peddler
+A stooped figure sells jars of grey vapor from a cart with no wheels. "Breathe it in," he whispers, "and the mind goes quiet. Only for a while."
  1. Carry his jars — Gain 100 gold. Add Haze to your deck. Add Haze to your deck.
       Haze [-] other: Unplayable. Ethereal.
       Haze [-] other: Unplayable. Ethereal.
@@ -1458,7 +1460,14 @@ Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
  16. Back — Choose something else.
 Do: choose N, deck, relics
 > choose 1
+  Cut is upgraded.
+  Haze joins your deck.
 == Event  The Haunter · seed 3ABC-DEF4 · act 1 floor 6 · HP 65/65 · 47 gold · 16 cards · relics: Pale Wick, Merchant's Lamp · incense: [Fervor Incense | - | -]
+The Fog Peddler
+A stooped figure sells jars of grey vapor from a cart with no wheels. "Breathe it in," he whispers, "and the mind goes quiet. Only for a while."
+
+Cut is upgraded.
+Haze joins your deck.
  1. Continue — Back to the map.
 Do: choose N, deck, relics
 > choose 1

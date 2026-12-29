@@ -901,6 +901,8 @@ Choose where to go next:
 Do: node N, map, deck
 > node 1
 == Event  The Keeper · seed 6FG7-HJ8K · act 1 floor 5 · HP 69/70 · 86 gold · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | Needle Incense | -]
+The Wick Shrine
+A shrine of drowned candles, each wick a name. The wax is warm. It remembers every hand that has lit it, and asks something of the next.
  1. Light a wick — Lose 5 HP. Upgrade a card.
  2. Snuff a wick — Lose 50 gold. Remove a card from your deck.
  3. Walk on — Nothing happens. Move on.
@@ -926,7 +928,14 @@ Choose a card (Remove); an upgrade shows first, choose again to confirm.
  16. Back — Choose something else.
 Do: choose N, deck, relics
 > choose 6
+  You lose 50 gold.
+  Shutter is gone from your deck.
 == Event  The Keeper · seed 6FG7-HJ8K · act 1 floor 5 · HP 69/70 · 36 gold · 14 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | Needle Incense | -]
+The Wick Shrine
+A shrine of drowned candles, each wick a name. The wax is warm. It remembers every hand that has lit it, and asks something of the next.
+
+You lose 50 gold.
+Shutter is gone from your deck.
  1. Continue — Back to the map.
 Do: choose N, deck, relics
 > choose 1
