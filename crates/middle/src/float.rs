@@ -37,9 +37,26 @@ pub fn float_text(event: &Event) -> Option<(Combatant, String, Tone)> {
     }
 }
 
+/// The big word that crosses the fight when a turn begins.
+pub fn banner_text(event: &Event) -> Option<String> {
+    match event {
+        Event::TurnStarted { turn } => Some(format!("Turn {turn}")),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_turn_starting_is_announced() {
+        assert_eq!(
+            banner_text(&Event::TurnStarted { turn: 3 }),
+            Some("Turn 3".to_string())
+        );
+        assert_eq!(banner_text(&Event::Shuffled), None);
+    }
 
     #[test]
     fn damage_that_got_through_is_a_number_and_a_block_is_a_word() {
