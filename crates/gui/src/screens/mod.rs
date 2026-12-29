@@ -6,6 +6,7 @@
 mod combat;
 mod history;
 mod hud;
+mod library;
 mod map;
 mod menu;
 mod new_run;
@@ -269,8 +270,8 @@ pub fn draw(
         Screen::Map => map::draw(&mut ctx),
         // Until each has a screen of its own, every other screen is its list of choices.
         Screen::History => history::draw(&mut ctx),
-        Screen::Library
-        | Screen::GameOver
+        Screen::Library => library::draw(&mut ctx),
+        Screen::GameOver
         | Screen::Victory
         | Screen::Ancient
         | Screen::Rewards

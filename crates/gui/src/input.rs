@@ -30,6 +30,14 @@ pub fn point(
         if game.0.viewer.open == Some(Overlay::Log) {
             let by = if up { 3 } else { -3 };
             run(&mut game, &mut happened, Command::ScrollLog(by));
+        } else if game.0.screen() == Screen::Library {
+            let step = if game.0.library.tab == gloam_middle::session::LibTab::Cards {
+                gloam_middle::session::LibraryScreen::CARD_COLS as i32
+            } else {
+                1
+            };
+            let by = if up { -step } else { step };
+            run(&mut game, &mut happened, Command::LibraryMove(by));
         } else if game.0.screen() == Screen::History {
             let by = if up { -3 } else { 3 };
             run(&mut game, &mut happened, Command::HistoryMove(by));
