@@ -114,19 +114,25 @@
           # and audio need. `nix develop .#gui -c cargo run --manifest-path crates/gui/Cargo.toml`.
           devShells.gui =
             let
-              libs = with pkgs; [
-                alsa-lib
-                udev
-                vulkan-loader
-                wayland
-                libxkbcommon
-                libx11
-                libxcursor
-                libxi
-                libxrandr
-              ];
+              inherit (pkgs) lib stdenv;
+              # Linux only: windowing, GPU and audio come from these. On macOS the SDK in
+              # stdenv supplies Metal, AppKit and CoreAudio, so nothing is added there.
+              libs = lib.optionals stdenv.isLinux (
+                with pkgs;
+                [
+                  alsa-lib
+                  udev
+                  vulkan-loader
+                  wayland
+                  libxkbcommon
+                  libx11
+                  libxcursor
+                  libxi
+                  libxrandr
+                ]
+              );
             in
-            pkgs.mkShell {
+            pkgs.mkShell ({
               packages = with pkgs; [
                 rustc
                 cargo
@@ -134,19 +140,22 @@
                 rustfmt
                 rust-analyzer
                 pkg-config
-                clang
-                mold
                 git
-              ] ++ libs;
-              PKG_CONFIG_PATH = pkgs.lib.makeSearchPath "lib/pkgconfig" (map pkgs.lib.getDev libs);
-              LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath libs;
+              ]
+              ++ libs
+              # mold is a Linux linker.
+              ++ lib.optionals stdenv.isLinux [ pkgs.clang pkgs.mold ];
               shellHook = ''
                 root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
                 export CARGO_HOME="$root/.cargo-home"
                 # Its own target directory: the game's build is never rebuilt for Bevy's flags.
                 export CARGO_TARGET_DIR="$root/target-gui"
               '';
-            };
+            }
+            // lib.optionalAttrs stdenv.isLinux {
+              PKG_CONFIG_PATH = lib.makeSearchPath "lib/pkgconfig" (map lib.getDev libs);
+              LD_LIBRARY_PATH = lib.makeLibraryPath libs;
+            });
 
           devShells.default = pkgs.mkShell {
             packages = with pkgs; [
