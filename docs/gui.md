@@ -32,8 +32,8 @@ puts the pointer on card `n` first.
 | Milestone | What                                                          | State        |
 | --------- | ------------------------------------------------------------- | ------------ |
 | M0        | Router, fonts, theme, widgets, pointer, saves                 | done         |
-| M1        | Title, new run, settings                                      | title only   |
-| M2        | Map                                                           | not started  |
+| M1        | Title, new run, settings                                      | done         |
+| M2        | Map                                                           | done         |
 | M3        | Full combat: incense, offers, discards, piles, log, tooltips  | partly       |
 | M4        | Ancient, rewards, rest, shop, events, quick play, deck picker | choice lists |
 | M5        | Library, history, game over, victory, overlays, help, quit    | not started  |
