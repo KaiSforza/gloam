@@ -34,9 +34,9 @@ puts the pointer on card `n` first.
 | M0        | Router, fonts, theme, widgets, pointer, saves                 | done         |
 | M1        | Title, new run, settings                                      | done         |
 | M2        | Map                                                           | done         |
-| M3        | Full combat: incense, offers, discards, piles, log, tooltips  | partly       |
-| M4        | Ancient, rewards, rest, shop, events, quick play, deck picker | choice lists |
-| M5        | Library, history, game over, victory, overlays, help, quit    | not started  |
+| M3        | Full combat: incense, offers, discards, piles, log, tooltips  | done         |
+| M4        | Ancient, rewards, rest, shop, events, quick play, deck picker | done         |
+| M5        | Library, history, game over, victory, overlays, help, quit    | partly       |
 | M6        | Animation from `GameEvent`s                                   | not started  |
 | M7        | Vector art for cards, enemies, ancients and relics            | placeholders |
 | M8        | Android and iOS                                               | not started  |
