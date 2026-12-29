@@ -128,7 +128,11 @@ pub fn statuses_text(s: &Statuses) -> String {
     }
 }
 
-pub fn enemy_text(c: &Combat, i: usize, e: &Enemy) -> String {
+/// What enemy `i` will do next, in words ("Nibble · attacks 4"), or that it is Stunned.
+pub fn enemy_intent_text(c: &Combat, i: usize, e: &Enemy) -> String {
+    if e.statuses.get(Status::Stunned) > 0 {
+        return "does nothing this turn (Stunned)".to_string();
+    }
     let mut intent = vec![e.intent.name().to_string()];
     let it = c.intent(i);
     if let Some((dmg, hits)) = it.attack {
@@ -181,6 +185,10 @@ pub fn enemy_text(c: &Combat, i: usize, e: &Enemy) -> String {
             intent.push(word.to_string());
         }
     }
+    intent.join(" · ")
+}
+
+pub fn enemy_text(c: &Combat, i: usize, e: &Enemy) -> String {
     format!(
         " {}. {}  HP {}/{}{}{}  next: {}",
         i + 1,
@@ -193,11 +201,20 @@ pub fn enemy_text(c: &Combat, i: usize, e: &Enemy) -> String {
             String::new()
         },
         statuses_text(&e.statuses),
-        if e.statuses.get(Status::Stunned) > 0 {
-            "does nothing this turn (Stunned)".to_string()
-        } else {
-            intent.join(" · ")
-        }
+        enemy_intent_text(c, i, e)
+    )
+}
+
+/// You: HP, Block and Energy, and your statuses.
+pub fn player_text(c: &Combat) -> String {
+    let p = &c.player;
+    format!(
+        "You: HP {}/{}  Block {}  Energy {}{}",
+        p.hp,
+        p.max_hp,
+        p.block,
+        p.energy,
+        statuses_text(&p.statuses)
     )
 }
 
@@ -210,14 +227,7 @@ pub fn combat_text(
 ) -> Vec<String> {
     let p = &c.player;
     let mut out = vec![format!("{encounter_name} (turn {})", c.turn)];
-    out.push(format!(
-        "You: HP {}/{}  Block {}  Energy {}{}",
-        p.hp,
-        p.max_hp,
-        p.block,
-        p.energy,
-        statuses_text(&p.statuses)
-    ));
+    out.push(player_text(c));
     if let Some(mush) = c.mush() {
         out.push(format!("Mush: HP {}/{}", mush.hp, mush.max_hp));
     }

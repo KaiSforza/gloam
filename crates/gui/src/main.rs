@@ -1,34 +1,33 @@
-//! A first look at the game in Bevy: the opening hand of a Haunter fight, drawn from vector
-//! art, and a click that plays a card through the same `Session` the terminal uses.
+//! The game in Bevy: a fight, drawn from vector art, played through the same `Session` the
+//! terminal uses.
 //!
 //! This holds no game logic and no sentences about the game: the numbers and words come from
-//! `gloam-middle`, and every action is a `Session` call.
+//! `gloam-middle`, and every action is a `Command` sent to the `Session`.
+
+mod scene;
 
 use bevy::prelude::*;
-use bevy_vello::{VelloPlugin, prelude::*};
+use bevy_vello::VelloPlugin;
 use gloam_core::character::Character;
 use gloam_core::seed::Seed;
-use gloam_middle::play_text::plain;
+use gloam_middle::command::{CombatCommand, Command};
 use gloam_middle::session::Session;
-
-const CARD_W: f32 = 240.0;
-const CARD_H: f32 = 340.0;
-/// How much of a neighbour a card covers in the hand.
-const OVERLAP: f32 = 50.0;
 
 /// The game being played.
 #[derive(Resource)]
 struct Game(Session);
 
-/// Everything drawn for the hand, so it can be cleared and drawn again after a command.
-#[derive(Component)]
-struct HandView;
-
-/// Where a card in the hand is, and which one it is (0-based).
-#[derive(Component)]
-struct HandCard {
-    index: usize,
+/// Something on the screen the pointer can act on.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+enum Target {
+    Card(usize),
+    Enemy(usize),
+    EndTurn,
 }
+
+/// Half the size of a [`Target`]'s box, in view units, around its position.
+#[derive(Component)]
+struct Reach(Vec2);
 
 fn main() {
     let seed: Seed = "3JTR-5BWM".parse().expect("a valid seed");
@@ -51,10 +50,84 @@ fn main() {
         .add_plugins(VelloPlugin::default())
         .insert_resource(Game(session))
         .insert_resource(ClearColor(Color::srgb(0.06, 0.05, 0.08)))
-        .add_systems(Startup, setup)
-        .add_systems(Update, (click_to_play, draw_hand).chain())
+        .add_systems(Startup, scene::camera)
+        .add_systems(Update, (point, scene::draw).chain())
         .add_systems(Update, screenshot_and_quit)
         .run();
+}
+
+/// The pointer: what it is over, and what a click does. Hovering a card lifts it (the
+/// session keeps which card is lifted); a click plays a card, aims at an enemy, or ends the
+/// turn; a right click stops aiming.
+fn point(
+    buttons: Res<ButtonInput<MouseButton>>,
+    keys: Res<ButtonInput<KeyCode>>,
+    windows: Query<&Window>,
+    cameras: Query<(&Camera, &GlobalTransform), With<Camera2d>>,
+    targets: Query<(&Target, &Reach, &GlobalTransform)>,
+    mut game: ResMut<Game>,
+) {
+    // A look at the screen is not a change to the game: only a command is.
+    let mut changed = false;
+    let session = &mut game.bypass_change_detection().0;
+    let mut send = |session: &mut Session, cmd: CombatCommand| {
+        session.apply(Command::Combat(cmd));
+        changed = true;
+    };
+    if keys.just_pressed(KeyCode::Escape) || buttons.just_pressed(MouseButton::Right) {
+        send(session, CombatCommand::CancelTargeting);
+    }
+    // With the pointer outside the window there is nothing to react to: the hand stays as it is.
+    if windows
+        .single()
+        .is_ok_and(|w| w.cursor_position().is_none())
+    {
+        if changed {
+            game.set_changed();
+        }
+        return;
+    }
+    let over = (|| {
+        let window = windows.single().ok()?;
+        let (camera, camera_at) = cameras.single().ok()?;
+        let point = camera
+            .viewport_to_world_2d(camera_at, window.cursor_position()?)
+            .ok()?;
+        // The one on top is the one nearest the camera.
+        targets
+            .iter()
+            .filter(|(_, reach, at)| {
+                let d = point - at.translation().truncate();
+                d.x.abs() <= reach.0.x && d.y.abs() <= reach.0.y
+            })
+            .max_by(|a, b| a.2.translation().z.total_cmp(&b.2.translation().z))
+            .map(|(t, _, _)| *t)
+    })();
+
+    let Some(fight) = session.combat.as_ref() else {
+        return;
+    };
+    let aiming = fight.targeting.is_some();
+    let lifted = fight.focused.then_some(fight.selected);
+    match over {
+        Some(Target::Card(i)) if !aiming && lifted != Some(i) => {
+            send(session, CombatCommand::HoverCard(i))
+        }
+        Some(Target::Card(_)) => {}
+        _ if !aiming && lifted.is_some() => send(session, CombatCommand::HoverAway),
+        _ => {}
+    }
+    if buttons.just_pressed(MouseButton::Left) {
+        match over {
+            Some(Target::Card(i)) => send(session, CombatCommand::Play(i)),
+            Some(Target::Enemy(i)) if aiming => send(session, CombatCommand::AimAndConfirm(i)),
+            Some(Target::EndTurn) => send(session, CombatCommand::EndTurn),
+            _ => {}
+        }
+    }
+    if changed {
+        game.set_changed();
+    }
 }
 
 /// With GLOAM_SHOT=path, save the window to that file after a moment and quit: a way to see
@@ -63,11 +136,20 @@ fn screenshot_and_quit(
     mut commands: Commands,
     mut frames: Local<u32>,
     mut exit: MessageWriter<AppExit>,
+    mut game: ResMut<Game>,
 ) {
     let Ok(path) = std::env::var("GLOAM_SHOT") else {
         return;
     };
     *frames += 1;
+    // GLOAM_HOVER=n puts the pointer on card n first (a card is lifted), by the same command.
+    if *frames == 20
+        && let Some(n) = std::env::var("GLOAM_HOVER")
+            .ok()
+            .and_then(|v| v.parse().ok())
+    {
+        game.0.apply(Command::Combat(CombatCommand::HoverCard(n)));
+    }
     if *frames == 90 {
         commands
             .spawn(bevy::render::view::screenshot::Screenshot::primary_window())
@@ -75,127 +157,5 @@ fn screenshot_and_quit(
     }
     if *frames == 150 {
         exit.write(AppExit::Success);
-    }
-}
-
-/// The view is always 720 units tall (and as wide as the window is), so the layout looks
-/// the same at any resolution.
-const VIEW_H: f32 = 720.0;
-const VIEW_W: f32 = 1280.0;
-/// How big a card is drawn.
-const CARD_SCALE: f32 = 0.7;
-
-fn setup(mut commands: Commands) {
-    commands.spawn((
-        Camera2d,
-        Projection::Orthographic(OrthographicProjection {
-            scaling_mode: bevy::camera::ScalingMode::FixedVertical {
-                viewport_height: VIEW_H,
-            },
-            ..OrthographicProjection::default_2d()
-        }),
-        VelloView,
-    ));
-}
-
-/// Where hand card `i` of `n` is: centred, in a row along the bottom of the view. The cards
-/// overlap more as the hand grows, to stay inside it.
-fn slot(i: usize, n: usize) -> Vec2 {
-    let card = CARD_W * CARD_SCALE;
-    let room = VIEW_W - card - 80.0;
-    let step = (card - OVERLAP * CARD_SCALE).min(room / (n.saturating_sub(1).max(1)) as f32);
-    let width = step * n.saturating_sub(1) as f32;
-    let bottom = -VIEW_H / 2.0 + CARD_H * CARD_SCALE / 2.0 + 20.0;
-    Vec2::new(-width / 2.0 + step * i as f32, bottom)
-}
-
-/// A click on a card plays it, at the first enemy.
-fn click_to_play(
-    buttons: Res<ButtonInput<MouseButton>>,
-    windows: Query<&Window>,
-    cameras: Query<(&Camera, &GlobalTransform), With<Camera2d>>,
-    cards: Query<(&HandCard, &Transform)>,
-    mut game: ResMut<Game>,
-) {
-    if !buttons.just_pressed(MouseButton::Left) {
-        return;
-    }
-    let (Ok(window), Ok((camera, camera_at))) = (windows.single(), cameras.single()) else {
-        return;
-    };
-    let Some(cursor) = window.cursor_position() else {
-        return;
-    };
-    let Ok(point) = camera.viewport_to_world_2d(camera_at, cursor) else {
-        return;
-    };
-    // The card on top is the one furthest right whose rectangle holds the point.
-    let hit = cards
-        .iter()
-        .filter(|(_, t)| {
-            let d = point - t.translation.truncate();
-            d.x.abs() <= CARD_W / 2.0 * t.scale.x && d.y.abs() <= CARD_H / 2.0 * t.scale.y
-        })
-        .map(|(c, _)| c.index)
-        .max();
-    if let Some(index) = hit {
-        let _ = game.0.play_numbered(index + 1, Some(1));
-    }
-}
-
-/// A piece of centred text on a card, `at` from the card's centre (up is positive), wrapped at
-/// `width` when given.
-fn text(value: impl Into<String>, size: f32, width: Option<f32>, at: (f32, f32)) -> impl Bundle {
-    (
-        VelloText2d {
-            value: value.into(),
-            style: VelloTextStyle {
-                font_size: size,
-                ..default()
-            },
-            max_advance: width,
-            text_align: VelloTextAlign::Middle,
-        },
-        VelloTextAnchor::Center,
-        Transform::from_xyz(at.0, at.1, 1.0),
-    )
-}
-
-/// Draw the hand again whenever the game changed.
-fn draw_hand(
-    mut commands: Commands,
-    assets: Res<AssetServer>,
-    game: Res<Game>,
-    old: Query<Entity, With<HandView>>,
-) {
-    if !game.is_changed() {
-        return;
-    }
-    old.iter().for_each(|e| commands.entity(e).despawn());
-    let Some(fight) = &game.0.combat else {
-        return;
-    };
-    let n = fight.combat.hand.len();
-    for (i, card) in fight.combat.hand.iter().enumerate() {
-        let def = card.def();
-        let at = slot(i, n);
-        let cost = fight.combat.cost_of(card);
-        let rules = plain(&fight.card_segments(i));
-        commands
-            .spawn((
-                HandView,
-                HandCard { index: i },
-                VelloSvg2d(assets.load("card.svg")),
-                VelloSvgAnchor::Center,
-                Transform::from_translation(at.extend(i as f32))
-                    .with_scale(Vec3::splat(CARD_SCALE)),
-            ))
-            .with_children(|p| {
-                // Text is drawn by Vello too, in the same pass as the card, so it can't end
-                // up under it.
-                p.spawn(text(def.display_name(), 26.0, None, (12.0, 126.0)));
-                p.spawn(text(cost.to_string(), 34.0, None, (-80.0, 130.0)));
-                p.spawn(text(rules, 20.0, Some(200.0), (0.0, -50.0)));
-            });
     }
 }
