@@ -14,7 +14,7 @@ use gloam_core::seed::Seed;
 use gloam_middle::combat_session::CombatSession;
 use gloam_middle::command::{CombatCommand, Command};
 use gloam_middle::event::GameEvent;
-use gloam_middle::session::{Mode, Screen, Session};
+use gloam_middle::session::{Mode, Overlay, Screen, Session};
 use gloam_middle::text::run_error_text;
 
 type S = Session;
@@ -523,4 +523,34 @@ fn discard_incense_throws_one_away() {
     s.apply(combat(CombatCommand::DiscardIncense(0)));
     assert!(fight(&s).combat.incense[0].is_none());
     assert_eq!(fight(&s).combat.player.block, 0, "unused");
+}
+
+// ---- the viewers ------------------------------------------------------------------
+
+#[test]
+fn the_deck_viewer_lists_the_deck_and_upgrades_show_every_card_upgraded() {
+    let mut s = on_the_map();
+    s.apply(Command::OpenViewer(Overlay::Deck));
+    assert_eq!(
+        s.viewer_cards().len(),
+        s.run.deck.len()
+    );
+    assert!(s.viewer_cards().iter().all(|(c, _)| !c.upgraded));
+    s.apply(Command::ViewerUpgrades);
+    assert!(s.viewer_cards().iter().all(|(c, _)| c.upgraded));
+    s.apply(Command::CloseViewer);
+    assert_eq!(s.viewer.open, None);
+}
+
+#[test]
+fn the_piles_viewer_switches_piles_and_the_log_scrolls_within_its_lines() {
+    let mut s = fight_with(&[LEECH], &[], &[CardId::Cut]);
+    s.apply(Command::OpenViewer(Overlay::Piles));
+    s.apply(Command::ViewerTab(5));
+    assert_eq!(s.viewer.tab, 2);
+    s.apply(Command::OpenViewer(Overlay::Log));
+    s.apply(Command::ScrollLog(1000));
+    assert_eq!(s.viewer.scroll, s.log_lines().len().saturating_sub(1));
+    s.apply(Command::ScrollLog(-1000));
+    assert_eq!(s.viewer.scroll, 0);
 }

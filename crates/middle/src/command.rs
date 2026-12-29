@@ -1,6 +1,6 @@
 //! What a player can choose: every action of the game that a screen offers.
 
-use crate::session::Tip;
+use crate::session::{Overlay, Tip};
 use gloam_core::map::NodeId;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -95,6 +95,17 @@ pub enum Command {
     Tip(Option<Tip>),
     /// Look at this entry of a menu (or at none), to see what it gives or takes.
     Look(Option<usize>),
+    /// Open the deck, piles or log viewer.
+    OpenViewer(Overlay),
+    CloseViewer,
+    /// Show this pile (0 draw, 1 discard, 2 exhaust) in the piles viewer.
+    ViewerTab(usize),
+    /// Step the deck viewer's sort (0), type (1) or rarity (2).
+    ViewerSort(usize),
+    /// Show every card of the viewer upgraded, or as they are.
+    ViewerUpgrades,
+    /// Scroll the log this many lines back (negative: forward).
+    ScrollLog(i32),
     /// Open the menu over the incense in this slot.
     OpenIncense(usize),
     CloseIncense,

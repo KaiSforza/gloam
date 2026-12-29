@@ -22,6 +22,7 @@ mod incense;
 mod map;
 mod menu;
 mod numbered;
+mod overlay;
 mod persist;
 mod pick;
 mod quick;
@@ -35,6 +36,7 @@ pub use incense::{IncenseAct, IncenseTry};
 pub use numbered::{
     AimError, Answer, Awaiting, IncenseUse, LineName, Outcome, PickWhat, PlayVerb, Refusal, Summary,
 };
+pub use overlay::{Overlay, Viewer};
 pub use persist::{BEST_RUNS, SaveOp};
 pub use tip::{Popup, Tip};
 
@@ -127,6 +129,8 @@ pub struct Session {
     pub tip: Option<Tip>,
     /// The entry of the menu being looked at, which shows what it gives or takes.
     pub look: Option<usize>,
+    /// The deck, piles and log viewers.
+    pub viewer: Viewer,
     /// The slot of the incense whose menu is open.
     pub incense_menu: Option<usize>,
     /// Wall-clock milliseconds spent in this run (stops when it ends).
@@ -183,6 +187,7 @@ impl Session {
             map_peek: None,
             tip: None,
             look: None,
+            viewer: Viewer::default(),
             incense_menu: None,
             run_ms: 0,
             recorded: false,
@@ -408,6 +413,7 @@ impl Session {
             .or_else(|| self.apply_map(cmd))
             .or_else(|| self.apply_menu(cmd))
             .or_else(|| self.apply_tip(cmd))
+            .or_else(|| self.apply_overlay(cmd))
             .or_else(|| self.apply_combat(cmd))
             .or_else(|| self.apply_upkeep(cmd))
             .unwrap_or_default()
