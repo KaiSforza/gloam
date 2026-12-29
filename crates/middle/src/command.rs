@@ -63,6 +63,27 @@ pub enum Command {
     OpenSettings,
     /// Abandon the run (or leave the game-over screen) for the main menu.
     BackToMenu,
+    // The start-run dialog and the question before it.
+    /// Choose who to play: the character at this place in the list.
+    PickCharacter(usize),
+    /// Fill the seed field with a fresh random seed.
+    RandomSeed,
+    /// Start typing a seed.
+    EditSeed,
+    /// Type this character into the seed field.
+    SeedChar(char),
+    /// Delete the last character of the seed field.
+    SeedBackspace,
+    /// Give up typing the seed; it stays as it was.
+    CancelSeedEdit,
+    /// Set the seed that was typed (it stays as it was if it is not a seed).
+    CommitSeed,
+    /// Begin the run with the character and seed chosen.
+    Begin,
+    /// Close the start-run dialog, the library or the history for the main menu.
+    CloseScreen,
+    /// Answer "throw away the saved run for a new one?".
+    AnswerNewRun(bool),
     /// Walk to a room of the map that can be entered now.
     EnterNode(NodeId),
     /// Walk back into the shop or rest site that was just left.

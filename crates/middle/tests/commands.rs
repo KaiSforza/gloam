@@ -126,6 +126,58 @@ fn start_run_and_quick_play_open_the_new_run_dialog() {
 }
 
 #[test]
+fn the_start_run_dialog_is_driven_by_commands() {
+    let mut s: S = Session::new(seed());
+    s.apply(Command::StartRun);
+    assert_eq!(s.screen(), Screen::NewRun);
+    s.apply(Command::PickCharacter(1));
+    assert_eq!(s.menu.character, Character::ALL[1]);
+    let before = s.menu.seed;
+    s.apply(Command::RandomSeed);
+    assert_ne!(s.menu.seed, before, "a fresh seed");
+    s.apply(Command::EditSeed);
+    assert!(s.menu.editing.is_some());
+    for c in "K7QM".chars() {
+        s.apply(Command::SeedChar(c));
+    }
+    assert_eq!(s.menu.editing.as_deref(), Some("K7QM"));
+    s.apply(Command::SeedBackspace);
+    assert_eq!(s.menu.editing.as_deref(), Some("K7Q"));
+    s.apply(Command::CancelSeedEdit);
+    assert!(
+        s.menu.editing.is_none(),
+        "giving up leaves the seed as it was"
+    );
+    s.apply(Command::EditSeed);
+    s.apply(Command::CommitSeed);
+    s.apply(Command::CloseScreen);
+    assert_eq!(s.screen(), Screen::Title);
+    s.apply(Command::StartRun);
+    s.apply(Command::Begin);
+    assert_eq!(s.mode, Mode::Run);
+    assert_eq!(s.run.character, Character::ALL[1]);
+}
+
+#[test]
+fn answering_the_new_run_question_opens_the_dialog_or_keeps_the_run() {
+    let mut other: S = Session::new(seed());
+    other.start_run();
+    for (yes, mode) in [(true, Mode::NewRun), (false, Mode::Menu)] {
+        let mut s: S = Session::new(seed());
+        s.resume = Some(other.snapshot());
+        s.apply(Command::StartRun);
+        assert!(s.confirm_new);
+        s.apply(Command::AnswerNewRun(yes));
+        assert!(!s.confirm_new);
+        assert_eq!(s.mode, mode);
+        assert!(
+            s.resume.is_some(),
+            "the saved run is kept until a run begins"
+        );
+    }
+}
+
+#[test]
 fn a_saved_run_is_asked_about_before_a_new_one() {
     let mut s: S = Session::new(seed());
     let mut other: S = Session::new(seed());

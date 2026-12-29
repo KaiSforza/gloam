@@ -47,6 +47,46 @@ impl Session {
                 self.back_to_menu();
                 Some(vec![GameEvent::LeftRun])
             }
+            Command::PickCharacter(i) => {
+                self.choose_character(i);
+                Some(Vec::new())
+            }
+            Command::RandomSeed => {
+                self.randomize_seed();
+                Some(Vec::new())
+            }
+            Command::EditSeed => {
+                self.start_seed_edit();
+                Some(Vec::new())
+            }
+            Command::SeedChar(c) => {
+                self.type_seed_char(c);
+                Some(Vec::new())
+            }
+            Command::SeedBackspace => {
+                self.seed_backspace();
+                Some(Vec::new())
+            }
+            Command::CancelSeedEdit => {
+                self.cancel_seed_edit();
+                Some(Vec::new())
+            }
+            Command::CommitSeed => {
+                self.commit_seed();
+                Some(Vec::new())
+            }
+            Command::Begin => {
+                self.start_run();
+                Some(Vec::new())
+            }
+            Command::CloseScreen => {
+                self.close_screen();
+                Some(Vec::new())
+            }
+            Command::AnswerNewRun(yes) => {
+                self.answer_new_run(yes);
+                Some(Vec::new())
+            }
             Command::OpenLibrary => {
                 self.mode = Mode::Library;
                 Some(vec![GameEvent::Opened(Mode::Library)])
