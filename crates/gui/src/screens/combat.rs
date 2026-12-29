@@ -72,6 +72,18 @@ fn bar(ctx: &mut Ctx, at: Vec3, hp: i32, max: i32, block: i32, doomed: i32) {
     }
 }
 
+/// Where enemy `i` stands, with `also` standing too (those that fell a moment ago).
+pub fn enemy_spot(c: &gloam_core::combat::Combat, i: usize, also: &[usize]) -> Vec2 {
+    let standing: Vec<usize> = (0..c.enemies.len())
+        .filter(|&j| c.enemies[j].is_alive() || also.contains(&j))
+        .collect();
+    let n = standing.iter().position(|&j| j == i).unwrap_or(0);
+    Vec2::new(
+        100.0 + 250.0 * (n as f32 - (standing.len() as f32 - 1.0) / 2.0),
+        120.0,
+    )
+}
+
 pub fn draw(ctx: &mut Ctx) {
     let Some(fight) = &ctx.session.combat else {
         return;

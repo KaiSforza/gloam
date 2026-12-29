@@ -4,6 +4,7 @@
 //! does not compile here until it has a place.
 
 mod combat;
+pub use combat::enemy_spot;
 mod history;
 mod hud;
 mod library;

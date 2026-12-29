@@ -4,6 +4,7 @@
 //! `gloam-middle`, and every action is a `Command` sent to the `Session`.
 
 mod app;
+mod fx;
 mod input;
 mod screens;
 mod theme;
@@ -197,6 +198,8 @@ fn main() {
             Update,
             (input::type_seed, input::point, screens::draw).chain(),
         )
+        .add_systems(Update, fx::float)
+        .add_systems(Update, fx::spawn.after(screens::draw))
         .add_systems(Update, (app::keep, app::leave).chain())
         .add_systems(Update, screenshot_and_quit)
         .run();
@@ -245,6 +248,25 @@ fn screenshot_and_quit(
             &mut happened,
             Command::Combat(CombatCommand::HoverCard(n)),
         );
+    }
+    // GLOAM_LATE=Play:n,EndTurn does these just before the picture, so that what they set
+    // moving is in it.
+    if *frames == 85
+        && let Ok(late) = std::env::var("GLOAM_LATE")
+    {
+        for word in late.split(',') {
+            let (name, n) = match word.split_once(':') {
+                Some((name, n)) => (name, n.parse::<usize>().unwrap_or(0)),
+                None => (word, 0),
+            };
+            let cmd = match name {
+                "Play" => CombatCommand::Play(n),
+                "Select" => CombatCommand::Select(n),
+                "EndTurn" => CombatCommand::EndTurn,
+                _ => continue,
+            };
+            app::run(&mut game, &mut happened, Command::Combat(cmd));
+        }
     }
     if *frames == 90 {
         commands
