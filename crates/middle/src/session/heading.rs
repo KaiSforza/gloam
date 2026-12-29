@@ -183,7 +183,9 @@ impl Session {
                     "VICTORY".to_string(),
                     vec![
                         HeadLine::new(
-                            format!("{n} {bosses} {have} fallen. The Mire loosens its grip for good."),
+                            format!(
+                                "{n} {bosses} {have} fallen. The Mire loosens its grip for good."
+                            ),
                             Tone::Good,
                         )
                         .bold(),
@@ -207,9 +209,19 @@ impl Session {
             | Screen::Title
             | Screen::NewRun
             | Screen::Library
-            | Screen::History
-            // The pool is a grid of its own, drawn without a heading.
-            | Screen::QuickPool => (String::new(), Vec::new(), None),
+            | Screen::History => (String::new(), Vec::new(), None),
+            Screen::QuickPool => (
+                "Choose your cards".to_string(),
+                vec![HeadLine::new(
+                    format!(
+                        "Take up to {} ({} selected)",
+                        gloam_core::quick::POOL_PICKS,
+                        self.quick_selected.len()
+                    ),
+                    Tone::Dim,
+                )],
+                None,
+            ),
         };
         Heading {
             title,
