@@ -24,7 +24,30 @@ pub fn draw(ctx: &mut Ctx) {
         Overlay::Deck => format!("Your deck ({})", ctx.session.run.deck.len()),
         Overlay::Piles => "Draw, discard and exhaust piles".to_string(),
         Overlay::Log => "Combat log".to_string(),
+        Overlay::Map => String::new(),
     };
+    if which == Overlay::Map {
+        // The map is its own page, kept from being walked.
+        ctx.commands.spawn(crate::ui::panel(
+            Vec2::new(1280.0, 720.0),
+            theme::PAGE,
+            theme::PAGE,
+            0.0,
+            Vec3::new(0.0, 0.0, ctx.layer + 0.5),
+        ));
+        super::map::overlay(ctx);
+        ctx.pointer.keys.clear();
+        ctx.button(
+            "Close (Esc)",
+            Vec2::new(560.0, 330.0),
+            Vec2::new(140.0, 34.0),
+            theme::DIM,
+            Command::CloseViewer,
+        );
+        ctx.pointer.back = Some(Command::CloseViewer);
+        ctx.pointer.keys.push((KeyCode::KeyM, Command::CloseViewer));
+        return;
+    }
     ctx.dialog(PANEL, &title);
     ctx.button(
         "Close (Esc)",
@@ -209,7 +232,10 @@ fn log(ctx: &mut Ctx) {
 
 /// Keys that open a viewer from a screen of a run.
 pub fn open_keys(ctx: &mut Ctx) {
-    let mut keys = vec![(KeyCode::KeyD, Command::OpenViewer(Overlay::Deck))];
+    let mut keys = vec![
+        (KeyCode::KeyD, Command::OpenViewer(Overlay::Deck)),
+        (KeyCode::KeyM, Command::OpenViewer(Overlay::Map)),
+    ];
     if ctx.session.combat.is_some() {
         keys.push((KeyCode::KeyP, Command::OpenViewer(Overlay::Piles)));
         keys.push((KeyCode::KeyC, Command::OpenViewer(Overlay::Log)));

@@ -59,6 +59,15 @@ fn dim(c: Rgb, by: f32) -> Rgb {
 }
 
 pub fn draw(ctx: &mut Ctx) {
+    show(ctx, false);
+}
+
+/// The map over another screen: to look at, not to walk.
+pub fn overlay(ctx: &mut Ctx) {
+    show(ctx, true);
+}
+
+fn show(ctx: &mut Ctx, read_only: bool) {
     let run = &ctx.session.run;
     let map = &run.map;
     let floors = map.floor_count();
@@ -161,7 +170,7 @@ pub fn draw(ctx: &mut Ctx) {
         );
     }
     ctx.commands
-        .spawn((Drawn, scene, Transform::from_xyz(0.0, 0.0, 1.0)));
+        .spawn((Drawn, scene, Transform::from_xyz(0.0, 0.0, ctx.layer + 1.0)));
 
     // The marks, and what can be pointed at.
     for (id, node) in map.nodes.iter().enumerate() {
@@ -179,12 +188,12 @@ pub fn draw(ctx: &mut Ctx) {
         let fonts = ctx.fonts;
         let mut e = ctx.commands.spawn((
             Drawn,
-            Transform::from_xyz(p.x, p.y, 3.0),
+            Transform::from_xyz(p.x, p.y, ctx.layer + 3.0),
             Visibility::default(),
             Reach(Vec2::splat(r + 6.0)),
             Hover(Command::PeekRoom(Some(id))),
         ));
-        if ready {
+        if ready && !read_only {
             e.insert(Click(Command::EnterNode(id)));
         }
         e.with_children(|c| {
@@ -208,7 +217,7 @@ pub fn draw(ctx: &mut Ctx) {
     // Keys: the cursor goes along the rooms ahead.
     let at_i = looked.and_then(|l| available.iter().position(|a| *a == l));
     let n = available.len();
-    if let (Some(i), true) = (at_i, n > 0) {
+    if let (Some(i), true, false) = (at_i, n > 0, read_only) {
         let keys = &mut ctx.pointer.keys;
         keys.push((
             KeyCode::ArrowLeft,
@@ -220,7 +229,7 @@ pub fn draw(ctx: &mut Ctx) {
         ));
         keys.push((KeyCode::Enter, Command::EnterNode(available[i])));
     }
-    if ctx.session.run.rewards.is_some() || ctx.session.run.left_room.is_some() {
+    if !read_only && (ctx.session.run.rewards.is_some() || ctx.session.run.left_room.is_some()) {
         ctx.pointer.keys.push((KeyCode::KeyR, Command::GoBack));
     }
 }

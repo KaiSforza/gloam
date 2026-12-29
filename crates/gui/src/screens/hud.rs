@@ -116,15 +116,22 @@ pub fn draw(ctx: &mut Ctx) {
     // The deck, and the settings at the right edge.
     ctx.button(
         &format!("Deck {}", run.deck.len()),
-        Vec2::new(450.0, Y),
-        Vec2::new(110.0, 30.0),
+        Vec2::new(520.0, Y),
+        Vec2::new(100.0, 30.0),
         theme::DIM,
         Command::OpenViewer(Overlay::Deck),
     );
     ctx.button(
-        "Settings",
-        Vec2::new(585.0, Y),
-        Vec2::new(100.0, 30.0),
+        "Map",
+        Vec2::new(435.0, Y),
+        Vec2::new(70.0, 30.0),
+        theme::DIM,
+        Command::OpenViewer(Overlay::Map),
+    );
+    ctx.button(
+        "Menu",
+        Vec2::new(605.0, Y),
+        Vec2::new(70.0, 30.0),
         theme::DIM,
         Command::OpenSettings,
     );

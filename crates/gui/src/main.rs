@@ -116,6 +116,7 @@ fn main() {
             "OpenPile" => Command::OpenPile(n),
             "OpenLog" => Command::OpenViewer(gloam_middle::session::Overlay::Log),
             "Quit" => Command::Quit,
+            "OpenMap" => Command::OpenViewer(gloam_middle::session::Overlay::Map),
             "LibraryTab" => Command::LibraryTab(n),
             "LibraryMove" => Command::LibraryMove(n as i32),
             "LibraryFilter" => Command::LibraryFilter(n),
