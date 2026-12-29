@@ -86,3 +86,10 @@ pub fn keep(time: Res<Time>, mut game: ResMut<Game>, mut saves: ResMut<Saves>) {
         session.history_wanted = false;
     }
 }
+
+/// Close the window once the game says it is quit and what it asked to keep is written.
+pub fn leave(game: Res<Game>, mut exit: MessageWriter<AppExit>) {
+    if game.0.quit {
+        exit.write(AppExit::Success);
+    }
+}

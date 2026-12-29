@@ -58,6 +58,18 @@ fn main() {
         {
             session.enter_node_numbered(n);
         }
+        // GLOAM_END=dead|won ends the run at once, for looking at the screen that follows.
+        match std::env::var("GLOAM_END").as_deref() {
+            Ok("dead") => {
+                session.run.dead = true;
+                session.run.hp = 0;
+            }
+            Ok("won") => {
+                session.run.won = true;
+                session.run.act_complete = true;
+            }
+            _ => {}
+        }
         // GLOAM_GOTO=shop|rest|event|treasure|elite walks into the first room of that kind,
         // as if the way to it had been walked: for looking at the screen it opens.
         if let Ok(want) = std::env::var("GLOAM_GOTO") {
@@ -103,6 +115,8 @@ fn main() {
             "OpenDeck" => Command::OpenViewer(gloam_middle::session::Overlay::Deck),
             "OpenPile" => Command::OpenPile(n),
             "OpenLog" => Command::OpenViewer(gloam_middle::session::Overlay::Log),
+            "Quit" => Command::Quit,
+            "BackToMenu" => Command::BackToMenu,
             "TipEnemy" => Command::Tip(Some(Tip::Enemy(n))),
             "TipPlayer" => Command::Tip(Some(Tip::Player)),
             "TipRelic" => Command::Tip(Some(Tip::Relic(n))),
@@ -146,7 +160,7 @@ fn main() {
             Update,
             (input::type_seed, input::point, screens::draw).chain(),
         )
-        .add_systems(Update, app::keep)
+        .add_systems(Update, (app::keep, app::leave).chain())
         .add_systems(Update, screenshot_and_quit)
         .run();
 }
