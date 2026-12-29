@@ -32,12 +32,14 @@ pub struct Ghost {
     life: f32,
     from: Vec2,
     to: Vec2,
+    scales: (f32, f32),
 }
 
 const GHOST_LIFE: f32 = 0.35;
 const FROM_SCALE: f32 = 0.7;
 const TO_SCALE: f32 = 0.2;
 const DISCARD_SPOT: Vec2 = Vec2::new(545.0, -35.0);
+const DRAW_SPOT: Vec2 = Vec2::new(-815.0, -30.0);
 const EXHAUST_SPOT: Vec2 = Vec2::new(0.0, 300.0);
 
 /// A flash over someone who was hit, or an enemy shrinking away as it falls.
@@ -46,6 +48,8 @@ pub struct Fleeting {
     age: f32,
     life: f32,
     shrinks: bool,
+    /// Where a lunging copy of an enemy stands, which it springs from and returns to.
+    lunge: Option<Vec3>,
 }
 
 /// A word floating up.
@@ -94,6 +98,7 @@ pub fn spawn(
         return;
     }
     ghosts(&mut commands, &assets, &fonts, &events, &was, c, pace);
+    dealt(&mut commands, &assets, &fonts, &events, c, pace);
     hits(&mut commands, &events, c, pace);
     // Those that fell in this very batch stood in their places a moment ago.
     let acted: Vec<usize> = events
@@ -227,6 +232,60 @@ fn ghosts(
             life: GHOST_LIFE * pace,
             from,
             to,
+            scales: (FROM_SCALE, TO_SCALE),
+        },));
+    }
+}
+
+/// Cards just drawn fly in from the draw pile to where they rest.
+fn dealt(
+    commands: &mut Commands,
+    assets: &AssetServer,
+    fonts: &Fonts,
+    events: &[GameEvent],
+    c: &gloam_core::combat::Combat,
+    pace: f32,
+) {
+    let drawn: Vec<&Card> = events
+        .iter()
+        .filter_map(|e| match e {
+            GameEvent::Combat(Event::CardDrawn { card }) => Some(card),
+            _ => None,
+        })
+        .collect();
+    let n = c.hand.len();
+    for (k, card) in drawn.iter().enumerate() {
+        let Some(i) = (n + k).checked_sub(drawn.len()) else {
+            continue;
+        };
+        if i >= n {
+            continue;
+        }
+        let def = card.def();
+        let face = Face {
+            art: Some(card.card_ref()),
+            name: def.display_name(),
+            cost: def.cost_label(),
+            rules: card_rules(card.card_ref()),
+            tint: card_tint(def.kind),
+            usable: true,
+        };
+        let to = hand_spot(i, n);
+        spawn_card(
+            commands,
+            assets,
+            fonts,
+            &face,
+            DRAW_SPOT.extend(590.0),
+            TO_SCALE,
+        )
+        .remove::<Drawn>()
+        .insert((Ghost {
+            age: -0.06 * k as f32 * pace,
+            life: GHOST_LIFE * pace,
+            from: DRAW_SPOT,
+            to,
+            scales: (TO_SCALE, crate::screens::CARD_SCALE),
         },));
     }
 }
@@ -246,12 +305,13 @@ pub fn fly(
         let t = (g.age / g.life).max(0.0);
         let e = 1.0 - (1.0 - t) * (1.0 - t);
         at.translation = g.from.lerp(g.to, e).extend(590.0);
-        at.scale = Vec3::splat(FROM_SCALE + (TO_SCALE - FROM_SCALE) * e);
+        at.scale = Vec3::splat(g.scales.0 + (g.scales.1 - g.scales.0) * e);
     }
 }
 
 /// A flash over whoever lost health, and an enemy that fell shrinking away.
 fn hits(commands: &mut Commands, events: &[GameEvent], c: &gloam_core::combat::Combat, pace: f32) {
+    let mut lunges = 0;
     for event in events {
         let GameEvent::Combat(event) = event else {
             continue;
@@ -283,6 +343,22 @@ fn hits(commands: &mut Commands, events: &[GameEvent], c: &gloam_core::combat::C
                         age: 0.0,
                         life: 0.14 * pace,
                         shrinks: false,
+                        lunge: None,
+                    },
+                ));
+            }
+            Event::EnemyActed { enemy, .. } => {
+                let at = enemy_spot(c, *enemy, &acted_of(events));
+                let base = Vec3::new(at.x, 100.0, 575.0);
+                lunges += 1;
+                commands.spawn((
+                    crate::enemy_art::enemy_art(c.enemies[*enemy].kind),
+                    Transform::from_translation(base),
+                    Fleeting {
+                        age: -0.45 * (lunges - 1) as f32 * pace,
+                        life: 0.3 * pace,
+                        shrinks: false,
+                        lunge: Some(base),
                     },
                 ));
             }
@@ -297,6 +373,7 @@ fn hits(commands: &mut Commands, events: &[GameEvent], c: &gloam_core::combat::C
                         age: 0.0,
                         life: 0.4 * pace,
                         shrinks: true,
+                        lunge: None,
                     });
             }
             _ => {}
@@ -330,6 +407,9 @@ pub fn fleet(
         f.age += time.delta_secs();
         if f.age >= f.life {
             commands.entity(id).despawn();
+        } else if let Some(base) = f.lunge {
+            let t = (f.age / f.life).max(0.0);
+            at.translation = base - Vec3::new(120.0 * (t * std::f32::consts::PI).sin(), 0.0, 0.0);
         } else if f.shrinks {
             at.scale = Vec3::splat(1.0 - f.age / f.life);
         }

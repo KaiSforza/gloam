@@ -4,7 +4,7 @@
 //! does not compile here until it has a place.
 
 mod combat;
-pub use combat::{enemy_spot, hand_spot};
+pub use combat::{CARD_SCALE, enemy_spot, hand_spot};
 mod history;
 mod hud;
 mod library;

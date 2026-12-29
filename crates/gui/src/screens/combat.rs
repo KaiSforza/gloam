@@ -18,7 +18,7 @@ const CARD_H: f32 = 340.0;
 /// How much of a neighbour a card covers in the hand.
 const OVERLAP: f32 = 50.0;
 /// How big a card is drawn at rest, and when it is lifted.
-const CARD_SCALE: f32 = 0.7;
+pub const CARD_SCALE: f32 = 0.7;
 const LIFTED_SCALE: f32 = 0.9;
 /// The bottom edge of the hand.
 const HAND_BOTTOM: f32 = -VIEW_H / 2.0 + 20.0;
