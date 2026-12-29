@@ -909,7 +909,7 @@ A shrine of drowned candles, each wick a name. The wax is warm. It remembers eve
 Do: choose N, deck, relics
 > choose 2
 == Event  The Keeper · seed 6FG7-HJ8K · act 1 floor 5 · HP 69/70 · 86 gold · 15 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | Needle Incense | -]
-Choose a card (Remove); an upgrade shows first, choose again to confirm.
+Choose a card (Remove); one choose removes it for good.
  1. Singe  [1] — Deal 6 damage.
  2. Singe  [1] — Deal 6 damage.
  3. Singe  [1] — Deal 6 damage.
@@ -956,7 +956,7 @@ Do: node N, map, deck
 Do: choose N, deck, relics
 > choose 2
 == Rest  The Keeper · seed 6FG7-HJ8K · act 1 floor 6 · HP 69/70 · 36 gold · 14 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
-Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
+Choose a card (Upgrade); it shows what it becomes first, choose again to confirm.
  1. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
  2. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
  3. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
@@ -975,7 +975,7 @@ Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
 Do: choose N, deck, relics
 > choose 11
 == Rest  The Keeper · seed 6FG7-HJ8K · act 1 floor 6 · HP 69/70 · 36 gold · 14 cards · relics: Keeper's Lantern, Orrin's Taper · incense: [- | - | -]
-Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
+Choose a card (Upgrade); it shows what it becomes first, choose again to confirm.
  1. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
  2. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
  3. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]

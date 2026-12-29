@@ -473,8 +473,20 @@ fn entry_line_of(i: usize, e: &Entry, gold: i32, title: String) -> Vec<String> {
 
 /// The line over a card pick, with the pick's name in it ("Upgrade").
 pub fn pick_card_hint(kind: PickKind) -> String {
-    format!("Choose a card ({kind:?}); an upgrade shows first, choose again to confirm.")
+    match kind {
+        PickKind::Upgrade => "Choose a card (Upgrade); it shows what it becomes first, choose \
+            again to confirm."
+            .into(),
+        PickKind::Remove => "Choose a card (Remove); one choose removes it for good.".into(),
+        PickKind::Transform => {
+            "Choose a card (Transform); one choose turns it into a random one.".into()
+        }
+    }
 }
+
+/// The line over the shop's card removal: it is paid for and done by a single choose.
+pub const SHOP_REMOVAL_HINT: &str =
+    "Choose a card to remove (you pay for it); one choose removes it for good.";
 
 pub const INNATE_HINT: &str = "Make which card Innate? It is in your opening hand every fight.";
 

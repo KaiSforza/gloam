@@ -1337,7 +1337,7 @@ Do: choose N, deck, relics
 Do: choose N, deck, relics
 > choose 12
 == Shop  The Haunter · seed 3ABC-DEF4 · act 1 floor 4 · HP 62/65 · 122 gold · 16 cards · relics: Pale Wick, Merchant's Lamp · incense: [Fervor Incense | - | -]
-Choose a card (Remove); an upgrade shows first, choose again to confirm.
+Choose a card (Remove); one choose removes it for good.
  1. Cut  [1] — Deal 6 damage.
  2. Cut  [1] — Deal 6 damage.
  3. Cut  [1] — Deal 6 damage.
@@ -1421,7 +1421,7 @@ A stooped figure sells jars of grey vapor from a cart with no wheels. "Breathe i
 Do: choose N, deck, relics
 > choose 2
 == Event  The Haunter · seed 3ABC-DEF4 · act 1 floor 6 · HP 65/65 · 47 gold · 15 cards · relics: Pale Wick, Merchant's Lamp · incense: [Fervor Incense | - | -]
-Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
+Choose a card (Upgrade); it shows what it becomes first, choose again to confirm.
  1. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
  2. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
  3. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
@@ -1441,7 +1441,7 @@ Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
 Do: choose N, deck, relics
 > choose 1
 == Event  The Haunter · seed 3ABC-DEF4 · act 1 floor 6 · HP 65/65 · 47 gold · 15 cards · relics: Pale Wick, Merchant's Lamp · incense: [Fervor Incense | - | -]
-Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
+Choose a card (Upgrade); it shows what it becomes first, choose again to confirm.
  1. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
  2. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
  3. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]

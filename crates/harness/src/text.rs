@@ -6,7 +6,8 @@ use crate::backend::Backend;
 use crate::game::Game;
 use gloam_core::run::Run;
 use gloam_middle::play_text::{
-    INNATE_HINT, MENU_DO, combat_text, header, map_choices, pick_card_hint, plain_entry_line,
+    INNATE_HINT, MENU_DO, SHOP_REMOVAL_HINT, combat_text, header, map_choices, pick_card_hint,
+    plain_entry_line,
 };
 use gloam_middle::session::{Pick, Screen, Session};
 
@@ -117,6 +118,8 @@ pub fn entry_text(session: &Session) -> Vec<String> {
         out.push(pick_card_hint(kind));
     } else if session.picking == Some(Pick::Innate) {
         out.push(INNATE_HINT.into());
+    } else if session.picking == Some(Pick::ShopRemoval) {
+        out.push(SHOP_REMOVAL_HINT.into());
     }
     for (i, e) in entries.iter().enumerate() {
         out.extend(plain_entry_line(i, e, session.run.gold));

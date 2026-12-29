@@ -449,7 +449,7 @@ Pale reeds lean toward you without any wind. Something small and wet moves betwe
 Do: choose N, deck, relics
 > choose 1
 == Event  The Keeper · seed 4A2B-C4D7 · act 1 floor 2 · HP 66/70 · 123 gold · 13 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
-Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
+Choose a card (Upgrade); it shows what it becomes first, choose again to confirm.
  1. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
  2. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
  3. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
@@ -467,7 +467,7 @@ Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
 Do: choose N, deck, relics
 > choose 1
 == Event  The Keeper · seed 4A2B-C4D7 · act 1 floor 2 · HP 66/70 · 123 gold · 13 cards · relics: Keeper's Lantern, Oil Purse · incense: [Grace Incense | - | -]
-Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
+Choose a card (Upgrade); it shows what it becomes first, choose again to confirm.
  1. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
  2. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
  3. Singe  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]

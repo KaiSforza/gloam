@@ -215,7 +215,18 @@ fn entry_line_puts_the_icon_the_front_end_draws_before_the_title() {
 fn menu_hints() {
     assert_eq!(
         pick_card_hint(PickKind::Upgrade),
-        "Choose a card (Upgrade); an upgrade shows first, choose again to confirm."
+        "Choose a card (Upgrade); it shows what it becomes first, choose again to confirm."
     );
+    // Only an upgrade asks twice: the other picks, and the shop's removal, are done at once.
+    for hint in [
+        pick_card_hint(PickKind::Remove),
+        pick_card_hint(PickKind::Transform),
+        SHOP_REMOVAL_HINT.to_string(),
+    ] {
+        assert!(
+            hint.contains("one choose") && !hint.contains("again"),
+            "{hint}"
+        );
+    }
     assert_eq!(MENU_DO, "Do: choose N, deck, relics");
 }

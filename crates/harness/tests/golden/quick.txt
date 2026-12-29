@@ -1013,7 +1013,7 @@ Do: choose N, deck, relics
 Do: choose N, deck, relics
 > choose 2
 == QuickShop  The Haunter · seed 4K1M-7PQR · act 1 floor 3 · HP 68/78 · 17 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
-Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
+Choose a card (Upgrade); it shows what it becomes first, choose again to confirm.
  1. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
  2. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
  3. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
@@ -1035,7 +1035,7 @@ Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
 Do: choose N, deck, relics
 > choose 1
 == QuickShop  The Haunter · seed 4K1M-7PQR · act 1 floor 3 · HP 68/78 · 17 cards · relics: Pale Wick, Orrin's Taper · incense: [- | - | -]
-Choose a card (Upgrade); an upgrade shows first, choose again to confirm.
+Choose a card (Upgrade); it shows what it becomes first, choose again to confirm.
  1. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
  2. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]
  3. Cut  [1] — Deal 6 damage.  →  Deal 8 damage.  [1]

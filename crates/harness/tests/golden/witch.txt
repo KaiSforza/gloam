@@ -730,7 +730,7 @@ Still black water, and in it a version of you that never took the Mire's road. I
 Do: choose N, deck, relics
 > choose 1
 == Event  The Witch · seed 4NP5-QR6S · act 1 floor 5 · HP 64/64 · 9 gold · 14 cards · relics: Tin Terrarium, Orrin's Taper, Cork Waterer · incense: [Talon Incense | Needle Incense | -]
-Choose a card (Transform); an upgrade shows first, choose again to confirm.
+Choose a card (Transform); one choose turns it into a random one.
  1. Stem  [1] — Deal 6 damage.
  2. Stem  [1] — Deal 6 damage.
  3. Stem  [1] — Deal 6 damage.
