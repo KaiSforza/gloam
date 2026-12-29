@@ -88,6 +88,24 @@ pub fn plain(segments: &[Segment]) -> String {
         .collect()
 }
 
+/// A card's rules as they read with nothing in play (a card on offer, or in a list).
+pub fn card_rules(card: gloam_core::card::CardRef) -> String {
+    plain(
+        &card
+            .def()
+            .segments(&gloam_core::status::Statuses::default(), None),
+    )
+}
+
+/// What an attack being aimed will take off: "Takes 9", or "Takes 4x3".
+pub fn takes_text(shown: i32, hits: u32) -> String {
+    if hits > 1 {
+        format!("Takes {shown}x{hits}")
+    } else {
+        format!("Takes {shown}")
+    }
+}
+
 pub fn kind_word(kind: CardKind) -> &'static str {
     match kind {
         CardKind::Attack => "attack",
