@@ -15,22 +15,22 @@ Using an incense costs no energy and no card.
 
 ## The roster
 
-| Incense          | Does                                                         | Price |
-| ---------------- | ------------------------------------------------------------ | ----- |
-| Stone Incense    | Burn: gain 14 Block.                                         | 40    |
-| Fervor Incense   | Burn: gain 3 Strength for this combat.                       | 60    |
-| Life Incense     | Burn: heal 20% of your max HP.                               | 50    |
-| Bloody Incense   | Burn: deal 10 damage to ALL enemies.                         | 55    |
-| Grace Incense    | Burn: gain 3 Dexterity for this combat.                      | 60    |
-| Talon Incense    | Burn: choose 1 of 3 Attacks to add to your hand this combat. | 70    |
-| Mantle Incense   | Burn: choose 1 of 3 Skills to add to your hand this combat.  | 70    |
-| Sigil Incense    | Burn: choose 1 of 3 Powers to add to your hand this combat.  | 70    |
-| Kindred Incense  | Burn: you and Mush each heal 8. The Witch's only.            | 45    |
-| Wildfire Incense | Burn: 14 damage to ALL enemies, 7 to you (and Mush). Keeper's.| 60    |
-| Needle Incense   | Throw: deal 20 damage to an enemy.                           | 55    |
-| Venom Incense    | Throw: apply 10 Poison to an enemy. The Haunter's only.      | 55    |
-| Hex Incense      | Throw: apply 3 Weak and 3 Vulnerable to an enemy.            | 50    |
-| Seedling Incense | Throw: Grow Mush 8. He has to be out. The Witch's only.      | 45    |
+| Incense          | Does                                                           | Price |
+| ---------------- | -------------------------------------------------------------- | ----- |
+| Stone Incense    | Burn: gain 14 Block.                                           | 40    |
+| Fervor Incense   | Burn: gain 3 Strength for this combat.                         | 60    |
+| Life Incense     | Burn: heal 20% of your max HP.                                 | 50    |
+| Bloody Incense   | Burn: deal 10 damage to ALL enemies.                           | 55    |
+| Grace Incense    | Burn: gain 3 Dexterity for this combat.                        | 60    |
+| Talon Incense    | Burn: choose 1 of 3 Attacks to add to your hand this combat.   | 70    |
+| Mantle Incense   | Burn: choose 1 of 3 Skills to add to your hand this combat.    | 70    |
+| Sigil Incense    | Burn: choose 1 of 3 Powers to add to your hand this combat.    | 70    |
+| Kindred Incense  | Burn: you and Mush each heal 8. The Witch's only.              | 45    |
+| Wildfire Incense | Burn: 14 damage to ALL enemies, 7 to you and allies. Keeper's. | 60    |
+| Needle Incense   | Throw: deal 20 damage to an enemy.                             | 55    |
+| Venom Incense    | Throw: apply 10 Poison to an enemy. The Haunter's only.        | 55    |
+| Hex Incense      | Throw: apply 3 Weak and 3 Vulnerable to an enemy.              | 50    |
+| Seedling Incense | Throw: Grow Mush 8. He has to be out. The Witch's only.        | 45    |
 
 Their damage is not an attack: Strength and Weak don't change it, Block does. Venom
 Incense counts as Poison from a card for relics that change Poison. Wildfire's damage to

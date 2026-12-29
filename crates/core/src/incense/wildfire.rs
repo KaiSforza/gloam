@@ -13,7 +13,7 @@ impl Incense for Wildfire {
         "Wildfire Incense"
     }
     fn description(&self) -> &'static str {
-        "Burn: deal 14 damage to all enemies and 7 damage to you (and Mush)."
+        "Burn: deal 14 damage to all enemies and 7 damage to you and allies."
     }
     fn reach(&self) -> Reach {
         Reach::AllUnits
