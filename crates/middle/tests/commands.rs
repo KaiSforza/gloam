@@ -551,3 +551,30 @@ fn the_piles_viewer_switches_piles_and_the_log_scrolls_within_its_lines() {
     s.apply(Command::ScrollLog(-1000));
     assert_eq!(s.viewer.scroll, 0);
 }
+
+#[test]
+fn the_history_asks_for_the_runs_and_types_a_seed_search_only_when_asked_to() {
+    let mut s: S = Session::new(seed());
+    s.apply(Command::OpenHistory);
+    assert!(s.history_wanted);
+    s.set_history(Vec::new());
+    assert!(!s.history_wanted);
+    s.apply(Command::SearchChar('k'));
+    assert_eq!(s.history.view.search, "");
+    s.apply(Command::HistoryChip(2));
+    s.apply(Command::SearchChar('k'));
+    s.apply(Command::SearchChar('7'));
+    assert_eq!(s.history.view.search, "K7");
+    s.apply(Command::SearchBackspace);
+    s.apply(Command::SearchDone);
+    assert_eq!(
+        (s.history.view.search.as_str(), s.history.searching),
+        ("K", false)
+    );
+    s.apply(Command::HistoryChip(0));
+    assert_eq!(s.history.view.sort, 1);
+    s.apply(Command::HistoryClear);
+    assert_eq!(s.history.view.sort, 0);
+    s.apply(Command::HistoryMove(5));
+    assert_eq!(s.history.cursor, 0);
+}

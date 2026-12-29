@@ -1,0 +1,93 @@
+//! The run history screen: the finished runs read from the store, how they are narrowed and
+//! ordered, and which one is looked at.
+
+use super::Session;
+use crate::command::Command;
+use crate::event::GameEvent;
+use crate::history::HistoryView;
+use crate::save::RunSummary;
+
+/// What the history screen is showing.
+#[derive(Clone, Debug, Default)]
+pub struct HistoryScreen {
+    /// Every kept run, as the store gave them.
+    pub rows: Vec<RunSummary>,
+    pub view: HistoryView,
+    /// The run looked at (an index into the narrowed list).
+    pub cursor: usize,
+    /// The first run shown.
+    pub scroll: usize,
+    /// The seed search is being typed into.
+    pub searching: bool,
+}
+
+impl Session {
+    /// Give the history the runs read from the store.
+    pub fn set_history(&mut self, rows: Vec<RunSummary>) {
+        self.history.rows = rows;
+        self.history_wanted = false;
+        self.history_move(0);
+    }
+
+    /// The runs the history shows: narrowed and sorted.
+    pub fn history_runs(&self) -> Vec<&RunSummary> {
+        self.history.view.apply(&self.history.rows)
+    }
+
+    /// Move the cursor by `delta` runs, keeping it in the list and on show.
+    fn history_move(&mut self, delta: i32) {
+        let len = self.history_runs().len();
+        let h = &mut self.history;
+        h.cursor = (h.cursor as i32 + delta).clamp(0, (len as i32 - 1).max(0)) as usize;
+        if h.cursor < h.scroll {
+            h.scroll = h.cursor;
+        } else if h.cursor >= h.scroll + Self::HISTORY_ROWS {
+            h.scroll = h.cursor + 1 - Self::HISTORY_ROWS;
+        }
+    }
+
+    /// How many runs the history lists at once.
+    pub const HISTORY_ROWS: usize = 14;
+
+    /// Do `cmd` if it is about the history screen. `None` when it is some other command's.
+    pub(super) fn apply_history(&mut self, cmd: Command) -> Option<Vec<GameEvent>> {
+        match cmd {
+            Command::HistoryChip(which) => {
+                if which == 2 {
+                    self.history.searching = true;
+                } else {
+                    self.history.view.cycle(which);
+                    self.history.cursor = 0;
+                    self.history.scroll = 0;
+                }
+            }
+            Command::HistoryRow(i) => {
+                self.history.cursor = i.min(self.history_runs().len().saturating_sub(1));
+            }
+            Command::HistoryMove(by) => self.history_move(by),
+            Command::HistoryClear => {
+                self.history.view.clear();
+                self.history.searching = false;
+                self.history.cursor = 0;
+                self.history.scroll = 0;
+            }
+            Command::SearchChar(c) => {
+                if self.history.searching {
+                    self.history.view.push_search(c);
+                    self.history.cursor = 0;
+                    self.history.scroll = 0;
+                }
+            }
+            Command::SearchBackspace => {
+                if self.history.searching {
+                    self.history.view.search.pop();
+                    self.history.cursor = 0;
+                    self.history.scroll = 0;
+                }
+            }
+            Command::SearchDone => self.history.searching = false,
+            _ => return None,
+        }
+        Some(Vec::new())
+    }
+}

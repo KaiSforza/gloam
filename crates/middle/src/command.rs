@@ -108,6 +108,19 @@ pub enum Command {
     ViewerUpgrades,
     /// Scroll the log this many lines back (negative: forward).
     ScrollLog(i32),
+    /// The history's chips: 0 steps the sort, 1 the result, 2 starts typing a seed to find.
+    HistoryChip(usize),
+    /// Look at this run of the history.
+    HistoryRow(usize),
+    /// Move the look this many runs down (negative: up).
+    HistoryMove(i32),
+    /// Show every run again, newest first.
+    HistoryClear,
+    /// A character typed into the seed search.
+    SearchChar(char),
+    SearchBackspace,
+    /// Stop typing the seed search.
+    SearchDone,
     /// Open the menu over the incense in this slot.
     OpenIncense(usize),
     CloseIncense,

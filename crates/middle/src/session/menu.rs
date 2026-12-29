@@ -105,6 +105,11 @@ impl Session {
             }
             Command::OpenHistory => {
                 self.mode = Mode::History;
+                self.history = super::HistoryScreen {
+                    rows: std::mem::take(&mut self.history.rows),
+                    ..Default::default()
+                };
+                self.history_wanted = true;
                 Some(vec![GameEvent::Opened(Mode::History)])
             }
             _ => None,
