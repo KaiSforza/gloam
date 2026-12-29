@@ -3,20 +3,42 @@
 //! command), so they live on their own until they fade.
 
 use crate::app::{Game, Happened};
-use crate::screens::enemy_spot;
+use crate::screens::{Face, card_tint, enemy_spot, hand_spot, spawn_card};
 use crate::theme;
-use crate::ui::{Fonts, txt};
+use crate::ui::{Drawn, Fonts, txt};
 use bevy::prelude::*;
 use bevy_vello::prelude::*;
-use gloam_core::event::Combatant;
+use gloam_core::card::Card;
+use gloam_core::event::{Combatant, Event};
 use gloam_middle::event::GameEvent;
 use gloam_middle::float::float_text;
+use gloam_middle::play_text::card_rules;
 
 /// Where the player stands, and so where what happens to them floats from.
 const PLAYER_SPOT: Vec2 = Vec2::new(-360.0, 110.0);
 /// How long a floating word lasts at normal speed, and how far it rises.
 const LIFE: f32 = 1.1;
 const RISE: f32 = 70.0;
+
+/// The hand as it stood before the last command, so that a card that left it can be seen
+/// leaving from where it was.
+#[derive(Resource, Default)]
+pub struct HandMemo(Vec<Card>);
+
+/// A card in flight to where it goes.
+#[derive(Component)]
+pub struct Ghost {
+    age: f32,
+    life: f32,
+    from: Vec2,
+    to: Vec2,
+}
+
+const GHOST_LIFE: f32 = 0.35;
+const FROM_SCALE: f32 = 0.7;
+const TO_SCALE: f32 = 0.2;
+const DISCARD_SPOT: Vec2 = Vec2::new(545.0, -35.0);
+const EXHAUST_SPOT: Vec2 = Vec2::new(0.0, 300.0);
 
 /// A word floating up.
 #[derive(Component)]
@@ -39,18 +61,31 @@ fn pace(game: &Game) -> Option<f32> {
 /// Start the floating words for what just happened.
 pub fn spawn(
     mut commands: Commands,
+    assets: Res<AssetServer>,
     mut happened: ResMut<Happened>,
+    mut memo: ResMut<HandMemo>,
     game: Res<Game>,
     fonts: Res<Fonts>,
 ) {
-    if happened.0.is_empty() {
-        return;
-    }
     let events = std::mem::take(&mut happened.0);
-    let (Some(pace), Some(fight)) = (pace(&game), game.0.combat.as_ref()) else {
+    let Some(fight) = game.0.combat.as_ref() else {
+        memo.0.clear();
         return;
     };
     let c = &fight.combat;
+    // What the hand was is kept for the next command, whatever this one did.
+    let was = if events.is_empty() && !game.is_changed() {
+        return;
+    } else {
+        std::mem::replace(&mut memo.0, c.hand.clone())
+    };
+    let Some(pace) = pace(&game) else {
+        return;
+    };
+    if events.is_empty() {
+        return;
+    }
+    ghosts(&mut commands, &assets, &fonts, &events, &was, c, pace);
     // Those that fell in this very batch stood in their places a moment ago.
     let acted: Vec<usize> = events
         .iter()
@@ -125,5 +160,82 @@ pub fn float(
             b as f32 / 255.0,
             a,
         ]));
+    }
+}
+
+/// Cards that left the hand go where they were going, small and quick.
+fn ghosts(
+    commands: &mut Commands,
+    assets: &AssetServer,
+    fonts: &Fonts,
+    events: &[GameEvent],
+    was: &[Card],
+    c: &gloam_core::combat::Combat,
+    pace: f32,
+) {
+    let mut taken = vec![false; was.len()];
+    for event in events {
+        let GameEvent::Combat(event) = event else {
+            continue;
+        };
+        let (card, to) = match event {
+            Event::CardPlayed { card, target } => (
+                card,
+                match target {
+                    Some(i) => enemy_spot(c, *i, &[*i]),
+                    None => Vec2::new(0.0, 60.0),
+                },
+            ),
+            Event::CardDiscarded { card } => (card, DISCARD_SPOT),
+            Event::CardExhausted { card } => (card, EXHAUST_SPOT),
+            _ => continue,
+        };
+        let Some(i) = (0..was.len()).find(|&i| !taken[i] && was[i] == *card) else {
+            continue;
+        };
+        taken[i] = true;
+        let from = hand_spot(i, was.len());
+        let def = card.def();
+        let face = Face {
+            name: def.display_name(),
+            cost: def.cost_label(),
+            rules: card_rules(card.card_ref()),
+            tint: card_tint(def.kind),
+            usable: true,
+        };
+        spawn_card(
+            commands,
+            assets,
+            fonts,
+            &face,
+            from.extend(590.0),
+            FROM_SCALE,
+        )
+        .remove::<Drawn>()
+        .insert((Ghost {
+            age: -0.05 * (i as f32).min(6.0) * pace,
+            life: GHOST_LIFE * pace,
+            from,
+            to,
+        },));
+    }
+}
+
+/// Fly the cards: quick off the mark, shrinking as they go.
+pub fn fly(
+    time: Res<Time>,
+    mut commands: Commands,
+    mut cards: Query<(Entity, &mut Ghost, &mut Transform)>,
+) {
+    for (id, mut g, mut at) in &mut cards {
+        g.age += time.delta_secs();
+        if g.age >= g.life {
+            commands.entity(id).despawn();
+            continue;
+        }
+        let t = (g.age / g.life).max(0.0);
+        let e = 1.0 - (1.0 - t) * (1.0 - t);
+        at.translation = g.from.lerp(g.to, e).extend(590.0);
+        at.scale = Vec3::splat(FROM_SCALE + (TO_SCALE - FROM_SCALE) * e);
     }
 }

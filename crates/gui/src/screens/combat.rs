@@ -72,6 +72,11 @@ fn bar(ctx: &mut Ctx, at: Vec3, hp: i32, max: i32, block: i32, doomed: i32) {
     }
 }
 
+/// Where card `i` of a hand of `n` rests.
+pub fn hand_spot(i: usize, n: usize) -> Vec2 {
+    Vec2::new(hand_slot(i, n), HAND_BOTTOM + CARD_H * CARD_SCALE / 2.0)
+}
+
 /// Where enemy `i` stands, with `also` standing too (those that fell a moment ago).
 pub fn enemy_spot(c: &gloam_core::combat::Combat, i: usize, also: &[usize]) -> Vec2 {
     let standing: Vec<usize> = (0..c.enemies.len())

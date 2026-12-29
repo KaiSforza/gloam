@@ -192,13 +192,14 @@ fn main() {
         })
         .init_resource::<Happened>()
         .init_resource::<Pointer>()
+        .init_resource::<fx::HandMemo>()
         .insert_resource(ClearColor(theme::bevy(theme::PAGE)))
         .add_systems(Startup, setup)
         .add_systems(
             Update,
             (input::type_seed, input::point, screens::draw).chain(),
         )
-        .add_systems(Update, fx::float)
+        .add_systems(Update, (fx::float, fx::fly))
         .add_systems(Update, fx::spawn.after(screens::draw))
         .add_systems(Update, (app::keep, app::leave).chain())
         .add_systems(Update, screenshot_and_quit)

@@ -4,7 +4,7 @@
 //! does not compile here until it has a place.
 
 mod combat;
-pub use combat::enemy_spot;
+pub use combat::{enemy_spot, hand_spot};
 mod history;
 mod hud;
 mod library;
@@ -61,6 +61,50 @@ pub struct Face {
     pub tint: Rgb,
     /// It can be played now; a card that cannot is dimmed.
     pub usable: bool,
+}
+
+/// A card face, `scale` times its own size, at `at`.
+pub fn spawn_card<'a>(
+    commands: &'a mut Commands,
+    assets: &AssetServer,
+    fonts: &Fonts,
+    face: &Face,
+    at: Vec3,
+    scale: f32,
+) -> EntityCommands<'a> {
+    let (name_color, cost_color, text_color) = if face.usable {
+        (face.tint, theme::ENERGY, theme::TEXT)
+    } else {
+        (theme::DIM, theme::DIM, theme::DIM)
+    };
+    let mut e = commands.spawn(picture(assets, "card.svg", at, scale));
+    e.with_children(|p| {
+        p.spawn(
+            txt(face.name.clone())
+                .size(24.0)
+                .bold()
+                .color(name_color)
+                .at(24.0, 126.0)
+                .build(fonts),
+        );
+        p.spawn(
+            txt(face.cost.clone())
+                .size(34.0)
+                .bold()
+                .color(cost_color)
+                .at(-80.0, 130.0)
+                .build(fonts),
+        );
+        p.spawn(
+            txt(face.rules.clone())
+                .size(20.0)
+                .color(text_color)
+                .wrap(200.0)
+                .at(0.0, -50.0)
+                .build(fonts),
+        );
+    });
+    e
 }
 
 /// What a screen is drawn with.
@@ -149,42 +193,8 @@ impl Ctx<'_, '_, '_> {
     /// A card face at `at` (its z is the layer), `scale` times its own size. The caller
     /// says what a click and the pointer do.
     pub fn card(&mut self, face: &Face, at: Vec3, scale: f32) -> EntityCommands<'_> {
-        let fonts = self.fonts;
-        let (name_color, cost_color, text_color) = if face.usable {
-            (face.tint, theme::ENERGY, theme::TEXT)
-        } else {
-            (theme::DIM, theme::DIM, theme::DIM)
-        };
-        let mut e = self
-            .commands
-            .spawn(picture(self.assets, "card.svg", at, scale));
+        let mut e = spawn_card(self.commands, self.assets, self.fonts, face, at, scale);
         e.insert(Reach(Vec2::new(240.0, 340.0) / 2.0 * scale));
-        e.with_children(|p| {
-            p.spawn(
-                txt(face.name.clone())
-                    .size(24.0)
-                    .bold()
-                    .color(name_color)
-                    .at(24.0, 126.0)
-                    .build(fonts),
-            );
-            p.spawn(
-                txt(face.cost.clone())
-                    .size(34.0)
-                    .bold()
-                    .color(cost_color)
-                    .at(-80.0, 130.0)
-                    .build(fonts),
-            );
-            p.spawn(
-                txt(face.rules.clone())
-                    .size(20.0)
-                    .color(text_color)
-                    .wrap(200.0)
-                    .at(0.0, -50.0)
-                    .build(fonts),
-            );
-        });
         e
     }
 
