@@ -545,6 +545,38 @@ fn the_badge_uses_the_cost_label() {
 }
 
 #[test]
+fn a_cost_that_will_rise_says_both_on_the_badge() {
+    use ratatui::buffer::Buffer;
+    let card = CardRef::new(CardId::Cut);
+    let row = |now, later| {
+        let area = Rect::new(0, 0, CARD_W, CARD_H);
+        let mut buf = Buffer::empty(area);
+        let look = CardLook {
+            selected: false,
+            playable: true,
+        };
+        render_card_with_later(
+            &mut buf,
+            area,
+            card,
+            look,
+            &plain_segments(card),
+            now,
+            later,
+        );
+        (0..CARD_W)
+            .map(|x| buf[(x, 0)].symbol())
+            .collect::<String>()
+    };
+    assert!(row(Some(0), Some(1)).contains("▐ 0\u{2192}1 ▌"));
+    assert!(
+        row(Some(1), Some(1)).contains("▐ 1 ▌"),
+        "same cost: no arrow"
+    );
+    assert!(row(Some(0), None).contains("▐ 0 ▌"));
+}
+
+#[test]
 fn a_cut_cost_shows_on_a_green_badge() {
     let (row, bg) = badge(Some(0));
     assert!(row.contains("▐ 0 ▌"), "{row}");

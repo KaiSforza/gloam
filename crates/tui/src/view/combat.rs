@@ -11,7 +11,7 @@ use crate::view::hand::{blit, layout};
 use crate::widgets::{
     CARD_H, CARD_W, CardLook, CardRows, EYE, TipSide, Tone, card_rows, centered, draw_card_tooltip,
     enemy_art, enemy_lines, plain_segments, player_lines_posed, portrait_width, render_card,
-    status_lines,
+    render_card_with_later, status_lines,
 };
 use gloam_core::card::CardRef;
 use gloam_core::character::Character;
@@ -923,13 +923,14 @@ fn draw_hand(
         if arrived {
             let whole = Rect::new(0, 0, CARD_W, CARD_H);
             let mut scratch = Buffer::empty(whole);
-            render_card(
+            render_card_with_later(
                 &mut scratch,
                 whole,
                 card.card_ref(),
                 CardLook { selected, playable },
                 &ui.card_segments(i),
                 Some(c.cost_of(card)),
+                Some(c.cost_after_a_play(card)),
             );
             blit(f.buffer_mut(), &scratch, x, top, slot.shown);
             // A discard is a different thing to do with a card: red frames.

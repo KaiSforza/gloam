@@ -786,6 +786,20 @@ pub fn render_card(
     desc: &[Segment],
     cost_now: Option<i32>,
 ) {
+    render_card_with_later(buf, area, card, look, desc, cost_now, None);
+}
+
+/// [`render_card`], and when `cost_later` is a different cost from `cost_now` (a discount that
+/// goes once another card is played) the badge says both: `0→2`.
+pub fn render_card_with_later(
+    buf: &mut Buffer,
+    area: Rect,
+    card: CardRef,
+    look: CardLook,
+    desc: &[Segment],
+    cost_now: Option<i32>,
+    cost_later: Option<i32>,
+) {
     let id = card.id;
     let def = card.def();
     let color = theme::kind_color(def.kind);
@@ -826,7 +840,13 @@ pub fn render_card(
     block.render(area, buf);
 
     // The energy cost: a block on the top right, over the border.
-    let cost = badge_text(&def, cost_now);
+    let mut cost = badge_text(&def, cost_now);
+    if let (Some(now), Some(later)) = (cost_now, cost_later)
+        && !def.x_cost
+        && now != later
+    {
+        cost = format!("{now}\u{2192}{later}");
+    }
     let cheaper = !def.x_cost && cost_now.is_some_and(|c| c < def.cost);
     let badge_color = if cheaper { theme::GOOD } else { theme::ENERGY };
     let (edge, face) = if look.playable {
