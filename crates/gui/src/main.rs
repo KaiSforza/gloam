@@ -74,6 +74,7 @@ fn main() {
             "EditSeed" => Command::EditSeed,
             "Begin" => Command::Begin,
             "Continue" => Command::Continue,
+            "OpenSettings" => Command::OpenSettings,
             "OpenLibrary" => Command::OpenLibrary,
             "OpenHistory" => Command::OpenHistory,
             "Choose" => {

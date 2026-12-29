@@ -6,6 +6,7 @@
 mod combat;
 mod menu;
 mod new_run;
+mod settings;
 mod title;
 
 use crate::app::{Game, Pointer};
@@ -167,5 +168,8 @@ pub fn draw(
         | Screen::Event
         | Screen::ActComplete
         | Screen::Map => menu::draw(&mut ctx),
+    }
+    if ctx.session.options.open {
+        settings::draw(&mut ctx);
     }
 }
