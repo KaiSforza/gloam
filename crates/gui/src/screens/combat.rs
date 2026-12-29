@@ -291,6 +291,7 @@ pub fn draw(ctx: &mut Ctx) {
             .targeting
             .is_some_and(|t| t.incense.is_some() || t.hand_index != i);
         let face = Face {
+            art: Some(card.card_ref()),
             name: def.display_name(),
             cost: c.cost_of(card).to_string(),
             rules: plain(&fight.card_segments(i)),
@@ -380,6 +381,7 @@ pub fn draw(ctx: &mut Ctx) {
             let card = gloam_core::card::CardRef::new(id);
             let def = card.def();
             let face = Face {
+                art: Some(card),
                 name: def.display_name(),
                 cost: def.cost_label(),
                 rules: card_rules(card),

@@ -150,6 +150,7 @@ fn grid(ctx: &mut Ctx) {
         let x = LIST_LEFT + w / 2.0 + c as f32 * sx;
         let y = TOP - h / 2.0 - r as f32 * sy;
         let face = Face {
+            art: Some(card),
             name: def.display_name(),
             cost: def.cost_label(),
             rules: card_rules(card),

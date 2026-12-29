@@ -4,6 +4,7 @@
 //! `gloam-middle`, and every action is a `Command` sent to the `Session`.
 
 mod app;
+mod art;
 mod fx;
 mod input;
 mod screens;

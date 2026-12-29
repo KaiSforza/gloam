@@ -166,6 +166,7 @@ fn cards(ctx: &mut Ctx, which: Overlay) {
 fn face(card: &CardRef, cost: Option<i32>) -> Face {
     let def = card.def();
     Face {
+        art: Some(*card),
         name: def.display_name(),
         cost: cost.map_or_else(|| def.cost_label(), |c| c.to_string()),
         rules: card_rules(*card),

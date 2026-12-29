@@ -206,6 +206,7 @@ fn ghosts(
         let from = hand_spot(i, was.len());
         let def = card.def();
         let face = Face {
+            art: Some(card.card_ref()),
             name: def.display_name(),
             cost: def.cost_label(),
             rules: card_rules(card.card_ref()),

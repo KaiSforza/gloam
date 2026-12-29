@@ -231,6 +231,7 @@ fn shelf(ctx: &mut Ctx, entries: &[Entry], top: f32, looked: Option<usize>) {
         let def = card.def();
         let chosen = matches!(e.choice, Command::PoolToggle(_)) && e.color == Tone::Good;
         let face = Face {
+            art: Some(*card),
             name: def.display_name(),
             cost: def.cost_label(),
             rules: card_rules(*card),
@@ -354,6 +355,7 @@ fn previews(ctx: &mut Ctx, e: &Entry) {
             Preview::Card(card) => {
                 let def = card.def();
                 let face = Face {
+                    art: Some(card),
                     name: def.display_name(),
                     cost: def.cost_label(),
                     rules: card_rules(card),

@@ -61,6 +61,8 @@ pub struct Face {
     pub tint: Rgb,
     /// It can be played now; a card that cannot is dimmed.
     pub usable: bool,
+    /// The card whose picture goes in the window, if it is one.
+    pub art: Option<gloam_core::card::CardRef>,
 }
 
 /// A card face, `scale` times its own size, at `at`.
@@ -79,6 +81,12 @@ pub fn spawn_card<'a>(
     };
     let mut e = commands.spawn(picture(assets, "card.svg", at, scale));
     e.with_children(|p| {
+        if let Some(card) = face.art {
+            p.spawn((
+                crate::art::card_art(card),
+                Transform::from_xyz(crate::art::WINDOW_AT.x, crate::art::WINDOW_AT.y, 0.5),
+            ));
+        }
         p.spawn(
             txt(face.name.clone())
                 .size(24.0)
