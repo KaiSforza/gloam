@@ -4,6 +4,7 @@
 //! does not compile here until it has a place.
 
 mod combat;
+mod hud;
 mod map;
 mod menu;
 mod new_run;
@@ -12,11 +13,23 @@ mod title;
 
 use crate::app::{Game, Pointer};
 use crate::theme::{self, Rgb};
-use crate::ui::{Click, Drawn, Fonts, Reach, Txt, panel, txt};
+use crate::ui::{Click, Drawn, Fonts, Reach, Txt, panel, picture, txt};
+use bevy::ecs::system::EntityCommands;
 use bevy::prelude::*;
 use bevy_vello::prelude::*;
 use gloam_middle::command::Command;
-use gloam_middle::session::{Screen, Session};
+use gloam_middle::session::{Mode, Screen, Session};
+
+/// What a card shows.
+pub struct Face {
+    pub name: String,
+    pub cost: String,
+    pub rules: String,
+    /// The color of its name: its kind.
+    pub tint: Rgb,
+    /// It can be played now; a card that cannot is dimmed.
+    pub usable: bool,
+}
 
 /// What a screen is drawn with.
 pub struct Ctx<'a, 'w, 's> {
@@ -32,8 +45,15 @@ pub struct Ctx<'a, 'w, 's> {
 
 impl Ctx<'_, '_, '_> {
     /// A button `size` big at `at`, edged in `edge`, that sends `cmd` when clicked.
-    pub fn button(&mut self, label: &str, at: Vec2, size: Vec2, edge: Rgb, cmd: Command) {
-        self.row(label, "", at, size, edge, Some(cmd));
+    pub fn button(
+        &mut self,
+        label: &str,
+        at: Vec2,
+        size: Vec2,
+        edge: Rgb,
+        cmd: impl Into<Option<Command>>,
+    ) {
+        self.row(label, "", at, size, edge, cmd.into());
     }
 
     /// A panel with a title and, under it, what it does. It sends `cmd` when clicked, if it
@@ -63,7 +83,8 @@ impl Ctx<'_, '_, '_> {
         }
         e.with_children(|p| {
             if detail.is_empty() {
-                p.spawn(txt(title).size(28.0).wrap(size.x - 20.0).build(fonts));
+                let fs = if size.y <= 44.0 { 18.0 } else { 28.0 };
+                p.spawn(txt(title).size(fs).wrap(size.x - 20.0).build(fonts));
             } else {
                 p.spawn(txt(title).size(26.0).bold().at(0.0, 12.0).build(fonts));
                 p.spawn(
@@ -76,6 +97,48 @@ impl Ctx<'_, '_, '_> {
                 );
             }
         });
+    }
+
+    /// A card face at `at` (its z is the layer), `scale` times its own size. The caller
+    /// says what a click and the pointer do.
+    pub fn card(&mut self, face: &Face, at: Vec3, scale: f32) -> EntityCommands<'_> {
+        let fonts = self.fonts;
+        let (name_color, cost_color, text_color) = if face.usable {
+            (face.tint, theme::ENERGY, theme::TEXT)
+        } else {
+            (theme::DIM, theme::DIM, theme::DIM)
+        };
+        let mut e = self
+            .commands
+            .spawn(picture(self.assets, "card.svg", at, scale));
+        e.insert(Reach(Vec2::new(240.0, 340.0) / 2.0 * scale));
+        e.with_children(|p| {
+            p.spawn(
+                txt(face.name.clone())
+                    .size(26.0)
+                    .bold()
+                    .color(name_color)
+                    .at(12.0, 126.0)
+                    .build(fonts),
+            );
+            p.spawn(
+                txt(face.cost.clone())
+                    .size(34.0)
+                    .bold()
+                    .color(cost_color)
+                    .at(-80.0, 130.0)
+                    .build(fonts),
+            );
+            p.spawn(
+                txt(face.rules.clone())
+                    .size(20.0)
+                    .color(text_color)
+                    .wrap(200.0)
+                    .at(0.0, -50.0)
+                    .build(fonts),
+            );
+        });
+        e
     }
 
     /// Text at `at` on the page itself.
@@ -151,6 +214,9 @@ pub fn draw(
         pointer: &mut pointer,
         layer: 0.0,
     };
+    if ctx.session.mode == Mode::Run {
+        hud::draw(&mut ctx);
+    }
     match ctx.session.screen() {
         Screen::Title => title::draw(&mut ctx),
         Screen::NewRun => new_run::draw(&mut ctx),

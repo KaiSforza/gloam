@@ -14,8 +14,8 @@ use gloam_middle::text::{room_blurb, shown_floor};
 /// The map's centre across, and the space between columns and between floors.
 const MAP_X: f32 = -340.0;
 const COL: f32 = 78.0;
-const TOP: f32 = 315.0;
-const BOTTOM: f32 = -275.0;
+const TOP: f32 = 285.0;
+const BOTTOM: f32 = -268.0;
 /// The side panel's left edge.
 const SIDE: f32 = 130.0;
 
@@ -230,14 +230,14 @@ fn side(ctx: &mut Ctx, looked: Option<usize>) {
     let x = SIDE;
     ctx.text(
         txt("Choose your path").size(32.0).bold().left(),
-        Vec2::new(x, 320.0),
+        Vec2::new(x, 280.0),
     );
     ctx.text(
         txt(format!("Under the eye of {}", run.ancient.name()))
             .size(20.0)
             .color(theme::DIM)
             .left(),
-        Vec2::new(x, 285.0),
+        Vec2::new(x, 245.0),
     );
     match looked {
         Some(id) => {
@@ -252,7 +252,7 @@ fn side(ctx: &mut Ctx, looked: Option<usize>) {
                 .bold()
                 .color(color(node.kind))
                 .left(),
-                Vec2::new(x, 230.0),
+                Vec2::new(x, 190.0),
             );
             let quick = run.mode == RunMode::Quick;
             ctx.text(
@@ -260,7 +260,7 @@ fn side(ctx: &mut Ctx, looked: Option<usize>) {
                     .size(20.0)
                     .wrap(480.0)
                     .left(),
-                Vec2::new(x, 175.0),
+                Vec2::new(x, 135.0),
             );
         }
         None => ctx.text(
@@ -268,7 +268,7 @@ fn side(ctx: &mut Ctx, looked: Option<usize>) {
                 .size(22.0)
                 .color(theme::DIM)
                 .left(),
-            Vec2::new(x, 230.0),
+            Vec2::new(x, 190.0),
         ),
     }
     ctx.text(
@@ -276,10 +276,10 @@ fn side(ctx: &mut Ctx, looked: Option<usize>) {
             .size(17.0)
             .color(theme::DIM)
             .left(),
-        Vec2::new(x, 120.0),
+        Vec2::new(x, 85.0),
     );
 
-    let mut y = 80.0;
+    let mut y = 45.0;
     if let Some(rw) = &run.rewards {
         let mut what: Vec<&str> = Vec::new();
         if rw.gold.is_some() {
