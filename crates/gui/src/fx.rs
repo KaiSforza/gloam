@@ -11,7 +11,7 @@ use bevy_vello::prelude::*;
 use gloam_core::card::Card;
 use gloam_core::event::{Combatant, Event};
 use gloam_middle::event::GameEvent;
-use gloam_middle::float::float_text;
+use gloam_middle::float::{banner_text, float_text};
 use gloam_middle::play_text::card_rules;
 
 /// Where the player stands, and so where what happens to them floats from.
@@ -111,6 +111,32 @@ pub fn spawn(
             _ => None,
         })
         .collect();
+    // A new turn is announced across the fight.
+    for event in &events {
+        if let GameEvent::Combat(event) = event
+            && let Some(text) = banner_text(event)
+        {
+            let from = Vec2::new(0.0, 420.0);
+            commands
+                .spawn(
+                    txt(text)
+                        .size(64.0)
+                        .bold()
+                        .color(theme::TEXT)
+                        .at(from.x, from.y)
+                        .build(&fonts),
+                )
+                .insert((
+                    Transform::from_translation(from.extend(600.0)),
+                    Float {
+                        age: 0.0,
+                        life: 1.4 * pace,
+                        from,
+                        color: theme::TEXT,
+                    },
+                ));
+        }
+    }
     // Several words from one place are stacked, not piled on each other.
     let mut seen: Vec<(Combatant, usize)> = Vec::new();
     for event in &events {
