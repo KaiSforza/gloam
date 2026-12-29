@@ -526,3 +526,90 @@ pub use intents::{IntentShape, Intents, intents, intents_moved};
 
 #[cfg(test)]
 mod tests;
+
+/// What an event option's prize is, for the popup over it: a title, its tone and a sentence.
+/// `count` is how many of them (relics come in twos).
+pub fn gain_note(
+    gain: gloam_core::event_room::Gain,
+    count: usize,
+) -> (String, crate::tone::Tone, String) {
+    use crate::tone::Tone;
+    use gloam_core::event_room::{Gain, PickKind};
+    use gloam_core::rewards::RoomKind;
+    let s = |t: &str| t.to_string();
+    match gain {
+        Gain::Gold(n) => (format!("{n} gold"), Tone::Gold, s("Spend it in shops.")),
+        Gain::Relic if count > 1 => (
+            format!("{count} random relics"),
+            Tone::Accent,
+            s(
+                "Ones you don't own yet, chosen the way an elite's drop is. You see which when you take them.",
+            ),
+        ),
+        Gain::Relic => (
+            s("A random relic"),
+            Tone::Accent,
+            s(
+                "One you don't own yet, chosen the way an elite's drop is. You see which when you take it.",
+            ),
+        ),
+        Gain::Card(_) => (String::new(), Tone::Text, String::new()),
+        Gain::Heal(p) => (
+            format!("Heal {p}%"),
+            Tone::Good,
+            format!("Restores {p}% of your max HP, up to full."),
+        ),
+        Gain::Pick(PickKind::Upgrade) => (
+            s("Upgrade a card"),
+            Tone::Select,
+            s("You choose a card in your deck. It becomes its upgraded version."),
+        ),
+        Gain::Pick(PickKind::Remove) => (
+            s("Remove a card"),
+            Tone::Select,
+            s("You choose a card in your deck to remove for good. Eternal cards can't be chosen."),
+        ),
+        Gain::Pick(PickKind::Transform) => (
+            s("Transform a card"),
+            Tone::Select,
+            s(
+                "You choose a card in your deck. It is replaced by a random card, never the same one.",
+            ),
+        ),
+        Gain::Fight(RoomKind::Elite) => (
+            s("An elite fight"),
+            Tone::Attack,
+            s("The room becomes a fight against an elite, with an elite's rewards."),
+        ),
+        Gain::Fight(_) => (
+            s("A fight"),
+            Tone::Attack,
+            s("The room becomes a fight, with the usual rewards."),
+        ),
+        Gain::GrayChoice => (
+            s("Choose 1 of 3 gray cards"),
+            Tone::Common,
+            s(
+                "Three different gray cards are shown, as after a fight. Pick one for your deck, or none. Gray cards belong to no character.",
+            ),
+        ),
+        Gain::GrayRandom { count, rare_only } => {
+            let kind = if rare_only { "rare gray" } else { "gray" };
+            if count == 1 {
+                (
+                    format!("1 random {kind} card"),
+                    Tone::Common,
+                    format!("One {kind} card, chosen at random, joins your deck at once."),
+                )
+            } else {
+                (
+                    format!("{count} random {kind} cards"),
+                    Tone::Common,
+                    format!(
+                        "{count} different {kind} cards, chosen at random, join your deck at once."
+                    ),
+                )
+            }
+        }
+    }
+}

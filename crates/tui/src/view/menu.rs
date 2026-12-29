@@ -11,8 +11,7 @@ use crate::widgets::{
     draw_info_tooltip, plain_segments, player_lines_posed, relic_tooltip_lines,
 };
 use gloam_core::card::CardRef;
-use gloam_core::event_room::{Gain as EventGain, PickKind};
-use gloam_core::rewards::RoomKind;
+use gloam_core::event_room::Gain as EventGain;
 use gloam_middle::command::Command;
 use gloam_middle::entry::{Entry, Preview};
 use gloam_middle::session::Screen;
@@ -536,92 +535,12 @@ pub(super) fn draw_previews(f: &mut Frame, row: Rect, previews: &[Preview]) {
 
 /// What an event's prize is, for the popup over it: a title, its colour and its lines.
 fn note(gain: EventGain, count: usize, width: usize) -> (String, Color, Vec<Line<'static>>) {
-    let text = |s: &str| -> Vec<Line<'static>> {
-        crate::widgets::wrap_text(s, width)
-            .into_iter()
-            .map(|l| Line::styled(l, fg(theme::TEXT)))
-            .collect()
-    };
-    match gain {
-        EventGain::Gold(n) => (format!("{n} gold"), theme::GOLD, text("Spend it in shops.")),
-        EventGain::Relic => (
-            if count > 1 {
-                format!("{count} random relics")
-            } else {
-                "A random relic".to_string()
-            },
-            theme::ACCENT,
-            text(if count > 1 {
-                "Ones you don't own yet, chosen the way an elite's drop is. You see which \
-                 when you take them."
-            } else {
-                "One you don't own yet, chosen the way an elite's drop is. You see which \
-                 when you take it."
-            }),
-        ),
-        EventGain::Card(_) => (String::new(), theme::TEXT, Vec::new()),
-        EventGain::Heal(p) => (
-            format!("Heal {p}%"),
-            theme::GOOD,
-            text(&format!("Restores {p}% of your max HP, up to full.")),
-        ),
-        EventGain::Pick(PickKind::Upgrade) => (
-            "Upgrade a card".to_string(),
-            theme::SELECT,
-            text("You choose a card in your deck. It becomes its upgraded version."),
-        ),
-        EventGain::Pick(PickKind::Remove) => (
-            "Remove a card".to_string(),
-            theme::SELECT,
-            text(
-                "You choose a card in your deck to remove for good. Eternal cards can't \
-                 be chosen.",
-            ),
-        ),
-        EventGain::Pick(PickKind::Transform) => (
-            "Transform a card".to_string(),
-            theme::SELECT,
-            text(
-                "You choose a card in your deck. It is replaced by a random card, never the same one.",
-            ),
-        ),
-        EventGain::Fight(RoomKind::Elite) => (
-            "An elite fight".to_string(),
-            theme::ATTACK,
-            text("The room becomes a fight against an elite, with an elite's rewards."),
-        ),
-        EventGain::Fight(_) => (
-            "A fight".to_string(),
-            theme::ATTACK,
-            text("The room becomes a fight, with the usual rewards."),
-        ),
-        EventGain::GrayChoice => (
-            "Choose 1 of 3 gray cards".to_string(),
-            theme::CARD_GRAY,
-            text(
-                "Three different gray cards are shown, as after a fight. Pick one for your \
-                 deck, or none. Gray cards belong to no character.",
-            ),
-        ),
-        EventGain::GrayRandom { count, rare_only } => {
-            let kind = if rare_only { "rare gray" } else { "gray" };
-            let (title, body) = if count == 1 {
-                (
-                    format!("1 random {kind} card"),
-                    format!("One {kind} card, chosen at random, joins your deck at once."),
-                )
-            } else {
-                (
-                    format!("{count} random {kind} cards"),
-                    format!(
-                        "{count} different {kind} cards, chosen at random, join your deck at \
-                         once."
-                    ),
-                )
-            };
-            (title, theme::CARD_GRAY, text(&body))
-        }
-    }
+    let (title, tone, body) = gloam_middle::play_text::gain_note(gain, count);
+    let lines = crate::widgets::wrap_text(&body, width)
+        .into_iter()
+        .map(|l| Line::styled(l, fg(theme::TEXT)))
+        .collect();
+    (title, theme::tone_color(tone), lines)
 }
 
 /// What the highlighted entry gives or takes, shown beside its row: a card
