@@ -202,6 +202,11 @@ pub fn action_error_text(e: ActionError) -> &'static str {
     }
 }
 
+/// The line over a card that a relic upgraded: "Smith's Anvil upgrades".
+pub fn upgrade_credit(relic: gloam_core::relic::RelicId) -> String {
+    format!("{} upgrades", relic.name())
+}
+
 /// "Mire Leech", or "Mire Leech B" when several of a kind are present.
 pub fn enemy_label(combat: &Combat, index: usize) -> String {
     let kinds: Vec<EnemyKind> = combat.enemies.iter().map(|e| e.kind).collect();

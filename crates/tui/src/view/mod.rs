@@ -21,6 +21,7 @@ mod picker;
 mod quick_pool;
 mod shop;
 mod title;
+mod upgrade;
 
 use crate::anim::{Anchor, Anchors, Anim, lerp, lerp_rect, mix};
 use crate::app::{App, ConfirmSel, Hit, HitRegion, HoverTarget, OPTION_ROWS};
@@ -47,6 +48,12 @@ pub fn draw(app: &mut App, f: &mut Frame) {
     draw_screen(app, f);
     draw_version(f, app.session.screen(), &app.session.run.seed.to_string());
     finish_frame(app, f);
+    // Over the screen and its wipe, and not part of the frame the next wipe starts from.
+    // The quit dialog, which is the one thing that still works, stays on top of it.
+    let area = f.area();
+    if area.width >= MIN_WIDTH && area.height >= MIN_HEIGHT && !app.confirm_quit {
+        upgrade::draw(f, area, app);
+    }
 }
 
 /// The version and commit, small and dim, in the top right just under the top bar

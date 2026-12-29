@@ -7,6 +7,7 @@ mod characters;
 mod enemies;
 mod icons;
 mod pose;
+pub mod sparkle;
 
 pub use ancients::{EMBLEM_H, EMBLEM_MAX_W, Emblem, ancient, emblem};
 pub use cards::card;

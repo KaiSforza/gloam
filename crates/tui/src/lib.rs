@@ -11,6 +11,7 @@ pub mod art;
 pub mod icons;
 pub mod store;
 pub mod theme;
+pub mod upgrade;
 pub mod view;
 pub mod widgets;
 

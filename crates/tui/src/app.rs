@@ -3,6 +3,7 @@
 
 use crate::anim::{Anchor, Anchors, Anim, AnimSpeed, SchedCtx};
 use crate::theme;
+use crate::upgrade::UpgradePop;
 use gloam_core::card::{CardId, CardRef};
 use gloam_core::enemy::EnemyKind;
 use gloam_core::incense::{IncenseId, SLOTS};
@@ -11,7 +12,7 @@ use gloam_core::score::Score;
 use gloam_core::seed::Seed;
 use gloam_middle::cards::{CardView, show_upgraded};
 use gloam_middle::command::{CombatCommand, Command};
-use gloam_middle::event::{ClaimKind, GameEvent};
+use gloam_middle::event::{ClaimKind, GameEvent, UpgradedCard};
 use gloam_middle::history::{HistoryView, is_seed_char};
 use gloam_middle::library::{
     self, CardFilter, EffectFilter, EnemyFilter, Filters, IncenseFilter, RelicFilter,
@@ -369,6 +370,8 @@ pub struct App {
     /// An offer the ancient is taking (with the clock when it began): they plant
     /// their staff first, then it happens.
     pub flourish: Option<(Command, u64)>,
+    /// Cards being shown upgraded, one at a time, over the screen. Modal.
+    pub upgrade_pop: Option<UpgradePop>,
     /// The offer last looked at on the ancient's screen, and since when.
     pub glance: (usize, u64),
     /// Milliseconds since the app started, from `tick`.
@@ -429,6 +432,7 @@ impl App {
             prev_frame: None,
             last_key: None,
             flourish: None,
+            upgrade_pop: None,
             glance: (0, 0),
             clock: 0,
             tip: None,
@@ -684,12 +688,19 @@ impl App {
         {
             self.finish_flourish();
         }
+        if let Some(pop) = self.upgrade_pop.as_mut() {
+            pop.tick(self.clock, self.anim.speed());
+            if pop.is_done() {
+                self.upgrade_pop = None;
+            }
+        }
     }
 
     /// Something is moving, so the screen should redraw quickly. The ancient is
     /// always moving a little: blinking, breathing, smoking.
     pub fn animating(&self) -> bool {
         self.anim.busy()
+            || self.upgrade_pop.is_some()
             || (self.anim.enabled()
                 && self.session.mode == Mode::Run
                 && self.session.screen() == Screen::Ancient)
@@ -769,9 +780,52 @@ impl App {
             | GameEvent::PoolChanged
             | GameEvent::Picked
             | GameEvent::ActChanged
-            | GameEvent::CardsUpgraded(_)
             | GameEvent::Left => {}
+            GameEvent::CardsUpgraded(cards) => self.show_upgrades_popup(cards),
         }
+    }
+
+    /// Cards were upgraded outside a fight: show each one, over whatever else is playing
+    /// (a claim's flight runs underneath at the same time). Nothing with animations off.
+    fn show_upgrades_popup(&mut self, cards: Vec<UpgradedCard>) {
+        if !self.anim.enabled() || cards.is_empty() || self.session.screen() == Screen::Combat {
+            return;
+        }
+        match self.upgrade_pop.as_mut() {
+            Some(pop) => pop.extend(cards),
+            None => self.upgrade_pop = Some(UpgradePop::new(cards, self.clock)),
+        }
+    }
+
+    /// While the upgrade pop-up plays, keys and clicks go to it and not to the screen under
+    /// it: a press moves to the next card, Esc ends them all. Quitting still works. Returns
+    /// whether the event was taken.
+    fn upgrade_pop_input(&mut self, event: &Event) -> bool {
+        let Some(pop) = self.upgrade_pop.as_mut() else {
+            return false;
+        };
+        match event {
+            Event::Key(k) if k.kind == KeyEventKind::Press => {
+                if k.modifiers.contains(KeyModifiers::CONTROL) && k.code == KeyCode::Char('c') {
+                    return false;
+                }
+                if k.code == KeyCode::Esc {
+                    pop.skip_all();
+                } else {
+                    pop.skip_one(self.clock);
+                }
+            }
+            Event::Mouse(m) => {
+                if matches!(m.kind, MouseEventKind::Down(_)) {
+                    pop.skip_one(self.clock);
+                }
+            }
+            _ => return false,
+        }
+        if pop.is_done() {
+            self.upgrade_pop = None;
+        }
+        true
     }
 
     /// A run begins: nothing of the last one's screens stays open.
@@ -1449,6 +1503,9 @@ impl App {
     // ---- input ----------------------------------------------------------
 
     pub fn handle_event(&mut self, event: &Event) {
+        if self.upgrade_pop_input(event) {
+            return;
+        }
         // Any key or click skips what is playing, so animations never make
         // you wait. Moving the mouse doesn't count.
         if matches!(

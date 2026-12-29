@@ -129,6 +129,7 @@ Keyboard and mouse both work everywhere.
 |           | Esc cancel                             | Right-click cancels             |
 | Card tips | Appear after resting on a card ~0.6 s  | Only while the pointer is on it |
 | Quit?     | `y` yes, `n` or Esc no, arrows + Enter | Click Yes or No                 |
+| Upgrades  | Any key next card, Esc skips them all  | Click next card                 |
 
 `d` shows your whole deck, and `m` (or the Map button, top right) lays the act map over
 whatever you are doing, even in a fight: it is only for looking. Point at any room with

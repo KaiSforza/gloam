@@ -78,6 +78,16 @@ Fast plays everything at half the duration. The setting is not saved between run
 | Menus                 | The entry the cursor lands on flashes bright for a moment.   |
 | Rewards               | A claimed card flies to the Deck count in the top bar; gold  |
 |                       | and relics float a label.                                    |
+| Upgrades              | Cards upgraded outside a fight (a rest, an event, a Quick    |
+|                       | Play offer, Smith's Anvil, Mason's Chisel, Hearth Tongs) pop |
+|                       | up one at a time in the middle: the plain card, with the     |
+|                       | relic's name over it if one did it, sparkles, then the +     |
+|                       | card with the changed words marked. About 1.4 s a card at    |
+|                       | Normal (0.45 plain, 0.4 sparkle, 0.55 held), half at Fast.   |
+|                       | Any key or click moves to the next card, Esc skips them all; |
+|                       | nothing else gets the key. Ctrl-C still asks to quit. A      |
+|                       | claim's float plays underneath at the same time. Off shows   |
+|                       | none. See `upgrade.rs` and `view/upgrade.rs`.                |
 
 The top bar now shows the deck size (`Deck 12`) because that is where reward cards fly.
 

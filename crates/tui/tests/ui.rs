@@ -8275,3 +8275,224 @@ fn the_locket_picker_dims_junk_has_no_back_and_ignores_a_dimmed_card() {
     assert!(app.session.run.deck[1].innate);
     assert_eq!(app.session.run.innate_pending, 0);
 }
+
+// ---- the upgrade pop-up ---------------------------------------------------------
+
+use gloam_core::relic::RelicId;
+use gloam_core::rewards::Rewards;
+use gloam_tui::upgrade::{CARD_MS, FLASH_MS, SHOW_MS};
+
+/// Animations on, the Smith's Anvil claimed from the spoils: two attacks upgrade.
+fn after_the_anvil() -> App {
+    let mut app = App::new(seed());
+    app.set_anim_speed(AnimSpeed::Normal);
+    app.session.run.offers.clear();
+    app.session.run.rewards = Some(Rewards {
+        gold: None,
+        cards: None,
+        extra_cards: None,
+        then_cards: None,
+        relic: Some(RelicId::SmithsAnvil),
+        incense: None,
+    });
+    app.session.rewards_open = true;
+    render(&mut app);
+    app.cursor = app
+        .session
+        .entries()
+        .iter()
+        .position(|e| e.choice == Command::RewardRelic)
+        .expect("the relic is on offer");
+    key(&mut app, KeyCode::Enter);
+    app
+}
+
+fn current(app: &App) -> gloam_middle::event::UpgradedCard {
+    app.upgrade_pop
+        .as_ref()
+        .expect("a pop-up")
+        .current()
+        .unwrap()
+}
+
+fn name_of(c: gloam_core::card::CardRef) -> String {
+    c.def().display_name()
+}
+
+/// Animations on, at a rest site, the first card picked for an upgrade.
+fn after_a_rest_upgrade(speed: AnimSpeed) -> App {
+    let mut app = at_a_rest_site();
+    app.set_anim_speed(speed);
+    ch(&mut app, '2');
+    key(&mut app, KeyCode::Enter); // the picker
+    key(&mut app, KeyCode::Enter); // the preview
+    key(&mut app, KeyCode::Enter); // do it
+    app
+}
+
+#[test]
+fn the_anvil_pops_up_each_card_with_the_relic_then_flashes_then_shows_the_plus() {
+    let mut app = after_the_anvil();
+    assert!(app.upgrade_pop.is_some());
+    let up = current(&app);
+    assert_eq!(up.by, Some(RelicId::SmithsAnvil));
+    // The claim's own float plays under the pop-up at the same time.
+    assert!(app.anim.floaters().next().is_some());
+
+    // 1. The card as it was, with who did it.
+    let text = render(&mut app);
+    assert!(text.contains("Smith's Anvil upgrades"), "{text}");
+    assert!(text.contains(&name_of(up.before)), "{text}");
+    assert!(!text.contains(&name_of(up.after)), "{text}");
+    assert!(text.contains("1/2"), "{text}");
+
+    // 2. The flash: still the old card, with glints around it.
+    app.tick(SHOW_MS + FLASH_MS / 4);
+    let text = render(&mut app);
+    assert!(text.contains('✦'), "{text}");
+    assert!(!text.contains(&name_of(up.after)), "{text}");
+
+    // 3. The upgraded card.
+    app.tick(FLASH_MS);
+    let text = render(&mut app);
+    assert!(text.contains(&name_of(up.after)), "{text}");
+    assert!(text.contains("Smith's Anvil upgrades"), "{text}");
+    assert!(!text.contains('✦'), "{text}");
+
+    // Then the second card plays, and then it is gone.
+    app.tick(CARD_MS);
+    assert_eq!(app.upgrade_pop.as_ref().unwrap().position().0, 2);
+    assert!(render(&mut app).contains("2/2"));
+    app.tick(CARD_MS);
+    assert!(app.upgrade_pop.is_none());
+    assert!(!render(&mut app).contains("Smith's Anvil upgrades"));
+}
+
+#[test]
+fn the_text_that_changed_is_marked_on_the_upgraded_card() {
+    use ratatui::style::Modifier;
+    let mut app = after_the_anvil();
+    app.tick(SHOW_MS + FLASH_MS);
+    let buf = render_buf(&mut app);
+    let marked = buf
+        .content()
+        .iter()
+        .filter(|c| c.modifier.contains(Modifier::UNDERLINED) && c.fg == theme::SELECT)
+        .count();
+    assert!(marked > 0, "an upgraded number is marked");
+    let mut app = after_the_anvil();
+    app.tick(SHOW_MS - 1);
+    let buf = render_buf(&mut app);
+    assert!(
+        buf.content()
+            .iter()
+            .all(|c| !c.modifier.contains(Modifier::UNDERLINED)),
+        "nothing is marked on the old card"
+    );
+}
+
+#[test]
+fn a_key_moves_to_the_next_card_and_escape_skips_them_all() {
+    let mut app = after_the_anvil();
+    let screen = app.session.screen();
+    ch(&mut app, 'x');
+    assert_eq!(app.upgrade_pop.as_ref().unwrap().position().0, 2);
+    assert!(render(&mut app).contains("2/2"));
+    ch(&mut app, 'x');
+    assert!(app.upgrade_pop.is_none(), "the last card ends it");
+    assert_eq!(app.session.screen(), screen, "the keys did nothing else");
+
+    let mut app = after_the_anvil();
+    key(&mut app, KeyCode::Esc);
+    assert!(app.upgrade_pop.is_none());
+    assert!(!render(&mut app).contains("upgrades"));
+}
+
+#[test]
+fn a_click_skips_a_card_too() {
+    let mut app = after_the_anvil();
+    click(&mut app, 3, 3);
+    assert_eq!(app.upgrade_pop.as_ref().unwrap().position().0, 2);
+}
+
+#[test]
+fn a_rest_site_upgrade_shows_the_card_with_no_relic() {
+    let mut app = after_a_rest_upgrade(AnimSpeed::Normal);
+    let up = current(&app);
+    assert_eq!(up.by, None);
+    let text = render(&mut app);
+    assert!(text.contains("Deal 6"), "{text}");
+    assert!(!text.contains("upgrades"), "{text}");
+    app.tick(SHOW_MS + FLASH_MS);
+    let text = render(&mut app);
+    assert!(text.contains("Deal 8"), "{text}");
+    assert!(text.contains(&name_of(up.after)), "{text}");
+    app.tick(CARD_MS);
+    assert!(app.upgrade_pop.is_none());
+    assert_eq!(app.session.screen(), Screen::Map, "the map carries on");
+}
+
+#[test]
+fn fast_animations_play_the_card_in_half_the_time() {
+    let mut app = after_a_rest_upgrade(AnimSpeed::Fast);
+    app.tick(CARD_MS / 2 - 1);
+    assert!(app.upgrade_pop.is_some());
+    app.tick(1);
+    assert!(app.upgrade_pop.is_none());
+}
+
+#[test]
+fn input_does_not_reach_the_screen_under_the_pop_up() {
+    let mut app = after_a_rest_upgrade(AnimSpeed::Normal);
+    render(&mut app);
+    assert_eq!(app.session.screen(), Screen::Map);
+    let floor = app.session.run.position;
+    // Enter would walk to the first room, and the mouse would click on it.
+    key(&mut app, KeyCode::Enter);
+    assert!(app.upgrade_pop.is_none(), "the press only skipped the card");
+    assert_eq!(app.session.run.position, floor);
+    assert_eq!(app.session.screen(), Screen::Map);
+
+    // Moving the mouse and keys the pop-up takes go nowhere either.
+    let mut app = after_a_rest_upgrade(AnimSpeed::Normal);
+    mouse(&mut app, MouseEventKind::Moved, 10, 10);
+    assert!(app.upgrade_pop.is_some());
+    ch(&mut app, 'd'); // would open the deck
+    assert_eq!(app.overlay, None);
+}
+
+#[test]
+fn quitting_still_works_while_the_pop_up_plays() {
+    let mut app = after_a_rest_upgrade(AnimSpeed::Normal);
+    app.handle_event(&Event::Key(KeyEvent::new(
+        KeyCode::Char('c'),
+        KeyModifiers::CONTROL,
+    )));
+    assert!(app.confirm_quit);
+}
+
+#[test]
+fn with_animations_off_there_is_no_pop_up() {
+    let mut app = after_a_rest_upgrade(AnimSpeed::Off);
+    assert!(app.upgrade_pop.is_none());
+    assert!(app.session.run.deck[0].upgraded, "it still happened");
+    assert!(!render(&mut app).contains("any key"));
+    let mut app = App::new(seed());
+    app.session.run.offers.clear();
+    assert!(app.upgrade_pop.is_none());
+}
+
+#[test]
+fn a_fight_never_shows_it() {
+    let mut app = animated_fight(&[gloam_core::enemy::EnemyKind::MireLeech]);
+    for _ in 0..3 {
+        ch(&mut app, '1');
+        key(&mut app, KeyCode::Enter);
+        app.tick(300);
+        assert!(app.upgrade_pop.is_none());
+        assert!(!render(&mut app).contains("any key"));
+    }
+    ch(&mut app, 'e');
+    app.tick(2000);
+    assert!(app.upgrade_pop.is_none());
+}
