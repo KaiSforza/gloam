@@ -21,6 +21,33 @@ use bevy_vello::prelude::*;
 use gloam_middle::command::Command;
 use gloam_middle::session::{Mode, Screen, Session, Tip};
 
+/// The key of the digit `i` (from 0): 1 to 9.
+pub fn digit(i: usize) -> KeyCode {
+    [
+        KeyCode::Digit1,
+        KeyCode::Digit2,
+        KeyCode::Digit3,
+        KeyCode::Digit4,
+        KeyCode::Digit5,
+        KeyCode::Digit6,
+        KeyCode::Digit7,
+        KeyCode::Digit8,
+        KeyCode::Digit9,
+    ][i]
+}
+
+/// The color of a card's name: what kind of card it is.
+pub fn card_tint(kind: gloam_core::card::CardKind) -> Rgb {
+    use gloam_core::card::CardKind;
+    match kind {
+        CardKind::Attack => theme::ATTACK,
+        CardKind::Skill => theme::SKILL,
+        CardKind::Power => theme::POWER,
+        CardKind::StatusCard => theme::STATUS,
+        CardKind::Curse => theme::CURSE,
+    }
+}
+
 /// What a card shows.
 pub struct Face {
     pub name: String,
@@ -131,10 +158,10 @@ impl Ctx<'_, '_, '_> {
         e.with_children(|p| {
             p.spawn(
                 txt(face.name.clone())
-                    .size(26.0)
+                    .size(24.0)
                     .bold()
                     .color(name_color)
-                    .at(12.0, 126.0)
+                    .at(24.0, 126.0)
                     .build(fonts),
             );
             p.spawn(

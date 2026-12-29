@@ -42,7 +42,7 @@ pub fn draw(ctx: &mut Ctx) {
             (!asking).then_some(e.choice),
         );
         if i < 9 && !asking {
-            ctx.pointer.keys.push((digit(i), e.choice));
+            ctx.pointer.keys.push((super::digit(i), e.choice));
         }
     }
     if !asking {
@@ -53,20 +53,6 @@ pub fn draw(ctx: &mut Ctx) {
     if asking {
         confirm_new(ctx);
     }
-}
-
-fn digit(i: usize) -> KeyCode {
-    [
-        KeyCode::Digit1,
-        KeyCode::Digit2,
-        KeyCode::Digit3,
-        KeyCode::Digit4,
-        KeyCode::Digit5,
-        KeyCode::Digit6,
-        KeyCode::Digit7,
-        KeyCode::Digit8,
-        KeyCode::Digit9,
-    ][i]
 }
 
 /// The best finished runs, to the right of the menu.

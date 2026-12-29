@@ -13,6 +13,7 @@ use app::{Game, Happened, Pointer, Saves};
 use bevy::prelude::*;
 use bevy_vello::VelloPlugin;
 use gloam_core::character::Character;
+use gloam_core::map::NodeKind;
 use gloam_core::seed::Seed;
 use gloam_middle::command::{CombatCommand, Command};
 use gloam_middle::session::{Session, Tip};
@@ -57,6 +58,29 @@ fn main() {
         {
             session.enter_node_numbered(n);
         }
+        // GLOAM_GOTO=shop|rest|event|treasure|elite walks into the first room of that kind,
+        // as if the way to it had been walked: for looking at the screen it opens.
+        if let Ok(want) = std::env::var("GLOAM_GOTO") {
+            let kind = match want.as_str() {
+                "shop" => NodeKind::Shop,
+                "rest" => NodeKind::Rest,
+                "event" => NodeKind::Event,
+                "treasure" => NodeKind::Treasure,
+                _ => NodeKind::Elite,
+            };
+            let map = session.run.map.clone();
+            let found = map.nodes.iter().enumerate().find_map(|(id, n)| {
+                (n.kind == kind && n.floor > 0)
+                    .then(|| map.nodes.iter().position(|p| p.next.contains(&id)))
+                    .flatten()
+                    .map(|from| (from, id))
+            });
+            if let Some((from, id)) = found {
+                session.run.position = Some(from);
+                session.run.visited.push(from);
+                session.apply(Command::EnterNode(id));
+            }
+        }
     }
 
     // GLOAM_DO=a,b,c does these commands first, as a click would: StartRun, QuickPlay,
@@ -75,6 +99,7 @@ fn main() {
             "Begin" => Command::Begin,
             "Continue" => Command::Continue,
             "OpenSettings" => Command::OpenSettings,
+            "Look" => Command::Look(Some(n)),
             "TipEnemy" => Command::Tip(Some(Tip::Enemy(n))),
             "TipPlayer" => Command::Tip(Some(Tip::Player)),
             "TipRelic" => Command::Tip(Some(Tip::Relic(n))),

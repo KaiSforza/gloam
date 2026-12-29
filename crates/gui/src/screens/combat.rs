@@ -5,7 +5,6 @@ use crate::theme::{self, Rgb};
 use crate::ui::{Click, Drawn, Hover, Reach, VIEW_H, VIEW_W, picture, txt};
 use bevy::prelude::*;
 use bevy_vello::prelude::*;
-use gloam_core::card::CardKind;
 use gloam_core::combat::Phase;
 use gloam_middle::combat_session::{PromptKind, damage_through_block};
 use gloam_middle::command::{CombatCommand, Command};
@@ -33,16 +32,6 @@ fn hand_slot(i: usize, n: usize) -> f32 {
     let step = (card - OVERLAP * CARD_SCALE).min(room / n.saturating_sub(1).max(1) as f32);
     let width = step * n.saturating_sub(1) as f32;
     -width / 2.0 + step * i as f32
-}
-
-fn kind_color(kind: CardKind) -> Rgb {
-    match kind {
-        CardKind::Attack => theme::ATTACK,
-        CardKind::Skill => theme::SKILL,
-        CardKind::Power => theme::POWER,
-        CardKind::StatusCard => theme::STATUS,
-        CardKind::Curse => theme::CURSE,
-    }
 }
 
 /// A health bar `BAR_W` wide at `at`. With Block the whole bar turns blue and the amount sits
@@ -284,7 +273,7 @@ pub fn draw(ctx: &mut Ctx) {
             tint: if discarding {
                 theme::BAD
             } else {
-                kind_color(def.kind)
+                super::card_tint(def.kind)
             },
             usable: fight.card_usable(i) && !aiming_elsewhere,
         };
@@ -370,7 +359,7 @@ pub fn draw(ctx: &mut Ctx) {
                 name: def.display_name(),
                 cost: def.cost_label(),
                 rules: card_rules(card),
-                tint: kind_color(def.kind),
+                tint: super::card_tint(def.kind),
                 usable: true,
             };
             let at = Vec3::new(-250.0 + 250.0 * i as f32, -10.0, ctx.layer + 5.0);
