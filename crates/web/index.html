@@ -16,6 +16,8 @@
         font-size: min(0.95vw, 1.8vh);
       }
       /* !important, because the page's own measuring of a cell sets its line height inline. */
+      /* Not text to select: no I-beam, and no selecting it by dragging. */
+      #term, #term * { cursor: default; user-select: none; }
       #term pre { margin: 0; line-height: 1.1 !important; font: inherit; }
     </style>
   </head>
