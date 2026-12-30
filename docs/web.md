@@ -18,6 +18,14 @@ Nothing is saved yet: a game lasts as long as the page does. The terminal's save
 which does not build for a browser; the browser needs a store of its own (IndexedDB or
 `localStorage`) behind the same interface.
 
+## On a phone
+
+The page is a PWA: `nix build .#gloam-web` puts a manifest, a service worker and icons next to
+`index.html`. Served over HTTPS (or from `localhost`), the browser offers to install it, and it
+then opens fullscreen and works offline. On Android Chrome, the first touch also asks for
+fullscreen. iPhone Safari has no fullscreen API: use Share, then Add to Home Screen. From
+`file://` the page plays but is not installable and has no offline copy.
+
 ## Develop it
 
 ```sh

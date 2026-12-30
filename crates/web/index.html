@@ -2,11 +2,25 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0c0b10" />
+    <!-- As an installed app (Add to Home Screen): no browser bars. -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Gloam" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
     <link data-trunk rel="rust" />
     <title>Gloam</title>
     <style>
       html, body { margin: 0; width: 100%; height: 100%; background: #0c0b10; overflow: hidden; }
+      /* Nothing for the browser to do with a touch: no scrolling, zooming or pull to refresh. */
+      html, body, #term { touch-action: none; overscroll-behavior: none; }
       /* The game fills the page. 150 columns of this font are about 90 times its size across
          and 40 rows about 46 times its size down, so this size always leaves room for both. */
       #term {
@@ -14,6 +28,10 @@
         height: 100vh;
         font-family: GloamMono, "DejaVu Sans Mono", "Menlo", "Consolas", monospace;
         font-size: min(0.95vw, 1.8vh);
+      }
+      /* On a phone 100vh is taller than what is showing; dvh is what is. */
+      @supports (height: 100dvh) {
+        #term { height: 100dvh; font-size: min(0.95vw, 1.8dvh); }
       }
       /* !important, because the page's own measuring of a cell sets its line height inline. */
       /* Not text to select: no I-beam, and no selecting it by dragging. */
@@ -30,6 +48,27 @@
         const grid = document.getElementById("term_ratzilla_grid");
         if (grid && document.activeElement !== grid) grid.focus();
       }, 250);
+
+      // Fullscreen needs a touch to ask for it. (iPhone Safari has none; there, install the
+      // page to the home screen.) Only on a touch screen, and only once.
+      addEventListener(
+        "pointerdown",
+        (e) => {
+          if (e.pointerType !== "touch" || document.fullscreenElement) return;
+          const root = document.documentElement;
+          if (root.requestFullscreen) {
+            root.requestFullscreen({ navigationUI: "hide" })
+              .then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape"))
+              .catch(() => {});
+          }
+        },
+        { once: true }
+      );
+
+      // Offline play: only where a page can have a worker (http(s), not file://).
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      }
     </script>
     <!-- gloam-scripts -->
   </body>

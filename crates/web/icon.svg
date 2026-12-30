@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="46%" r="55%">
+      <stop offset="0" stop-color="#3a2f5c"/>
+      <stop offset="1" stop-color="#0c0b10"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#glow)"/>
+  <!-- A crescent moon in the gloam: a disc with a bite taken out. -->
+  <path fill="#e9d98f" d="M300 120a150 150 0 1 0 100 262A130 130 0 0 1 300 120z"/>
+  <circle cx="372" cy="150" r="9" fill="#e9d98f"/>
+  <circle cx="420" cy="214" r="6" fill="#e9d98f"/>
+</svg>

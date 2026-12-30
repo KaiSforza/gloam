@@ -134,7 +134,7 @@
             ({ font }:
               pkgs.runCommand "gloam-web-${version}"
                 {
-                  nativeBuildInputs = [ pkgs.wasm-bindgen-cli pkgs.woff2 ];
+                  nativeBuildInputs = [ pkgs.wasm-bindgen-cli pkgs.woff2 pkgs.librsvg ];
                   fontPackage = font.package;
                   fontName = font.name;
                   fontExt = font.ext or "otf";
@@ -164,6 +164,13 @@
                   # trunk's page (for development) has a link that builds the wasm; this one has it inline.
                   sed -e '/<link data-trunk/d' -e '/<!-- gloam-scripts -->/{r scripts.html' -e 'd}' \
                     ${./crates/web/index.html} > $out/index.html
+                  # What makes it an installable, offline app (PWA): manifest, worker, icons.
+                  cp ${./crates/web/manifest.webmanifest} $out/manifest.webmanifest
+                  cp ${./crates/web/sw.js} $out/sw.js
+                  cp ${./crates/web/icon.svg} $out/icon.svg
+                  for s in 180 192 512; do
+                    rsvg-convert -w $s -h $s ${./crates/web/icon.svg} -o $out/icon-$s.png
+                  done
                 '')
             {
               font = {
@@ -198,6 +205,14 @@
                 port="''${1:-''${PORT:-8000}}"
                 echo "Gloam: http://localhost:$port"
                 exec ${pkgs.busybox}/bin/busybox httpd -f -p "127.0.0.1:$port" -h ${gloam-web}
+              '');
+            };
+            gloam-web-ts = {
+              type = "app";
+              program = toString (pkgs.writeShellScript "gloam-web" ''
+                port="''${1:-''${PORT:-8000}}"
+                echo "Gloam: http://100.64.0.8:$port"
+                exec ${pkgs.busybox}/bin/busybox httpd -f -p "100.64.0.8:$port" -h ${gloam-web}
               '');
             };
           };
