@@ -12,10 +12,11 @@
       #term {
         width: 100vw;
         height: 100vh;
-        font-family: "DejaVu Sans Mono", "Menlo", "Consolas", monospace;
+        font-family: GloamMono, "DejaVu Sans Mono", "Menlo", "Consolas", monospace;
         font-size: min(0.95vw, 1.8vh);
       }
-      #term pre { margin: 0; line-height: 1.15; font: inherit; }
+      /* !important, because the page's own measuring of a cell sets its line height inline. */
+      #term pre { margin: 0; line-height: 1.1 !important; font: inherit; }
     </style>
   </head>
   <body>
