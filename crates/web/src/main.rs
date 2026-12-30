@@ -89,7 +89,7 @@ fn mouse(event: WebMouse) -> Option<Event> {
 
 fn main() -> io::Result<()> {
     let app = Rc::new(RefCell::new(App::main_menu(Seed::random())));
-    let mut terminal = Terminal::new(DomBackend::new()?)?;
+    let mut terminal = Terminal::new(DomBackend::new_by_id("term")?)?;
     terminal.on_key_event({
         let app = app.clone();
         move |event| {

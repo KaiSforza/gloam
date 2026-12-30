@@ -119,18 +119,28 @@
             doCheck = false;
           };
 
-          # The page: the wasm with its JavaScript glue, and the HTML that starts it.
-          # Serve the directory with any static file server.
+          # The page: one HTML file with the wasm and its JavaScript glue inside it, so that it
+          # runs from a file (a browser will not fetch the wasm or load a module over file://)
+          # as well as from any static file server.
           gloam-web = pkgs.runCommand "gloam-web-${version}"
             {
               nativeBuildInputs = [ pkgs.wasm-bindgen-cli ];
             }
             ''
-              mkdir -p $out
-              wasm-bindgen --target web --no-typescript --out-dir $out --out-name gloam \
+              wasm-bindgen --target no-modules --no-typescript --out-dir glue --out-name gloam \
                 ${gloam-web-wasm}/lib/gloam-web.wasm
-              # trunk's page (for development) names the crate; this one names the glue.
-              sed 's|<link data-trunk rel="rust" */>|<script type="module">import init from "./gloam.js"; init();</script>|' \
+              {
+                echo '<script>'
+                cat glue/gloam.js
+                echo '</script>'
+                echo '<script>'
+                echo "const wasm = Uint8Array.from(atob('$(base64 -w0 glue/gloam_bg.wasm)'), c => c.charCodeAt(0));"
+                echo 'wasm_bindgen({ module_or_path: wasm });'
+                echo '</script>'
+              } > scripts.html
+              mkdir -p $out
+              # trunk's page (for development) has a link that builds the wasm; this one has it inline.
+              sed -e '/<link data-trunk/d' -e '/<!-- gloam-scripts -->/{r scripts.html' -e 'd}' \
                 ${./crates/web/index.html} > $out/index.html
             '';
         in
@@ -248,6 +258,8 @@
             nativeBuildInputs = old.nativeBuildInputs ++ [
               pkgs.trunk
               pkgs.wasm-bindgen-cli
+              # trunk would download its own, which a sandbox or an offline machine cannot.
+              pkgs.binaryen
             ];
             shellHook = old.shellHook + ''
               # The wasm32-capable Rust comes before the plain one the base shell brought.

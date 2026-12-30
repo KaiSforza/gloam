@@ -7,9 +7,27 @@
     <title>Gloam</title>
     <style>
       html, body { margin: 0; width: 100%; height: 100%; background: #0c0b10; overflow: hidden; }
-      body { display: flex; justify-content: center; align-items: center; }
-      pre { font-family: "DejaVu Sans Mono", "Menlo", "Consolas", monospace; font-size: 13px; margin: 0; line-height: 1.15; }
+      /* The game fills the page. 150 columns of this font are about 90 times its size across
+         and 40 rows about 46 times its size down, so this size always leaves room for both. */
+      #term {
+        width: 100vw;
+        height: 100vh;
+        font-family: "DejaVu Sans Mono", "Menlo", "Consolas", monospace;
+        font-size: min(0.95vw, 1.8vh);
+      }
+      #term pre { margin: 0; line-height: 1.15; font: inherit; }
     </style>
   </head>
-  <body></body>
+  <body>
+    <div id="term"></div>
+    <script>
+      // The game listens to the keys on its grid, which has to have the focus. The grid is
+      // made anew when the window changes size, so the focus is given back to it.
+      setInterval(() => {
+        const grid = document.getElementById("term_ratzilla_grid");
+        if (grid && document.activeElement !== grid) grid.focus();
+      }, 250);
+    </script>
+    <!-- gloam-scripts -->
+  </body>
 </html>
