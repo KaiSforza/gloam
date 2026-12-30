@@ -42,7 +42,7 @@ impl Session {
                 "Your run is saved (seed {}); Continue resumes it.",
                 self.run.seed
             ),
-            menu: "Menu abandons it, and its save, for the main menu.",
+            menu: "Menu leaves it saved and goes to the main menu.",
         }
     }
 
@@ -61,7 +61,7 @@ impl Session {
 
     /// Close a screen of its own (the library, the history, the start-run dialog) and show
     /// the title again. A run is left alone, and so is the seed field (unlike
-    /// [`Session::back_to_menu`], which abandons the run).
+    /// [`Session::back_to_menu`], which leaves the run saved).
     pub fn close_screen(&mut self) {
         self.mode = Mode::Menu;
     }

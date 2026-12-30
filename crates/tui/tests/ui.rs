@@ -3156,7 +3156,7 @@ fn library_relics_show_their_icon_and_no_shop_price() {
 }
 
 #[test]
-fn the_quit_dialog_can_abandon_the_run_for_the_menu() {
+fn the_quit_dialog_can_leave_the_run_saved_for_the_menu() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     ch(&mut app, 'q');
@@ -3172,11 +3172,8 @@ fn the_quit_dialog_can_abandon_the_run_for_the_menu() {
         "the seed is kept so you can replay it"
     );
 
-    // And a new run starts from scratch.
-    key(&mut app, KeyCode::Enter);
-    key(&mut app, KeyCode::Enter);
-    assert_eq!(app.session.screen(), Screen::Ancient);
-    assert_eq!(app.session.run.fights, 0);
+    // The run is kept, for Continue.
+    assert!(app.session.resume.is_some());
 }
 
 #[test]
@@ -5319,12 +5316,13 @@ fn the_saved_run_follows_the_run_and_goes_when_it_ends() {
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.session.screen(), Screen::GameOver);
     assert!(matches!(app.session.pending_save(), Some(SaveOp::Clear)));
-    // So does abandoning one.
+    // Leaving one for the menu keeps it, for Continue.
     let mut app = App::new(seed());
     app.session.drop_pending_save();
     ch(&mut app, 'q');
     ch(&mut app, 'm');
-    assert!(matches!(app.session.pending_save(), Some(SaveOp::Clear)));
+    assert!(matches!(app.session.pending_save(), Some(SaveOp::Write(_))));
+    assert!(app.session.resume.is_some());
     // Starting another puts a new one in its place.
     key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Enter);

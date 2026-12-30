@@ -188,7 +188,7 @@ fn quitting_anywhere_else_records_nothing() {
 }
 
 #[test]
-fn leaving_the_run_clears_its_save() {
+fn leaving_the_run_keeps_its_save() {
     let mut s = on_the_map();
     s.queue_save();
     let first = s.take_effects();
@@ -199,6 +199,51 @@ fn leaving_the_run_clears_its_save() {
     s.apply(Command::BackToMenu);
     let effects = s.take_effects();
     assert!(
+        matches!(effects.as_slice(), [Effect::SaveRun(_)]),
+        "{effects:?}"
+    );
+    assert!(s.saved_on_disk());
+    assert!(s.resume.is_some());
+}
+
+#[test]
+fn leaving_a_run_that_was_never_saved_saves_it() {
+    let mut s = on_the_map();
+    s.apply(Command::BackToMenu);
+    let effects = s.take_effects();
+    assert!(
+        matches!(effects.as_slice(), [Effect::SaveRun(_)]),
+        "{effects:?}"
+    );
+}
+
+#[test]
+fn a_run_left_for_the_menu_can_be_continued_from_a_real_storage() {
+    use gloam_middle::storage::{MemoryStorage, Storage, run_effects};
+    let mut m = MemoryStorage::new();
+    let mut s = on_the_map();
+    s.queue_save();
+    run_effects(&mut m, s.take_effects());
+    s.apply(Command::BackToMenu);
+    s.queue_save(); // a driver's usual call after input: nothing in the menu
+    run_effects(&mut m, s.take_effects());
+    let saved = m.load_run().unwrap().expect("the run is kept");
+    let mut later = Session::new("K7QM-X2PA".parse().unwrap());
+    later.load(&m);
+    later.continue_run();
+    assert_eq!(later.run.seed, saved.run.seed);
+    assert_eq!(later.mode, Mode::Run);
+}
+
+#[test]
+fn leaving_a_lost_run_clears_its_save() {
+    let mut s = on_the_map();
+    s.queue_save();
+    s.take_effects();
+    s.run.dead = true;
+    s.apply(Command::BackToMenu);
+    let effects = s.take_effects();
+    assert!(
         matches!(effects.as_slice(), [Effect::ClearRun]),
         "{effects:?}"
     );
@@ -206,28 +251,7 @@ fn leaving_the_run_clears_its_save() {
 }
 
 #[test]
-fn leaving_a_run_that_was_never_saved_queues_nothing() {
-    let mut s = on_the_map();
-    s.apply(Command::BackToMenu);
-    assert!(s.take_effects().is_empty());
-}
-
-#[test]
-fn a_headless_abandon_clears_the_save_against_a_real_storage() {
-    use gloam_middle::storage::{MemoryStorage, Storage, run_effects};
-    let mut m = MemoryStorage::new();
-    let mut s = on_the_map();
-    s.queue_save();
-    run_effects(&mut m, s.take_effects());
-    assert!(m.load_run().unwrap().is_some());
-    s.apply(Command::BackToMenu);
-    s.queue_save(); // a driver's usual call after input: nothing in the menu
-    run_effects(&mut m, s.take_effects());
-    assert!(m.load_run().unwrap().is_none(), "no stale save is left");
-}
-
-#[test]
-fn a_save_read_at_the_start_is_cleared_when_that_run_is_given_up() {
+fn a_save_read_at_the_start_stays_when_that_run_is_left_for_the_menu() {
     use gloam_middle::storage::{MemoryStorage, Storage};
     let mut m = MemoryStorage::new();
     m.save_run(&gloam_middle::save::SavedRun::new(on_the_map().run, 7))
@@ -239,10 +263,10 @@ fn a_save_read_at_the_start_is_cleared_when_that_run_is_given_up() {
     s.apply(Command::BackToMenu);
     let effects = s.take_effects();
     assert!(
-        matches!(effects.as_slice(), [Effect::ClearRun]),
+        matches!(effects.as_slice(), [Effect::SaveRun(_)]),
         "{effects:?}"
     );
-    // And with nothing saved there is nothing to clear.
+    // And with nothing saved there is nothing on disk.
     let mut s = Session::new("K7QM-X2PA".parse().unwrap());
     s.load(&MemoryStorage::new());
     assert!(!s.saved_on_disk());

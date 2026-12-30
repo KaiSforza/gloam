@@ -631,7 +631,7 @@ fn draw_incense_menu(f: &mut Frame, area: Rect, app: &mut App) {
 /// The options menu, opened with the gear or `o`.
 fn draw_options(f: &mut Frame, area: Rect, app: &mut App) {
     let sel = app.options.unwrap_or(0);
-    // The main menu has just the settings; a run adds abandoning and quitting.
+    // The main menu has just the settings; a run adds leaving it saved for the menu, and quitting.
     let shown = app.option_rows();
     // In a fight the menu also lists the keys, which are no longer written on the screen.
     let keys = if app.session.combat.is_some() {
@@ -666,7 +666,7 @@ fn draw_options(f: &mut Frame, area: Rect, app: &mut App) {
     let rows: [(&str, String); OPTION_ROWS] = [
         ("Animations", format!("◂ {} ▸", app.anim.speed().name())),
         ("Tooltip delay", format!("◂ {} ▸", app.tip_delay.name())),
-        ("Abandon run", String::new()),
+        ("Main menu", String::new()),
         ("Quit game", String::new()),
     ];
     for (i, (label, value)) in rows.iter().enumerate().take(shown) {

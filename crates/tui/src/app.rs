@@ -188,7 +188,7 @@ pub enum Hit {
 pub enum ConfirmSel {
     /// Quit the game.
     Yes,
-    /// Abandon the run and go back to the main menu.
+    /// Leave the run saved and go back to the main menu.
     Menu,
     /// Keep playing. The default, so a stray Enter is safe.
     No,
@@ -705,7 +705,7 @@ impl App {
         self.hover = None;
     }
 
-    /// Abandon the current run. Its seed stays in the seed field, so Start
+    /// Leave the current run saved for the main menu. Its seed stays in the seed field, so Start
     /// replays it; press `r` there for a new one.
     pub fn back_to_menu(&mut self) {
         for event in self.session.apply(Command::BackToMenu) {
@@ -1483,7 +1483,7 @@ impl App {
         }
     }
 
-    /// How many rows the options show: the main menu has no run to abandon.
+    /// How many rows the options show: the main menu has no run to leave.
     pub fn option_rows(&self) -> usize {
         if self.session.mode == Mode::Run {
             OPTION_ROWS

@@ -279,13 +279,22 @@ fn quit_asks_to_close() {
 }
 
 #[test]
-fn back_to_menu_gives_up_the_run_and_keeps_its_seed() {
+fn back_to_menu_leaves_the_run_saved_and_keeps_its_seed() {
     let mut s = on_the_map();
     assert_eq!(s.apply(Command::BackToMenu), vec![GameEvent::LeftRun]);
     assert_eq!(s.mode, Mode::Menu);
     assert_eq!(s.menu.seed, s.run.seed);
-    assert!(s.resume.is_none());
+    assert!(s.resume.is_some(), "Continue picks it up");
     assert!(s.combat.is_none());
+}
+
+#[test]
+fn back_to_menu_from_a_lost_run_leaves_nothing_to_continue() {
+    let mut s = on_the_map();
+    s.run.dead = true;
+    s.apply(Command::BackToMenu);
+    assert_eq!(s.mode, Mode::Menu);
+    assert!(s.resume.is_none());
 }
 
 #[test]

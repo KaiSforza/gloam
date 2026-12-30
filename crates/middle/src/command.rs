@@ -68,7 +68,7 @@ pub enum Command {
     CloseSettings,
     /// Move this setting (its place in the list) to its next value.
     StepSetting(usize),
-    /// Abandon the run (or leave the game-over screen) for the main menu.
+    /// Leave the run (saved, unless it is over) or the game-over screen for the main menu.
     BackToMenu,
     // The start-run dialog and the question before it.
     /// Choose who to play: the character at this place in the list.

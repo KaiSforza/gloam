@@ -337,14 +337,21 @@ impl Session {
         self.sync();
     }
 
-    /// Abandon the current run. Its seed stays in the seed field, so Start
-    /// replays it; press `r` there for a new one.
+    /// Leave the run for the main menu. A run still going is kept, and Continue picks it up
+    /// again; one that is over (won or lost) has nothing to resume, so its save goes. The
+    /// seed stays in the seed field, so Start replays it; press `r` there for a new one.
     pub fn back_to_menu(&mut self) {
         self.menu.seed = self.run.seed;
         self.menu.editing = None;
-        // Abandoned, finished or lost: there is nothing to resume, and no save to keep.
-        self.resume = None;
-        self.forget_saved_run();
+        if self.mode == Mode::Run && !matches!(self.screen(), Screen::GameOver | Screen::Victory) {
+            let saved = self.snapshot();
+            self.resume = Some(saved.clone());
+            self.pending_save = Some(SaveOp::Write(Box::new(saved)));
+            self.saved_on_disk = true;
+        } else {
+            self.resume = None;
+            self.forget_saved_run();
+        }
         self.combat = None;
         self.picking = None;
         self.pick_preview = None;
