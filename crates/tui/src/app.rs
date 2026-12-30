@@ -2,6 +2,9 @@
 //! the same few operations, so everything is reachable either way.
 
 use crate::anim::{Anchor, Anchors, Anim, AnimSpeed, SchedCtx};
+use crate::input::{
+    Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
+};
 use crate::theme;
 use crate::upgrade::UpgradePop;
 use gloam_core::card::CardRef;
@@ -17,9 +20,6 @@ use gloam_middle::save::RunSummary;
 pub use gloam_middle::session::Overlay;
 use gloam_middle::session::{IncenseAct, IncenseTry, Mode, PickCancel, Screen, Session};
 use gloam_middle::text::{PileKind, claim_float};
-use ratatui::crossterm::event::{
-    Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
-};
 use ratatui::layout::Rect;
 
 /// How long the pointer (or the keyboard selection) rests on a card before

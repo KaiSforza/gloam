@@ -4,6 +4,10 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-parts.url = "github:hercules-ci/flake-parts";
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     naersk = {
       url = "github:nix-community/naersk";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -19,7 +23,7 @@
         "aarch64-darwin"
       ];
 
-      perSystem = { inputs', ... }:
+      perSystem = { inputs', self', system, ... }:
         let
           pkgs = inputs'.nixpkgs.legacyPackages;
           naersk' = pkgs.callPackage naersk { };
@@ -46,6 +50,7 @@
                 ./crates/middle/Cargo.toml
                 ./crates/harness/Cargo.toml
                 ./crates/store/Cargo.toml
+                ./crates/web/Cargo.toml
               ]
             );
           };
@@ -78,10 +83,60 @@
             cargoBuildOptions = opts: opts ++ [ "--package" "gloam-harness" ];
             meta.mainProgram = "gloam-play";
           };
+          # The browser build (crates/web, its own workspace): a Rust that can target wasm32,
+          # and the tools that turn what it builds into a page.
+          wasmRust = (import inputs.nixpkgs {
+            inherit system;
+            overlays = [ inputs.rust-overlay.overlays.default ];
+          }).rust-bin.stable.latest.default.override {
+            targets = [ "wasm32-unknown-unknown" ];
+          };
+          naerskWasm = pkgs.callPackage naersk {
+            cargo = wasmRust;
+            rustc = wasmRust;
+          };
+
+          # The wasm the web crate compiles to, built like the game is (dependencies apart).
+          gloam-web-wasm = naerskWasm.buildPackage {
+            pname = "gloam-web";
+            inherit version src root;
+            copyBins = false;
+            cargoBuildOptions = opts: opts ++ [
+              "--package"
+              "gloam-web"
+              "--target"
+              "wasm32-unknown-unknown"
+            ];
+            overrideMain = _: {
+              GLOAM_REV = inputs.self.shortRev or inputs.self.dirtyShortRev or "unknown";
+              # What cargo builds is not an executable it reports, so naersk would find nothing
+              # to install: the wasm is taken from the target directory.
+              installPhase = ''
+                mkdir -p $out/lib
+                cp target/wasm32-unknown-unknown/release/gloam-web.wasm $out/lib/
+              '';
+            };
+            doCheck = false;
+          };
+
+          # The page: the wasm with its JavaScript glue, and the HTML that starts it.
+          # Serve the directory with any static file server.
+          gloam-web = pkgs.runCommand "gloam-web-${version}"
+            {
+              nativeBuildInputs = [ pkgs.wasm-bindgen-cli ];
+            }
+            ''
+              mkdir -p $out
+              wasm-bindgen --target web --no-typescript --out-dir $out --out-name gloam \
+                ${gloam-web-wasm}/lib/gloam-web.wasm
+              # trunk's page (for development) names the crate; this one names the glue.
+              sed 's|<link data-trunk rel="rust" */>|<script type="module">import init from "./gloam.js"; init();</script>|' \
+                ${./crates/web/index.html} > $out/index.html
+            '';
         in
         {
           packages = {
-            inherit gloam gloam-play;
+            inherit gloam gloam-play gloam-web;
             default = gloam;
           };
 
@@ -95,10 +150,18 @@
               type = "app";
               program = "${gloam-play}/bin/gloam-play";
             };
+            # The game in a browser, at http://localhost:8000.
+            gloam-web = {
+              type = "app";
+              program = toString (pkgs.writeShellScript "gloam-web" ''
+                echo "Gloam: http://localhost:8000"
+                exec ${pkgs.python3}/bin/python3 -m http.server 8000 --directory ${gloam-web}
+              '');
+            };
           };
 
           checks = {
-            inherit gloam gloam-play;
+            inherit gloam gloam-play gloam-web;
             # The harness's terminal backend is on here, so that the parity test runs.
             tests = naersk'.buildPackage {
               inherit src;
@@ -109,6 +172,35 @@
               inherit src;
               mode = "clippy";
             };
+          };
+
+          # The shell everything is built in. The GUI and browser shells below override it, so
+          # a tool or a setting is added once. Everything that affects how cargo builds is set
+          # here, so every way of building (your shell, an editor, an agent) shares one set of
+          # compiled dependencies. Cargo rebuilds every crate when its environment differs,
+          # including where CARGO_HOME is.
+          devShells.default = pkgs.mkShell {
+            packages = with pkgs; [
+              rustc
+              cargo
+              clippy
+              rustfmt
+              rust-analyzer
+              cargo-nextest
+              nixpkgs-fmt
+              git
+            ];
+
+            shellHook = ''
+              root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+              # Downloaded crates live in the project (git-ignored), not in
+              # ~/.cargo, so the build never depends on who runs it.
+              export CARGO_HOME="$root/.cargo-home"
+              # Always the same output directory, whatever the working directory.
+              export CARGO_TARGET_DIR="$root/target"
+              # Development saves and history stay in the repo, apart from real games.
+              export GLOAM_DB="$root/gloam.db"
+            '';
           };
 
           # The Bevy GUI (crates/gui, its own workspace): the system libraries a window, a GPU
@@ -135,26 +227,15 @@
                 ]
               );
             in
-            pkgs.mkShell ({
-              packages = with pkgs; [
-                rustc
-                cargo
-                clippy
-                rustfmt
-                rust-analyzer
-                pkg-config
-                git
-              ]
-              ++ libs
-              # mold is a Linux linker.
-              ++ lib.optionals isLinux [ pkgs.clang pkgs.mold ];
-              shellHook = ''
-                root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-                export CARGO_HOME="$root/.cargo-home"
+            self'.devShells.default.overrideAttrs (old: {
+              nativeBuildInputs = old.nativeBuildInputs
+                ++ [ pkgs.pkg-config ]
+                ++ libs
+                # mold is a Linux linker.
+                ++ lib.optionals isLinux [ pkgs.clang pkgs.mold ];
+              shellHook = old.shellHook + ''
                 # Its own target directory: the game's build is never rebuilt for Bevy's flags.
                 export CARGO_TARGET_DIR="$root/target-gui"
-                # Development saves stay in the repo, apart from real games.
-                export GLOAM_DB="$root/gloam.db"
               '';
             }
             // lib.optionalAttrs isLinux {
@@ -162,33 +243,20 @@
               LD_LIBRARY_PATH = lib.makeLibraryPath libs;
             });
 
-          devShells.default = pkgs.mkShell {
-            packages = with pkgs; [
-              rustc
-              cargo
-              clippy
-              rustfmt
-              rust-analyzer
-              cargo-nextest
-              nixpkgs-fmt
-              git
+          # `nix develop .#web -c trunk serve` from crates/web.
+          devShells.web = self'.devShells.default.overrideAttrs (old: {
+            nativeBuildInputs = old.nativeBuildInputs ++ [
+              pkgs.trunk
+              pkgs.wasm-bindgen-cli
             ];
-
-            # Everything that affects how cargo builds is set here, so every way
-            # of building (your shell, an editor, an agent) shares one set of
-            # compiled dependencies. Cargo rebuilds every crate when its
-            # environment differs, including where CARGO_HOME is.
-            shellHook = ''
-              root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-              # Downloaded crates live in the project (git-ignored), not in
-              # ~/.cargo, so the build never depends on who runs it.
-              export CARGO_HOME="$root/.cargo-home"
-              # Always the same output directory, whatever the working directory.
-              export CARGO_TARGET_DIR="$root/target"
-              # Development saves and history stay in the repo, apart from real games.
-              export GLOAM_DB="$root/gloam.db"
+            shellHook = old.shellHook + ''
+              # The wasm32-capable Rust comes before the plain one the base shell brought.
+              export PATH="${wasmRust}/bin:$PATH"
+              export CARGO_TARGET_DIR="$root/target-web"
+              # trunk reads NO_COLOR as a boolean; some terminals set it to 1.
+              export NO_COLOR=true
             '';
-          };
+          });
         };
     };
 }

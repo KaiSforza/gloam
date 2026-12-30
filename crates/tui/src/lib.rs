@@ -3,12 +3,14 @@
 
 /// The terminal library's input types, for a driver that presses keys on an [`app::App`]
 /// (the text harness's key-driven backend) without a dependency of its own on them.
+#[cfg(feature = "native")]
 pub use ratatui::crossterm;
 
 pub mod anim;
 pub mod app;
 pub mod art;
 pub mod icons;
+pub mod input;
 pub mod theme;
 pub mod upgrade;
 pub mod view;

@@ -1,0 +1,13 @@
+[package]
+name = "gloam-web"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+gloam-core = { path = "../core" }
+gloam-middle = { path = "../middle" }
+gloam-tui = { package = "gloam", path = "../tui", default-features = false }
+ratzilla = "0.3"
+web-sys = { version = "0.3", features = ["Window", "Performance"] }
+critical-section = { version = "1", features = ["std"] }
+getrandom = { version = "0.2", features = ["js"] }
