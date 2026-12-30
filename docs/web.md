@@ -18,6 +18,12 @@ Nothing is saved yet: a game lasts as long as the page does. The terminal's save
 which does not build for a browser; the browser needs a store of its own (IndexedDB or
 `localStorage`) behind the same interface.
 
+## How it draws
+
+The grid is drawn on a canvas with WebGL2 (Ratzilla's `WebGl2Backend`, with the page's font as a
+dynamic glyph atlas), which keeps up on a phone. If WebGL2 is not there, it falls back to the
+DOM backend (one element per run of cells), and `?dom` on the URL asks for that.
+
 ## On a phone
 
 The page is a PWA: `nix build .#gloam-web` puts a manifest, a service worker and icons next to

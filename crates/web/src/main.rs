@@ -10,11 +10,13 @@ use gloam_tui::input::{
     Event, KeyCode as Key, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
 use gloam_tui::view;
+use ratzilla::backend::webgl2::{FontAtlasConfig, WebGl2BackendOptions};
 use ratzilla::event::{
     KeyCode, KeyEvent as WebKey, MouseButton as WebButton, MouseEvent as WebMouse,
     MouseEventKind as WebKind,
 };
-use ratzilla::{DomBackend, WebRenderer, ratatui::Terminal};
+use ratzilla::ratatui::style::Color;
+use ratzilla::{DomBackend, WebGl2Backend, WebRenderer, ratatui::Terminal};
 use std::cell::RefCell;
 use std::io;
 use std::rc::Rc;
@@ -88,13 +90,73 @@ fn mouse(event: WebMouse) -> Option<Event> {
     }))
 }
 
+/// The font size the page's CSS gives `#term`: 150 columns and 40 rows always fit.
+fn font_px() -> f32 {
+    let (w, h) = web_sys::window()
+        .map(|w| {
+            (
+                w.inner_width()
+                    .ok()
+                    .and_then(|v| v.as_f64())
+                    .unwrap_or(1500.0),
+                w.inner_height()
+                    .ok()
+                    .and_then(|v| v.as_f64())
+                    .unwrap_or(900.0),
+            )
+        })
+        .unwrap_or((1500.0, 900.0));
+    ((w * 0.0095).min(h * 0.018) as f32).max(6.0)
+}
+
+/// The GPU's drawing, which a phone can keep up with; the DOM's (one element per run of cells)
+/// is the fallback, and what `?dom` asks for.
+fn webgl() -> Option<io::Result<WebGl2Backend>> {
+    let dom = web_sys::window()
+        .and_then(|w| w.location().search().ok())
+        .is_some_and(|s| s.contains("dom"));
+    if dom {
+        return None;
+    }
+    let options = WebGl2BackendOptions::new()
+        .grid_id("term")
+        .disable_auto_css_resize()
+        .canvas_padding_color(Color::Rgb(12, 11, 16))
+        .font_atlas_config(FontAtlasConfig::dynamic(
+            &[
+                "GloamMono",
+                "DejaVu Sans Mono",
+                "Menlo",
+                "Consolas",
+                "monospace",
+            ],
+            font_px(),
+        ));
+    Some(WebGl2Backend::new_with_options(options).map_err(io::Error::other))
+}
+
 fn main() -> io::Result<()> {
+    match webgl() {
+        Some(Ok(backend)) => run(backend),
+        Some(Err(e)) => {
+            web_sys::console::warn_1(&format!("WebGL2 unavailable, using the DOM: {e}").into());
+            run(DomBackend::new_by_id("term")?)
+        }
+        None => run(DomBackend::new_by_id("term")?),
+    }
+}
+
+fn run<B>(backend: B) -> io::Result<()>
+where
+    B: ratzilla::ratatui::backend::Backend + ratzilla::WebEventHandler + 'static,
+    io::Error: From<B::Error>,
+{
     let mut game = App::main_menu(Seed::random());
     // The app starts with animation off (which is what tests want); the terminal's own main
     // turns it on, and so must this.
     game.set_anim_speed(AnimSpeed::Normal);
     let app = Rc::new(RefCell::new(game));
-    let mut terminal = Terminal::new(DomBackend::new_by_id("term")?)?;
+    let mut terminal = Terminal::new(backend)?;
     terminal.on_key_event({
         let app = app.clone();
         move |event| {
