@@ -18,7 +18,7 @@ with sync_playwright() as p:
     page.on("pageerror", lambda e: print("error:", e))
     page.goto(url)
     page.wait_for_timeout(2500)
-    print("probe:", page.evaluate("""() => { const t = document.getElementById('term'); const s = t.querySelector('span'); const r = t.getBoundingClientRect(); const q = s.getBoundingClientRect(); const g = t.firstElementChild; return {win: [innerWidth, innerHeight], term: [r.width, r.height], span: [q.width, q.height], cols: g.firstElementChild.childElementCount, rows: g.childElementCount, text: g.innerText.slice(0, 120)}; }"""))
+    print("probe:", page.evaluate("""() => { const t = document.getElementById('term'); const s = t.querySelector('span'); const r = t.getBoundingClientRect(); const q = s.getBoundingClientRect(); const g = t.firstElementChild; return {win: [innerWidth, innerHeight], term: [r.width, r.height], span: [q.width, q.height], cols: g.firstElementChild.childElementCount, rows: g.childElementCount, rows_with_text: [...g.children].map((r, i) => r.innerText.trim() ? i : -1).filter(i => i >= 0).slice(-3), first_row_rect: g.firstElementChild.getBoundingClientRect().toJSON(), last_row_rect: g.lastElementChild.getBoundingClientRect().toJSON(), grid_rect: g.getBoundingClientRect().toJSON()}; }"""))
     page.screenshot(path=f"{prefix}-0.png")
     for i, key in enumerate(keys, 1):
         page.keyboard.press(key)

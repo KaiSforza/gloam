@@ -122,39 +122,57 @@
           # The page: one HTML file with the wasm and its JavaScript glue inside it, so that it
           # runs from a file (a browser will not fetch the wasm or load a module over file://)
           # as well as from any static file server.
-          gloam-web = pkgs.runCommand "gloam-web-${version}"
+          #
+          # The font is a Nerd Font *Mono* (every icon one cell wide, as the game's art assumes;
+          # the browser's own fonts draw them wider and that breaks the layout), and the one
+          # the terminal uses is the best choice, so it is a parameter: `package` holds the
+          # font files, `name` is the start of their names (`<name>-Regular.<ext>` and
+          # `<name>-Bold.<ext>`). From the command line:
+          #   nix build --impure --expr '(builtins.getFlake (toString ./.)).packages.${system}.gloam-web.override {
+          #     font = { package = pkgs.nerd-fonts.jetbrains-mono; name = "JetBrainsMonoNLNerdFontMono"; ext = "ttf"; }; }'
+          gloam-web = pkgs.lib.makeOverridable
+            ({ font }:
+              pkgs.runCommand "gloam-web-${version}"
+                {
+                  nativeBuildInputs = [ pkgs.wasm-bindgen-cli pkgs.woff2 ];
+                  fontPackage = font.package;
+                  fontName = font.name;
+                  fontExt = font.ext or "otf";
+                }
+                ''
+                  for w in Regular Bold; do
+                    cp "$(echo $fontPackage/share/fonts/*/*/*/$fontName-$w.$fontExt)" font-$w.$fontExt
+                    woff2_compress font-$w.$fontExt
+                  done
+                  wasm-bindgen --target no-modules --no-typescript --out-dir glue --out-name gloam \
+                    ${gloam-web-wasm}/lib/gloam-web.wasm
+                  {
+                    echo '<style>'
+                    echo "@font-face { font-family: GloamMono; font-weight: 400; src: url(data:font/woff2;base64,$(base64 -w0 font-Regular.woff2)) format('woff2'); }"
+                    echo "@font-face { font-family: GloamMono; font-weight: 700; src: url(data:font/woff2;base64,$(base64 -w0 font-Bold.woff2)) format('woff2'); }"
+                    echo '</style>'
+                    echo '<script>'
+                    cat glue/gloam.js
+                    echo '</script>'
+                    echo '<script>'
+                    echo "const wasm = Uint8Array.from(atob('$(base64 -w0 glue/gloam_bg.wasm)'), c => c.charCodeAt(0));"
+                    # The font has to be there before the game measures a cell.
+                    echo "Promise.all([document.fonts.load('16px GloamMono'), document.fonts.load('bold 16px GloamMono')]).then(() => wasm_bindgen({ module_or_path: wasm }));"
+                    echo '</script>'
+                  } > scripts.html
+                  mkdir -p $out
+                  # trunk's page (for development) has a link that builds the wasm; this one has it inline.
+                  sed -e '/<link data-trunk/d' -e '/<!-- gloam-scripts -->/{r scripts.html' -e 'd}' \
+                    ${./crates/web/index.html} > $out/index.html
+                '')
             {
-              nativeBuildInputs = [ pkgs.wasm-bindgen-cli pkgs.woff2 ];
-              # A Nerd Font *Mono*: every icon is one cell wide, as the game's art assumes. The
-              # browser's own fonts draw them wider, which breaks the layout.
-              fonts = "${pkgs.nerd-fonts.jetbrains-mono}/share/fonts/truetype/NerdFonts/JetBrainsMono";
-            }
-            ''
-              for w in Regular Bold; do
-                cp $fonts/JetBrainsMonoNLNerdFontMono-$w.ttf $w.ttf
-                woff2_compress $w.ttf
-              done
-              wasm-bindgen --target no-modules --no-typescript --out-dir glue --out-name gloam \
-                ${gloam-web-wasm}/lib/gloam-web.wasm
-              {
-                echo '<style>'
-                echo "@font-face { font-family: GloamMono; font-weight: 400; src: url(data:font/woff2;base64,$(base64 -w0 Regular.woff2)) format('woff2'); }"
-                echo "@font-face { font-family: GloamMono; font-weight: 700; src: url(data:font/woff2;base64,$(base64 -w0 Bold.woff2)) format('woff2'); }"
-                echo '</style>'
-                echo '<script>'
-                cat glue/gloam.js
-                echo '</script>'
-                echo '<script>'
-                echo "const wasm = Uint8Array.from(atob('$(base64 -w0 glue/gloam_bg.wasm)'), c => c.charCodeAt(0));"
-                # The font has to be there before the game measures a cell.
-                echo "Promise.all([document.fonts.load('16px GloamMono'), document.fonts.load('bold 16px GloamMono')]).then(() => wasm_bindgen({ module_or_path: wasm }));"
-                echo '</script>'
-              } > scripts.html
-              mkdir -p $out
-              # trunk's page (for development) has a link that builds the wasm; this one has it inline.
-              sed -e '/<link data-trunk/d' -e '/<!-- gloam-scripts -->/{r scripts.html' -e 'd}' \
-                ${./crates/web/index.html} > $out/index.html
-            '';
+              font = {
+                package = pkgs.nerd-fonts.monaspace;
+                name = "MonaspiceArNerdFontMono";
+                ext = "otf";
+              };
+            };
+
         in
         {
           packages = {
