@@ -190,12 +190,14 @@
               type = "app";
               program = "${gloam-play}/bin/gloam-play";
             };
-            # The game in a browser, at http://localhost:8000.
+            # The game in a browser: `nix run .#gloam-web [-- PORT]` (default 8000), on this
+            # machine only. (busybox's httpd: a few hundred KB, no interpreter.)
             gloam-web = {
               type = "app";
               program = toString (pkgs.writeShellScript "gloam-web" ''
-                echo "Gloam: http://localhost:8000"
-                exec ${pkgs.python3}/bin/python3 -m http.server 8000 --directory ${gloam-web}
+                port="''${1:-''${PORT:-8000}}"
+                echo "Gloam: http://localhost:$port"
+                exec ${pkgs.busybox}/bin/busybox httpd -f -p "127.0.0.1:$port" -h ${gloam-web}
               '');
             };
           };
