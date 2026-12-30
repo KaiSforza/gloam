@@ -6,6 +6,7 @@ Takes OUT_PREFIX-0.png on load and one more after each key (a Playwright key nam
 Enter or ArrowDown). Run it with Playwright and a browser from nix: see docs/web.md.
 """
 
+import os
 import sys
 from playwright.sync_api import sync_playwright
 
@@ -21,6 +22,6 @@ with sync_playwright() as p:
     page.screenshot(path=f"{prefix}-0.png")
     for i, key in enumerate(keys, 1):
         page.keyboard.press(key)
-        page.wait_for_timeout(700)
+        page.wait_for_timeout(int(os.environ.get("WEBSHOT_WAIT", "700")))
         page.screenshot(path=f"{prefix}-{i}.png")
     browser.close()

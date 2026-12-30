@@ -4,6 +4,7 @@
 //! the page does.
 
 use gloam_core::seed::Seed;
+use gloam_tui::anim::AnimSpeed;
 use gloam_tui::app::App;
 use gloam_tui::input::{
     Event, KeyCode as Key, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
@@ -88,7 +89,11 @@ fn mouse(event: WebMouse) -> Option<Event> {
 }
 
 fn main() -> io::Result<()> {
-    let app = Rc::new(RefCell::new(App::main_menu(Seed::random())));
+    let mut game = App::main_menu(Seed::random());
+    // The app starts with animation off (which is what tests want); the terminal's own main
+    // turns it on, and so must this.
+    game.set_anim_speed(AnimSpeed::Normal);
+    let app = Rc::new(RefCell::new(game));
     let mut terminal = Terminal::new(DomBackend::new_by_id("term")?)?;
     terminal.on_key_event({
         let app = app.clone();
