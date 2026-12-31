@@ -8,7 +8,7 @@ use gloam_middle::storage::StorageError;
 pub struct WebKv(web_sys::Storage);
 
 fn failed(e: wasm_bindgen::JsValue) -> StorageError {
-    // A full or forbidden storage throws; the message is only for the console.
+    // A full or forbidden storage throws; the text reaches the player as a notice line.
     StorageError(format!("localStorage: {e:?}"))
 }
 
@@ -63,8 +63,13 @@ impl Saves {
         }
     }
 
+    /// Let `dt_ms` of time pass: a save that failed is tried again every few seconds.
+    pub fn tick(&mut self, dt_ms: u64) {
+        self.kept.tick(dt_ms);
+    }
+
     /// Do what the app asked to have kept since last time. A failure never interrupts the
-    /// game: the next save tries again.
+    /// game: it is tried again later and shown in the notice line.
     pub fn flush(&mut self, app: &mut App) {
         keep_session(
             &mut app.session,

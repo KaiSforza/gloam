@@ -359,7 +359,9 @@ fn the_memory_storage_keeps_a_finished_runs_log() {
 
 use gloam_core::score::{RunRecord, ScoreEntry};
 use gloam_middle::save::{RunLog, RunSummary};
-use gloam_middle::storage::{MAX_PENDING, MAX_TRIES, StorageError, keep_effects, keep_session};
+use gloam_middle::storage::{
+    MAX_PENDING, MAX_TRIES, RENOTICE_MS, RETRY_MS, StorageError, keep_effects, keep_session,
+};
 
 /// A storage that refuses a number of calls of each kind, or all of them.
 #[derive(Default)]
@@ -431,6 +433,7 @@ fn a_failed_record_is_kept_and_stored_on_the_next_call() {
     let first = keep_effects(&mut st, vec![record_effect("3JTR-5BWM")], &mut kept);
     assert_eq!(first.error.as_deref(), Some("disk full"));
     assert_eq!((kept.pending(), st.inner.count().unwrap()), (1, 0));
+    kept.tick(RETRY_MS);
     keep_effects(&mut st, vec![Effect::LoadHistory], &mut kept);
     assert_eq!((kept.pending(), st.inner.count().unwrap()), (0, 1));
 }
@@ -448,6 +451,7 @@ fn retried_records_come_before_new_ones_and_keep_their_order() {
         &mut kept,
     );
     assert_eq!(kept.pending(), 2);
+    kept.tick(RETRY_MS);
     keep_effects(&mut st, vec![record_effect("AAAA-2222")], &mut kept);
     let seeds: Vec<String> = st
         .inner
@@ -490,23 +494,105 @@ fn the_pending_list_is_capped_and_the_overflow_is_said() {
 }
 
 #[test]
-fn a_record_that_never_succeeds_is_given_up_after_max_tries() {
+fn a_record_that_never_succeeds_is_given_up_after_max_tries_of_the_timer() {
     let mut st = Flaky {
         fail_record: u32::MAX,
         ..Flaky::default()
     };
     let mut kept = Kept::default();
     let mut said = Vec::new();
-    for n in 0..MAX_TRIES {
-        let effect = if n == 0 {
-            record_effect("3JTR-5BWM")
-        } else {
-            Effect::LoadHistory
-        };
-        said.extend(keep_effects(&mut st, vec![effect], &mut kept).error);
+    said.extend(keep_effects(&mut st, vec![record_effect("3JTR-5BWM")], &mut kept).error);
+    for _ in 0..=MAX_TRIES {
+        kept.tick(RETRY_MS);
+        said.extend(keep_effects(&mut st, Vec::new(), &mut kept).error);
     }
-    assert_eq!(kept.pending(), 0);
+    assert_eq!((kept.pending(), kept.lost()), (0, 1));
     assert!(said.iter().any(|e| e.contains("given up")), "{said:?}");
+}
+
+#[test]
+fn input_events_do_not_spend_the_tries() {
+    let mut st = Flaky {
+        fail_record: u32::MAX,
+        ..Flaky::default()
+    };
+    let mut kept = Kept::default();
+    keep_effects(&mut st, vec![record_effect("3JTR-5BWM")], &mut kept);
+    let mut s = on_the_map();
+    for _ in 0..50 {
+        s.queue_save();
+        keep_effects(&mut st, s.take_effects(), &mut kept);
+        s.run.gold += 1;
+    }
+    assert_eq!((kept.pending(), kept.lost(), st.record_calls), (1, 0, 1));
+}
+
+#[test]
+fn the_timer_retries_with_no_effects_at_all() {
+    let mut st = Flaky {
+        fail_record: 1,
+        ..Flaky::default()
+    };
+    let mut kept = Kept::default();
+    keep_effects(&mut st, vec![record_effect("3JTR-5BWM")], &mut kept);
+    kept.tick(RETRY_MS - 1);
+    keep_effects(&mut st, Vec::new(), &mut kept);
+    assert_eq!(kept.pending(), 1, "not yet");
+    kept.tick(1);
+    keep_effects(&mut st, Vec::new(), &mut kept);
+    assert_eq!((kept.pending(), st.inner.count().unwrap()), (0, 1));
+    assert!(kept.report().is_empty());
+}
+
+#[test]
+fn retrying_now_does_not_wait_for_the_timer() {
+    let mut st = Flaky {
+        fail_record: 1,
+        ..Flaky::default()
+    };
+    let mut kept = Kept::default();
+    keep_effects(&mut st, vec![record_effect("3JTR-5BWM")], &mut kept);
+    kept.retry_now();
+    keep_effects(&mut st, Vec::new(), &mut kept);
+    assert_eq!(st.inner.count().unwrap(), 1);
+}
+
+#[test]
+fn the_exit_report_counts_pending_lost_and_the_last_failure() {
+    let mut st = Flaky {
+        fail_record: u32::MAX,
+        ..Flaky::default()
+    };
+    let mut kept = Kept::default();
+    assert!(kept.report().is_empty());
+    let effects = (0..MAX_PENDING + 2)
+        .map(|n| record_effect(&format!("3JTR-{n:04}")))
+        .collect();
+    keep_effects(&mut st, effects, &mut kept);
+    let report = kept.report();
+    assert_eq!(kept.lost(), 2);
+    assert!(
+        report[0].starts_with("2 finished run(s) were lost"),
+        "{report:?}"
+    );
+    assert!(
+        report[1].starts_with("20 finished run(s) could not be saved"),
+        "{report:?}"
+    );
+    assert!(report[2].contains("disk full"), "{report:?}");
+}
+
+#[test]
+fn a_failed_last_save_is_in_the_exit_report() {
+    let mut st = Flaky {
+        fail_save: 1,
+        ..Flaky::default()
+    };
+    let mut kept = Kept::default();
+    let mut s = on_the_map();
+    s.queue_save();
+    keep_effects(&mut st, s.take_effects(), &mut kept);
+    assert!(kept.report().iter().any(|l| l.contains("disk full")));
 }
 
 #[test]
@@ -538,6 +624,7 @@ fn a_failed_clear_is_tried_again() {
     let mut kept = Kept::default();
     keep_effects(&mut st, vec![Effect::ClearRun], &mut kept);
     assert!(st.inner.load_run().unwrap().is_some());
+    kept.tick(RETRY_MS);
     keep_effects(&mut st, vec![Effect::LoadHistory], &mut kept);
     assert!(st.inner.load_run().unwrap().is_none());
 }
@@ -638,4 +725,34 @@ fn keeping_a_session_sets_the_history_and_the_notice() {
     s.history_wanted = true;
     keep_session(&mut s, None, &mut kept);
     assert!(!s.history_wanted && s.history.rows.is_empty() && s.notice.is_none());
+}
+
+#[test]
+fn a_failure_that_goes_on_is_shown_again_once_the_notice_is_gone() {
+    let mut s = on_the_map();
+    let mut st = Flaky {
+        fail_runs: u32::MAX,
+        ..Flaky::default()
+    };
+    let mut kept = Kept::default();
+    s.history_wanted = true;
+    keep_session(&mut s, Some(&mut st), &mut kept);
+    assert!(s.notice.is_some());
+    // The player dismisses it; the same failure is not put up again at once,
+    s.notice = None;
+    s.history_wanted = true;
+    keep_session(&mut s, Some(&mut st), &mut kept);
+    assert!(s.notice.is_none());
+    // nor while a notice is up,
+    kept.tick(RENOTICE_MS);
+    s.notice = Some("something else".into());
+    keep_session(&mut s, Some(&mut st), &mut kept);
+    assert_eq!(s.notice.as_deref(), Some("something else"));
+    // but after the quiet time it is, without any new effect.
+    s.notice = None;
+    keep_session(&mut s, Some(&mut st), &mut kept);
+    assert_eq!(s.notice.as_deref(), Some("Storage error: locked"));
+    s.notice = None;
+    keep_session(&mut s, Some(&mut st), &mut kept);
+    assert!(s.notice.is_none(), "and then it is quiet again");
 }

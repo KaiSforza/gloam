@@ -85,8 +85,12 @@ takes it:
   list), then `SaveRun` or `ClearRun`, then `LoadHistory`.
 - `trait Storage` (`middle/src/storage.rs`) is what a store offers: `record`,
   `save_run`, `load_run`, `clear_run`, `best`, `runs`, `count`.
-- `run_effects(&mut dyn Storage, effects)` carries them out. `MemoryStorage` is the
-  store for tests and scripts; `gloam_store::Store` (SQLite) is the real one.
+- `keep_session(session, storage, &mut Kept)` carries them out (`keep_effects` for a bare
+  list): a failed finished run is held (at most 20, 60 timed retries) and tried again every
+  3 s of the time the front end reports with `Kept::tick`; a failure shows once in the red
+  notice line and again after 30 s if it goes on; `Kept::report` says at exit what was not
+  kept. `MemoryStorage` is the store for tests and scripts; `gloam_store::Store` (SQLite) is
+  the real one.
 - `SavedRun`, `RunSummary` and `SAVE_VERSION` (`middle/src/save.rs`) are the save
   format. Old saves must keep loading: change them with care.
 

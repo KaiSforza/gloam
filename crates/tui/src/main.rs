@@ -93,7 +93,11 @@ fn run(
             keep_session(&mut app.session, store.as_mut().map(|s| s as _), kept);
         }
         let now = Instant::now();
-        app.tick(now.duration_since(last).as_millis() as u64);
+        let dt = now.duration_since(last).as_millis() as u64;
+        app.tick(dt);
+        // Time passing is what retries a failed save, even with no input.
+        kept.tick(dt);
+        keep_session(&mut app.session, store.as_mut().map(|s| s as _), kept);
         last = now;
     }
     Ok(())
@@ -226,6 +230,8 @@ fn main() -> ExitCode {
     app.session.on_exit();
     // The time played is kept even if nothing else changed.
     kept.forget();
+    // What failed is tried once more, whatever the time.
+    kept.retry_now();
     keep_session(&mut app.session, store.as_mut().map(|s| s as _), &mut kept);
     if app.session.run_started {
         println!("Seed: {}", app.session.run.seed);
@@ -233,11 +239,10 @@ fn main() -> ExitCode {
     if let Some(w) = warning {
         eprintln!("warning: {w}");
     }
-    if kept.pending() > 0 {
-        eprintln!(
-            "warning: {} finished run(s) could not be saved.",
-            kept.pending()
-        );
+    // The screen is gone: what could not be kept is said here, and the exit status is not
+    // changed by it.
+    for line in kept.report() {
+        eprintln!("warning: {line}");
     }
     match result {
         Ok(()) => ExitCode::SUCCESS,

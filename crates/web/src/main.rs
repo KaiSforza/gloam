@@ -193,7 +193,9 @@ where
         let dt = (now - last.replace(now)).max(0.0) as u64;
         let mut app = app.borrow_mut();
         app.tick(dt);
-        saves.borrow_mut().flush(&mut app);
+        let mut saves = saves.borrow_mut();
+        saves.tick(dt);
+        saves.flush(&mut app);
         size.set((frame.area().width, frame.area().height));
         view::draw(&mut app, frame);
         use_covered_glyphs(frame.buffer_mut());
