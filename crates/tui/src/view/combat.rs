@@ -175,7 +175,7 @@ fn draw_stage(
                 block: anim.block(who, c.enemies[i].block),
                 statuses: anim.statuses(who, &c.enemies[i].statuses),
                 intent,
-                intent_hidden: anim.intents_hidden(),
+                intent_hidden: anim.intent_hidden(i),
                 flash: anim.flash(who),
                 targeted,
                 preview: ui.target_preview(i),
@@ -609,7 +609,7 @@ struct EnemyView<'a> {
     /// Its statuses as the animation has got to them.
     statuses: Statuses,
     intent: EnemyMove,
-    /// The enemies are taking their turn: show no intent until yours begins.
+    /// It has acted this turn: show no intent until yours begins.
     intent_hidden: bool,
     flash: Option<Color>,
     targeted: bool,

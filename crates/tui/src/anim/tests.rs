@@ -678,7 +678,7 @@ fn intents_change_when_the_enemy_has_acted() {
     );
 }
 
-fn enemy_turn() -> [Event; 4] {
+fn enemy_turn() -> [Event; 7] {
     [
         Event::EnemyActed {
             enemy: 0,
@@ -688,25 +688,74 @@ fn enemy_turn() -> [Event; 4] {
             enemy: 0,
             mv: gloam_core::enemy::mire_leech::LATCH,
         },
+        Event::EnemyActed {
+            enemy: 1,
+            mv: gloam_core::enemy::spore_cluster::BURST,
+        },
+        Event::EnemyIntent {
+            enemy: 1,
+            mv: gloam_core::enemy::spore_cluster::PUFF,
+        },
         Event::TurnStarted { turn: 2 },
         Event::EnergyChanged { energy: 3 },
+        Event::Shuffled,
     ]
 }
 
+/// When each enemy's intent hides and when they all come back.
+fn hide_times(a: &Anim) -> (Ms, Ms, Ms) {
+    let from = |who| {
+        a.intents_hidden
+            .iter()
+            .find(|w| w.0 == who)
+            .map(|w| w.1)
+            .unwrap()
+    };
+    let back = a.intents_hidden.iter().map(|w| w.2).max().unwrap();
+    (from(0), from(1), back)
+}
+
 #[test]
-fn intents_are_hidden_from_end_turn_until_the_next_turn_starts() {
+fn an_intent_hides_only_once_its_enemy_has_acted_until_the_next_turn_starts() {
     let mut a = live(AnimSpeed::Normal);
     let an = anchors();
-    assert!(!a.intents_hidden());
+    assert!(!a.intent_hidden(0) && !a.intent_hidden(1));
     a.schedule_combat(&enemy_turn(), &ctx(&an, &[], &[]));
-    assert!(a.intents_hidden(), "from the moment the turn ends");
-    a.tick(100, &an);
-    assert!(a.intents_hidden(), "chosen already, but not shown yet");
-    let (_, to) = a.intents_hidden[0];
-    a.tick(to - a.now(), &an);
-    assert!(!a.intents_hidden(), "the new turn has begun");
+    let (first, second, back) = hide_times(&a);
+    assert!(first < second && second < back);
+    // End Turn pressed: the second is still there, and so is the first until it acts.
+    assert!(!a.intent_hidden(1));
+    a.tick(first, &an);
+    assert!(a.intent_hidden(0), "it has acted");
+    assert!(!a.intent_hidden(1), "the other has not yet");
+    a.tick(second - first, &an);
+    assert!(a.intent_hidden(0) && a.intent_hidden(1), "both have acted");
+    a.tick(back - second, &an);
+    assert!(
+        !a.intent_hidden(0) && !a.intent_hidden(1),
+        "the new turn has begun"
+    );
+}
+
+#[test]
+fn a_skipped_enemy_phase_shows_every_intent() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    a.schedule_combat(&enemy_turn(), &ctx(&an, &[], &[]));
+    a.tick(hide_times(&a).1, &an);
+    assert!(a.intent_hidden(1));
     a.finish_all();
-    assert!(!a.intents_hidden());
+    assert!(!a.intent_hidden(0) && !a.intent_hidden(1));
+}
+
+#[test]
+fn an_enemy_that_does_not_act_keeps_its_intent() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    a.schedule_combat(&enemy_turn()[..1], &ctx(&an, &[], &[]));
+    a.tick(100, &an);
+    assert!(a.intent_hidden(0));
+    assert!(!a.intent_hidden(1), "it never acted");
 }
 
 #[test]
@@ -714,7 +763,8 @@ fn intents_are_never_hidden_with_animations_off() {
     let mut a = live(AnimSpeed::Off);
     let an = anchors();
     a.schedule_combat(&enemy_turn(), &ctx(&an, &[], &[]));
-    assert!(!a.intents_hidden());
+    a.tick(1000, &an);
+    assert!(!a.intent_hidden(0) && !a.intent_hidden(1));
 }
 
 #[test]
@@ -722,7 +772,7 @@ fn a_turn_with_no_enemy_phase_hides_nothing() {
     let mut a = live(AnimSpeed::Normal);
     let an = anchors();
     a.schedule_combat(&[Event::TurnStarted { turn: 2 }], &ctx(&an, &[], &[]));
-    assert!(!a.intents_hidden());
+    assert!(!a.intent_hidden(0));
 }
 
 #[test]

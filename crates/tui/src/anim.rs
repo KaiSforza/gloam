@@ -591,9 +591,9 @@ pub struct Anim {
     energy: Vec<Tween>,
     last_energy: Option<f32>,
     intents: HashMap<usize, Vec<IntentStep>>,
-    /// When no intent is shown: from the moment you end your turn until the next one
-    /// begins, so a fresh intent does not appear as an enemy is still acting.
-    intents_hidden: Vec<(Ms, Ms)>,
+    /// When an enemy's intent is not shown: from the moment it acts until your next turn
+    /// begins, so a fresh intent does not appear right after it attacked. (Enemy, from, to.)
+    intents_hidden: Vec<(usize, Ms, Ms)>,
     slots: HashMap<usize, Vec<SlotStep>>,
     /// Smoothed x of each hand card, so the rest slide when one leaves.
     hand_x: HashMap<u32, f32>,
@@ -876,11 +876,8 @@ impl Anim {
         let mut t = self.now.max(self.cursor);
         let mut exhausted_by_play: HashSet<u32> = HashSet::new();
         let mut enemy_acted = false;
-        // The enemies' phase: no intents until the next turn starts.
-        let mut hide_from = events
-            .iter()
-            .any(|e| matches!(e, Event::EnemyActed { .. } | Event::EnemyIntent { .. }))
-            .then_some(t);
+        // Enemies that have acted and so show no intent until the next turn starts.
+        let mut hide_from: HashMap<usize, Ms> = HashMap::new();
         let anchors = ctx.anchors;
         // What is shown in the middle of the screen before it goes: the cards made in this
         // batch (except by a played card, which put them straight in the hand) and the
@@ -921,8 +918,8 @@ impl Anim {
         for (i, ev) in events.iter().enumerate() {
             match ev {
                 Event::TurnStarted { turn } => {
-                    if let Some(from) = hide_from.take() {
-                        self.intents_hidden.push((from, t));
+                    for (enemy, from) in hide_from.drain() {
+                        self.intents_hidden.push((enemy, from, t));
                     }
                     if *turn == 1 {
                         // A new fight starts with nothing.
@@ -1359,6 +1356,7 @@ impl Anim {
                         t += self.s(ENEMY_GAP_MS);
                     }
                     enemy_acted = true;
+                    hide_from.entry(*enemy).or_insert(t);
                     let who = Combatant::Enemy(*enemy);
                     // An enemy's Block is gone when its own turn comes round.
                     self.block_to(who, 0.0, t, 250);
@@ -1551,8 +1549,8 @@ impl Anim {
             }
         }
         // No new turn followed (the fight ended): they stay hidden to the end.
-        if let Some(from) = hide_from {
-            self.intents_hidden.push((from, t.max(from + 1)));
+        for (enemy, from) in hide_from {
+            self.intents_hidden.push((enemy, from, t.max(from + 1)));
         }
         // Whatever else changed quietly ends up where it really is.
         self.block_to(Combatant::Player, ctx.player_block as f32, t, 250);
@@ -1695,14 +1693,14 @@ impl Anim {
         }
     }
 
-    /// No enemy shows its intent right now: you have ended your turn and the next one has
-    /// not begun. Never with animations off (the new turn is simply there).
-    pub fn intents_hidden(&self) -> bool {
+    /// This enemy shows no intent right now: it has acted and your next turn has not begun.
+    /// Never with animations off (the new turn is simply there).
+    pub fn intent_hidden(&self, enemy: usize) -> bool {
         self.enabled()
             && self
                 .intents_hidden
                 .iter()
-                .any(|&(from, to)| from <= self.now && self.now < to)
+                .any(|&(e, from, to)| e == enemy && from <= self.now && self.now < to)
     }
 
     pub fn slot(&self, enemy: usize) -> SlotView {
