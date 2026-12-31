@@ -181,6 +181,14 @@ fn a_log_takes_a_small_fraction_of_its_json() {
 }
 
 #[test]
+fn a_huge_count_with_a_short_body_is_refused_quickly() {
+    // No names, then an entry count of 2^49 with nothing after it.
+    let mut bytes = vec![CODEC_VERSION, 0];
+    bytes.extend([0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x01]);
+    assert!(decode(&bytes).is_err());
+}
+
+#[test]
 fn bytes_that_are_not_a_log_are_refused_without_a_panic() {
     let log = every_kind();
     let raw = encode(&log);

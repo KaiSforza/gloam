@@ -34,6 +34,10 @@ const PACKED_DEFLATED: u8 = 0xA1;
 const MAX_INFLATED: usize = 8 << 20;
 /// Deflate effort: the log is small, so a good level is cheap.
 const LEVEL: u8 = 6;
+/// The most entries the decoder reserves room for before it has read them.
+const MAX_UP_FRONT: usize = 1024;
+/// The largest target code: an act has five bits for it (0 is none).
+const MAX_TARGET: u8 = 31;
 
 /// Why bytes are not a log.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -157,7 +161,8 @@ impl Writer {
 
     /// 0 for none, else one more than the enemy.
     fn target(t: Option<usize>) -> u8 {
-        t.map_or(0, |e| (e as u8).saturating_add(1).min(31))
+        debug_assert!(t.is_none_or(|e| e < MAX_TARGET as usize));
+        t.map_or(0, |e| (e as u8).saturating_add(1).min(MAX_TARGET))
     }
 
     fn act(&mut self, act: &Act) {
@@ -476,7 +481,7 @@ pub fn decode(bytes: &[u8]) -> Result<Vec<LogEntry>, CodecError> {
         );
     }
     let n = r.count(1)?;
-    let mut log = Vec::with_capacity(n);
+    let mut log = Vec::with_capacity(n.min(MAX_UP_FRONT).min(rest.len() - r.at));
     for _ in 0..n {
         log.push(r.entry()?);
     }
