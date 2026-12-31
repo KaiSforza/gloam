@@ -1,28 +1,17 @@
-"""Check that the browser build keeps its saves in localStorage.
+"""Browser test: saves in localStorage.
 
-    python3 scripts/webpersist.py URL OUT_PREFIX [KEY ...]
+    GLOAM_SITE=$(nix build .#gloam-web --print-out-paths) python3 -I scripts/webpersist.py
 
-Opens URL (with ?dom, so the page has text to read), plays KEY ... (Playwright key names; by
-default Enter, to get from the menu onto the map), reloads the page and reports what
-localStorage holds and whether the main menu now offers Continue. Screenshots go to
-OUT_PREFIX-*.png. Exits 1 if the run in progress did not come back.
-
-Env: GLOAM_CHROMIUM (browser executable, default: Playwright's own), WEBSHOT_WAIT (ms per key).
-Run it with Playwright from nix: see docs/web.md.
+(or through `browser_tests.py persist`; see docs/web.md). Plays into a run, reloads the page
+(the main menu must offer Continue), plays on until the run ends, reloads again and opens the
+run history, which must show the run. Screenshots of failures go to $GLOAM_ARTIFACTS.
 """
 
 import os
 import sys
-from playwright.sync_api import sync_playwright
 
-url, prefix, *keys = sys.argv[1:]
-keys = keys or ["Enter"] * 3
-wait = int(os.environ.get("WEBSHOT_WAIT", "700"))
-args = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
-
-
-def text(page):
-    return page.evaluate("() => document.getElementById('term').innerText")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from browser_ctx import run_one  # noqa: E402
 
 
 def kept(page):
@@ -32,60 +21,59 @@ def kept(page):
     )
 
 
-with sync_playwright() as p:
-    custom = os.environ.get("GLOAM_CHROMIUM") or None
-    browser = p.chromium.launch(
-        # A system browser in a sandboxed shell can't set up its own sandbox.
-        # (The ?dom page needs no GL, and a system browser may hang on the GL flags.)
-        args=["--no-sandbox"] if custom else args,
-        executable_path=custom,
-        timeout=30000,
-    )
-    print("browser:", browser.version)
-    page = browser.new_page(viewport={"width": 1500, "height": 900})
-    page.on("pageerror", lambda e: print("error:", e))
-    page.on("console", lambda m: print("console:", m.text))
-    page.goto(url + "?dom", wait_until="domcontentloaded", timeout=30000)
-    page.wait_for_timeout(2500)
-    page.evaluate("() => localStorage.clear()")
-    page.reload()
-    page.wait_for_timeout(2500)
-    print("fresh menu offers Continue:", "Continue" in text(page))
-    page.screenshot(path=f"{prefix}-0-fresh.png")
-    for i, key in enumerate(keys, 1):
-        page.keyboard.press(key)
-        page.wait_for_timeout(wait)
-        page.screenshot(path=f"{prefix}-1-key{i}.png")
-    print("after play, localStorage:", kept(page))
-    page.reload()
-    page.wait_for_timeout(2500)
-    page.screenshot(path=f"{prefix}-2-reloaded.png")
-    after = kept(page)
-    continues = "Continue" in text(page)
-    print("after reload, localStorage:", after)
-    print("reloaded menu offers Continue:", continues)
-    ok = continues and after["run"] > 0
+def reload(ctx, page):
+    page.reload(wait_until="domcontentloaded")
+    ctx.wait_game(page)
 
-    # Second half: play on until the run ends (Enter takes the first choice, `e` ends the
-    # turn, so a fight is eventually lost), then reload and read the run history.
+
+def test_persist(ctx):
+    page = ctx.page()
+    ctx.open(page)
+    ctx.check("a fresh menu does not offer Continue", "Continue" not in ctx.text(page))
+    ctx.check("nothing is kept yet", kept(page) == {"run": 0, "history": 0})
+
+    # Enter through the menu onto the map: a run is in progress.
+    for _ in range(3):
+        ctx.press(page, "Enter")
+    try:
+        page.wait_for_function("() => (localStorage.getItem('gloam.run') || '').length > 0")
+    except Exception:
+        pass
+    saved = kept(page)
+    ctx.require("the run in progress is written to localStorage", saved["run"] > 0, str(saved))
+
+    reload(ctx, page)
+    ctx.screenshot(page, "reloaded")
+    ctx.check("the reloaded menu offers Continue", "Continue" in ctx.text(page))
+    ctx.check("the run is still kept", kept(page)["run"] > 0)
+
+    # Play on until the run ends (Enter takes the first choice, `e` ends the turn, so a
+    # fight is eventually lost).
     page.keyboard.press("Enter")  # Continue run
-    page.wait_for_timeout(wait)
-    for i in range(400):
+    for i in range(500):
         page.keyboard.press("e" if i % 3 else "Enter")
-        page.wait_for_timeout(60)
-        if i % 10 == 9 and kept(page)["history"] > 0:
-            break
-    page.screenshot(path=f"{prefix}-3-ended.png")
+        if i % 10 == 9:
+            if kept(page)["history"] > 0:
+                break
+            page.wait_for_timeout(50)
     ended = kept(page)
-    print("after the run ended, localStorage:", ended)
-    page.reload()
-    page.wait_for_timeout(2500)
+    ctx.screenshot(page, "ended")
+    ctx.require("the finished run is written to the history", ended["history"] > 0, str(ended))
+    ctx.check("the saved run is cleared when it ends", ended["run"] == 0, str(ended))
+
+    reload(ctx, page)
+    ctx.check("the menu has no Continue after the run ended", "Continue" not in ctx.text(page))
+    ctx.check("the best runs list shows the run", "Best runs" in ctx.text(page))
     for key in ["ArrowDown"] * 3 + ["Enter"]:  # Run history is the 4th entry (no Continue)
-        page.keyboard.press(key)
-        page.wait_for_timeout(200)
-    page.wait_for_timeout(wait)
-    page.screenshot(path=f"{prefix}-4-history.png")
-    shown = text(page)
-    print("history screen:", " | ".join(l for l in shown.splitlines() if l.strip())[:300])
-    browser.close()
-    sys.exit(0 if ok and ended["history"] > 0 else 1)
+        ctx.press(page, key)
+    ctx.wait_text(page, "Run history")
+    page.wait_for_function(
+        "() => document.getElementById('term').innerText.includes('kept in all')"
+    )
+    ctx.screenshot(page, "history")
+    ctx.check("the run history shows the run", "1 of 1" in ctx.text(page), ctx.text(page)[:80])
+    ctx.no_errors()
+
+
+if __name__ == "__main__":
+    run_one(test_persist)

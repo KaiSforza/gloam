@@ -33,13 +33,9 @@ progress keeps its log as JSON, as before.
 They belong to one browser and one origin: `file://` pages and `http://localhost:8000` are
 separate origins with separate saves, and clearing the site's data clears them. Without
 `localStorage` (blocked by the browser) the game still runs, but keeps nothing. A save from
-another save version, or damaged text, is ignored. `scripts/webpersist.py` checks it in a
-browser: it plays into a run, reloads (Continue must be offered), plays until the run ends,
-reloads again and opens the run history. Serve the build first (`nix run .#gloam-web -- 8199`),
-then run it with a Python that has Playwright and a Playwright browser, such as
-`nixpkgs#python3Packages.playwright` and `nixpkgs#playwright-driver.browsers`
-(`PLAYWRIGHT_BROWSERS_PATH` set to the latter):
-`python3 scripts/webpersist.py http://localhost:8199/ /tmp/persist`.
+another save version, or damaged text, is ignored. The `persist` browser test (see
+[Testing](#testing)) plays into a run, reloads (Continue must be offered), plays until the run
+ends, reloads again and opens the run history.
 
 ## Keys and the wheel
 
@@ -56,8 +52,8 @@ Ratzilla has no wheel events, so `crates/web/src/wheel.rs` listens itself and gi
 `ScrollUp`/`ScrollDown` (and left and right) at the cell under the pointer, worked out from
 `#term`'s box and the grid's size. A mouse wheel notch (100 px) is one tick; the small steps
 of a trackpad add up to one tick per 100 px, and one event gives at most five ticks. The
-game's lists, menus and viewers take the wheel as they take Up and Down. `scripts/webkeys.py`
-checks the keys and the wheel in a browser (run it like `webpersist.py`).
+game's lists, menus and viewers take the wheel as they take Up and Down. The `keys` browser
+test checks the keys and the wheel.
 
 A page cannot close itself, so the browser build has no Quit: `App::set_can_quit(false)` takes
 it off the title, the options and the leave dialog (which then offers only Menu or No).
@@ -89,6 +85,71 @@ naersk for `wasm32-unknown-unknown`, then bundles it with `wasm-bindgen`.
 
 To see it in a browser without one: `scripts/webshot.py` opens a page with Playwright, presses
 keys and takes screenshots.
+
+## Testing
+
+The built site is tested in a real browser (Playwright's Chromium) by `scripts/browser_tests.py`.
+Its tests, one line each in the output:
+
+| Test      | What it checks                                                               |
+| --------- | ---------------------------------------------------------------------------- |
+| `smoke`   | the menu is drawn, the font loads, Enter reaches character select            |
+| `dom`     | `?dom` draws with the DOM, no canvas                                         |
+| `webgl`   | the canvas has WebGL2 (software GL) and draws, no fallback                   |
+| `pwa`     | manifest and icons are served, the service worker registers over http        |
+| `keys`    | Tab keeps the focus; the game's keys and the wheel are the game's; F5 is not |
+| `persist` | a run in progress and the run history survive a reload                       |
+
+The script serves the site directory from a small server of its own on `127.0.0.1` (the service
+worker and `localStorage` need an http origin), so it needs nothing running. Screenshots of
+failing tests go to `$GLOAM_ARTIFACTS` (a temporary directory if unset). Waits are for a
+condition, never a fixed time. All of it takes about a minute.
+
+Three ways to run it, all the same script:
+
+```sh
+# 1. cargo test: each test is an ignored test of crates/browser-tests, so a plain
+#    `cargo test` never needs a browser. With nothing set up, it uses `nix run`, which has
+#    python, playwright, the browsers and the site (about 5 s a test, after the first build).
+cargo test -p gloam-browser-tests -- --ignored
+cargo test -p gloam-browser-tests keys -- --ignored
+# With your own python (one that has `playwright`; PLAYWRIGHT_BROWSERS_PATH names the
+# browsers) and site:
+GLOAM_PYTHON=$(which python3) GLOAM_SITE=$(nix build .#gloam-web --print-out-paths) \
+  cargo test -p gloam-browser-tests -- --ignored
+
+# 2. the script, through the flake (a test name or more selects: `-- keys persist`):
+nix run .#gloam-browser-tests
+
+# 3. nix: the same, in the sandbox, as part of the flake's checks (about 30 s):
+nix build .#checks.x86_64-linux.web-browser       # or: nix flake check
+```
+
+The check, `checks.<system>.web-browser` (Linux only), runs the script with the site and with
+Playwright's browsers from nixpkgs. Inside a nix build Chromium cannot make its own sandbox, so
+the check sets `GLOAM_BROWSER_NO_SANDBOX=1`, which makes the script pass `--no-sandbox`; it always
+passes the software GL flags (`--use-angle=swiftshader`), so WebGL needs no GPU. A failure shows
+the script's output in `nix log`, and no screenshot (the build directory is gone): run the
+script locally to get them.
+
+On GitHub Actions the browser tests are one line, since the flake brings everything:
+
+```yaml
+# .github/workflows/check.yml
+name: check
+on: [push, pull_request]
+jobs:
+  flake-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/nix-installer-action@main
+      - uses: DeterminateSystems/magic-nix-cache-action@main
+      - run: nix flake check --print-build-logs
+```
+
+`nix flake check` also builds the game and its other checks (tests and clippy); to run only
+the browser test, use `nix build .#checks.x86_64-linux.web-browser --print-build-logs`.
 
 ## How it fits
 

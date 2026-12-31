@@ -52,6 +52,7 @@
                 ./crates/harness/Cargo.toml
                 ./crates/store/Cargo.toml
                 ./crates/web/Cargo.toml
+                ./crates/browser-tests/Cargo.toml
               ]
             );
           };
@@ -181,11 +182,47 @@
               };
             };
 
+          # The browser tests (scripts/browser_tests.py): Python with Playwright, and the
+          # browsers Playwright expects (the nixpkgs ones, which are patched to run on nix).
+          # Chromium cannot make its own sandbox inside a nix build, and with no GPU WebGL is
+          # software GL: both are set by the environment the check gives the script.
+          browserEnv = {
+            python = pkgs.python3.withPackages (p: [ p.playwright ]);
+            browsers = pkgs.playwright-driver.browsers;
+          };
+          # `nix run .#gloam-browser-tests [-- TEST ...]`, against the site this flake builds
+          # (or GLOAM_SITE). What `cargo test -- --ignored` runs when it has no browser of
+          # its own.
+          gloam-browser-tests = pkgs.writeShellScriptBin "gloam-browser-tests" ''
+            export PLAYWRIGHT_BROWSERS_PATH=${browserEnv.browsers}
+            export PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=true
+            export GLOAM_SITE="''${GLOAM_SITE:-${gloam-web}}"
+            exec ${browserEnv.python}/bin/python3 -I ${./scripts}/browser_tests.py "$@"
+          '';
+          # The same, as a check: nothing leaves the sandbox (the server is on loopback).
+          web-browser = pkgs.runCommand "gloam-web-browser-test"
+            {
+              nativeBuildInputs = [ browserEnv.python ];
+              PLAYWRIGHT_BROWSERS_PATH = browserEnv.browsers;
+              PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "true";
+              GLOAM_SITE = gloam-web;
+              GLOAM_BROWSER_NO_SANDBOX = "1";
+              FONTCONFIG_FILE = pkgs.makeFontsConf { fontDirectories = [ ]; };
+            }
+            ''
+              export HOME=$TMPDIR
+              export GLOAM_ARTIFACTS=$TMPDIR/artifacts
+              python3 -I ${./scripts}/browser_tests.py
+              mkdir -p $out
+            '';
+
         in
         {
           packages = {
             inherit gloam gloam-play gloam-web;
             default = gloam;
+          } // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+            inherit gloam-browser-tests;
           };
 
           apps = {
@@ -230,6 +267,10 @@
               inherit src;
               mode = "clippy";
             };
+          } // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+            # The site in a real browser (scripts/browser_tests.py): `nix flake check`, or
+            # `nix build .#checks.<system>.web-browser`.
+            inherit web-browser;
           };
 
           # The shell everything is built in. The GUI and browser shells below override it, so

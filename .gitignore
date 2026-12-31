@@ -13,3 +13,5 @@ export-emails-test/
 gloam.db
 .cargo-home/
 /docs/balance/
+__pycache__/
+*.pyc

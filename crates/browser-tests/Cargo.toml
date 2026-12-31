@@ -1,0 +1,10 @@
+[package]
+name = "gloam-browser-tests"
+version.workspace = true
+edition.workspace = true
+publish = false
+description = "The browser tests (scripts/browser_tests.py) as ignored cargo tests; see docs/web.md"
+
+# Tests only: no dependency on the game or on wasm, so `cargo test --workspace` builds it
+# anywhere and never starts a browser unless asked (`--ignored`).
+[dependencies]
