@@ -180,6 +180,42 @@ where
         let mut app = app.borrow_mut();
         app.tick(dt);
         view::draw(&mut app, frame);
+        use_covered_glyphs(frame.buffer_mut());
     });
     Ok(())
+}
+
+/// The edge of a solid button, as the terminal draws it, is made of glyphs from Unicode's
+/// "Symbols for Legacy Computing" (the quarter circles and the upper quarter bar) that the
+/// page's font lacks: the browser takes each from some other font, with its own width and
+/// height, and the edge comes out ragged. Even the blocks the font does have leave a seam
+/// between cells. So in the browser a button is a plain colored box: its whole edge is
+/// spaces with the button's color as the background.
+fn use_covered_glyphs(buf: &mut ratzilla::ratatui::buffer::Buffer) {
+    const TOP_LEFT: &str = "\u{1FBEE}";
+    const TOP_RIGHT: &str = "\u{1FBED}";
+    let area = buf.area;
+    for y in area.top()..area.bottom().saturating_sub(2) {
+        for x in area.left()..area.right() {
+            if buf[(x, y)].symbol() != TOP_LEFT {
+                continue;
+            }
+            // The matching top right corner, on the same row.
+            let Some(right) = (x + 1..area.right()).find(|&r| buf[(r, y)].symbol() == TOP_RIGHT)
+            else {
+                continue;
+            };
+            let mut fill = |x: u16, y: u16| {
+                let cell = &mut buf[(x, y)];
+                let color = cell.fg;
+                cell.set_symbol(" ").set_bg(color);
+            };
+            (x..=right).for_each(|c| {
+                fill(c, y);
+                fill(c, y + 2);
+            });
+            fill(x, y + 1);
+            fill(right, y + 1);
+        }
+    }
 }
