@@ -106,11 +106,11 @@ impl Keyword {
             Keyword::Thorns => Status::Thorns.explain(),
             Keyword::Energized => Status::Energized.explain(),
             Keyword::Mush => {
-                "The Witch’s mushroom ally. Enemy attacks hit your Block first, then \
-                 Mush’s HP, then yours. He is gone at 0 HP until something grows him again."
+                "The Witch's mushroom ally. Enemy attacks hit your Block first, then \
+                 Mush's HP, then yours. He is gone at 0 HP until something grows him again."
             }
             Keyword::Grow => {
-                "Mush grows: add the stated amount to his current and max HP. If he’s \
+                "Mush grows: add the stated amount to his current and max HP. If he's \
                  absent, he appears with that much current and max HP."
             }
             Keyword::Heal => "Restores HP, never above the maximum.",

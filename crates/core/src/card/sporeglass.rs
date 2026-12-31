@@ -7,7 +7,7 @@ pub struct Sporeglass;
 /// Sporeglass's own effect: Spore equal to half of Mush's HP.
 const SPORE_FROM_MUSH: Custom = Custom {
     name: "sporeglass",
-    text: |_| "Apply ½ his HP as Spore.".to_string(),
+    text: |_| "Apply half his HP as Spore.".to_string(),
     needs_mush: false,
     needs_enemies: true,
     intent: CustomIntent::Nothing,

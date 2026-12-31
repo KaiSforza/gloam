@@ -317,7 +317,7 @@ impl CardDef {
                 let scaled = match hp_multiplier {
                     0 => String::new(),
                     1 => " + his HP".into(),
-                    n => format!(" + {n}× his HP"),
+                    n => format!(" + {n}x his HP"),
                 };
                 let times = if hits == 1 {
                     String::new()
