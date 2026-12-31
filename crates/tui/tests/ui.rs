@@ -6677,6 +6677,8 @@ fn summary(id: i64, seed: &str, won: bool, score: i64) -> gloam_middle::save::Ru
         ],
         relics: vec!["Hollow Lantern".into()],
         log: Default::default(),
+        rules: String::new(),
+        rules_rev: 0,
     }
 }
 

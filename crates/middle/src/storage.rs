@@ -287,7 +287,10 @@ impl Storage for MemoryStorage {
                     .collect(),
                 relics: r.relics.clone(),
                 log: LogBrief::of(&r.log, r.replayable),
+                rules: r.rules.clone(),
+                rules_rev: r.rules_rev,
             })
+            .map(RunSummary::for_this_build)
             .collect())
     }
 
@@ -303,6 +306,8 @@ impl Storage for MemoryStorage {
             .map(|(_, r)| RunLog {
                 character: r.character,
                 entries: r.log.clone(),
+                rules: r.rules.clone(),
+                rules_rev: r.rules_rev,
             }))
     }
 }

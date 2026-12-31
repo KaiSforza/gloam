@@ -198,6 +198,8 @@ fn a_log_is_kept_packed_and_the_old_json_kind_still_reads() {
     let log = RunLog {
         character: gloam_core::character::Character::Keeper,
         entries,
+        rules: String::new(),
+        rules_rev: 0,
     };
     let text = encode_log(&log);
     assert!(text.starts_with("2:Keeper:") && text.is_ascii());
@@ -528,13 +530,57 @@ fn fixture_history() -> Vec<RunSummary> {
             kept: true,
             bytes: 2500,
         },
+        rules: "1.2.3".into(),
+        rules_rev: 1,
     }]
 }
 
 /// What `encode_history` wrote for [`fixture_history`] when the layout was version 1. If
 /// this test fails, the stored layout changed: older stored histories must still read
 /// (give the new field a `#[serde(default)]`), then update the string.
-const STORED_HISTORY: &str = r#"{"version":1,"runs":[{"id":7,"finished_at":1700000000,"seed":"K7QM-X2PA","won":true,"score":1234,"secs":987,"act":3,"rooms":40,"enemies":20,"elites":5,"bosses":3,"hp":33,"max_hp":80,"gold":99,"mode":"Quick","lines":[["Rooms","40 x 10",400]],"deck":[["Strike",true],["Defend",false]],"relics":["Ember Ring"],"log":{"entries":12,"fights":3,"turns":14,"cards_played":50,"top_cards":[["Strike",9]],"replayable":true,"kept":true,"bytes":2500}}]}"#;
+const STORED_HISTORY: &str = r#"{"version":1,"runs":[{"id":7,"finished_at":1700000000,"seed":"K7QM-X2PA","won":true,"score":1234,"secs":987,"act":3,"rooms":40,"enemies":20,"elites":5,"bosses":3,"hp":33,"max_hp":80,"gold":99,"mode":"Quick","lines":[["Rooms","40 x 10",400]],"deck":[["Strike",true],["Defend",false]],"relics":["Ember Ring"],"log":{"entries":12,"fights":3,"turns":14,"cards_played":50,"top_cards":[["Strike",9]],"replayable":true,"kept":true,"bytes":2500},"rules":"1.2.3","rules_rev":1}]}"#;
+
+/// What was stored before the rules stamps existed. It must keep reading, with the stamps
+/// empty and 0 (unknown: an old run, counted as rev 1).
+const UNSTAMPED_HISTORY: &str = r#"{"version":1,"runs":[{"id":7,"finished_at":1700000000,"seed":"K7QM-X2PA","won":true,"score":1234,"secs":987,"act":3,"rooms":40,"enemies":20,"elites":5,"bosses":3,"hp":33,"max_hp":80,"gold":99,"mode":"Quick","lines":[["Rooms","40 x 10",400]],"deck":[["Strike",true],["Defend",false]],"relics":["Ember Ring"],"log":{"entries":12,"fights":3,"turns":14,"cards_played":50,"top_cards":[["Strike",9]],"replayable":true,"kept":true,"bytes":2500}}]}"#;
+
+#[test]
+fn a_history_from_before_the_stamps_reads_with_empty_ones() {
+    let runs = decode_history(UNSTAMPED_HISTORY).unwrap();
+    let mut expected = fixture_history();
+    expected[0].rules = String::new();
+    expected[0].rules_rev = 0;
+    assert_eq!(runs, expected);
+    // Rev 0 counts as rev 1, so what was whole is still replayable.
+    let mut s = JsonStorage::new(Map::default());
+    s.kv.set(HISTORY_KEY, UNSTAMPED_HISTORY).unwrap();
+    assert!(s.runs().unwrap()[0].log.replayable);
+}
+
+#[test]
+fn a_log_of_other_rules_is_not_replayable_and_a_new_record_carries_its_stamps() {
+    let mut s = JsonStorage::new(Map::default());
+    let rec = a_run_with_a_log(2);
+    assert_eq!(rec.rules, gloam_core::RULES_VERSION);
+    assert_eq!(rec.rules_rev, gloam_core::RULES_REV);
+    let id = s.record(&rec).unwrap();
+    let runs = s.runs().unwrap();
+    assert_eq!(runs[0].rules, rec.rules);
+    assert_eq!(runs[0].rules_rev, rec.rules_rev);
+    assert!(runs[0].log.replayable);
+    let log = s.run_log(id).unwrap().unwrap();
+    assert_eq!(
+        (log.rules, log.rules_rev),
+        (rec.rules.clone(), rec.rules_rev)
+    );
+    // The same run stamped with rules this build does not have.
+    let mut other = rec;
+    other.rules_rev += 1;
+    s.record(&other).unwrap();
+    let runs = s.runs().unwrap();
+    assert!(runs[0].log.kept && !runs[0].log.replayable);
+    assert!(runs[1].log.replayable);
+}
 
 #[test]
 fn the_stored_layout_of_the_history_is_pinned() {

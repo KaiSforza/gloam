@@ -21,6 +21,8 @@ fn run(id: i64, seed: &str, won: bool, score: i64, secs: u64) -> RunSummary {
         deck: Vec::new(),
         relics: Vec::new(),
         log: Default::default(),
+        rules: String::new(),
+        rules_rev: 0,
     }
 }
 
@@ -172,6 +174,8 @@ fn a_log_reads_as_lines_with_the_turn_of_each_action() {
     use gloam_core::run::{Act, LogEntry};
     let log = RunLog {
         character: Character::Haunter,
+        rules: String::new(),
+        rules_rev: 0,
         entries: vec![
             LogEntry::Boon(0),
             LogEntry::Node(3),

@@ -18,7 +18,7 @@ use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// The database version this code writes (`PRAGMA user_version`).
-const VERSION: i32 = 4;
+const VERSION: i32 = 5;
 
 use gloam_middle::save::{LogBrief, RunLog, RunSummary, SAVE_VERSION, SavedRun};
 use gloam_middle::storage::{Storage, StorageError};
@@ -53,6 +53,13 @@ CREATE TABLE IF NOT EXISTS run_log (
     top_cards    TEXT    NOT NULL,
     log          TEXT    NOT NULL
 );
+";
+
+/// Added in version 5: the rules a run was recorded under (`gloam_core::RULES_VERSION` and
+/// `RULES_REV`). Older rows say `''` and `0`: unknown, counted as rev 1.
+const RULES_SCHEMA: &str = "
+ALTER TABLE runs ADD COLUMN rules TEXT NOT NULL DEFAULT '';
+ALTER TABLE runs ADD COLUMN rules_rev INTEGER NOT NULL DEFAULT 0;
 ";
 
 fn json<T: serde::Serialize>(v: &T) -> rusqlite::Result<String> {
@@ -309,6 +316,9 @@ impl Store {
             if version < 4 {
                 tx.execute_batch(LOG_SCHEMA)?;
             }
+            if version < 5 {
+                tx.execute_batch(RULES_SCHEMA)?;
+            }
             if version < VERSION {
                 tx.pragma_update(None, "user_version", VERSION)?;
             }
@@ -327,8 +337,8 @@ impl Store {
         // endless mode is gone, so it is always 0.
         tx.execute(
             "INSERT INTO runs (finished_at, seed, won, endless, score, secs, act, rooms,
-                               enemies, elites, bosses, hp, max_hp, gold, mode)
-             VALUES (?1, ?2, ?3, 0, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
+                               enemies, elites, bosses, hp, max_hp, gold, mode, rules, rules_rev)
+             VALUES (?1, ?2, ?3, 0, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)",
             params![
                 now,
                 run.entry.seed,
@@ -344,6 +354,8 @@ impl Store {
                 run.max_hp,
                 run.gold,
                 mode_text(run.mode),
+                run.rules,
+                run.rules_rev,
             ],
         )?;
         let id = tx.last_insert_rowid();
@@ -502,7 +514,7 @@ impl Store {
     pub fn runs(&self) -> rusqlite::Result<Vec<RunSummary>> {
         let mut stmt = self.db.prepare(
             "SELECT id, finished_at, seed, won, score, secs, act, rooms, enemies,
-                    elites, bosses, hp, max_hp, gold, mode
+                    elites, bosses, hp, max_hp, gold, mode, rules, rules_rev
              FROM runs ORDER BY id DESC",
         )?;
         let mut runs: Vec<RunSummary> = stmt
@@ -527,6 +539,8 @@ impl Store {
                     deck: Vec::new(),
                     relics: Vec::new(),
                     log: LogBrief::default(),
+                    rules: r.get(15)?,
+                    rules_rev: r.get(16)?,
                 })
             })?
             .collect::<rusqlite::Result<_>>()?;
@@ -584,18 +598,19 @@ impl Store {
                 runs[i].log = brief;
             }
         }
-        Ok(runs)
+        Ok(runs.into_iter().map(RunSummary::for_this_build).collect())
     }
 
     /// The whole log of run `id`, if it has one.
     pub fn run_log(&self, id: i64) -> rusqlite::Result<Option<RunLog>> {
         use rusqlite::types::Value;
-        let row: Option<(String, Value)> = self
+        let row: Option<(String, Value, String, u32)> = self
             .db
             .query_row(
-                "SELECT character, log FROM run_log WHERE run_id = ?1",
+                "SELECT l.character, l.log, r.rules, r.rules_rev FROM run_log l
+                 JOIN runs r ON r.id = l.run_id WHERE l.run_id = ?1",
                 [id],
-                |r| Ok((r.get(0)?, r.get(1)?)),
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
             )
             .map(Some)
             .or_else(|e| match e {
@@ -603,7 +618,7 @@ impl Store {
                 e => Err(e),
             })?;
         // A log this version can't read is no log.
-        Ok(row.and_then(|(character, log)| {
+        Ok(row.and_then(|(character, log, rules, rules_rev)| {
             Some(RunLog {
                 character: serde_json::from_str(&character).ok()?,
                 entries: match log {
@@ -611,6 +626,8 @@ impl Store {
                     Value::Text(json) => serde_json::from_str(&json).ok()?,
                     _ => return None,
                 },
+                rules,
+                rules_rev,
             })
         }))
     }

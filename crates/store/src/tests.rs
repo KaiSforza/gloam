@@ -508,6 +508,56 @@ fn a_log_is_stored_packed_and_an_old_json_row_still_reads() {
     assert!(store.run_log(id).unwrap().is_none());
 }
 
+#[test]
+fn a_version_4_database_upgrades_to_5_and_keeps_its_runs_with_unknown_rules() {
+    let dir = std::env::temp_dir().join(format!("gloam-rules-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("v4.db");
+    {
+        let old = Connection::open(&path).unwrap();
+        old.execute_batch(SCHEMA).unwrap();
+        old.execute_batch(SAVED_SCHEMA).unwrap();
+        old.execute_batch(MODE_SCHEMA).unwrap();
+        old.execute_batch(LOG_SCHEMA).unwrap();
+        old.execute(
+            "INSERT INTO runs (finished_at, seed, won, endless, score, secs, act, rooms, enemies,
+                               elites, bosses, hp, max_hp, gold)
+             VALUES (1, 'K7QM-X2PA', 0, 0, 10, 20, 1, 2, 0, 0, 0, 5, 70, 9)",
+            [],
+        )
+        .unwrap();
+        old.pragma_update(None, "user_version", 4).unwrap();
+    }
+    let mut store = Store::open(&path).unwrap();
+    assert_eq!(version_of(&path), 5);
+    let runs = store.runs().unwrap();
+    assert_eq!((runs.len(), runs[0].score), (1, 10));
+    assert_eq!((runs[0].rules.as_str(), runs[0].rules_rev), ("", 0));
+    // A new run carries the stamps, and its log's read back with them.
+    let rec = a_run_with_a_log();
+    assert_eq!(rec.rules_rev, gloam_core::RULES_REV);
+    let id = store.save(&rec).unwrap();
+    let runs = store.runs().unwrap();
+    assert_eq!(runs[0].rules, gloam_core::RULES_VERSION);
+    assert_eq!(runs[0].rules_rev, gloam_core::RULES_REV);
+    assert!(runs[0].log.replayable);
+    let log = store.run_log(id).unwrap().unwrap();
+    assert_eq!(
+        (log.rules, log.rules_rev),
+        (rec.rules.clone(), rec.rules_rev)
+    );
+    // A log of other rules is whole, kept, and not replayable.
+    let mut other = rec;
+    other.rules_rev += 1;
+    store.save(&other).unwrap();
+    let runs = store.runs().unwrap();
+    assert!(runs[0].log.kept && !runs[0].log.replayable);
+    assert!(runs[1].log.replayable);
+    drop(store);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 fn scratch(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("gloam-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);

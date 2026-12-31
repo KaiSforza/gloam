@@ -80,6 +80,22 @@ pub struct RunSummary {
     /// What the run's log holds. Runs kept before logs existed have none (`entries` is 0).
     #[serde(default)]
     pub log: LogBrief,
+    /// The build the run was recorded by (`gloam_core::RULES_VERSION`); empty when unknown.
+    #[serde(default)]
+    pub rules: String,
+    /// The rules its log was recorded under (`gloam_core::RULES_REV`); 0 when unknown (an
+    /// old run, which counts as rev 1).
+    #[serde(default)]
+    pub rules_rev: u32,
+}
+
+impl RunSummary {
+    /// `self` with `log.replayable` judged for this build: a log recorded under other rules
+    /// is not replayable, however whole it is. Storages apply this when they read.
+    pub fn for_this_build(mut self) -> RunSummary {
+        self.log.replayable &= gloam_core::replayable_under_this_build(self.rules_rev);
+        self
+    }
 }
 
 /// How many of the most played cards a [`LogBrief`] names.
@@ -144,4 +160,10 @@ impl LogBrief {
 pub struct RunLog {
     pub character: Character,
     pub entries: Vec<LogEntry>,
+    /// The build that recorded it; empty when unknown.
+    #[serde(default)]
+    pub rules: String,
+    /// The rules it was recorded under; 0 when unknown (counts as rev 1).
+    #[serde(default)]
+    pub rules_rev: u32,
 }

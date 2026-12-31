@@ -146,6 +146,8 @@ pub fn summarize(id: i64, finished_at: i64, r: &RunRecord) -> RunSummary {
             .collect(),
         relics: r.relics.clone(),
         log: LogBrief::of(&r.log, r.replayable),
+        rules: r.rules.clone(),
+        rules_rev: r.rules_rev,
     }
 }
 
@@ -174,6 +176,9 @@ pub fn decode_log(text: &str) -> Option<RunLog> {
     Some(RunLog {
         character: serde_json::from_str(&format!("\"{who}\"")).ok()?,
         entries: gloam_core::run::log_from_text(data).ok()?,
+        // The stamps are kept in the history, beside the log, not in its text.
+        rules: String::new(),
+        rules_rev: 0,
     })
 }
 
@@ -254,6 +259,8 @@ impl<K: KeyValue> Storage for JsonStorage<K> {
             let log = RunLog {
                 character: run.character,
                 entries: run.log.clone(),
+                rules: run.rules.clone(),
+                rules_rev: run.rules_rev,
             };
             let text = encode_log(&log);
             summary.log.bytes = text.len();
@@ -334,7 +341,11 @@ impl<K: KeyValue> Storage for JsonStorage<K> {
     }
 
     fn runs(&self) -> Result<Vec<RunSummary>, StorageError> {
-        let mut runs = self.history()?;
+        let mut runs: Vec<RunSummary> = self
+            .history()?
+            .into_iter()
+            .map(RunSummary::for_this_build)
+            .collect();
         runs.reverse();
         Ok(runs)
     }
@@ -344,7 +355,15 @@ impl<K: KeyValue> Storage for JsonStorage<K> {
     }
 
     fn run_log(&self, id: i64) -> Result<Option<RunLog>, StorageError> {
-        Ok(self.kv.get(&log_key(id))?.and_then(|t| decode_log(&t)))
+        let Some(mut log) = self.kv.get(&log_key(id))?.and_then(|t| decode_log(&t)) else {
+            return Ok(None);
+        };
+        // The log's own text has no stamps; the history entry has them.
+        if let Some(run) = self.history()?.into_iter().find(|r| r.id == id) {
+            log.rules = run.rules;
+            log.rules_rev = run.rules_rev;
+        }
+        Ok(Some(log))
     }
 }
 

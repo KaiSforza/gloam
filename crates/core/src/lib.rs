@@ -1,5 +1,21 @@
 //! Pure, deterministic game logic. No I/O, no rendering.
 
+/// The build the rules come from (the crate version). A label for people; a replayer decides
+/// by [`RULES_REV`].
+pub const RULES_VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// Which rules a log was recorded under. **Bump it whenever a change alters what any seed
+/// rolls or what any recorded action does** (R9 will make it 2). Records and logs carry the
+/// number they were made under; 0 means "unknown", which is an old one, recorded before any
+/// reseed, so it counts as 1.
+pub const RULES_REV: u32 = 1;
+
+/// A log stamped `rev` plays back the way it was recorded in this build. A stamp of 0 (made
+/// before stamps existed) counts as 1.
+pub fn replayable_under_this_build(rev: u32) -> bool {
+    rev.max(1) == RULES_REV
+}
+
 pub mod ancient;
 pub mod card;
 pub mod character;
@@ -22,3 +38,16 @@ pub mod score;
 pub mod seed;
 pub mod shop;
 pub mod status;
+
+#[cfg(test)]
+mod rules_tests {
+    use super::*;
+
+    #[test]
+    fn only_the_rev_of_this_build_replays_and_zero_counts_as_one() {
+        assert!(replayable_under_this_build(RULES_REV));
+        assert_eq!(replayable_under_this_build(0), RULES_REV == 1);
+        assert!(!replayable_under_this_build(RULES_REV + 1));
+        assert!(!RULES_VERSION.is_empty());
+    }
+}

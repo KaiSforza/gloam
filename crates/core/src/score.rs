@@ -418,6 +418,10 @@ pub struct RunRecord {
     pub log: Vec<crate::run::LogEntry>,
     /// The log covers the whole run, so it can be played back.
     pub replayable: bool,
+    /// The build that made it ([`crate::RULES_VERSION`]); a label.
+    pub rules: String,
+    /// The rules the log was recorded under ([`crate::RULES_REV`]).
+    pub rules_rev: u32,
 }
 
 /// The best `n` entries, highest score first.

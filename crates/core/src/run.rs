@@ -421,6 +421,8 @@ impl Run {
             character: self.character,
             log: self.log.clone(),
             replayable: self.log_complete,
+            rules: crate::RULES_VERSION.to_string(),
+            rules_rev: crate::RULES_REV,
         }
     }
 

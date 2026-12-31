@@ -98,6 +98,15 @@ Everything but `runs` points back to it with `run_id`, and `ord` or `seq` keeps 
 `run_log` (database version 4) has at most one row per run: runs from before it have none,
 and opening an old file adds the table without touching its rows.
 
+Database version 5 adds `runs.rules` (text, the crate version that recorded the run) and
+`runs.rules_rev` (integer, `gloam_core::RULES_REV`). The same two fields are on `RunRecord`,
+`RunSummary` and `RunLog`, and in the browser's JSON history (the log's own text carries no
+stamps; `run_log` takes them from the history entry). Old rows and old JSON read as `''` and
+`0`, which means unknown and counts as rev 1. `RULES_REV` is bumped by hand whenever a
+change alters what any seed rolls or what any recorded action does; a log whose rev is not
+this build's (`gloam_core::replayable_under_this_build`) shows as not replayable instead of
+failing midway.
+
 ## The run log
 
 Every run keeps a log of its decisions in `Run.log` (in `core`, so every front end, the
