@@ -109,7 +109,10 @@ pub fn decode_run(text: &str) -> Option<SavedRun> {
     if value.get("version").and_then(|v| v.as_u64()) != Some(SAVE_VERSION as u64) {
         return None;
     }
-    serde_json::from_value(value).ok()
+    serde_json::from_value::<SavedRun>(value)
+        .ok()?
+        .checked()
+        .ok()
 }
 
 /// What the run history shows of a finished run.

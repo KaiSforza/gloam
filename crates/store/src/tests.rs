@@ -202,6 +202,29 @@ fn a_saved_run_this_version_cannot_read_is_kept_aside_before_it_goes() {
 }
 
 #[test]
+fn a_save_that_does_not_hold_together_reads_as_no_save_and_is_kept_aside() {
+    let mut value = serde_json::to_value(SavedRun::new(a_run(), 1)).unwrap();
+    value["run"]["position"] = 99_999.into();
+    let text = value.to_string();
+    let mut store = Store::open_in_memory().unwrap();
+    store
+        .conn()
+        .execute(
+            "INSERT INTO saved_run (id, saved_at, state) VALUES (1, 0, ?1)",
+            [&text],
+        )
+        .unwrap();
+    assert!(store.load_run().unwrap().is_none());
+    store.save_run(&SavedRun::new(a_run(), 2)).unwrap();
+    let kept: String = store
+        .conn()
+        .query_row("SELECT state FROM saved_run_backup", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(kept, text);
+    assert!(store.load_run().unwrap().is_some());
+}
+
+#[test]
 fn a_file_keeps_its_runs_between_openings() {
     let dir = std::env::temp_dir().join(format!("gloam-store-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();

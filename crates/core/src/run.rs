@@ -344,6 +344,47 @@ impl Run {
         self.act_complete = false;
     }
 
+    /// Whether a run read back from a save (which may be damaged or edited by hand) can be
+    /// played without indexing out of range: the map and where the player stands on it,
+    /// the act, the health, and what is pending in the room. `Err` says what is wrong.
+    pub fn validate(&self) -> Result<(), String> {
+        let nodes = self.map.nodes.len();
+        if nodes == 0 {
+            return Err("the map has no rooms".into());
+        }
+        for (i, node) in self.map.nodes.iter().enumerate() {
+            if let Some(n) = node.next.iter().find(|&&n| n >= nodes) {
+                return Err(format!("room {i} leads to room {n}, but there are {nodes}"));
+            }
+        }
+        if let Some(p) = self.position.filter(|&p| p >= nodes) {
+            return Err(format!("position {p} is outside the map ({nodes} rooms)"));
+        }
+        if let Some(v) = self.visited.iter().find(|&&v| v >= nodes) {
+            return Err(format!(
+                "visited room {v} is outside the map ({nodes} rooms)"
+            ));
+        }
+        if self.position != self.visited.last().copied() {
+            return Err("the position is not the last room visited".into());
+        }
+        if self.max_hp < 1 || !(0..=self.max_hp).contains(&self.hp) {
+            return Err(format!("hp {} is outside 0..={}", self.hp, self.max_hp));
+        }
+        if !(1..=Ancient::ALL.len() as u32).contains(&self.act) {
+            return Err(format!("act {} does not exist", self.act));
+        }
+        for room in [&self.room, &self.left_room].into_iter().flatten() {
+            if let Room::QuickShop(shop) = room
+                && (shop.taken > shop.offers.len()
+                    || shop.offers.iter().filter(|o| o.taken).count() > shop.taken)
+            {
+                return Err("the quick shop has taken more offers than it holds".into());
+            }
+        }
+        Ok(())
+    }
+
     /// The run has been won and the last boss is down: it is time to show
     /// the result.
     pub fn is_finished_victory(&self) -> bool {

@@ -28,6 +28,12 @@ impl SavedRun {
             run_ms,
         }
     }
+
+    /// `self` if its run is sound ([`Run::validate`]); a save that is not counts as one that
+    /// cannot be read, so both stores treat the two alike.
+    pub fn checked(self) -> Result<SavedRun, String> {
+        self.run.validate().map(|()| self)
+    }
 }
 
 /// A finished run as read back from the database, for the run history.

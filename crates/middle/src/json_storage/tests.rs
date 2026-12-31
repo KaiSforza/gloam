@@ -425,6 +425,55 @@ fn a_damaged_or_foreign_autosave_is_copied_aside_before_it_is_replaced() {
     );
 }
 
+/// The text of a saved run, changed by `edit` on its JSON.
+fn edited_save(edit: impl FnOnce(&mut serde_json::Value)) -> String {
+    let mut value = serde_json::to_value(SavedRun::new(a_run(1), 1)).unwrap();
+    edit(&mut value);
+    value.to_string()
+}
+
+#[test]
+fn a_save_that_does_not_hold_together_reads_as_no_save_and_is_copied_aside() {
+    let bad: Vec<(&str, String)> = vec![
+        (
+            "position",
+            edited_save(|v| v["run"]["position"] = 99_999.into()),
+        ),
+        (
+            "visited",
+            edited_save(|v| {
+                v["run"]["visited"] = serde_json::json!([99_999]);
+                v["run"]["position"] = 99_999.into();
+            }),
+        ),
+        ("hp", edited_save(|v| v["run"]["hp"] = 1_000_000.into())),
+        ("negative hp", edited_save(|v| v["run"]["hp"] = (-3).into())),
+        ("act", edited_save(|v| v["run"]["act"] = 0.into())),
+        (
+            "next",
+            edited_save(|v| v["run"]["map"]["nodes"][0]["next"] = serde_json::json!([99_999])),
+        ),
+        (
+            "no map",
+            edited_save(|v| v["run"]["map"]["nodes"] = serde_json::json!([])),
+        ),
+    ];
+    for (what, text) in bad {
+        assert!(decode_run(&text).is_none(), "{what}");
+        let mut s = JsonStorage::new(Map::default());
+        s.kv.set(RUN_KEY, &text).unwrap();
+        assert!(s.load_run().unwrap().is_none(), "{what}");
+        s.save_run(&SavedRun::new(a_run(2), 2)).unwrap();
+        assert_eq!(
+            s.kv().get(RUN_BACKUP_KEY).unwrap().as_deref(),
+            Some(text.as_str()),
+            "{what}"
+        );
+    }
+    // The same text with nothing edited reads.
+    assert!(decode_run(&edited_save(|_| {})).is_some());
+}
+
 #[test]
 fn a_good_or_missing_autosave_is_not_copied() {
     let mut s = JsonStorage::new(Map::default());

@@ -1783,3 +1783,32 @@ fn a_shop_after_the_lamp_is_bought_in_the_next_act_still_has_four() {
     r.buy_gray(3).unwrap();
     assert!(shop(&r).gray[3].sold);
 }
+
+#[test]
+fn a_run_that_does_not_hold_together_is_refused_without_panicking() {
+    let mut r = ready();
+    assert_eq!(r.validate(), Ok(()));
+    let first = r.available_nodes()[0];
+    r.enter_node(first).unwrap();
+    assert_eq!(r.validate(), Ok(()));
+    type Edit = (&'static str, fn(&mut Run));
+    let edits: [Edit; 7] = [
+        ("position", |r| r.position = Some(usize::MAX)),
+        ("visited", |r| r.visited.push(99_999)),
+        ("hp over", |r| r.hp = r.max_hp + 1),
+        ("hp under", |r| r.hp = -1),
+        ("act", |r| r.act = 99),
+        ("next", |r| r.map.nodes[0].next.push(99_999)),
+        ("quick shop", |r| {
+            r.room = Some(Room::QuickShop(QuickShop {
+                offers: Vec::new(),
+                taken: 3,
+            }));
+        }),
+    ];
+    edits.iter().for_each(|(what, edit)| {
+        let mut bad = r.clone();
+        edit(&mut bad);
+        assert!(bad.validate().is_err(), "{what}");
+    });
+}

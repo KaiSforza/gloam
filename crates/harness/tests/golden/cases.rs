@@ -28,8 +28,14 @@ fn opening(game: &Game) -> String {
 fn transcript(character: &str, mode: &str, seed: &str, list: &str) -> String {
     let mut game = new_game(character, mode, seed);
     let mut out = opening(&game);
+    game.session().run.validate().expect("a new run is valid");
     for command in commands(list) {
         out.push_str(&chunk(&mut game, command));
+        // Every state of a game that is played is one a save may be read back from.
+        game.session()
+            .run
+            .validate()
+            .unwrap_or_else(|e| panic!("after {command:?} the run is not valid: {e}"));
     }
     out
 }
