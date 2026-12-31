@@ -11,7 +11,13 @@ const fn frame(name: &'static str) -> Frame {
 }
 
 const fn step(frame: &'static str, ms: u32, dx: i32, dy: i32) -> Step {
-    Step { frame, ms, dx, dy }
+    Step {
+        frame,
+        ms,
+        dx,
+        dy,
+        hit: false,
+    }
 }
 
 /// A sprite with only an idle frame: the old effects do everything.
@@ -2026,4 +2032,174 @@ fn each_enemy_animates_on_its_own() {
         matches!(frame_of(&a, 1), "idle" | "breathe"),
         "the other one just breathes"
     );
+}
+
+// ---- hit markers
+
+const fn hstep(frame: &'static str, ms: u32, hit: bool) -> Step {
+    Step {
+        frame,
+        ms,
+        dx: 0,
+        dy: 0,
+        hit,
+    }
+}
+
+/// A sprite whose `attack` animation has the given steps.
+macro_rules! striker {
+    ($name:expr, $steps:expr $(,)?) => {
+        Sprite {
+            name: $name,
+            width: 1,
+            height: 1,
+            palette: &[],
+            frames: &[frame("idle"), frame("lunge")],
+            animations: &[Animation {
+                name: "attack",
+                looped: false,
+                steps: $steps,
+            }],
+        }
+    };
+}
+
+/// An attack with three marked hits, 50 and 60 ms apart.
+static THREE_MARKS: Sprite = striker!(
+    "three",
+    &[
+        hstep("lunge", 50, true),
+        hstep("lunge", 60, true),
+        hstep("lunge", 70, true),
+        hstep("idle", 40, false),
+    ],
+);
+/// Two marked hits.
+static TWO_MARKS: Sprite = striker!(
+    "two",
+    &[
+        hstep("lunge", 50, true),
+        hstep("lunge", 60, true),
+        hstep("idle", 40, false),
+    ],
+);
+/// Three marks where two hits are dealt, and one where one is.
+static ONE_MARK: Sprite = striker!("one", &[hstep("lunge", 90, true), hstep("idle", 40, false)]);
+/// An attack that marks nothing.
+static NO_MARKS: Sprite = striker!(
+    "none",
+    &[hstep("lunge", 90, false), hstep("idle", 40, false)],
+);
+
+fn player_hit(hp_left: i32) -> Event {
+    Event::Damage {
+        target: Combatant::Player,
+        amount: 5,
+        blocked: 0,
+        hp_loss: 5,
+        hp_left,
+    }
+}
+
+/// A Mire Leech with `sprite`, biting `hits` times: the events of it and when each of your
+/// hits begins (the start of the shake) and the start of its attack animation.
+fn bites(sprite: &'static Sprite, hits: i32, speed: AnimSpeed) -> (Anim, Vec<Ms>, Option<Ms>) {
+    use gloam_core::enemy::mire_leech;
+    let an = anchors();
+    use_sprite(EnemyKind::MireLeech, sprite);
+    let mut a = live(speed);
+    let mut events = vec![act(0, mire_leech::BITE)];
+    events.extend((1..=hits).map(|i| player_hit(70 - 5 * i)));
+    a.schedule_combat(&events, &ctx(&an, &[], &[]));
+    let starts = a
+        .effects
+        .iter()
+        .filter(|e| e.who == Combatant::Player && e.fx == Fx::Pose(Pose::Hit))
+        .map(|e| e.start)
+        .collect();
+    let base = a.plays.first().map(|p| p.start);
+    (a, starts, base)
+}
+
+#[test]
+fn each_hit_of_a_move_lands_at_its_own_marker() {
+    let (_, starts, base) = bites(&THREE_MARKS, 3, AnimSpeed::Normal);
+    let base = base.unwrap();
+    assert_eq!(starts, [base, base + 50, base + 110]);
+}
+
+#[test]
+fn hits_past_the_last_marker_follow_it_in_the_old_spacing() {
+    let (_, starts, base) = bites(&TWO_MARKS, 3, AnimSpeed::Normal);
+    let base = base.unwrap();
+    assert_eq!(starts, [base, base + 50, base + 50 + 130]);
+    let (_, starts, base) = bites(&ONE_MARK, 3, AnimSpeed::Normal);
+    let base = base.unwrap();
+    assert_eq!(starts, [base, base + 130, base + 260]);
+}
+
+#[test]
+fn markers_past_the_last_hit_are_ignored() {
+    let (a, starts, base) = bites(&THREE_MARKS, 2, AnimSpeed::Normal);
+    let base = base.unwrap();
+    assert_eq!(starts, [base, base + 50]);
+    // And the next thing waits no longer than it would for the second hit.
+    assert!(a.busy());
+}
+
+#[test]
+fn without_markers_the_hits_land_where_they_always_did() {
+    let (a, starts, base) = bites(&NO_MARKS, 3, AnimSpeed::Normal);
+    let base = base.unwrap();
+    // The first lands `HIT_AFTER_LUNGE_MS` (120 ms) into the attack, the rest 130 ms apart.
+    assert_eq!(
+        starts,
+        [base + 120, base + 120 + 130, base + 120 + 260],
+        "{:?}",
+        a.plays
+    );
+    // As with a sprite that has no animation at all.
+    let (_, plain, _) = bites(&PLAIN, 3, AnimSpeed::Normal);
+    assert_eq!(plain[1] - plain[0], 130);
+    assert_eq!(plain[2] - plain[1], 130);
+}
+
+#[test]
+fn with_animations_off_there_is_nothing_to_time() {
+    let (a, starts, base) = bites(&THREE_MARKS, 3, AnimSpeed::Off);
+    assert!(starts.is_empty() && base.is_none());
+    assert!(a.effects.is_empty() && a.plays.is_empty());
+    assert_eq!(a.hp(Combatant::Player, 55), 55, "just the real number");
+}
+
+#[test]
+fn fast_moves_the_markers_closer() {
+    let (_, normal, _) = bites(&THREE_MARKS, 3, AnimSpeed::Normal);
+    let (_, fast, _) = bites(&THREE_MARKS, 3, AnimSpeed::Fast);
+    assert!(fast[1] - fast[0] < normal[1] - normal[0]);
+    assert!(fast[2] - fast[1] < normal[2] - normal[1]);
+    assert!(fast[0] < normal[0]);
+}
+
+#[test]
+fn marked_hits_change_when_the_hp_drops_but_not_where_it_ends() {
+    let an = anchors();
+    use_sprite(EnemyKind::MireLeech, &THREE_MARKS);
+    let mut a = live(AnimSpeed::Normal);
+    let mut events = vec![act(0, gloam_core::enemy::mire_leech::BITE)];
+    events.extend([65, 60, 55].map(player_hit));
+    a.schedule_combat(&events, &ctx(&an, &[], &[]));
+    // Three hits: three steps down in the HP, in order.
+    assert_eq!(a.hp(Combatant::Player, 55), 70, "nothing has landed yet");
+    let mut seen = vec![70];
+    for _ in 0..200 {
+        a.tick(10, &an);
+        let hp = a.hp(Combatant::Player, 55);
+        if seen.last() != Some(&hp) {
+            seen.push(hp);
+        }
+    }
+    assert!(seen.windows(2).all(|w| w[1] < w[0]), "only down: {seen:?}");
+    assert_eq!(*seen.last().unwrap(), 55, "what the rules say");
+    assert!(!a.busy());
 }

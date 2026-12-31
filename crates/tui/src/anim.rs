@@ -443,6 +443,21 @@ struct PlayStep {
     dur: Ms,
     dx: i32,
     dy: i32,
+    /// A hit lands as this step begins.
+    hit: bool,
+}
+
+/// The times a hit lands in `steps` played from `start`.
+fn hit_times(start: Ms, steps: &[PlayStep]) -> Vec<Ms> {
+    let mut at = start;
+    let mut out = Vec::new();
+    for s in steps {
+        if s.hit {
+            out.push(at);
+        }
+        at += s.dur;
+    }
+    out
 }
 
 /// An enemy's sprite animation being played from `start`.
@@ -976,6 +991,7 @@ impl Anim {
                     dur: self.s(s.ms as Ms),
                     dx: s.dx,
                     dy: s.dy,
+                    hit: s.hit,
                 })
                 .collect(),
         )
@@ -1054,6 +1070,9 @@ impl Anim {
         let mut t = self.now.max(self.cursor);
         let mut exhausted_by_play: HashSet<u32> = HashSet::new();
         let mut enemy_acted = false;
+        // When the hits of the move being played land, as its animation marks them; each of
+        // your damage events takes the next one.
+        let mut hit_marks: std::collections::VecDeque<Ms> = std::collections::VecDeque::new();
         // Enemies that have acted and so show no intent until the next turn starts.
         let mut hide_from: HashMap<usize, Ms> = HashMap::new();
         let anchors = ctx.anchors;
@@ -1096,6 +1115,7 @@ impl Anim {
         for (i, ev) in events.iter().enumerate() {
             match ev {
                 Event::TurnStarted { turn } => {
+                    hit_marks.clear();
                     for (enemy, from) in hide_from.drain() {
                         self.intents_hidden.push((enemy, from, t));
                     }
@@ -1156,6 +1176,7 @@ impl Anim {
                     self.last_energy = Some(to);
                 }
                 Event::CardPlayed { card, target } => {
+                    hit_marks.clear();
                     let def = card.def();
                     let dest = match target {
                         Some(e) => Anchor::Enemy(*e),
@@ -1394,6 +1415,15 @@ impl Anim {
                     hp_left,
                     ..
                 } => {
+                    // The next hit its animation marks is when this one lands. (Past the
+                    // last mark the rest keep their old spacing from it.)
+                    let mut marked = false;
+                    if *target == Combatant::Player
+                        && let Some(mark) = hit_marks.pop_front()
+                    {
+                        t = t.max(mark);
+                        marked = true;
+                    }
                     let at = anchors.anchor_of(*target);
                     let (text, color, flash) = if *hp_loss > 0 {
                         (format!("-{hp_loss}"), theme::BAD, theme::BAD)
@@ -1461,7 +1491,10 @@ impl Anim {
                         let left = (self.shown_block(*target) - *blocked as f32).max(0.0);
                         self.block_to(*target, left, t, 320);
                     }
-                    t += self.s(130);
+                    // The next marked hit comes at its own time.
+                    if !(marked && !hit_marks.is_empty()) {
+                        t += self.s(130);
+                    }
                 }
                 Event::BlockGained { who, amount } => {
                     let up = self.shown_block(*who) + *amount as f32;
@@ -1603,7 +1636,10 @@ impl Anim {
                     // It gathers itself, then strikes; the hit lands as it reaches you. A
                     // sprite that has a `windup` or an `attack` animation plays it in place
                     // of the step back and the lunge; the hit lands as much into it.
+                    // The times its animation says a hit lands, if it says.
+                    let mut marks = Vec::new();
                     let (windup, hit_after) = if let Some(steps) = own_steps {
+                        marks = hit_times(t, &steps);
                         let total = self.play(*enemy, t, steps);
                         let lands = self.s(WINDUP_MS + HIT_AFTER_LUNGE_MS);
                         (total.min(lands), 0)
@@ -1625,6 +1661,7 @@ impl Anim {
                         };
                         let hit_after = match attack_steps {
                             Some(steps) => {
+                                marks = hit_times(t + windup, &steps);
                                 let total = self.play(*enemy, t + windup, steps);
                                 total.min(self.s(HIT_AFTER_LUNGE_MS))
                             }
@@ -1642,7 +1679,14 @@ impl Anim {
                         (windup, hit_after)
                     };
                     self.float(mv.name(), theme::DIM, Anchor::Enemy(*enemy), t, 650);
-                    t += windup + hit_after;
+                    match marks.first() {
+                        // The first hit lands at the first mark, the rest at theirs.
+                        Some(first) => {
+                            t = *first;
+                            hit_marks = marks.into();
+                        }
+                        None => t += windup + hit_after,
+                    }
                 }
                 Event::EnemyIntent { enemy, mv } => {
                     let from = self

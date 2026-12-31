@@ -230,7 +230,9 @@ steps = [ { frame = "rear", ms = 120, dx = 1 }, { frame = "rear", ms = 70, dx = 
 [animations.attack]
 steps = [
   { frame = "strike", ms = 70, dx = -2 },
-  { frame = "strike", ms = 110, dx = -5 },
+  { frame = "strike", ms = 80, dx = -5, hit = true },
+  { frame = "idle", ms = 80, dx = -2 },
+  { frame = "strike", ms = 90, dx = -5, hit = true },
   { frame = "idle", ms = 100, dx = -2 },
 ]
 

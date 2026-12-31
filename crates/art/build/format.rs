@@ -43,6 +43,8 @@ pub struct StepSrc {
     pub dx: i32,
     #[serde(default)]
     pub dy: i32,
+    #[serde(default)]
+    pub hit: bool,
 }
 
 /// A checked sprite.
@@ -154,6 +156,12 @@ pub fn load_str(stem: &str, text: &str) -> Result<Sprite, String> {
             }
             if step.ms == 0 {
                 return Err(format!("[animations.{name}] step {} lasts 0 ms", i + 1));
+            }
+            if step.hit && name != "attack" && !name.starts_with("move_") {
+                return Err(format!(
+                    "[animations.{name}] step {} has `hit`, which only `attack` and `move_*` may",
+                    i + 1
+                ));
             }
         }
         animations.push((name, anim.looped, anim.steps));
@@ -319,8 +327,8 @@ pub fn emit(out: &mut String, ident: &str, s: &Sprite) {
                 .iter()
                 .map(|st| {
                     format!(
-                        "Step {{ frame: {:?}, ms: {}, dx: {}, dy: {} }}",
-                        st.frame, st.ms, st.dx, st.dy
+                        "Step {{ frame: {:?}, ms: {}, dx: {}, dy: {}, hit: {} }}",
+                        st.frame, st.ms, st.dx, st.dy, st.hit
                     )
                 })
                 .collect();

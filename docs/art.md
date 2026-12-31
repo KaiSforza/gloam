@@ -182,6 +182,31 @@ and adjust, or draw the art and run `nu scripts/sprite-color.nu <file>`, which g
 that has art and no layer one made by the glyph rule. A frame with art and no layer is coloured
 by glyph.
 
+### Hit markers
+
+A step of `attack` or of a `move_<name>` animation may say `hit = true` (it is false when
+left out; no other animation may have it). That is the moment a hit lands: when the step
+begins, the combat screen shows the next hit of the move (the number, the shake and flash,
+the HP going down, the Block used up). Put one marker for each hit the move deals, on the step
+where the strike reaches you:
+
+    [animations.move_flurry]
+    steps = [
+      { frame = "wind",  ms = 120, dx = 2 },
+      { frame = "slash", ms = 70,  dx = -5, hit = true },
+      { frame = "slash", ms = 70,  dx = -6, hit = true },
+      { frame = "slash", ms = 90,  dx = -7, hit = true },
+      { frame = "idle",  ms = 100 },
+    ]
+
+Fewer markers than hits: the hits after the last marker follow it 130 ms apart. More markers
+than hits: the extra ones are ignored. No markers at all: the first hit lands 120 ms into
+the animation, as it did before, and the rest 130 ms apart. A double bite wants
+two markers on two steps (not two on one step). `ms` scales with the
+Animation setting, so markers do too. To find how many hits a move deals, run
+`cargo run -q -p gloam --example sprite_preview -- <enemy> --moves`; it lists each move with
+the name of its own animation and its hit count.
+
 ### Previewing
 
     cargo run -q -p gloam --example sprite_preview -- rot_hound

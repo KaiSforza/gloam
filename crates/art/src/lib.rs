@@ -46,13 +46,14 @@ pub struct Animation {
 }
 
 /// One step of an animation: show `frame` for `ms` milliseconds, moved by (`dx`, `dy`)
-/// terminal cells.
+/// terminal cells. A `hit` step is one where a hit lands, as the step begins.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Step {
     pub frame: &'static str,
     pub ms: u32,
     pub dx: i32,
     pub dy: i32,
+    pub hit: bool,
 }
 
 /// The name of the frame every sprite has and the one asked for when a frame is missing.

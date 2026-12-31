@@ -254,7 +254,9 @@ steps = [ { frame = "crouch", ms = 90, dx = 1 }, { frame = "crouch", ms = 70, dx
 [animations.attack]
 steps = [
   { frame = "lunge", ms = 80, dx = -3 },
-  { frame = "lunge", ms = 120, dx = -6 },
+  { frame = "lunge", ms = 110, dx = -6, hit = true },
+  { frame = "crouch", ms = 90, dx = -2 },
+  { frame = "lunge", ms = 90, dx = -6, hit = true },
   { frame = "idle", ms = 100, dx = -2 },
 ]
 

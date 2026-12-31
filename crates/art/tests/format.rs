@@ -143,3 +143,32 @@ fn mistakes_are_named_with_their_frame_and_cell() {
     let e = error(&OK.replace('◉', "\u{4e2d}"));
     assert!(e.contains("2 cells wide"), "{e}");
 }
+
+#[test]
+fn a_step_may_mark_the_moment_a_hit_lands() {
+    let text = format!(
+        "{OK}\n[animations.attack]\nsteps = [ {{ frame = 'idle', ms = 50 }}, {{ frame = 'hit', ms = 80, hit = true }} ]\n\n[animations.move_flurry]\nsteps = [ {{ frame = 'idle', ms = 50, hit = true }} ]\n"
+    );
+    let s = load_str("demo", &text).unwrap();
+    let attack = s.animations.iter().find(|a| a.0 == "attack").unwrap();
+    assert_eq!(
+        attack.2.iter().map(|st| st.hit).collect::<Vec<_>>(),
+        [false, true]
+    );
+    // A step has no hit unless it says so.
+    let hurt = s.animations.iter().find(|a| a.0 == "hurt").unwrap();
+    assert!(hurt.2.iter().all(|st| !st.hit));
+    let mut out = String::new();
+    emit(&mut out, "DEMO", &s);
+    assert!(out.contains("ms: 80, dx: 0, dy: 0, hit: true }"));
+    assert!(out.contains("ms: 60, dx: 0, dy: 0, hit: false }"));
+}
+
+#[test]
+fn a_hit_marker_is_refused_outside_attack_and_move_animations() {
+    let text = format!(
+        "{OK}\n[animations.windup]\nsteps = [ {{ frame = 'idle', ms = 50, hit = true }} ]\n"
+    );
+    let e = error(&text);
+    assert!(e.contains("windup") && e.contains("hit"), "{e}");
+}

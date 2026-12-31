@@ -115,5 +115,12 @@ Everything lives in `crates/tui/src/anim.rs`.
   when nothing else plays, so it never counts as an animation to wait for.
 - **Enemy pacing** is a few constants at the top of the file: wind-up, lunge, the hit's
   timing and the pause between enemies. All of them scale with the speed setting.
+- **Hit markers.** A move that deals several hits has one damage event per hit. When the
+  enemy plays an `attack` or `move_<name>` animation whose steps carry `hit = true`, the
+  i-th damage event to you is shown (number, shake, flash, HP drop, Block use) when the
+  i-th marked step begins. Hits with no marker left come 130 ms apart after the last one,
+  markers with no hit left are ignored, and an animation with no marker keeps the old
+  timing (the hit lands 120 ms into the attack). The order and number of hits, and the HP
+  they end at, never change; only when each is shown. See "Hit markers" in `art.md`.
 - **Off is really off.** Nothing is scheduled, so screens behave exactly as they did
   before animations existed. Tests run with animations off unless they ask otherwise.

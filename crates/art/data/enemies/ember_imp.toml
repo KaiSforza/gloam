@@ -232,7 +232,7 @@ steps = [ { frame = "raise", ms = 110, dy = -1 }, { frame = "raise", ms = 80 } ]
 [animations.attack]
 steps = [
   { frame = "zap", ms = 90, dx = -2 },
-  { frame = "zap", ms = 130, dx = -4 },
+  { frame = "zap", ms = 130, dx = -4, hit = true },
   { frame = "idle", ms = 100, dx = -1 },
 ]
 
