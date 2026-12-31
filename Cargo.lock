@@ -600,6 +600,7 @@ dependencies = [
 name = "gloam-core"
 version = "0.4.0"
 dependencies = [
+ "miniz_oxide",
  "rand",
  "rand_chacha",
  "serde",

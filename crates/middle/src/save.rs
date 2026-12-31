@@ -79,6 +79,10 @@ pub struct LogBrief {
     pub replayable: bool,
     /// The whole log is kept and `Storage::run_log` has it.
     pub kept: bool,
+    /// How big the kept log is where the store counts its room (the browser's text, in
+    /// bytes); 0 if it does not say.
+    #[serde(default)]
+    pub bytes: usize,
 }
 
 impl LogBrief {
@@ -97,6 +101,7 @@ impl LogBrief {
                 .collect(),
             replayable: replayable && !log.is_empty(),
             kept: !log.is_empty(),
+            bytes: 0,
         }
     }
 
@@ -105,6 +110,7 @@ impl LogBrief {
         LogBrief {
             replayable: false,
             kept: false,
+            bytes: 0,
             ..self.clone()
         }
     }

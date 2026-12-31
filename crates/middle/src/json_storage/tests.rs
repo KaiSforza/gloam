@@ -119,15 +119,22 @@ fn a_finished_runs_log_is_kept_under_its_own_key() {
 }
 
 #[test]
-fn only_the_newest_runs_keep_their_logs() {
-    let mut s = JsonStorage::new(Map::default());
-    for rooms in 0..(KEEP_LOGS as u32 + 3) {
+fn only_the_newest_logs_that_fit_the_budget_are_kept() {
+    let probe = {
+        let mut s = JsonStorage::new(Map::default());
+        s.record(&a_run_with_a_log(0)).unwrap();
+        s.runs().unwrap()[0].log.bytes
+    };
+    assert!(probe > 0);
+    // Room for three and a half logs.
+    let mut s = JsonStorage::new(Map::default()).with_log_budget(probe * 7 / 2);
+    for rooms in 0..6 {
         s.record(&a_run_with_a_log(rooms)).unwrap();
     }
     let runs = s.runs().unwrap(); // newest first
-    assert_eq!(runs.len(), KEEP_LOGS + 3);
+    assert_eq!(runs.len(), 6);
     for (n, r) in runs.iter().enumerate() {
-        let kept = n < KEEP_LOGS;
+        let kept = n < 3;
         assert_eq!(r.log.kept, kept, "run {n}");
         assert_eq!(r.log.replayable, kept, "run {n}");
         assert_eq!(s.run_log(r.id).unwrap().is_some(), kept, "run {n}");
@@ -135,7 +142,85 @@ fn only_the_newest_runs_keep_their_logs() {
         assert!(r.log.entries > 0);
     }
     let keys = s.kv().0.keys().filter(|k| k.starts_with(LOG_KEY)).count();
-    assert_eq!(keys, KEEP_LOGS);
+    assert_eq!(keys, 3);
+}
+
+#[test]
+fn a_log_that_is_bigger_than_the_whole_budget_is_not_kept() {
+    let mut s = JsonStorage::new(Map::default()).with_log_budget(10);
+    let id = s.record(&a_run_with_a_log(1)).unwrap();
+    assert!(s.run_log(id).unwrap().is_none());
+    assert!(!s.runs().unwrap()[0].log.kept);
+    assert_eq!(
+        s.kv().0.keys().filter(|k| k.starts_with(LOG_KEY)).count(),
+        0
+    );
+}
+
+#[test]
+fn the_default_budget_keeps_the_logs_of_every_run_the_history_holds() {
+    // A log of a long run is a few kilobytes of text, and the budget is far past 200 of them.
+    const { assert!(LOG_BUDGET / MAX_RUNS >= 7000) };
+    let mut s = JsonStorage::new(Map::default());
+    for rooms in 0..(MAX_RUNS as u32 + 5) {
+        s.record(&a_run_with_a_log(rooms)).unwrap();
+    }
+    let runs = s.runs().unwrap();
+    assert_eq!(runs.len(), MAX_RUNS);
+    assert!(runs.iter().all(|r| r.log.kept && r.log.replayable));
+    // A run that falls off the history takes its log along.
+    let keys = s.kv().0.keys().filter(|k| k.starts_with(LOG_KEY)).count();
+    assert_eq!(keys, MAX_RUNS);
+}
+
+#[test]
+fn a_log_is_kept_packed_and_the_old_json_kind_still_reads() {
+    use gloam_core::card::CardId;
+    use gloam_core::rewards::RoomKind;
+    use gloam_core::run::{Act, LogEntry};
+    let entries = vec![
+        LogEntry::Node(1),
+        LogEntry::Fight {
+            k: RoomKind::Normal,
+            e: Some(gloam_core::encounter::EncounterId::LeechPair),
+            a: (0..40)
+                .map(|i| Act::Play(i % 5, CardId::Cut, Some(0)))
+                .collect(),
+            t: 8,
+        },
+    ];
+    let log = RunLog {
+        character: gloam_core::character::Character::Keeper,
+        entries,
+    };
+    let text = encode_log(&log);
+    assert!(text.starts_with("2:Keeper:") && text.is_ascii());
+    assert!(text.len() * 4 < serde_json::to_string(&log).unwrap().len());
+    assert_eq!(decode_log(&text), Some(log.clone()));
+    // What older versions wrote.
+    let old = serde_json::to_string(&log).unwrap();
+    assert!(old.starts_with('{'));
+    assert_eq!(decode_log(&old), Some(log));
+    // Damage reads as no log.
+    for bad in [
+        "",
+        "2:",
+        "2:Keeper",
+        "2:Nobody:AAAA",
+        "2:Keeper:!!!",
+        "2:Keeper:AAAA",
+        "3:x",
+        "{",
+    ] {
+        assert_eq!(decode_log(bad), None, "{bad:?}");
+    }
+    // An old entry in the store is read, and counts toward the budget by its text.
+    let mut s = JsonStorage::new(Map::default());
+    let id = s.record(&a_run_with_a_log(1)).unwrap();
+    let mut rec = a_run_with_a_log(1);
+    rec.log = decode_log(&old).unwrap().entries;
+    s.kv.set(&format!("{LOG_KEY}.{id}"), &old).unwrap();
+    assert_eq!(s.run_log(id).unwrap().unwrap().entries, rec.log);
 }
 
 #[test]

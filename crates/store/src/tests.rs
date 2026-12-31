@@ -374,3 +374,59 @@ fn a_database_from_before_logs_opens_upgrades_and_keeps_its_runs() {
     drop(store);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn a_log_is_stored_packed_and_an_old_json_row_still_reads() {
+    let mut store = Store::open_in_memory().unwrap();
+    let rec = a_run_with_a_log();
+    let id = store.save(&rec).unwrap();
+    let kind: String = store
+        .conn()
+        .query_row(
+            "SELECT typeof(log) FROM run_log WHERE run_id = ?1",
+            [id],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(kind, "blob");
+    let json = serde_json::to_string(&rec.log).unwrap();
+    let packed: i64 = store
+        .conn()
+        .query_row(
+            "SELECT length(log) FROM run_log WHERE run_id = ?1",
+            [id],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert!(
+        (packed as usize) * 2 < json.len(),
+        "{packed} of {}",
+        json.len()
+    );
+    // A row as version 4 wrote it: the log as JSON text.
+    store
+        .conn()
+        .execute(
+            "UPDATE run_log SET log = ?1 WHERE run_id = ?2",
+            params![json, id],
+        )
+        .unwrap();
+    assert_eq!(store.run_log(id).unwrap().unwrap().entries, rec.log);
+    // A log that can not be read is no log, not an error.
+    store
+        .conn()
+        .execute(
+            "UPDATE run_log SET log = ?1 WHERE run_id = ?2",
+            params![vec![0xA1u8, 9, 9], id],
+        )
+        .unwrap();
+    assert!(store.run_log(id).unwrap().is_none());
+    store
+        .conn()
+        .execute(
+            "UPDATE run_log SET log = ?1 WHERE run_id = ?2",
+            params!["{not json", id],
+        )
+        .unwrap();
+    assert!(store.run_log(id).unwrap().is_none());
+}

@@ -21,10 +21,14 @@ The run in progress (so the menu offers Continue) and the run history live in th
 runs, and the best scores are worked out from it). They are written after every input and
 when the page is hidden or closed, since a phone can kill a tab in the background.
 
-A finished run's log (every decision, 20 to 60 KB of JSON) is kept apart, under
-`gloam.log.<id>`, for the newest 20 runs only, so the 5 MB `localStorage` allows are not
-outgrown; older runs keep their numbers but are marked as not replayable. A log the browser
-has no room for is dropped the same way, and the run is kept without it.
+A finished run's log (every decision) is kept apart, under `gloam.log.<id>`, packed: the
+entries as bytes, deflated, in base64, which is 1.5 to 3 KB for a whole run (the same log is
+20 to 30 KB as JSON). The logs of all 200 runs the history holds fit in about 0.5 MB; they
+are kept newest first while they total 1.5 MB of text at most, and the older ones are let
+go of (the run keeps its numbers and shows as not replayable), so the 5 MB `localStorage`
+allows are not outgrown. A log the browser has no room for is dropped the same way and the
+run is kept without it. Logs written as JSON by older versions are still read. The run in
+progress keeps its log as JSON, as before.
 
 They belong to one browser and one origin: `file://` pages and `http://localhost:8000` are
 separate origins with separate saves, and clearing the site's data clears them. Without

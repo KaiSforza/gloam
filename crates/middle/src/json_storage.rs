@@ -8,9 +8,11 @@
 //! - [`HISTORY_KEY`]: `{"version": 1, "runs": [...]}`, finished runs, oldest first, at most
 //!   [`MAX_RUNS`] of them. Best scores are worked out from it.
 //!
-//! - [`LOG_KEY`]`.<id>`: the log of a finished run, a [`RunLog`]. A log is some tens of
-//!   kilobytes, so only the newest [`KEEP_LOGS`] runs keep theirs (the others are marked as
-//!   not replayable in the history) and the 5 MB the browser allows are not outgrown.
+//! - [`LOG_KEY`]`.<id>`: the log of a finished run: `2:<character>:<base64>` of the packed log
+//!   (about 2 to 3 KB; JSON text of a [`RunLog`], which older versions wrote, is still read).
+//!   The logs are kept newest first while they total at most [`LOG_BUDGET`] bytes; the ones
+//!   past that are let go of (marked as not replayable in the history), so the 5 MB the
+//!   browser allows are not outgrown.
 //!
 //! Missing or damaged data reads as empty.
 
@@ -25,8 +27,9 @@ pub const RUN_KEY: &str = "gloam.run";
 pub const HISTORY_KEY: &str = "gloam.history";
 /// Key of a finished run's log, followed by `.` and the run's id.
 pub const LOG_KEY: &str = "gloam.log";
-/// How many of the newest finished runs keep their log.
-pub const KEEP_LOGS: usize = 20;
+/// The most the kept logs may come to, in bytes of text: the newest runs keep theirs while they
+/// fit. A packed log is 2 to 3 KB, so this is all of the [`MAX_RUNS`] runs and more.
+pub const LOG_BUDGET: usize = 1_500_000;
 /// The layout of the history.
 pub const HISTORY_VERSION: u32 = 1;
 /// How many finished runs are kept; the oldest go first.
@@ -114,14 +117,48 @@ fn log_key(id: i64) -> String {
     format!("{LOG_KEY}.{id}")
 }
 
+/// The text a log is kept as.
+pub fn encode_log(log: &RunLog) -> String {
+    let who = serde_json::to_string(&log.character).unwrap_or_default();
+    format!(
+        "2:{}:{}",
+        who.trim_matches('"'),
+        gloam_core::run::log_to_text(&log.entries)
+    )
+}
+
+/// The log in text made by [`encode_log`], or by older versions (JSON). `None` if it is
+/// neither.
+pub fn decode_log(text: &str) -> Option<RunLog> {
+    if text.starts_with('{') {
+        return serde_json::from_str(text).ok();
+    }
+    let rest = text.strip_prefix("2:")?;
+    let (who, data) = rest.split_once(':')?;
+    Some(RunLog {
+        character: serde_json::from_str(&format!("\"{who}\"")).ok()?,
+        entries: gloam_core::run::log_from_text(data).ok()?,
+    })
+}
+
 /// A [`Storage`] over a [`KeyValue`].
 pub struct JsonStorage<K: KeyValue> {
     kv: K,
+    log_budget: usize,
 }
 
 impl<K: KeyValue> JsonStorage<K> {
     pub fn new(kv: K) -> JsonStorage<K> {
-        JsonStorage { kv }
+        JsonStorage {
+            kv,
+            log_budget: LOG_BUDGET,
+        }
+    }
+
+    /// Keep logs up to `bytes` in all instead of [`LOG_BUDGET`].
+    pub fn with_log_budget(mut self, bytes: usize) -> JsonStorage<K> {
+        self.log_budget = bytes;
+        self
     }
 
     /// The backing store.
@@ -148,19 +185,33 @@ impl<K: KeyValue> Storage for JsonStorage<K> {
                 character: run.character,
                 entries: run.log.clone(),
             };
-            let text = serde_json::to_string(&log).map_err(|e| StorageError(e.to_string()))?;
+            let text = encode_log(&log);
+            summary.log.bytes = text.len();
             if self.kv.set(&log_key(id), &text).is_err() {
                 // No room for it: the run is kept without.
                 summary.log = summary.log.forgotten();
             }
         }
         runs.push(summary);
-        // The oldest logs make room for the new one.
-        let keep_from = runs.len().saturating_sub(KEEP_LOGS);
-        for old in &mut runs[..keep_from] {
+        // A run that falls off the history takes its log with it.
+        while runs.len() > MAX_RUNS {
+            let old = runs.remove(0);
             if old.log.kept {
                 let _ = self.kv.remove(&log_key(old.id));
-                old.log = old.log.forgotten();
+            }
+        }
+        // The newest logs are kept while they fit; the oldest make room.
+        let mut total = 0;
+        for run in runs.iter_mut().rev().filter(|r| r.log.kept) {
+            let size = match run.log.bytes {
+                0 => self.kv.get(&log_key(run.id)).map_or(0, |t| t.len()),
+                n => n,
+            };
+            total += size;
+            if total > self.log_budget {
+                total -= size;
+                let _ = self.kv.remove(&log_key(run.id));
+                run.log = run.log.forgotten();
             }
         }
         let text = encode_history(&runs)?;
@@ -210,10 +261,7 @@ impl<K: KeyValue> Storage for JsonStorage<K> {
     }
 
     fn run_log(&self, id: i64) -> Result<Option<RunLog>, StorageError> {
-        Ok(self
-            .kv
-            .get(&log_key(id))
-            .and_then(|t| serde_json::from_str(&t).ok()))
+        Ok(self.kv.get(&log_key(id)).and_then(|t| decode_log(&t)))
     }
 }
 

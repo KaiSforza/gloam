@@ -1402,9 +1402,16 @@ impl Run {
     }
 }
 
+mod log_codec;
+pub use log_codec::{
+    CodecError, decode as decode_log, encode as encode_log, from_text as log_from_text,
+    pack as pack_log, to_text as log_to_text, unpack as unpack_log,
+};
 mod record;
 pub use record::{Act, LogEntry, LogSummary, ReplayError, Replayer, summarize};
 
+#[cfg(test)]
+mod codec_tests;
 #[cfg(test)]
 mod incense_tests;
 #[cfg(test)]

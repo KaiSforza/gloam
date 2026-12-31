@@ -35,7 +35,8 @@ const MODE_SCHEMA: &str = "
 ALTER TABLE runs ADD COLUMN mode TEXT NOT NULL DEFAULT 'normal';
 ";
 
-/// Added in version 4: a finished run's log (every decision, as JSON), with its numbers
+/// Added in version 4: a finished run's log (packed bytes; JSON text in rows written before
+/// packing, which are still read), with its numbers
 /// beside it so the history list never reads the log itself. Runs from before have no row.
 const LOG_SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS run_log (
@@ -276,7 +277,8 @@ impl Store {
                     brief.turns,
                     brief.cards_played,
                     json(&brief.top_cards)?,
-                    json(&run.log)?,
+                    // The log is packed bytes (a BLOB); rows from before were JSON text.
+                    gloam_core::run::pack_log(&run.log),
                 ],
             )?;
         }
@@ -419,6 +421,7 @@ impl Store {
                 LogBrief {
                     replayable: r.get(1)?,
                     kept: true,
+                    bytes: 0,
                     entries: r.get(2)?,
                     fights: r.get(3)?,
                     turns: r.get(4)?,
@@ -437,7 +440,8 @@ impl Store {
 
     /// The whole log of run `id`, if it has one.
     pub fn run_log(&self, id: i64) -> rusqlite::Result<Option<RunLog>> {
-        let row: Option<(String, String)> = self
+        use rusqlite::types::Value;
+        let row: Option<(String, Value)> = self
             .db
             .query_row(
                 "SELECT character, log FROM run_log WHERE run_id = ?1",
@@ -453,7 +457,11 @@ impl Store {
         Ok(row.and_then(|(character, log)| {
             Some(RunLog {
                 character: serde_json::from_str(&character).ok()?,
-                entries: serde_json::from_str(&log).ok()?,
+                entries: match log {
+                    Value::Blob(bytes) => gloam_core::run::unpack_log(&bytes).ok()?,
+                    Value::Text(json) => serde_json::from_str(&json).ok()?,
+                    _ => return None,
+                },
             })
         }))
     }

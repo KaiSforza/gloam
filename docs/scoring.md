@@ -110,8 +110,23 @@ log covers the whole run; saves from before the log (and a fight started outside
 read as false, and such runs show "Replayable: no".
 
 A whole Normal run is about 150 to 190 entries and 20 to 30 KB of JSON (up to about 1,200
-cards played); a Quick run about 10 to 15 KB. The history detail shows a "Run log"
-section: fights, turns, cards played, the most played cards and whether it replays.
+cards played); a Quick run about 10 to 15 KB. The run in progress keeps its log as JSON in
+the save. A finished run's log is stored packed (`core/src/run/log_codec.rs`), in two steps:
+
+| Step                                    | A long Normal run | A Quick run   |
+| --------------------------------------- | ----------------- | ------------- |
+| JSON                                    | 20 to 32 KB       | 9 to 15 KB    |
+| Bytes (tags, varints, a table of names) | 3.3 to 5.2 KB     | 1.5 to 2.6 KB |
+| Deflated (`miniz_oxide`, pure Rust)     | 1.6 to 2.0 KB     | 0.8 to 1.2 KB |
+| Base64 text, for the browser            | 2.1 to 2.7 KB     | 1.1 to 1.7 KB |
+
+The bytes start with a codec version. Card, incense and group ids are written once each, as
+names, in a table at the start, and the entries refer to them by number, so adding or
+renaming a variant can not change what an old log means (a name the game does not know is
+refused). Packing takes about 0.1 to 0.2 ms and happens once, when a run is recorded.
+`unpack` never panics on bad bytes: it gives an error. SQLite keeps the packed bytes in
+`run_log.log` (a BLOB; rows that hold JSON text from before are still read), the browser
+keeps `2:<character>:<base64>` under `gloam.log.<id>` (old JSON entries are still read).
 `Storage::run_log(id)` loads one finished run's whole log, and
 `gloam_middle::history::log_lines` turns it into text, for a viewer to come.
 
