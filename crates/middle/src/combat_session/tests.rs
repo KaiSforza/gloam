@@ -512,11 +512,8 @@ fn clicking_any_living_enemy_plays_the_attack_on_all_of_them() {
     assert_eq!(u.confirming, Some(0));
     u.click_enemy(1);
     assert!(u.confirming.is_none() && u.combat.hand.is_empty());
-    for i in 0..2 {
-        assert!(
-            u.combat.enemies[i].hp < u.combat.enemies[i].max_hp,
-            "enemy {i}"
-        );
+    for (i, e) in u.combat.enemies.iter().take(2).enumerate() {
+        assert!(e.hp < e.max_hp, "enemy {i}");
     }
 }
 
@@ -534,4 +531,36 @@ fn an_attack_on_every_enemy_plays_at_once_without_the_option_and_cancel_keeps_it
     assert!(u.confirming.is_none() && u.combat.hand.len() == 1);
     assert!(u.target_preview(0).is_none());
     assert!(u.combat.enemies.iter().all(|e| e.hp == e.max_hp));
+}
+
+#[test]
+fn a_won_fight_with_debt_logs_that_it_comes_due() {
+    use gloam_core::status::Status;
+    let mut u = ui(&[EnemyKind::MireLeech]);
+    u.combat.player.statuses.add(Status::Debt, 9);
+    u.combat.enemies[0].hp = 1;
+    set_hand(&mut u, &[CardId::Cut]);
+    u.run(Action::PlayCard {
+        hand_index: 0,
+        target: Some(0),
+    });
+    assert!(u.is_over(), "{:?}", u.log);
+    assert!(
+        u.log.iter().any(|l| l == "The debt of 9 gold comes due."),
+        "{:?}",
+        u.log
+    );
+}
+
+#[test]
+fn a_won_fight_without_debt_logs_nothing_of_it() {
+    let mut u = ui(&[EnemyKind::MireLeech]);
+    u.combat.enemies[0].hp = 1;
+    set_hand(&mut u, &[CardId::Cut]);
+    u.run(Action::PlayCard {
+        hand_index: 0,
+        target: Some(0),
+    });
+    assert!(u.is_over());
+    assert!(!u.log.iter().any(|l| l.contains("debt")), "{:?}", u.log);
 }

@@ -91,7 +91,12 @@ const A_DROP_INCENSE: u8 = 3;
 const A_OFFERED: u8 = 4;
 const A_PICK_CARD: u8 = 5;
 const A_PICK_INCENSE: u8 = 6;
-const A_END_TURN: u8 = 7;
+/// The last tag is the one that has the less common acts under it: the rest of the byte
+/// (above the 3 tag bits) says which. 0 is the end of the turn, as it always was.
+const A_MORE: u8 = 7;
+const M_END_TURN: u8 = 0;
+const M_KEEP: u8 = 1;
+const M_KEEP_DONE: u8 = 2;
 
 // ---- names -----------------------------------------------------------------------------
 
@@ -191,7 +196,13 @@ impl Writer {
                 self.size(s);
                 self.incense(i);
             }
-            Act::EndTurn => self.byte(A_END_TURN),
+            Act::EndTurn => self.byte(A_MORE | M_END_TURN << 3),
+            Act::Keep(h, c) => {
+                self.byte(A_MORE | M_KEEP << 3);
+                self.size(h);
+                self.card(c);
+            }
+            Act::KeepDone => self.byte(A_MORE | M_KEEP_DONE << 3),
         }
     }
 
@@ -369,7 +380,12 @@ impl Reader<'_> {
             A_OFFERED => Act::Offered(self.size()?),
             A_PICK_CARD => Act::PickCard(self.size()?, self.card_after()?),
             A_PICK_INCENSE => Act::PickIncense(self.size()?, self.incense()?),
-            _ => Act::EndTurn,
+            _ => match first >> 3 {
+                M_END_TURN => Act::EndTurn,
+                M_KEEP => Act::Keep(self.size()?, self.card_after()?),
+                M_KEEP_DONE => Act::KeepDone,
+                other => return bad(format!("unknown act {other}")),
+            },
         })
     }
 

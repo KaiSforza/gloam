@@ -145,6 +145,7 @@ fn fight(r: &mut Run, careful: bool) {
                 Action::PickIncense(c.incense.iter().position(|s| s.is_some()).unwrap_or(0))
             }
             Phase::PickingCard { .. } => Action::PickCard(0),
+            Phase::Keeping { .. } => Action::KeepDone,
             Phase::PlayerTurn => {
                 let target = c.enemies.iter().position(|e| e.is_alive());
                 // Block when low and careful, otherwise the first card that can be played.

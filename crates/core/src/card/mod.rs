@@ -410,9 +410,14 @@ impl CardDef {
             Effect::TakeDamage(n) => vec![text(format!("Take {n} damage."))],
             Effect::LoseHp(n) => vec![text(format!("Lose {n} HP."))],
             Effect::DrawLess(n) => vec![text(format!("Draw {n} fewer cards next turn."))],
+            Effect::Pin(n) => vec![text(Status::Pin.power_text(n))],
             Effect::Draw(n) => vec![text(format!("Draw {n}."))],
             Effect::Energy(n) => vec![text(format!("Gain {n} Energy."))],
             Effect::EnergyNext(n) => vec![text(format!("Gain {n} Energized."))],
+            Effect::Borrow { energy, debt } => vec![text(format!(
+                "Gain {energy} Energy. Owe {debt} gold when the fight is won."
+            ))],
+            Effect::Owe(n) => vec![text(format!("Owe {n} gold when the fight is won."))],
             Effect::CutCostRandom { amount } => vec![text(format!(
                 "A random card in your hand costs {amount} less this turn."
             ))],
@@ -921,6 +926,8 @@ pub enum CardId {
     ProbeXFlat,
     #[cfg(test)]
     ProbeXExhaust,
+    #[cfg(test)]
+    ProbePin,
 }
 
 impl CardId {
@@ -1266,6 +1273,8 @@ impl CardId {
             CardId::ProbeXFlat => &probe::X_FLAT,
             #[cfg(test)]
             CardId::ProbeXExhaust => &probe::X_EXHAUST,
+            #[cfg(test)]
+            CardId::ProbePin => &probe::PIN,
         }
     }
 

@@ -918,6 +918,10 @@ fn mode_bar(ui: &CombatSession) -> Option<(String, Color)> {
         PromptKind::PickingIncense => ("   F1-F3 or click an incense", theme::SELECT),
         PromptKind::PickingCard => ("   ←/→ select, Enter picks", theme::SELECT),
         PromptKind::Choosing => ("   ←/→ select, Enter takes", theme::SELECT),
+        PromptKind::Keeping => (
+            "   ←/→ select, Enter marks or unmarks, e or Done finishes",
+            theme::SELECT,
+        ),
     };
     Some((format!("  {}   {}{hint}  ", p.tag, p.text), color))
 }
@@ -976,6 +980,7 @@ fn draw_hand(
     let laid = layout(&rows, focus, ui.targeting.is_some(), area.width);
     let discarding = matches!(c.phase, Phase::Discarding { .. });
     let picking = matches!(c.phase, Phase::PickingCard { .. });
+    let keeping = matches!(c.phase, Phase::Keeping { .. });
     let mut tip: Option<(Rect, CardRef)> = None;
     // Back to front, so the card in front wins where two meet (and the last mouse area
     // pushed is the first found).
@@ -1020,8 +1025,17 @@ fn draw_hand(
             if discarding {
                 tint_border(f, visible, theme::BAD);
             }
-            if picking {
+            if picking || keeping {
                 tint_border(f, visible, theme::SELECT);
+            }
+            // A card Pin keeps (marked now, or kept through the turn that ended) wears a pin.
+            if ui.is_kept(i) {
+                tint_border(f, visible, theme::GOOD);
+                let pin = icons::status_glyphs(Status::Pin);
+                f.render_widget(
+                    Paragraph::new(Span::styled(format!(" {pin} "), bold(theme::GOOD))),
+                    Rect::new(x + 4, top, 3, 1).intersection(f.area()),
+                );
             }
             // Only a card that is there can be pointed at.
             // One column wider than the card, so the column between two cards is on the

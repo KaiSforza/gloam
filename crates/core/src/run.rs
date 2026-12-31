@@ -29,6 +29,26 @@ use crate::score::{
 };
 use crate::seed::{Seed, Stream};
 use crate::shop::Shop;
+use crate::status::Status;
+
+/// What a won fight's Debt cost, in gold. The three parts add up to the debt: nothing is
+/// ever taken beyond them (no HP, no carrying over).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DebtPaid {
+    /// Taken out of the gold the fight gave.
+    pub from_reward: i32,
+    /// Taken out of the purse (never below 0 gold).
+    pub from_purse: i32,
+    /// What neither could cover, and is forgiven.
+    pub forgiven: i32,
+}
+
+impl DebtPaid {
+    /// All the debt that was settled.
+    pub fn total(&self) -> i32 {
+        self.from_reward + self.from_purse + self.forgiven
+    }
+}
 
 /// Share of max HP restored by resting, in percent.
 pub const REST_HEAL_PERCENT: i32 = 35;
@@ -1187,9 +1207,31 @@ impl Run {
         }
     }
 
+    /// Pay what the fight's Debt status owes: first out of the fight's gold reward, then
+    /// out of the purse (never below 0); the rest is forgiven. Nothing is owed in Quick
+    /// Play, where gold is not used. `None` when there was no debt to settle.
+    fn settle_debt(&mut self, combat: &Combat, rewards: &mut Rewards) -> Option<DebtPaid> {
+        let owed = combat.player.statuses.get(Status::Debt);
+        if owed <= 0 || self.mode == RunMode::Quick {
+            return None;
+        }
+        let reward = rewards.gold.unwrap_or(0).max(0);
+        let from_reward = owed.min(reward);
+        rewards.gold = Some(reward - from_reward).filter(|&g| g > 0);
+        let from_purse = (owed - from_reward).min(self.gold.max(0));
+        self.gold -= from_purse;
+        Some(DebtPaid {
+            from_reward,
+            from_purse,
+            forgiven: owed - from_reward - from_purse,
+        })
+    }
+
     /// Carry the result of a finished fight back into the run. A win rolls
-    /// rewards for a room of `kind`; a loss ends the run.
-    pub fn finish_combat(&mut self, combat: &Combat, kind: RoomKind) {
+    /// rewards for a room of `kind`; a loss ends the run. Returns what was paid of a Debt,
+    /// if the fight ended with one.
+    pub fn finish_combat(&mut self, combat: &Combat, kind: RoomKind) -> Option<DebtPaid> {
+        let mut debt = None;
         // Kills count even if you then fall.
         self.stats.enemies += combat.kills;
         // What was burned, thrown or discarded stays gone.
@@ -1229,6 +1271,7 @@ impl Run {
                     // Gold earned in the fight joins the fight's own gold on the screen.
                     rewards.gold = Some(rewards.gold.unwrap_or(0) + combat.gold_gained);
                 }
+                debt = self.settle_debt(combat, &mut rewards);
                 // Wide Loom: every so often a second card choice follows the first.
                 let every = self
                     .relics
@@ -1279,7 +1322,7 @@ impl Run {
                 self.hp = 0;
                 self.dead = true;
             }
-            _ => return,
+            _ => return None,
         }
         let enc = self.last_enc.take();
         // A fight that was not begun from a room can't be played back.
@@ -1301,6 +1344,7 @@ impl Run {
         entry.n3 = combat.turn as i64;
         entry.n4 = combat.kills as i64;
         self.log(entry);
+        debt
     }
 
     // ---- rewards --------------------------------------------------------
@@ -1412,6 +1456,8 @@ pub use record::{Act, LogEntry, LogSummary, ReplayError, Replayer, summarize};
 
 #[cfg(test)]
 mod codec_tests;
+#[cfg(test)]
+mod debt_tests;
 #[cfg(test)]
 mod incense_tests;
 #[cfg(test)]

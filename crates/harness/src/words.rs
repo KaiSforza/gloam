@@ -16,6 +16,9 @@ pub(crate) fn refusal(refusal: &Refusal, typed: usize) -> String {
         Refusal::Prompt(Awaiting::Incense) => {
             "pick an incense first: pick S (its slot number)".into()
         }
+        Refusal::Prompt(Awaiting::Keep) => {
+            "choose the cards to keep first: pick H marks or unmarks one, end keeps them".into()
+        }
         Refusal::FightOver => "the fight is over; use continue".into(),
         Refusal::FightNotOver => "the fight isn't over".into(),
         Refusal::WaitingForDiscard => {

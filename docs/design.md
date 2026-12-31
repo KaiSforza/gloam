@@ -52,6 +52,7 @@ other deckbuilders but not their names, text or art. For local testing only.
 | Attack damage   | (base + Str), x0.75 if Weak, x1.5 if target Vulnerable                                               |
 | Block gained    | (base + Dexterity), x0.75 if Frail                                                                   |
 | Weak/Vuln/Frail | Lose 1 stack when their side's turn ends (enemies together)                                          |
+| Debt            | Gold owed. Paid when the fight is won: its gold first, then the purse; the rest is forgiven          |
 | Poison          | Lose HP = stacks at turn start (ignores block), then -1. All enemies tick, in order, before any acts |
 | Discard effects | The player chooses; must be the last effect on a card                                                |
 | Played cards    | Go to discard, or to exhaust if the card exhausts                                                    |

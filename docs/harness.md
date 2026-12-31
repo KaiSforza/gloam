@@ -91,6 +91,10 @@ Numbers start at 1, as listed on screen.
 |                  | Needle         | commands are refused until you do.                   |
 | `pick S`         | fight, Second  | Choose incense slot S when Second Breath asks. Other |
 |                  | Breath         | commands are refused until you do.                   |
+| `pick H`         | fight, Pin     | Mark or unmark hand card H to keep, when Pin asks at |
+|                  | asks           | the end of your turn (up to its number of cards).    |
+| `end`            | fight, Pin     | Finish keeping: the marked cards stay (maybe none)   |
+|                  | asks           | and the turn ends. No unspent-Energy check.          |
 | `node N`         | map            | Walk to node N of the ones you can reach.            |
 | `play H [T]`     | fight          | Play hand card H, on enemy T when it needs a target  |
 |                  |                | (T may be left out when one enemy is alive).         |
@@ -116,7 +120,10 @@ confirm, exactly as in the game. Looking commands are not kept in the file.
 Some gray cards open a pick screen mid-fight. Borrowed Hand offers 3 cards: take one
 with `choose N`, as with an incense offer. Etching Needle asks for a hand card
 (`pick H`) and Second Breath for an incense slot (`pick S`; an empty slot is refused,
-and so is Seedling Incense). `pick` with nothing to pick says so. Heirloom Locket's deck
+and so is Seedling Incense). `pick` with nothing to pick says so. With Pin, the end of
+your turn asks which cards to keep (the hand then says "marked to keep" next to the cards
+you marked): `pick H` marks or unmarks, `end` finishes. A script that does not care just
+sends `end` and keeps nothing, which is what the balance bot does. Heirloom Locket's deck
 picker ("Make which card Innate?") and the gray choices from relics and events work
 with `choose N`.
 

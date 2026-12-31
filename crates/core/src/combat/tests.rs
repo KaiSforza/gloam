@@ -4120,9 +4120,9 @@ fn ash_crown_shows_its_price() {
 #[test]
 fn poison_ticks_on_every_enemy_before_any_of_them_acts() {
     let mut c = fight_relics(&[], &[LEECH, LEECH, LEECH]);
-    for i in 0..3 {
-        c.enemies[i].statuses.add(Status::Poison, 2);
-        c.enemies[i].hp = 50;
+    for e in c.enemies.iter_mut().take(3) {
+        e.statuses.add(Status::Poison, 2);
+        e.hp = 50;
     }
     let events = c.apply(Action::EndTurn).unwrap();
     let ticks: Vec<usize> = events
@@ -4148,8 +4148,8 @@ fn poison_ticks_on_every_enemy_before_any_of_them_acts() {
 #[test]
 fn enemy_debuffs_wear_off_after_the_last_enemy_has_acted() {
     let mut c = fight_relics(&[], &[LEECH, LEECH]);
-    for i in 0..2 {
-        c.enemies[i].statuses.add(Status::Vulnerable, 1);
+    for e in c.enemies.iter_mut().take(2) {
+        e.statuses.add(Status::Vulnerable, 1);
     }
     let events = c.apply(Action::EndTurn).unwrap();
     let last_act = events

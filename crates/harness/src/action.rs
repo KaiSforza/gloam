@@ -109,6 +109,7 @@ impl<'a> Line<'a> {
         match self.verb() {
             Some("choose") => Answer::Choose,
             Some("pick") => Answer::Pick,
+            Some("end") => Answer::End,
             _ => Answer::Other,
         }
     }

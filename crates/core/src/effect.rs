@@ -96,6 +96,15 @@ pub enum Effect {
     LoseHp(i32),
     /// Draw this many fewer cards at the start of your next turn.
     DrawLess(u32),
+    /// Gain this many stacks of Pin: at the end of each turn, keep up to that many cards.
+    Pin(i32),
+    /// Gain `energy` Energy now and owe `debt` gold (Debt stacks) when the fight is won.
+    Borrow {
+        energy: i32,
+        debt: i32,
+    },
+    /// Owe this much gold (gain that many Debt) when the fight is won.
+    Owe(i32),
 }
 
 /// What an intent shows for a [`Custom`] effect, besides what its other effects show.
@@ -203,6 +212,14 @@ impl Script {
     pub fn energy_next(&mut self, n: i32) -> &mut Self {
         self.effect(Effect::EnergyNext(n))
     }
+    /// Gain Energy now and owe gold when the fight is won.
+    pub fn borrow(&mut self, energy: i32, debt: i32) -> &mut Self {
+        self.effect(Effect::Borrow { energy, debt })
+    }
+    /// Owe this much gold when the fight is won.
+    pub fn owe(&mut self, n: i32) -> &mut Self {
+        self.effect(Effect::Owe(n))
+    }
     /// A random card in your hand that costs something costs this much less this turn.
     pub fn cut_cost_random(&mut self, amount: i32) -> &mut Self {
         self.effect(Effect::CutCostRandom { amount })
@@ -236,6 +253,10 @@ impl Script {
     /// Draw this many fewer cards at the start of your next turn.
     pub fn draw_less(&mut self, n: u32) -> &mut Self {
         self.effect(Effect::DrawLess(n))
+    }
+    /// Gain this many stacks of Pin.
+    pub fn pin(&mut self, n: i32) -> &mut Self {
+        self.effect(Effect::Pin(n))
     }
     pub fn mush_attack(&mut self, amount: i32, hp_multiplier: i32, hits: u32) -> &mut Self {
         self.effect(Effect::MushAttack {

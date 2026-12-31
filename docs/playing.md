@@ -248,6 +248,11 @@ the same dialog with only Menu and No.
 - **Numbers change with statuses.** Damage and Block on a card use your Strength, Weak,
   Dexterity and Frail, and the enemy's Vulnerable while you aim. A number higher than
   the printed one is green; a lower one is red.
+- **Debt** is gold you owe, shown as a gold coin with the amount. It does nothing while
+  the fight lasts. When you win, it is paid first from the gold the fight gives, then from
+  your purse (never below 0 gold); what is left is forgiven. It never costs HP, is not
+  paid if you lose, and does not carry into another fight. The spoils screen says what
+  was paid. Cards and relics give it with Borrow (Energy now, Debt later) and Owe.
 - Cards that hit every enemy say "to ALL enemies".
 - **Game words are highlighted** in card text, and the selected card pops up an
   explanation of each one (Weak, Poison, Exhaust, ...) and of its upgrade. The popup
@@ -265,6 +270,14 @@ the same dialog with only Menu and No.
   choose-1-of-3 cards). While one is open you can't end the turn, and Esc does nothing.
   Outside a fight, Heirloom Locket opens the deck picker by itself when you take it, and
   has no Back button: you must pick a card.
+- **Pin.** With Pin N (a status that lasts the whole fight, stacks add up), ending your turn
+  first asks which cards to keep: a KEEP banner shows, your hand gets frames, and Enter or a
+  click marks a card (a pin sits on it) or takes the mark off again, up to N cards. The
+  button that said End Turn says Done (so does `e`): the marked cards stay in your hand
+  through the discard (Ethereal cards still exhaust, and Block and the enemies come after
+  the choice), you may mark fewer or none, and with an empty hand nothing is asked. The
+  pins stay on the kept cards for the next turn. Still Water keeps the whole hand as before.
+  Nothing gives Pin yet.
 
 ## A run
 

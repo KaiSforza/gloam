@@ -22,6 +22,8 @@ fn act_line(a: &Act) -> String {
         Act::Offered(i) => format!("take offered card {}", i + 1),
         Act::PickCard(_, c) => format!("pick {}", card(*c)),
         Act::PickIncense(_, i) => format!("pick {}", i.name()),
+        Act::Keep(_, c) => format!("mark {} to keep", card(*c)),
+        Act::KeepDone => "keep the marked cards".to_string(),
         Act::EndTurn => "end turn".to_string(),
     }
 }

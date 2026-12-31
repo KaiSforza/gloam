@@ -1824,6 +1824,8 @@ impl Anim {
                     self.float("Hand is full...", theme::BAD, Anchor::Player, t, 900);
                     t += self.s(100);
                 }
+                // The card simply stays in the hand, which shows its pin mark.
+                Event::CardKept { .. } => {}
                 Event::IncenseUsed { id, target, .. } => {
                     let at = target.map_or(Anchor::Player, Anchor::Enemy);
                     self.float(id.name(), theme::ACCENT, at, t, 900);

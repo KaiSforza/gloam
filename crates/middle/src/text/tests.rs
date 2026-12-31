@@ -254,3 +254,29 @@ fn relic_tooltips_say_the_rarity_and_color_the_price() {
         assert_eq!(priced, relic.split_description().1.is_some(), "{relic:?}");
     }
 }
+
+#[test]
+fn debt_lines_say_where_the_gold_came_from() {
+    let paid = |from_reward, from_purse, forgiven| {
+        debt_paid_line(&DebtPaid {
+            from_reward,
+            from_purse,
+            forgiven,
+        })
+    };
+    assert_eq!(paid(12, 0, 0), "Debt paid: 12 from the spoils.");
+    assert_eq!(
+        paid(12, 5, 0),
+        "Debt paid: 12 from the spoils, 5 from your purse."
+    );
+    assert_eq!(paid(0, 5, 3), "Debt paid: 5 from your purse. 3 forgiven.");
+    assert_eq!(paid(0, 0, 8), "Debt paid: nothing to take. 8 forgiven.");
+    assert_eq!(debt_due_line(12), "The debt of 12 gold comes due.");
+    for s in [
+        paid(1, 2, 3),
+        debt_due_line(4),
+        Status::Debt.explain().to_string(),
+    ] {
+        assert!(s.is_ascii(), "{s}");
+    }
+}

@@ -74,6 +74,9 @@ fn every_kind() -> Vec<LogEntry> {
                 Act::Offered(2),
                 Act::PickCard(4, CardId::Shroud),
                 Act::PickIncense(1, IncenseId::Stone),
+                Act::Keep(0, CardId::Cut),
+                Act::Keep(9, CardId::Shroud),
+                Act::KeepDone,
                 Act::EndTurn,
             ],
             t: u32::MAX,
@@ -90,6 +93,40 @@ fn every_kind() -> Vec<LogEntry> {
 #[test]
 fn the_names_in_a_log_are_the_ids_serde_names() {
     assert!(names_are_serde_names());
+}
+
+/// A log written before Pin: one fight of two plain end-of-turns (no names, so the table is
+/// empty). Its bytes must keep meaning what they meant.
+const BEFORE_PIN: [u8; 10] = [CODEC_VERSION, 0, 1, 27, 0, 0, 2, 2, 7, 7];
+
+#[test]
+fn a_log_from_before_pin_still_reads_and_is_written_byte_for_byte() {
+    let want = vec![LogEntry::Fight {
+        k: RoomKind::Normal,
+        e: None,
+        a: vec![Act::EndTurn, Act::EndTurn],
+        t: 2,
+    }];
+    assert_eq!(decode(&BEFORE_PIN).unwrap(), want);
+    assert_eq!(encode(&want), BEFORE_PIN);
+    assert_eq!(unpack(&pack(&want)).unwrap(), want);
+}
+
+#[test]
+fn the_acts_of_pin_are_their_own_bytes_and_unknown_ones_are_refused() {
+    let log = vec![LogEntry::Fight {
+        k: RoomKind::Normal,
+        e: None,
+        a: vec![Act::Keep(3, CardId::Cut), Act::KeepDone, Act::EndTurn],
+        t: 1,
+    }];
+    let raw = encode(&log);
+    assert_eq!(decode(&raw).unwrap(), log);
+    assert!(raw.ends_with(&[7 | 1 << 3, 3, 0, 7 | 2 << 3, 7]), "{raw:?}");
+    // The end of a turn is still the byte it always was, and an act nobody knows is refused.
+    let mut bad = BEFORE_PIN;
+    bad[9] = 7 | 31 << 3;
+    assert!(decode(&bad).is_err());
 }
 
 #[test]

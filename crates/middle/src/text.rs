@@ -15,7 +15,7 @@ use gloam_core::combat::{ActionError, Combat};
 use gloam_core::effect::{CustomIntent, Effect};
 use gloam_core::enemy::{EnemyKind, EnemyMove};
 use gloam_core::event::{Combatant, Event};
-use gloam_core::run::RunError;
+use gloam_core::run::{DebtPaid, RunError};
 use gloam_core::status::Status;
 
 /// A run of text in one tone.
@@ -200,6 +200,7 @@ pub fn action_error_text(e: ActionError) -> &'static str {
         ActionError::Unplayable => "That card can't be played.",
         ActionError::NoIncense => "There is no incense there.",
         ActionError::NoMush => "Mush has to be out for that.",
+        ActionError::KeepFull => "Pin keeps no more cards than that: unmark one first.",
     }
 }
 
@@ -246,6 +247,7 @@ pub fn describe(kinds: &[EnemyKind], event: &Event) -> Option<String> {
         Event::CardPlayed { card, .. } => format!("You play {}.", card.def().display_name()),
         Event::CardDiscarded { card } => format!("You discard {}.", card.def().display_name()),
         Event::CardExhausted { card } => format!("{} is exhausted.", card.def().display_name()),
+        Event::CardKept { card } => format!("You keep {}.", card.def().display_name()),
         Event::Damage {
             target,
             blocked,
@@ -410,6 +412,31 @@ pub fn intent_sentence(c: &Combat, i: usize, mv: EnemyMove) -> String {
 /// What a status does at `n` stacks.
 pub fn status_text(status: Status, n: i32) -> String {
     status.describe(n)
+}
+
+/// The combat log line when a fight is won with a Debt of `owed` gold.
+pub fn debt_due_line(owed: i32) -> String {
+    format!("The debt of {owed} gold comes due.")
+}
+
+/// What a won fight's Debt cost, for the spoils screen: where the gold came from, and
+/// what was forgiven.
+pub fn debt_paid_line(paid: &DebtPaid) -> String {
+    let mut parts = Vec::new();
+    if paid.from_reward > 0 {
+        parts.push(format!("{} from the spoils", paid.from_reward));
+    }
+    if paid.from_purse > 0 {
+        parts.push(format!("{} from your purse", paid.from_purse));
+    }
+    let mut line = format!("Debt paid: {}.", parts.join(", "));
+    if parts.is_empty() {
+        line = "Debt paid: nothing to take.".to_string();
+    }
+    if paid.forgiven > 0 {
+        line.push_str(&format!(" {} forgiven.", paid.forgiven));
+    }
+    line
 }
 
 /// What the cost badge says: the label for an X or unplayable card, else the cost now.

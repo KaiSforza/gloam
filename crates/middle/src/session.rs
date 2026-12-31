@@ -157,6 +157,8 @@ pub struct Session {
     /// saved part-way: resuming starts it again, with the same draws.
     pub checkpoint: Option<Run>,
     pub notice: Option<String>,
+    /// What the last won fight's Debt cost, shown on its spoils screen. Not saved.
+    pub debt_paid: Option<gloam_core::run::DebtPaid>,
     /// Asking whether to throw away the saved run for a new one (main menu).
     pub confirm_new: bool,
     pub quit: bool,
@@ -216,6 +218,7 @@ impl Session {
             recorded: false,
             checkpoint: None,
             notice: None,
+            debt_paid: None,
             confirm_new: false,
             quit: false,
             can_quit: true,
@@ -391,6 +394,7 @@ impl Session {
             let before = self.run.clone();
             if let Ok((combat, kind, enc)) = self.run.start_room_combat() {
                 self.checkpoint = Some(before);
+                self.debt_paid = None;
                 self.combat = Some(CombatSession::new(combat, kind, enc));
                 top = true;
             }
@@ -461,7 +465,7 @@ impl Session {
     pub fn finish_fight(&mut self) {
         if let Some(ui) = self.combat.take() {
             if ui.is_over() {
-                self.run.finish_combat(&ui.combat, ui.kind);
+                self.debt_paid = self.run.finish_combat(&ui.combat, ui.kind);
                 self.rewards_open = self.run.rewards.is_some();
             } else {
                 self.combat = Some(ui);

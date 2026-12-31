@@ -276,6 +276,13 @@ pub fn combat_text(
         if matches!(c.phase, Phase::PlayerTurn) && !c.can_play(i) {
             flags.push("can't play");
         }
+        if c.kept.contains(&card.uid) {
+            flags.push(if matches!(c.phase, Phase::Keeping { .. }) {
+                "marked to keep"
+            } else {
+                "pinned"
+            });
+        }
         // What an attack would really do to each living enemy (their Spore and Vulnerable
         // counted), since the card text cannot know which one you will aim at.
         let mut vs = String::new();
@@ -366,6 +373,11 @@ pub fn combat_text(
         Phase::PickingCard {
             purpose: PickPurpose::CostCut { amount },
         } => format!("Choose a card: it costs {amount} less this fight. Do: pick H"),
+        Phase::Keeping { max } => format!(
+            "Your turn is ending. Keep up to {max} card(s) in your hand ({} marked): \
+             pick H marks or unmarks a card, end keeps the marked ones",
+            c.kept.len()
+        ),
         Phase::Won => "VICTORY. Do: continue".into(),
         Phase::Lost => "DEFEAT. Do: continue".into(),
     });

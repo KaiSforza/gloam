@@ -24,6 +24,9 @@ pub enum Awaiting {
     Card,
     /// An incense to pick (Second Breath).
     Incense,
+    /// Cards of the hand to keep as the turn ends (Pin): `pick H` marks or unmarks one,
+    /// `end` keeps the marked ones.
+    Keep,
 }
 
 /// What kind of answer a command is to a fight's prompt.
@@ -33,6 +36,8 @@ pub enum Answer {
     Choose,
     /// Picking a card or an incense.
     Pick,
+    /// Ending the turn (which, while keeping cards, is saying the marked ones are enough).
+    End,
     /// Anything else.
     Other,
 }
@@ -192,6 +197,8 @@ impl Session {
             Some(Awaiting::Card)
         } else if ui.combat.phase == Phase::PickingIncense {
             Some(Awaiting::Incense)
+        } else if matches!(ui.combat.phase, Phase::Keeping { .. }) {
+            Some(Awaiting::Keep)
         } else {
             None
         }
@@ -202,6 +209,7 @@ impl Session {
         match (self.awaiting(), answer) {
             (Some(Awaiting::Offer), Answer::Choose) => Ok(()),
             (Some(Awaiting::Card | Awaiting::Incense), Answer::Pick) => Ok(()),
+            (Some(Awaiting::Keep), Answer::Pick | Answer::End) => Ok(()),
             (Some(what), _) => Err(Refusal::Prompt(what)),
             (None, _) => Ok(()),
         }
@@ -241,6 +249,10 @@ impl Session {
     /// policy, not asking this.
     pub fn check_unspent(&self) -> Result<(), Refusal> {
         let c = &self.fight()?.combat;
+        // The turn is over already when the game asks what to keep.
+        if matches!(c.phase, Phase::Keeping { .. }) {
+            return Ok(());
+        }
         let cards: Vec<(usize, String)> = (0..c.hand.len())
             .filter(|&i| c.can_play(i) && c.cost_of(&c.hand[i]) > 0)
             .map(|i| (i + 1, c.hand[i].def().display_name()))
@@ -310,7 +322,10 @@ impl Session {
             }
             return Ok(PickWhat::Incense);
         }
-        if !matches!(ui.combat.phase, Phase::PickingCard { .. }) {
+        if !matches!(
+            ui.combat.phase,
+            Phase::PickingCard { .. } | Phase::Keeping { .. }
+        ) {
             return Err(Refusal::NothingToPick);
         }
         let size = ui.combat.hand.len();

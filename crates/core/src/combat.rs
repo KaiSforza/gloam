@@ -73,6 +73,11 @@ pub enum Phase {
     PickingCard {
         purpose: PickPurpose,
     },
+    /// Your turn is ending with Pin: choose up to `max` cards of the hand to keep
+    /// ([`Action::Keep`] marks or unmarks one, [`Action::KeepDone`] ends the turn).
+    Keeping {
+        max: u32,
+    },
     Won,
     Lost,
 }
@@ -104,6 +109,13 @@ pub enum Action {
     PickCard(usize),
     /// Pick the incense in this slot while the game asks for one (Second Breath).
     PickIncense(usize),
+    /// While keeping cards (Pin): mark the card at this hand index to keep, or take its mark
+    /// off again. Up to the Pin stacks may be marked.
+    Keep {
+        hand_index: usize,
+    },
+    /// Finish keeping: the marked cards stay (maybe none), and the turn ends.
+    KeepDone,
     EndTurn,
 }
 
@@ -120,6 +132,8 @@ pub enum ActionError {
     NoIncense,
     /// The incense needs Mush, and he is not out.
     NoMush,
+    /// Pin lets you keep no more cards than it has stacks.
+    KeepFull,
 }
 
 /// What an enemy is about to do, with damage already adjusted for statuses.
@@ -204,6 +218,9 @@ pub struct Combat {
     pub cost_cuts: Vec<CostCut>,
     /// The next card played this turn costs this much less.
     pub next_card_cut: i32,
+    /// Pin: the cards (by uid) marked to keep while the turn ends, and then the ones that were
+    /// kept, until the next turn ends.
+    pub kept: Vec<u32>,
     /// Cards played this turn, counting the one being played once it is paid for.
     pub cards_played: u32,
     /// Every action accepted so far, for the run's log.
@@ -488,6 +505,7 @@ impl Combat {
             relic_energy: 0,
             cost_cuts: Vec::new(),
             next_card_cut: 0,
+            kept: Vec::new(),
             cards_played: 0,
             actions: Vec::new(),
             turn_damage: 0,
@@ -763,6 +781,8 @@ impl Combat {
             Action::ChooseCard { index } => self.choose_offered_card(index)?,
             Action::PickCard(index) => self.pick_card(index)?,
             Action::PickIncense(slot) => self.pick_incense(slot)?,
+            Action::Keep { hand_index } => self.keep_card(hand_index)?,
+            Action::KeepDone => self.keep_done()?,
             Action::EndTurn => self.end_turn()?,
         }
         self.actions.extend(act);
@@ -1059,14 +1079,60 @@ impl Combat {
         self.cost_cuts.retain(|c| c.until == CostUntil::EndOfCombat);
         self.next_card_cut = 0;
 
+        // Pin: the marks of the last turn are spent, and you choose what to keep now. (The
+        // copy that foresees the enemies' turn keeps nothing: it can't be asked.)
+        self.kept.clear();
+        let pin = self.player.statuses.get(Status::Pin);
+        if pin > 0 && !self.hand.is_empty() && self.recorder.is_none() && !self.is_over() {
+            self.phase = Phase::Keeping { max: pin as u32 };
+            return Ok(());
+        }
+        self.finish_turn()
+    }
+
+    /// Mark the card at `idx` to keep through the end of the turn, or unmark it.
+    fn keep_card(&mut self, idx: usize) -> Result<(), ActionError> {
+        let Phase::Keeping { max } = self.phase else {
+            return Err(ActionError::WrongPhase);
+        };
+        let uid = self.hand.get(idx).ok_or(ActionError::BadHandIndex)?.uid;
+        if let Some(at) = self.kept.iter().position(|&u| u == uid) {
+            self.kept.remove(at);
+        } else if self.kept.len() >= max as usize {
+            return Err(ActionError::KeepFull);
+        } else {
+            self.kept.push(uid);
+        }
+        Ok(())
+    }
+
+    /// The turn goes on with the cards marked to keep.
+    fn keep_done(&mut self) -> Result<(), ActionError> {
+        if !matches!(self.phase, Phase::Keeping { .. }) {
+            return Err(ActionError::WrongPhase);
+        }
+        self.phase = Phase::PlayerTurn;
+        self.finish_turn()
+    }
+
+    /// The rest of ending your turn, once it is known which cards stay: the hand goes, then
+    /// the enemies take their turn and yours begins again.
+    fn finish_turn(&mut self) -> Result<(), ActionError> {
         // End of turn: retained cards stay, ethereal ones are exhausted, the
         // rest are discarded. None of this triggers discard effects.
-        // Still Water keeps the whole hand, but Ethereal cards still go.
+        // Still Water keeps the whole hand, and Pin the cards chosen, but Ethereal
+        // cards still go.
         let keep_hand = self.player.statuses.get(Status::StillWater) > 0;
+        let chosen = mem::take(&mut self.kept);
         for card in mem::take(&mut self.hand) {
             let def = self.def_of(&card);
-            if def.ethereal && keep_hand && !def.retain {
+            let pinned = chosen.contains(&card.uid);
+            if def.ethereal && (keep_hand || pinned) && !def.retain {
                 self.exhaust_card(card);
+            } else if pinned {
+                self.kept.push(card.uid);
+                self.events.push(Event::CardKept { card });
+                self.hand.push(card);
             } else if def.retain || keep_hand {
                 self.hand.push(card);
             } else if def.ethereal {
@@ -1532,6 +1598,15 @@ impl Combat {
                 self.hit(Combatant::Player, n, true);
             }
             Effect::DrawLess(n) => self.draw_penalty += n,
+            Effect::Pin(n) => self.apply_status(Combatant::Player, Status::Pin, n),
+            Effect::Borrow { energy, debt } => {
+                self.player.energy += energy;
+                self.events.push(Event::EnergyChanged {
+                    energy: self.player.energy,
+                });
+                self.apply_status(Combatant::Player, Status::Debt, debt);
+            }
+            Effect::Owe(n) => self.apply_status(Combatant::Player, Status::Debt, n),
         }
     }
 
@@ -1882,6 +1957,10 @@ impl Combat {
 mod tests;
 
 #[cfg(test)]
+mod debt_tests;
+#[cfg(test)]
 mod incense_tests;
+#[cfg(test)]
+mod pin_tests;
 #[cfg(test)]
 mod relic_fx_tests;

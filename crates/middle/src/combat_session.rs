@@ -28,6 +28,8 @@ pub enum PromptKind {
     PickingCard,
     /// One of three offered cards must be taken.
     Choosing,
+    /// Up to Pin's number of cards of the hand are kept as the turn ends.
+    Keeping,
 }
 
 /// A message for the state a fight waits in: a word for the state, and what is asked.
@@ -146,6 +148,14 @@ impl CombatSession {
             }
         }
         self.slot_kinds = kinds;
+        let owed = self
+            .combat
+            .player
+            .statuses
+            .get(gloam_core::status::Status::Debt);
+        if owed > 0 && events.contains(&Event::Victory) {
+            self.log.push(crate::text::debt_due_line(owed));
+        }
         if self.log.len() > LOG_LIMIT {
             let extra = self.log.len() - LOG_LIMIT;
             self.log.drain(..extra);
@@ -256,6 +266,10 @@ impl CombatSession {
             self.run(Action::PickCard(hand_index));
             return;
         }
+        if matches!(self.combat.phase, Phase::Keeping { .. }) {
+            self.run(Action::Keep { hand_index });
+            return;
+        }
         if self.combat.phase != Phase::PlayerTurn {
             return;
         }
@@ -294,6 +308,11 @@ impl CombatSession {
     pub fn end_turn(&mut self) {
         self.targeting = None;
         self.confirming = None;
+        // While Pin asks what to keep, ending the turn says the marked cards are enough.
+        if matches!(self.combat.phase, Phase::Keeping { .. }) {
+            self.run(Action::KeepDone);
+            return;
+        }
         if matches!(self.combat.phase, Phase::Discarding { .. }) {
             self.log
                 .push("! Choose a card to discard first.".to_string());
@@ -545,6 +564,21 @@ impl CombatSession {
                 format!("Choose a card: it costs {amount} less this fight."),
             );
         }
+        if let Phase::Keeping { max } = self.combat.phase {
+            let what = if max == 1 {
+                "1 card".to_string()
+            } else {
+                format!("up to {max} cards")
+            };
+            return say(
+                PromptKind::Keeping,
+                "KEEP",
+                format!(
+                    "Choose {what} to keep in your hand ({} of {max} chosen), then finish.",
+                    self.combat.kept.len()
+                ),
+            );
+        }
         if self.offered().is_some() {
             return say(
                 PromptKind::Choosing,
@@ -569,8 +603,17 @@ impl CombatSession {
         hand_index < self.combat.hand.len()
             && (matches!(
                 self.combat.phase,
-                Phase::Discarding { .. } | Phase::PickingCard { .. }
+                Phase::Discarding { .. } | Phase::PickingCard { .. } | Phase::Keeping { .. }
             ) || self.combat.can_play(hand_index))
+    }
+
+    /// Whether the card at `hand_index` is marked to be kept: while Pin asks, or after it
+    /// has kept the card, until the next turn ends.
+    pub fn is_kept(&self, hand_index: usize) -> bool {
+        self.combat
+            .hand
+            .get(hand_index)
+            .is_some_and(|c| self.combat.kept.contains(&c.uid))
     }
 
     /// [`CombatSession::pile_refs`], each with what the card costs now.

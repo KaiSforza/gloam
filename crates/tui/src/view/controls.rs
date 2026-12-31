@@ -91,8 +91,11 @@ pub fn draw_controls(
 
     // End Turn: lit on your turn, dim otherwise. It can be pointed at either way, so it can
     // say what it does; pressing it when it is dim does nothing the game won't refuse.
-    let can_end = c.phase == Phase::PlayerTurn;
-    draw_solid_button(f, end_turn, "End Turn", theme::ACCENT, can_end);
+    // While Pin asks what to keep, it is the button that says you are done.
+    let keeping = matches!(c.phase, Phase::Keeping { .. });
+    let can_end = c.phase == Phase::PlayerTurn || keeping;
+    let label = if keeping { "Done" } else { "End Turn" };
+    draw_solid_button(f, end_turn, label, theme::ACCENT, can_end);
     hits.push(HitRegion {
         rect: end_turn,
         hit: Hit::EndTurn,

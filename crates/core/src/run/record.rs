@@ -37,6 +37,12 @@ pub enum Act {
     PickIncense(usize, IncenseId),
     #[serde(rename = "e")]
     EndTurn,
+    /// Hand index and card marked to keep (or unmarked) while Pin asks.
+    #[serde(rename = "m")]
+    Keep(usize, CardId),
+    /// The kept cards are settled and the turn goes on.
+    #[serde(rename = "n")]
+    KeepDone,
 }
 
 impl Act {
@@ -55,12 +61,14 @@ impl Act {
             Action::ChooseCard { index } => Act::Offered(index),
             Action::PickCard(i) => Act::PickCard(i, card(i)?),
             Action::PickIncense(s) => Act::PickIncense(s, incense(s)?),
+            Action::Keep { hand_index } => Act::Keep(hand_index, card(hand_index)?),
+            Action::KeepDone => Act::KeepDone,
             Action::EndTurn => Act::EndTurn,
         })
     }
 
     /// The action to do, once the card or incense it names is confirmed to be there.
-    fn action(self, combat: &Combat) -> Result<Action, String> {
+    pub(crate) fn action(self, combat: &Combat) -> Result<Action, String> {
         let card = |i: usize, want: CardId| match combat.hand.get(i) {
             Some(c) if c.id == want => Ok(i),
             Some(c) => Err(format!("hand {i} holds {:?}, the log has {want:?}", c.id)),
@@ -88,6 +96,10 @@ impl Act {
             Act::Offered(index) => Action::ChooseCard { index },
             Act::PickCard(h, c) => Action::PickCard(card(h, c)?),
             Act::PickIncense(s, id) => Action::PickIncense(incense(s, id)?),
+            Act::Keep(h, c) => Action::Keep {
+                hand_index: card(h, c)?,
+            },
+            Act::KeepDone => Action::KeepDone,
             Act::EndTurn => Action::EndTurn,
         })
     }

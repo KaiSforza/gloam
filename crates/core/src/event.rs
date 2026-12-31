@@ -35,6 +35,10 @@ pub enum Event {
     CardExhausted {
         card: Card,
     },
+    /// A card stayed in hand through the end of the turn because it was chosen (Pin).
+    CardKept {
+        card: Card,
+    },
     /// A card was created during the fight (into hand, or the discard pile
     /// if the hand was full).
     CardAdded {

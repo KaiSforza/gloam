@@ -106,18 +106,20 @@ impl Session {
                     None,
                 )
             }
-            Screen::Rewards => (
-                "Spoils".to_string(),
-                vec![HeadLine::new(
+            Screen::Rewards => {
+                let mut lines = vec![HeadLine::new(
                     if run.mode == RunMode::Quick {
                         format!("Deck {} cards", run.deck.len())
                     } else {
                         format!("Gold {}   Deck {} cards", run.gold, run.deck.len())
                     },
                     Tone::Gold,
-                )],
-                None,
-            ),
+                )];
+                if let Some(paid) = &self.debt_paid {
+                    lines.push(HeadLine::new(crate::text::debt_paid_line(paid), Tone::Dim));
+                }
+                ("Spoils".to_string(), lines, None)
+            }
             Screen::QuickShop => {
                 let taken = match &run.room {
                     Some(Room::QuickShop(shop)) => shop.taken,

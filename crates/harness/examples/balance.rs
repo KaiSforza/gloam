@@ -103,6 +103,8 @@ fn play_run(mut g: Game, name: &str) {
                     Phase::Discarding { .. } => "discard 1".to_string(),
                     Phase::Choosing { .. } => "choose 1".to_string(),
                     Phase::PickingCard { .. } => "pick 1".to_string(),
+                    // The bot keeps nothing: `end` says the (no) marked cards are enough.
+                    Phase::Keeping { .. } => "end".to_string(),
                     Phase::PickingIncense => {
                         let slot = c
                             .incense

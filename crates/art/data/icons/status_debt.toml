@@ -1,0 +1,7 @@
+name = "status_debt"
+# A Nerd Font glyph: U+F0D6.
+
+[frames.idle]
+art = '''
+
+'''

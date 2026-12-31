@@ -1,0 +1,7 @@
+name = "status_pin"
+# A Nerd Font glyph: U+F0403.
+
+[frames.idle]
+art = '''
+󰐃
+'''

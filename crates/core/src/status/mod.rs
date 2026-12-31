@@ -7,6 +7,7 @@ use std::collections::BTreeMap;
 mod ashen;
 mod bracing;
 mod dawnward;
+mod debt;
 mod deep_roots;
 mod dexterity;
 mod echo_chamber;
@@ -21,6 +22,7 @@ mod miasma;
 mod minion;
 mod murk;
 mod open_the_flue;
+mod pin;
 mod poison;
 mod power;
 #[cfg(test)]
@@ -183,13 +185,19 @@ pub enum Status {
     EchoChamber,
     /// You keep your hand at end of turn; each turn you draw this many fewer cards.
     StillWater,
+    /// At the end of your turn, choose up to this many cards of your hand to keep. Lasts the
+    /// whole fight.
+    Pin,
+    /// Gold owed, in whole gold. It does nothing in the fight; winning it pays the debt
+    /// (the fight's gold first, then your purse; the rest is forgiven).
+    Debt,
     /// A test status: not in any list.
     #[cfg(test)]
     ProbeHush,
 }
 
 impl Status {
-    pub const ALL: [Status; 34] = [
+    pub const ALL: [Status; 36] = [
         Status::Strength,
         Status::Dexterity,
         Status::Energized,
@@ -224,6 +232,8 @@ impl Status {
         Status::LastStand,
         Status::EchoChamber,
         Status::StillWater,
+        Status::Pin,
+        Status::Debt,
     ];
 
     /// The status itself.
@@ -263,6 +273,8 @@ impl Status {
             Status::LastStand => &last_stand::LastStand,
             Status::EchoChamber => &echo_chamber::EchoChamber,
             Status::StillWater => &still_water::StillWater,
+            Status::Pin => &pin::Pin,
+            Status::Debt => &debt::Debt,
             #[cfg(test)]
             Status::ProbeHush => &probe::ProbeHush,
         }

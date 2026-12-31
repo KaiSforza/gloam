@@ -156,3 +156,17 @@ pub static X_EXHAUST: Probe = Probe {
         .exhaust()
     },
 };
+
+/// Costs 0: gain 2 Pin.
+pub static PIN: Probe = Probe {
+    id: CardId::ProbePin,
+    def: || {
+        CardDef::new(
+            "Probe Pin",
+            0,
+            CardKind::Skill,
+            CardTarget::None,
+            vec![Effect::Pin(2)],
+        )
+    },
+};
