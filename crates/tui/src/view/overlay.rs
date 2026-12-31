@@ -18,7 +18,7 @@ const PILES: [&str; 3] = ["Draw pile", "Discard pile", "Exhausted"];
 
 pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
     f.render_widget(Clear, area);
-    let preview = app.session.viewer.upgrades;
+    let preview = app.session.ui.viewer.upgrades;
     let title = match which {
         Overlay::Deck | Overlay::Map | Overlay::Log => {
             format!(" {} ", screens::deck_title(app.session.run.deck.len()))
@@ -45,7 +45,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
                 f,
                 rect,
                 &format!("{name} ({})", piles[i].len()),
-                i == app.session.viewer.tab,
+                i == app.session.ui.viewer.tab,
             );
             app.hits.push(HitRegion {
                 rect,
@@ -96,7 +96,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
         app.overlay_cursor,
         &mut app.hits,
         Hit::LibItem,
-        smooth.then_some(&mut app.session.viewer.grid),
+        smooth.then_some(&mut app.session.ui.viewer.grid),
     );
     let extra = if preview {
         Line::styled(screens::UPGRADES_SHOWN, bold(theme::GOOD))
@@ -109,7 +109,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
         app.overlay_cursor,
         items.len(),
         extra,
-        smooth.then_some(&app.session.viewer.grid),
+        smooth.then_some(&app.session.ui.viewer.grid),
     );
     if let Some(item) = items.get(app.overlay_cursor) {
         grid::draw_panel(f, content, item.card);
@@ -158,8 +158,8 @@ pub fn draw_log(f: &mut Frame, area: Rect, app: &mut App) {
     }
     let visible = text.height as usize;
     let max_scroll = rows.len().saturating_sub(visible);
-    app.session.viewer.scroll = app.session.viewer.scroll.min(max_scroll);
-    let scroll = app.session.viewer.scroll;
+    app.session.ui.viewer.scroll = app.session.ui.viewer.scroll.min(max_scroll);
+    let scroll = app.session.ui.viewer.scroll;
     let end = rows.len() - scroll;
     let start = end.saturating_sub(visible);
     let lines: Vec<Line<'static>> = rows[start..end]

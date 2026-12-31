@@ -82,7 +82,7 @@ pub(crate) fn the_shrine_upgrades_a_card_you_choose_after_showing_what_it_become
     let text = render(&mut app);
     assert!(text.contains("Choose a card"), "{text}");
     key(&mut app, KeyCode::Enter); // the first card: shows the preview
-    assert!(app.session.pick_preview.is_some());
+    assert!(app.session.ui.pick_preview.is_some());
     assert!(!app.session.run.deck[0].upgraded);
     key(&mut app, KeyCode::Enter); // confirm
     assert!(app.session.run.deck[0].upgraded);
@@ -173,7 +173,7 @@ pub(crate) fn an_eternal_card_is_grayed_out_in_a_removal_picker() {
     assert!(text.contains("Brand") && text.contains("Eternal"), "{text}");
     key(&mut app, KeyCode::Enter); // the Brand
     assert!(
-        app.session.pick_preview.is_none() && app.session.run.deck.len() == 2,
+        app.session.ui.pick_preview.is_none() && app.session.run.deck.len() == 2,
         "refused"
     );
     assert!(app.session.picking.is_some());

@@ -94,11 +94,11 @@ fn all_nine_library_tabs_fit_on_the_screen_and_the_old_counts_still_show() {
 fn eight_and_nine_open_the_encounters_and_the_guide() {
     let mut app = library_app();
     ch(&mut app, '8');
-    assert_eq!(app.session.library.tab, LibTab::Encounters);
+    assert_eq!(app.session.ui.library.tab, LibTab::Encounters);
     let text = render(&mut app);
     assert!(text.contains("Filters") && text.contains("Boss"), "{text}");
     ch(&mut app, '9');
-    assert_eq!(app.session.library.tab, LibTab::Guide);
+    assert_eq!(app.session.ui.library.tab, LibTab::Guide);
     let text = render(&mut app);
     assert!(
         text.contains("The goal") && text.contains("Rules"),
@@ -107,7 +107,7 @@ fn eight_and_nine_open_the_encounters_and_the_guide() {
     assert!(!text.contains("Filters"), "the guide has no filter column");
     // Tab wraps round from the last tab to the first.
     key(&mut app, KeyCode::Tab);
-    assert_eq!(app.session.library.tab, LibTab::Cards);
+    assert_eq!(app.session.ui.library.tab, LibTab::Cards);
 }
 
 #[test]
@@ -116,7 +116,7 @@ fn an_encounter_shows_its_enemies_with_their_art_and_moves() {
     click_hit(&mut app, Hit::LibTab(7));
     render(&mut app);
     let id = gloam_core::encounter::EncounterId::ALL[0];
-    assert_eq!(app.session.library.encounters.apply()[0], id);
+    assert_eq!(app.session.ui.library.encounters.apply()[0], id);
     let text = render(&mut app);
     assert!(text.contains(id.name()), "{text}");
     let kind = id.enemies()[0];
@@ -136,7 +136,7 @@ fn the_encounter_filter_keeps_only_bosses() {
     let mut app = library_app();
     ch(&mut app, '8');
     render(&mut app);
-    let before = app.session.library.encounters.apply().len();
+    let before = app.session.ui.library.encounters.apply().len();
     let boss = app
         .session
         .library_filter_rows()
@@ -145,7 +145,7 @@ fn the_encounter_filter_keeps_only_bosses() {
         .and_then(|r| r.index)
         .unwrap();
     click_hit(&mut app, Hit::LibFilter(boss));
-    let kept = app.session.library.encounters.apply();
+    let kept = app.session.ui.library.encounters.apply();
     assert!(!kept.is_empty() && kept.len() < before);
     let text = render(&mut app);
     assert!(text.contains("Boss - act"), "{text}");
@@ -163,15 +163,15 @@ fn the_guide_pages_scroll_with_page_keys_and_start_over_on_the_next_page() {
     let head: String = first_line.chars().take(30).collect();
     assert!(text.contains(&head), "{text}");
     key(&mut app, KeyCode::PageDown);
-    assert_eq!(app.session.library.detail_scroll, 8);
+    assert_eq!(app.session.ui.library.detail_scroll, 8);
     let text = render(&mut app);
     assert!(!text.contains(&head), "scrolled off:\n{text}");
     key(&mut app, KeyCode::PageUp);
-    assert_eq!(app.session.library.detail_scroll, 0);
+    assert_eq!(app.session.ui.library.detail_scroll, 0);
     key(&mut app, KeyCode::PageDown);
     key(&mut app, KeyCode::Down);
-    assert_eq!(app.session.library.cursor, 1);
-    assert_eq!(app.session.library.detail_scroll, 0);
+    assert_eq!(app.session.ui.library.cursor, 1);
+    assert_eq!(app.session.ui.library.detail_scroll, 0);
     let text = render(&mut app);
     assert!(
         text.contains(&gloam_middle::guide::pages()[1].title),
@@ -183,10 +183,10 @@ fn the_guide_pages_scroll_with_page_keys_and_start_over_on_the_next_page() {
 fn clicking_the_guide_tab_and_a_page_with_the_mouse() {
     let mut app = library_app();
     click_hit(&mut app, Hit::LibTab(8));
-    assert_eq!(app.session.library.tab, LibTab::Guide);
+    assert_eq!(app.session.ui.library.tab, LibTab::Guide);
     render(&mut app);
     click_hit(&mut app, Hit::LibItem(3));
-    assert_eq!(app.session.library.cursor, 3);
+    assert_eq!(app.session.ui.library.cursor, 3);
     let page = &gloam_middle::guide::pages()[3];
     let text = render(&mut app);
     assert!(text.contains(&page.title), "{text}");
@@ -202,7 +202,7 @@ fn the_rules_part_of_the_guide_shows_the_score_from_the_score_code() {
         .iter()
         .position(|e| e.title == "Score")
         .unwrap();
-    app.session.library.cursor = at;
+    app.session.ui.library.cursor = at;
     let text = render(&mut app);
     for rule in gloam_core::score::bonus_rules() {
         assert!(text.contains(rule.label), "{} missing:\n{text}", rule.label);

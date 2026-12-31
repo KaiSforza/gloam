@@ -83,13 +83,13 @@ fn the_tier_filter_narrows_encounters_to_the_bosses() {
         .and_then(|r| r.index)
         .expect("a boss box");
     s.apply(Command::LibraryFilter(boss));
-    let kept = s.library.encounters.apply();
+    let kept = s.ui.library.encounters.apply();
     assert!(!kept.is_empty() && kept.len() < all);
     assert!(kept.iter().all(|e| e.tier() == RoomKind::Boss));
     assert_eq!(s.library_rows().len(), kept.len());
     s.apply(Command::LibraryClearFilters);
     assert_eq!(s.library_rows().len(), all);
-    assert!(s.library.encounters.groups().len() == 2);
+    assert!(s.ui.library.encounters.groups().len() == 2);
 }
 
 #[test]
@@ -133,24 +133,24 @@ fn a_long_entry_scrolls_and_a_new_entry_starts_at_the_top() {
     let mut s = library_at(LibTab::Guide);
     let last = s.library_detail().lines.len() - 1;
     s.apply(Command::LibraryScroll(5));
-    assert_eq!(s.library.detail_scroll, 5.min(last));
+    assert_eq!(s.ui.library.detail_scroll, 5.min(last));
     s.apply(Command::LibraryScroll(-100));
-    assert_eq!(s.library.detail_scroll, 0);
+    assert_eq!(s.ui.library.detail_scroll, 0);
     s.apply(Command::LibraryScroll(10_000));
-    assert_eq!(s.library.detail_scroll, last, "never past the last line");
+    assert_eq!(s.ui.library.detail_scroll, last, "never past the last line");
     s.apply(Command::LibraryMove(1));
     assert_eq!(
-        s.library.detail_scroll, 0,
+        s.ui.library.detail_scroll, 0,
         "the next page starts at the top"
     );
     s.apply(Command::LibraryScroll(2));
     s.apply(Command::LibrarySelect(1));
     assert_eq!(
-        s.library.detail_scroll, 2,
+        s.ui.library.detail_scroll, 2,
         "pointing at the same page keeps its place"
     );
     s.apply(Command::LibraryTab(0));
-    assert_eq!(s.library.detail_scroll, 0);
+    assert_eq!(s.ui.library.detail_scroll, 0);
 }
 
 #[test]

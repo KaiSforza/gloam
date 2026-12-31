@@ -101,13 +101,13 @@ fn the_upgrade_opens_the_picker_and_a_pick_upgrades_the_card() {
     let mut s = at_rest();
     assert!(s.apply(Command::RestUpgrade).is_empty());
     assert_eq!(s.picking, Some(Pick::RestUpgrade));
-    s.pick_preview = Some(0);
+    s.ui.pick_preview = Some(0);
     let events = s.apply(Command::Pick(0));
     assert_eq!(events[0], GameEvent::Picked);
     assert!(matches!(events[1..], [GameEvent::CardsUpgraded(_)]));
     assert!(s.run.deck[0].upgraded);
     assert_eq!(s.picking, None);
-    assert_eq!(s.pick_preview, None);
+    assert_eq!(s.ui.pick_preview, None);
     assert!(s.run.room.is_none());
 }
 
@@ -147,9 +147,9 @@ fn a_pick_with_no_picker_open_does_nothing() {
 fn backing_out_closes_the_picker_and_the_preview() {
     let mut s = at_rest();
     s.apply(Command::RestUpgrade);
-    s.pick_preview = Some(2);
+    s.ui.pick_preview = Some(2);
     assert!(s.apply(Command::BackFromPick).is_empty());
-    assert_eq!((s.picking, s.pick_preview), (None, None));
+    assert_eq!((s.picking, s.ui.pick_preview), (None, None));
     assert!(s.notice.is_none());
 }
 

@@ -243,7 +243,7 @@ pub(crate) fn nothing_else_reacts_while_the_dialog_is_open() {
         Screen::Ancient,
         "the ancient is still waiting"
     );
-    assert_eq!(app.session.viewer.open, None);
+    assert_eq!(app.session.ui.viewer.open, None);
     assert!(app.confirm_quit && !app.session.quit);
 }
 
@@ -313,7 +313,7 @@ pub(crate) fn the_deck_overlay_opens_and_closes() {
     let mut app = App::new(seed());
     take_first_boon(&mut app);
     ch(&mut app, 'd');
-    assert_eq!(app.session.viewer.open, Some(Overlay::Deck));
+    assert_eq!(app.session.ui.viewer.open, Some(Overlay::Deck));
     let text = render(&mut app);
     let title = format!("Your deck ({})", app.session.run.deck.len());
     assert!(text.contains(&title), "{title} missing\n{text}");
@@ -323,7 +323,7 @@ pub(crate) fn the_deck_overlay_opens_and_closes() {
     assert!(!text.contains('×'), "no counts, just the cards\n{text}");
     // Other keys are ignored while it is open.
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.session.viewer.open, None);
+    assert_eq!(app.session.ui.viewer.open, None);
     assert_eq!(app.session.screen(), Screen::Map);
 }
 
@@ -332,13 +332,13 @@ pub(crate) fn combat_overlay_shows_the_piles() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     ch(&mut app, 'p');
-    assert_eq!(app.session.viewer.open, Some(Overlay::Piles));
+    assert_eq!(app.session.ui.viewer.open, Some(Overlay::Piles));
     let text = render(&mut app);
     assert!(text.contains("Draw pile"), "{text}");
     assert!(text.contains("Discard pile"));
     assert!(text.contains("Exhausted"));
     key(&mut app, KeyCode::Esc);
-    assert_eq!(app.session.viewer.open, None);
+    assert_eq!(app.session.ui.viewer.open, None);
 }
 
 #[test]

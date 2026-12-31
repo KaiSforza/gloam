@@ -363,7 +363,7 @@ impl LibraryScreen {
 impl Session {
     /// How many entries the open tab lists, after the filters.
     pub fn library_len(&self) -> usize {
-        let l = &self.library;
+        let l = &self.ui.library;
         match l.tab {
             LibTab::Cards => l.cards.list(l.upgraded).len(),
             LibTab::Relics => l.relics.apply().len(),
@@ -377,7 +377,7 @@ impl Session {
 
     /// The entries of the open tab, filtered and in order.
     pub fn library_rows(&self) -> Vec<LibRow> {
-        let l = &self.library;
+        let l = &self.ui.library;
         let row = |title: String, sub: String, tone: Tone| LibRow {
             title,
             sub,
@@ -493,7 +493,7 @@ impl Session {
 
     /// What the open tab says when nothing is left after the filters.
     pub fn library_empty_text(&self) -> &'static str {
-        match self.library.tab {
+        match self.ui.library.tab {
             LibTab::Cards => "No card matches these filters.",
             LibTab::Relics => "No relic matches these filters.",
             LibTab::Enemies => "No enemy matches these filters.",
@@ -507,7 +507,7 @@ impl Session {
     /// The open tab's filter column, group titles and items in order. Empty when the tab has
     /// no filters.
     pub fn library_filter_rows(&self) -> Vec<FilterRow> {
-        let Some(filters) = self.library.filters() else {
+        let Some(filters) = self.ui.library.filters() else {
             return Vec::new();
         };
         let mut rows = Vec::new();
@@ -547,7 +547,7 @@ impl Session {
     /// The words about the entry under the cursor (a tab with nothing left gives an empty
     /// title and no lines).
     pub fn library_detail(&self) -> LibDetail {
-        let l = &self.library;
+        let l = &self.ui.library;
         let nothing = LibDetail {
             title: String::new(),
             tone: Tone::Text,
@@ -611,7 +611,7 @@ impl Session {
     /// Keep the cursor in the list, and the card grid's scroll on it.
     fn library_settle(&mut self) {
         let len = self.library_len();
-        let l = &mut self.library;
+        let l = &mut self.ui.library;
         l.cursor = l.cursor.min(len.saturating_sub(1));
         if l.tab == LibTab::Cards {
             let row = l.cursor / LibraryScreen::CARD_COLS;
@@ -630,7 +630,7 @@ impl Session {
         match cmd {
             Command::LibraryTab(i) => {
                 if let Some(&tab) = LibTab::ALL.get(i) {
-                    let l = &mut self.library;
+                    let l = &mut self.ui.library;
                     l.tab = tab;
                     l.top();
                     l.focus = LibFocus::List;
@@ -639,7 +639,7 @@ impl Session {
             }
             Command::LibraryMove(by) => {
                 let len = self.library_len();
-                let l = &mut self.library;
+                let l = &mut self.ui.library;
                 let was = l.cursor;
                 l.cursor = (l.cursor as i64 + i64::from(by))
                     .clamp(0, len as i64 - 1)
@@ -649,46 +649,47 @@ impl Session {
                 }
                 self.library_settle();
                 // Smooth scrolling keeps the card the keys moved to in view, by text rows.
-                if self.options.scroll_smooth() && self.library.tab == LibTab::Cards {
-                    let at = self.library.cursor;
-                    self.library.grid.reveal_item(at);
+                if self.options.scroll_smooth() && self.ui.library.tab == LibTab::Cards {
+                    let at = self.ui.library.cursor;
+                    self.ui.library.grid.reveal_item(at);
                 }
             }
             Command::LibrarySelect(i) => {
-                let l = &mut self.library;
+                let l = &mut self.ui.library;
                 if l.cursor != i {
                     l.detail_scroll = 0;
                 }
                 l.cursor = i;
                 self.library_settle();
                 // (A cursor past the end was pulled back: the scroll starts over too.)
-                if self.library.cursor != i {
-                    self.library.detail_scroll = 0;
+                if self.ui.library.cursor != i {
+                    self.ui.library.detail_scroll = 0;
                 }
             }
             // PgUp and PgDn on the cards move the selection a viewport of card rows.
-            Command::LibraryScroll(by) if self.library.tab == LibTab::Cards => {
+            Command::LibraryScroll(by) if self.ui.library.tab == LibTab::Cards => {
                 if self.options.scroll_smooth() {
-                    let page = self.library.grid.page_items() as i32;
-                    let to = self.library.cursor as i64 + i64::from(by.signum()) * i64::from(page);
+                    let page = self.ui.library.grid.page_items() as i32;
+                    let to =
+                        self.ui.library.cursor as i64 + i64::from(by.signum()) * i64::from(page);
                     let len = self.library_len() as i64;
-                    let was = self.library.cursor;
-                    self.library.cursor = to.clamp(0, (len - 1).max(0)) as usize;
-                    if self.library.cursor != was {
-                        self.library.detail_scroll = 0;
+                    let was = self.ui.library.cursor;
+                    self.ui.library.cursor = to.clamp(0, (len - 1).max(0)) as usize;
+                    if self.ui.library.cursor != was {
+                        self.ui.library.detail_scroll = 0;
                     }
-                    let at = self.library.cursor;
-                    self.library.grid.reveal_item(at);
+                    let at = self.ui.library.cursor;
+                    self.ui.library.grid.reveal_item(at);
                 }
             }
             Command::LibraryScroll(by) => {
                 let last = self.library_detail().lines.len().saturating_sub(1);
-                let l = &mut self.library;
+                let l = &mut self.ui.library;
                 l.detail_scroll =
                     (l.detail_scroll as i64 + i64::from(by)).clamp(0, last as i64) as usize;
             }
             Command::LibraryFilter(index) => {
-                let l = &mut self.library;
+                let l = &mut self.ui.library;
                 let Some(filters) = l.filters() else {
                     return Some(Vec::new());
                 };
@@ -702,21 +703,21 @@ impl Session {
                 l.top();
             }
             Command::LibraryClearFilters => {
-                let l = &mut self.library;
+                let l = &mut self.ui.library;
                 if let Some(f) = l.filters_mut() {
                     f.clear();
                 }
                 l.top();
             }
             Command::LibraryUpgraded => {
-                if self.library.tab == LibTab::Cards {
-                    self.library.upgraded = !self.library.upgraded;
+                if self.ui.library.tab == LibTab::Cards {
+                    self.ui.library.upgraded = !self.ui.library.upgraded;
                     self.library_settle();
                 }
             }
             Command::LibraryFocus(focus) => {
                 let n = self.library_filter_count();
-                let l = &mut self.library;
+                let l = &mut self.ui.library;
                 if focus == LibFocus::List || n > 0 {
                     l.focus = focus;
                     l.filter_cursor = l.filter_cursor.min(n.saturating_sub(1));
@@ -724,7 +725,7 @@ impl Session {
             }
             Command::LibraryFilterMove(by) => {
                 let n = self.library_filter_count();
-                let l = &mut self.library;
+                let l = &mut self.ui.library;
                 if n > 0 {
                     l.filter_cursor =
                         (l.filter_cursor as i64 + i64::from(by)).clamp(0, n as i64 - 1) as usize;
@@ -732,7 +733,7 @@ impl Session {
             }
             Command::LibraryFilterLook(i) => {
                 let n = self.library_filter_count();
-                self.library.filter_cursor = i.min(n.saturating_sub(1));
+                self.ui.library.filter_cursor = i.min(n.saturating_sub(1));
             }
             _ => return None,
         }
@@ -741,7 +742,8 @@ impl Session {
 
     /// How many pressable items the open tab's filter column has.
     fn library_filter_count(&self) -> usize {
-        self.library
+        self.ui
+            .library
             .filters()
             .map_or(0, |f| library::items(&f.groups()).len())
     }

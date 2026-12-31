@@ -11,13 +11,13 @@ impl Session {
     pub(super) fn apply_map(&mut self, cmd: Command) -> Option<Vec<GameEvent>> {
         match cmd {
             Command::PeekRoom(id) => {
-                self.map_peek = id;
-                self.tip = None;
+                self.ui.map_peek = id;
+                self.ui.tip = None;
                 Some(Vec::new())
             }
             Command::EnterNode(id) => Some(match self.run.enter_node(id) {
                 Ok(kind) => {
-                    self.map_peek = None;
+                    self.ui.map_peek = None;
                     // A chest is opened on the rewards screen at once.
                     self.rewards_open = kind == NodeKind::Treasure && self.run.rewards.is_some();
                     self.sync();

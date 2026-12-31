@@ -288,27 +288,27 @@ pub(crate) fn the_library_has_cards_relics_and_enemies() {
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '2');
-    assert_eq!(app.session.library.tab, LibTab::Relics);
+    assert_eq!(app.session.ui.library.tab, LibTab::Relics);
     let text = render(&mut app);
     for (i, r) in gloam_core::relic::RelicId::ALL.iter().enumerate() {
-        app.session.library.cursor = i;
+        app.session.ui.library.cursor = i;
         let text = render(&mut app);
         assert!(text.contains(r.name()), "{} missing\n{text}", r.name());
     }
-    app.session.library.cursor = 0;
+    app.session.ui.library.cursor = 0;
     assert!(
         text.contains("draw 2 extra cards"),
         "first relic's text\n{text}"
     );
 
     ch(&mut app, '3');
-    assert_eq!(app.session.library.tab, LibTab::Enemies);
+    assert_eq!(app.session.ui.library.tab, LibTab::Enemies);
     for (i, k) in gloam_core::enemy::EnemyKind::ALL.iter().enumerate() {
-        app.session.library.cursor = i;
+        app.session.ui.library.cursor = i;
         let text = render(&mut app);
         assert!(text.contains(k.name()), "{} missing\n{text}", k.name());
     }
-    app.session.library.cursor = 0;
+    app.session.ui.library.cursor = 0;
     let text = render(&mut app);
     assert!(text.contains("Moves") && text.contains("Bite"), "{text}");
     assert!(text.contains("Deal 5 damage"), "{text}");
@@ -341,7 +341,7 @@ pub(crate) fn every_card_can_be_reached_and_seen_in_the_library() {
         key(&mut app, KeyCode::Right);
     }
     assert_eq!(
-        app.session.library.cursor,
+        app.session.ui.library.cursor,
         CardId::ALL.len() - 1,
         "stops at the last card"
     );
@@ -353,27 +353,27 @@ pub(crate) fn the_card_grid_scrolls_by_rows() {
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.session.screen(), Screen::Library);
-    assert_eq!(app.session.library.scroll, 0);
+    assert_eq!(app.session.ui.library.scroll, 0);
     key(&mut app, KeyCode::Down); // row 1
     assert_eq!(
-        (app.session.library.cursor, app.session.library.scroll),
+        (app.session.ui.library.cursor, app.session.ui.library.scroll),
         (5, 0)
     );
     key(&mut app, KeyCode::Down); // row 2: scrolls
     assert_eq!(
-        (app.session.library.cursor, app.session.library.scroll),
+        (app.session.ui.library.cursor, app.session.ui.library.scroll),
         (10, 1)
     );
     key(&mut app, KeyCode::Up);
     key(&mut app, KeyCode::Up);
     assert_eq!(
-        (app.session.library.cursor, app.session.library.scroll),
+        (app.session.ui.library.cursor, app.session.ui.library.scroll),
         (0, 0)
     );
     key(&mut app, KeyCode::End);
     let last = CardId::ALL.len() - 1;
-    assert_eq!(app.session.library.cursor, last);
-    assert_eq!(app.session.library.scroll, last / 5 - 1);
+    assert_eq!(app.session.ui.library.cursor, last);
+    assert_eq!(app.session.ui.library.scroll, last / 5 - 1);
 }
 
 #[test]
@@ -383,10 +383,10 @@ pub(crate) fn the_library_works_with_the_mouse() {
     click_hit(&mut app, Hit::Choice(2));
     render(&mut app);
     click_hit(&mut app, Hit::LibTab(2));
-    assert_eq!(app.session.library.tab, LibTab::Enemies);
+    assert_eq!(app.session.ui.library.tab, LibTab::Enemies);
     render(&mut app);
     click_hit(&mut app, Hit::LibItem(2));
-    assert_eq!(app.session.library.cursor, 2);
+    assert_eq!(app.session.ui.library.cursor, 2);
     let text = render(&mut app);
     assert!(
         text.contains("Rot Hound") && text.contains("Lunge"),
@@ -411,12 +411,12 @@ pub(crate) fn tab_cycles_the_library_tabs() {
     assert_eq!(app.session.screen(), Screen::Library);
     for want in &LibTab::ALL[1..] {
         key(&mut app, KeyCode::Tab);
-        assert_eq!(app.session.library.tab, *want);
+        assert_eq!(app.session.ui.library.tab, *want);
     }
     key(&mut app, KeyCode::Tab);
-    assert_eq!(app.session.library.tab, LibTab::Cards);
+    assert_eq!(app.session.ui.library.tab, LibTab::Cards);
     key(&mut app, KeyCode::BackTab);
-    assert_eq!(app.session.library.tab, *LibTab::ALL.last().unwrap());
+    assert_eq!(app.session.ui.library.tab, *LibTab::ALL.last().unwrap());
 }
 
 #[test]
@@ -427,10 +427,10 @@ pub(crate) fn the_characters_tab_shows_each_character_whole() {
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '5');
-    assert_eq!(app.session.library.tab, LibTab::Characters);
+    assert_eq!(app.session.ui.library.tab, LibTab::Characters);
     assert_eq!(app.library_len(), Character::ALL.len());
     for (i, who) in Character::ALL.into_iter().enumerate() {
-        app.session.library.cursor = i;
+        app.session.ui.library.cursor = i;
         let text = render(&mut app);
         assert!(text.contains(who.name()), "{who:?}\n{text}");
         assert!(text.contains(who.tagline()), "{who:?}");
@@ -499,7 +499,7 @@ pub(crate) fn enter_on_an_ancient_opens_their_whole_picture_and_a_key_closes_it(
     );
     // Keys that do something else in the library do nothing here, except the ways out.
     ch(&mut app, '1');
-    assert!(app.lib_ui.art && app.session.library.tab == LibTab::Ancients);
+    assert!(app.lib_ui.art && app.session.ui.library.tab == LibTab::Ancients);
     // Nor does the pointer: it keeps the choice it had.
     for kind in [
         MouseEventKind::Moved,
@@ -509,7 +509,7 @@ pub(crate) fn enter_on_an_ancient_opens_their_whole_picture_and_a_key_closes_it(
         mouse(&mut app, kind, 40, 12);
     }
     assert!(app.lib_ui.art);
-    assert_eq!(app.session.library.cursor, 1);
+    assert_eq!(app.session.ui.library.cursor, 1);
     key(&mut app, KeyCode::Esc);
     assert!(!app.lib_ui.art);
     assert_eq!(
@@ -517,7 +517,7 @@ pub(crate) fn enter_on_an_ancient_opens_their_whole_picture_and_a_key_closes_it(
         Mode::Library,
         "Esc closed the picture, not the library"
     );
-    assert_eq!(app.session.library.cursor, 1);
+    assert_eq!(app.session.ui.library.cursor, 1);
 }
 
 #[test]
@@ -539,7 +539,7 @@ pub(crate) fn the_ancients_picture_opens_from_its_button_and_from_a_second_click
     render(&mut app);
     let (lx, ly) = center_of(&app, Hit::LibItem(2));
     mouse(&mut app, MouseEventKind::Moved, lx, ly);
-    assert!(!app.lib_ui.art && app.session.library.cursor == 2);
+    assert!(!app.lib_ui.art && app.session.ui.library.cursor == 2);
     mouse(&mut app, MouseEventKind::Down(MouseButton::Left), lx, ly);
     assert!(!app.lib_ui.art, "the first click only selects");
     render(&mut app);
@@ -573,10 +573,10 @@ pub(crate) fn pointing_at_a_row_of_a_long_list_does_not_scroll_it_under_the_poin
     mouse(&mut app, MouseEventKind::Moved, x, y);
     render(&mut app);
     assert_eq!(app.lib_ui.list_top, top, "the list stayed put");
-    assert_eq!(app.session.library.cursor, top);
+    assert_eq!(app.session.ui.library.cursor, top);
     mouse(&mut app, MouseEventKind::Down(MouseButton::Left), x, y);
     assert_eq!(
-        app.session.library.cursor, top,
+        app.session.ui.library.cursor, top,
         "the click picked the row it was on"
     );
 }
@@ -588,7 +588,7 @@ pub(crate) fn the_library_lists_the_ancients_with_what_they_offer() {
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '4');
-    assert_eq!(app.session.library.tab, LibTab::Ancients);
+    assert_eq!(app.session.ui.library.tab, LibTab::Ancients);
     assert_eq!(app.library_len(), 3);
     let text = render(&mut app);
     assert!(text.contains("Ancients (3)"), "{text}");
@@ -601,7 +601,7 @@ pub(crate) fn the_library_lists_the_ancients_with_what_they_offer() {
     );
     // Each one shows its relics, with their icons.
     for (i, a) in gloam_core::ancient::Ancient::ALL.into_iter().enumerate() {
-        app.session.library.cursor = i;
+        app.session.ui.library.cursor = i;
         let text = render(&mut app);
         assert!(
             text.contains("Gifts") && text.contains("Bargains"),
@@ -636,7 +636,7 @@ pub(crate) fn a_max_hp_price_built_into_a_relic_reads_like_the_ancients_own() {
         (0, "(10 max HP)", "lose 10 max HP"),
         (1, "(12 max HP)", "lose 12 max HP"),
     ] {
-        app.session.library.cursor = who;
+        app.session.ui.library.cursor = who;
         let text = render(&mut app);
         assert!(text.contains(price), "{price}\n{text}");
         assert!(!text.contains(gone), "said twice: {gone}\n{text}");
@@ -677,7 +677,7 @@ pub(crate) fn the_price_of_a_relic_is_red_in_the_library() {
             "Lose 3 HP at the start of each combat.",
         ),
     ] {
-        app.session.library.cursor = app.library_relics().iter().position(|r| *r == id).unwrap();
+        app.session.ui.library.cursor = app.library_relics().iter().position(|r| *r == id).unwrap();
         let buf = render_buf(&mut app);
         assert_eq!(color_of(&buf, price), Some(theme::BAD), "{id:?}");
         let c = color_of(&buf, good).unwrap_or_else(|| panic!("{id:?}: {good}"));

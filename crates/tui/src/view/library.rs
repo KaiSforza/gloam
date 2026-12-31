@@ -62,7 +62,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     } else {
         content
     };
-    match app.session.library.tab {
+    match app.session.ui.library.tab {
         LibTab::Cards => draw_cards(f, body, app),
         LibTab::Relics => draw_relics(f, body, app),
         LibTab::Enemies => draw_enemies(f, body, app),
@@ -75,7 +75,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     }
     f.render_widget(
         Paragraph::new(Line::styled(
-            screens::keys(app.session.library.tab, app.session.library.focus),
+            screens::keys(app.session.ui.library.tab, app.session.ui.library.focus),
             fg(theme::DIM),
         ))
         .alignment(Alignment::Center),
@@ -127,7 +127,12 @@ fn draw_tabs(f: &mut Frame, inner: Rect, app: &mut App) {
         let width = (labels[i].chars().count() + pad) as u16;
         let rect = Rect::new(x, inner.y, width, 3);
         x += width + gap as u16;
-        button(f, rect, labels[i].clone(), *tab == app.session.library.tab);
+        button(
+            f,
+            rect,
+            labels[i].clone(),
+            *tab == app.session.ui.library.tab,
+        );
         app.hits.push(HitRegion {
             rect,
             hit: Hit::LibTab(i),
@@ -145,7 +150,7 @@ fn draw_tabs(f: &mut Frame, inner: Rect, app: &mut App) {
 
 /// The filter column: groups of boxes (off, in, out) and radio buttons for the sort.
 fn draw_filters(f: &mut Frame, area: Rect, app: &mut App) {
-    let focused = app.session.library.focus == LibFocus::Filters;
+    let focused = app.session.ui.library.focus == LibFocus::Filters;
     let block = Block::bordered()
         .border_type(BorderType::Rounded)
         .border_style(fg(if focused { theme::ACCENT } else { theme::DIM }))
@@ -169,7 +174,7 @@ fn draw_filters(f: &mut Frame, area: Rect, app: &mut App) {
     let cursor_line = rows
         .iter()
         .zip(&lines)
-        .find(|(r, _)| r.index == Some(app.session.library.filter_cursor))
+        .find(|(r, _)| r.index == Some(app.session.ui.library.filter_cursor))
         .map_or(line, |(_, l)| *l);
     let top = (cursor_line + 1).saturating_sub(view_h);
     let on_screen = |line: usize| line >= top && line - top < view_h;
@@ -194,7 +199,7 @@ fn draw_filters(f: &mut Frame, area: Rect, app: &mut App) {
             (false, Mark::In) => ("[✓]", bold(theme::GOOD)),
             (false, Mark::Out) => ("[✗]", bold(theme::BAD).add_modifier(Modifier::CROSSED_OUT)),
         };
-        if focused && index == app.session.library.filter_cursor {
+        if focused && index == app.session.ui.library.filter_cursor {
             style = Style::new()
                 .fg(Color::Black)
                 .bg(theme::SELECT)
@@ -231,9 +236,9 @@ fn draw_cards(f: &mut Frame, area: Rect, app: &mut App) {
     let step = CARD_W + 1;
     let grid_w = LIB_CARD_COLS as u16 * step - 1;
     let x0 = area.x;
-    let upgraded = app.session.library.upgraded;
+    let upgraded = app.session.ui.library.upgraded;
     let cards = app.library_cards();
-    let first = app.session.library.scroll * LIB_CARD_COLS;
+    let first = app.session.ui.library.scroll * LIB_CARD_COLS;
     let smooth = app.session.options.scroll_smooth();
     if smooth {
         draw_cards_smooth(f, area, app, &cards);
@@ -255,7 +260,7 @@ fn draw_cards(f: &mut Frame, area: Rect, app: &mut App) {
             rect,
             card,
             CardLook {
-                selected: i == app.session.library.cursor,
+                selected: i == app.session.ui.library.cursor,
                 playable: true,
             },
             &plain_segments(card),
@@ -278,20 +283,20 @@ fn draw_cards(f: &mut Frame, area: Rect, app: &mut App) {
     // Under the grid: where you are, and whether upgrades are showing.
     let rows = cards.len().div_ceil(LIB_CARD_COLS);
     let (first_row, last_row) = if smooth {
-        let g = &app.session.library.grid;
+        let g = &app.session.ui.library.grid;
         (
             g.offset / CARD_H as usize,
             (g.offset + g.view()).div_ceil(CARD_H as usize),
         )
     } else {
         (
-            app.session.library.scroll,
-            app.session.library.scroll + LIB_ROWS,
+            app.session.ui.library.scroll,
+            app.session.ui.library.scroll + LIB_ROWS,
         )
     };
     let mut status = vec![Span::styled(
         screens::card_position(
-            (app.session.library.cursor + 1).min(cards.len()),
+            (app.session.ui.library.cursor + 1).min(cards.len()),
             cards.len(),
             (first_row + 1).min(rows),
             last_row.min(rows),
@@ -310,7 +315,7 @@ fn draw_cards(f: &mut Frame, area: Rect, app: &mut App) {
     );
 
     // The selected card, explained, in a panel beside the grid.
-    if let Some(&card) = cards.get(app.session.library.cursor) {
+    if let Some(&card) = cards.get(app.session.ui.library.cursor) {
         let px = x0 + grid_w + 2;
         let panel = Rect::new(
             px,
@@ -330,16 +335,16 @@ fn draw_cards_smooth(f: &mut Frame, area: Rect, app: &mut App, cards: &[CardRef]
     let step = CARD_W + 1;
     let grid_w = LIB_CARD_COLS as u16 * step - 1;
     let viewport = Rect::new(area.x, area.y, grid_w, LIB_ROWS as u16 * CARD_H);
-    let scroll = &mut app.session.library.grid;
+    let scroll = &mut app.session.ui.library.grid;
     scroll.report(
         viewport.height as usize,
         cards.len(),
         LIB_CARD_COLS,
         CARD_H as usize,
     );
-    let cursor = app.session.library.cursor;
-    for i in app.session.library.grid.visible_items(cards.len()) {
-        let scroll = &app.session.library.grid;
+    let cursor = app.session.ui.library.cursor;
+    for i in app.session.ui.library.grid.visible_items(cards.len()) {
+        let scroll = &app.session.ui.library.grid;
         let Some(clip) = scroll.clip(scroll.item_top(i), CARD_H as usize) else {
             continue;
         };
@@ -366,7 +371,7 @@ fn draw_list(f: &mut Frame, area: Rect, app: &mut App, rows: Vec<(String, String
     let w = LIST_W.min(area.width);
     // A long list scrolls only when the highlight leaves the rows in view.
     let height = area.height.max(1) as usize;
-    let cursor = app.session.library.cursor;
+    let cursor = app.session.ui.library.cursor;
     let mut top = app.lib_ui.list_top;
     if cursor < top {
         top = cursor;
@@ -380,7 +385,7 @@ fn draw_list(f: &mut Frame, area: Rect, app: &mut App, rows: Vec<(String, String
         if row >= area.height {
             break;
         }
-        let selected = i == app.session.library.cursor;
+        let selected = i == app.session.ui.library.cursor;
         let rect = Rect::new(area.x, area.y + row, w, 1);
         let style = if selected {
             Style::new()
@@ -448,7 +453,7 @@ fn draw_relics(f: &mut Frame, area: Rect, app: &mut App) {
         .collect();
     draw_list(f, list, app, rows);
 
-    let Some(&relic) = relics.get(app.session.library.cursor) else {
+    let Some(&relic) = relics.get(app.session.ui.library.cursor) else {
         return;
     };
     let block = detail_block(relic.name());
@@ -536,7 +541,7 @@ fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
         .collect();
     draw_list(f, list, app, rows);
 
-    let Some(&kind) = enemies.get(app.session.library.cursor) else {
+    let Some(&kind) = enemies.get(app.session.ui.library.cursor) else {
         return;
     };
     let block = detail_block(kind.name());
@@ -566,19 +571,7 @@ fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
     let art_w = art.iter().map(|r| r.chars().count()).max().unwrap_or(0) as u16;
     let idle_w = idle.iter().map(|r| r.chars().count()).max().unwrap_or(0) as u16;
     let stage = Rect::new(inner.x + 1, inner.y + 1, pic_w, stage_h.min(inner.height));
-    let base = centered(stage, idle_w.min(pic_w), stage.height);
-    // A shorter frame (a dying one) sits on the ground line; the lunge moves it sideways.
-    let x = (i32::from(base.x) + dx).clamp(
-        i32::from(stage.x),
-        i32::from(stage.x + pic_w)
-            .saturating_sub(i32::from(art_w))
-            .max(i32::from(stage.x)),
-    );
-    let y = (i32::from(base.y + base.height) - i32::from(art_h) + dy).max(i32::from(stage.y));
-    // Clip to the picture box: a wide frame, a tall one or a lunge never reaches the text
-    // column or the animation's label.
-    let clip = stage.intersection(inner);
-    let rect = Rect::new(x as u16, y as u16, art_w, art_h).intersection(clip);
+    let rect = library_art_rect(stage, inner, idle_w, (art_w, art_h), (dx, dy));
     f.render_widget(Paragraph::new(enemy_lines(art, kind, Tone::Normal)), rect);
     if let Some(name) = pick {
         f.render_widget(
@@ -646,7 +639,7 @@ fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
 /// The ancient's whole picture, full screen, with its weather and its idle motions. Esc,
 /// Enter, Backspace, `q`, Space or a click goes back.
 fn draw_ancient_art(f: &mut Frame, area: Rect, app: &App) {
-    let Some(&who) = Ancient::ALL.get(app.session.library.cursor) else {
+    let Some(&who) = Ancient::ALL.get(app.session.ui.library.cursor) else {
         return;
     };
     f.render_widget(Clear, area);
@@ -687,7 +680,7 @@ fn draw_characters(f: &mut Frame, area: Rect, app: &mut App) {
         .collect();
     draw_list(f, list, app, rows);
 
-    let Some(&who) = Character::ALL.get(app.session.library.cursor) else {
+    let Some(&who) = Character::ALL.get(app.session.ui.library.cursor) else {
         return;
     };
     let color = theme::character_color(who);
@@ -774,7 +767,7 @@ fn draw_incense(f: &mut Frame, area: Rect, app: &mut App) {
         .collect();
     draw_list(f, list, app, rows);
 
-    let Some(&id) = all.get(app.session.library.cursor) else {
+    let Some(&id) = all.get(app.session.ui.library.cursor) else {
         return;
     };
     let color = theme::incense_color(id);
@@ -850,6 +843,7 @@ fn draw_scrolled(f: &mut Frame, area: Rect, app: &App) {
     let lines = detail_lines(app);
     let top = app
         .session
+        .ui
         .library
         .detail_scroll
         .min(lines.len().saturating_sub(1));
@@ -863,7 +857,7 @@ fn draw_scrolled(f: &mut Frame, area: Rect, app: &App) {
 
 fn draw_encounters(f: &mut Frame, area: Rect, app: &mut App) {
     let (list, detail) = split_list_and_detail(area);
-    let all = app.session.library.encounters.apply();
+    let all = app.session.ui.library.encounters.apply();
     if all.is_empty() {
         f.render_widget(
             Paragraph::new(Line::styled(
@@ -891,7 +885,7 @@ fn draw_encounters(f: &mut Frame, area: Rect, app: &mut App) {
         .collect();
     draw_list(f, list, app, rows);
 
-    let Some(&id) = all.get(app.session.library.cursor) else {
+    let Some(&id) = all.get(app.session.ui.library.cursor) else {
         return;
     };
     let block = detail_block(id.name());
@@ -996,7 +990,7 @@ fn draw_effects(f: &mut Frame, area: Rect, app: &mut App) {
         .collect();
     draw_list(f, list, app, rows);
 
-    let Some(&effect) = all.get(app.session.library.cursor) else {
+    let Some(&effect) = all.get(app.session.ui.library.cursor) else {
         return;
     };
     let block = detail_block(effect.name());
@@ -1079,7 +1073,7 @@ fn draw_ancients(f: &mut Frame, area: Rect, app: &mut App) {
         .collect();
     draw_list(f, list, app, rows);
 
-    let Some(&who) = Ancient::ALL.get(app.session.library.cursor) else {
+    let Some(&who) = Ancient::ALL.get(app.session.ui.library.cursor) else {
         return;
     };
     let block = detail_block(who.name());
@@ -1147,6 +1141,30 @@ fn draw_ancients(f: &mut Frame, area: Rect, app: &mut App) {
             inner.bottom().saturating_sub(top),
         ),
     );
+}
+
+/// Where a frame of the library picture is drawn: standing in `stage` (the picture box, where
+/// the idle picture `idle_w` wide is centered), `art` wide and tall, moved by `step`. A shorter
+/// frame (a dying one) sits on the ground line; the lunge moves it sideways. The rectangle is
+/// cut to the box, so a wide frame, a tall one or a lunge never reaches the text column or the
+/// animation's label under it.
+pub fn library_art_rect(
+    stage: Rect,
+    inner: Rect,
+    idle_w: u16,
+    (art_w, art_h): (u16, u16),
+    (dx, dy): (i32, i32),
+) -> Rect {
+    let base = centered(stage, idle_w.min(stage.width), stage.height);
+    let x = (i32::from(base.x) + dx).clamp(
+        i32::from(stage.x),
+        i32::from(stage.x + stage.width)
+            .saturating_sub(i32::from(art_w))
+            .max(i32::from(stage.x)),
+    );
+    let y = (i32::from(base.y + base.height) - i32::from(art_h) + dy).max(i32::from(stage.y));
+    let clip = stage.intersection(inner);
+    Rect::new(x as u16, y as u16, art_w, art_h).intersection(clip)
 }
 
 #[cfg(test)]

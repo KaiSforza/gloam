@@ -366,10 +366,10 @@ pub(crate) fn the_cancel_button_closes_a_viewer_the_options_and_the_quit_questio
     let mut app = App::new(seed());
     into_fight(&mut app);
     ch(&mut app, 'd');
-    assert!(app.session.viewer.open.is_some());
+    assert!(app.session.ui.viewer.open.is_some());
     render(&mut app);
     click_hit(&mut app, Hit::Cancel);
-    assert!(app.session.viewer.open.is_none());
+    assert!(app.session.ui.viewer.open.is_none());
     ch(&mut app, 'o');
     render(&mut app);
     click_hit(&mut app, Hit::Cancel);

@@ -255,20 +255,20 @@ pub(crate) fn deck_and_piles_have_separate_keys() {
     let deck_len = app.session.run.deck.len();
 
     ch(&mut app, 'd');
-    assert_eq!(app.session.viewer.open, Some(Overlay::Deck));
+    assert_eq!(app.session.ui.viewer.open, Some(Overlay::Deck));
     let text = render(&mut app);
     assert!(text.contains(&format!("Your deck ({deck_len})")), "{text}");
     assert!(!text.contains("Draw pile"), "{text}");
     key(&mut app, KeyCode::Esc);
 
     ch(&mut app, 'p');
-    assert_eq!(app.session.viewer.open, Some(Overlay::Piles));
+    assert_eq!(app.session.ui.viewer.open, Some(Overlay::Piles));
     let text = render(&mut app);
     assert!(text.contains("Draw pile"), "{text}");
     assert!(!text.contains("Your deck"), "{text}");
     // p toggles it closed again.
     ch(&mut app, 'p');
-    assert_eq!(app.session.viewer.open, None);
+    assert_eq!(app.session.ui.viewer.open, None);
 }
 
 #[test]
@@ -276,7 +276,7 @@ pub(crate) fn piles_only_exist_in_combat() {
     let mut app = App::new(seed());
     key(&mut app, KeyCode::Enter);
     ch(&mut app, 'p');
-    assert_eq!(app.session.viewer.open, None);
+    assert_eq!(app.session.ui.viewer.open, None);
 }
 
 #[test]
@@ -285,12 +285,12 @@ pub(crate) fn the_pile_and_deck_counts_are_clickable() {
     into_fight(&mut app);
     render(&mut app);
     click_hit(&mut app, Hit::Pile(PileKind::Draw));
-    assert_eq!(app.session.viewer.open, Some(Overlay::Piles));
+    assert_eq!(app.session.ui.viewer.open, Some(Overlay::Piles));
     click(&mut app, 2, 0); // away from the cards closes it
-    assert_eq!(app.session.viewer.open, None);
+    assert_eq!(app.session.ui.viewer.open, None);
     render(&mut app);
     click_hit(&mut app, Hit::Deck);
-    assert_eq!(app.session.viewer.open, Some(Overlay::Deck));
+    assert_eq!(app.session.ui.viewer.open, Some(Overlay::Deck));
 }
 
 #[test]
@@ -307,8 +307,8 @@ pub(crate) fn a_pile_opens_on_the_tab_that_was_clicked() {
             continue; // the exhaust pile only shows once it has cards
         }
         click_hit(&mut app, Hit::Pile(kind));
-        assert_eq!(app.session.viewer.open, Some(Overlay::Piles));
-        assert_eq!(app.session.viewer.tab, tab, "{kind:?}");
+        assert_eq!(app.session.ui.viewer.open, Some(Overlay::Piles));
+        assert_eq!(app.session.ui.viewer.tab, tab, "{kind:?}");
         click(&mut app, 2, 0);
     }
 }

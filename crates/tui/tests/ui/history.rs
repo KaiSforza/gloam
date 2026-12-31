@@ -200,11 +200,11 @@ pub(crate) fn the_history_can_be_searched_by_seed() {
     assert_eq!(app.session.history_runs().len(), 2);
     key(&mut app, KeyCode::Backspace);
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.session.history.view.search, "AAA");
-    assert!(!app.session.history.searching);
+    assert_eq!(app.session.ui.history.view.search, "AAA");
+    assert!(!app.session.ui.history.searching);
     ch(&mut app, '/');
     key(&mut app, KeyCode::Esc);
-    assert_eq!(app.session.history.view.search, "");
+    assert_eq!(app.session.ui.history.view.search, "");
     assert_eq!(app.session.screen(), Screen::History);
 }
 
@@ -220,7 +220,7 @@ pub(crate) fn the_history_scrolls_through_many_runs() {
         "{text}"
     );
     key(&mut app, KeyCode::End);
-    assert_eq!(app.session.history.cursor, 99);
+    assert_eq!(app.session.ui.history.cursor, 99);
     let text = render(&mut app);
     assert!(
         text.contains("SEED-0001") && !text.contains("SEED-0100"),
@@ -228,12 +228,12 @@ pub(crate) fn the_history_scrolls_through_many_runs() {
     );
     key(&mut app, KeyCode::PageUp);
     assert_eq!(
-        app.session.history.cursor,
+        app.session.ui.history.cursor,
         99 - gloam_tui::app::HISTORY_ROWS
     );
     key(&mut app, KeyCode::Home);
     assert_eq!(
-        (app.session.history.cursor, app.session.history.scroll),
+        (app.session.ui.history.cursor, app.session.ui.history.scroll),
         (0, 0)
     );
 }
@@ -247,9 +247,9 @@ pub(crate) fn the_history_works_with_the_mouse() {
     render(&mut app);
     let (x, y) = center_of(&app, Hit::HistRow(1));
     mouse(&mut app, MouseEventKind::Moved, x, y);
-    assert_eq!(app.session.history.cursor, 1);
+    assert_eq!(app.session.ui.history.cursor, 1);
     mouse(&mut app, MouseEventKind::ScrollDown, x, y);
-    assert_eq!(app.session.history.cursor, 1, "clamped to the last run");
+    assert_eq!(app.session.ui.history.cursor, 1, "clamped to the last run");
     render(&mut app);
     click_hit(&mut app, Hit::LibBack);
     assert_eq!(app.session.screen(), Screen::Title);

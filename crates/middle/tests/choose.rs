@@ -83,7 +83,7 @@ fn a_disabled_entry_is_refused_with_its_notice_and_nothing_changes() {
     assert!(!s.entries()[0].enabled);
     assert_eq!(s.choose(0), Err("You can't choose that.".to_string()));
     assert_eq!(s.notice.as_deref(), Some("You can't choose that."));
-    assert_eq!((s.picking, s.pick_preview), (picking, None));
+    assert_eq!((s.picking, s.ui.pick_preview), (picking, None));
     assert_eq!(s.run.deck, run.deck);
     assert!(matches!(s.run.room, Some(Room::Rest)));
 }
@@ -147,7 +147,7 @@ fn the_first_choice_of_an_upgrade_only_previews_the_second_applies_it() {
     let mut s = at_rest();
     s.apply(Command::RestUpgrade);
     assert_eq!(s.choose(0), Ok(vec![GameEvent::PreviewShown(0)]));
-    assert_eq!(s.pick_preview, Some(0));
+    assert_eq!(s.ui.pick_preview, Some(0));
     assert!(!s.run.deck[0].upgraded);
     assert_eq!(s.picking, Some(Pick::RestUpgrade));
     assert!(s.notice.is_none());
@@ -156,7 +156,7 @@ fn the_first_choice_of_an_upgrade_only_previews_the_second_applies_it() {
     assert_eq!(events[0], GameEvent::Picked);
     assert!(matches!(events[1..], [GameEvent::CardsUpgraded(_)]));
     assert!(s.run.deck[0].upgraded);
-    assert_eq!((s.picking, s.pick_preview), (None, None));
+    assert_eq!((s.picking, s.ui.pick_preview), (None, None));
     assert!(s.run.room.is_none());
 }
 
@@ -166,7 +166,7 @@ fn choosing_another_card_moves_the_preview() {
     s.apply(Command::RestUpgrade);
     s.choose(0).unwrap();
     assert_eq!(s.choose(1), Ok(vec![GameEvent::PreviewShown(1)]));
-    assert_eq!(s.pick_preview, Some(1));
+    assert_eq!(s.ui.pick_preview, Some(1));
     assert!(!s.run.deck[0].upgraded && !s.run.deck[1].upgraded);
 }
 
@@ -178,7 +178,7 @@ fn going_back_with_a_preview_only_clears_it() {
     assert_eq!(s.entries()[back].choice, Command::BackFromPick);
     s.choose(2).unwrap();
     assert_eq!(s.choose(back), Ok(vec![GameEvent::PreviewCleared(2)]));
-    assert_eq!(s.pick_preview, None);
+    assert_eq!(s.ui.pick_preview, None);
     assert_eq!(s.picking, Some(Pick::RestUpgrade), "the picker stays open");
     // With no preview, back closes the picker.
     assert_eq!(s.choose(back), Ok(Vec::new()));
@@ -211,7 +211,7 @@ fn the_first_choice_of_a_removal_only_selects_it_and_confirm_removes_it() {
     assert_eq!(events[0], GameEvent::Picked);
     assert_eq!(s.run.deck.len(), deck - 1);
     assert!(s.run.gold < gold, "the shop is paid at Confirm");
-    assert_eq!((s.picking, s.pick_preview), (None, None));
+    assert_eq!((s.picking, s.ui.pick_preview), (None, None));
 }
 
 #[test]

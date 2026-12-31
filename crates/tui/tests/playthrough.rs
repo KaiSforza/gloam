@@ -192,7 +192,7 @@ fn as_keys(app: &mut App, step: Step) -> bool {
             assert_eq!(app.cursor, k);
             press(app, KeyCode::Enter);
             // The first Enter on a card to upgrade only shows what it becomes.
-            if app.session.pick_preview.is_some() {
+            if app.session.ui.pick_preview.is_some() {
                 press(app, KeyCode::Enter);
             }
         }

@@ -229,12 +229,12 @@ fn going_back_to_the_menu_keeps_the_seed_and_drops_the_rest() {
     let mut s = menu(seed());
     s.start_run();
     s.picking = Some(Pick::RestUpgrade);
-    s.pick_preview = Some(2);
+    s.ui.pick_preview = Some(2);
     s.menu.seed = "4NP5-QR6S".parse().unwrap();
     s.back_to_menu();
     assert_eq!(s.screen(), Screen::Title);
     assert_eq!(s.menu.seed, seed());
-    assert!(s.picking.is_none() && s.pick_preview.is_none() && s.combat.is_none());
+    assert!(s.picking.is_none() && s.ui.pick_preview.is_none() && s.combat.is_none());
 }
 
 #[test]

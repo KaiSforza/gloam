@@ -585,19 +585,25 @@ pub(crate) fn the_map_can_be_looked_at_from_anywhere_in_a_run() {
         let text = render(&mut app);
         assert!(text.contains("Map"), "{text}");
         click_hit(&mut app, Hit::MapButton);
-        assert_eq!(app.session.viewer.open, Some(gloam_tui::app::Overlay::Map));
+        assert_eq!(
+            app.session.ui.viewer.open,
+            Some(gloam_tui::app::Overlay::Map)
+        );
         let text = render(&mut app);
         assert!(text.contains("The map, act 1"), "{text}");
         assert!(text.contains("Legend"), "{text}");
         // Looking doesn't walk: there is nothing to click on it.
         assert!(!app.hits.iter().any(|h| matches!(h.hit, Hit::Node(_))));
         key(&mut app, KeyCode::Esc);
-        assert_eq!(app.session.viewer.open, None);
+        assert_eq!(app.session.ui.viewer.open, None);
         // `m` does the same as the button, and again closes it.
         ch(&mut app, 'm');
-        assert_eq!(app.session.viewer.open, Some(gloam_tui::app::Overlay::Map));
+        assert_eq!(
+            app.session.ui.viewer.open,
+            Some(gloam_tui::app::Overlay::Map)
+        );
         ch(&mut app, 'm');
-        assert_eq!(app.session.viewer.open, None);
+        assert_eq!(app.session.ui.viewer.open, None);
     }
 }
 
@@ -738,10 +744,10 @@ pub(crate) fn the_deck_filters_work_with_the_mouse() {
     ch(&mut app, 'd');
     render(&mut app);
     click_hit(&mut app, Hit::View(1));
-    assert!(app.session.viewer.view.kind.is_some());
+    assert!(app.session.ui.viewer.view.kind.is_some());
     render(&mut app);
     click_hit(&mut app, Hit::View(2));
-    assert!(app.session.viewer.view.rarity.is_some());
+    assert!(app.session.ui.viewer.view.rarity.is_some());
 }
 
 #[test]
@@ -752,7 +758,7 @@ pub(crate) fn the_piles_are_not_filtered_and_do_not_show_their_order() {
     let text = render(&mut app);
     assert!(!text.contains("Sort:"), "{text}");
     ch(&mut app, 'f');
-    assert_eq!(app.session.viewer.view.kind, None);
+    assert_eq!(app.session.ui.viewer.view.kind, None);
     let names: Vec<_> = app
         .overlay_cards()
         .iter()
@@ -764,7 +770,7 @@ pub(crate) fn the_piles_are_not_filtered_and_do_not_show_their_order() {
 }
 
 pub(crate) fn press_filter(app: &mut App, group: usize, item: usize) {
-    if app.session.library.focus != gloam_tui::app::LibFocus::Filters {
+    if app.session.ui.library.focus != gloam_tui::app::LibFocus::Filters {
         ch(app, 'f');
     }
     let at = app
@@ -799,11 +805,11 @@ pub(crate) fn the_library_cards_can_be_sorted_and_filtered() {
     // list from the top again.
     ch(&mut app, 'f');
     key(&mut app, KeyCode::End);
-    assert!(app.session.library.cursor < app.library_len());
-    assert!(app.session.library.scroll * 5 <= app.session.library.cursor);
+    assert!(app.session.ui.library.cursor < app.library_len());
+    assert!(app.session.ui.library.scroll * 5 <= app.session.ui.library.cursor);
     press_filter(&mut app, 2, 3);
     assert_eq!(
-        (app.session.library.cursor, app.session.library.scroll),
+        (app.session.ui.library.cursor, app.session.ui.library.scroll),
         (0, 0)
     );
     press_filter(&mut app, 2, 3);
@@ -811,12 +817,12 @@ pub(crate) fn the_library_cards_can_be_sorted_and_filtered() {
     // Sorting by name changes the order, not the number.
     let n = app.library_len();
     press_filter(&mut app, 0, 1);
-    assert_eq!(app.session.library.cards.sort.name(), "Name");
+    assert_eq!(app.session.ui.library.cards.sort.name(), "Name");
     assert_eq!(app.library_len(), n);
     ch(&mut app, 'c');
     assert_eq!(app.library_len(), all);
     assert_eq!(
-        app.session.library.cards.sort.name(),
+        app.session.ui.library.cards.sort.name(),
         "Name",
         "a sort is not a filter"
     );

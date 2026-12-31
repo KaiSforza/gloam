@@ -395,9 +395,9 @@ pub(crate) fn the_upgrade_preview_can_be_backed_out_of_to_the_grid() {
     key(&mut app, KeyCode::Enter);
     key(&mut app, KeyCode::Right);
     key(&mut app, KeyCode::Enter); // the second card
-    assert_eq!(app.session.pick_preview, Some(1));
+    assert_eq!(app.session.ui.pick_preview, Some(1));
     key(&mut app, KeyCode::Esc);
-    assert_eq!(app.session.pick_preview, None);
+    assert_eq!(app.session.ui.pick_preview, None);
     assert!(app.session.picking.is_some(), "still choosing");
     assert_eq!(app.cursor, 1, "on the same card");
     key(&mut app, KeyCode::Esc);
@@ -416,7 +416,10 @@ pub(crate) fn the_card_pickers_move_in_a_grid() {
     let text = render(&mut app);
     assert!(text.contains("Upgrade which card?"), "{text}");
     key(&mut app, KeyCode::Enter);
-    assert_eq!(app.session.pick_preview, Some(gloam_tui::app::LIB_COLS + 1));
+    assert_eq!(
+        app.session.ui.pick_preview,
+        Some(gloam_tui::app::LIB_COLS + 1)
+    );
 }
 
 #[test]
@@ -425,9 +428,9 @@ pub(crate) fn the_piles_viewer_has_a_tab_for_each_pile() {
     into_fight(&mut app);
     ch(&mut app, 'p');
     ch(&mut app, '2');
-    assert_eq!(app.session.viewer.tab, 1);
+    assert_eq!(app.session.ui.viewer.tab, 1);
     key(&mut app, KeyCode::Tab);
-    assert_eq!(app.session.viewer.tab, 2);
+    assert_eq!(app.session.ui.viewer.tab, 2);
     let text = render(&mut app);
     assert!(
         text.contains("Exhausted (0)") && text.contains("empty"),

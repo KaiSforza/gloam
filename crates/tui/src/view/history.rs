@@ -25,10 +25,10 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
 
     // The sort and filter chips, and the way back.
     for i in 0..3 {
-        let (mut label, active) = app.session.history.view.label(i);
-        let typing = i == 2 && app.session.history.searching;
+        let (mut label, active) = app.session.ui.history.view.label(i);
+        let typing = i == 2 && app.session.ui.history.searching;
         if typing {
-            label = format!("Seed: {}█", app.session.history.view.search);
+            label = format!("Seed: {}█", app.session.ui.history.view.search);
         }
         let rect = Rect::new(inner.x + 1 + i as u16 * (CHIP_W + 1), inner.y, CHIP_W, 3);
         button(f, rect, &label, active || typing);
@@ -51,7 +51,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         inner.height.saturating_sub(5),
     );
     let runs: Vec<RunSummary> = app.session.history_runs().into_iter().cloned().collect();
-    let (cursor, scroll) = (app.session.history.cursor, app.session.history.scroll);
+    let (cursor, scroll) = (app.session.ui.history.cursor, app.session.ui.history.scroll);
     draw_list(f, content, app, &runs, cursor, scroll);
     if let Some(run) = runs.get(cursor) {
         let x = content.x + LIST_W + 2;
@@ -79,7 +79,7 @@ fn draw_list(
     scroll: usize,
 ) {
     let w = LIST_W.min(area.width);
-    let total = app.session.history.rows.len();
+    let total = app.session.ui.history.rows.len();
     f.render_widget(
         Paragraph::new(Line::styled(
             format!(

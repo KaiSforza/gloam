@@ -12,7 +12,7 @@ pub(crate) fn library_anim_app() -> App {
     ch(&mut app, '3');
     key(&mut app, KeyCode::Enter);
     ch(&mut app, '3');
-    assert_eq!(app.session.library.tab, LibTab::Enemies);
+    assert_eq!(app.session.ui.library.tab, LibTab::Enemies);
     app.set_anim_speed(gloam_tui::anim::AnimSpeed::Normal);
     app
 }
@@ -42,7 +42,7 @@ pub(crate) fn library_anim_names(kind: gloam_core::enemy::EnemyKind) -> Vec<&'st
 #[test]
 pub(crate) fn library_anim_idle_shows_first_and_a_steps_and_wraps() {
     let mut app = library_anim_app();
-    let kind = app.library_enemies()[app.session.library.cursor];
+    let kind = app.library_enemies()[app.session.ui.library.cursor];
     let names = library_anim_names(kind);
     assert!(names.len() > 1, "{names:?}");
     assert_eq!(library_anim_label(&render(&mut app)), "idle");
@@ -85,7 +85,7 @@ pub(crate) fn library_anim_a_filter_change_that_swaps_the_enemy_resets() {
     ch(&mut app, 'f');
     key(&mut app, KeyCode::Down);
     ch(&mut app, ' ');
-    assert_eq!(app.session.library.cursor, 0);
+    assert_eq!(app.session.ui.library.cursor, 0);
     assert_ne!(
         app.library_enemies()[0],
         before,
@@ -100,7 +100,7 @@ pub(crate) fn library_anim_off_shows_the_idle_picture() {
     let mut app = library_anim_app();
     let idle = render(&mut app);
     app.set_anim_speed(gloam_tui::anim::AnimSpeed::Off);
-    let names = library_anim_names(app.library_enemies()[app.session.library.cursor]);
+    let names = library_anim_names(app.library_enemies()[app.session.ui.library.cursor]);
     for _ in 1..names.len() {
         ch(&mut app, 'a');
         app.tick(137);
@@ -139,7 +139,7 @@ pub(crate) fn library_anim_a_one_shot_holds_its_last_step_then_restarts() {
                 })
         });
     let (at, anim, total) = found.expect("some enemy has a one-shot animation");
-    app.session.library.cursor = at;
+    app.session.ui.library.cursor = at;
     app.lib_ui.enemy_anim = anim;
     app.lib_ui.enemy_anim_t0 = app.clock;
     let start = render(&mut app);
@@ -155,7 +155,7 @@ pub(crate) fn library_anim_a_one_shot_holds_its_last_step_then_restarts() {
 pub(crate) fn library_anim_frames_never_draw_over_the_details_column() {
     let mut app = library_anim_app();
     for at in 0..app.library_enemies().len() {
-        app.session.library.cursor = at;
+        app.session.ui.library.cursor = at;
         app.lib_ui.enemy_anim = 0;
         let idle = render(&mut app);
         // `Moves` starts the details column; from its column on there is only text.
@@ -180,4 +180,43 @@ pub(crate) fn library_anim_frames_never_draw_over_the_details_column() {
             }
         }
     }
+}
+
+#[test]
+pub(crate) fn library_anim_art_rect_stays_in_the_picture_box_for_any_frame() {
+    use gloam_tui::view::library_art_rect;
+    use ratatui::layout::Rect;
+    let inner = Rect::new(10, 5, 80, 24);
+    let stage = Rect::new(inner.x + 1, inner.y + 1, 30, 12);
+    let label_row = stage.y + stage.height;
+    // (idle width, frame size, step): normal, wide, tall, a lunge, a drop, all at once.
+    let cases = [
+        (20, (20, 12), (0, 0)),
+        (20, (60, 12), (0, 0)),
+        (20, (20, 30), (0, 0)),
+        (20, (20, 12), (40, 0)),
+        (20, (20, 12), (-40, 0)),
+        (20, (20, 6), (0, 9)),
+        (20, (60, 30), (50, 20)),
+    ];
+    for (idle_w, art, step) in cases {
+        let r = library_art_rect(stage, inner, idle_w, art, step);
+        assert_eq!(
+            stage.intersection(r),
+            r,
+            "{art:?} {step:?} left the box: {r:?}"
+        );
+        assert!(
+            r.bottom() <= label_row,
+            "{art:?} {step:?} reached the label row"
+        );
+        assert!(
+            r.right() <= stage.right(),
+            "{art:?} {step:?} reached the text"
+        );
+    }
+    // A box taller than the pane is cut to the pane.
+    let short = Rect::new(inner.x, inner.y, 40, 4);
+    let r = library_art_rect(stage, short, 20, (20, 12), (0, 0));
+    assert!(r.bottom() <= short.bottom());
 }

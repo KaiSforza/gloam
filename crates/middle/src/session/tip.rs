@@ -35,7 +35,7 @@ impl Session {
     /// What to show for the thing being pointed at, if there is one in a state to be.
     pub fn popup(&self) -> Option<Popup> {
         let fight = self.combat.as_ref();
-        let Some(tip) = self.tip else {
+        let Some(tip) = self.ui.tip else {
             return self.card_popup();
         };
         let none = |_: Status| String::new();
@@ -130,13 +130,13 @@ impl Session {
     pub(super) fn apply_tip(&mut self, cmd: Command) -> Option<Vec<GameEvent>> {
         match cmd {
             Command::Look(i) => {
-                self.look = i;
-                self.tip = None;
+                self.ui.look = i;
+                self.ui.tip = None;
                 Some(Vec::new())
             }
             Command::Tip(tip) => {
-                self.tip = tip;
-                self.look = None;
+                self.ui.tip = tip;
+                self.ui.look = None;
                 // Pointing at something else lets go of the hand.
                 if tip.is_some()
                     && let Some(f) = self.combat.as_mut()
@@ -146,18 +146,18 @@ impl Session {
                 Some(Vec::new())
             }
             Command::OpenIncense(slot) => {
-                self.incense_menu = self.incense_in(slot).map(|_| slot);
-                self.tip = None;
+                self.ui.incense_menu = self.incense_in(slot).map(|_| slot);
+                self.ui.tip = None;
                 Some(Vec::new())
             }
             Command::CloseIncense => {
-                self.incense_menu = None;
+                self.ui.incense_menu = None;
                 Some(Vec::new())
             }
             Command::IncenseRow(slot, row) => {
                 // A shut row leaves the menu up (and a notice); anything else is done with it.
                 if self.incense_row(slot, row) != super::IncenseTry::Refused {
-                    self.incense_menu = None;
+                    self.ui.incense_menu = None;
                 }
                 Some(Vec::new())
             }

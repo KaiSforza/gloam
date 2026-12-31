@@ -14,7 +14,7 @@ impl Session {
             return None;
         };
         if matches!(cmd, CombatCommand::HoverAway | CombatCommand::HoverCard(_)) {
-            self.tip = None;
+            self.ui.tip = None;
         }
         let confirm_cards = self.options.confirm_cards();
         let Some(fight) = self.combat.as_mut() else {

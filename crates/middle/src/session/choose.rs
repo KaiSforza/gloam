@@ -34,11 +34,11 @@ impl Session {
             match entry.choice {
                 // The first choice shows the card (and what it becomes) or marks it for
                 // removal; the second one, on the same card or on Confirm, does it.
-                Command::Pick(i) if self.pick_preview != Some(i) => {
-                    self.pick_preview = Some(i);
+                Command::Pick(i) if self.ui.pick_preview != Some(i) => {
+                    self.ui.pick_preview = Some(i);
                     return Ok(vec![GameEvent::PreviewShown(i)]);
                 }
-                Command::BackFromPick if let Some(i) = self.pick_preview.take() => {
+                Command::BackFromPick if let Some(i) = self.ui.pick_preview.take() => {
                     return Ok(vec![GameEvent::PreviewCleared(i)]);
                 }
                 _ => {}

@@ -24,7 +24,7 @@ pub(crate) fn starting_a_new_run_over_a_saved_one_asks_first() {
     let mut app = menu_with_saved_run();
     key(&mut app, KeyCode::Down); // Start new run
     key(&mut app, KeyCode::Enter);
-    assert!(app.session.confirm_new);
+    assert!(app.session.ui.confirm_new);
     assert_eq!(app.session.mode, Mode::Menu, "nothing happens yet");
     let text = render(&mut app);
     assert!(text.contains("Are you sure"), "{text}");
@@ -34,19 +34,19 @@ pub(crate) fn starting_a_new_run_over_a_saved_one_asks_first() {
     for cancel in [KeyCode::Enter, KeyCode::Esc, KeyCode::Char('n')] {
         key(&mut app, cancel);
         assert!(
-            !app.session.confirm_new
+            !app.session.ui.confirm_new
                 && app.session.mode == Mode::Menu
                 && app.session.resume.is_some()
         );
         key(&mut app, KeyCode::Enter);
-        assert!(app.session.confirm_new, "{cancel:?}");
+        assert!(app.session.ui.confirm_new, "{cancel:?}");
     }
     // Other keys do nothing while asking, not even quit.
     ch(&mut app, 'x');
     key(&mut app, KeyCode::Down);
-    assert!(app.session.confirm_new && !app.session.quit);
+    assert!(app.session.ui.confirm_new && !app.session.quit);
     ch(&mut app, 'y');
-    assert!(!app.session.confirm_new);
+    assert!(!app.session.ui.confirm_new);
     assert_eq!(app.session.mode, Mode::NewRun);
     assert!(
         app.session.resume.is_some(),
@@ -67,15 +67,15 @@ pub(crate) fn the_new_run_question_can_be_answered_with_the_arrows_or_the_mouse(
     let mut app = menu_with_saved_run();
     render(&mut app);
     click_hit(&mut app, Hit::Choice(1));
-    assert!(app.session.confirm_new);
+    assert!(app.session.ui.confirm_new);
     render(&mut app);
     click_hit(&mut app, Hit::ConfirmNo);
-    assert!(!app.session.confirm_new && app.session.mode == Mode::Menu);
+    assert!(!app.session.ui.confirm_new && app.session.mode == Mode::Menu);
     click_hit(&mut app, Hit::Choice(1));
     render(&mut app);
     // Clicking away is a no.
     click(&mut app, 2, 2);
-    assert!(!app.session.confirm_new && app.session.mode == Mode::Menu);
+    assert!(!app.session.ui.confirm_new && app.session.mode == Mode::Menu);
     click_hit(&mut app, Hit::Choice(1));
     render(&mut app);
     click_hit(&mut app, Hit::ConfirmYes);
@@ -89,7 +89,7 @@ pub(crate) fn continuing_and_a_first_run_ask_nothing() {
     assert_eq!(app.session.screen(), Screen::Combat);
     let mut app = menu_app();
     key(&mut app, KeyCode::Enter);
-    assert!(!app.session.confirm_new);
+    assert!(!app.session.ui.confirm_new);
     assert_eq!(app.session.mode, Mode::NewRun);
 }
 
@@ -239,20 +239,23 @@ pub(crate) fn the_filter_column_works_with_the_mouse() {
     // The sixth item is the first Type box (five sort buttons come first).
     let (x, y) = center_of(&app, Hit::LibFilter(5));
     mouse(&mut app, MouseEventKind::Down(MouseButton::Left), x, y);
-    assert_eq!(app.session.library.focus, gloam_tui::app::LibFocus::Filters);
+    assert_eq!(
+        app.session.ui.library.focus,
+        gloam_tui::app::LibFocus::Filters
+    );
     assert!(app.library_len() < all, "the box was ticked");
     let text = render(&mut app);
     assert!(text.contains("[✓]"), "{text}");
     // Clicking a card hands the keys back to the list.
     let (cx, cy) = center_of(&app, Hit::LibItem(0));
     mouse(&mut app, MouseEventKind::Down(MouseButton::Left), cx, cy);
-    assert_eq!(app.session.library.focus, gloam_tui::app::LibFocus::List);
+    assert_eq!(app.session.ui.library.focus, gloam_tui::app::LibFocus::List);
     // Pointing at a box lights it but does not take the keys from the list.
     render(&mut app);
     let (fx, fy) = center_of(&app, Hit::LibFilter(2));
     mouse(&mut app, MouseEventKind::Moved, fx, fy);
-    assert_eq!(app.session.library.focus, gloam_tui::app::LibFocus::List);
-    assert_eq!(app.session.library.filter_cursor, 2);
+    assert_eq!(app.session.ui.library.focus, gloam_tui::app::LibFocus::List);
+    assert_eq!(app.session.ui.library.filter_cursor, 2);
 }
 
 #[test]
@@ -264,24 +267,24 @@ pub(crate) fn the_keys_move_between_the_list_and_the_filter_column() {
     assert_eq!(app.session.screen(), Screen::Library);
     // Left from the first card goes to the filters; right comes back.
     key(&mut app, KeyCode::Left);
-    assert_eq!(app.session.library.focus, LibFocus::Filters);
+    assert_eq!(app.session.ui.library.focus, LibFocus::Filters);
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Down);
-    assert_eq!(app.session.library.filter_cursor, 2);
+    assert_eq!(app.session.ui.library.filter_cursor, 2);
     key(&mut app, KeyCode::Right);
-    assert_eq!(app.session.library.focus, LibFocus::List);
+    assert_eq!(app.session.ui.library.focus, LibFocus::List);
     // From a card further in, left moves along the row.
     key(&mut app, KeyCode::Right);
     key(&mut app, KeyCode::Left);
-    assert_eq!(app.session.library.focus, LibFocus::List);
+    assert_eq!(app.session.ui.library.focus, LibFocus::List);
     ch(&mut app, 'f');
-    assert_eq!(app.session.library.focus, LibFocus::Filters);
+    assert_eq!(app.session.ui.library.focus, LibFocus::Filters);
     ch(&mut app, 'f');
-    assert_eq!(app.session.library.focus, LibFocus::List);
+    assert_eq!(app.session.ui.library.focus, LibFocus::List);
     // The ancients have no column.
     ch(&mut app, '4');
     ch(&mut app, 'f');
-    assert_eq!(app.session.library.focus, LibFocus::List);
+    assert_eq!(app.session.ui.library.focus, LibFocus::List);
     assert!(!render(&mut app).contains("Filters"));
 }
 
@@ -406,7 +409,10 @@ pub(crate) fn c_opens_the_combat_log_and_it_scrolls() {
     let top = text.lines().next().unwrap();
     assert!(top.find(" Log ") < top.find(" Map "), "{top}");
     ch(&mut app, 'c');
-    assert_eq!(app.session.viewer.open, Some(gloam_tui::app::Overlay::Log));
+    assert_eq!(
+        app.session.ui.viewer.open,
+        Some(gloam_tui::app::Overlay::Log)
+    );
     let text = render(&mut app);
     assert!(
         text.contains("Combat log") && text.contains("Entry number 120."),
@@ -420,13 +426,13 @@ pub(crate) fn c_opens_the_combat_log_and_it_scrolls() {
 
     // Scroll back: the keys and the wheel.
     key(&mut app, KeyCode::PageUp);
-    assert_eq!(app.session.viewer.scroll, 10);
+    assert_eq!(app.session.ui.viewer.scroll, 10);
     key(&mut app, KeyCode::Up);
-    assert_eq!(app.session.viewer.scroll, 11);
+    assert_eq!(app.session.ui.viewer.scroll, 11);
     mouse(&mut app, MouseEventKind::ScrollUp, 40, 20);
-    assert_eq!(app.session.viewer.scroll, 14);
+    assert_eq!(app.session.ui.viewer.scroll, 14);
     mouse(&mut app, MouseEventKind::ScrollDown, 40, 20);
-    assert_eq!(app.session.viewer.scroll, 11);
+    assert_eq!(app.session.ui.viewer.scroll, 11);
     let text = render(&mut app);
     assert!(
         !text.contains("Entry number 120."),
@@ -437,20 +443,20 @@ pub(crate) fn c_opens_the_combat_log_and_it_scrolls() {
     let text = render(&mut app);
     assert!(text.contains("Entry number 1."), "{text}");
     assert!(
-        app.session.viewer.scroll < 120,
+        app.session.ui.viewer.scroll < 120,
         "clamped to the oldest line"
     );
     key(&mut app, KeyCode::End);
-    assert_eq!(app.session.viewer.scroll, 0);
+    assert_eq!(app.session.ui.viewer.scroll, 0);
 
     // Esc closes it, and it starts at the newest line again.
     key(&mut app, KeyCode::PageUp);
     key(&mut app, KeyCode::Esc);
-    assert_eq!(app.session.viewer.open, None);
+    assert_eq!(app.session.ui.viewer.open, None);
     ch(&mut app, 'c');
-    assert_eq!(app.session.viewer.scroll, 0);
+    assert_eq!(app.session.ui.viewer.scroll, 0);
     ch(&mut app, 'c');
-    assert_eq!(app.session.viewer.open, None, "c closes it too");
+    assert_eq!(app.session.ui.viewer.open, None, "c closes it too");
 }
 
 #[test]
@@ -459,7 +465,10 @@ pub(crate) fn clicking_the_log_opens_it() {
     into_fight(&mut app);
     render(&mut app);
     click_hit(&mut app, Hit::Log);
-    assert_eq!(app.session.viewer.open, Some(gloam_tui::app::Overlay::Log));
+    assert_eq!(
+        app.session.ui.viewer.open,
+        Some(gloam_tui::app::Overlay::Log)
+    );
 }
 
 #[test]
@@ -470,10 +479,10 @@ pub(crate) fn the_incense_tab_lists_every_incense_and_filters_them() {
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '6');
-    assert_eq!(app.session.library.tab, LibTab::Incense);
+    assert_eq!(app.session.ui.library.tab, LibTab::Incense);
     assert_eq!(app.library_len(), IncenseId::ALL.len());
     for (i, id) in IncenseId::ALL.into_iter().enumerate() {
-        app.session.library.cursor = i;
+        app.session.ui.library.cursor = i;
         let text = render(&mut app);
         assert!(text.contains(id.name()), "{id:?}\n{text}");
         assert!(text.contains(id.verb()), "{id:?}");
@@ -493,12 +502,12 @@ pub(crate) fn the_incense_tab_lists_every_incense_and_filters_them() {
         "{text}"
     );
     // One enemy only: the thrown ones.
-    app.session.library.cursor = 3;
+    app.session.ui.library.cursor = 3;
     let all = app.library_len();
     press_filter(&mut app, 0, 4);
     let thrown = app.library_len();
     assert!(thrown > 0 && thrown < all);
-    assert_eq!(app.session.library.cursor, 0);
+    assert_eq!(app.session.ui.library.cursor, 0);
     assert!(app.library_incense().iter().all(|i| i.verb() == "Throw"));
     ch(&mut app, 'c');
     assert_eq!(app.library_len(), all);
@@ -512,11 +521,11 @@ pub(crate) fn the_effects_tab_explains_every_status_and_card_word() {
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '7');
-    assert_eq!(app.session.library.tab, LibTab::Effects);
+    assert_eq!(app.session.ui.library.tab, LibTab::Effects);
     let all = EffectItem::all();
     assert_eq!(app.library_len(), all.len());
     for (i, e) in all.iter().enumerate() {
-        app.session.library.cursor = i;
+        app.session.ui.library.cursor = i;
         let text = render(&mut app);
         assert!(
             text.contains(e.name()),
@@ -537,9 +546,9 @@ pub(crate) fn the_effects_tab_explains_every_status_and_card_word() {
         "{text}"
     );
     // Only the debuffs.
-    app.session.library.cursor = 5;
+    app.session.ui.library.cursor = 5;
     press_filter(&mut app, 0, 1);
-    assert_eq!(app.session.library.cursor, 0);
+    assert_eq!(app.session.ui.library.cursor, 0);
     assert!(
         app.library_effects()
             .iter()

@@ -69,9 +69,9 @@ fn a_wheel_tick_scrolls_three_text_rows_and_cuts_the_card_off() {
     let whole = first_card(&app);
     let (x, y) = (whole.x + 2, whole.y + 2);
     wheel(&mut app, true, x, y);
-    assert_eq!(app.session.library.grid.offset, 3);
+    assert_eq!(app.session.ui.library.grid.offset, 3);
     // The cursor stays on the first card.
-    assert_eq!(app.session.library.cursor, 0);
+    assert_eq!(app.session.ui.library.cursor, 0);
     render(&mut app);
     let cut = first_card(&app);
     assert_eq!(cut.height, whole.height - 3, "its top three rows are gone");
@@ -85,7 +85,7 @@ fn a_cut_off_card_is_clicked_where_it_shows() {
         wheel(&mut app, true, 5, 5);
     }
     render(&mut app);
-    assert_eq!(app.session.library.grid.offset, 12);
+    assert_eq!(app.session.ui.library.grid.offset, 12);
     let r = first_card(&app);
     assert_eq!(r.height, 3);
     let at = |app: &App, x: u16, y: u16| {
@@ -107,9 +107,9 @@ fn rows_mode_scrolls_by_whole_rows_as_before() {
     render(&mut app);
     let whole = first_card(&app);
     wheel(&mut app, true, whole.x + 2, whole.y + 2);
-    assert_eq!(app.session.library.grid.offset, 0);
+    assert_eq!(app.session.ui.library.grid.offset, 0);
     assert_eq!(
-        app.session.library.cursor, 5,
+        app.session.ui.library.cursor, 5,
         "the wheel moves the cursor a row"
     );
     render(&mut app);

@@ -389,13 +389,13 @@ fn the_screens_go_back_to_the_title_and_the_new_run_question_is_answered() {
     assert_eq!(s.mode, Mode::Library);
     s.close_screen();
     assert_eq!(s.mode, Mode::Menu);
-    s.confirm_new = true;
+    s.ui.confirm_new = true;
     s.answer_new_run(false);
-    assert!(!s.confirm_new);
+    assert!(!s.ui.confirm_new);
     assert_eq!(s.mode, Mode::Menu);
-    s.confirm_new = true;
+    s.ui.confirm_new = true;
     s.answer_new_run(true);
-    assert!(!s.confirm_new);
+    assert!(!s.ui.confirm_new);
     assert_eq!(s.mode, Mode::NewRun);
 }
 
@@ -413,7 +413,7 @@ fn cancelling_a_pick_closes_it_or_just_its_preview() {
     assert_eq!(s.cancel_pick(), PickCancel::Nothing);
     s.apply(Command::RestUpgrade);
     assert_eq!(s.picking, Some(Pick::RestUpgrade));
-    s.pick_preview = Some(3);
+    s.ui.pick_preview = Some(3);
     assert_eq!(s.cancel_pick(), PickCancel::Previewed(3));
     assert_eq!(s.picking, Some(Pick::RestUpgrade), "only the preview went");
     assert_eq!(s.cancel_pick(), PickCancel::Closed);

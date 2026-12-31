@@ -166,9 +166,9 @@ fn answering_the_new_run_question_opens_the_dialog_or_keeps_the_run() {
         let mut s: S = Session::new(seed());
         s.resume = Some(other.snapshot());
         s.apply(Command::StartRun);
-        assert!(s.confirm_new);
+        assert!(s.ui.confirm_new);
         s.apply(Command::AnswerNewRun(yes));
-        assert!(!s.confirm_new);
+        assert!(!s.ui.confirm_new);
         assert_eq!(s.mode, mode);
         assert!(
             s.resume.is_some(),
@@ -182,9 +182,9 @@ fn looking_at_a_room_is_forgotten_on_entering_one() {
     let mut s = on_the_map();
     let id = s.run.available_nodes()[0];
     s.apply(Command::PeekRoom(Some(id)));
-    assert_eq!(s.map_peek, Some(id));
+    assert_eq!(s.ui.map_peek, Some(id));
     s.apply(Command::EnterNode(id));
-    assert_eq!(s.map_peek, None);
+    assert_eq!(s.ui.map_peek, None);
 }
 
 #[test]
@@ -197,14 +197,14 @@ fn resting_on_a_relic_gives_a_popup_and_a_fight_thing_needs_a_fight() {
     s.apply(Command::Tip(Some(Tip::Player)));
     assert!(s.popup().is_none(), "you are not in a fight");
     s.apply(Command::Tip(None));
-    assert!(s.tip.is_none());
+    assert!(s.ui.tip.is_none());
 }
 
 #[test]
 fn the_incense_menu_opens_only_over_an_incense() {
     let mut s = on_the_map();
     s.apply(Command::OpenIncense(0));
-    assert_eq!(s.incense_menu, None, "no incense in the slot");
+    assert_eq!(s.ui.incense_menu, None, "no incense in the slot");
     s.apply(Command::CloseIncense);
 }
 
@@ -226,7 +226,7 @@ fn a_saved_run_is_asked_about_before_a_new_one() {
     other.start_run();
     s.resume = Some(other.snapshot());
     assert_eq!(s.apply(Command::QuickPlay), vec![GameEvent::AskNewRun]);
-    assert!(s.confirm_new);
+    assert!(s.ui.confirm_new);
     assert_eq!(s.mode, Mode::Menu);
     assert!(s.menu.quick);
     assert!(s.resume.is_some());
@@ -597,7 +597,7 @@ fn the_deck_viewer_lists_the_deck_and_upgrades_show_every_card_upgraded() {
     s.apply(Command::ViewerUpgrades);
     assert!(s.viewer_cards().iter().all(|(c, _)| c.upgraded));
     s.apply(Command::CloseViewer);
-    assert_eq!(s.viewer.open, None);
+    assert_eq!(s.ui.viewer.open, None);
 }
 
 #[test]
@@ -605,12 +605,12 @@ fn the_piles_viewer_switches_piles_and_the_log_scrolls_within_its_lines() {
     let mut s = fight_with(&[LEECH], &[], &[CardId::Cut]);
     s.apply(Command::OpenViewer(Overlay::Piles));
     s.apply(Command::ViewerTab(5));
-    assert_eq!(s.viewer.tab, 2);
+    assert_eq!(s.ui.viewer.tab, 2);
     s.apply(Command::OpenViewer(Overlay::Log));
     s.apply(Command::ScrollLog(1000));
-    assert_eq!(s.viewer.scroll, s.log_lines().len().saturating_sub(1));
+    assert_eq!(s.ui.viewer.scroll, s.log_lines().len().saturating_sub(1));
     s.apply(Command::ScrollLog(-1000));
-    assert_eq!(s.viewer.scroll, 0);
+    assert_eq!(s.ui.viewer.scroll, 0);
 }
 
 #[test]
@@ -621,30 +621,30 @@ fn the_history_asks_for_the_runs_and_types_a_seed_search_only_when_asked_to() {
     s.set_history(Vec::new());
     assert!(!s.history_wanted);
     s.apply(Command::SearchChar('k'));
-    assert_eq!(s.history.view.search, "");
+    assert_eq!(s.ui.history.view.search, "");
     s.apply(Command::HistoryChip(2));
     s.apply(Command::SearchChar('k'));
     s.apply(Command::SearchChar('7'));
-    assert_eq!(s.history.view.search, "K7");
+    assert_eq!(s.ui.history.view.search, "K7");
     s.apply(Command::SearchBackspace);
     s.apply(Command::SearchDone);
     assert_eq!(
-        (s.history.view.search.as_str(), s.history.searching),
+        (s.ui.history.view.search.as_str(), s.ui.history.searching),
         ("K", false)
     );
     s.apply(Command::HistoryChip(2));
     s.apply(Command::SearchChar('k'));
     s.apply(Command::SearchCancel);
     assert_eq!(
-        (s.history.view.search.as_str(), s.history.searching),
+        (s.ui.history.view.search.as_str(), s.ui.history.searching),
         ("", false)
     );
     s.apply(Command::HistoryChip(0));
-    assert_eq!(s.history.view.sort, 1);
+    assert_eq!(s.ui.history.view.sort, 1);
     s.apply(Command::HistoryClear);
-    assert_eq!(s.history.view.sort, 0);
+    assert_eq!(s.ui.history.view.sort, 0);
     s.apply(Command::HistoryMove(5));
-    assert_eq!(s.history.cursor, 0);
+    assert_eq!(s.ui.history.cursor, 0);
 }
 
 // ---- the library screen -----------------------------------------------------
@@ -659,11 +659,11 @@ fn library() -> Session {
 fn library_tab_switch_resets_the_cursor() {
     let mut s = library();
     s.apply(Command::LibraryMove(7));
-    assert_eq!(s.library.cursor, 7);
+    assert_eq!(s.ui.library.cursor, 7);
     s.apply(Command::LibraryTab(1));
-    assert_eq!(s.library.tab, gloam_middle::session::LibTab::Relics);
-    assert_eq!(s.library.cursor, 0);
-    assert_eq!(s.library.scroll, 0);
+    assert_eq!(s.ui.library.tab, gloam_middle::session::LibTab::Relics);
+    assert_eq!(s.ui.library.cursor, 0);
+    assert_eq!(s.ui.library.scroll, 0);
 }
 
 #[test]
@@ -671,11 +671,11 @@ fn library_move_clamps_at_both_ends() {
     let mut s = library();
     let len = s.library_len();
     s.apply(Command::LibraryMove(-5));
-    assert_eq!(s.library.cursor, 0);
+    assert_eq!(s.ui.library.cursor, 0);
     s.apply(Command::LibraryMove(100_000));
-    assert_eq!(s.library.cursor, len - 1);
+    assert_eq!(s.ui.library.cursor, len - 1);
     s.apply(Command::LibrarySelect(usize::MAX));
-    assert_eq!(s.library.cursor, len - 1);
+    assert_eq!(s.ui.library.cursor, len - 1);
 }
 
 #[test]
@@ -720,26 +720,26 @@ fn library_focus_goes_to_the_filters_only_where_there_are_some_and_the_highlight
     use gloam_middle::session::LibFocus;
     let mut s = library();
     s.apply(Command::LibraryFocus(LibFocus::Filters));
-    assert_eq!(s.library.focus, LibFocus::Filters);
+    assert_eq!(s.ui.library.focus, LibFocus::Filters);
     let n = s
         .library_filter_rows()
         .iter()
         .filter(|r| r.index.is_some())
         .count();
     s.apply(Command::LibraryFilterMove(100_000));
-    assert_eq!(s.library.filter_cursor, n - 1);
+    assert_eq!(s.ui.library.filter_cursor, n - 1);
     s.apply(Command::LibraryFilterMove(-100_000));
-    assert_eq!(s.library.filter_cursor, 0);
+    assert_eq!(s.ui.library.filter_cursor, 0);
     s.apply(Command::LibraryFilterLook(usize::MAX));
-    assert_eq!(s.library.filter_cursor, n - 1);
+    assert_eq!(s.ui.library.filter_cursor, n - 1);
     s.apply(Command::LibraryFocus(LibFocus::List));
-    assert_eq!(s.library.focus, LibFocus::List);
+    assert_eq!(s.ui.library.focus, LibFocus::List);
     // The ancients have no filters, so the keys stay on the list.
     s.apply(Command::LibraryTab(3));
     s.apply(Command::LibraryFocus(LibFocus::Filters));
-    assert_eq!(s.library.focus, LibFocus::List);
+    assert_eq!(s.ui.library.focus, LibFocus::List);
     s.apply(Command::LibraryFilterMove(1));
-    assert_eq!(s.library.filter_cursor, 0);
+    assert_eq!(s.ui.library.filter_cursor, 0);
 }
 
 #[test]

@@ -111,28 +111,13 @@ pub enum Pick {
     Innate,
 }
 
-/// The game, without a screen: the run, the fight in progress, and what is being chosen.
+/// What is on show and where the player is looking: none of it is needed to resume a run.
 #[derive(Clone, Debug)]
-pub struct Session {
-    pub run: Run,
-    pub combat: Option<CombatSession>,
-    pub picking: Option<Pick>,
+pub struct Ui {
     /// How the grid of cards of a deck pick is scrolled (smooth scrolling).
     pub pick_grid: crate::scroll::Scroll,
     /// The deck card an upgrade is being previewed for.
     pub pick_preview: Option<usize>,
-    /// Whether the rewards screen is showing. Closing it (to look at the map)
-    /// doesn't forfeit anything; that only happens on entering the next room.
-    pub rewards_open: bool,
-    /// The card picker is open over the spoils.
-    pub reward_cards_open: bool,
-    /// Quick Play: the pool cards toggled so far, in the order they were picked.
-    pub quick_selected: Vec<usize>,
-    pub mode: Mode,
-    /// The settings of the next run.
-    pub menu: MainMenu,
-    /// The options, which a front end may show over any screen.
-    pub options: crate::options::Options,
     /// The room of the map being looked at, if any.
     pub map_peek: Option<gloam_core::map::NodeId>,
     /// What the pointer rests on (besides a card), to be told what it is.
@@ -149,6 +134,48 @@ pub struct Session {
     pub library: LibraryScreen,
     /// The slot of the incense whose menu is open.
     pub incense_menu: Option<usize>,
+    /// Asking whether to throw away the saved run for a new one (main menu).
+    pub confirm_new: bool,
+}
+
+impl Default for Ui {
+    fn default() -> Ui {
+        Ui {
+            pick_grid: crate::scroll::Scroll::default(),
+            pick_preview: None,
+            map_peek: None,
+            tip: None,
+            look: None,
+            viewer: Viewer::default(),
+            history: HistoryScreen::default(),
+            history_page: Session::HISTORY_ROWS,
+            library: LibraryScreen::default(),
+            incense_menu: None,
+            confirm_new: false,
+        }
+    }
+}
+
+/// The game, without a screen: the run, the fight in progress, and what is being chosen.
+#[derive(Clone, Debug)]
+pub struct Session {
+    pub run: Run,
+    pub combat: Option<CombatSession>,
+    pub picking: Option<Pick>,
+    /// Whether the rewards screen is showing. Closing it (to look at the map)
+    /// doesn't forfeit anything; that only happens on entering the next room.
+    pub rewards_open: bool,
+    /// The card picker is open over the spoils.
+    pub reward_cards_open: bool,
+    /// Quick Play: the pool cards toggled so far, in the order they were picked.
+    pub quick_selected: Vec<usize>,
+    pub mode: Mode,
+    /// The settings of the next run.
+    pub menu: MainMenu,
+    /// The options, which a front end may show over any screen.
+    pub options: crate::options::Options,
+    /// View state: nothing in it is needed to resume a run.
+    pub ui: Ui,
     /// Wall-clock milliseconds spent in this run (stops when it ends).
     pub run_ms: u64,
     /// The run's result has been added to the score list.
@@ -159,8 +186,6 @@ pub struct Session {
     pub notice: Option<String>,
     /// What the last won fight's Debt cost, shown on its spoils screen. Not saved.
     pub debt_paid: Option<gloam_core::run::DebtPaid>,
-    /// Asking whether to throw away the saved run for a new one (main menu).
-    pub confirm_new: bool,
     pub quit: bool,
     /// Whether the game can be quit at all. A web page cannot close itself, so the browser
     /// build turns this off: no screen offers Quit, and the quit commands do nothing.
@@ -193,8 +218,6 @@ impl Session {
             run: Run::new(seed),
             combat: None,
             picking: None,
-            pick_grid: crate::scroll::Scroll::default(),
-            pick_preview: None,
             rewards_open: false,
             reward_cards_open: false,
             quick_selected: Vec::new(),
@@ -206,20 +229,12 @@ impl Session {
                 quick: false,
             },
             options: crate::options::Options::default(),
-            map_peek: None,
-            tip: None,
-            look: None,
-            viewer: Viewer::default(),
-            history: HistoryScreen::default(),
-            history_page: Session::HISTORY_ROWS,
-            library: LibraryScreen::default(),
-            incense_menu: None,
+            ui: Ui::default(),
             run_ms: 0,
             recorded: false,
             checkpoint: None,
             notice: None,
             debt_paid: None,
-            confirm_new: false,
             quit: false,
             can_quit: true,
             resume: None,
@@ -339,7 +354,7 @@ impl Session {
         self.combat = None;
         self.debt_paid = None;
         self.picking = None;
-        self.pick_preview = None;
+        self.ui.pick_preview = None;
         self.rewards_open = self.run.rewards.is_some();
         self.quick_selected.clear();
         self.notice = None;
@@ -365,7 +380,7 @@ impl Session {
         }
         self.combat = None;
         self.picking = None;
-        self.pick_preview = None;
+        self.ui.pick_preview = None;
         self.mode = Mode::Menu;
     }
 
@@ -387,7 +402,7 @@ impl Session {
         // The Heirloom Locket waits for a card.
         if self.run.innate_pending > 0 && self.picking.is_none() {
             self.picking = Some(Pick::Innate);
-            self.pick_preview = None;
+            self.ui.pick_preview = None;
             top = true;
         }
         if matches!(
@@ -438,7 +453,7 @@ impl Session {
         }
         // A new pick starts at the top of its grid.
         if self.picking != picking {
-            self.pick_grid.reset();
+            self.ui.pick_grid.reset();
         }
         events
     }

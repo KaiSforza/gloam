@@ -183,7 +183,7 @@ pub(crate) fn input_does_not_reach_the_screen_under_the_pop_up() {
     mouse(&mut app, MouseEventKind::Moved, 10, 10);
     assert!(app.upgrade_pop.is_some());
     ch(&mut app, 'd'); // would open the deck
-    assert_eq!(app.session.viewer.open, None);
+    assert_eq!(app.session.ui.viewer.open, None);
 }
 
 #[test]

@@ -38,7 +38,7 @@ impl Session {
     /// by name, so a pile doesn't give away what comes next), each with what it costs now
     /// when that differs from the printed cost.
     pub fn viewer_cards(&self) -> Vec<(CardRef, Option<i32>)> {
-        let v = &self.viewer;
+        let v = &self.ui.viewer;
         let mut items: Vec<(CardRef, Option<i32>)> = match v.open {
             Some(Overlay::Deck) => v
                 .view
@@ -67,7 +67,7 @@ impl Session {
 
     /// The labels of the deck viewer's sort, type and rarity, and whether each is narrowed.
     pub fn viewer_labels(&self) -> Vec<(String, bool)> {
-        (0..3).map(|i| self.viewer.view.label(i)).collect()
+        (0..3).map(|i| self.ui.viewer.view.label(i)).collect()
     }
 
     /// The combat log, oldest first, each line with its tone.
@@ -96,12 +96,12 @@ impl Session {
         if !self.options.scroll_smooth() {
             return;
         }
-        if matches!(self.viewer.open, Some(Overlay::Deck | Overlay::Piles)) {
-            self.viewer.grid.wheel(ticks);
+        if matches!(self.ui.viewer.open, Some(Overlay::Deck | Overlay::Piles)) {
+            self.ui.viewer.grid.wheel(ticks);
         } else if self.picking.is_some() {
-            self.pick_grid.wheel(ticks);
-        } else if self.mode == super::Mode::Library && self.library.tab == super::LibTab::Cards {
-            self.library.grid.wheel(ticks);
+            self.ui.pick_grid.wheel(ticks);
+        } else if self.mode == super::Mode::Library && self.ui.library.tab == super::LibTab::Cards {
+            self.ui.library.grid.wheel(ticks);
         }
     }
 
@@ -109,42 +109,43 @@ impl Session {
     pub(super) fn apply_overlay(&mut self, cmd: Command) -> Option<Vec<GameEvent>> {
         match cmd {
             Command::OpenViewer(which) => {
-                self.viewer = Viewer {
+                self.ui.viewer = Viewer {
                     open: Some(which),
-                    view: self.viewer.view,
+                    view: self.ui.viewer.view,
                     ..Viewer::default()
                 };
-                self.tip = None;
-                self.look = None;
+                self.ui.tip = None;
+                self.ui.look = None;
             }
             Command::OpenPile(tab) => {
-                self.viewer = Viewer {
+                self.ui.viewer = Viewer {
                     open: Some(Overlay::Piles),
                     tab: tab.min(2),
-                    view: self.viewer.view,
+                    view: self.ui.viewer.view,
                     ..Viewer::default()
                 };
-                self.tip = None;
-                self.look = None;
+                self.ui.tip = None;
+                self.ui.look = None;
             }
-            Command::CloseViewer => self.viewer.open = None,
+            Command::CloseViewer => self.ui.viewer.open = None,
             Command::ViewerTab(tab) => {
-                if self.viewer.open == Some(Overlay::Piles) {
-                    self.viewer.tab = tab.min(2);
-                    self.viewer.grid.reset();
+                if self.ui.viewer.open == Some(Overlay::Piles) {
+                    self.ui.viewer.tab = tab.min(2);
+                    self.ui.viewer.grid.reset();
                 }
             }
             Command::ViewerSort(which) => {
-                if self.viewer.open == Some(Overlay::Deck) {
-                    self.viewer.view.cycle(which);
-                    self.viewer.grid.reset();
+                if self.ui.viewer.open == Some(Overlay::Deck) {
+                    self.ui.viewer.view.cycle(which);
+                    self.ui.viewer.grid.reset();
                 }
             }
-            Command::ViewerUpgrades => self.viewer.upgrades = !self.viewer.upgrades,
+            Command::ViewerUpgrades => self.ui.viewer.upgrades = !self.ui.viewer.upgrades,
             Command::WheelGrid(ticks) => self.wheel_grid(ticks),
             Command::ScrollLog(by) => {
                 let most = self.log_lines().len().saturating_sub(1);
-                self.viewer.scroll = self
+                self.ui.viewer.scroll = self
+                    .ui
                     .viewer
                     .scroll
                     .saturating_add_signed(by as isize)

@@ -343,9 +343,9 @@ pub(crate) fn u_shows_the_deck_upgraded_and_back() {
     let text = render(&mut app);
     assert!(!text.contains("Cut+") && text.contains("Deal 6"), "{text}");
     ch(&mut app, 'u');
-    assert!(app.session.viewer.upgrades);
+    assert!(app.session.ui.viewer.upgrades);
     assert_eq!(
-        app.session.viewer.open,
+        app.session.ui.viewer.open,
         Some(Overlay::Deck),
         "u does not close it"
     );
@@ -376,7 +376,7 @@ pub(crate) fn the_upgrade_preview_resets_when_the_viewer_reopens() {
     ch(&mut app, 'u');
     key(&mut app, KeyCode::Esc);
     ch(&mut app, 'd');
-    assert!(!app.session.viewer.upgrades);
+    assert!(!app.session.ui.viewer.upgrades);
 }
 
 #[test]
@@ -389,7 +389,7 @@ pub(crate) fn u_shows_the_library_upgraded() {
     assert!(text.contains("Deal 6") && !text.contains("Cut+"), "{text}");
     assert!(text.contains("u: show upgraded cards"), "{text}");
     ch(&mut app, 'u');
-    assert!(app.session.library.upgraded);
+    assert!(app.session.ui.library.upgraded);
     let text = render(&mut app);
     assert!(text.contains("Cut+") && text.contains("Deal 8"), "{text}");
     assert!(text.contains("u: showing upgraded cards"), "{text}");
@@ -403,7 +403,7 @@ pub(crate) fn u_shows_the_library_upgraded() {
     // It survives changing tabs and back.
     ch(&mut app, '2');
     ch(&mut app, '1');
-    assert!(app.session.library.upgraded);
+    assert!(app.session.ui.library.upgraded);
 }
 
 #[test]
@@ -440,13 +440,13 @@ pub(crate) fn the_library_lists_every_relic_including_ancient_relics() {
         "{text}"
     );
     for (i, r) in RelicId::ALL.iter().enumerate() {
-        app.session.library.cursor = i;
+        app.session.ui.library.cursor = i;
         let text = render(&mut app);
         assert!(text.contains(r.name()), "{} missing\n{text}", r.name());
     }
     assert!(text.contains("Ancient"), "{text}");
     // The last one is far down the list and still on screen when it is picked.
-    app.session.library.cursor = RelicId::ALL.len() - 1;
+    app.session.ui.library.cursor = RelicId::ALL.len() - 1;
     let text = render(&mut app);
     assert!(text.contains("> "), "{text}");
 }
@@ -604,11 +604,11 @@ pub(crate) fn the_library_describes_every_enemy_and_its_moves() {
     assert_eq!(app.session.screen(), Screen::Library);
     ch(&mut app, '3');
     for (i, k) in EnemyKind::ALL.iter().enumerate() {
-        app.session.library.cursor = i;
+        app.session.ui.library.cursor = i;
         let text = render(&mut app);
         assert!(text.contains(k.name()), "{} missing\n{text}", k.name());
     }
-    app.session.library.cursor = 0;
+    app.session.ui.library.cursor = 0;
     // Look at the rat.
     let rat = EnemyKind::ALL
         .iter()

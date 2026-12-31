@@ -12,13 +12,15 @@ use gloam_core::run::RunError;
 impl Session {
     /// The card of the deck picked to be removed and waiting for Confirm, if there is one.
     pub fn removal_selected(&self) -> Option<usize> {
-        self.pick_preview
+        self.ui
+            .pick_preview
             .filter(|_| self.pick_kind() == Some(PickKind::Remove))
     }
 
     /// The card of the deck being previewed for an upgrade, if there is one.
     pub fn upgrade_preview(&self) -> Option<usize> {
-        self.pick_preview
+        self.ui
+            .pick_preview
             .filter(|_| self.pick_kind() == Some(PickKind::Upgrade))
     }
 
@@ -40,7 +42,7 @@ impl Session {
                 Some(Vec::new())
             }
             Command::Pick(i) => {
-                self.pick_preview = None;
+                self.ui.pick_preview = None;
                 let pick = self.picking.take();
                 let r: Result<(), RunError> = match pick {
                     Some(Pick::QuickOffer(offer)) => self.run.take_offer(offer, Some(i)),
@@ -60,7 +62,7 @@ impl Session {
             }
             Command::BackFromPick => {
                 self.picking = None;
-                self.pick_preview = None;
+                self.ui.pick_preview = None;
                 Some(Vec::new())
             }
             _ => None,

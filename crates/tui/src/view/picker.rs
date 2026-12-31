@@ -118,7 +118,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         cursor,
         &mut app.hits,
         Hit::Choice,
-        smooth.then_some(&mut app.session.pick_grid),
+        smooth.then_some(&mut app.session.ui.pick_grid),
     );
     grid::draw_status(
         f,
@@ -129,7 +129,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
             screens::deck_count(deck.len()),
             fg(theme::DIM),
         )),
-        smooth.then_some(&app.session.pick_grid),
+        smooth.then_some(&app.session.ui.pick_grid),
     );
     if let Some(&card) = deck.get(cursor) {
         grid::draw_panel(f, content, card);

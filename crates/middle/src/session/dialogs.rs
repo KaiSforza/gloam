@@ -77,7 +77,7 @@ impl Session {
     /// Answer the question about throwing away the saved run: yes opens the start-run
     /// dialog.
     pub fn answer_new_run(&mut self, yes: bool) {
-        self.confirm_new = false;
+        self.ui.confirm_new = false;
         if yes {
             self.begin_new_run_dialog();
         }
@@ -161,7 +161,7 @@ impl Session {
     /// Back out of a deck pick: put away the upgrade preview if one is showing, else close
     /// the pick. The Locket's pick can't be put off.
     pub fn cancel_pick(&mut self) -> PickCancel {
-        if let Some(i) = self.pick_preview.take() {
+        if let Some(i) = self.ui.pick_preview.take() {
             return PickCancel::Previewed(i);
         }
         if self.picking == Some(Pick::Innate) {

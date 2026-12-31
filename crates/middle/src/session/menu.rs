@@ -28,7 +28,7 @@ impl Session {
                 self.menu.quick = cmd == Command::QuickPlay;
                 // A saved run would be lost: make sure.
                 if self.resume.is_some() {
-                    self.confirm_new = true;
+                    self.ui.confirm_new = true;
                     Some(vec![GameEvent::AskNewRun])
                 } else {
                     self.begin_new_run_dialog();
@@ -106,13 +106,13 @@ impl Session {
             }
             Command::OpenLibrary => {
                 self.mode = Mode::Library;
-                self.library = super::LibraryScreen::default();
+                self.ui.library = super::LibraryScreen::default();
                 Some(vec![GameEvent::Opened(Mode::Library)])
             }
             Command::OpenHistory => {
                 self.mode = Mode::History;
-                self.history = super::HistoryScreen {
-                    rows: std::mem::take(&mut self.history.rows),
+                self.ui.history = super::HistoryScreen {
+                    rows: std::mem::take(&mut self.ui.history.rows),
                     ..Default::default()
                 };
                 self.history_wanted = true;
