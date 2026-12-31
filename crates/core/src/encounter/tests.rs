@@ -198,3 +198,85 @@ fn the_pallbearers_rest_and_the_mortsafe_is_drawn_often() {
         .count();
     assert!((70..=130).contains(&mortsafe), "{mortsafe} of 300");
 }
+
+/// How many variants the enum has besides the test-only probes. Update with `ordinal`.
+const VARIANT_COUNT: usize = 53;
+
+/// Position of `id` among the real variants. The match is exhaustive, so the compiler
+/// asks for an arm when a variant is added; add it to `ALL` too.
+fn ordinal(id: EncounterId) -> Option<usize> {
+    match id {
+        EncounterId::LeechPair => Some(0),
+        EncounterId::WispSwarm => Some(1),
+        EncounterId::HoundAndWisp => Some(2),
+        EncounterId::ToadAndWisp => Some(3),
+        EncounterId::HoundAndLeeches => Some(4),
+        EncounterId::SporeGarden => Some(5),
+        EncounterId::PilgrimsProcession => Some(6),
+        EncounterId::DrownedWarden => Some(7),
+        EncounterId::TwinBells => Some(8),
+        EncounterId::MotherMire => Some(9),
+        EncounterId::CrawlerAndWraith => Some(10),
+        EncounterId::MidgeCloud => Some(11),
+        EncounterId::BruteAndMidges => Some(12),
+        EncounterId::WraithVigil => Some(13),
+        EncounterId::HexedStag => Some(14),
+        EncounterId::Graveside => Some(15),
+        EncounterId::WidowsWeb => Some(16),
+        EncounterId::CairnGarden => Some(17),
+        EncounterId::FuneralProcession => Some(18),
+        EncounterId::BarrowWatch => Some(19),
+        EncounterId::OssuaryKnightEnc => Some(20),
+        EncounterId::MortsafeEnc => Some(21),
+        EncounterId::ShadeAndWisp => Some(22),
+        EncounterId::GolemAndImp => Some(23),
+        EncounterId::Pallbearers => Some(24),
+        EncounterId::SextonsWake => Some(25),
+        EncounterId::Ashfall => Some(26),
+        EncounterId::Hailstorm => Some(27),
+        EncounterId::CinderPack => Some(28),
+        EncounterId::WretchedDrift => Some(29),
+        EncounterId::StormFront => Some(30),
+        EncounterId::ThunderheadEnc => Some(31),
+        EncounterId::CinderColossusEnc => Some(32),
+        EncounterId::AshenTempestEnc => Some(33),
+        EncounterId::LampwrightEnc => Some(34),
+        EncounterId::CrowFlock => Some(35),
+        EncounterId::MimicDen => Some(36),
+        EncounterId::GhoulFeast => Some(37),
+        EncounterId::WightHollow => Some(38),
+        EncounterId::BurialRites => Some(39),
+        EncounterId::ReliquaryEnc => Some(40),
+        EncounterId::CairnKingEnc => Some(41),
+        EncounterId::ImpPack => Some(42),
+        EncounterId::BeetleWall => Some(43),
+        EncounterId::GaleFlight => Some(44),
+        EncounterId::HagsCircle => Some(45),
+        EncounterId::Smokestack => Some(46),
+        EncounterId::SentinelEnc => Some(47),
+        EncounterId::SlagTitanEnc => Some(48),
+        EncounterId::SheetAndPenitent => Some(49),
+        EncounterId::SpritePair => Some(50),
+        EncounterId::ImpAndWisp => Some(51),
+        EncounterId::SpritesAndImp => Some(52),
+    }
+}
+
+#[test]
+fn every_variant_is_in_all_once() {
+    assert_eq!(
+        EncounterId::ALL.len(),
+        VARIANT_COUNT,
+        "ALL and the variants differ in number"
+    );
+    let mut seen: Vec<usize> = EncounterId::ALL
+        .iter()
+        .map(|id| ordinal(*id).unwrap_or_else(|| panic!("{id:?} is a test-only variant in ALL")))
+        .collect();
+    seen.sort_unstable();
+    assert_eq!(
+        seen,
+        (0..VARIANT_COUNT).collect::<Vec<_>>(),
+        "a variant is missing or doubled in ALL"
+    );
+}

@@ -120,3 +120,46 @@ fn venom_kindred_and_wildfire_each_belong_to_one_character() {
         }
     }
 }
+
+/// How many variants the enum has besides the test-only probes. Update with `ordinal`.
+const VARIANT_COUNT: usize = 14;
+
+/// Position of `id` among the real variants. The match is exhaustive, so the compiler
+/// asks for an arm when a variant is added; add it to `ALL` too.
+fn ordinal(id: IncenseId) -> Option<usize> {
+    match id {
+        IncenseId::Stone => Some(0),
+        IncenseId::Fervor => Some(1),
+        IncenseId::Life => Some(2),
+        IncenseId::Bloody => Some(3),
+        IncenseId::Talon => Some(4),
+        IncenseId::Mantle => Some(5),
+        IncenseId::Sigil => Some(6),
+        IncenseId::Grace => Some(7),
+        IncenseId::Kindred => Some(8),
+        IncenseId::Wildfire => Some(9),
+        IncenseId::Needle => Some(10),
+        IncenseId::Venom => Some(11),
+        IncenseId::Hex => Some(12),
+        IncenseId::Seedling => Some(13),
+    }
+}
+
+#[test]
+fn every_variant_is_in_all_once() {
+    assert_eq!(
+        IncenseId::ALL.len(),
+        VARIANT_COUNT,
+        "ALL and the variants differ in number"
+    );
+    let mut seen: Vec<usize> = IncenseId::ALL
+        .iter()
+        .map(|id| ordinal(*id).unwrap_or_else(|| panic!("{id:?} is a test-only variant in ALL")))
+        .collect();
+    seen.sort_unstable();
+    assert_eq!(
+        seen,
+        (0..VARIANT_COUNT).collect::<Vec<_>>(),
+        "a variant is missing or doubled in ALL"
+    );
+}

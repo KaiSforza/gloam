@@ -262,3 +262,128 @@ fn a_relics_text_has_every_number_its_script_uses() {
     }
     assert!(scripted > 20, "{scripted}");
 }
+
+/// How many variants the enum has besides the test-only probes. Update with `ordinal`.
+const VARIANT_COUNT: usize = 84;
+
+/// Position of `id` among the real variants. The match is exhaustive, so the compiler
+/// asks for an arm when a variant is added; add it to `ALL` too.
+fn ordinal(id: RelicId) -> Option<usize> {
+    match id {
+        RelicId::PaleWick => Some(0),
+        RelicId::KeepersLantern => Some(1),
+        RelicId::RustedSpur => Some(2),
+        RelicId::MourningVeil => Some(3),
+        RelicId::AdderFang => Some(4),
+        RelicId::MarrowBead => Some(5),
+        RelicId::Heartwood => Some(6),
+        RelicId::QuietBell => Some(7),
+        RelicId::WhetstoneChip => Some(8),
+        RelicId::CutpursesGlove => Some(9),
+        RelicId::WidowsComb => Some(10),
+        RelicId::StillwaterPearl => Some(11),
+        RelicId::ObsidianCrown => Some(12),
+        RelicId::BloodiedBanner => Some(13),
+        RelicId::OverfullSatchel => Some(14),
+        RelicId::ChaliceOfRot => Some(15),
+        RelicId::SootLens => Some(16),
+        RelicId::BottomlessFlask => Some(17),
+        RelicId::WickClippings => Some(18),
+        RelicId::BankedFlame => Some(19),
+        RelicId::AshCrown => Some(20),
+        RelicId::FurnaceDoor => Some(21),
+        RelicId::TinCandle => Some(22),
+        RelicId::GildedTooth => Some(23),
+        RelicId::EmberLocket => Some(24),
+        RelicId::GraveSalt => Some(25),
+        RelicId::OpeningSpark => Some(26),
+        RelicId::WayfarersWhistle => Some(27),
+        RelicId::SmolderingWick => Some(28),
+        RelicId::TitheChest => Some(29),
+        RelicId::OrrinsTaper => Some(30),
+        RelicId::OilPurse => Some(31),
+        RelicId::BrazierCoal => Some(32),
+        RelicId::BurningWick => Some(33),
+        RelicId::WardensKeyring => Some(34),
+        RelicId::BarrowDust => Some(35),
+        RelicId::SextonsSpade => Some(36),
+        RelicId::BloodLedger => Some(37),
+        RelicId::MendersAsh => Some(38),
+        RelicId::Weatherglass => Some(39),
+        RelicId::RainCharm => Some(40),
+        RelicId::AshfallHourglass => Some(41),
+        RelicId::BeaconLens => Some(42),
+        RelicId::MerchantsLamp => Some(43),
+        RelicId::GraveWax => Some(44),
+        RelicId::ReapersTally => Some(45),
+        RelicId::Hailstone => Some(46),
+        RelicId::Fogbank => Some(47),
+        RelicId::TinTerrarium => Some(48),
+        RelicId::DewVial => Some(49),
+        RelicId::CorkWaterer => Some(50),
+        RelicId::CapHook => Some(51),
+        RelicId::RootSpindle => Some(52),
+        RelicId::SporeSieve => Some(53),
+        RelicId::RainCatcher => Some(54),
+        RelicId::AmberGills => Some(55),
+        RelicId::HollowAcorn => Some(56),
+        RelicId::PedlarsCoin => Some(57),
+        RelicId::HagglersLamp => Some(58),
+        RelicId::GraveRobbersHook => Some(59),
+        RelicId::BoneChime => Some(60),
+        RelicId::PressedPosy => Some(61),
+        RelicId::HeirloomLocket => Some(62),
+        RelicId::PewterRod => Some(63),
+        RelicId::SaggingPlate => Some(64),
+        RelicId::CinderUrn => Some(65),
+        RelicId::AshLedger => Some(66),
+        RelicId::MortuaryBell => Some(67),
+        RelicId::BankedEmber => Some(68),
+        RelicId::TallyStick => Some(69),
+        RelicId::LuckyFolio => Some(70),
+        RelicId::ChimeOfChance => Some(71),
+        RelicId::DustMote => Some(72),
+        RelicId::AnvilTooth => Some(73),
+        RelicId::ProspectorsLens => Some(74),
+        RelicId::MasonsChisel => Some(75),
+        RelicId::SmithsAnvil => Some(76),
+        RelicId::HearthTongs => Some(77),
+        RelicId::ThriftyScribe => Some(78),
+        RelicId::WideLoom => Some(79),
+        RelicId::Crucible => Some(80),
+        RelicId::WaxenWick => Some(81),
+        RelicId::BeaconLantern => Some(82),
+        RelicId::DarkCave => Some(83),
+        RelicId::ProbeLantern | RelicId::ProbeCandle | RelicId::ProbeAsh => None,
+    }
+}
+
+#[test]
+fn every_variant_is_in_all_once() {
+    assert_eq!(
+        RelicId::ALL.len(),
+        VARIANT_COUNT,
+        "ALL and the variants differ in number"
+    );
+    let mut seen: Vec<usize> = RelicId::ALL
+        .iter()
+        .map(|id| ordinal(*id).unwrap_or_else(|| panic!("{id:?} is a test-only variant in ALL")))
+        .collect();
+    seen.sort_unstable();
+    assert_eq!(
+        seen,
+        (0..VARIANT_COUNT).collect::<Vec<_>>(),
+        "a variant is missing or doubled in ALL"
+    );
+}
+
+#[test]
+fn offerable_is_in_all_once() {
+    for (i, id) in RelicId::OFFERABLE.iter().enumerate() {
+        assert!(RelicId::ALL.contains(id), "{id:?} is not in ALL");
+        assert!(
+            !RelicId::OFFERABLE[..i].contains(id),
+            "{id:?} is listed twice"
+        );
+    }
+}

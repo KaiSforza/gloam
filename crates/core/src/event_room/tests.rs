@@ -499,3 +499,45 @@ fn a_gray_choice_from_an_event_can_be_claimed_or_left_behind() {
     assert_eq!((r.deck.len(), r.hp), (12, 63));
     assert!(r.rewards.is_none() && r.room.is_none());
 }
+
+/// How many variants the enum has besides the test-only probes. Update with `ordinal`.
+const VARIANT_COUNT: usize = 13;
+
+/// Position of `id` among the real variants. The match is exhaustive, so the compiler
+/// asks for an arm when a variant is added; add it to `ALL` too.
+fn ordinal(id: EventId) -> Option<usize> {
+    match id {
+        EventId::KnuckleboneHag => Some(0),
+        EventId::WickShrine => Some(1),
+        EventId::MirrorPool => Some(2),
+        EventId::PaleTithe => Some(3),
+        EventId::LampInTheReeds => Some(4),
+        EventId::FogPeddler => Some(5),
+        EventId::HungryReeds => Some(6),
+        EventId::SleepersBed => Some(7),
+        EventId::FacelessSmith => Some(8),
+        EventId::TinkersCart => Some(9),
+        EventId::LostAndFound => Some(10),
+        EventId::StrangersLedger => Some(11),
+        EventId::Auction => Some(12),
+    }
+}
+
+#[test]
+fn every_variant_is_in_all_once() {
+    assert_eq!(
+        EventId::ALL.len(),
+        VARIANT_COUNT,
+        "ALL and the variants differ in number"
+    );
+    let mut seen: Vec<usize> = EventId::ALL
+        .iter()
+        .map(|id| ordinal(*id).unwrap_or_else(|| panic!("{id:?} is a test-only variant in ALL")))
+        .collect();
+    seen.sort_unstable();
+    assert_eq!(
+        seen,
+        (0..VARIANT_COUNT).collect::<Vec<_>>(),
+        "a variant is missing or doubled in ALL"
+    );
+}

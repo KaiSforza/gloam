@@ -403,3 +403,85 @@ fn home_and_tier_of_every_enemy() {
     let listed: Vec<EnemyKind> = table.iter().map(|row| row.0).collect();
     assert_eq!(listed, EnemyKind::ALL.to_vec());
 }
+
+/// How many variants the enum has besides the test-only probes. Update with `ordinal`.
+const VARIANT_COUNT: usize = 53;
+
+/// Position of `id` among the real variants. The match is exhaustive, so the compiler
+/// asks for an arm when a variant is added; add it to `ALL` too.
+fn ordinal(id: EnemyKind) -> Option<usize> {
+    match id {
+        EnemyKind::MireLeech => Some(0),
+        EnemyKind::BogWisp => Some(1),
+        EnemyKind::RotHound => Some(2),
+        EnemyKind::LanternToad => Some(3),
+        EnemyKind::CinderMoth => Some(4),
+        EnemyKind::HollowPilgrim => Some(5),
+        EnemyKind::SporeCluster => Some(6),
+        EnemyKind::Sporeling => Some(7),
+        EnemyKind::GutterRat => Some(8),
+        EnemyKind::DrownedWarden => Some(9),
+        EnemyKind::TwinBell => Some(10),
+        EnemyKind::MotherMire => Some(11),
+        EnemyKind::MarshCrawler => Some(12),
+        EnemyKind::CandleWraith => Some(13),
+        EnemyKind::TallowBrute => Some(14),
+        EnemyKind::MireMidge => Some(15),
+        EnemyKind::HexedStag => Some(16),
+        EnemyKind::GraveDigger => Some(17),
+        EnemyKind::ShroudWidow => Some(18),
+        EnemyKind::CairnCrawler => Some(19),
+        EnemyKind::WakeMourner => Some(20),
+        EnemyKind::OssuaryKnight => Some(21),
+        EnemyKind::Mortsafe => Some(22),
+        EnemyKind::ReedShade => Some(23),
+        EnemyKind::GlassGolem => Some(24),
+        EnemyKind::Pallbearer => Some(25),
+        EnemyKind::Sexton => Some(26),
+        EnemyKind::SootSprite => Some(27),
+        EnemyKind::HailWisp => Some(28),
+        EnemyKind::CinderHound => Some(29),
+        EnemyKind::AshWretch => Some(30),
+        EnemyKind::Thunderhead => Some(31),
+        EnemyKind::CinderColossus => Some(32),
+        EnemyKind::AshenTempest => Some(33),
+        EnemyKind::Lampwright => Some(34),
+        EnemyKind::BarrowCrow => Some(35),
+        EnemyKind::GravelGhoul => Some(36),
+        EnemyKind::TombWight => Some(37),
+        EnemyKind::CoffinMimic => Some(38),
+        EnemyKind::BonePiper => Some(39),
+        EnemyKind::WindingSheet => Some(40),
+        EnemyKind::HollowPenitent => Some(41),
+        EnemyKind::Reliquary => Some(42),
+        EnemyKind::CairnKing => Some(43),
+        EnemyKind::EmberImp => Some(44),
+        EnemyKind::SlagBeetle => Some(45),
+        EnemyKind::GaleHarrier => Some(46),
+        EnemyKind::SootHag => Some(47),
+        EnemyKind::CharredZealot => Some(48),
+        EnemyKind::StaticWisp => Some(49),
+        EnemyKind::SmokeDrake => Some(50),
+        EnemyKind::ObsidianSentinel => Some(51),
+        EnemyKind::SlagTitan => Some(52),
+    }
+}
+
+#[test]
+fn every_variant_is_in_all_once() {
+    assert_eq!(
+        EnemyKind::ALL.len(),
+        VARIANT_COUNT,
+        "ALL and the variants differ in number"
+    );
+    let mut seen: Vec<usize> = EnemyKind::ALL
+        .iter()
+        .map(|id| ordinal(*id).unwrap_or_else(|| panic!("{id:?} is a test-only variant in ALL")))
+        .collect();
+    seen.sort_unstable();
+    assert_eq!(
+        seen,
+        (0..VARIANT_COUNT).collect::<Vec<_>>(),
+        "a variant is missing or doubled in ALL"
+    );
+}

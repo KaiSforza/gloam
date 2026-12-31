@@ -876,3 +876,171 @@ fn every_custom_effect_has_its_own_name() {
     }
     assert!(!seen.is_empty());
 }
+
+/// How many variants the enum has besides the test-only probes. Update with `ordinal`.
+const VARIANT_COUNT: usize = 110;
+
+/// Position of `id` among the real variants. The match is exhaustive, so the compiler
+/// asks for an arm when a variant is added; add it to `ALL` too.
+fn ordinal(id: CardId) -> Option<usize> {
+    match id {
+        CardId::Cut => Some(0),
+        CardId::Shroud => Some(1),
+        CardId::Fade => Some(2),
+        CardId::Sting => Some(3),
+        CardId::VenomKiss => Some(4),
+        CardId::Flurry => Some(5),
+        CardId::Gale => Some(6),
+        CardId::Siphon => Some(7),
+        CardId::CreepingRot => Some(8),
+        CardId::FesteringCut => Some(9),
+        CardId::Curdle => Some(10),
+        CardId::Wither => Some(11),
+        CardId::PlagueCloud => Some(12),
+        CardId::Miasma => Some(13),
+        CardId::Fangs => Some(14),
+        CardId::Skitter => Some(15),
+        CardId::NeedleStorm => Some(16),
+        CardId::SliverStorm => Some(17),
+        CardId::Sliver => Some(18),
+        CardId::ShuffleStep => Some(19),
+        CardId::LostLullaby => Some(20),
+        CardId::DeepSleep => Some(21),
+        CardId::RecklessDash => Some(22),
+        CardId::Grudge => Some(23),
+        CardId::DuskCloak => Some(24),
+        CardId::Slink => Some(25),
+        CardId::Slipstream => Some(26),
+        CardId::SwiftShadow => Some(27),
+        CardId::HauntingGaze => Some(28),
+        CardId::ColdRush => Some(29),
+        CardId::Ambush => Some(30),
+        CardId::FleetingCut => Some(31),
+        CardId::Burn => Some(32),
+        CardId::Doubt => Some(33),
+        CardId::Ache => Some(34),
+        CardId::Haze => Some(35),
+        CardId::Gnaw => Some(36),
+        CardId::Torpor => Some(37),
+        CardId::Brand => Some(38),
+        CardId::Singe => Some(39),
+        CardId::Shutter => Some(40),
+        CardId::Kindling => Some(41),
+        CardId::Flare => Some(42),
+        CardId::Flicker => Some(43),
+        CardId::TrimTheWick => Some(44),
+        CardId::BankTheCoals => Some(45),
+        CardId::CinderPass => Some(46),
+        CardId::Stoke => Some(47),
+        CardId::LanternSwing => Some(48),
+        CardId::Rekindle => Some(49),
+        CardId::LampOil => Some(50),
+        CardId::Guttering => Some(51),
+        CardId::EmberRain => Some(52),
+        CardId::Pyre => Some(53),
+        CardId::ColdFurnace => Some(54),
+        CardId::SparkDance => Some(55),
+        CardId::Wildfire => Some(56),
+        CardId::FanTheFlame => Some(57),
+        CardId::WickTrimmer => Some(58),
+        CardId::BurnBright => Some(59),
+        CardId::TheLongNight => Some(60),
+        CardId::FinalWick => Some(61),
+        CardId::OpenTheFlue => Some(62),
+        CardId::Chandelier => Some(63),
+        CardId::Stem => Some(64),
+        CardId::Cap => Some(65),
+        CardId::SeedBed => Some(66),
+        CardId::SporeShot => Some(67),
+        CardId::MushJab => Some(68),
+        CardId::BarkTea => Some(69),
+        CardId::Mulch => Some(70),
+        CardId::GillVolley => Some(71),
+        CardId::Puffball => Some(72),
+        CardId::RainJar => Some(73),
+        CardId::Understory => Some(74),
+        CardId::CompostDart => Some(75),
+        CardId::RootStitch => Some(76),
+        CardId::CrookedStem => Some(77),
+        CardId::Sporeglass => Some(78),
+        CardId::RootCellar => Some(79),
+        CardId::Nightcap => Some(80),
+        CardId::Capstone => Some(81),
+        CardId::FairyRing => Some(82),
+        CardId::MushroomMilk => Some(83),
+        CardId::RotSling => Some(84),
+        CardId::HedgeOfGills => Some(85),
+        CardId::DeepRoots => Some(86),
+        CardId::NeedleRot => Some(87),
+        CardId::Pustule => Some(88),
+        CardId::MossShield => Some(89),
+        CardId::GiantParasol => Some(90),
+        CardId::BlackMorel => Some(91),
+        CardId::RingOfRot => Some(92),
+        CardId::LastSpore => Some(93),
+        CardId::BrambleVeil => Some(94),
+        CardId::BriarHide => Some(95),
+        CardId::BarbedWick => Some(96),
+        CardId::NettleCap => Some(97),
+        CardId::AcornSeedBed => Some(98),
+        CardId::BloodPrice => Some(99),
+        CardId::Temper => Some(100),
+        CardId::BorrowedHand => Some(101),
+        CardId::EtchingNeedle => Some(102),
+        CardId::HiredKnife => Some(103),
+        CardId::Censer => Some(104),
+        CardId::SecondBreath => Some(105),
+        CardId::LastStand => Some(106),
+        CardId::EchoChamber => Some(107),
+        CardId::StillWater => Some(108),
+        CardId::StolenHour => Some(109),
+        CardId::ProbeEnergyNext
+        | CardId::ProbeHeavy
+        | CardId::ProbeCutRandom
+        | CardId::ProbeCutHand
+        | CardId::ProbeCutNext
+        | CardId::ProbeFree
+        | CardId::ProbeX
+        | CardId::ProbeXFlat
+        | CardId::ProbeXExhaust
+        | CardId::ProbePin => None,
+    }
+}
+
+#[test]
+fn every_variant_is_in_all_once() {
+    assert_eq!(
+        CardId::ALL.len(),
+        VARIANT_COUNT,
+        "ALL and the variants differ in number"
+    );
+    let mut seen: Vec<usize> = CardId::ALL
+        .iter()
+        .map(|id| ordinal(*id).unwrap_or_else(|| panic!("{id:?} is a test-only variant in ALL")))
+        .collect();
+    seen.sort_unstable();
+    assert_eq!(
+        seen,
+        (0..VARIANT_COUNT).collect::<Vec<_>>(),
+        "a variant is missing or doubled in ALL"
+    );
+}
+
+#[test]
+fn reward_pool_is_in_all_once() {
+    for (i, id) in CardId::REWARD_POOL.iter().enumerate() {
+        assert!(CardId::ALL.contains(id), "{id:?} is not in ALL");
+        assert!(
+            !CardId::REWARD_POOL[..i].contains(id),
+            "{id:?} is listed twice"
+        );
+    }
+}
+
+#[test]
+fn gray_is_in_all_once() {
+    for (i, id) in CardId::GRAY.iter().enumerate() {
+        assert!(CardId::ALL.contains(id), "{id:?} is not in ALL");
+        assert!(!CardId::GRAY[..i].contains(id), "{id:?} is listed twice");
+    }
+}
