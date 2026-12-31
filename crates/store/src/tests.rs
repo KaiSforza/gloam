@@ -202,6 +202,72 @@ fn a_saved_run_this_version_cannot_read_is_kept_aside_before_it_goes() {
 }
 
 #[test]
+fn a_backup_that_fails_leaves_the_unreadable_run_where_it_is() {
+    let mut store = Store::open_in_memory().unwrap();
+    store
+        .conn()
+        .execute_batch(
+            "INSERT INTO saved_run (id, saved_at, state) VALUES (1, 0, 'damaged');
+             CREATE VIEW saved_run_backup AS SELECT 1 AS id, 0 AS saved_at, 'x' AS state;",
+        )
+        .unwrap();
+    assert!(store.save_run(&SavedRun::new(a_run(), 1)).is_err());
+    assert!(store.clear_run().is_err());
+    let kept: String = store
+        .conn()
+        .query_row("SELECT state FROM saved_run WHERE id = 1", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(kept, "damaged");
+}
+
+#[test]
+fn the_saved_run_is_checked_once_per_store() {
+    let mut store = Store::open_in_memory().unwrap();
+    store.save_run(&SavedRun::new(a_run(), 1)).unwrap();
+    // Text put there behind the store's back is not looked at again.
+    store
+        .conn()
+        .execute("UPDATE saved_run SET state = 'damaged'", [])
+        .unwrap();
+    store.save_run(&SavedRun::new(a_run(), 2)).unwrap();
+    let tables: i64 = store
+        .conn()
+        .query_row(
+            "SELECT COUNT(*) FROM sqlite_master WHERE name = 'saved_run_backup'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(tables, 0);
+}
+
+#[test]
+fn a_side_file_that_cannot_move_puts_the_database_back() {
+    let dir = scratch("move-aside");
+    let path = dir.join("gloam.db");
+    let target = dir.join("gloam.db.bak-1");
+    std::fs::write(&path, b"main").unwrap();
+    std::fs::write(dir.join("gloam.db-journal"), b"journal").unwrap();
+    std::fs::write(dir.join("gloam.db-wal"), b"wal").unwrap();
+    let failing = |from: &Path, to: &Path| {
+        if from.to_string_lossy().ends_with("-wal") {
+            Err(std::io::Error::other("no"))
+        } else {
+            std::fs::rename(from, to)
+        }
+    };
+    assert!(move_aside(&path, &target, &failing).is_err());
+    assert_eq!(std::fs::read(&path).unwrap(), b"main");
+    assert_eq!(
+        std::fs::read(dir.join("gloam.db-journal")).unwrap(),
+        b"journal"
+    );
+    assert_eq!(std::fs::read(dir.join("gloam.db-wal")).unwrap(), b"wal");
+    assert!(!target.exists());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn a_save_that_does_not_hold_together_reads_as_no_save_and_is_kept_aside() {
     let mut value = serde_json::to_value(SavedRun::new(a_run(), 1)).unwrap();
     value["run"]["position"] = 99_999.into();

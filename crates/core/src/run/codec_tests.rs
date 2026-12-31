@@ -189,6 +189,16 @@ fn a_huge_count_with_a_short_body_is_refused_quickly() {
 }
 
 #[test]
+fn room_reserved_for_a_log_is_capped_whatever_the_count() {
+    // A count passes the check against the bytes left, but each entry is far bigger than
+    // its byte: what is reserved up front must stay small.
+    assert_eq!(up_front(0), 0);
+    assert_eq!(up_front(10), 10);
+    assert_eq!(up_front(1 << 23), 1024);
+    assert_eq!(up_front(usize::MAX), 1024);
+}
+
+#[test]
 fn bytes_that_are_not_a_log_are_refused_without_a_panic() {
     let log = every_kind();
     let raw = encode(&log);

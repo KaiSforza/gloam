@@ -156,10 +156,9 @@ fn open_failed(path: &Path, error: StoreError) -> (Option<Store>, Option<String>
     if choice == Choice::NewDatabase {
         match Store::open_replacing(path) {
             Ok((s, backup)) => {
-                if let Some(b) = backup {
-                    eprintln!("The old database is kept as {}.", b.display());
-                }
-                return (Some(s), None);
+                // A warning, so it is printed again after the screen is left.
+                let note = backup.map(|b| format!("the old database is kept as {}", b.display()));
+                return (Some(s), note);
             }
             Err(e) => {
                 return (

@@ -18,6 +18,8 @@ use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// The database version this code writes (`PRAGMA user_version`).
+// Not versioned: `saved_run_backup` is made on first need by `back_up_unreadable_run`
+// (`CREATE TABLE IF NOT EXISTS`). A migration that makes it must do the same.
 const VERSION: i32 = 5;
 
 use gloam_middle::save::{LogBrief, RunLog, RunSummary, SAVE_VERSION, SavedRun};
@@ -149,6 +151,9 @@ CREATE INDEX history_by_run ON history(run_id, seq);
 
 pub struct Store {
     db: Connection,
+    /// The saved run was looked at once (and kept aside if this version cannot read it);
+    /// from then on only this store writes it, so it is not decoded again on every save.
+    run_checked: bool,
 }
 
 /// Why a database could not be opened.
@@ -231,6 +236,37 @@ pub fn db_path(
     Ok(data.join("gloam").join(DB_FILE))
 }
 
+/// Move the database file and its side files to `target`. If a side file cannot be
+/// moved, everything already moved goes back, so the old database is not left
+/// half-way (gone from `path` with no new one made).
+fn move_aside(
+    path: &Path,
+    target: &Path,
+    rename: &dyn Fn(&Path, &Path) -> std::io::Result<()>,
+) -> std::io::Result<()> {
+    rename(path, target)?;
+    let mut moved: Vec<(PathBuf, PathBuf)> = vec![(path.to_owned(), target.to_owned())];
+    // Leftovers of the old file must not be applied to the new one.
+    for suffix in ["-journal", "-wal", "-shm"] {
+        let mut side = path.as_os_str().to_owned();
+        side.push(suffix);
+        let side = PathBuf::from(side);
+        if side.exists() {
+            let mut to = target.as_os_str().to_owned();
+            to.push(suffix);
+            let to = PathBuf::from(to);
+            if let Err(e) = rename(&side, &to) {
+                for (from, to) in moved.iter().rev() {
+                    let _ = rename(to, from);
+                }
+                return Err(e);
+            }
+            moved.push((side, to));
+        }
+    }
+    Ok(())
+}
+
 impl Store {
     /// Open (or create) the database at `path`, making its directory if needed.
     pub fn open(path: impl AsRef<Path>) -> Result<Store, StoreError> {
@@ -264,17 +300,7 @@ impl Store {
                 })
                 .find(|p| std::fs::symlink_metadata(p).is_err())
                 .expect("an unused name");
-            std::fs::rename(path, &target)?;
-            // Leftovers of the old file must not be applied to the new one.
-            for suffix in ["-journal", "-wal", "-shm"] {
-                let mut side = path.as_os_str().to_owned();
-                side.push(suffix);
-                if Path::new(&side).exists() {
-                    let mut to = target.as_os_str().to_owned();
-                    to.push(suffix);
-                    std::fs::rename(&side, to)?;
-                }
-            }
+            move_aside(path, &target, &|from, to| std::fs::rename(from, to))?;
             backup = Some(target);
         }
         Ok((Store::open(path)?, backup))
@@ -324,7 +350,10 @@ impl Store {
             }
             tx.commit()?;
         }
-        Ok(Store { db })
+        Ok(Store {
+            db,
+            run_checked: false,
+        })
     }
 
     /// Keep a finished run. Everything about it goes in together or not at all.
@@ -460,9 +489,13 @@ impl Store {
     /// Before the saved run is replaced or deleted: if it is there and this version cannot
     /// read it (damaged, or another save version), keep its text in `saved_run_backup`,
     /// which is made now, not by a migration. Only the first such text is kept (the table
-    /// has one row, and an old one is not replaced). A failure to keep it is ignored; a
-    /// failure to look is not (nothing is written over what could not be looked at).
+    /// has one row, and an old one is not replaced: a choice, so that a version bump with a
+    /// run in progress cannot push out an earlier copy). A failure to keep it, or to look, is an
+    /// error: nothing is written over text that could not be kept. Done once per store.
     fn back_up_unreadable_run(&mut self) -> rusqlite::Result<()> {
+        if self.run_checked {
+            return Ok(());
+        }
         let state: Option<String> = self
             .db
             .query_row("SELECT state FROM saved_run WHERE id = 1", [], |r| r.get(0))
@@ -472,20 +505,22 @@ impl Store {
                 e => Err(e),
             })?;
         if state.is_none_or(|s| decode_saved_run(&s).is_some()) {
+            self.run_checked = true;
             return Ok(());
         }
-        let _ = self.db.execute_batch(
+        self.db.execute_batch(
             "CREATE TABLE IF NOT EXISTS saved_run_backup (
                  id       INTEGER PRIMARY KEY CHECK (id = 1),
                  saved_at INTEGER NOT NULL,
                  state    TEXT    NOT NULL
              )",
-        );
-        let _ = self.db.execute(
+        )?;
+        self.db.execute(
             "INSERT OR IGNORE INTO saved_run_backup (id, saved_at, state)
              SELECT 1, saved_at, state FROM saved_run WHERE id = 1",
             [],
-        );
+        )?;
+        self.run_checked = true;
         Ok(())
     }
 

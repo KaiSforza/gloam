@@ -5306,8 +5306,10 @@ fn hitting_a_dead_enemy_does_not_kill_it_again() {
     let mut c = fight(&[EnemyKind::ReedShade, EnemyKind::BogWisp]);
     c.enemies[0].hp = 1;
     c.enemies[0].block = 0;
+    c.player.statuses.add(Status::Tally, 1);
     c.hit(Combatant::Enemy(0), 5, true);
     assert_eq!(c.enemies[0].hp, 0);
+    assert_eq!(c.player.statuses.get(Status::Strength), 1);
     let kills = c.kills;
     c.events.clear();
     c.hit(Combatant::Enemy(0), 5, true);
@@ -5318,4 +5320,9 @@ fn hitting_a_dead_enemy_does_not_kill_it_again() {
         .filter(|e| matches!(e, Event::EnemyDied { .. }))
         .count();
     assert_eq!(died, 0, "and does not die again");
+    assert_eq!(
+        c.player.statuses.get(Status::Strength),
+        1,
+        "and its death triggers (Tally) do not run twice"
+    );
 }

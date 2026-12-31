@@ -458,6 +458,13 @@ impl Reader<'_> {
     }
 }
 
+/// How many entries to reserve room for before reading them: a count is only checked
+/// against the bytes left, and an entry takes more memory than its byte, so the reserve
+/// is capped (the vector grows if the log really is longer).
+pub(super) fn up_front(count: usize) -> usize {
+    count.min(MAX_UP_FRONT)
+}
+
 /// The log in `bytes`, as [`encode`] made them.
 pub fn decode(bytes: &[u8]) -> Result<Vec<LogEntry>, CodecError> {
     let (&version, rest) = bytes.split_first().ok_or(CodecError("empty".into()))?;
@@ -481,7 +488,7 @@ pub fn decode(bytes: &[u8]) -> Result<Vec<LogEntry>, CodecError> {
         );
     }
     let n = r.count(1)?;
-    let mut log = Vec::with_capacity(n.min(MAX_UP_FRONT).min(rest.len() - r.at));
+    let mut log = Vec::with_capacity(up_front(n));
     for _ in 0..n {
         log.push(r.entry()?);
     }
