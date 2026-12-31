@@ -1,0 +1,106 @@
+@frame flicker
+·     ⠒ ⠔    ✦
+╻   ┏━━━━┓   ╻
+┃   ┃◉░◉░┃   ┃
+┃   ┃▓▒░▓┃   ┃
+┗━━┳┻━━━━┻┳━━┛
+   ┃▒░▓▒·░┃
+   ┃░▒╲▒░▓┃
+   ┃▓▒▓╱▒▓┃
+   ┃▒▒░▓▒▓┃
+   ┗━╸ ╺━━┛
+@frame fervor
+✦⠔ ✦ ⠒ ✦ ⠔ ✦ ⠒✦
+╻   ┏━━━━┓   ╻
+┃   ┃◉░◉░┃   ┃
+┃   ┃▼▲▼▲┃   ┃
+┗━━┳┻━━━━┻┳━━┛
+   ┃▒░▓▒✦░┃
+   ┃░▒╲▒░▓┃
+   ┃▓▒▓╱▒▓┃
+   ┃▓▒░▓▒▓┃
+   ┗━╸ ╺━━┛
+@frame raise
+✦ ╲    ⠒ ⠔  ╱ ✦
+╻  ╲┏━━━━┓╱  ╻
+┃   ┃◉░◉░┃   ┃
+┃   ┃▓▒░▓┃   ┃
+┗━━┳┻━━━━┻┳━━┛
+   ┃▒░▓▒✦░┃
+   ┃░▒╲▒░▓┃
+   ┃▓▒▓╱▒▓┃
+   ┃▓▒░▓▒▓┃
+   ┗━╸ ╺━━┛
+@frame smite
+      ⠒ ⠔    ✦
+    ┏━━━━┓   ╻
+    ┃◉░◉░┃   ┃
+    ┃▓▒░▓┃   ┃
+   ┳┻━━━━┻┳━━┛
+✦━━┫▒░▓▒✦░┃
+   ┃░▒╲▒░▓┃
+   ┃▓▒▓╱▒▓┃
+   ┃▓▒░▓▒▓┃
+   ┗━╸ ╺━━┛
+@frame wince
+✦  ·  ⠒ ⠔  ·  ✦
+╻   ┏━━━━┓   ╻
+┃   ┃─░─░┃   ┃
+┃   ┃▓▒░▓┃   ┃
+┗━━┳┻━━━━┻┳━━┛
+   ┃▒░▓▒✦░┃ ·
+   ┃░▒╲▒░▓┃
+   ┃▓▒▓╱▒▓┃
+   ┃▓▒░▓▒▓┃
+   ┗━╸ ╺━━┛
+@frame slump
+    ┏━━━━┓
+    ┃×░×░┃
+╺━━┳┻━━━━┻┳━━╸
+   ┃▒░▓▒✦░┃
+   ┃░▒╲▒░▓┃
+   ┃▓▒▓╱▒▓┃
+   ┗━╸ ╺━━┛
+@frame heap
+   ┏━━━━━━━┓
+ ╺━┫×░×░▒░▓┃  ⠒
+   ┃▓▒░▓▒▓░┃  ✦
+╺━━┻━╸ ╺━━━┻━╸
+@frame ash
+  ⠒ ░▒░░▒░ ⠔
+ ·  ░ ✦ ░  ·
+@anim
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1100 }, { frame = "flicker", ms = 700 } ]
+
+# Slow and solemn: both fists are raised over the head.
+[animations.windup]
+steps = [ { frame = "raise", ms = 190, dy = -1 }, { frame = "raise", ms = 120 } ]
+
+[animations.attack]
+steps = [
+  { frame = "smite", ms = 90, dx = -2 },
+  { frame = "smite", ms = 140, dx = -5, hit = true },
+  { frame = "idle", ms = 120, dx = -1 },
+]
+
+[animations.hit]
+steps = [ { frame = "wince", ms = 100, dx = 2 }, { frame = "wince", ms = 90, dx = 1 }, { frame = "idle", ms = 50 } ]
+
+# Fervor: it chants itself into a blaze.
+[animations.buff]
+steps = [
+  { frame = "fervor", ms = 150, dy = -1 },
+  { frame = "fervor", ms = 150 },
+  { frame = "fervor", ms = 150, dy = -1 },
+  { frame = "idle", ms = 90 },
+]
+
+[animations.death]
+steps = [
+  { frame = "wince", ms = 120, dx = 2 },
+  { frame = "slump", ms = 170, dx = 1 },
+  { frame = "heap", ms = 220 },
+  { frame = "ash", ms = 200 },
+]
