@@ -81,13 +81,15 @@ Rest the pointer on a card, relic, enemy or status for a moment to read what it 
 
 ## More
 
-The full guide is in [docs/playing.md][playing]: every screen, the library of cards,
+Every doc is listed in the [docs index][docs]. The full guide is in
+[docs/playing.md][playing]: every screen, the library of cards,
 relics and enemies, and the run history. The characters' picture poses are in
 [docs/poses.md][poses]. How the code is layered (`core`, `middle`, `tui`, `harness`) is
 in [docs/architecture.md][architecture]. To play it as text, for scripts and AI players
 (`nix run .#gloam-play -- help`), see [docs/harness.md][harness].
 
 [architecture]: docs/architecture.md
+[docs]: docs/README.md
 [harness]: docs/harness.md
 [nix]: https://nixos.org/
 [playing]: docs/playing.md

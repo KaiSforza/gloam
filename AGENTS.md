@@ -1,0 +1,89 @@
+# Gloam: notes for agents
+
+Gloam is an original deck-building roguelike for the terminal (and a browser). Rust, one
+workspace. Read the [docs index][docs] to find the doc for what you touch.
+
+## The gate
+
+Run all three before and after a change. Every one must pass:
+
+```nu
+nix develop -c cargo fmt --all -- --check
+nix develop -c cargo clippy --workspace --all-targets -- -D warnings
+nix develop -c cargo t
+```
+
+`cargo t` is an alias (`.cargo/config.toml`) for
+`cargo test --workspace --features gloam-harness/tui`. A plain `cargo test` skips the 48
+harness tests that drive the terminal game.
+
+## Crate map
+
+| Path                   | Role                           | May depend on           |
+| ---------------------- | ------------------------------ | ----------------------- |
+| `crates/core`          | Rules, RNG, run log; no I/O    | none                    |
+| `crates/middle`        | Session, screens, player words | `core`                  |
+| `crates/art`           | Sprite data (TOML)             | none                    |
+| `crates/tui`           | Terminal UI, glyphs, animation | `core`, `middle`, `art` |
+| `crates/store`         | SQLite `Storage`               | `core`, `middle`        |
+| `crates/web`           | Browser front end (wasm)       | `core`, `middle`, `tui` |
+| `crates/harness`       | `gloam-play`, goldens, bots    | `core`, `middle`        |
+| `crates/browser-tests` | Playwright wrapper             | none                    |
+
+Package names are `gloam-<directory>`, except `crates/tui`, whose package is `gloam`.
+`crates/gui` is not in the workspace. See [architecture][architecture].
+
+## Rules
+
+- Words the player reads live in `middle`; glyphs and drawing live in `tui`.
+- No I/O in `core` or `middle`. A session queues `Effect`s; the caller carries them out.
+- All randomness goes through `Seed::stream`. Never call a bare RNG in game code.
+- A front end holds no game logic: it turns a key or click into a `Command` and draws.
+- Old saves and run logs must keep decoding. Never rename a serialised id.
+- Do not run `git`; this repo uses `jj`. One change per recommendation.
+
+## Adding a card, relic, enemy or status
+
+There is no single registry. Adding a card means a new file under `crates/core/src/card/`
+plus edits in `card/mod.rs` (`mod`, the variant, `ALL` and its length, the `spec` arm,
+`REWARD_POOL` and its length), the count literal in `card/tests.rs`, and an art file in
+`crates/art/data/cards/`. Relics, enemies and statuses follow the same pattern in their
+own module. `spec()` is checked by the compiler; `ALL` is not, so a test must cover it.
+
+## Goldens
+
+The golden transcripts are `crates/harness/tests/golden/*.txt`; the effects log is
+`crates/tui/tests/effects.txt`. Regenerate only with `nu scripts/golden.nu`, and read the
+diff: do not accept it blindly. If a change should not move a golden and one moves, the
+change is wrong. Say in the change description what moved and why.
+
+## Do not touch
+
+Change these only as part of a task that names them:
+
+- `crates/core/src/seed.rs` hashing and streams; `Stream` variant order; the order of RNG
+  draws in `combat.rs`. Any change reseeds every run and golden.
+- `rand` and `rand_chacha` versions (pinned in `Cargo.toml`).
+- `crates/core/src/run/log_codec.rs` byte layout, and `SAVE_VERSION` in
+  `crates/middle/src/save.rs` (a bump discards every saved run).
+- `SCHEMA` strings in `crates/store/src/lib.rs`: shipped migrations stay as shipped.
+- The effect order in `crates/middle/src/session/persist.rs`.
+- `play_text` output format: bots and goldens parse it.
+- `crates/art/data/**/*.toml` (hand-drawn) and the private-use glyphs in
+  `crates/tui/src/icons.rs`.
+- The `ratzilla` git rev in `Cargo.toml`, and `flake.lock`.
+- The drafts `docs/ancients/*.md`, `docs/biomes.md`, `docs/relic-counters.md`, and
+  `docs/balance`, `docs/superpowers`, `docs/review`.
+
+## Markdown
+
+Lines at most 100 columns (except URLs), reference-style links, aligned table rows.
+`scripts/md-align.nu` and `scripts/mdtable.nu` help with tables.
+
+## Version control
+
+`jj`, not `git`. Describe each change with a short subject. Credit any AI input in the
+change description with a `Co-Authored-By:` line.
+
+[architecture]: docs/architecture.md
+[docs]: docs/README.md
