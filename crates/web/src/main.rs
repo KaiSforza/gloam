@@ -138,7 +138,29 @@ fn webgl() -> Option<io::Result<WebGl2Backend>> {
     Some(WebGl2Backend::new_with_options(options).map_err(io::Error::other))
 }
 
+/// Say it in the page when the game panics: otherwise the player sees a frozen page and no
+/// message (the console has it, but few look there).
+fn show_panics() {
+    std::panic::set_hook(Box::new(|info| {
+        let message = format!("Gloam stopped: {info}");
+        web_sys::console::error_1(&message.clone().into());
+        let Some(document) = web_sys::window().and_then(|w| w.document()) else {
+            return;
+        };
+        if let (Ok(pre), Some(body)) = (document.create_element("pre"), document.body()) {
+            pre.set_text_content(Some(&message));
+            let _ = pre.set_attribute(
+                "style",
+                "position:fixed;inset:0;margin:0;padding:1em;z-index:9;background:#0c0b10;\
+                 color:#e8c4c4;white-space:pre-wrap;overflow:auto",
+            );
+            let _ = body.append_child(&pre);
+        }
+    }));
+}
+
 fn main() -> io::Result<()> {
+    show_panics();
     match webgl() {
         Some(Ok(backend)) => run(backend),
         Some(Err(e)) => {

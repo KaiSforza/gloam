@@ -1,7 +1,11 @@
 // Keeps the page and its icons for offline play. The page is one file with the game inside it,
 // so this is all there is to keep. The network is asked first, so an update is seen as soon as
 // there is a connection; the kept copy is what is used without one.
-const CACHE = "gloam-v1";
+//
+// REV names the build: a new build has a new cache, and `activate` drops the old one. The
+// Nix build replaces the literal "dev" on the next line with the commit.
+const REV = "dev";
+const CACHE = "gloam-" + REV;
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-180.png",
   "./icon-192.png", "./icon-512.png"];
 
@@ -18,14 +22,19 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+  const request = event.request;
+  if (request.method !== "GET") return;
+  if (new URL(request.url).origin !== self.location.origin) return;
   event.respondWith(
-    fetch(event.request)
+    fetch(request)
       .then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE).then((c) => c.put(event.request, copy));
+        // Only a good answer is kept: an error page must not replace the page offline.
+        if (response.ok) {
+          const copy = response.clone();
+          event.waitUntil(caches.open(CACHE).then((c) => c.put(request, copy)));
+        }
         return response;
       })
-      .catch(() => caches.match(event.request, { ignoreSearch: true }))
+      .catch(() => caches.match(request, { ignoreSearch: true }))
   );
 });

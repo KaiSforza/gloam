@@ -50,7 +50,7 @@ pub struct Saves {
 }
 
 impl Saves {
-    /// Open the page'"'"'s storage and read what an earlier visit kept into the app.
+    /// Open the page's storage and read what an earlier visit kept into the app.
     pub fn new(app: &mut App) -> Saves {
         let storage = open();
         match &storage {
