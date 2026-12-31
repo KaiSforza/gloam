@@ -203,7 +203,8 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
 - **Relics:** the top bar shows one icon per relic. Rest the mouse on one to read it.
 - **Version:** the game's version and the short hash of the commit it was built from
   (`v0.4.0 1952aed`) sit in the top right corner of every screen, just under the top
-  bar buttons. Include it when you report a problem.
+  bar buttons. Include it when you report a problem. A build made with `cargo` and no
+  `GLOAM_REV` set shows `dev` in place of the hash; `gloam --version` prints the same.
 - **Characters** have no frame; only cards do. Above each is its intent as solid colored
   badges: the damage of an attack (`3x2` for two hits), a shield if it will block, an up
   arrow if it will buff itself or its friends, a down arrow if it will debuff you.
