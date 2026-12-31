@@ -311,6 +311,38 @@ fn a_save_that_does_not_hold_together_reads_as_no_save_and_is_kept_aside() {
 }
 
 #[test]
+fn no_reason_is_stored_for_a_text_that_was_not_kept() {
+    let mut store = Store::open_in_memory().unwrap();
+    // A copy from an earlier build: it has a row, and no reason table.
+    store
+        .conn()
+        .execute_batch(
+            "CREATE TABLE saved_run_backup (
+                 id INTEGER PRIMARY KEY CHECK (id = 1),
+                 saved_at INTEGER NOT NULL,
+                 state TEXT NOT NULL);
+             INSERT INTO saved_run_backup VALUES (1, 0, 'first');
+             INSERT INTO saved_run (id, saved_at, state) VALUES (1, 0, 'second');",
+        )
+        .unwrap();
+    store.save_run(&SavedRun::new(a_run(), 1)).unwrap();
+    let tables: i64 = store
+        .conn()
+        .query_row(
+            "SELECT COUNT(*) FROM sqlite_master WHERE name = 'saved_run_backup_why'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(tables, 0);
+    let kept: String = store
+        .conn()
+        .query_row("SELECT state FROM saved_run_backup", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(kept, "first");
+}
+
+#[test]
 fn a_file_keeps_its_runs_between_openings() {
     let dir = std::env::temp_dir().join(format!("gloam-store-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();

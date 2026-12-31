@@ -470,6 +470,51 @@ fn new_ids_stay_clear_of_the_logs_of_an_unreadable_history() {
 }
 
 #[test]
+fn a_failed_history_write_leaves_no_log_key_behind() {
+    struct NoHistory(Map);
+    impl KeyValue for NoHistory {
+        fn get(&self, key: &str) -> Result<Option<String>, StorageError> {
+            self.0.get(key)
+        }
+        fn set(&mut self, key: &str, value: &str) -> Result<(), StorageError> {
+            if key == HISTORY_KEY {
+                return Err(StorageError("quota".into()));
+            }
+            self.0.set(key, value)
+        }
+        fn remove(&mut self, key: &str) -> Result<(), StorageError> {
+            self.0.remove(key)
+        }
+    }
+    let mut s = JsonStorage::new(NoHistory(Map::default()));
+    s.kv.0.0.insert(HISTORY_KEY.into(), "{trunc\"id\":3".into());
+    for _ in 0..5 {
+        assert!(s.record(&a_run_with_a_log(1)).is_err());
+    }
+    let mut logs: Vec<_> = s
+        .kv()
+        .0
+        .0
+        .keys()
+        .filter(|k| k.starts_with("gloam.log."))
+        .collect();
+    logs.sort();
+    // Nothing of the failed tries stays: no key at an id the history never got.
+    assert!(logs.is_empty(), "left behind: {logs:?}");
+}
+
+#[test]
+fn an_id_never_walks_into_an_old_log_on_any_record() {
+    let mut s = JsonStorage::new(Map::default());
+    s.kv.0.insert(HISTORY_KEY.into(), "{trunc".into());
+    s.kv.0.insert("gloam.log.2".into(), "old".into());
+    assert_eq!(s.record(&a_run_with_a_log(1)).unwrap(), 1);
+    // The history reads now, and its next id is 2: the old log there is not touched.
+    assert_eq!(s.record(&a_run_with_a_log(1)).unwrap(), 3);
+    assert_eq!(s.kv().get("gloam.log.2").unwrap().unwrap(), "old");
+}
+
+#[test]
 fn a_damaged_or_foreign_autosave_is_copied_aside_before_it_is_replaced() {
     for old in ["{not json", "{\"version\":1,\"run\":{},\"run_ms\":0}"] {
         let mut s = JsonStorage::new(Map::default());

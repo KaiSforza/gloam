@@ -262,7 +262,6 @@ impl<K: KeyValue> Storage for JsonStorage<K> {
         // A history that cannot be read is replaced (after a copy), but one that cannot be
         // fetched is not: the error ends the write.
         let mut floor = 0;
-        let mut unreadable = false;
         let mut runs = match self.kv.get(HISTORY_KEY)? {
             None => Vec::new(),
             Some(text) => match decode_history(&text) {
@@ -272,7 +271,6 @@ impl<K: KeyValue> Storage for JsonStorage<K> {
                     self.back_up(HISTORY_BACKUP_KEY, &text)?;
                     // The logs of the runs lost from the list are still there: ids must
                     // not reach them, so that a restored history shows its own logs.
-                    unreadable = true;
                     floor = highest_id(&text);
                     if let Ok(Some(old)) = self.kv.get(HISTORY_BACKUP_KEY) {
                         floor = floor.max(highest_id(&old));
@@ -282,12 +280,11 @@ impl<K: KeyValue> Storage for JsonStorage<K> {
             },
         };
         let mut id = runs.iter().map(|r| r.id).max().unwrap_or(0).max(floor) + 1;
-        if unreadable {
-            // The ids read from the text may fall short (cut text, logs the text no longer
-            // names): never take one whose log key is there.
-            while self.kv.get(&log_key(id))?.is_some() {
-                id += 1;
-            }
+        // The ids read from the history may fall short of the logs that are there (cut text,
+        // or logs the text no longer names, and a trim that took the oldest first): never take
+        // an id whose log key is there, on every record, not on the one that found the damage.
+        while self.kv.get(&log_key(id))?.is_some() {
+            id += 1;
         }
         let mut summary = summarize(id, self.kv.now_secs(), run);
         // The log first: a history that says a log is there must not be a lie.
@@ -331,7 +328,12 @@ impl<K: KeyValue> Storage for JsonStorage<K> {
             }
         }
         let text = encode_history(&runs)?;
-        self.write_history(&runs, &text)?;
+        if let Err(e) = self.write_history(&runs, &text) {
+            // The history does not say this run: its log must not stay behind, or the next
+            // try would step over it and leave one more key each time.
+            let _ = self.kv.remove(&log_key(id));
+            return Err(e);
+        }
         Ok(id)
     }
 

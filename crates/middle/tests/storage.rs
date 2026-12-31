@@ -502,6 +502,39 @@ fn no_effects_means_no_retry() {
 }
 
 #[test]
+fn a_retry_round_stops_at_the_first_failure_and_keeps_the_order() {
+    let mut st = Flaky {
+        fail_record: u32::MAX,
+        fail_clear: u32::MAX,
+        ..Flaky::default()
+    };
+    let mut kept = Kept::default();
+    let seeds = ["3JTR-5BWM", "9ZZZ-1111", "AAAA-2222"];
+    keep_effects(&mut st, seeds.map(record_effect).into(), &mut kept);
+    keep_effects(&mut st, vec![Effect::ClearRun], &mut kept);
+    assert_eq!(kept.pending(), 3);
+    let calls = st.record_calls;
+    kept.tick(RETRY_MS);
+    keep_effects(&mut st, Vec::new(), &mut kept);
+    assert_eq!(st.record_calls, calls + 1, "one try, not one per record");
+    assert_eq!(kept.pending(), 3);
+    // They still go in their order once the store lets them.
+    st.fail_record = 0;
+    st.fail_clear = 0;
+    kept.tick(RETRY_MS);
+    keep_effects(&mut st, Vec::new(), &mut kept);
+    let got: Vec<String> = st
+        .inner
+        .runs()
+        .unwrap()
+        .iter()
+        .rev()
+        .map(|r| r.seed.clone())
+        .collect();
+    assert_eq!(got, seeds);
+}
+
+#[test]
 fn the_pending_list_is_capped_and_the_overflow_is_said() {
     let mut st = Flaky {
         always: true,
@@ -737,7 +770,7 @@ fn keeping_a_session_sets_the_history_and_the_notice() {
     keep_session(&mut s, Some(&mut st), &mut kept);
     assert_eq!(s.notice.as_deref(), Some("Storage error: locked"));
     assert!(
-        s.history.rows.is_empty(),
+        s.ui.history.rows.is_empty(),
         "a failed read leaves the history"
     );
     st.fail_runs = 0;
@@ -748,23 +781,20 @@ fn keeping_a_session_sets_the_history_and_the_notice() {
     // No storage: an asked-for history is empty and nothing is said.
     s.history_wanted = true;
     keep_session(&mut s, None, &mut kept);
-    assert!(!s.history_wanted && s.history.rows.is_empty() && s.notice.is_none());
+    assert!(!s.history_wanted && s.ui.history.rows.is_empty() && s.notice.is_none());
 }
 
 #[test]
 fn a_failure_that_goes_on_is_shown_again_once_the_notice_is_gone() {
     let mut s = on_the_map();
+    // A finished run that cannot be kept: it goes on failing, and is still unsaved.
     let mut st = Flaky {
-        fail_runs: u32::MAX,
+        fail_record: u32::MAX,
         ..Flaky::default()
     };
     let mut kept = Kept::default();
-    s.history_wanted = true;
-    keep_session(&mut s, Some(&mut st), &mut kept);
-    assert!(s.notice.is_some());
-    // The player dismisses it; the same failure is not put up again at once,
-    s.notice = None;
-    s.history_wanted = true;
+    keep_effects(&mut st, vec![record_effect("3JTR-5BWM")], &mut kept);
+    // The same failure is not put up again at once,
     keep_session(&mut s, Some(&mut st), &mut kept);
     assert!(s.notice.is_none());
     // nor while a notice is up,
@@ -775,8 +805,34 @@ fn a_failure_that_goes_on_is_shown_again_once_the_notice_is_gone() {
     // but after the quiet time it is, without any new effect.
     s.notice = None;
     keep_session(&mut s, Some(&mut st), &mut kept);
-    assert_eq!(s.notice.as_deref(), Some("Storage error: locked"));
+    assert_eq!(s.notice.as_deref(), Some("Storage error: disk full"));
     s.notice = None;
     keep_session(&mut s, Some(&mut st), &mut kept);
     assert!(s.notice.is_none(), "and then it is quiet again");
+}
+
+#[test]
+fn a_failed_history_read_is_no_unsaved_work_and_is_not_said_again() {
+    let mut s = on_the_map();
+    let mut st = Flaky {
+        fail_runs: u32::MAX,
+        ..Flaky::default()
+    };
+    let mut kept = Kept::default();
+    s.history_wanted = true;
+    keep_session(&mut s, Some(&mut st), &mut kept);
+    assert_eq!(s.notice.as_deref(), Some("Storage error: locked"));
+    // Nothing is unsaved: no exit report, and no notice again after the quiet time.
+    assert!(kept.failure().is_none() && kept.report().is_empty());
+    s.notice = None;
+    kept.tick(RENOTICE_MS);
+    keep_session(&mut s, Some(&mut st), &mut kept);
+    assert!(s.notice.is_none());
+}
+
+#[test]
+fn the_rules_rev_and_the_save_version_are_bumped_together() {
+    // Change both numbers in one go (and read gloam_core::RULES_REV): a run saved under the
+    // old rules must not be resumed under the new ones.
+    assert_eq!((gloam_core::RULES_REV, SAVE_VERSION), (2, 8));
 }

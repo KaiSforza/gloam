@@ -18,8 +18,9 @@ use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// The database version this code writes (`PRAGMA user_version`).
-// Not versioned: `saved_run_backup` is made on first need by `back_up_unreadable_run`
-// (`CREATE TABLE IF NOT EXISTS`). A migration that makes it must do the same.
+// Not versioned: `saved_run_backup` and `saved_run_backup_why` are made on first need by
+// `back_up_unreadable_run` (`CREATE TABLE IF NOT EXISTS`). A migration that makes them must
+// do the same.
 const VERSION: i32 = 5;
 
 use gloam_middle::save::{LogBrief, Refusal, RunLog, RunSummary, SavedRun};
@@ -527,23 +528,26 @@ impl Store {
                  state    TEXT    NOT NULL
              )",
         )?;
-        self.db.execute(
+        let kept = self.db.execute(
             "INSERT OR IGNORE INTO saved_run_backup (id, saved_at, state)
              SELECT 1, saved_at, state FROM saved_run WHERE id = 1",
             [],
         )?;
-        // Why it was set aside, beside the copy (the first reason stays with the first copy).
-        // Not worth stopping a save for.
-        let _ = self.db.execute_batch(
-            "CREATE TABLE IF NOT EXISTS saved_run_backup_why (
-                 id  INTEGER PRIMARY KEY CHECK (id = 1),
-                 why TEXT    NOT NULL
-             )",
-        );
-        let _ = self.db.execute(
-            "INSERT OR IGNORE INTO saved_run_backup_why (id, why) VALUES (1, ?1)",
-            params![why],
-        );
+        // Why it was set aside, beside the copy, and only for a text that was kept now: an
+        // earlier copy keeps its own reason (or none, when an older build made it). Not
+        // worth stopping a save for.
+        if kept > 0 {
+            let _ = self.db.execute_batch(
+                "CREATE TABLE IF NOT EXISTS saved_run_backup_why (
+                     id  INTEGER PRIMARY KEY CHECK (id = 1),
+                     why TEXT    NOT NULL
+                 )",
+            );
+            let _ = self.db.execute(
+                "INSERT OR REPLACE INTO saved_run_backup_why (id, why) VALUES (1, ?1)",
+                params![why],
+            );
+        }
         self.run_checked = true;
         Ok(())
     }

@@ -85,21 +85,24 @@ overwritten) and starts a new database.
 
 Look at it with any SQLite tool, for example `sqlite3 gloam.db`:
 
-| Table              | One row per            | Holds                                           |
-| ------------------ | ---------------------- | ----------------------------------------------- |
-| `runs`             | finished run           | seed, outcome, score, time, totals              |
-| `score_lines`      | score breakdown line   | label, detail, points                           |
-| `run_log`          | finished run's log     | character, log JSON, its numbers                |
-| `deck`             | card in the final deck | card id, name, upgraded                         |
-| `relics`           | relic held at the end  | name                                            |
-| `history`          | thing that happened    | act, floor, kind, name, n1-n4, note             |
-| `saved_run_backup` | (one row at most)      | the first saved run this version could not read |
+| Table                  | One row per            | Holds                                           |
+| ---------------------- | ---------------------- | ----------------------------------------------- |
+| `runs`                 | finished run           | seed, outcome, score, time, totals              |
+| `score_lines`          | score breakdown line   | label, detail, points                           |
+| `run_log`              | finished run's log     | character, log JSON, its numbers                |
+| `deck`                 | card in the final deck | card id, name, upgraded                         |
+| `relics`               | relic held at the end  | name                                            |
+| `history`              | thing that happened    | act, floor, kind, name, n1-n4, note             |
+| `saved_run_backup`     | (one row at most)      | the first saved run this version could not read |
+| `saved_run_backup_why` | (one row at most)      | why that run was set aside (`SELECT why ...`)   |
 
 Everything but `runs` points back to it with `run_id`, and `ord` or `seq` keeps order.
 `saved_run_backup` is made when first needed, not by a migration. If the saved run in progress
 is damaged, or from another save version, its text is copied there before the run is replaced
 or cleared (`SELECT state FROM saved_run_backup`; it is the JSON of a `SavedRun`). Only the
-first such text is kept, and never replaced. If the copy cannot be made, the save fails and
+first such text is kept, and never replaced. `saved_run_backup_why` (made the same way) holds the
+reason for the text that was kept, and is written only when the copy is: a copy left by an
+earlier build has none. If the copy cannot be made, the save fails and
 the old text stays where it was.
 `run_log` (database version 4) has at most one row per run: runs from before it have none,
 and opening an old file adds the table without touching its rows.

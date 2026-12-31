@@ -201,6 +201,10 @@ pub(crate) fn library_anim_art_rect_stays_in_the_picture_box_for_any_frame() {
     ];
     for (idle_w, art, step) in cases {
         let r = library_art_rect(stage, inner, idle_w, art, step);
+        if r.area() == 0 {
+            // Nothing of it is in the box: nothing is drawn.
+            continue;
+        }
         assert_eq!(
             stage.intersection(r),
             r,

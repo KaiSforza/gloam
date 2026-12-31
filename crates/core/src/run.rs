@@ -203,6 +203,14 @@ pub struct Run {
     /// as false.
     #[serde(default)]
     pub log_complete: bool,
+    /// The rules the run STARTED under ([`crate::RULES_REV`]); a save from before the stamp
+    /// reads 0 (unknown). It is kept through saves, so a run resumed by a later build is
+    /// still stamped with the rules its log was begun under.
+    #[serde(default)]
+    pub rules_rev: u32,
+    /// The build that started the run ([`crate::RULES_VERSION`]); a label.
+    #[serde(default)]
+    pub rules: String,
     /// A call that records itself is under way: the ones it makes are part of it.
     #[serde(skip)]
     in_call: bool,
@@ -279,6 +287,8 @@ impl Run {
             upgraded: Vec::new(),
             log: Vec::new(),
             log_complete: true,
+            rules_rev: crate::RULES_REV,
+            rules: crate::RULES_VERSION.to_string(),
             in_call: false,
             last_enc: None,
         };
@@ -429,8 +439,8 @@ impl Run {
             character: self.character,
             log: self.log.clone(),
             replayable: self.log_complete,
-            rules: crate::RULES_VERSION.to_string(),
-            rules_rev: crate::RULES_REV,
+            rules: self.rules.clone(),
+            rules_rev: self.rules_rev,
         }
     }
 

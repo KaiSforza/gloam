@@ -44,7 +44,9 @@ Unreadable saves are not thrown away, though. Before the first write over a `glo
 `gloam.run` whose text cannot be read (damaged, or of another version), the text is copied to
 `gloam.history.bak` or `gloam.run.bak`, but only if that key is empty, so the first copy
 survives. If the copy cannot be made (no room), nothing is written over the text: the write
-fails and the game keeps the run to try again. The game says nothing else about it. A key that cannot be read at all (the browser
+fails and the game keeps the run to try again. Beside a copy of the run in progress the reason it
+was set aside is written to `gloam.run.bak.why` (plain text such as `refused: ...`; only when
+that copy was made now, never for an older one). The game shows nothing else about it. A key that cannot be read at all (the browser
 throws) is not written over. To get a copy back: open the developer tools, Application (or
 Storage), Local Storage, this site. Copy the value of the `.bak` key, and paste it as the value
 of the key without `.bak` (the run history of the new runs since then is replaced), then

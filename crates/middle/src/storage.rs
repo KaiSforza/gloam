@@ -176,7 +176,8 @@ pub fn run_effects_kept(
     keep_effects(storage, effects, kept).history
 }
 
-/// Try a finished run; if the store refuses, hold it for later (within the limits).
+/// Try a finished run; if the store refuses, hold it for later (within the limits). True
+/// when it was kept.
 fn keep_record(
     storage: &mut dyn Storage,
     kept: &mut Kept,
@@ -184,9 +185,9 @@ fn keep_record(
     tries: u8,
     error: &mut Option<String>,
     dropped: &mut Option<String>,
-) {
+) -> bool {
     let Err(e) = storage.record(&record) else {
-        return;
+        return true;
     };
     kept.since_retry = 0;
     *error = Some(e.to_string());
@@ -195,7 +196,7 @@ fn keep_record(
         *dropped = Some(format!(
             "a finished run was given up after {tries} retries: {e}"
         ));
-        return;
+        return false;
     }
     if kept.pending.len() >= MAX_PENDING {
         kept.pending.pop_front();
@@ -206,6 +207,7 @@ fn keep_record(
     }
     // (`tries` is 0 for a fresh record: the count starts when the timer retries it.)
     kept.pending.push_back((record, tries));
+    false
 }
 
 /// Do `effects` in order against `storage`. What failed before is tried again (the finished
@@ -220,14 +222,24 @@ pub fn keep_effects(storage: &mut dyn Storage, effects: Vec<Effect>, kept: &mut 
     }
     let mut history = None;
     let mut error: Option<String> = None;
+    // A failed read loses nothing: it is said, but is not a save that failed.
+    let mut read_error: Option<String> = None;
     // A run lost for good is worth more to say than a plain failure.
     let mut dropped: Option<String> = None;
     if due {
         kept.since_retry = 0;
-        for (record, tries) in std::mem::take(&mut kept.pending) {
-            keep_record(storage, kept, record, tries + 1, &mut error, &mut dropped);
+        // A round ends at the first failure: a store that refuses (or blocks) is asked once,
+        // not once per record. The rest wait in their order, their tries not spent.
+        let mut waiting = std::mem::take(&mut kept.pending).into_iter();
+        let mut stopped = false;
+        for (record, tries) in waiting.by_ref() {
+            if !keep_record(storage, kept, record, tries + 1, &mut error, &mut dropped) {
+                stopped = true;
+                break;
+            }
         }
-        if kept.clear_pending {
+        kept.pending.extend(waiting);
+        if kept.clear_pending && !stopped {
             match storage.clear_run() {
                 Ok(()) => {
                     kept.clear_pending = false;
@@ -240,7 +252,7 @@ pub fn keep_effects(storage: &mut dyn Storage, effects: Vec<Effect>, kept: &mut 
     for effect in effects {
         match effect {
             Effect::Record(record) => {
-                keep_record(storage, kept, record, 0, &mut error, &mut dropped)
+                keep_record(storage, kept, record, 0, &mut error, &mut dropped);
             }
             Effect::SaveRun(saved) => {
                 let state = serde_json::to_string(&saved.run).ok();
@@ -267,7 +279,7 @@ pub fn keep_effects(storage: &mut dyn Storage, effects: Vec<Effect>, kept: &mut 
             },
             Effect::LoadHistory => match storage.runs() {
                 Ok(rows) => history = Some(rows),
-                Err(e) => error = Some(e.to_string()),
+                Err(e) => read_error = Some(e.to_string()),
             },
         }
     }
@@ -278,6 +290,7 @@ pub fn keep_effects(storage: &mut dyn Storage, effects: Vec<Effect>, kept: &mut 
     } else if kept.pending.is_empty() && !kept.clear_pending {
         kept.failure = None;
     }
+    error = error.or(read_error);
     // The same text is said once; a clean call lets it be said again.
     if error.is_some() && error == kept.reported {
         error = None;
