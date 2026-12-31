@@ -81,12 +81,13 @@ pub struct IncenseMenu {
 }
 
 /// The rows of the options menu.
-pub const OPTION_ROWS: usize = 5;
+pub const OPTION_ROWS: usize = 6;
 pub const OPT_ANIM: usize = 0;
 pub const OPT_TIPS: usize = 1;
 pub const OPT_CONFIRM: usize = 2;
-pub const OPT_ABANDON: usize = 3;
-pub const OPT_QUIT: usize = 4;
+pub const OPT_SCROLL: usize = 3;
+pub const OPT_ABANDON: usize = 4;
+pub const OPT_QUIT: usize = 5;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TipSource {
@@ -203,6 +204,8 @@ pub const LIB_ROWS: usize = 2;
 pub const POOL_COLS: usize = 5;
 /// Cards across in the library, which has a filter column beside them.
 pub const LIB_CARD_COLS: usize = 5;
+/// Lines PgUp and PgDn scroll a library entry's detail.
+pub const LIB_SCROLL_STEP: i32 = 8;
 
 pub use gloam_middle::session::{LibFocus, LibTab};
 
@@ -447,6 +450,9 @@ impl App {
                 Some(Hit::IncenseRow(i)) => self.pick_incense_row(i),
                 _ => self.incense_menu = None,
             },
+            // The wheel moves the row, as Up and Down do.
+            MouseEventKind::ScrollUp => self.move_incense_menu(-1),
+            MouseEventKind::ScrollDown => self.move_incense_menu(1),
             _ => {}
         }
     }
@@ -1141,6 +1147,11 @@ impl App {
             KeyCode::Char('5') => self.lib_set_tab(LibTab::Characters),
             KeyCode::Char('6') => self.lib_set_tab(LibTab::Incense),
             KeyCode::Char('7') => self.lib_set_tab(LibTab::Effects),
+            KeyCode::Char('8') => self.lib_set_tab(LibTab::Encounters),
+            KeyCode::Char('9') => self.lib_set_tab(LibTab::Guide),
+            // A long entry (a guide page, an encounter) scrolls under the list.
+            KeyCode::PageDown => self.lib_cmd(Command::LibraryScroll(LIB_SCROLL_STEP)),
+            KeyCode::PageUp => self.lib_cmd(Command::LibraryScroll(-LIB_SCROLL_STEP)),
             KeyCode::Enter if self.session.library.tab == LibTab::Ancients => {
                 self.lib_ui.art = true
             }
@@ -1423,6 +1434,8 @@ impl App {
         let len = self.overlay_len() as i32;
         let cols = LIB_COLS as i32;
         let tab = self.session.viewer.tab;
+        let smooth = self.session.options.scroll_smooth();
+        let page = self.session.viewer.grid.page_items() as i32;
         let step = |me: &mut App, d: i32| {
             me.overlay_cursor = (me.overlay_cursor as i32 + d).clamp(0, (len - 1).max(0)) as usize;
         };
@@ -1433,6 +1446,9 @@ impl App {
             KeyCode::Down | KeyCode::Char('j') => step(self, cols),
             KeyCode::Home => step(self, -len),
             KeyCode::End => step(self, len),
+            // A page of card rows (smooth scrolling only: with whole rows these did nothing).
+            KeyCode::PageUp if smooth => step(self, -page),
+            KeyCode::PageDown if smooth => step(self, page),
             KeyCode::Char('s') if open == Some(Overlay::Deck) => self.cycle_view(0),
             KeyCode::Char('f') if open == Some(Overlay::Deck) => self.cycle_view(1),
             KeyCode::Char('r') if open == Some(Overlay::Deck) => self.cycle_view(2),
@@ -1481,15 +1497,30 @@ impl App {
             MouseEventKind::Moved | MouseEventKind::Drag(_) => {
                 if let Some(Hit::LibItem(i)) = self.hit_at(m.column, m.row) {
                     self.overlay_cursor = i;
+                    // Pointing at a card that is cut off does not scroll it into view.
+                    self.session.viewer.grid.look(i);
                 }
             }
             MouseEventKind::Down(MouseButton::Left) => match self.hit_at(m.column, m.row) {
                 Some(Hit::LibTab(i)) => self.overlay_set_tab(i),
                 Some(Hit::View(i)) => self.cycle_view(i),
-                Some(Hit::LibItem(i)) => self.overlay_cursor = i,
+                Some(Hit::LibItem(i)) => {
+                    self.overlay_cursor = i;
+                    self.session.viewer.grid.look(i);
+                }
                 // Anywhere else closes it.
                 _ => self.close_overlay(),
             },
+            MouseEventKind::ScrollUp | MouseEventKind::ScrollDown
+                if self.session.options.scroll_smooth() =>
+            {
+                let ticks = if m.kind == MouseEventKind::ScrollUp {
+                    -1
+                } else {
+                    1
+                };
+                let _ = self.session.apply(Command::WheelGrid(ticks));
+            }
             MouseEventKind::ScrollUp => {
                 self.overlay_cursor = self.overlay_cursor.saturating_sub(LIB_COLS)
             }
@@ -1527,6 +1558,9 @@ impl App {
                 _ => self.options = None,
             },
             MouseEventKind::Down(MouseButton::Right) => self.options = None,
+            // The wheel moves the row, as Up and Down do.
+            MouseEventKind::ScrollUp => self.on_options_key(KeyCode::Up),
+            MouseEventKind::ScrollDown => self.on_options_key(KeyCode::Down),
             _ => {}
         }
     }
@@ -1553,6 +1587,11 @@ impl App {
                 let _ = self
                     .session
                     .apply(Command::StepSetting(gloam_middle::options::CONFIRM_CARDS));
+            }
+            OPT_SCROLL => {
+                let _ = self
+                    .session
+                    .apply(Command::StepSetting(gloam_middle::options::SCROLLING));
             }
             OPT_QUIT if !self.session.can_quit => {}
             OPT_ABANDON | OPT_QUIT => {
@@ -1697,6 +1736,11 @@ impl App {
             KeyCode::Down | KeyCode::Char('j') => self.move_cursor(cols, len),
             KeyCode::Home => self.cursor = 0,
             KeyCode::End => self.cursor = back,
+            KeyCode::PageUp | KeyCode::PageDown if self.session.options.scroll_smooth() => {
+                let page = self.session.pick_grid.page_items() as i32;
+                let by = if code == KeyCode::PageUp { -page } else { page };
+                self.move_cursor(by, len);
+            }
             KeyCode::Enter | KeyCode::Char(' ') => self.activate_cursor(),
             KeyCode::Esc => self.cancel_pick(),
             _ => {}
@@ -2068,6 +2112,17 @@ impl App {
             },
             MouseEventKind::Down(MouseButton::Right) => self.close_library(),
             // The wheel scrolls the card grid a row at a time.
+            MouseEventKind::ScrollUp | MouseEventKind::ScrollDown
+                if self.session.library.tab == LibTab::Cards
+                    && self.session.options.scroll_smooth() =>
+            {
+                let ticks = if m.kind == MouseEventKind::ScrollUp {
+                    -1
+                } else {
+                    1
+                };
+                self.lib_cmd(Command::WheelGrid(ticks));
+            }
             MouseEventKind::ScrollUp => self.lib_move(-(self.lib_columns() as i32)),
             MouseEventKind::ScrollDown => self.lib_move(self.lib_columns() as i32),
             _ => {}
@@ -2097,8 +2152,12 @@ impl App {
             }
             _ if self.session.picking.is_some() => {
                 if self.session.upgrade_preview().is_none() {
-                    let len = self.session.entries().len();
-                    self.move_cursor(delta * LIB_COLS as i32, len);
+                    if self.session.options.scroll_smooth() {
+                        let _ = self.session.apply(Command::WheelGrid(delta));
+                    } else {
+                        let len = self.session.entries().len();
+                        self.move_cursor(delta * LIB_COLS as i32, len);
+                    }
                 }
             }
             _ => {
@@ -2122,7 +2181,11 @@ impl App {
             Some(Hit::Card(i)) => self.combat_command(CombatCommand::HoverCard(i)),
             Some(Hit::Enemy(i)) => self.combat_command(CombatCommand::Target(i)),
             Some(Hit::Offer(i)) => self.combat_command(CombatCommand::HoverOffer(i)),
-            Some(Hit::Choice(i)) | Some(Hit::Node(i)) | Some(Hit::PoolCard(i)) => self.cursor = i,
+            Some(Hit::Choice(i)) | Some(Hit::Node(i)) | Some(Hit::PoolCard(i)) => {
+                self.cursor = i;
+                // Pointing at a card that is cut off does not scroll it into view.
+                self.session.pick_grid.look(i);
+            }
             Some(Hit::PoolConfirm) => self.cursor = self.session.run.quick_pool.len(),
             _ => {}
         }

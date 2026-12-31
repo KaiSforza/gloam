@@ -1403,6 +1403,36 @@ fn the_scroll_wheel_moves_the_selection() {
 }
 
 #[test]
+fn the_scroll_wheel_moves_the_options_row() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    app.options = Some(0);
+    mouse(&mut app, MouseEventKind::ScrollDown, 10, 10);
+    assert_eq!(app.options, Some(1));
+    mouse(&mut app, MouseEventKind::ScrollDown, 10, 10);
+    assert_eq!(app.options, Some(2));
+    mouse(&mut app, MouseEventKind::ScrollUp, 10, 10);
+    assert_eq!(app.options, Some(1));
+    mouse(&mut app, MouseEventKind::ScrollUp, 10, 10);
+    mouse(&mut app, MouseEventKind::ScrollUp, 10, 10);
+    assert_eq!(app.options, Some(0));
+}
+
+#[test]
+fn the_scroll_wheel_moves_the_incense_menu_row() {
+    use gloam_core::incense::IncenseId;
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    app.session.combat.as_mut().unwrap().combat.incense[0] = Some(IncenseId::Needle);
+    key(&mut app, KeyCode::F(1));
+    assert_eq!(app.incense_menu.map(|m| m.sel), Some(0));
+    mouse(&mut app, MouseEventKind::ScrollDown, 10, 10);
+    assert_eq!(app.incense_menu.map(|m| m.sel), Some(1));
+    mouse(&mut app, MouseEventKind::ScrollUp, 10, 10);
+    assert_eq!(app.incense_menu.map(|m| m.sel), Some(0));
+}
+
+#[test]
 fn clicks_on_nothing_do_nothing() {
     let mut app = App::new(seed());
     into_fight(&mut app);
@@ -4210,6 +4240,44 @@ fn an_enemys_intent_is_hidden_once_it_has_acted_and_back_when_your_turn_begins()
 }
 
 #[test]
+fn a_pilot_enemy_shows_the_frame_of_its_move_while_it_acts() {
+    use gloam_core::enemy::{EnemyKind, rot_hound};
+    let mut app = animated_fight(&[EnemyKind::RotHound]);
+    settle(&mut app);
+    let idle = render(&mut app);
+    // A row only the `lunge` (or the `howl`) frame has, for the move it is going to make.
+    let mv = app.session.combat.as_ref().unwrap().combat.enemies[0].intent;
+    let row = if mv == rot_hound::LUNGE {
+        "╱ ╱          ╲ ╲"
+    } else {
+        "│▼ ▲ ▼ ▼▒"
+    };
+    assert!(!idle.contains(row), "not before it acts");
+    ch(&mut app, 'e');
+    let mut seen = false;
+    for _ in 0..80 {
+        app.tick(15);
+        seen |= render(&mut app).contains(row);
+    }
+    assert!(seen, "{mv:?}: its frame was on screen while it acted");
+    settle(&mut app);
+    assert!(!render(&mut app).contains(row), "and is gone afterwards");
+}
+
+#[test]
+fn with_animations_off_a_pilot_enemy_never_leaves_its_idle_frame() {
+    use gloam_core::enemy::EnemyKind;
+    let mut app = fight_against(&[EnemyKind::RotHound]);
+    assert!(!app.anim.enabled());
+    ch(&mut app, 'e');
+    for _ in 0..20 {
+        app.tick(50);
+        let text = render(&mut app);
+        assert!(!text.contains("╱ ╱          ╲ ╲") && !text.contains("│▼ ▲ ▼ ▼▒"));
+    }
+}
+
+#[test]
 fn with_animations_off_the_intent_is_there_at_once_on_the_new_turn() {
     use gloam_core::combat::Phase;
     use gloam_core::enemy::EnemyKind;
@@ -4945,12 +5013,14 @@ fn the_options_menu_leads_to_abandoning_and_quitting_through_the_dialog() {
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Enter); // Abandon run
     assert!(app.options.is_none() && app.confirm_quit);
     assert_eq!(app.confirm_sel, ConfirmSel::Menu);
     key(&mut app, KeyCode::Esc);
     assert!(!app.confirm_quit && app.session.mode == Mode::Run);
     ch(&mut app, 'o');
+    key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Down);
@@ -5076,6 +5146,7 @@ fn won_run() -> App {
         elites: 4,
         bosses: 3,
         spent: 0,
+        ..Default::default()
     };
     app.session.run.won = true;
     app.session.run.act_complete = true;
@@ -5101,6 +5172,50 @@ fn the_third_boss_leads_to_a_victory_screen_with_the_score() {
         assert!(text.contains(want), "{want}\n{text}");
     }
     assert!(!text.contains("Keep going"), "endless mode is gone\n{text}");
+    assert!(text.contains(&app.score().total.to_string()), "{text}");
+}
+
+/// A won run that has earned every bonus.
+fn won_run_with_every_bonus() -> App {
+    let mut app = won_run();
+    let s = &mut app.session.run.stats;
+    s.clean_fights = 5;
+    s.clean_elites = 1;
+    s.clean_bosses = 1;
+    s.swift_wins = 6;
+    s.close_shaves = 2;
+    s.incense_used = 3;
+    s.relics_found = 6;
+    s.pruned = 2;
+    s.spent = 300;
+    s.best_turn_damage = 60;
+    s.best_turn_cards = 8;
+    app
+}
+
+#[test]
+fn the_victory_screen_lists_the_bonuses_and_keeps_its_menu_at_150_by_40() {
+    let mut app = won_run_with_every_bonus();
+    let text = render_at(&mut app, 150, 40);
+    for want in gloam_core::score::bonus_rules().iter().map(|r| r.label) {
+        assert!(text.contains(want), "{want}\n{text}");
+    }
+    assert!(text.contains(&app.score().total.to_string()), "{text}");
+    assert!(text.contains("Finish the run"), "{text}");
+    assert!(!text.contains(" more "), "nothing is folded here\n{text}");
+}
+
+#[test]
+fn a_lost_run_shows_its_bonuses_too() {
+    let mut app = won_run_with_every_bonus();
+    app.session.run.won = false;
+    app.session.run.dead = true;
+    app.session.run.hp = 0;
+    assert_eq!(app.session.screen(), Screen::GameOver);
+    let text = render_at(&mut app, 150, 40);
+    for want in ["Flawless fights", "Combo turn", "Relics found", "Main menu"] {
+        assert!(text.contains(want), "{want}\n{text}");
+    }
     assert!(text.contains(&app.score().total.to_string()), "{text}");
 }
 
@@ -6543,6 +6658,7 @@ fn summary(id: i64, seed: &str, won: bool, score: i64) -> gloam_middle::save::Ru
             ("Sting".into(), true),
         ],
         relics: vec!["Hollow Lantern".into()],
+        log: Default::default(),
     }
 }
 
@@ -6584,6 +6700,73 @@ fn the_main_menu_opens_the_run_history_and_it_comes_back() {
     );
     key(&mut app, KeyCode::Esc);
     assert_eq!(app.session.screen(), Screen::Title);
+}
+
+#[test]
+fn a_run_with_every_bonus_still_shows_its_relics_and_deck_in_the_history() {
+    let mut run = summary(1, "AAAA-1111", true, 1500);
+    let rules = gloam_core::score::bonus_rules();
+    run.lines = [
+        "Rooms climbed",
+        "Enemies killed",
+        "Elites killed",
+        "Bosses killed",
+        "Victory",
+        "HP left",
+        "Speed",
+    ]
+    .iter()
+    .map(|l| (l.to_string(), "1 x 1".to_string(), 10))
+    .chain(
+        rules
+            .iter()
+            .map(|r| (r.label.to_string(), "2 x 3".to_string(), 6)),
+    )
+    .collect();
+    let mut app = at_history(vec![run]);
+    let text = render_at(&mut app, 150, 40);
+    for r in &rules {
+        assert!(text.contains(r.label), "{}\n{text}", r.label);
+    }
+    assert!(
+        text.contains("Hollow Lantern") && text.contains("Sting+"),
+        "{text}"
+    );
+}
+
+#[test]
+fn the_history_detail_has_a_run_log_section() {
+    use gloam_core::card::CardId;
+    use gloam_core::rewards::RoomKind;
+    use gloam_core::run::{Act, LogEntry};
+    let log = vec![LogEntry::Fight {
+        k: RoomKind::Normal,
+        e: None,
+        a: vec![
+            Act::Play(0, CardId::Cut, Some(0)),
+            Act::Play(1, CardId::Cut, Some(0)),
+            Act::EndTurn,
+        ],
+        t: 2,
+    }];
+    let mut with = summary(1, "AAAA-1111", true, 900);
+    with.log = gloam_middle::save::LogBrief::of(&log, true);
+    let mut app = at_history(vec![with.clone()]);
+    let text = render_at(&mut app, 150, 40);
+    for want in [
+        "Run log",
+        "1 fights, 2 turns, 2 cards played",
+        "Most played: Cut x2",
+        "Replayable: yes",
+    ] {
+        assert!(text.contains(want), "{want}\n{text}");
+    }
+    // A run kept before logs says so; one whose log was let go of is not replayable.
+    let mut app = at_history(vec![summary(2, "BBBB-2222", true, 5)]);
+    assert!(render(&mut app).contains("No log kept for this run."));
+    with.log = with.log.forgotten();
+    let mut app = at_history(vec![with]);
+    assert!(render(&mut app).contains("Replayable: no"));
 }
 
 #[test]
@@ -7556,8 +7739,8 @@ fn settings_open_from_the_menu_with_the_mouse() {
     render(&mut app);
     click_hit(&mut app, Hit::OptRow(0));
     assert_eq!(app.anim.speed(), AnimSpeed::Fast);
-    // Only the three settings are rows.
-    assert_eq!(app.option_rows(), 3);
+    // Only the four settings are rows.
+    assert_eq!(app.option_rows(), 4);
     click(&mut app, 2, 2);
     assert!(app.options.is_none());
 }

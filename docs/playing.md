@@ -52,15 +52,20 @@ the seed field, so Start replays it. The game-over screen also leads back to the
 
 ### Library
 
-Seven tabs: Cards (all of them, drawn as real cards with their rarity), Relics (icon,
+Nine tabs: Cards (all of them, drawn as real cards with their rarity), Relics (icon,
 rarity, text, and where they come from: elites and shops, a boss, or which ancient offers
 them), Enemies (art, HP, every move, which act and place they belong to, and which fights
 they appear in), Ancients (their emblem, act, bosses, and every gift and bargain they
 can offer) and Characters (each one drawn whole, with their health, energy, starting relic
 and starting deck), Incense (what each does, who it reaches, and whose it is) and Effects
 (every status and card word, such as Poison or Exhaust, with what it does and what kind it
-is). Everything is visible from the start; nothing has to be discovered first. Shop prices
-are not shown.
+is), Encounters (every group of enemies of every act, normal, elite and boss: each enemy
+with its art, HP range, starting statuses and every move, and which rooms it appears in)
+and How to play (a short tutorial, then the game's rules: room kinds, the map, the
+numbers of a turn, each character, shops and rests, card words, the main statuses and the
+score breakdown). Every number in those two pages comes from the game's own constants.
+Everything is visible from the start; nothing has to be discovered first. Shop prices
+are not shown. How an enemy picks its next move is code, not data, so it is not listed.
 
 On the Ancients tab, Enter (or the "See the whole picture" button, or a second click on
 the selected ancient) shows that ancient's whole picture full screen, with its weather and
@@ -68,11 +73,12 @@ idle motion, as on the offer screen but without the offers. Esc, Enter, Backspac
 Space or any mouse click goes back to the list; other keys do nothing. A second click
 only counts on the same ancient you clicked, so pointing at one is not the first click.
 
-Tab or `1`-`7` switch tabs, arrows move, the wheel scrolls the list, Esc or
-right-click goes back. The cards are five across.
+Tab or `1`-`9` switch tabs, arrows move, the wheel scrolls the list, Esc or right-click
+goes back. The cards are five across. On Encounters and How to play, PgUp and PgDn scroll
+the long text beside the list; picking another entry starts it at the top.
 
-Cards, Relics, Enemies, Incense and Effects have a filter column on the left. Every item
-in it is a box with three states: off (it does nothing), in (keep only things with it;
+Cards, Relics, Enemies, Encounters, Incense and Effects have a filter column on the left.
+Every item in it is a box with three states: off (it does nothing), in (keep only things with it;
 several ins mean any of them) and out (drop things with it). Click a box, or press space
 or Enter on it, to step through off, in and out. Groups combine, so "Attack in, Rare out"
 is the attacks that are not rare. The Sort group is radio buttons instead: one is always
@@ -82,21 +88,23 @@ to the list. Pointing at a box only lights it; click it to press it. "Neutral" i
 character group is the cards that belong to no character. `c` puts every box back to off,
 and a sort stays. On the Cards tab, the count under the cards follows what is shown.
 
-| Tab     | Sort                              | Boxes                            |
-| ------- | --------------------------------- | -------------------------------- |
-| Cards   | Default, name, cost, type, rarity | Type, rarity, character, neutral |
-| Relics  |                                   | Rarity, belongs to, offered by   |
-| Enemies | Default, name, HP                 | Place, tier                      |
-| Incense |                                   | Who it reaches, belongs to       |
-| Effects |                                   | Kind: buff, debuff, power, word  |
+| Tab        | Sort                              | Boxes                            |
+| ---------- | --------------------------------- | -------------------------------- |
+| Cards      | Default, name, cost, type, rarity | Type, rarity, character, neutral |
+| Relics     |                                   | Rarity, belongs to, offered by   |
+| Enemies    | Default, name, HP                 | Place, tier                      |
+| Encounters |                                   | Place, tier                      |
+| Incense    |                                   | Who it reaches, belongs to       |
+| Effects    |                                   | Kind: buff, debuff, power, word  |
 
 ### Run history
 
 Every run in `gloam.db`, newest first: date (UTC), result, score, time, act, rooms and
 seed. The run under the cursor is explained beside the list: its stats, the score
-breakdown, the relics and the final deck. Arrows, PgUp/PgDn, Home/End or the wheel
-scroll; hovering or clicking a row selects it. A Quick Play run has a "Quick" tag after
-its seed.
+breakdown (the base rows, then a row for each bonus it earned: see `docs/scoring.md`),
+the relics, the final deck and a short run log (fights, turns, cards played, and whether the
+run can be replayed from its seed). Arrows, PgUp/PgDn, Home/End or the wheel scroll;
+hovering or clicking a row selects it. A Quick Play run has a "Quick" tag after its seed.
 
 Three chips above the list do the same as keys: `s` sorts (newest, oldest, score,
 fastest), `f` narrows by result (all, won, died) and `/` searches seeds (type part of
@@ -211,8 +219,12 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
 - **You:** rest the mouse on your own panel to see your HP, Block and every buff,
   debuff and power, with what each one does.
 - **Options (`o`, `?` or the gear):** animation speed, tooltip delay (Short 0.3 s,
-  Normal 0.6 s, Long 1 s), Confirm cards (Off or On), and shortcuts to abandon the run or
-  quit (both ask first). In a fight it also lists the keys. Not saved yet.
+  Normal 0.6 s, Long 1 s), Confirm cards (Off or On), Scrolling (Smooth or Rows), and
+  shortcuts to abandon the run or quit (both ask first). In a fight it also lists the keys.
+  Not saved yet.
+- **Scrolling:** Smooth (the default) scrolls card grids (deck, piles, deck picks, the
+  library's cards) by text rows, three a wheel tick, cutting cards off at the edges; Rows
+  scrolls a whole row of cards at a time.
 - **Confirm cards:** with it On, a card that needs no target waits like an aimed one: the
   first click or Enter lifts it, and a second click on it (or on the bar above the enemies),
   Enter or Space plays it. Esc, a right click or Cancel puts it back. Off by default.
@@ -272,6 +284,13 @@ the same dialog with only Menu and No.
 4. Rest sites heal 35% of max HP or **upgrade a card** (once per card, see [cards]).
    Every path has a rest site halfway up, and one before the boss. Shops sell cards,
    a row of gray cards, relics and card removal.
+
+**The score** ends a run, won or lost: rooms, kills, bosses, and for a win the victory,
+HP left and speed. Nine small bonuses reward how you played: fights won unhurt or by turn
+3, close shaves, incense burned, relics found, cards removed, gold spent, your biggest
+turn of damage and your longest string of cards. A bonus has a row on the end screen and
+in the run history only once it paid something. The library's How to play page lists them
+all with their numbers; `docs/scoring.md` has the table.
 
 **Leaving a shop or rest site isn't final either.** Once you leave one without using
 it up, the map offers "[r] go back in" and you find it as you left it (a shop keeps what
