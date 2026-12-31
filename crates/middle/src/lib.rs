@@ -22,5 +22,6 @@ pub mod text;
 pub mod tone;
 
 pub use storage::{
-    Effect, Kept, MemoryStorage, Storage, StorageError, run_effects, run_effects_kept,
+    Done, Effect, Kept, MemoryStorage, Storage, StorageError, keep_effects, run_effects,
+    run_effects_kept,
 };

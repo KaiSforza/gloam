@@ -124,6 +124,18 @@ impl Session {
         effects
     }
 
+    /// Say, in the red notice line, that storage failed (one line, cut short if long).
+    pub fn note_storage_error(&mut self, error: &str) {
+        let text: String = error
+            .lines()
+            .next()
+            .unwrap_or_default()
+            .chars()
+            .take(90)
+            .collect();
+        self.notice = Some(format!("Storage error: {text}"));
+    }
+
     /// Read what an earlier session kept: the best runs and the saved run in progress.
     /// What can't be read is left out.
     pub fn load(&mut self, storage: &dyn Storage) {

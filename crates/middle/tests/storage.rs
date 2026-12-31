@@ -354,3 +354,262 @@ fn the_memory_storage_keeps_a_finished_runs_log() {
     assert!(runs[1].log.kept && runs[1].log.replayable && runs[1].log.entries == rec.log.len());
     assert_eq!(runs[0].log.entries, 0);
 }
+
+// ---- failures are kept, retried and reported ----
+
+use gloam_core::score::{RunRecord, ScoreEntry};
+use gloam_middle::save::{RunLog, RunSummary};
+use gloam_middle::storage::{MAX_PENDING, MAX_TRIES, StorageError, keep_effects};
+
+/// A storage that refuses a number of calls of each kind, or all of them.
+#[derive(Default)]
+struct Flaky {
+    inner: MemoryStorage,
+    fail_record: u32,
+    fail_runs: u32,
+    fail_save: u32,
+    fail_clear: u32,
+    always: bool,
+    record_calls: u32,
+}
+
+impl Flaky {
+    fn refuse(count: &mut u32, always: bool) -> Result<(), StorageError> {
+        if always || *count > 0 {
+            *count = count.saturating_sub(1);
+            return Err(StorageError("disk full".into()));
+        }
+        Ok(())
+    }
+}
+
+impl Storage for Flaky {
+    fn record(&mut self, r: &RunRecord) -> Result<i64, StorageError> {
+        self.record_calls += 1;
+        Flaky::refuse(&mut self.fail_record, self.always)?;
+        self.inner.record(r)
+    }
+    fn save_run(&mut self, s: &SavedRun) -> Result<(), StorageError> {
+        Flaky::refuse(&mut self.fail_save, self.always)?;
+        self.inner.save_run(s)
+    }
+    fn load_run(&self) -> Result<Option<SavedRun>, StorageError> {
+        self.inner.load_run()
+    }
+    fn clear_run(&mut self) -> Result<(), StorageError> {
+        Flaky::refuse(&mut self.fail_clear, self.always)?;
+        self.inner.clear_run()
+    }
+    fn best(&self, n: usize) -> Result<Vec<ScoreEntry>, StorageError> {
+        self.inner.best(n)
+    }
+    fn runs(&self) -> Result<Vec<RunSummary>, StorageError> {
+        if self.always || self.fail_runs > 0 {
+            return Err(StorageError("locked".into()));
+        }
+        self.inner.runs()
+    }
+    fn count(&self) -> Result<i64, StorageError> {
+        self.inner.count()
+    }
+    fn run_log(&self, id: i64) -> Result<Option<RunLog>, StorageError> {
+        self.inner.run_log(id)
+    }
+}
+
+fn record_effect(seed_text: &str) -> Effect {
+    Effect::Record(a_lost_run(seed_text, 1))
+}
+
+#[test]
+fn a_failed_record_is_kept_and_stored_on_the_next_call() {
+    let mut st = Flaky {
+        fail_record: 1,
+        ..Flaky::default()
+    };
+    let mut kept = Kept::default();
+    let first = keep_effects(&mut st, vec![record_effect("3JTR-5BWM")], &mut kept);
+    assert_eq!(first.error.as_deref(), Some("disk full"));
+    assert_eq!((kept.pending(), st.inner.count().unwrap()), (1, 0));
+    keep_effects(&mut st, vec![Effect::LoadHistory], &mut kept);
+    assert_eq!((kept.pending(), st.inner.count().unwrap()), (0, 1));
+}
+
+#[test]
+fn retried_records_come_before_new_ones_and_keep_their_order() {
+    let mut st = Flaky {
+        fail_record: 2,
+        ..Flaky::default()
+    };
+    let mut kept = Kept::default();
+    keep_effects(
+        &mut st,
+        vec![record_effect("3JTR-5BWM"), record_effect("9ZZZ-1111")],
+        &mut kept,
+    );
+    assert_eq!(kept.pending(), 2);
+    keep_effects(&mut st, vec![record_effect("AAAA-2222")], &mut kept);
+    let seeds: Vec<String> = st
+        .inner
+        .runs()
+        .unwrap()
+        .iter()
+        .map(|r| r.seed.clone())
+        .collect();
+    assert_eq!(seeds, ["AAAA-2222", "9ZZZ-1111", "3JTR-5BWM"]);
+}
+
+#[test]
+fn no_effects_means_no_retry() {
+    let mut st = Flaky {
+        fail_record: 1,
+        ..Flaky::default()
+    };
+    let mut kept = Kept::default();
+    keep_effects(&mut st, vec![record_effect("3JTR-5BWM")], &mut kept);
+    let calls = st.record_calls;
+    let done = keep_effects(&mut st, Vec::new(), &mut kept);
+    assert_eq!(st.record_calls, calls);
+    assert!(done.error.is_none() && done.history.is_none() && kept.pending() == 1);
+}
+
+#[test]
+fn the_pending_list_is_capped_and_the_overflow_is_said() {
+    let mut st = Flaky {
+        always: true,
+        ..Flaky::default()
+    };
+    let mut kept = Kept::default();
+    let effects = (0..MAX_PENDING + 5)
+        .map(|n| record_effect(&format!("3JTR-{n:04}")))
+        .collect();
+    let done = keep_effects(&mut st, effects, &mut kept);
+    assert_eq!(kept.pending(), MAX_PENDING);
+    let said = done.error.unwrap();
+    assert!(said.contains("oldest was dropped"), "{said}");
+}
+
+#[test]
+fn a_record_that_never_succeeds_is_given_up_after_max_tries() {
+    let mut st = Flaky {
+        fail_record: u32::MAX,
+        ..Flaky::default()
+    };
+    let mut kept = Kept::default();
+    let mut said = Vec::new();
+    for n in 0..MAX_TRIES {
+        let effect = if n == 0 {
+            record_effect("3JTR-5BWM")
+        } else {
+            Effect::LoadHistory
+        };
+        said.extend(keep_effects(&mut st, vec![effect], &mut kept).error);
+    }
+    assert_eq!(kept.pending(), 0);
+    assert!(said.iter().any(|e| e.contains("given up")), "{said:?}");
+}
+
+#[test]
+fn a_failed_history_read_gives_no_rows_and_an_error() {
+    let mut st = Flaky {
+        fail_runs: 1,
+        ..Flaky::default()
+    };
+    st.inner.record(&a_lost_run("3JTR-5BWM", 2)).unwrap();
+    let mut kept = Kept::default();
+    let done = keep_effects(&mut st, vec![Effect::LoadHistory], &mut kept);
+    assert!(done.history.is_none());
+    assert_eq!(done.error.as_deref(), Some("locked"));
+    st.fail_runs = 0;
+    let done = keep_effects(&mut st, vec![Effect::LoadHistory], &mut kept);
+    assert_eq!(done.history.map(|h| h.len()), Some(1));
+    assert!(done.error.is_none());
+}
+
+#[test]
+fn a_failed_clear_is_tried_again() {
+    let mut st = Flaky {
+        fail_clear: 1,
+        ..Flaky::default()
+    };
+    st.inner
+        .save_run(&SavedRun::new(on_the_map().run, 7))
+        .unwrap();
+    let mut kept = Kept::default();
+    keep_effects(&mut st, vec![Effect::ClearRun], &mut kept);
+    assert!(st.inner.load_run().unwrap().is_some());
+    keep_effects(&mut st, vec![Effect::LoadHistory], &mut kept);
+    assert!(st.inner.load_run().unwrap().is_none());
+}
+
+#[test]
+fn a_saved_run_stands_in_for_a_failed_clear() {
+    let mut st = Flaky {
+        fail_clear: 1,
+        ..Flaky::default()
+    };
+    let mut kept = Kept::default();
+    keep_effects(&mut st, vec![Effect::ClearRun], &mut kept);
+    let mut s = on_the_map();
+    s.queue_save();
+    keep_effects(&mut st, s.take_effects(), &mut kept);
+    // The clear was tried first, so the new save is what stays.
+    assert!(st.inner.load_run().unwrap().is_some());
+    keep_effects(&mut st, vec![Effect::LoadHistory], &mut kept);
+    assert!(
+        st.inner.load_run().unwrap().is_some(),
+        "no stale clear later"
+    );
+}
+
+#[test]
+fn a_failed_save_is_tried_again_and_the_same_error_is_said_once() {
+    let mut st = Flaky {
+        fail_save: 2,
+        ..Flaky::default()
+    };
+    let mut kept = Kept::default();
+    let mut s = on_the_map();
+    s.queue_save();
+    let a = keep_effects(&mut st, s.take_effects(), &mut kept);
+    s.queue_save();
+    let b = keep_effects(&mut st, s.take_effects(), &mut kept);
+    s.queue_save();
+    let c = keep_effects(&mut st, s.take_effects(), &mut kept);
+    assert_eq!(a.error.as_deref(), Some("disk full"));
+    assert!(b.error.is_none(), "the same text is not said twice");
+    assert!(c.error.is_none() && st.inner.load_run().unwrap().is_some());
+}
+
+#[test]
+fn a_clean_call_lets_an_error_be_said_again() {
+    let mut st = Flaky {
+        fail_record: 1,
+        ..Flaky::default()
+    };
+    let mut kept = Kept::default();
+    let a = keep_effects(&mut st, vec![record_effect("3JTR-5BWM")], &mut kept);
+    keep_effects(&mut st, vec![Effect::LoadHistory], &mut kept);
+    st.fail_record = 1;
+    let b = keep_effects(&mut st, vec![record_effect("9ZZZ-1111")], &mut kept);
+    assert!(a.error.is_some() && b.error.is_some());
+}
+
+#[test]
+fn a_clean_call_has_no_error() {
+    let mut st = Flaky::default();
+    let mut kept = Kept::default();
+    let done = keep_effects(
+        &mut st,
+        vec![record_effect("3JTR-5BWM"), Effect::LoadHistory],
+        &mut kept,
+    );
+    assert!(done.error.is_none() && done.history.map(|h| h.len()) == Some(1));
+}
+
+#[test]
+fn a_storage_error_is_a_one_line_notice() {
+    let mut s = on_the_map();
+    s.note_storage_error("disk full\nsecond line");
+    assert_eq!(s.notice.as_deref(), Some("Storage error: disk full"));
+}

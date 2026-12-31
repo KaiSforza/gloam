@@ -3,6 +3,7 @@
 
 use crate::save::{LogBrief, RunLog, RunSummary, SAVE_VERSION, SavedRun};
 use gloam_core::score::{RunRecord, ScoreEntry};
+use std::collections::VecDeque;
 
 /// Why something could not be kept or read.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -52,20 +53,51 @@ pub enum Effect {
     LoadHistory,
 }
 
-/// What was last written as the run in progress, so an unchanged one is not written again.
+/// How many finished runs that could not be kept are held for another try. Past this the
+/// oldest is let go (and said so), so a store that never works cannot grow memory.
+pub const MAX_PENDING: usize = 20;
+/// How many times a finished run is tried in all before it is given up.
+pub const MAX_TRIES: u8 = 10;
+
+/// What was last written as the run in progress, so an unchanged one is not written again,
+/// and what could not be kept yet.
 #[derive(Clone, Debug, Default)]
-pub struct Kept(Option<String>);
+pub struct Kept {
+    /// The run in progress as last written.
+    state: Option<String>,
+    /// Finished runs the store refused, oldest first, with how many tries each had.
+    pending: VecDeque<(RunRecord, u8)>,
+    /// The saved run could not be cleared: try again.
+    clear_pending: bool,
+    /// The error text last handed out, so the same one is not shown again and again.
+    reported: Option<String>,
+}
 
 impl Kept {
-    /// Forget it: the next save is written whatever it holds.
+    /// Forget what was written: the next save is written whatever it holds.
     pub fn forget(&mut self) {
-        self.0 = None;
+        self.state = None;
+    }
+
+    /// How many finished runs are still waiting to be kept.
+    pub fn pending(&self) -> usize {
+        self.pending.len()
     }
 }
 
+/// What came of [`keep_effects`].
+#[derive(Clone, Debug, Default)]
+pub struct Done {
+    /// The runs, when the history was asked for and could be read. `None` otherwise, so a
+    /// failed read leaves the history as it was.
+    pub history: Option<Vec<RunSummary>>,
+    /// The last thing that went wrong, unless it is the one reported before.
+    pub error: Option<String>,
+}
+
 /// Do `effects` in order against `storage`. The runs are returned when the history was
-/// asked for (none, if they cannot be read). A failure is never an interruption: it is
-/// ignored, and the next save tries again.
+/// asked for (none, if they cannot be read). A failure is never an interruption: the
+/// next save tries again.
 pub fn run_effects(storage: &mut dyn Storage, effects: Vec<Effect>) -> Option<Vec<RunSummary>> {
     run_effects_kept(storage, effects, &mut Kept::default())
 }
@@ -77,27 +109,103 @@ pub fn run_effects_kept(
     effects: Vec<Effect>,
     kept: &mut Kept,
 ) -> Option<Vec<RunSummary>> {
+    keep_effects(storage, effects, kept).history
+}
+
+/// Try a finished run; if the store refuses, hold it for later (within the limits).
+fn keep_record(
+    storage: &mut dyn Storage,
+    kept: &mut Kept,
+    record: RunRecord,
+    tries: u8,
+    error: &mut Option<String>,
+    dropped: &mut Option<String>,
+) {
+    let Err(e) = storage.record(&record) else {
+        return;
+    };
+    let tries = tries + 1;
+    if tries >= MAX_TRIES {
+        *dropped = Some(format!(
+            "a finished run was given up after {tries} tries: {e}"
+        ));
+        return;
+    }
+    *error = Some(e.to_string());
+    if kept.pending.len() >= MAX_PENDING {
+        kept.pending.pop_front();
+        *dropped = Some(format!(
+            "too many unsaved runs, the oldest was dropped: {e}"
+        ));
+    }
+    kept.pending.push_back((record, tries));
+}
+
+/// Do `effects` in order against `storage`, after trying again what failed before (the
+/// finished runs first, in the order they came, then the clearing of the saved run). With
+/// no effects nothing is tried, so a caller may call this every frame.
+pub fn keep_effects(storage: &mut dyn Storage, effects: Vec<Effect>, kept: &mut Kept) -> Done {
+    if effects.is_empty() {
+        return Done::default();
+    }
     let mut history = None;
+    let mut error: Option<String> = None;
+    // A run lost for good is worth more to say than a plain failure.
+    let mut dropped: Option<String> = None;
+    for (record, tries) in std::mem::take(&mut kept.pending) {
+        keep_record(storage, kept, record, tries, &mut error, &mut dropped);
+    }
+    if kept.clear_pending {
+        match storage.clear_run() {
+            Ok(()) => {
+                kept.clear_pending = false;
+                kept.state = None;
+            }
+            Err(e) => error = Some(e.to_string()),
+        }
+    }
     for effect in effects {
         match effect {
             Effect::Record(record) => {
-                let _ = storage.record(&record);
+                keep_record(storage, kept, record, 0, &mut error, &mut dropped)
             }
             Effect::SaveRun(saved) => {
                 let state = serde_json::to_string(&saved.run).ok();
-                if state != kept.0 && storage.save_run(&saved).is_ok() {
-                    kept.0 = state;
+                if state != kept.state {
+                    match storage.save_run(&saved) {
+                        Ok(()) => {
+                            kept.state = state;
+                            // A newer save stands in for the clearing.
+                            kept.clear_pending = false;
+                        }
+                        Err(e) => error = Some(e.to_string()),
+                    }
                 }
             }
-            Effect::ClearRun => {
-                if storage.clear_run().is_ok() {
-                    kept.0 = None;
+            Effect::ClearRun => match storage.clear_run() {
+                Ok(()) => {
+                    kept.state = None;
+                    kept.clear_pending = false;
                 }
-            }
-            Effect::LoadHistory => history = Some(storage.runs().unwrap_or_default()),
+                Err(e) => {
+                    kept.clear_pending = true;
+                    error = Some(e.to_string());
+                }
+            },
+            Effect::LoadHistory => match storage.runs() {
+                Ok(rows) => history = Some(rows),
+                Err(e) => error = Some(e.to_string()),
+            },
         }
     }
-    history
+    error = dropped.or(error);
+    // The same text is said once; a clean call lets it be said again.
+    if error.is_some() && error == kept.reported {
+        error = None;
+    } else {
+        kept.reported = error.clone();
+    }
+    Done { history, error }
 }
 
 /// A [`Storage`] that keeps everything in memory.

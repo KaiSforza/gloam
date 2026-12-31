@@ -40,7 +40,7 @@ pub fn open() -> Option<LocalStorage> {
     Some(JsonStorage::new(WebKv(storage)))
 }
 
-use gloam_middle::storage::{Effect, Kept, run_effects_kept};
+use gloam_middle::storage::{Done, Effect, Kept, keep_effects};
 use gloam_tui::app::App;
 
 /// What the page keeps between visits, and what was last written.
@@ -67,15 +67,21 @@ impl Saves {
     /// game: the next save tries again.
     pub fn flush(&mut self, app: &mut App) {
         let effects = app.session.take_effects();
-        let history = match self.storage.as_mut() {
-            Some(s) => run_effects_kept(s, effects, &mut self.kept),
-            None => effects
-                .iter()
-                .any(|e| matches!(e, Effect::LoadHistory))
-                .then(Vec::new),
+        let done = match self.storage.as_mut() {
+            Some(s) => keep_effects(s, effects, &mut self.kept),
+            None => Done {
+                history: effects
+                    .iter()
+                    .any(|e| matches!(e, Effect::LoadHistory))
+                    .then(Vec::new),
+                error: None,
+            },
         };
-        if let Some(rows) = history {
+        if let Some(rows) = done.history {
             app.set_history(rows);
+        }
+        if let Some(error) = done.error {
+            app.session.note_storage_error(&error);
         }
     }
 
