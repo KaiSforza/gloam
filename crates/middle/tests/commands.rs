@@ -279,6 +279,29 @@ fn quit_asks_to_close() {
 }
 
 #[test]
+fn quit_commands_do_nothing_when_the_game_cannot_be_quit() {
+    let mut s: S = Session::new(seed());
+    assert!(s.can_quit, "quitting is on by default");
+    s.can_quit = false;
+    assert!(s.apply(Command::Quit).is_empty());
+    assert!(!s.quit);
+    assert!(s.apply(Command::QuitGame).is_empty());
+    assert!(!s.quit);
+    s.quit_game();
+    assert!(!s.quit);
+}
+
+#[test]
+fn the_title_offers_no_quit_when_the_game_cannot_be_quit() {
+    let mut s: S = Session::new(seed());
+    let has_quit = |s: &S| s.entries().iter().any(|e| e.choice == Command::Quit);
+    assert!(has_quit(&s));
+    s.can_quit = false;
+    assert!(!has_quit(&s));
+    assert!(!s.entries().is_empty());
+}
+
+#[test]
 fn back_to_menu_leaves_the_run_saved_and_keeps_its_seed() {
     let mut s = on_the_map();
     assert_eq!(s.apply(Command::BackToMenu), vec![GameEvent::LeftRun]);
@@ -725,5 +748,16 @@ fn the_quit_question_names_the_seed_of_the_run_it_keeps() {
     let q = s.quit_dialog();
     assert!(q.question.ends_with('?'));
     assert!(q.saved.contains(&s.run.seed.to_string()), "{}", q.saved);
+    assert!(q.menu.starts_with("Menu"));
+    assert!(q.can_quit);
+}
+
+#[test]
+fn the_quit_question_without_quit_only_offers_the_menu() {
+    let mut s = on_the_map();
+    s.can_quit = false;
+    let q = s.quit_dialog();
+    assert!(!q.can_quit);
+    assert!(q.question.contains("menu") && !q.question.contains("Leave"));
     assert!(q.menu.starts_with("Menu"));
 }

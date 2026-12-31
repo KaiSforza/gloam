@@ -37,17 +37,25 @@ impl Session {
     /// The words of the question asked before leaving the game from inside a run.
     pub fn quit_dialog(&self) -> QuitDialog {
         QuitDialog {
-            question: "Leave Gloam?",
+            question: if self.can_quit {
+                "Leave Gloam?"
+            } else {
+                "Go to the main menu?"
+            },
             saved: format!(
                 "Your run is saved (seed {}); Continue resumes it.",
                 self.run.seed
             ),
             menu: "Menu leaves it saved and goes to the main menu.",
+            can_quit: self.can_quit,
         }
     }
 
     /// Leave the game: a win on the victory screen is kept however you leave.
     pub fn quit_game(&mut self) {
+        if !self.can_quit {
+            return;
+        }
         self.keep_a_win();
         self.quit = true;
     }
@@ -196,4 +204,6 @@ pub struct QuitDialog {
     pub saved: String,
     /// Says what going to the menu instead does.
     pub menu: &'static str,
+    /// The game can be quit: offer Quit game as well as Menu.
+    pub can_quit: bool,
 }

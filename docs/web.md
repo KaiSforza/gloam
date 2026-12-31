@@ -18,6 +18,9 @@ Nothing is saved yet: a game lasts as long as the page does. The terminal's save
 which does not build for a browser; the browser needs a store of its own (IndexedDB or
 `localStorage`) behind the same interface.
 
+A page cannot close itself, so the browser build has no Quit: `App::set_can_quit(false)` takes
+it off the title, the options and the leave dialog (which then offers only Menu or No).
+
 ## How it draws
 
 The grid is drawn on a canvas with WebGL2 (Ratzilla's `WebGl2Backend`, with the page's font as a

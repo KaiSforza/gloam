@@ -152,6 +152,8 @@ where
     io::Error: From<B::Error>,
 {
     let mut game = App::main_menu(Seed::random());
+    // A web page cannot close itself: there is no Quit, only the main menu.
+    game.set_can_quit(false);
     // The app starts with animation off (which is what tests want); the terminal's own main
     // turns it on, and so must this.
     game.set_anim_speed(AnimSpeed::Normal);

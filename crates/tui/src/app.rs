@@ -539,6 +539,12 @@ impl App {
 
     // ---- animation -----------------------------------------------------
 
+    /// Whether the game can be quit (a web page cannot close itself): when it cannot, no
+    /// screen offers Quit and `q` never leaves the game.
+    pub fn set_can_quit(&mut self, can: bool) {
+        self.session.can_quit = can;
+    }
+
     pub fn set_anim_speed(&mut self, speed: AnimSpeed) {
         self.anim.set_speed(speed);
         self.prev_frame = None;
@@ -1489,10 +1495,11 @@ impl App {
 
     /// How many rows the options show: the main menu has no run to leave.
     pub fn option_rows(&self) -> usize {
-        if self.session.mode == Mode::Run {
-            OPTION_ROWS
-        } else {
-            OPT_ABANDON
+        match (self.session.mode == Mode::Run, self.session.can_quit) {
+            (true, true) => OPTION_ROWS,
+            // Without Quit game the last row is Main menu.
+            (true, false) => OPT_QUIT,
+            (false, _) => OPT_ABANDON,
         }
     }
 
@@ -1539,6 +1546,7 @@ impl App {
                     .session
                     .apply(Command::StepSetting(gloam_middle::options::CONFIRM_CARDS));
             }
+            OPT_QUIT if !self.session.can_quit => {}
             OPT_ABANDON | OPT_QUIT => {
                 self.options = None;
                 self.ask_to_quit();
@@ -1625,6 +1633,7 @@ impl App {
 
     fn confirm(&mut self, sel: ConfirmSel) {
         match sel {
+            ConfirmSel::Yes if !self.session.can_quit => {}
             ConfirmSel::Yes => {
                 let _ = self.session.apply(Command::QuitGame);
             }
@@ -1635,18 +1644,23 @@ impl App {
 
     fn on_confirm_key(&mut self, code: KeyCode) {
         use ConfirmSel::*;
-        let order = [Yes, Menu, No];
+        let order: &[ConfirmSel] = if self.session.can_quit {
+            &[Yes, Menu, No]
+        } else {
+            &[Menu, No]
+        };
+        let last = order.len() - 1;
         let at = order
             .iter()
             .position(|s| *s == self.confirm_sel)
-            .unwrap_or(2);
+            .unwrap_or(last);
         match code {
             KeyCode::Char('y') | KeyCode::Char('Y') => self.confirm(Yes),
             KeyCode::Char('m') | KeyCode::Char('M') => self.confirm(Menu),
             KeyCode::Char('n') | KeyCode::Char('N') | KeyCode::Esc => self.confirm(No),
             KeyCode::Left | KeyCode::Char('h') => self.confirm_sel = order[at.saturating_sub(1)],
-            KeyCode::Right | KeyCode::Char('l') => self.confirm_sel = order[(at + 1).min(2)],
-            KeyCode::Tab => self.confirm_sel = order[(at + 1) % 3],
+            KeyCode::Right | KeyCode::Char('l') => self.confirm_sel = order[(at + 1).min(last)],
+            KeyCode::Tab => self.confirm_sel = order[(at + 1) % order.len()],
             KeyCode::Enter | KeyCode::Char(' ') => self.confirm(self.confirm_sel),
             _ => {}
         }

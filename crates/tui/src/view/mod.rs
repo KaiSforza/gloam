@@ -96,7 +96,7 @@ fn draw_screen(app: &mut App, f: &mut Frame) {
     app.hits.clear();
     let area = f.area();
     if area.width < MIN_WIDTH || area.height < MIN_HEIGHT {
-        draw_too_small(f, area);
+        draw_too_small(f, area, app.session.can_quit);
         if app.confirm_quit {
             draw_confirm(f, area, app);
         }
@@ -194,7 +194,14 @@ fn draw_confirm(f: &mut Frame, area: Rect, app: &mut App) {
     let block = Block::bordered()
         .border_type(BorderType::Double)
         .border_style(bold(theme::SELECT))
-        .title(Line::styled(" Quit? ", bold(theme::TEXT)));
+        .title(Line::styled(
+            if app.session.can_quit {
+                " Quit? "
+            } else {
+                " Menu? "
+            },
+            bold(theme::TEXT),
+        ));
     let inner = block.inner(r);
     f.render_widget(block, r);
     let q = app.session.quit_dialog();
@@ -210,17 +217,18 @@ fn draw_confirm(f: &mut Frame, area: Rect, app: &mut App) {
     );
 
     let (bw, bh, gap) = (16u16, 3u16, 3u16);
-    let total = bw * 3 + gap * 2;
-    let x0 = inner.x + inner.width.saturating_sub(total) / 2;
-    let y = inner.bottom().saturating_sub(bh + 1).max(inner.y);
-    for (i, (label, hit, sel)) in [
-        ("Yes (y)", Hit::ConfirmYes, ConfirmSel::Yes),
+    // Without Quit (a web page cannot close itself) there is only the menu, or stay.
+    let mut buttons = vec![
         ("Menu (m)", Hit::ConfirmMenu, ConfirmSel::Menu),
         ("No (n)", Hit::ConfirmNo, ConfirmSel::No),
-    ]
-    .into_iter()
-    .enumerate()
-    {
+    ];
+    if q.can_quit {
+        buttons.insert(0, ("Yes (y)", Hit::ConfirmYes, ConfirmSel::Yes));
+    }
+    let total = bw * buttons.len() as u16 + gap * (buttons.len() as u16 - 1);
+    let x0 = inner.x + inner.width.saturating_sub(total) / 2;
+    let y = inner.bottom().saturating_sub(bh + 1).max(inner.y);
+    for (i, (label, hit, sel)) in buttons.into_iter().enumerate() {
         let selected = sel == app.confirm_sel;
         let rect = Rect::new(x0 + i as u16 * (bw + gap), y, bw, bh);
         let style = if selected {
@@ -244,14 +252,21 @@ fn draw_confirm(f: &mut Frame, area: Rect, app: &mut App) {
     }
 }
 
-fn draw_too_small(f: &mut Frame, area: Rect) {
+fn draw_too_small(f: &mut Frame, area: Rect, can_quit: bool) {
     let text = vec![
         Line::styled("Terminal too small", bold(theme::BAD)),
         Line::raw(format!(
             "Need {MIN_WIDTH}x{MIN_HEIGHT}, have {}x{}.",
             area.width, area.height
         )),
-        Line::styled("Resize the window, or press q to quit.", fg(theme::DIM)),
+        Line::styled(
+            if can_quit {
+                "Resize the window, or press q to quit."
+            } else {
+                "Resize the window."
+            },
+            fg(theme::DIM),
+        ),
     ];
     let r = centered(area, 44, 3);
     f.render_widget(Clear, r);
@@ -660,7 +675,7 @@ fn draw_options(f: &mut Frame, area: Rect, app: &mut App) {
     let shown = app.option_rows();
     // In a fight the menu also lists the keys, which are no longer written on the screen.
     let keys = if app.session.combat.is_some() {
-        combat::key_lines()
+        combat::key_lines(app.session.can_quit)
     } else {
         Vec::new()
     };
@@ -678,7 +693,7 @@ fn draw_options(f: &mut Frame, area: Rect, app: &mut App) {
             format!(
                 " {} {} ",
                 icons::GEAR,
-                if shown == OPTION_ROWS {
+                if app.session.mode == Mode::Run {
                     "Options"
                 } else {
                     "Settings"

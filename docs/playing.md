@@ -218,7 +218,8 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
   Esc and a right click do, for screens that have neither.
 
 Quitting always asks first. The dialog starts on No, so a stray Enter is safe. A second
-Ctrl-C while it is open quits straight away.
+Ctrl-C while it is open quits straight away. The browser build has no Quit: `q` there opens
+the same dialog with only Menu and No.
 
 ## Combat details
 

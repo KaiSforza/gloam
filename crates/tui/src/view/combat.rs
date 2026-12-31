@@ -817,7 +817,7 @@ fn draw_offers(f: &mut Frame, stage: Rect, ui: &CombatSession, hits: &mut Vec<Hi
 }
 
 /// The keys of a fight, one line each, for the settings menu.
-pub(super) fn key_lines() -> Vec<(&'static str, &'static str)> {
+pub(super) fn key_lines(can_quit: bool) -> Vec<(&'static str, &'static str)> {
     vec![
         ("←/→  1-9", "select a card"),
         ("Enter", "play it, or aim it"),
@@ -828,7 +828,7 @@ pub(super) fn key_lines() -> Vec<(&'static str, &'static str)> {
         ("m", "the map"),
         ("p", "the piles"),
         ("o  ?", "this menu"),
-        ("q", "quit"),
+        ("q", if can_quit { "quit" } else { "the main menu" }),
     ]
 }
 

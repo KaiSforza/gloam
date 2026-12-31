@@ -158,6 +158,9 @@ pub struct Session {
     /// Asking whether to throw away the saved run for a new one (main menu).
     pub confirm_new: bool,
     pub quit: bool,
+    /// Whether the game can be quit at all. A web page cannot close itself, so the browser
+    /// build turns this off: no screen offers Quit, and the quit commands do nothing.
+    pub can_quit: bool,
     /// The run saved by an earlier session, offered by the main menu
     /// (loaded by the caller).
     pub resume: Option<SavedRun>,
@@ -212,6 +215,7 @@ impl Session {
             notice: None,
             confirm_new: false,
             quit: false,
+            can_quit: true,
             resume: None,
             scores: Vec::new(),
             unsaved: Vec::new(),

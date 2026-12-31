@@ -15,6 +15,7 @@ impl Session {
     /// command's (or the settings', which a screen keeps): nothing was done.
     pub(super) fn apply_menu(&mut self, cmd: Command) -> Option<Vec<GameEvent>> {
         match cmd {
+            Command::Quit | Command::QuitGame if !self.can_quit => Some(Vec::new()),
             Command::Quit => {
                 self.quit = true;
                 Some(Vec::new())

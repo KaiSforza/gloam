@@ -294,14 +294,17 @@ impl Session {
                 );
                 v
             }
-            Screen::GameOver => vec![
-                Entry::new(
-                    Command::BackToMenu,
-                    "Main menu",
-                    "Start another run, or browse the library.",
-                ),
-                Entry::new(Command::Quit, "Quit", "Leave the game."),
-            ],
+            Screen::GameOver => vec![Entry::new(
+                Command::BackToMenu,
+                "Main menu",
+                "Start another run, or browse the library.",
+            )]
+            .into_iter()
+            .chain(
+                self.can_quit
+                    .then(|| Entry::new(Command::Quit, "Quit", "Leave the game.")),
+            )
+            .collect(),
             Screen::Title => {
                 let mut v = Vec::new();
                 if let Some(saved) = &self.resume {
@@ -358,8 +361,10 @@ impl Session {
                         "Settings",
                         "How much things move, and how long explanations take to appear.",
                     ),
-                    Entry::new(Command::Quit, "Quit", "Leave the game."),
                 ]);
+                if self.can_quit {
+                    v.push(Entry::new(Command::Quit, "Quit", "Leave the game."));
+                }
                 v
             }
             Screen::NewRun | Screen::Library | Screen::History | Screen::Combat | Screen::Map => {

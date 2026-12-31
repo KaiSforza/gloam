@@ -733,6 +733,87 @@ fn q_asks_before_quitting() {
     );
 }
 
+// ---- a build that cannot quit (the browser) ----
+
+fn no_quit_menu_app() -> App {
+    let mut app = menu_app();
+    app.set_can_quit(false);
+    app
+}
+
+#[test]
+fn without_quit_the_title_offers_none_and_q_does_nothing() {
+    let mut app = no_quit_menu_app();
+    let text = render(&mut app);
+    assert!(text.contains("Settings"), "{text}");
+    assert!(!text.contains("Quit") && !text.contains("quit"), "{text}");
+    ch(&mut app, 'q');
+    ctrl_c(&mut app);
+    assert!(!app.session.quit);
+    // The Quit row is gone, so no choice index quits.
+    for i in 0..8 {
+        let mut app = no_quit_menu_app();
+        render(&mut app);
+        if app.hits.iter().any(|h| h.hit == Hit::Choice(i)) {
+            click_hit(&mut app, Hit::Choice(i));
+        }
+        assert!(!app.session.quit, "choice {i}");
+    }
+}
+
+#[test]
+fn without_quit_a_run_has_only_the_menu_in_the_dialog_options_and_hints() {
+    let mut app = App::new(seed());
+    app.set_can_quit(false);
+    into_fight(&mut app);
+    // q opens the same dialog, with only the menu and stay.
+    ch(&mut app, 'q');
+    assert!(app.confirm_quit && !app.session.quit);
+    let text = render(&mut app);
+    assert!(
+        text.contains("Menu (m)") && text.contains("No (n)"),
+        "{text}"
+    );
+    assert!(
+        !text.contains("Yes (y)") && !text.contains("Leave Gloam"),
+        "{text}"
+    );
+    ch(&mut app, 'y');
+    assert!(app.confirm_quit && !app.session.quit, "y is nothing");
+    key(&mut app, KeyCode::Tab);
+    assert_eq!(app.confirm_sel, ConfirmSel::Menu, "two buttons to cycle");
+    key(&mut app, KeyCode::Tab);
+    assert_eq!(app.confirm_sel, ConfirmSel::No);
+    key(&mut app, KeyCode::Esc);
+    assert!(!app.confirm_quit);
+    // The options menu ends at Main menu, and q there asks the same.
+    ch(&mut app, 'o');
+    let text = render(&mut app);
+    assert!(text.contains("Main menu"), "{text}");
+    assert!(!text.contains("Quit") && !text.contains("quit"), "{text}");
+    for _ in 0..8 {
+        key(&mut app, KeyCode::Down);
+    }
+    key(&mut app, KeyCode::Enter);
+    assert!(app.confirm_quit && app.confirm_sel == ConfirmSel::Menu);
+    assert!(!app.session.quit);
+    // Menu goes to the main menu.
+    ch(&mut app, 'm');
+    assert!(app.session.mode == Mode::Menu && !app.session.quit);
+}
+
+#[test]
+fn with_quit_the_dialog_options_and_hints_are_unchanged() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    ch(&mut app, 'o');
+    let text = render(&mut app);
+    assert!(
+        text.contains("Quit game") && text.contains("quit"),
+        "{text}"
+    );
+}
+
 #[test]
 fn y_confirms_the_quit() {
     let mut app = App::new(seed());

@@ -381,6 +381,7 @@ pub fn path_to(run: &Run, target: usize) -> Vec<usize> {
 }
 
 fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
+    let can_quit = app.session.can_quit;
     let run = &app.session.run;
     let available = run.available_nodes();
     let mut lines: Vec<Line<'static>> = vec![
@@ -411,7 +412,11 @@ fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
     }
     lines.push(Line::raw(""));
     lines.push(Line::styled(
-        "←/→ choose   Enter go   d deck   q quit",
+        if can_quit {
+            "←/→ choose   Enter go   d deck   q quit"
+        } else {
+            "←/→ choose   Enter go   d deck   q menu"
+        },
         fg(theme::DIM),
     ));
 

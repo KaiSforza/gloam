@@ -73,7 +73,11 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
 
     f.render_widget(
         Paragraph::new(Line::styled(
-            "↑/↓ choose   Enter select   q quit",
+            if app.session.can_quit {
+                "↑/↓ choose   Enter select   q quit"
+            } else {
+                "↑/↓ choose   Enter select"
+            },
             fg(theme::DIM),
         ))
         .alignment(Alignment::Center),
