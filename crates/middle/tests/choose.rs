@@ -186,12 +186,70 @@ fn going_back_with_a_preview_only_clears_it() {
 }
 
 #[test]
-fn a_removal_pick_has_no_preview_step() {
+fn the_first_choice_of_a_removal_only_selects_it_and_confirm_removes_it() {
+    let mut s = in_the_shop(200);
+    s.apply(Command::ShopRemoval);
+    let (deck, gold) = (s.run.deck.len(), s.run.gold);
+    let before = s.entries().len();
+    assert_eq!(s.choose(0), Ok(vec![GameEvent::PreviewShown(0)]));
+    assert_eq!(
+        (s.removal_selected(), s.run.deck.len(), s.run.gold),
+        (Some(0), deck, gold)
+    );
+    let prompt = s.removal_prompt().unwrap();
+    assert!(prompt.starts_with("Remove ") && prompt.ends_with('?') && prompt.is_ascii());
+    // A Confirm entry appears before Back.
+    let entries = s.entries();
+    assert_eq!(entries.len(), before + 1);
+    let confirm = &entries[deck];
+    assert_eq!(
+        (confirm.title.as_str(), confirm.choice),
+        ("Confirm", Command::Pick(0))
+    );
+    assert_eq!(entries[deck + 1].choice, Command::BackFromPick);
+    let events = s.choose(deck).unwrap();
+    assert_eq!(events[0], GameEvent::Picked);
+    assert_eq!(s.run.deck.len(), deck - 1);
+    assert!(s.run.gold < gold, "the shop is paid at Confirm");
+    assert_eq!((s.picking, s.pick_preview), (None, None));
+}
+
+#[test]
+fn choosing_the_selected_card_again_confirms_and_another_card_moves_the_selection() {
     let mut s = in_the_shop(200);
     s.apply(Command::ShopRemoval);
     let deck = s.run.deck.len();
-    assert_eq!(s.choose(0), Ok(vec![GameEvent::Picked]));
+    s.choose(0).unwrap();
+    assert_eq!(s.choose(1), Ok(vec![GameEvent::PreviewShown(1)]));
+    assert_eq!((s.removal_selected(), s.run.deck.len()), (Some(1), deck));
+    assert_eq!(s.choose(1).unwrap()[0], GameEvent::Picked);
     assert_eq!(s.run.deck.len(), deck - 1);
+}
+
+#[test]
+fn backing_out_of_a_removal_deselects_then_leaves_with_the_deck_and_gold_intact() {
+    let mut s = in_the_shop(200);
+    s.apply(Command::ShopRemoval);
+    let (deck, gold) = (s.run.deck.len(), s.run.gold);
+    s.choose(2).unwrap();
+    let back = s.entries().len() - 1;
+    assert_eq!(s.choose(back), Ok(vec![GameEvent::PreviewCleared(2)]));
+    assert_eq!(s.removal_selected(), None);
+    assert_eq!(s.choose(s.entries().len() - 1), Ok(Vec::new()));
+    assert_eq!(
+        (s.picking, s.run.deck.len(), s.run.gold),
+        (None, deck, gold)
+    );
+}
+
+#[test]
+fn a_text_driver_removes_a_card_with_one_numbered_choice() {
+    let mut s = in_the_shop(200);
+    s.apply(Command::ShopRemoval);
+    let deck = s.run.deck.len();
+    let events = s.choose_numbered(1);
+    assert_eq!(events[0], GameEvent::Picked);
+    assert_eq!((s.run.deck.len(), s.picking), (deck - 1, None));
 }
 
 // ---- LeaveFight ----

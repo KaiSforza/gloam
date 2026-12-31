@@ -1671,7 +1671,7 @@ impl App {
     fn on_pick_key(&mut self, code: KeyCode) {
         let len = self.session.entries().len();
         let back = len.saturating_sub(1);
-        if let Some(i) = self.session.pick_preview {
+        if let Some(i) = self.session.upgrade_preview() {
             match code {
                 KeyCode::Left | KeyCode::Char('h') => self.cursor = i,
                 KeyCode::Right | KeyCode::Char('l') => self.cursor = back,
@@ -2088,7 +2088,7 @@ impl App {
                 self.move_cursor(delta, len);
             }
             _ if self.session.picking.is_some() => {
-                if self.session.pick_preview.is_none() {
+                if self.session.upgrade_preview().is_none() {
                     let len = self.session.entries().len();
                     self.move_cursor(delta * LIB_COLS as i32, len);
                 }
@@ -2201,6 +2201,8 @@ impl App {
             | Hit::CharBegin
             | Hit::CharBack
             | Hit::LibBack => {}
+            // The card marked for removal stays marked: only Confirm removes it.
+            Hit::Choice(i) if self.session.removal_selected() == Some(i) => self.cursor = i,
             Hit::Choice(i) => {
                 self.cursor = i;
                 self.activate_cursor();

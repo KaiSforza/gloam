@@ -104,6 +104,10 @@ impl Backend for TuiBackend {
                 } else {
                     self.app.cursor = n - 1;
                     self.key(KeyCode::Enter);
+                    // A card to remove is marked first; a text driver does it in one go.
+                    if self.app.session.removal_selected().is_some() {
+                        self.key(KeyCode::Enter);
+                    }
                 }
             }
             Action::PickHand(n) => self.select_and_press_enter(n),

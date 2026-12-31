@@ -69,6 +69,10 @@ impl Session {
                 })
                 .map(|e| e.icon(IconKind::Deck))
                 .collect();
+            // A card picked for removal waits for Confirm.
+            if let (Some(i), Some(prompt)) = (self.removal_selected(), self.removal_prompt()) {
+                v.push(Entry::new(Command::Pick(i), "Confirm", prompt).color(Tone::Good));
+            }
             // The Locket's pick can't be put off: no Back.
             if self.picking != Some(Pick::Innate) {
                 v.push(Entry::new(

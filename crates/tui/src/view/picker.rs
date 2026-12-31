@@ -33,9 +33,13 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     f.render_widget(block, area);
 
     let deck: Vec<CardRef> = app.session.run.deck.clone();
-    // The entry after the cards is "Back".
-    let back = deck.len();
-    if let Some(i) = app.session.pick_preview
+    // The entry after the cards is "Back" (after Confirm, once a card is marked for removal).
+    let back = if pick == Pick::Innate {
+        deck.len()
+    } else {
+        app.session.entries().len().saturating_sub(1)
+    };
+    if let Some(i) = app.session.upgrade_preview()
         && let Some(&card) = deck.get(i)
     {
         draw_preview(f, inner, app, i, back, card);
@@ -52,20 +56,39 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         (_, Some(PickKind::Transform)) => "Choose a card to turn into a random one.",
         _ => "Choose a card to remove from your deck for good.",
     };
+    let marked = app.session.removal_selected();
+    let second = if let Some(prompt) = app.session.removal_prompt() {
+        Line::styled(prompt, bold(theme::BAD))
+    } else {
+        Line::styled(
+            if pick == Pick::Innate {
+                "Arrows or the mouse move, Enter picks."
+            } else if kind == Some(PickKind::Remove) {
+                "Click or Enter marks a card, then Confirm removes it. Esc goes back."
+            } else {
+                "Arrows or the mouse move, Enter picks, Esc goes back."
+            },
+            fg(theme::DIM),
+        )
+    };
     f.render_widget(
-        Paragraph::new(vec![
-            Line::styled(hint, fg(theme::TEXT)),
-            Line::styled(
-                if pick == Pick::Innate {
-                    "Arrows or the mouse move, Enter picks."
-                } else {
-                    "Arrows or the mouse move, Enter picks, Esc goes back."
-                },
-                fg(theme::DIM),
-            ),
-        ]),
-        Rect::new(inner.x + 2, inner.y + 1, inner.width.saturating_sub(20), 2),
+        Paragraph::new(vec![Line::styled(hint, fg(theme::TEXT)), second]),
+        Rect::new(inner.x + 2, inner.y + 1, inner.width.saturating_sub(40), 2),
     );
+    // Confirm sits left of Back, once a card is marked.
+    if marked.is_some() {
+        let confirm = Rect::new(
+            inner.right().saturating_sub(BUTTON_W * 2 + 3),
+            inner.y,
+            BUTTON_W,
+            3,
+        );
+        button(f, confirm, "Confirm", app.cursor == deck.len());
+        app.hits.push(HitRegion {
+            rect: confirm,
+            hit: Hit::Choice(deck.len()),
+        });
+    }
     let back_rect = Rect::new(
         inner.right().saturating_sub(BUTTON_W + 1),
         inner.y,
@@ -117,6 +140,17 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     );
     if let Some(&card) = deck.get(cursor) {
         grid::draw_panel(f, content, card);
+    }
+    // The card marked for removal wears a red frame wherever the cursor is.
+    if let Some(i) = marked
+        && let Some(r) = app.hits.iter().rev().find(|h| h.hit == Hit::Choice(i))
+    {
+        f.render_widget(
+            Block::bordered()
+                .border_type(BorderType::Thick)
+                .border_style(bold(theme::BAD)),
+            r.rect,
+        );
     }
 }
 

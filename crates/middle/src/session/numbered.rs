@@ -474,7 +474,16 @@ impl Session {
         {
             return self.apply(Command::Combat(CombatCommand::ChooseOffered(index)));
         }
-        self.choose(index).unwrap_or_default()
+        let events = self.choose(index).unwrap_or_default();
+        // A text driver picks a card to remove in one action: select, then confirm.
+        if self.removal_selected().is_some()
+            && events
+                .iter()
+                .any(|e| matches!(e, GameEvent::PreviewShown(_)))
+        {
+            return self.choose(index).unwrap_or_default();
+        }
+        events
     }
 
     /// Pick hand card `n` while the game asks for a card.

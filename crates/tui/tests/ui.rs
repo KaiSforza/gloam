@@ -6009,6 +6009,89 @@ fn looking_at_card_removal_shows_its_price_and_what_comes_next() {
     assert!(!text.contains("You have"), "{text}");
 }
 
+/// The shop's removal picker, open and drawn.
+fn at_the_removal_picker() -> App {
+    use gloam_middle::command::Command;
+    let mut app = at_a_shop();
+    app.cursor = entry_index(&app, Command::ShopRemoval);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(
+        app.session.picking,
+        Some(gloam_middle::session::Pick::ShopRemoval)
+    );
+    render(&mut app);
+    app
+}
+
+#[test]
+fn clicking_a_card_to_remove_only_selects_it_and_confirm_removes_it() {
+    let mut app = at_the_removal_picker();
+    let (deck, gold) = (app.session.run.deck.len(), app.session.run.gold);
+    let before = app.hits.len();
+    assert!(app.session.removal_selected().is_none());
+    assert!(
+        !app.session.entries().iter().any(|e| e.title == "Confirm"),
+        "no Confirm before a card is marked"
+    );
+    assert!(before > 0);
+    click_hit(&mut app, Hit::Choice(1));
+    assert_eq!(app.session.removal_selected(), Some(1));
+    assert_eq!(
+        (app.session.run.deck.len(), app.session.run.gold),
+        (deck, gold)
+    );
+    let text = render(&mut app);
+    assert!(
+        text.contains("Confirm") && text.contains("Remove "),
+        "{text}"
+    );
+    // Clicking the marked card again does not remove it.
+    click_hit(&mut app, Hit::Choice(1));
+    assert_eq!(app.session.removal_selected(), Some(1));
+    assert_eq!(app.session.run.deck.len(), deck);
+    // The Confirm button is a click target, and removes it for the price.
+    render(&mut app);
+    click_hit(&mut app, Hit::Choice(deck));
+    assert_eq!(app.session.run.deck.len(), deck - 1);
+    assert_eq!(app.session.run.gold, gold - 75);
+    assert!(app.session.picking.is_none());
+}
+
+#[test]
+fn clicking_another_card_moves_the_removal_selection() {
+    let mut app = at_the_removal_picker();
+    let deck = app.session.run.deck.len();
+    click_hit(&mut app, Hit::Choice(1));
+    render(&mut app);
+    click_hit(&mut app, Hit::Choice(3));
+    assert_eq!(app.session.removal_selected(), Some(3));
+    assert_eq!(app.session.run.deck.len(), deck);
+}
+
+#[test]
+fn enter_confirms_a_marked_card_and_cancel_leaves_the_deck_alone() {
+    let mut app = at_the_removal_picker();
+    let (deck, gold) = (app.session.run.deck.len(), app.session.run.gold);
+    key(&mut app, KeyCode::Enter); // marks the first card
+    assert_eq!(app.session.removal_selected(), Some(0));
+    key(&mut app, KeyCode::Esc); // unmarks
+    assert_eq!(app.session.removal_selected(), None);
+    assert!(app.session.picking.is_some());
+    key(&mut app, KeyCode::Esc); // leaves
+    assert!(app.session.picking.is_none());
+    assert_eq!(
+        (app.session.run.deck.len(), app.session.run.gold),
+        (deck, gold)
+    );
+    // Again: Enter, Enter removes.
+    app.cursor = entry_index(&app, gloam_middle::command::Command::ShopRemoval);
+    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.session.run.deck.len(), deck - 1);
+    assert_eq!(app.session.run.gold, gold - 75);
+}
+
 #[test]
 fn looking_at_a_relic_shows_what_it_does_and_what_you_lack() {
     use gloam_middle::command::Command;
@@ -6686,7 +6769,9 @@ fn backing_out_of_the_card_choice_costs_nothing() {
     // And doing it takes the card out for the price.
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Enter);
-    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Enter); // marks the card
+    assert_eq!((app.session.run.gold, app.session.run.deck.len()), (99, 12));
+    key(&mut app, KeyCode::Enter); // confirms
     assert_eq!((app.session.run.gold, app.session.run.deck.len()), (49, 11));
 }
 
@@ -8153,6 +8238,8 @@ fn the_quick_shop_shows_its_offers_and_takes_three() {
     assert!(app.session.picking.is_none());
     assert_eq!(app.session.run.deck.len(), deck);
     choose(&mut app, Command::TakeOffer(4));
+    choose(&mut app, Command::Pick(0));
+    assert_eq!(app.session.run.deck.len(), deck, "only marked so far");
     choose(&mut app, Command::Pick(0));
     assert_eq!(app.session.run.deck.len(), deck - 1);
     assert_eq!(app.session.screen(), Screen::QuickShop);

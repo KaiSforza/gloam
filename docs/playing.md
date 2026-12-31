@@ -155,7 +155,10 @@ see. The piles have no filters. (The library has its own filter column, above.)
 
 Choosing a card from your deck (to upgrade or remove) is the same grid. For an upgrade,
 Enter on a card shows it centered beside what it becomes, with an arrow between them and
-each card's explanation outside; Enter again upgrades, Esc goes back to the grid.
+each card's explanation outside; Enter again upgrades, Esc goes back to the grid. To remove
+a card, a click or Enter only marks it (red frame, "Remove <card>?"); the Confirm button, or
+Enter on the marked card, removes it. Another click moves the mark, and Esc or Back unmarks
+it, then leaves.
 
 ## Layout and hovers
 

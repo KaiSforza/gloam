@@ -10,7 +10,9 @@ use gloam_core::event_room::PickKind;
 impl Session {
     /// Take entry `index` (0 first) of [`Session::entries`]. A disabled entry is refused
     /// with a notice (and the notice is the error). On an upgrade pick the first choice of a
-    /// card only previews it ([`GameEvent::PreviewShown`]); the second applies the pick.
+    /// card only previews it ([`GameEvent::PreviewShown`]); the second applies the pick. A
+    /// removal works the same way: the first choice selects the card ([`Session::removal_selected`]),
+    /// and choosing it again, or the Confirm entry, removes it.
     /// Going back with a preview showing only clears it ([`GameEvent::PreviewCleared`]).
     /// Otherwise the entry's command is done like [`Session::apply`] does it.
     pub fn choose(&mut self, index: usize) -> Result<Vec<GameEvent>, String> {
@@ -27,10 +29,11 @@ impl Session {
             self.notice = Some(text.to_string());
             return Err(text.to_string());
         }
-        if self.pick_kind() == Some(PickKind::Upgrade) {
+        // An upgrade or a removal takes two steps, so a stray click can't do it.
+        if matches!(self.pick_kind(), Some(PickKind::Upgrade | PickKind::Remove)) {
             match entry.choice {
-                // The first choice shows the card and what it becomes; the second one
-                // upgrades it.
+                // The first choice shows the card (and what it becomes) or marks it for
+                // removal; the second one, on the same card or on Confirm, does it.
                 Command::Pick(i) if self.pick_preview != Some(i) => {
                     self.pick_preview = Some(i);
                     return Ok(vec![GameEvent::PreviewShown(i)]);

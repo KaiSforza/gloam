@@ -6,9 +6,27 @@ use super::{Pick, Session};
 use crate::command::Command;
 use crate::event::GameEvent;
 use crate::text::run_error_text;
+use gloam_core::event_room::PickKind;
 use gloam_core::run::RunError;
 
 impl Session {
+    /// The card of the deck picked to be removed and waiting for Confirm, if there is one.
+    pub fn removal_selected(&self) -> Option<usize> {
+        self.pick_preview
+            .filter(|_| self.pick_kind() == Some(PickKind::Remove))
+    }
+
+    /// The card of the deck being previewed for an upgrade, if there is one.
+    pub fn upgrade_preview(&self) -> Option<usize> {
+        self.pick_preview
+            .filter(|_| self.pick_kind() == Some(PickKind::Upgrade))
+    }
+
+    /// The question asked of a card picked for removal ("Remove Cut?").
+    pub fn removal_prompt(&self) -> Option<String> {
+        let card = self.run.deck.get(self.removal_selected()?)?;
+        Some(format!("Remove {}?", card.def().display_name()))
+    }
     /// Do `cmd` if it opens, makes or leaves a deck pick. `None` when it is some other
     /// command's.
     pub(super) fn apply_pick(&mut self, cmd: Command) -> Option<Vec<GameEvent>> {
