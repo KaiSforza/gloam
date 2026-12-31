@@ -101,9 +101,16 @@ pub fn look(who: Ancient) -> Look {
                     color: Color::Rgb(196, 122, 70),
                     line: Color::Rgb(118, 66, 48),
                 },
-                // The pole, old wood.
+                // The sleeve that reaches out to the pole (it is the robe's colour all the way
+                // across, and the pole, drawn next, is in front of it).
                 Part {
-                    area: Box4(76, 80, 9, 29),
+                    area: Box4(69, 89, 14, 16),
+                    color: Color::Rgb(196, 122, 70),
+                    line: Color::Rgb(118, 66, 48),
+                },
+                // The pole, old wood: three cells wide.
+                Part {
+                    area: Box4(77, 79, 9, 29),
                     color: Color::Rgb(150, 104, 64),
                     line: Color::Rgb(150, 104, 64),
                 },
@@ -174,31 +181,64 @@ pub fn look(who: Ancient) -> Look {
                     color: Color::Rgb(196, 200, 214),
                     line: Color::Rgb(214, 206, 180),
                 },
-                // The halberd's blade, bright silver.
+                // The halberd's blade, bright silver, and its shaft in one dark wood: above
+                // the fist, and below it where it runs down in front of the cloak.
+                Part {
+                    area: Box4(79, 80, 7, 9),
+                    color: Color::Rgb(168, 140, 104),
+                    line: Color::Rgb(168, 140, 104),
+                },
+                Part {
+                    area: Box4(79, 80, 14, 29),
+                    color: Color::Rgb(168, 140, 104),
+                    line: Color::Rgb(168, 140, 104),
+                },
                 Part {
                     area: Box4(75, 84, 0, 6),
                     color: Color::Rgb(232, 238, 250),
                     line: Color::Rgb(232, 238, 250),
                 },
-                // Fences, rust.
+                // Fences, rust: seven posts each, to the bottom row (a gravestone stands in
+                // that row too, between two posts, so the stones below are cut to fit).
                 Part {
-                    area: Box4(0, 19, 19, 25),
+                    area: Box4(3, 15, 19, 25),
                     color: Color::Rgb(150, 100, 80),
                     line: Color::Rgb(150, 100, 80),
                 },
                 Part {
-                    area: Box4(98, 115, 19, 25),
+                    area: Box4(100, 112, 19, 25),
                     color: Color::Rgb(150, 100, 80),
                     line: Color::Rgb(150, 100, 80),
                 },
-                // Gravestones, damp stone.
+                // Gravestones, damp stone: the top of each (a row of the fence's height),
+                // then the rest.
                 Part {
-                    area: Box4(6, 27, 25, 29),
+                    area: Box4(10, 13, 25, 25),
                     color: Color::Rgb(128, 148, 140),
                     line: Color::Rgb(160, 180, 170),
                 },
                 Part {
-                    area: Box4(98, 112, 25, 29),
+                    area: Box4(8, 15, 26, 29),
+                    color: Color::Rgb(128, 148, 140),
+                    line: Color::Rgb(160, 180, 170),
+                },
+                Part {
+                    area: Box4(22, 25, 26, 26),
+                    color: Color::Rgb(128, 148, 140),
+                    line: Color::Rgb(160, 180, 170),
+                },
+                Part {
+                    area: Box4(21, 26, 27, 29),
+                    color: Color::Rgb(128, 148, 140),
+                    line: Color::Rgb(160, 180, 170),
+                },
+                Part {
+                    area: Box4(102, 105, 25, 25),
+                    color: Color::Rgb(128, 148, 140),
+                    line: Color::Rgb(160, 180, 170),
+                },
+                Part {
+                    area: Box4(100, 107, 26, 29),
                     color: Color::Rgb(128, 148, 140),
                     line: Color::Rgb(160, 180, 170),
                 },
@@ -244,21 +284,40 @@ pub fn look(who: Ancient) -> Look {
                     color: Color::Rgb(172, 142, 202),
                     line: Color::Rgb(226, 186, 104),
                 },
-                // The shawl, plum with pale lace.
+                // The shawl, plum with pale lace. Its right edge runs down to column 72 at
+                // the bottom; the cane and the cauldron stand on it, so they come after it.
                 Part {
-                    area: Box4(20, 66, 11, 29),
+                    area: Box4(20, 72, 11, 29),
                     color: Color::Rgb(140, 98, 152),
                     line: Color::Rgb(206, 178, 214),
                 },
-                // The cane, bone.
+                // The cane, bone: its hook and knob, then the one column of it that goes
+                // down the shawl (whose slanting edge is to the left of it).
                 Part {
-                    area: Box4(26, 32, 13, 29),
+                    area: Box4(27, 32, 13, 18),
                     color: Color::Rgb(238, 224, 192),
                     line: Color::Rgb(238, 224, 192),
                 },
-                // The cauldron, iron, with a green brew.
                 Part {
-                    area: Box4(64, 86, 17, 24),
+                    area: Box4(30, 30, 19, 29),
+                    color: Color::Rgb(238, 224, 192),
+                    line: Color::Rgb(238, 224, 192),
+                },
+                // The cauldron, iron, with a green brew: its rim and legs (which reach left
+                // past the shawl's edge), then its body and its feet, which keep to the
+                // right of the shawl's edge as it slants out.
+                Part {
+                    area: Box4(66, 84, 17, 19),
+                    color: Color::Rgb(96, 102, 118),
+                    line: Color::Rgb(96, 102, 118),
+                },
+                Part {
+                    area: Box4(68, 84, 20, 23),
+                    color: Color::Rgb(96, 102, 118),
+                    line: Color::Rgb(96, 102, 118),
+                },
+                Part {
+                    area: Box4(70, 80, 24, 24),
                     color: Color::Rgb(96, 102, 118),
                     line: Color::Rgb(96, 102, 118),
                 },
@@ -275,13 +334,13 @@ pub fn look(who: Ancient) -> Look {
                 },
                 // The hut, grey timber.
                 Part {
-                    area: Box4(0, 22, 16, 26),
+                    area: Box4(4, 18, 16, 26),
                     color: Color::Rgb(156, 116, 84),
                     line: Color::Rgb(112, 84, 62),
                 },
                 // The dead tree.
                 Part {
-                    area: Box4(98, 112, 10, 29),
+                    area: Box4(101, 108, 10, 29),
                     color: Color::Rgb(112, 100, 94),
                     line: Color::Rgb(112, 100, 94),
                 },

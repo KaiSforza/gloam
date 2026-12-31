@@ -144,3 +144,66 @@ fn the_glow_breathes() {
         (0..26).map(|i| format!("{:?}", colour(i * 100))).collect();
     assert!(seen.len() > 5, "{seen:?}");
 }
+
+/// The colour the picture gives the cell at (x, y), before shading.
+fn part_color(who: Ancient, x: u16, y: u16) -> Option<Color> {
+    let art: Vec<Vec<char>> = crate::art::ancient(who)
+        .iter()
+        .map(|l| l.chars().collect())
+        .collect();
+    let c = art[y as usize].get(x as usize).copied().unwrap_or(' ');
+    assert_ne!(c, ' ', "{who:?} ({x}, {y}) is empty");
+    let look = look(who);
+    look.parts
+        .iter()
+        .rev()
+        .find(|p| p.area.has(x, y))
+        .map(|p| if is_line(c) { p.line } else { p.color })
+}
+
+/// Each object stands on its own colour even where it touches another: the boxes are
+/// rectangles, the pictures are not, and the redraw once left the cane and the cauldron
+/// painting the shawl and the stones painting the fence.
+#[test]
+fn objects_that_touch_keep_their_own_colours() {
+    let rgb = Color::Rgb;
+    let (bone, plum, iron) = (rgb(238, 224, 192), rgb(140, 98, 152), rgb(96, 102, 118));
+    let a = Ancient::Ashweather;
+    // The cane is the one column of it down the shawl; the slanting edge beside it is shawl.
+    assert_eq!(part_color(a, 30, 26), Some(bone));
+    assert_eq!(part_color(a, 30, 29), Some(bone));
+    assert_eq!(part_color(a, 27, 26), Some(plum));
+    assert_eq!(part_color(a, 24, 29), Some(plum));
+    // The shawl's right edge runs under the cauldron; the cauldron's legs are iron.
+    assert_eq!(part_color(a, 66, 22), Some(plum));
+    assert_eq!(part_color(a, 67, 23), Some(plum));
+    assert_eq!(part_color(a, 68, 24), Some(plum));
+    assert_eq!(part_color(a, 72, 29), Some(plum));
+    assert_eq!(part_color(a, 66, 19), Some(iron));
+    assert_eq!(part_color(a, 68, 20), Some(iron));
+    assert_eq!(part_color(a, 70, 24), Some(iron));
+
+    let (rust, stone) = (rgb(150, 100, 80), rgb(128, 148, 140));
+    let g = Ancient::Gravewarden;
+    // The bottom row of each fence is fence, apart from the top of the stone between its posts.
+    for x in [3, 5, 7, 9, 15] {
+        assert_eq!(part_color(g, x, 25), Some(rust), "left fence, column {x}");
+    }
+    for x in [100, 106, 108, 110, 112] {
+        assert_eq!(part_color(g, x, 25), Some(rust), "right fence, column {x}");
+    }
+    assert_eq!(part_color(g, 10, 25), Some(stone));
+    assert_eq!(part_color(g, 102, 25), Some(stone));
+    assert_eq!(part_color(g, 9, 27), Some(stone));
+
+    // The sleeve is one colour from the robe to the end of the arm, with the pole in front.
+    let l = Ancient::Lamplighter;
+    let sleeve = part_color(l, 70, 15);
+    assert_eq!(sleeve, part_color(l, 88, 15));
+    assert_eq!(sleeve, part_color(l, 74, 14));
+    assert_ne!(
+        part_color(l, 78, 15),
+        sleeve,
+        "the pole is in front of the sleeve"
+    );
+}
