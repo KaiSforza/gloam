@@ -193,31 +193,40 @@ where
 /// height, and the edge comes out ragged. Even the blocks the font does have leave a seam
 /// between cells. So in the browser a button is a plain colored box: its whole edge is
 /// spaces with the button's color as the background.
+///
+/// Each cell is judged alone, so a card flying over part of a button (which hides a corner)
+/// cannot leave the rest of the edge raw for a frame. The corners and the upper bar are only
+/// ever a button's; the lower bar (when it has no background, unlike the intro's mud) too.
+/// The half blocks at the sides are also used by the art and by the small badges, so one counts
+/// only when a filled edge cell of its own color is just above or below it.
 fn use_covered_glyphs(buf: &mut ratzilla::ratatui::buffer::Buffer) {
-    const TOP_LEFT: &str = "\u{1FBEE}";
-    const TOP_RIGHT: &str = "\u{1FBED}";
+    use ratzilla::ratatui::style::Color;
+    fn fill(cell: &mut ratzilla::ratatui::buffer::Cell) {
+        let color = cell.fg;
+        cell.set_symbol(" ").set_bg(color);
+    }
+    for cell in &mut buf.content {
+        match cell.symbol() {
+            "\u{1FBEE}" | "\u{1FBED}" | "\u{1FBEC}" | "\u{1FBEF}" | "\u{1FB82}" => fill(cell),
+            "\u{2582}" if cell.bg == Color::Reset => fill(cell),
+            _ => {}
+        }
+    }
     let area = buf.area;
-    for y in area.top()..area.bottom().saturating_sub(2) {
+    for y in area.top()..area.bottom() {
         for x in area.left()..area.right() {
-            if buf[(x, y)].symbol() != TOP_LEFT {
+            let cell = &buf[(x, y)];
+            if !matches!(cell.symbol(), "\u{2590}" | "\u{258C}") || cell.bg != Color::Reset {
                 continue;
             }
-            // The matching top right corner, on the same row.
-            let Some(right) = (x + 1..area.right()).find(|&r| buf[(r, y)].symbol() == TOP_RIGHT)
-            else {
-                continue;
+            let color = cell.fg;
+            let edge = |y: Option<u16>| {
+                y.filter(|&y| y >= area.top() && y < area.bottom())
+                    .is_some_and(|y| buf[(x, y)].symbol() == " " && buf[(x, y)].bg == color)
             };
-            let mut fill = |x: u16, y: u16| {
-                let cell = &mut buf[(x, y)];
-                let color = cell.fg;
-                cell.set_symbol(" ").set_bg(color);
-            };
-            (x..=right).for_each(|c| {
-                fill(c, y);
-                fill(c, y + 2);
-            });
-            fill(x, y + 1);
-            fill(right, y + 1);
+            if edge(y.checked_sub(1)) || edge(y.checked_add(1)) {
+                fill(&mut buf[(x, y)]);
+            }
         }
     }
 }
