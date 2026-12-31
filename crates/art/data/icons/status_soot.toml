@@ -1,0 +1,7 @@
+name = "status_soot"
+# A Nerd Font glyph: U+F06E.
+
+[frames.idle]
+art = '''
+
+'''

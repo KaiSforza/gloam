@@ -1,0 +1,10 @@
+name = "shuffle_step"
+
+[frames.idle]
+art = '''
+┌──┐
+│  │ ┌──┐
+└┬─┘ │  │
+ └──▶└──┘
+
+'''

@@ -1,0 +1,7 @@
+name = "relic_pressed_posy"
+# A Nerd Font glyph: U+F024A.
+
+[frames.idle]
+art = '''
+󰉊
+'''

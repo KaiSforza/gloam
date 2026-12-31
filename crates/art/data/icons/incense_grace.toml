@@ -1,0 +1,7 @@
+name = "incense_grace"
+# A Nerd Font glyph: U+F0A3.
+
+[frames.idle]
+art = '''
+
+'''

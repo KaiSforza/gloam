@@ -1,0 +1,18 @@
+[package]
+name = "gloam-art"
+version.workspace = true
+edition.workspace = true
+description = "Sprites as static data, generated at build time from the TOML files in data/"
+
+# No dependencies at runtime: a sprite is a `static`. The build script reads `data/` (see
+# docs/art.md), checks every file and writes the Rust source of the statics.
+[build-dependencies]
+serde = { workspace = true }
+toml = "0.8"
+unicode-width = "0.2"
+
+# `tests/format.rs` runs the build script's format code (`build/format.rs`) on small files.
+[dev-dependencies]
+serde = { workspace = true }
+toml = "0.8"
+unicode-width = "0.2"

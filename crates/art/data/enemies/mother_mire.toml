@@ -1,0 +1,49 @@
+name = "mother_mire"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+  ╲╷╱    ╲╷╱    ╲╷╱
+   │      │      │
+ ╭─┴──────┴──────┴──╮
+╭╯░▒░▒▒░▒░░▒▒░▒░▒▒░░╰╮
+│░▒╲░▒▒░▒╲▒▒░░▒░▒▒░▒░░╲
+│▒░◉░▒◉░░◉░▒▒░▒░░▒▒░▒░▒╲
+│▒░░▒░▒▒░▒░░▒▒░▒░▒▒░░▒░▒╲
+│▒▒▼▼▼▼▼▼▼▼▼▼▒░░▒░▒▒░▒░░│
+│░▒▓▓▓▓▓▓▓▓▓▓▒▒░▒░░▒▒░▒░│
+│░▒▲▲▲▲▲▲▲▲▲▲░▒▒░▒░▒▒░░▒│
+╰╮▒░▒▒◦▒░░▒▒░▒·▒▒░░▒░▒▒░│
+ ╰╮▒░░▒▒░▒░▒▒░░▒░▒◦░▒░░╭╯
+  ╰╮░▒░▒▒░░◦░▒▒░▒░░▒▒░╭╯
+   ╰╮░░▒░▒▒░▒░░·▒░▒░▒╭╯
+    ╰╮▒░▒░░▒▒░▒░▒▒░░╭╯
+     ╰┬──┬──┬────┬──╯
+      │  │  │    │
+      ╵  ╵  ╵    ╵
+'''
+color = '''
+  ooo    ooo    ooo
+   o      o      o
+ oooooooooooooooooooo
+oobbbbbbbbbbbbbbbbbboo
+obbobbbbbobbbbbbbbbbbbo
+obbebbebbebbbbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+oobbbbabbbbbbbobbbbbbbbbo
+ oobbbbbbbbbbbbbbbabbbboo
+  oobbbbbbbabbbbbbbbbboo
+   oobbbbbbbbbbobbbbboo
+    oobbbbbbbbbbbbbboo
+     oooooooooooooooo
+      o  o  o    o
+      o  o  o    o
+'''

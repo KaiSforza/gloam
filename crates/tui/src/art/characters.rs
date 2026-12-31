@@ -1,6 +1,5 @@
 //! The playable characters' pictures: the portrait and, in `pose`, every pose of the
-//! full-length picture. Each character keeps its poses in a `.poses` text file next to
-//! this one, in the format described in [`pose`](super::pose).
+//! full-length picture. Each character is a sprite file (`crates/art/data/characters`).
 
 use super::pose::{Frame, Pose, poses};
 use gloam_core::character::Character;
@@ -23,16 +22,20 @@ pub fn frame(who: Character, pose: Pose) -> &'static Frame {
     poses(who).frame(pose)
 }
 
-/// Every pose of the full-length picture, as the text of the character's `.poses` file.
-pub(super) fn poses_text(who: Character) -> &'static str {
+/// The file name of a character's sprite, without `.toml`; `"placeholder"` for one not yet
+/// drawn. The letters of the colour layer are the character's own: Haunter N horns, F face,
+/// V shadow, E eye, C cloak, A reaching hand, T tatters, S sparks; Keeper H hood, F face, E
+/// eye, C cloak, A arm, L the lamp's frame, G its flame and sparks, B hem; Witch H hat, F
+/// face, E eye, C cloak, S staff, M its Mush cap, P sparks and coins.
+fn file(who: Character) -> &'static str {
     match who {
-        // Seen from the side, facing right (towards the enemies). The letters in the poses:
-        // N horns, F face, V shadow, E eye, C cloak, A reaching hand, T tatters, S sparks.
-        Character::Haunter => include_str!("haunter.poses"),
-        // H hood, F face, E eye, C cloak, A arm, L the lamp's frame, G its flame and sparks,
-        // B hem.
-        Character::Keeper => include_str!("keeper.poses"),
-        // H hat, F face, E eye, C cloak, S staff, M its Mush cap, P sparks and coins.
-        Character::Witch => include_str!("witch.poses"),
+        Character::Haunter => "haunter",
+        Character::Keeper => "keeper",
+        Character::Witch => "witch",
     }
+}
+
+/// The sprite of a character: the placeholder when it has none yet.
+pub fn character_sprite(who: Character) -> &'static gloam_art::Sprite {
+    gloam_art::character_or_placeholder(file(who))
 }

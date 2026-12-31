@@ -1,0 +1,27 @@
+name = "mire_midge"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+  ◦     ╱░╲ ╱╲
+      ╱▒░╱░▒╲
+  ╭────╮
+◂╶┤◉◉▒▒│     ◦
+  │▼▲▼▲│
+  ╰┬┬──╯   ·
+   ╵╵
+'''
+color = '''
+  a     obo oo
+      obbobbo
+  oooooo
+oooeebbo     a
+  oaaaao
+  oooooo   o
+   oo
+'''

@@ -1,0 +1,7 @@
+name = "relic_prospectors_lens"
+# A Nerd Font glyph: U+F002.
+
+[frames.idle]
+art = '''
+
+'''

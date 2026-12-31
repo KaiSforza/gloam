@@ -1,0 +1,43 @@
+name = "hexed_stag"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+     ╲    ╷│     ╱
+      ╲ ╷ ││    ╱╱
+      ╲╲  ││╷  ╱╱
+       ╲╲ ││╱ ╱╱        ⌬
+        ╲╲│╱│╱╱       ⠢
+         ╭┴┴┴╮      ⎔   ⠒
+        ╱▓╱▓╱│    ⠢   ⠒   ⠔
+ ⠐    ╱░▓▓◉▓◉│  ⠒   ⠔ ⎔ ⠢
+⠒⠔ ▼╱░▼▲▼▲▼▒░╰──────────╮
+⠢   ╶──────╮▒▒░░▒▒⌬░╲╲░░│ ⠒
+           │░▒▒░░▒▒▒░╲╲▒│ ⠢
+           ╰─┬──┬───┬──┬╯
+             │  │   │  │ ⠔
+           ⠢ │  ╵   ╵ ⠔│
+          ⠒⠔ ╵ ⠢⠒ ⠔    ╵ ⠒⠢
+'''
+color = '''
+     o    oo     o
+      o o oo    oo
+      oo  ooo  oo
+       oo ooo oo        o
+        ooooooo       o
+         ooooo      o   o
+        oboboo    o   o   o
+ o    obbbebeo  o   o o o
+oo aobaaaaabboooooooooooo
+o   oooooooobbbbbboboobbo o
+           obbbbbbbbboobo o
+           oooooooooooooo
+             o  o   o  o o
+           o o  o   o oo
+          oo o oo o    o oo
+'''

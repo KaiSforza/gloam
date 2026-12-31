@@ -1,0 +1,27 @@
+name = "soot_sprite"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+ ⠒  ┏━━━━┓
+    ┃░░▒░┃⠔
+    ┃◉░◉░┃  ✦
+    ┃▓▒░░┃░▒
+    ┗━╸ ╺┛ ░▒░
+             ▒
+      ·
+'''
+color = '''
+ o  oaaaao
+    obbbboo
+    oebebo  o
+    obbbbobb
+    oao oo bbb
+             b
+      o
+'''

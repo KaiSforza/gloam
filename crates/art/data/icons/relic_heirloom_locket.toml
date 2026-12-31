@@ -1,0 +1,7 @@
+name = "relic_heirloom_locket"
+# A Nerd Font glyph: U+F0A0.
+
+[frames.idle]
+art = '''
+
+'''

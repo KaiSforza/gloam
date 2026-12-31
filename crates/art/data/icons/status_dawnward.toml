@@ -1,0 +1,7 @@
+name = "status_dawnward"
+# A Nerd Font glyph: U+F185.
+
+[frames.idle]
+art = '''
+
+'''

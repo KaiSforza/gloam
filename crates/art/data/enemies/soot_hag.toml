@@ -1,0 +1,29 @@
+name = "soot_hag"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+        ┏━━━━━━━━━┓
+┏┓      ┃░▓▒◌░▒▓▒░┃
+┃╹┏━━━━━┫▒▓▒░▓▒▓░▒┃·
+┃ ┃░◉░◉░┃▒▓░╲▓▒░▓▒┃
+┃ ┃▒░▓▒▓┃▒░▓▒╲░▒▓▒┃
+┣━┫░▒▓▒░┃░▒▓▒░▓▒▓░┃
+╹ ┗━┳━━━┻━━━┳━━━┳━┛
+    ╹       ╹   ╹
+'''
+color = '''
+        oaaaaaaaaao
+oo      obbbobbbbbo
+oooaaaaaobbbbbbbbboo
+o obebebobbbobbbbbo
+o obbbbbobbbbobbbbo
+oaobbbbbobbbbbbbbbo
+o oaoaaaoaaaoaaaoao
+    o       o   o
+'''

@@ -1,0 +1,7 @@
+name = "relic_rusted_spur"
+# A Nerd Font glyph: U+F0AD.
+
+[frames.idle]
+art = '''
+
+'''

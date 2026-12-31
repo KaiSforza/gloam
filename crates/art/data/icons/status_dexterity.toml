@@ -1,0 +1,7 @@
+name = "status_dexterity"
+# A Nerd Font glyph: U+F132.
+
+[frames.idle]
+art = '''
+
+'''

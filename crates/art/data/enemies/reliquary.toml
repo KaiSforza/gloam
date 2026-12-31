@@ -1,0 +1,43 @@
+name = "reliquary"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+        ◌      ◆      ◌
+      ╔══════╦════╦═════╗
+      ║▓◌░▒◌░║▓▒░▒║▓▒░▒▓║
+      ║╔════╗║░▒░▓║░▒░▓▒║
+      ║║◉░░◉║║◉░◉░║░◉░◉▒║
+      ║║░▼▼░║║▓▓▓░║░▓▓▓▒║
+      ║╚╦╦╦╦╝║▓░▒░║▓░▒░▓║
+      ║▒╵╵╵╵▒║▒░▒▓║▒░▒▓░║
+  ▪▪  ║▒░▓▒░▒║▒░▓▒║▒░▓▒░║
+  ╶═══╣▒▓░▒░▓║▒⌬░▒║▒▒▒▒░║
+  ▪▪  ║▓▒░▒▓░║▒▒▒▒║▓▒░▒▓║
+      ║░▒░▓▒░║░▒░▓║░▒░▓▒║
+      ╚═╦════╩════╩═══╦═╝
+        ║             ║
+        ╵             ╵
+'''
+color = '''
+        o      o      o
+      ooooooooooooooooooo
+      obobbobobbbbobbbbbo
+      oooooooobbbbobbbbbo
+      ooebbeooebebobebebo
+      oobaaboobbbbobbbbbo
+      oooooooobbbbobbbbbo
+      oboooobobbbbobbbbbo
+  oo  obbbbbbobbbbobbbbbo
+  ooooobbbbbbobobbobbbbbo
+  oo  obbbbbbobbbbobbbbbo
+      obbbbbbobbbbobbbbbo
+      ooooooooooooooooooo
+        o             o
+        o             o
+'''

@@ -1,0 +1,10 @@
+name = "echo_chamber"
+
+[frames.idle]
+art = '''
+  ╭╮╭╮
+ ╭╯╰╯╰╮
+│ ╭██╮ │
+ ╰╮╭╯╭╯
+  ╰╯╰╯
+'''

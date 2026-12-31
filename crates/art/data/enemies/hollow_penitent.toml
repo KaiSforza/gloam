@@ -1,0 +1,33 @@
+name = "hollow_penitent"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+        ╱╲
+       ╱░▓╲
+      ╱◉░◉░╲
+     ╱▓▓▓▓▓▓╲
+     ║▒░▓░▒░║
+     ║░▓⌬▒░▓║ ◌
+     ║╌╌╌╌╌╌║ ╷
+     ║▒▒░▓░▒╠═╝
+     ║▒░▓▒▒░║
+     ╚═╴ ╶══╝
+'''
+color = '''
+        oo
+       obbo
+      oebebo
+     obbbbbbo
+     obbbbbbo
+     obbobbbo o
+     oaaaaaao o
+     obbbbbbooo
+     obbbbbbo
+     ooo oooo
+'''

@@ -44,10 +44,6 @@ fn every_box_lies_on_the_picture() {
             .map(|l| l.chars().collect())
             .collect();
         let at = |x: u16, y: u16| art[y as usize].get(x as usize).copied().unwrap_or(' ');
-        for p in look.parts {
-            assert!(p.area.1 < 116 && p.area.3 < 30, "{who:?}");
-            assert!(p.area.0 <= p.area.1 && p.area.2 <= p.area.3, "{who:?}");
-        }
         for e in look.eyes {
             let glows = (e.2..=e.3)
                 .flat_map(|y| (e.0..=e.1).map(move |x| (x, y)))
@@ -153,12 +149,52 @@ fn part_color(who: Ancient, x: u16, y: u16) -> Option<Color> {
         .collect();
     let c = art[y as usize].get(x as usize).copied().unwrap_or(' ');
     assert_ne!(c, ' ', "{who:?} ({x}, {y}) is empty");
-    let look = look(who);
-    look.parts
-        .iter()
-        .rev()
-        .find(|p| p.area.has(x, y))
-        .map(|p| if is_line(c) { p.line } else { p.color })
+    let sprite = crate::art::ancient_sprite(who);
+    let letter = sprite.idle().color.unwrap()[y as usize]
+        .chars()
+        .nth(x as usize)
+        .unwrap_or(' ');
+    let role = sprite.role(letter)?;
+    assert!(
+        is_line(c) || c == '◉' || !role.ends_with("_line"),
+        "{role} on {c}"
+    );
+    look(who).role(role)
+}
+
+/// Every cell of every picture is coloured by a role the look knows, and the picture's eyes
+/// are the `eye` role and its other lamps and fires the `glow`.
+#[test]
+fn every_cell_has_a_colour_the_look_knows() {
+    for who in Ancient::ALL {
+        let sprite = crate::art::ancient_sprite(who);
+        let look = look(who);
+        let frame = sprite.idle();
+        let layer = frame.color.expect("the big picture has a colour layer");
+        for (y, row) in frame.art.iter().enumerate() {
+            for (x, c) in row.chars().enumerate().filter(|&(_, c)| c != ' ') {
+                let letter = layer[y].chars().nth(x).unwrap_or(' ');
+                let role = sprite.role(letter);
+                assert!(role.is_some(), "{who:?} ({x}, {y}) {c:?} has no role");
+                let known = look.role(role.unwrap()).is_some();
+                assert!(known, "{who:?}: no colour for {role:?}");
+                if c == '◉' {
+                    assert!(matches!(role, Some("eye" | "glow")), "{who:?} ({x}, {y})");
+                }
+            }
+        }
+        // The eye boxes are the cells that are the eyes' colour.
+        for b in look.eyes {
+            for y in b.2..=b.3 {
+                for x in b.0..=b.1 {
+                    let c = frame.art[y as usize].chars().nth(x as usize).unwrap_or(' ');
+                    if c == '◉' {
+                        assert_eq!(part_color(who, x, y), Some(look.eye), "{who:?} ({x}, {y})");
+                    }
+                }
+            }
+        }
+    }
 }
 
 /// Each object stands on its own colour even where it touches another: the boxes are

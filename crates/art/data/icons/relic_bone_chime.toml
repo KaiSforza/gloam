@@ -1,0 +1,7 @@
+name = "relic_bone_chime"
+# A Nerd Font glyph: U+F0A2.
+
+[frames.idle]
+art = '''
+
+'''

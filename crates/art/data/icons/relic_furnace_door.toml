@@ -1,0 +1,7 @@
+name = "relic_furnace_door"
+# A Nerd Font glyph: U+F090.
+
+[frames.idle]
+art = '''
+
+'''

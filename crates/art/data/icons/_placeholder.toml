@@ -1,0 +1,13 @@
+name = "_placeholder"
+# PLACEHOLDER: copy this file, rename it and draw (docs/art.md).
+
+[palette]
+g = "glyph"
+
+[frames.idle]
+art = '''
+
+'''
+color = '''
+g
+'''

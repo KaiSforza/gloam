@@ -1,0 +1,10 @@
+name = "ember_rain"
+
+[frames.idle]
+art = '''
+ ✦   ▒   ✦  
+   ░   ✦    
+ ▒   ✦   ░  
+   ╵   ╵    
+ ╵   ╵   ╵  
+'''

@@ -1,0 +1,43 @@
+name = "obsidian_sentinel"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+      ╻  ╻
+    ┏━┻━━┻━┓
+    ┃▓▒▓█▒▓┃     ╱╲  ╱╲
+    ┃▓◉░◉▒▓┃   ┏━━━━━━━━┓
+    ┃▓█▒▓▓█┃   ┃▓█▒▓▓█▓▒┃
+  ┏━┻━━━━━━┻━┓ ┃█▓▒▓╱▒▓▓┃
+  ┃▒▓▓█▓▒▓█▒▓┃ ┃▒▓▓╱▓▒▓█┃
+  ┃▒▓╱▒▓▓█▓▒▓┣━┫▒▓╱▒▓▓█▓┃
+  ┃▓█▓▒◌█▒▓▓█┃ ┃▓█▓▒▓⌬▒▓┃
+  ┃█▒▓▓█▓▒╲█▒┃ ┃█▒▓▓█▓▒▓┃
+  ┃▓▒▓█▒▓▓█▓▒┃ ┃▓▒▓█▒▓▓█┃
+  ┗━━┳━━━━━┳━┛ ┗━━━━━━━━┛
+     ┃     ┃
+     ┃     ┃
+   ░▓╹▓░ ░▓╹▓░
+'''
+color = '''
+      o  o
+    oaoaaoao
+    obbbbbbo     oo  oo
+    obebebbo   oaaaaaaaao
+    obbbbbbo   obbbbbbbbo
+  oaoaaaaaaoao obbbbobbbo
+  obbbbbbbbbbo obbbobbbbo
+  obbobbbbbbboaobbobbbbbo
+  obbbbobbbbbo obbbbbobbo
+  obbbbbbbobbo obbbbbbbbo
+  obbbbbbbbbbo obbbbbbbbo
+  oaaoaaaaaoao oaaaaaaaao
+     o     o
+     o     o
+   bbobb bbobb
+'''

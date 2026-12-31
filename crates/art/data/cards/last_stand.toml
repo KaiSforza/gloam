@@ -1,0 +1,10 @@
+name = "last_stand"
+
+[frames.idle]
+art = '''
+  ╭──╮
+ ╱ ╱╲ ╲
+│ ▕██▏ │
+ ╲ ╲╱ ╱
+  ╰──╯
+'''

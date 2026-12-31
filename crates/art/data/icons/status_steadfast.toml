@@ -1,0 +1,7 @@
+name = "status_steadfast"
+# A Nerd Font glyph: U+F023.
+
+[frames.idle]
+art = '''
+
+'''

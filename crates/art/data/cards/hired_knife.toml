@@ -1,0 +1,10 @@
+name = "hired_knife"
+
+[frames.idle]
+art = '''
+     ╱
+    ╱▒
+   ╱▓╱
+  ╱█╱
+  ░╱
+'''

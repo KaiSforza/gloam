@@ -1,0 +1,33 @@
+name = "coffin_mimic"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+           ╔═════════╗
+           ╱▒▓▒▓▒▓▓░▒║
+   ▓▓◉▓▓◉ ╱ ▓▓░▒▓▒▓▒▓║
+   ▓▄▀▄▀▄╱  ▒▓▒▓▓░▒▓▒║
+   ╔═════════════════╣
+▒▒▒║▒▓▓░▒▓▒▓▒▓▓░▒╲▒▓▒║
+   ║▓▒▓·▓▓░▒⌬▒▓▒▓▓░▒▓║
+   ║▓░▒▓▒▓▒▓▓░▒▓▒▓▒▓▓║
+   ╚══╦═══╦═════╦══╦═╝
+      ╵   ╵     ╵  ╵
+'''
+color = '''
+           ooooooooooo
+           obbbbbbbbbo
+   bbebbe o bbbbbbbbbo
+   bbbbbbo  bbbbbbbbbo
+   ooooooooooooooooooo
+bbbobbbbbbbbbbbbbobbbo
+   obbbobbbbobbbbbbbbo
+   obbbbbbbbbbbbbbbbbo
+   ooooooooooooooooooo
+      o   o     o  o
+'''

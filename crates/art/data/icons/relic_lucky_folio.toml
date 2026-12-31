@@ -1,0 +1,7 @@
+name = "relic_lucky_folio"
+# A Nerd Font glyph: U+F02E.
+
+[frames.idle]
+art = '''
+
+'''

@@ -1,0 +1,49 @@
+name = "lampwright"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+          ╷
+          │
+       ╭──┴──╮    ╭─╮
+       │░╲░▒▒│    │◌│
+       │◉▒•░▒│    ╰─╯
+       │▼▲▼▒▒│
+       ╰─┬─┬─╯
+         │ │
+    ╭────┴─┴───╮
+    │░▒▒░░▒░▒▒░▒╲
+    │▒░▒▒░▒░░▒▒░▒╲
+    │▒░░╌╌◇╌╌▒▒░░▒╲
+╭─╮ │░▒░▒▒░░▒░▒▒░▒░╲
+│◌│ │░░▒░▒▒░▒░░▒▒░▒░╲
+╰─╯ │▒░▒░░▒▒░▒░▒▒░░▒░╲
+    │▒▒░▒░▒▒░░▒░▒▒░▒░░╲
+    ╰─┬──┬──┬───┬─────╯
+      ╵  ╵  ╵   ╵
+'''
+color = '''
+          o
+          o
+       ooooooo    ooo
+       obobbbo    ooo
+       oebobbo    ooo
+       oaaabbo
+       ooooooo
+         o o
+    oooooooooooo
+    obbbbbbbbbbbo
+    obbbbbbbbbbbbo
+    obbbaaoaabbbbbo
+ooo obbbbbbbbbbbbbbo
+ooo obbbbbbbbbbbbbbbo
+ooo obbbbbbbbbbbbbbbbo
+    obbbbbbbbbbbbbbbbbo
+    ooooooooooooooooooo
+      o  o  o   o
+'''

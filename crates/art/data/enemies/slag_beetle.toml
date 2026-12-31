@@ -1,0 +1,29 @@
+name = "slag_beetle"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+  ◦    ◦
+   ╲  ╱ ┏━━━━━┳━━━┳━━━┓
+  ┏━━━━━┫▓▒▓▒█┃▓█▓┃╲▒█┃
+  ┃░◉░◉░┃▓╲█▓▒┃▒✦▓┃█▓▒┃
+  ┃▓▒█▓▓┃▓▒╲▓▓┃▓▒▓┃█▓▓┃
+  ┗┳━┳━┳┻━━┳━━┻━┳━┻━━┳┛
+   ┃ ┃ ┃   ┃    ┃    ┃
+   ╹ ╹ ╹   ╹    ╹    ╹
+'''
+color = '''
+  a    a
+   o  o oaaaaaoaaaoaaao
+  oaaaaaobbbbbobbboobbo
+  obebebobobbbobobobbbo
+  obbbbbobbobbobbbobbbo
+  ooaoaooaaoaaoaoaoaaoo
+   o o o   o    o    o
+   o o o   o    o    o
+'''

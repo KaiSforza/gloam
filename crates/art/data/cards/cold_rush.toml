@@ -1,0 +1,10 @@
+name = "cold_rush"
+
+[frames.idle]
+art = '''
+    ╱╲
+   ╱╱╲╲
+  ╱ ╱╲ ╲
+    ╱╲
+   ╱  ╲
+'''

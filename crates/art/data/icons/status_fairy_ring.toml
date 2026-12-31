@@ -1,0 +1,7 @@
+name = "status_fairy_ring"
+# A Nerd Font glyph: U+F0F4E.
+
+[frames.idle]
+art = '''
+󰽎
+'''

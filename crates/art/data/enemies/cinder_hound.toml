@@ -1,0 +1,35 @@
+name = "cinder_hound"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+              ⠔   ⠒  ⠢
+           ┏━━━━━━━━━━━━┓
+     ╻  ╻  ┃▓░▒░▓▒░▒▓░▒░┃⠒
+    ┏┻━━┻━━┫▒░▒╲░▒░╲▒░▒▓┃ ⠔
+┏━━━┫▒◉░◉░░┃▒░▓▒╲▒▓░╲░▓▒┃
+┃▪░▒┃░░░░░░┃▒▓░▒░╲▒░▒╲░▒┃
+┃░▓░┃▒░▒░▒░┃▓▒░✦▓░▒░▓▒░▒┣┓
+┗━━━┻━┳━━┳━┻━━━━━━┳━━━┳━┛┗╸
+      ┃  ┃        ┃   ┃
+      ┃  ┃        ┃   ┃
+      ╹  ╹        ╹   ╹
+'''
+color = '''
+              o   o  o
+           oaaaaaaaaaaaao
+     o  o  obbbbbbbbbbbboo
+    ooaaoaaobbbobbbobbbbo o
+oaaaobebebbobbbbobbbobbbo
+oobbobbbbbbobbbbbobbbobbo
+obbbobbbbbbobbbobbbbbbbboo
+oaaaoaoaaoaoaaaaaaoaaaoaooo
+      o  o        o   o
+      o  o        o   o
+      o  o        o   o
+'''

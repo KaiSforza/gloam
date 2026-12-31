@@ -1,0 +1,29 @@
+name = "mire_leech"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+ ◌╲
+   ╲
+    ╭───────────┬───┬───╮
+    │╲▒░▒▒╱▒░░▒▒│▒░▒│░░▒│
+    │░◉░░◉▒░▒░▒▒│░▒░│▒░▒│
+    │▼▲▼▲▼▲░░▒░▒│░▒░│▒▒░│
+    ╰─┬──┬────┬─┴─┬─┴─┬─╯
+      ╵  ╵    ╵   ╵   ╵
+'''
+color = '''
+ oo
+   o
+    ooooooooooooooooooooo
+    oobbbbobbbbbobbbobbbo
+    obebbebbbbbbobbbobbbo
+    oaaaaaabbbbbobbbobbbo
+    ooooooooooooooooooooo
+      o  o    o   o   o
+'''

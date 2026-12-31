@@ -1,4 +1,18 @@
-[normal]
+name = "keeper"
+# idle is the normal pose; a pose with no art of its own is idle.
+
+[palette]
+A = "arm"
+B = "hem"
+C = "cloak"
+E = "eye"
+F = "face"
+G = "flame"
+H = "hood"
+L = "lamp"
+
+[frames.idle]
+art = '''
        ▄▄▄
      ▄█▀  ▀╲
     ▐█▓░  ◉▐    ╷
@@ -17,7 +31,8 @@
 ░▒▓▓▓▓▓▒▒░░░
 ░╱ ░▒▓░ ░╲ ╱░
 ·░  ╲╱    ·
---
+'''
+color = '''
        HHH
      HHH  HH
     HHHH  EF    L
@@ -36,7 +51,12 @@ CCCCCCCCCCCC
 BBBBBBBBBBBB
 BB BBBB BB BB
 BB  BB    B
-[sway]
+'''
+
+[frames.normal]
+
+[frames.sway]
+art = '''
        ▄▄▄
      ▄█▀  ▀╲
     ▐█▓░  ◉▐    ╷
@@ -55,7 +75,8 @@ BB  BB    B
 ░▒▓▓▓▓▓▒▒░░░
 ░╲ ░▒▓░ ░╱ ╲░
 ·░  ╲╱    ·
---
+'''
+color = '''
        HHH
      HHH  HH
     HHHH  EF    L
@@ -74,7 +95,10 @@ CCCCCCCCCCCC
 BBBBBBBBBBBB
 BB BBBB BB BB
 BB  BB    B
-[attacking]
+'''
+
+[frames.attacking]
+art = '''
         ▄▄▄
       ▄█▀  ▀╲
      ▐█▓░  ◉▐          ╷
@@ -93,7 +117,8 @@ BB  BB    B
 ░▒▓▓▓▓▓▒▒░░░
 ░╱ ░▒▓░ ░╲ ╱░
 ·░  ╲╱    ·
---
+'''
+color = '''
         HHH
       HHH  HH
      HHHH  EF          L
@@ -112,7 +137,10 @@ CCCCCCCCCCCC
 BBBBBBBBBBBB
 BB BBBB BB BB
 BB  BB    B
-[casting]
+'''
+
+[frames.casting]
+art = '''
        ▄▄▄
      ▄█▀  ▀╲
     ▐█▓░  ◉▐       ╷
@@ -131,7 +159,8 @@ BB  BB    B
 ░▒▓▓▓▓▓▒▒░░░
 ░╱ ░▒▓░ ░╲ ╱░
 ·░  ╲╱    ·
---
+'''
+color = '''
        HHH
      HHH  HH
     HHHH  EF       L
@@ -150,7 +179,10 @@ CCCCCCCCCCCC
 BBBBBBBBBBBB
 BB BBBB BB BB
 BB  BB    B
-[buffing]
+'''
+
+[frames.buffing]
+art = '''
   ✦    ▄▄▄      ╷  ✦
  ·   ▄█▀  ▀╲   ╭┴╮
     ▐█▓░  ◉▐ ╱─┤✦│
@@ -169,7 +201,8 @@ BB  BB    B
 ░▒▓▓▓▓▓▒▒░░░
 ░╱ ░▒▓░ ░╲ ╱░
 ·░  ╲╱    ·
---
+'''
+color = '''
   G    HHH      L  G
  G   HHH  HH   LLL
     HHHH  EF AALGL
@@ -188,7 +221,10 @@ CCCCCCCCCCCC
 BBBBBBBBBBBB
 BB BBBB BB BB
 BB  BB    B
-[blocking]
+'''
+
+[frames.blocking]
+art = '''
        ▄▄▄
      ▄█▀  ▀╲ ╷
     ▐█▓░  ◉▐╭┴╮
@@ -207,7 +243,8 @@ BB  BB    B
 ░▒▓▓▓▓▓▒▒░░░
 ░╱ ░▒▓░ ░╲ ╱░
 ·░  ╲╱    ·
---
+'''
+color = '''
        HHH
      HHH  HH L
     HHHH  EFLLL
@@ -226,7 +263,10 @@ CCCCCCCCCCCC
 BBBBBBBBBBBB
 BB BBBB BB BB
 BB  BB    B
-[hit]
+'''
+
+[frames.hit]
+art = '''
      ▄▄▄
    ▄█▀  ▀╲
   ▐█▓░  ×▐ ✸  ╷
@@ -245,7 +285,8 @@ BB  BB    B
 ░▒▓▓▓▓▓▒▒░░░
 ░╱ ░▒▓░ ░╲ ╱░
 ·░  ╲╱    ·
---
+'''
+color = '''
      HHH
    HHH  HH
   HHHH  EF G  L
@@ -264,7 +305,10 @@ CCCCCCCCCCCC
 BBBBBBBBBBBB
 BB BBBB BB BB
 BB  BB    B
-[resting]
+'''
+
+[frames.resting]
+art = '''
 
 
 
@@ -283,7 +327,8 @@ BB  BB    B
 ░▒▓▓▓▓▓▒▒░░░      ┤✦│
 ░╱ ░▒▓░ ░╲ ╱░     ╰┬╯
 ·░  ╲╱    ·
---
+'''
+color = '''
 
 
 
@@ -302,7 +347,10 @@ CCCCCCCCCCCC      LLL
 BBBBBBBBBBBB      LGL
 BB BBBB BB BB     LLL
 BB  BB    B
-[shopping]
+'''
+
+[frames.shopping]
+art = '''
        ▄▄▄
      ▄█▀  ▀╲
     ▐█▓░  ◉▐    ╷
@@ -321,7 +369,8 @@ BB  BB    B
 ░▒▓▓▓▓▓▒▒░░░
 ░╱ ░▒▓░ ░╲ ╱░
 ·░  ╲╱    ·
---
+'''
+color = '''
        HHH
      HHH  HH
     HHHH  EF    L
@@ -340,7 +389,10 @@ CCCCCCCCCCCC
 BBBBBBBBBBBB
 BB BBBB BB BB
 BB  BB    B
-[talking]
+'''
+
+[frames.talking]
+art = '''
        ▄▄▄
      ▄█▀  ▀╲
     ▐█▓░  ◉▐ ·· ╷
@@ -359,7 +411,8 @@ BB  BB    B
 ░▒▓▓▓▓▓▒▒░░░
 ░╱ ░▒▓░ ░╲ ╱░
 ·░  ╲╱    ·
---
+'''
+color = '''
        HHH
      HHH  HH
     HHHH  EF GG L
@@ -378,7 +431,10 @@ CCCCCCCCCCCC
 BBBBBBBBBBBB
 BB BBBB BB BB
 BB  BB    B
-[victory]
+'''
+
+[frames.victory]
+art = '''
        ▄▄▄  ✦   ╷
      ▄█▀  ▀╲   ╭┴╮  ✦
     ▐█▓░  ◉▐ ╱─┤✦│ ·
@@ -397,7 +453,8 @@ BB  BB    B
 ░▒▓▓▓▓▓▒▒░░░
 ░╱ ░▒▓░ ░╲ ╱░
 ·░  ╲╱    ·
---
+'''
+color = '''
        HHH  G   L
      HHH  HH   LLL  G
     HHHH  EF AALGL G
@@ -416,7 +473,10 @@ CCCCCCCCCCCC
 BBBBBBBBBBBB
 BB BBBB BB BB
 BB  BB    B
-[defeated]
+'''
+
+[frames.defeated]
+art = '''
 
 
 
@@ -435,7 +495,8 @@ BB  BB    B
   ╭┴╮      ▐████▓▓▒▒░░
   ┤✧│     ▐█████▓▓▒▒░░
   ╰┬╯    ░╱ ░▒▓░ ░╲ ╱░
---
+'''
+color = '''
 
 
 
@@ -454,3 +515,4 @@ BB  BB    B
   LLL      CCCCCCCCCCC
   LGL     CCCCCCCCCCCC
   LLL    BB BBBB BB BB
+'''

@@ -1,4 +1,17 @@
-[normal]
+name = "witch"
+# idle is the normal pose; a pose with no art of its own is idle.
+
+[palette]
+C = "cloak"
+E = "eye"
+F = "face"
+H = "hat"
+M = "cap"
+P = "sparks"
+S = "staff"
+
+[frames.idle]
+art = '''
         ╭──╴
        ╭╯▓╲
       ╱▓▓▓▒╲
@@ -17,7 +30,8 @@
 ▟▓▓▒▒▒▒▒▒▒░░░░  │
 ╱▒╲▒╱░╲▒╱░╲▒╱   │
                 ╵
---
+'''
+color = '''
         HHHH
        HHHH
       HHHHHH
@@ -36,7 +50,12 @@
 CCCCCCCCCCCCCC  S
 CCCCCCCCCCCCC   S
                 S
-[sway]
+'''
+
+[frames.normal]
+
+[frames.sway]
+art = '''
         ╭──╴
        ╭╯▓╲
       ╱▓▓▓▒╲
@@ -55,7 +74,8 @@ CCCCCCCCCCCCC   S
 ▟▓▓▒▒▒▒▒▒▒░░░░  │
 ╲▒╱▒╲░╱▒╲░╱▒╲   │
                 ╵
---
+'''
+color = '''
         HHHH
        HHHH
       HHHHHH
@@ -74,7 +94,10 @@ CCCCCCCCCCCCC   S
 CCCCCCCCCCCCCC  S
 CCCCCCCCCCCCC   S
                 S
-[attacking]
+'''
+
+[frames.attacking]
+art = '''
          ╭──╴
         ╭╯▓╲
        ╱▓▓▓▒╲
@@ -93,7 +116,8 @@ CCCCCCCCCCCCC   S
  ▟▓▓▒▒▒▒▒▒▒░░░░
  ╱▒╲▒╱░╲▒╱░╲▒╱
 
---
+'''
+color = '''
          HHHH
         HHHH
        HHHHHH
@@ -112,7 +136,10 @@ CCCCCCCCCCCCC   S
  CCCCCCCCCCCCCC
  CCCCCCCCCCCCC
 
-[casting]
+'''
+
+[frames.casting]
+art = '''
         ╭──╴          ·
        ╭╯▓╲              ✦
       ╱▓▓▓▒╲        ╭─╮
@@ -131,7 +158,8 @@ CCCCCCCCCCCCC   S
 ▟▓▓▒▒▒▒▒▒▒░░░░
 ╱▒╲▒╱░╲▒╱░╲▒╱
 
---
+'''
+color = '''
         HHHH          P
        HHHH              P
       HHHHHH        MMM
@@ -150,7 +178,10 @@ CCCCCCCCCCCCC   S
 CCCCCCCCCCCCCC
 CCCCCCCCCCCCC
 
-[buffing]
+'''
+
+[frames.buffing]
+art = '''
   ·     ╭──╴   ╭─╮  ·
        ╭╯▓╲   ✦╰┬╯
  ✦    ╱▓▓▓▒╲    │
@@ -169,7 +200,8 @@ CCCCCCCCCCCCC
 ▟▓▓▒▒▒▒▒▒▒░░░░░ │
 ╱▒╲▒╱░╲▒╱░╲▒╱░╲ │
                 ╵
---
+'''
+color = '''
   P     HHHH   MMM  P
        HHHH   PMMM
  P    HHHHHH    S
@@ -188,7 +220,10 @@ CCCCCCCCCCCCC
 CCCCCCCCCCCCCCC S
 CCCCCCCCCCCCCCC S
                 S
-[blocking]
+'''
+
+[frames.blocking]
+art = '''
         ╭──╴
        ╭╯▓╲
       ╱▓▓▓▒╲
@@ -207,7 +242,8 @@ CCCCCCCCCCCCCCC S
 ▟▓▓▒▒▒▒▒▒▒░░░░  │
 ╱▒╲▒╱░╲▒╱░╲▒╱   │
                 ╵
---
+'''
+color = '''
         HHHH
        HHHH
       HHHHHH
@@ -226,7 +262,10 @@ CCCCCCCCCCCCCCC S
 CCCCCCCCCCCCCC  S
 CCCCCCCCCCCCC   S
                 S
-[hit]
+'''
+
+[frames.hit]
+art = '''
      ╭──╴
     ╭╯▓╲
    ╱▓▓▓▒╲
@@ -245,7 +284,8 @@ CCCCCCCCCCCCC   S
 ▟▓▓▒▒▒▒▒▒▒░░░░  │
 ╱▒╲▒╱░╲▒╱░╲▒╱   │
                 ╵
---
+'''
+color = '''
      HHHH
     HHHH
    HHHHHH
@@ -264,7 +304,10 @@ CCCCCCCCCCCC   S
 CCCCCCCCCCCCCC  S
 CCCCCCCCCCCCC   S
                 S
-[resting]
+'''
+
+[frames.resting]
+art = '''
 
 
 
@@ -283,7 +326,8 @@ CCCCCCCCCCCCC   S
 ▟▓▓▒▒▒▒▒▒▒░░░░░░░░░░░░░░
 ╱▒╲▒╱░╲▒╱░╲▒╱
 
---
+'''
+color = '''
 
 
 
@@ -302,7 +346,10 @@ CCCCCCCCCCCCC   S
 CCCCCCCCCCCCCCCCCCCCCCCC
 CCCCCCCCCCCCC
 
-[shopping]
+'''
+
+[frames.shopping]
+art = '''
         ╭──╴
        ╭╯▓╲
       ╱▓▓▓▒╲
@@ -321,7 +368,8 @@ CCCCCCCCCCCCC
 ▟▓▓▒▒▒▒▒▒▒░░░░  │
 ╱▒╲▒╱░╲▒╱░╲▒╱   │
                 ╵
---
+'''
+color = '''
         HHHH
        HHHH
       HHHHHH
@@ -340,7 +388,10 @@ CCCCCCCCCCCCC
 CCCCCCCCCCCCCC  S
 CCCCCCCCCCCCC   S
                 S
-[talking]
+'''
+
+[frames.talking]
+art = '''
         ╭──╴
        ╭╯▓╲
       ╱▓▓▓▒╲
@@ -359,7 +410,8 @@ CCCCCCCCCCCCC   S
 ▟▓▓▒▒▒▒▒▒▒░░░░  │
 ╱▒╲▒╱░╲▒╱░╲▒╱   │
                 ╵
---
+'''
+color = '''
         HHHH
        HHHH
       HHHHHH
@@ -378,7 +430,10 @@ CCCCCCCCCCCCC   S
 CCCCCCCCCCCCCC  S
 CCCCCCCCCCCCC   S
                 S
-[victory]
+'''
+
+[frames.victory]
+art = '''
    ✦   ╭──╴         ✦
       ╭╯▓╲
     ╶━━┷━━━━┷━━━╸
@@ -397,7 +452,8 @@ CCCCCCCCCCCCC   S
 ▟▓▓▒▒▒▒▒▒▒░░░░  │
 ╱▒╲▒╱░╲▒╱░╲▒╱   │
                 ╵
---
+'''
+color = '''
    P   HHHH         P
       HHHH
     HHHHHHHHHHHHH
@@ -416,7 +472,10 @@ CCCCCCCCCCCCC   S
 CCCCCCCCCCCCCC  S
 CCCCCCCCCCCCC   S
                 S
-[defeated]
+'''
+
+[frames.defeated]
+art = '''
 
 
 
@@ -435,7 +494,8 @@ CCCCCCCCCCCCC   S
  ━━━━━━━━━━━━━━━━━━━━━━━━●✦
 ╱▒╲▒╱░╲▒╱░╲▒╱░╲▒╱░╲▒╱░╲▒╱░╲▒╱
 
---
+'''
+color = '''
 
 
 
@@ -454,3 +514,4 @@ HHHHHHHHHHHHH CCCCCCCCCCCC
  SSSSSSSSSSSSSSSSSSSSSSSSMP
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 
+'''

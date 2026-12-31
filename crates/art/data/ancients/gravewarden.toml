@@ -1,0 +1,105 @@
+name = "gravewarden"
+# idle: the big picture; emblem: the five rows on the map (full-width rows).
+
+[palette]
+a = "helm"
+b = "body"
+c = "blade"
+d = "helm_line"
+e = "eye"
+f = "fold"
+g = "glow"
+h = "shaft"
+i = "armour"
+j = "cloak"
+k = "armour_line"
+l = "cloak_line"
+m = "fence"
+n = "stone"
+o = "stone_line"
+B = "body"
+F = "fold"
+G = "glow"
+M = "mote"
+
+[frames.idle]
+art = '''
+                                          ▄▄                            ▄▄
+                                          ▀██▄                        ▄██▀     ╷
+                                             ▀█▄    ▄▄▄▄▄▄▄▄▄▄▄▄    ▄█▀       ╭┤╲
+                                               ▀█▄▄██▀▀▀▀▀▀▀▀▀▀██▄▄█▀       ╭─╯│▓╲
+                                                ██▀╲───      ───╱▀██       ╭╯▓▓│▓▓╲
+                                               ▐█  ◉◉╲        ╱◉◉  █▌      ╰─╮▓│▓╭╯
+                                               ▐█   ◉◉        ◉◉   █▌        ╰─┬┬╯
+                                               ▐█   ╲─        ─╱   █▌          ██
+                                               ▐█                  █▌          ██
+                                                ██▄    ╞═╪╪═╡    ▄██           ██
+                                     ▄▄▄██████▄▄ ▀██▄▄▄▄▄▄▄▄▄▄▄▄██▀▄▄██████▄▄▄ ██
+                                   ▄██▀▀▀▀▀▀▀▀██▄                  ▄██▀▀▀▀▀▀▀▀██▄
+                                  ██▀  ▄▄▄▄▄▄  ▀██                 ██▀  ▄▄▄▄▄▄ █▀██
+                                  ▀██▄▄▀▀▀▀▀▀▄▄██▀                 ▀██▄▄▀▀▀▀▀▀▄▄██▀
+                                       ▒▒│▒▒▒▒█▓▓▓▓▓▓▓▓▓▓▓║▓▓▓▓▓▓▓▓▓▓▓█│▒▒▒▒│▒ ██
+                                      ▒▒│▒▒▒▒│█═══════════║═══════════█▒▒▒▒│▒▒▒██
+                                     ▒▒│▒▒▒▒│█▓▓▓▓▓▓▓▓▓▓▓▓║▓▓▓▓▓▓▓▓▓▓▓▓█▒▒│▒▒▒▒██
+                                    ▒▒│▒▒▒▒│▒█▓▓▓▓▓▓▓▓▓▓▓▓║▓▓▓▓▓▓▓▓▓▓▓▓█▒│▒▒▒▒│██
+                                  ▒▒│▒▒▒▒│▒▒▒█════════════║════════════█▒▒▒▒│▒▒██│▒
+   ▲ ▲ ▲ ▲ ▲ ▲ ▲                 ▒▒│▒▒▒▒│▒▒▒█▓▓▓▓▓▓▓▓▓▓▓▓▓║▓▓▓▓▓▓▓▓▓▓▓▓▓█▒▒│▒▒▒██▒▒▒                ▲ ▲ ▲ ▲ ▲ ▲ ▲
+   │ │ │ │ │ │ │                ▒▒│▒▒▒▒│▒▒▒▒█▓▓▓▓▓▓▓▓▓▓▓▓▓║▓▓▓▓▓▓▓▓▓▓▓▓▓█▒│▒▒▒▒██▒▒▒▒               │ │ │ │ │ │ │
+   ╞═╪═╪═╪═╪═╪═╡               ▒▒│▒▒▒▒│▒▒▒▒│█═════════════║═════════════█│▒▒▒▒│██▒▒│▒▒              ╞═╪═╪═╪═╪═╪═╡
+   │ │ │ │ │ │ │              ▒▒│▒▒▒▒│▒▒▒▒│█▓▓▓▓▓▓▓▓▓▓▓▓▓▓║▓▓▓▓▓▓▓▓▓▓▓▓▓▓█▒▒▒│▒██▒│▒▒▒▒             │ │ │ │ │ │ │
+   │ │ │ │ │ │ │             ▒░│░░░░│░░░░│░█▓▓▓▓▓▓▓▓▓▓▓▓▓▓║▓▓▓▓▓▓▓▓▓▓▓▓▓▓█░░│░░██│░░░░│▒            │ │ │ │ │ │ │
+   ╞═╪═╪═╪═╪═╪═╡            ▒░│░░░░│░░░░│░░█══════════════║══════════════█░│░░░██░░░░│░░▒           ╞═╪═╪═╪═╪═╪═╡
+   │ │ │ │▄▄▄▄ │           ▒░│░░░░│░░░░│░░█▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓║▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓█░░░░██░░░│░░░░▒          │ ▄▄▄▄│ │ │ │
+         ▐████▌       ▄▄▄▄░│░░░░│░░░░│░░░░█▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓║▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓█░░│░██░│░░░░│░░░▒         ▐████▌
+         ▐█╋█▌       ▐████▌░░░░│░░░░│░░░░│█═══════════════║═══════════════█░│░░██│░░░░│░░░░│▒        ▐█╋█▌
+         ▐████▌      ▐█╋█▌░░░░│░░░░│░░░░│█▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓║▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓█░░░██░░░░│░░░░│░░▒       ▐████▌
+        ▄▄████▄▄     ▐████▌░░│░░░░│░░░░│░█▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓║▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓█░░░██░░░│░░░░│░░░░▒     ▄▄████▄▄
+'''
+color = '''
+                                          aa                            aa
+                                          aaaa                        aaaa     c
+                                             aaa    aaaaaaaaaaaa    aaa       ccc
+                                               aaaaaaaaaaaaaaaaaaaaaa       cccccc
+                                                aaadddd      ddddaaa       cccccccc
+                                               aa  eed        dee  aa      cccccccc
+                                               aa   ee        ee   aa        ccccc
+                                               aa   dd        dd   aa          hh
+                                               aa                  aa          hh
+                                                aaa    dddddd    aaa           hh
+                                     iiiaaaaaaaa aaaaaaaaaaaaaaaaaaaaaaaaaaaaa ii
+                                   iiiiiiiiiiiiii                  iiiiiiiiiiiiii
+                                  iii  iiiiii  iii                 iii  iiiiii iiii
+                                  iiiiiiiiiiiiiiii                 iiiiiiiiiiiiiiii
+                                       jikiiiiiiiiiiiiiiiikiiiiiiiiiiiikiiiiki hh
+                                      jjkiiiikikkkkkkkkkkkkkkkkkkkkkkkiiiiikiiihh
+                                     jjliiiikiiiiiiiiiiiiikiiiiiiiiiiiiiiikiiiihh
+                                    jjljiiikiiiiiiiiiiiiiikiiiiiiiiiiiiiikiiiikhh
+                                  jjljjjikiiiikkkkkkkkkkkkkkkkkkkkkkkkkiiiiikiihhlj
+   m m m m m m m                 jjljjjjkiiiiiiiiiiiiiiiiikiiiiiiiiiiiiiiiikiiihhjjj                m m m m m m m
+   m m m m m m m                jjljjjjliiiiiiiiiiiiiiiiiikiiiiiiiiiiiiiiikiiiihhjjjj               m m m m m m m
+   mmmmmmmmmmmmm               jjljjjjljiiikikkkkkkkkkkkkkkkkkkkkkkkkkkkikiiiikhhjjljj              mmmmmmmmmmmmm
+   m m m m m m m              jjljjjjljjiikiiiiiiiiiiiiiiikiiiiiiiiiiiiiiiiiikihhjljjjj             m m m m m m m
+   m m m m m m m             jjljjjjljjjikiiiiiiiiiiiiiiiikiiiiiiiiiiiiiiiiikiihhljjjjlj            m m m m m m m
+   mmmmmmmmmmmmm            jjljjjjljjjjkiiikkkkkkkkkkkkkkkkkkkkkkkkkkkkkiikiiihhjjjjljjj           mmmmmmmmmmmmm
+   m m m mnnnn m           jjljjjjljjjjliiiiiiiiiiiiiiiiiikiiiiiiiiiiiiiiiiiiiihhjjjljjjjj          m nnnnm m m m
+         nnnnnn       nnnnjljjjjljjjjljjiiiiiiiiiiiiiiiiiikiiiiiiiiiiiiiiiiiikihhjljjjjljjjj         nnnnnn
+         nnonn       nnnnnnjjjjljjjjljjjikikkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkiikiihhljjjjljjjjlj        nnonn
+         nnnnnn      nnonnnjjjljjjjljjjjkiiiiiiiiiiiiiiiiikiiiiiiiiiiiiiiiiiiiihhjjjjljjjjljjj       nnnnnn
+        nnnnnnnn     nnnnnnjjljjjjljjjjliiiiiiiiiiiiiiiiiikiiiiiiiiiiiiiiiiiiiihhjjjljjjjljjjjj     nnnnnnnn
+'''
+
+[frames.emblem]
+art = '''
+ ▄▄╭──╮▄▄ 
+ ██│ │██ 
+ ██├┬─┤██ 
+ ██││ │██ 
+ ██││ │██ 
+'''
+color = '''
+ BBFFFFBB 
+ BBFG FBB 
+ BBFFFFBB 
+ BBFF FBB 
+ BBFF FBB 
+'''

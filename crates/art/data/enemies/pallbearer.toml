@@ -1,0 +1,43 @@
+name = "pallbearer"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+
+               ╔══╗
+              ╔╝▒▒╚╗
+ ╔════╗       ║▒▒▒▒║
+ ║◉░░◉║       ║▒▒▒▒║
+ ║░▼▼░║       ║▒⌬▒▒║
+ ╚╦╦╦╦╝       ║▒▒▒▒║
+  ║║║║        ║▒▒▒▒║
+╔═╩╩╩╩═══════╗║▒▒▒▒║
+║▒▓▓░▓▒▓░▒▓▓░╠╩╗▒▒╔╝
+║▒▓░▒▓╱░▓▒▓░▒║ ╚══╝
+║▓░▓▒▓░▒▓╱░▓▒║
+║░▒▓▓░▓▒▓░▒▓▓║
+╚═╦══╦═══════╝
+  ╵  ╵
+'''
+color = '''
+
+               oooo
+              oobboo
+ oooooo       obbbbo
+ oebbeo       obbbbo
+ obaabo       obobbo
+ oooooo       obbbbo
+  oooo        obbbbo
+ooooooooooooooobbbbo
+obbbbbbbbbbbbooobboo
+obbbbbobbbbbbo oooo
+obbbbbbbbobbbo
+obbbbbbbbbbbbo
+oooooooooooooo
+  o  o
+'''

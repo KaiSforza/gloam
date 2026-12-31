@@ -1,0 +1,7 @@
+name = "status_deep_roots"
+# A Nerd Font glyph: U+F1BB.
+
+[frames.idle]
+art = '''
+
+'''

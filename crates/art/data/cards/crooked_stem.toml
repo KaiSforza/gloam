@@ -1,0 +1,10 @@
+name = "crooked_stem"
+
+[frames.idle]
+art = '''
+    ╭╮
+    ╰╮╲
+  ╭──╯│
+ ╭╯ ╭─╯
+ ╰╴ ╰╴
+'''

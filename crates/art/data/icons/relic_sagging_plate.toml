@@ -1,0 +1,7 @@
+name = "relic_sagging_plate"
+# A Nerd Font glyph: U+F132.
+
+[frames.idle]
+art = '''
+
+'''

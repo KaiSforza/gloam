@@ -1,0 +1,10 @@
+name = "flurry"
+
+[frames.idle]
+art = '''
+     ╱╱     
+   ╱╱       
+  ━━━━━╸ ✦  
+   ╲╲       
+     ╲╲     
+'''

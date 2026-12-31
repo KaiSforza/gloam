@@ -26,14 +26,6 @@ impl Box4 {
     }
 }
 
-/// A part of the picture with its own colours: `color` for solid cells, `line` for
-/// the thin drawn lines (folds, ribs, frames).
-pub struct Part {
-    pub area: Box4,
-    pub color: Color,
-    pub line: Color,
-}
-
 /// Bits of smoke, steam or sparks that rise through the empty cells of an area.
 pub struct Wisps {
     pub area: Box4,
@@ -61,7 +53,9 @@ pub struct Look {
     pub eye: Color,
     /// What an eyelid looks like.
     pub lid: Color,
-    pub parts: &'static [Part],
+    /// The colour of each role of the picture's colour layer besides the four above (the
+    /// parts: `robe`, with `robe_line` for its thin drawn lines, folds, ribs and frames).
+    pub roles: &'static [(&'static str, Color)],
     pub eyes: &'static [Box4],
     /// What moves when they plant their staff.
     pub staff: Box4,
@@ -80,6 +74,19 @@ pub struct Look {
     pub blink_at: u64,
 }
 
+impl Look {
+    /// The colour a role of the picture's colour layer stands for.
+    pub fn role(&self, role: &str) -> Option<Color> {
+        match role {
+            "body" => Some(self.body),
+            "fold" => Some(self.fold),
+            "glow" => Some(self.glow),
+            "eye" => Some(self.eye),
+            _ => self.roles.iter().find(|(r, _)| *r == role).map(|(_, c)| *c),
+        }
+    }
+}
+
 pub fn look(who: Ancient) -> Look {
     match who {
         Ancient::Lamplighter => Look {
@@ -88,49 +95,15 @@ pub fn look(who: Ancient) -> Look {
             glow: Color::Rgb(255, 190, 90),
             eye: Color::Rgb(255, 240, 170),
             lid: Color::Rgb(150, 100, 64),
-            parts: &[
-                // The hood, warm and pale.
-                Part {
-                    area: Box4(34, 70, 3, 13),
-                    color: Color::Rgb(238, 204, 130),
-                    line: Color::Rgb(180, 130, 80),
-                },
-                // The robe, deep amber with darker folds.
-                Part {
-                    area: Box4(20, 76, 13, 29),
-                    color: Color::Rgb(196, 122, 70),
-                    line: Color::Rgb(118, 66, 48),
-                },
-                // The sleeve that reaches out to the pole (it is the robe's colour all the way
-                // across, and the pole, drawn next, is in front of it).
-                Part {
-                    area: Box4(69, 89, 14, 16),
-                    color: Color::Rgb(196, 122, 70),
-                    line: Color::Rgb(118, 66, 48),
-                },
-                // The pole, old wood: three cells wide.
-                Part {
-                    area: Box4(77, 79, 9, 29),
-                    color: Color::Rgb(150, 104, 64),
-                    line: Color::Rgb(150, 104, 64),
-                },
-                // The lantern itself.
-                Part {
-                    area: Box4(70, 86, 0, 8),
-                    color: Color::Rgb(255, 214, 120),
-                    line: Color::Rgb(194, 149, 88),
-                },
-                // Lamp posts, cold iron.
-                Part {
-                    area: Box4(4, 16, 10, 29),
-                    color: Color::Rgb(112, 124, 150),
-                    line: Color::Rgb(112, 124, 150),
-                },
-                Part {
-                    area: Box4(98, 114, 13, 29),
-                    color: Color::Rgb(112, 124, 150),
-                    line: Color::Rgb(112, 124, 150),
-                },
+            roles: &[
+                ("hood", Color::Rgb(238, 204, 130)),
+                ("hood_line", Color::Rgb(180, 130, 80)),
+                ("robe", Color::Rgb(196, 122, 70)),
+                ("robe_line", Color::Rgb(118, 66, 48)),
+                ("pole", Color::Rgb(150, 104, 64)),
+                ("lantern", Color::Rgb(255, 214, 120)),
+                ("lantern_line", Color::Rgb(194, 149, 88)),
+                ("post", Color::Rgb(112, 124, 150)),
             ],
             eyes: &[Box4(42, 46, 8, 9), Box4(53, 57, 8, 9)],
             staff: Box4(70, 86, 0, 8),
@@ -157,91 +130,18 @@ pub fn look(who: Ancient) -> Look {
             glow: Color::Rgb(120, 255, 190),
             eye: Color::Rgb(150, 255, 210),
             lid: Color::Rgb(70, 86, 108),
-            parts: &[
-                // The cloak, dusk violet.
-                Part {
-                    area: Box4(20, 96, 14, 29),
-                    color: Color::Rgb(112, 92, 160),
-                    line: Color::Rgb(76, 64, 120),
-                },
-                // The armour, steel with bone ribs.
-                Part {
-                    area: Box4(40, 78, 14, 29),
-                    color: Color::Rgb(104, 132, 176),
-                    line: Color::Rgb(214, 206, 180),
-                },
-                Part {
-                    area: Box4(34, 82, 10, 13),
-                    color: Color::Rgb(104, 132, 176),
-                    line: Color::Rgb(214, 206, 180),
-                },
-                // The helm and horns, bone.
-                Part {
-                    area: Box4(40, 78, 0, 10),
-                    color: Color::Rgb(196, 200, 214),
-                    line: Color::Rgb(214, 206, 180),
-                },
-                // The halberd's blade, bright silver, and its shaft in one dark wood: above
-                // the fist, and below it where it runs down in front of the cloak.
-                Part {
-                    area: Box4(79, 80, 7, 9),
-                    color: Color::Rgb(168, 140, 104),
-                    line: Color::Rgb(168, 140, 104),
-                },
-                Part {
-                    area: Box4(79, 80, 14, 29),
-                    color: Color::Rgb(168, 140, 104),
-                    line: Color::Rgb(168, 140, 104),
-                },
-                Part {
-                    area: Box4(75, 84, 0, 6),
-                    color: Color::Rgb(232, 238, 250),
-                    line: Color::Rgb(232, 238, 250),
-                },
-                // Fences, rust: seven posts each, to the bottom row (a gravestone stands in
-                // that row too, between two posts, so the stones below are cut to fit).
-                Part {
-                    area: Box4(3, 15, 19, 25),
-                    color: Color::Rgb(150, 100, 80),
-                    line: Color::Rgb(150, 100, 80),
-                },
-                Part {
-                    area: Box4(100, 112, 19, 25),
-                    color: Color::Rgb(150, 100, 80),
-                    line: Color::Rgb(150, 100, 80),
-                },
-                // Gravestones, damp stone: the top of each (a row of the fence's height),
-                // then the rest.
-                Part {
-                    area: Box4(10, 13, 25, 25),
-                    color: Color::Rgb(128, 148, 140),
-                    line: Color::Rgb(160, 180, 170),
-                },
-                Part {
-                    area: Box4(8, 15, 26, 29),
-                    color: Color::Rgb(128, 148, 140),
-                    line: Color::Rgb(160, 180, 170),
-                },
-                Part {
-                    area: Box4(22, 25, 26, 26),
-                    color: Color::Rgb(128, 148, 140),
-                    line: Color::Rgb(160, 180, 170),
-                },
-                Part {
-                    area: Box4(21, 26, 27, 29),
-                    color: Color::Rgb(128, 148, 140),
-                    line: Color::Rgb(160, 180, 170),
-                },
-                Part {
-                    area: Box4(102, 105, 25, 25),
-                    color: Color::Rgb(128, 148, 140),
-                    line: Color::Rgb(160, 180, 170),
-                },
-                Part {
-                    area: Box4(100, 107, 26, 29),
-                    color: Color::Rgb(128, 148, 140),
-                    line: Color::Rgb(160, 180, 170),
-                },
+            roles: &[
+                ("cloak", Color::Rgb(112, 92, 160)),
+                ("cloak_line", Color::Rgb(76, 64, 120)),
+                ("armour", Color::Rgb(104, 132, 176)),
+                ("armour_line", Color::Rgb(214, 206, 180)),
+                ("helm", Color::Rgb(196, 200, 214)),
+                ("helm_line", Color::Rgb(214, 206, 180)),
+                ("shaft", Color::Rgb(168, 140, 104)),
+                ("blade", Color::Rgb(232, 238, 250)),
+                ("fence", Color::Rgb(150, 100, 80)),
+                ("stone", Color::Rgb(128, 148, 140)),
+                ("stone_line", Color::Rgb(160, 180, 170)),
             ],
             eyes: &[Box4(50, 54, 4, 8), Box4(61, 65, 4, 8)],
             staff: Box4(75, 84, 0, 6),
@@ -277,73 +177,18 @@ pub fn look(who: Ancient) -> Look {
             glow: Color::Rgb(255, 150, 70),
             eye: Color::Rgb(255, 205, 110),
             lid: Color::Rgb(130, 96, 140),
-            parts: &[
-                // The hood and its spectacle frames.
-                Part {
-                    area: Box4(34, 62, 2, 11),
-                    color: Color::Rgb(172, 142, 202),
-                    line: Color::Rgb(226, 186, 104),
-                },
-                // The shawl, plum with pale lace. Its right edge runs down to column 72 at
-                // the bottom; the cane and the cauldron stand on it, so they come after it.
-                Part {
-                    area: Box4(20, 72, 11, 29),
-                    color: Color::Rgb(140, 98, 152),
-                    line: Color::Rgb(206, 178, 214),
-                },
-                // The cane, bone: its hook and knob, then the one column of it that goes
-                // down the shawl (whose slanting edge is to the left of it).
-                Part {
-                    area: Box4(27, 32, 13, 18),
-                    color: Color::Rgb(238, 224, 192),
-                    line: Color::Rgb(238, 224, 192),
-                },
-                Part {
-                    area: Box4(30, 30, 19, 29),
-                    color: Color::Rgb(238, 224, 192),
-                    line: Color::Rgb(238, 224, 192),
-                },
-                // The cauldron, iron, with a green brew: its rim and legs (which reach left
-                // past the shawl's edge), then its body and its feet, which keep to the
-                // right of the shawl's edge as it slants out.
-                Part {
-                    area: Box4(66, 84, 17, 19),
-                    color: Color::Rgb(96, 102, 118),
-                    line: Color::Rgb(96, 102, 118),
-                },
-                Part {
-                    area: Box4(68, 84, 20, 23),
-                    color: Color::Rgb(96, 102, 118),
-                    line: Color::Rgb(96, 102, 118),
-                },
-                Part {
-                    area: Box4(70, 80, 24, 24),
-                    color: Color::Rgb(96, 102, 118),
-                    line: Color::Rgb(96, 102, 118),
-                },
-                Part {
-                    area: Box4(67, 83, 18, 18),
-                    color: Color::Rgb(150, 220, 110),
-                    line: Color::Rgb(96, 102, 118),
-                },
-                // The curl above the brew.
-                Part {
-                    area: Box4(67, 88, 9, 16),
-                    color: Color::Rgb(158, 181, 165),
-                    line: Color::Rgb(158, 181, 165),
-                },
-                // The hut, grey timber.
-                Part {
-                    area: Box4(4, 18, 16, 26),
-                    color: Color::Rgb(156, 116, 84),
-                    line: Color::Rgb(112, 84, 62),
-                },
-                // The dead tree.
-                Part {
-                    area: Box4(101, 108, 10, 29),
-                    color: Color::Rgb(112, 100, 94),
-                    line: Color::Rgb(112, 100, 94),
-                },
+            roles: &[
+                ("hood", Color::Rgb(172, 142, 202)),
+                ("hood_line", Color::Rgb(226, 186, 104)),
+                ("shawl", Color::Rgb(140, 98, 152)),
+                ("shawl_line", Color::Rgb(206, 178, 214)),
+                ("cane", Color::Rgb(238, 224, 192)),
+                ("iron", Color::Rgb(96, 102, 118)),
+                ("brew", Color::Rgb(150, 220, 110)),
+                ("curl", Color::Rgb(158, 181, 165)),
+                ("hut", Color::Rgb(156, 116, 84)),
+                ("hut_line", Color::Rgb(112, 84, 62)),
+                ("tree", Color::Rgb(112, 100, 94)),
             ],
             eyes: &[Box4(41, 43, 6, 7), Box4(52, 54, 6, 7)],
             staff: Box4(26, 32, 13, 18),
@@ -482,11 +327,21 @@ fn is_line(c: char) -> bool {
     )
 }
 
-fn paint(look: &Look, pose: &Pose, x: u16, y: u16, c: char, rows: usize) -> (char, Color, bool) {
+/// The cell at (x, y) of the picture, drawn with `c` and coloured by `role`, the role the
+/// sprite's colour layer gives it.
+fn paint(
+    look: &Look,
+    pose: &Pose,
+    (x, y): (u16, u16),
+    c: char,
+    role: Option<&str>,
+    rows: usize,
+) -> (char, Color, bool) {
     let flare = pose.flare();
+    let color = role.and_then(|r| look.role(r));
     if c == '◉' {
-        let in_eye = look.eyes.iter().any(|b| b.has(x, y));
-        let base = if in_eye { look.eye } else { look.glow };
+        let in_eye = role == Some("eye");
+        let base = color.unwrap_or(if in_eye { look.eye } else { look.glow });
         let wave = if pose.live {
             let phase = (x as f32 * 0.9 + y as f32 * 1.7) * look.flicker;
             0.5 + 0.5 * (pose.clock as f32 / look.breath_ms as f32 * TAU + phase).sin()
@@ -498,14 +353,7 @@ fn paint(look: &Look, pose: &Pose, x: u16, y: u16, c: char, rows: usize) -> (cha
         col = mix(col, WHITE, (flare * 0.7).max(lift));
         return (c, col, true);
     }
-    let part = look.parts.iter().rev().find(|p| p.area.has(x, y));
-    let line = is_line(c);
-    let base = match part {
-        Some(p) if line => p.line,
-        Some(p) => p.color,
-        None if line => look.fold,
-        None => look.body,
-    };
+    let base = color.unwrap_or(if is_line(c) { look.fold } else { look.body });
     let shade = match c {
         '░' => 0.5,
         '▒' => 0.28,
@@ -523,14 +371,21 @@ fn paint(look: &Look, pose: &Pose, x: u16, y: u16, c: char, rows: usize) -> (cha
 /// The picture at this moment, one [`Cell`] per column and row of the art.
 pub fn picture(who: Ancient, pose: &Pose) -> Vec<Vec<Cell>> {
     let look = look(who);
-    let art = crate::art::ancient(who);
+    let sprite = crate::art::ancient_sprite(who);
+    let frame = sprite.idle();
+    let art = frame.art;
     let rows = art.len();
     let width = art.iter().map(|l| l.chars().count()).max().unwrap_or(0);
     let mut grid: Vec<Vec<Cell>> = vec![vec![None; width]; rows];
     for (y, line) in art.iter().enumerate() {
+        let letters: Vec<char> = frame
+            .color
+            .and_then(|layer| layer.get(y))
+            .map_or_else(Vec::new, |row| row.chars().collect());
         for (x, c) in line.chars().enumerate() {
             if c != ' ' {
-                grid[y][x] = Some(paint(&look, pose, x as u16, y as u16, c, rows));
+                let role = letters.get(x).and_then(|&letter| sprite.role(letter));
+                grid[y][x] = Some(paint(&look, pose, (x as u16, y as u16), c, role, rows));
             }
         }
     }

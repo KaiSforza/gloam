@@ -1,0 +1,7 @@
+name = "relic_obsidian_crown"
+# A Nerd Font glyph: U+F091.
+
+[frames.idle]
+art = '''
+
+'''

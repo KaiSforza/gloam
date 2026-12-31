@@ -1,0 +1,7 @@
+name = "relic_burning_wick"
+# A Nerd Font glyph: U+F0F4.
+
+[frames.idle]
+art = '''
+
+'''

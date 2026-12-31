@@ -1,4 +1,18 @@
-[normal]
+name = "haunter"
+# idle is the normal pose; a pose with no art of its own is idle.
+
+[palette]
+A = "hand"
+C = "cloak"
+E = "eye"
+F = "face"
+N = "horns"
+S = "sparks"
+T = "tatters"
+V = "shadow"
+
+[frames.idle]
+art = '''
  ╭╴ ╭╴
    ▟▀ ▟▀
     ▐█ ▐█
@@ -17,7 +31,8 @@
 ░▒▓███▓▒▒░░░   ·
 ░╱ ░╲╱ ░╲ ╱░
  ·  ╲╱     ·
---
+'''
+color = '''
  NN NN
    NN NN
     NN NN
@@ -36,7 +51,12 @@ CCCCCCCCCCCC
 TTTTTTTTTTTT   T
 TT TTT TT TT
  T  TT     T
-[sway]
+'''
+
+[frames.normal]
+
+[frames.sway]
+art = '''
  ╭╴ ╭╴
    ▟▀ ▟▀
     ▐█ ▐█
@@ -55,7 +75,8 @@ TT TTT TT TT
 ░▒▓███▓▒▒░░░   ·
  ░╲ ░╱╲ ░ ╱░
   ·  ╲╱     ·
---
+'''
+color = '''
  NN NN
    NN NN
     NN NN
@@ -74,7 +95,10 @@ CCCCCCCCCCCC
 TTTTTTTTTTTT   T
  TT TTT T TT
   T  TT     T
-[attacking]
+'''
+
+[frames.attacking]
+art = '''
   ╭╴ ╭╴
     ▟▀ ▟▀
      ▐█ ▐█
@@ -93,7 +117,8 @@ TTTTTTTTTTTT   T
 ░▒▓███▓▒▒░░░   ·
 ░╱ ░╲╱ ░╲ ╱░
  ·  ╲╱     ·
---
+'''
+color = '''
   NN NN
     NN NN
      NN NN
@@ -112,7 +137,10 @@ CCCCCCCCCCCC
 TTTTTTTTTTTT   T
 TT TTT TT TT
  T  TT     T
-[casting]
+'''
+
+[frames.casting]
+art = '''
  ╭╴ ╭╴
    ▟▀ ▟▀
     ▐█ ▐█          ·
@@ -131,7 +159,8 @@ TT TTT TT TT
 ░▒▓███▓▒▒░░░   ·
 ░╱ ░╲╱ ░╲ ╱░
  ·  ╲╱     ·
---
+'''
+color = '''
  NN NN
    NN NN
     NN NN          S
@@ -150,7 +179,10 @@ CCCCCCCCCCCC
 TTTTTTTTTTTT   T
 TT TTT TT TT
  T  TT     T
-[buffing]
+'''
+
+[frames.buffing]
+art = '''
  ╭╴ ╭╴        ✦
 ✦  ▟▀ ▟▀
     ▐█ ▐█
@@ -169,7 +201,8 @@ TT TTT TT TT
 ░▒▓███▓▒▒░░░   ·
 ░╱ ░╲╱ ░╲ ╱░
  ·  ╲╱     ·
---
+'''
+color = '''
  NN NN        S
 S  NN NN
     NN NN
@@ -188,7 +221,10 @@ CCCCCCCCCCCC
 TTTTTTTTTTTT   T
 TT TTT TT TT
  T  TT     T
-[blocking]
+'''
+
+[frames.blocking]
+art = '''
  ╭╴ ╭╴
    ▟▀ ▟▀
     ▐█ ▐█
@@ -207,7 +243,8 @@ TT TTT TT TT
 ░▒▓███▓▒▒░░░   ·
 ░╱ ░╲╱ ░╲ ╱░
  ·  ╲╱     ·
---
+'''
+color = '''
  NN NN
    NN NN
     NN NN
@@ -226,7 +263,10 @@ CCCCCCCCCCCC
 TTTTTTTTTTTT   T
 TT TTT TT TT
  T  TT     T
-[hit]
+'''
+
+[frames.hit]
+art = '''
  ╭╴ ╭╴
    ▟▀ ▟▀
     ▐█ ▐█
@@ -245,7 +285,8 @@ TT TTT TT TT
   ░▒▓███▓▒▒░░░   ·
   ░╱ ░╲╱ ░╲ ╱░
    ·  ╲╱     ·
---
+'''
+color = '''
  NN NN
    NN NN
     NN NN
@@ -264,7 +305,10 @@ TT TTT TT TT
   TTTTTTTTTTTT   T
   TT TTT TT TT
    T  TT     T
-[resting]
+'''
+
+[frames.resting]
+art = '''
 
 
 
@@ -283,7 +327,8 @@ TT TTT TT TT
 ░▒▓███▓▒▒░░░░░░·
 ░╱ ░╲╱ ░╲ ╱░╲╱ ░╲ ╱░
  ·  ╲╱     ·╲╱     ·
---
+'''
+color = '''
 
 
 
@@ -302,7 +347,10 @@ CCCCCCCCCCCC
 TTTTTTTTTTTTTTTT
 TT TTT TT TTTT TT TT
  T  TT     TTT     T
-[shopping]
+'''
+
+[frames.shopping]
+art = '''
  ╭╴ ╭╴
    ▟▀ ▟▀
     ▐█ ▐█
@@ -321,7 +369,8 @@ TT TTT TT TTTT TT TT
 ░▒▓███▓▒▒░░░   ·
 ░╱ ░╲╱ ░╲ ╱░
  ·  ╲╱     ·
---
+'''
+color = '''
  NN NN
    NN NN
     NN NN
@@ -340,7 +389,10 @@ CCCCCCCCCCCC
 TTTTTTTTTTTT   T
 TT TTT TT TT
  T  TT     T
-[talking]
+'''
+
+[frames.talking]
+art = '''
  ╭╴ ╭╴
    ▟▀ ▟▀
     ▐█ ▐█
@@ -359,7 +411,8 @@ TT TTT TT TT
 ░▒▓███▓▒▒░░░   ·
 ░╱ ░╲╱ ░╲ ╱░
  ·  ╲╱     ·
---
+'''
+color = '''
  NN NN
    NN NN
     NN NN
@@ -378,7 +431,10 @@ CCCCCCCCCCCC
 TTTTTTTTTTTT   T
 TT TTT TT TT
  T  TT     T
-[victory]
+'''
+
+[frames.victory]
+art = '''
  ╭╴ ╭╴      ✦
    ▟▀ ▟▀
     ▐█ ▐█      ·
@@ -397,7 +453,8 @@ TT TTT TT TT
 ░▒▓███▓▒▒░░░   ·
 ░╱ ░╲╱ ░╲ ╱░
  ·  ╲╱     ·
---
+'''
+color = '''
  NN NN      S
    NN NN
     NN NN      S
@@ -416,7 +473,10 @@ CCCCCCCCCCCC
 TTTTTTTTTTTT   T
 TT TTT TT TT
  T  TT     T
-[defeated]
+'''
+
+[frames.defeated]
+art = '''
 
 
 
@@ -435,7 +495,8 @@ TT TTT TT TT
            ░▒▓███▓▒▒░░░   ·
            ░╱ ░╲╱ ░╲ ╱░
             ·  ╲╱     ·
---
+'''
+color = '''
 
 
 
@@ -454,3 +515,4 @@ TT TTT TT TT
            TTTTTTTTTTTT   T
            TT TTT TT TT
             T  TT     T
+'''

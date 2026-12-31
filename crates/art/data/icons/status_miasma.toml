@@ -1,0 +1,7 @@
+name = "status_miasma"
+# A Nerd Font glyph: U+F0C2.
+
+[frames.idle]
+art = '''
+
+'''

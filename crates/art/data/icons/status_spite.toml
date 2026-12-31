@@ -1,0 +1,7 @@
+name = "status_spite"
+# A Nerd Font glyph: U+F0E7.
+
+[frames.idle]
+art = '''
+
+'''

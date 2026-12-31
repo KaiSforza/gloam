@@ -1,0 +1,7 @@
+name = "relic_pewter_rod"
+# A Nerd Font glyph: U+F068.
+
+[frames.idle]
+art = '''
+
+'''

@@ -1,0 +1,7 @@
+name = "relic_marrow_bead"
+# A Nerd Font glyph: U+F004.
+
+[frames.idle]
+art = '''
+
+'''

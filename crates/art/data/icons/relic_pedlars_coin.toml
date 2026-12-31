@@ -1,0 +1,7 @@
+name = "relic_pedlars_coin"
+# A Nerd Font glyph: U+F153.
+
+[frames.idle]
+art = '''
+
+'''

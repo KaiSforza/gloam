@@ -1,0 +1,7 @@
+name = "status_thorns"
+# A Nerd Font glyph: U+F069.
+
+[frames.idle]
+art = '''
+
+'''

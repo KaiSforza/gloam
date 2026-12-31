@@ -1,0 +1,10 @@
+name = "blood_price"
+
+[frames.idle]
+art = '''
+    ╻
+   ╱█╲
+  ╱ ▓ ╲
+   ╲▒╱
+    ╵
+'''

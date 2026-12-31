@@ -1,0 +1,7 @@
+name = "relic_ashfall_hourglass"
+# A Nerd Font glyph: U+F252.
+
+[frames.idle]
+art = '''
+
+'''

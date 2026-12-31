@@ -1,0 +1,7 @@
+name = "relic_thrifty_scribe"
+# A Nerd Font glyph: U+F040.
+
+[frames.idle]
+art = '''
+
+'''

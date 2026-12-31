@@ -1,0 +1,7 @@
+name = "relic_stillwater_pearl"
+# A Nerd Font glyph: U+F192.
+
+[frames.idle]
+art = '''
+
+'''

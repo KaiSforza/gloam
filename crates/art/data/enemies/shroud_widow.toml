@@ -1,0 +1,35 @@
+name = "shroud_widow"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+  ╔═══════╗
+◦ ║◉░◉▒▓░▒║
+◌ ║░▼▒▓░▓▒║
+  ║·░·░▒▒▓║
+ ╔╩═══════╩═════╗
+ ║▓░╱▒▓░▓▒▓░▒▒▓░║
+ ║░▓▒▓░╱▒▓░▓▒▓░▒║
+ ║▒▒▓░▓▒⌬░▒▒╱░▓▒║
+ ║▒▓░╱▒▓░▓▒▓░╱▒▓║
+ ║▓░▓▒▓░▒▒▓░▓▒▓░║
+ ╚═══╴ ╶══╴ ╶═══╝
+'''
+color = '''
+  ooooooooo
+a oebebbbbo
+o obabbbbbo
+  oobobbbbo
+ oooooooooooooooo
+ obbobbbbbbbbbbbo
+ obbbbbobbbbbbbbo
+ obbbbbbobbbobbbo
+ obbbobbbbbbbobbo
+ obbbbbbbbbbbbbbo
+ ooooo oooo ooooo
+'''

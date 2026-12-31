@@ -1,0 +1,7 @@
+name = "status_ward"
+# A Nerd Font glyph: U+F09C.
+
+[frames.idle]
+art = '''
+
+'''

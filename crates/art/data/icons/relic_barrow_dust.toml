@@ -1,0 +1,7 @@
+name = "relic_barrow_dust"
+# A Nerd Font glyph: U+F1CE.
+
+[frames.idle]
+art = '''
+
+'''

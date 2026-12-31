@@ -1,0 +1,7 @@
+name = "status_wick_trimmer"
+# A Nerd Font glyph: U+F0C4.
+
+[frames.idle]
+art = '''
+
+'''

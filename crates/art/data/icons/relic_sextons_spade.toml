@@ -1,0 +1,7 @@
+name = "relic_sextons_spade"
+# A Nerd Font glyph: U+F0710.
+
+[frames.idle]
+art = '''
+󰜐
+'''

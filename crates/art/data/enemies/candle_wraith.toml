@@ -1,0 +1,35 @@
+name = "candle_wraith"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+      ╱╲
+     ╱▒╷╲
+    ╭──┴───╮
+    │╲░░╱▒▒│
+    │◉░◉▒░▒│
+    │▼▲▼▲░▒├──╮
+    │░░░▒░░│  │
+    │░░░░▒░│  ╵
+    │░░░░░▒│
+    ╰┬─┬─┬─╯
+  ░▒░╵▒╵░╵░░▒░░
+'''
+color = '''
+      oo
+     oboo
+    oooooooo
+    oobbobbo
+    oebebbbo
+    oaaaabboooo
+    obbbbbbo  o
+    obbbbbbo  o
+    obbbbbbo
+    oooooooo
+  bbbobobobbbbb
+'''

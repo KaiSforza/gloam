@@ -1,0 +1,10 @@
+name = "stolen_hour"
+
+[frames.idle]
+art = '''
+  ╭───╮
+  │ ╲ │
+  │  ◉│
+  │ ╱ │
+  ╰───╯
+'''

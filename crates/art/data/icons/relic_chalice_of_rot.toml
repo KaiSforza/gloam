@@ -1,0 +1,7 @@
+name = "relic_chalice_of_rot"
+# A Nerd Font glyph: U+F000.
+
+[frames.idle]
+art = '''
+
+'''

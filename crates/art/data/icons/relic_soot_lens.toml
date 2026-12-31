@@ -1,0 +1,7 @@
+name = "relic_soot_lens"
+# A Nerd Font glyph: U+F06E.
+
+[frames.idle]
+art = '''
+
+'''

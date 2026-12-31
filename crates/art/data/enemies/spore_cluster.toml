@@ -1,0 +1,31 @@
+name = "spore_cluster"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+      ╭─╮    ◦
+     ╭╯◉╰╮      ◌
+   ╭─┴───┴──╮     ◦
+   │░╲░▒▒░╱░│  ·
+   │░▒◉░▒◉░▒├─────╮
+   │▒▼▲▼▲▼▲░│▒░◉◉▒│
+   │▒░░▒░▒▒░│▒▼▲▼▲│
+   ╰─┬────┬─┴─────╯
+     ╵    ╵
+'''
+color = '''
+      ooo    a
+     ooeoo      o
+   oooooooooo     a
+   obobbbbobo  o
+   obbebbebbooooooo
+   obaaaaaabobbeebo
+   obbbbbbbbobaaaao
+   oooooooooooooooo
+     o    o
+'''

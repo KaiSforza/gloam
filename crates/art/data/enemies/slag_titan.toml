@@ -1,0 +1,49 @@
+name = "slag_titan"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+        ⠒    ⠔        ┏━━━┓
+          ⠢    ⠒      ┃▓█▓┃
+      ┏━━━━━━━━┓      ┃█▓█┃
+      ┃▓╲▓╲▓█▓▓┃      ┗━━━┛
+      ┃█◉▓◉▓█▓▓┃        ╱▓╱
+      ┃▼▲▼▲▼▲▼▲┃       ╱▓╱
+      ┗━━┳━━┳━━┛      ╱▓╱
+         ┃  ┃        ╱▓╱
+  ┏━━━━━━┻━━┻━━━━━━━┓▓╱
+  ┃▓▒▓▓█▓▒▓▓▒▓█▓▒▓▓▒┃  ✦
+  ┃▓▒▓▓┏━━┳━┳━━┓▓╲▓▓┃
+  ┃▓╱▓▒┃▲▲┃▲┃▲▲┃▓█╱▒┃
+  ┃▓▒╲▓┃▲▲┃▲┃▲▲┃▓▒▓▓┃
+  ┃▓▒▓▓┗━━┻━┻━━┛▓▒▓▓┃
+  ┃▓█▓▒▓╲▒▓▓█▓▒╱▓▒▓█┃
+  ┗━┳━━━━┳━━━┳━━━━┳━┛
+    ┃▓✦█▓┃ ✦ ┃▓▒█▓┃
+    ┗━━━━┛   ┗━━━━┛
+'''
+color = '''
+        o    o        oaaao
+          o    o      obbbo
+      oaaaaaaaao      obbbo
+      obobobbbbo      oaaao
+      obebebbbbo        obo
+      oaaaaaaaao       obo
+      oaaoaaoaao      obo
+         o  o        obo
+  oaaaaaaoaaoaaaaaaaobo
+  obbbbbbbbbbbbbbbbbo  o
+  obbbboaaoaoaaobobbo
+  obobboaaoaoaaobbobo
+  obboboaaoaoaaobbbbo
+  obbbboaaoaoaaobbbbo
+  obbbbbobbbbbbobbbbo
+  oaoaaaaoaaaoaaaaoao
+    obobbo o obbbbo
+    oaaaao   oaaaao
+'''

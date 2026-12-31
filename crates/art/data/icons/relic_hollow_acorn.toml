@@ -1,0 +1,7 @@
+name = "relic_hollow_acorn"
+# A Nerd Font glyph: U+F0E6B.
+
+[frames.idle]
+art = '''
+󰹫
+'''

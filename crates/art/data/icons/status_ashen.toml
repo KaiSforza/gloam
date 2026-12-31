@@ -1,0 +1,7 @@
+name = "status_ashen"
+# A Nerd Font glyph: U+F071.
+
+[frames.idle]
+art = '''
+
+'''

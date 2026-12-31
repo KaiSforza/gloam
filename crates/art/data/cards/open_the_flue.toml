@@ -1,0 +1,10 @@
+name = "open_the_flue"
+
+[frames.idle]
+art = '''
+  ░ ▒ ░
+  ╭───╮
+  │ ▓ │
+  │ ▓ │
+  ╰───╯
+'''

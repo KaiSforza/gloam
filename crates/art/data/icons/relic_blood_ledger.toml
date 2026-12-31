@@ -1,0 +1,7 @@
+name = "relic_blood_ledger"
+# A Nerd Font glyph: U+F21E.
+
+[frames.idle]
+art = '''
+
+'''

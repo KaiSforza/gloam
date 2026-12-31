@@ -1,0 +1,7 @@
+name = "relic_cork_waterer"
+# A Nerd Font glyph: U+F0343.
+
+[frames.idle]
+art = '''
+󰍃
+'''

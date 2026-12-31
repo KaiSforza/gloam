@@ -1,0 +1,10 @@
+name = "compost_dart"
+
+[frames.idle]
+art = '''
+  ╭─╮ ·
+ ╱▒░╰╮   ◦
+ ╰┬──╯━━━╸
+  ╵ ▒░  ·
+  ░▒░ ░
+'''

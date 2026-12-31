@@ -1,0 +1,35 @@
+name = "tomb_wight"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+    ▄▀▄▀▄▀
+    ╔════╗
+    ║◉░░◉║  ·
+    ║░▼▼░║
+    ╚╦╦╦╦╝    ◌
+     ║║║║
+   ╔═╩╩╩╩═══╗
+   ║▒░▓▒▒░▒▓║ ◦
+╶══╣░▒▓▒░▓▒▒║
+   ║▓▒▒░⌬▓▒░║
+   ╚═╴ ╶═╴ ╶╝
+'''
+color = '''
+    bbbbbb
+    oooooo
+    oebbeo  o
+    obaabo
+    oooooo    o
+     oooo
+   oooooooooo
+   obbbbbbbbo a
+oooobbbbbbbbo
+   obbbbobbbo
+   ooo ooo oo
+'''

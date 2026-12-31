@@ -1,0 +1,7 @@
+name = "relic_cinder_urn"
+# A Nerd Font glyph: U+F065A.
+
+[frames.idle]
+art = '''
+󰙚
+'''

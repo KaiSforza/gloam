@@ -1,0 +1,7 @@
+name = "status_spore"
+# A Nerd Font glyph: U+F00B5.
+
+[frames.idle]
+art = '''
+󰂵
+'''

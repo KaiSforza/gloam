@@ -1,0 +1,10 @@
+name = "kindling"
+
+[frames.idle]
+art = '''
+     ╷      
+    ╱╲      
+   ╱░░╲     
+    ╲╱      
+   ╱╳╲      
+'''

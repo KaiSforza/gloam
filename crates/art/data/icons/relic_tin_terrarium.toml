@@ -1,0 +1,7 @@
+name = "relic_tin_terrarium"
+# A Nerd Font glyph: U+F07DF.
+
+[frames.idle]
+art = '''
+󰟟
+'''

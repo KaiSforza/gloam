@@ -1,0 +1,10 @@
+name = "fleeting_cut"
+
+[frames.idle]
+art = '''
+     ╱╱
+    ╱╱ ░
+  ━╋╱ ░░
+   ╵ ░░░
+    ░░░░
+'''

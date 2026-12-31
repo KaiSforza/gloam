@@ -1,0 +1,10 @@
+name = "rot_sling"
+
+[frames.idle]
+art = '''
+ ╲   ╱
+  ╲ ╱  ╭─╮
+   ╳───╰┬╯
+   │  ·  ◦
+   ╵ · ◦
+'''

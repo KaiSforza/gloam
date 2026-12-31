@@ -45,6 +45,7 @@
             fileset = pkgs.lib.fileset.unions (
               lock
               ++ [
+                ./crates/art/Cargo.toml
                 ./crates/tui/Cargo.toml
                 ./crates/core/Cargo.toml
                 ./crates/middle/Cargo.toml

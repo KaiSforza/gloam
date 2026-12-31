@@ -1,0 +1,31 @@
+name = "cairn_crawler"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+            ◦       ·
+       ╔═════════╗
+╔══════╣▓▓░▒▓▓▓▒▓╠═══════╗
+║▓◉▒▓◉░║▓▓▒╲▓░▒▓▓║▓▓▒▓▓░▒║
+║░░▪▪░▒║░▒▓▓╲▒▓▓░║░▒▓⌬▓▒▓║
+║▒▄▀▄▀▓║▒▓▒▒░▓▓▓▒║▒▓▓░▒▓▓║
+╚╦════╦╩═══╦═════╩═══╦═══╝
+ ║    ║    ║         ║
+ ╵    ╵    ╵         ╵
+'''
+color = '''
+            a       o
+       ooooooooooo
+oooooooobbbbbbbbbooooooooo
+obebbebobbbobbbbbobbbbbbbo
+obboobbobbbbobbbbobbbobbbo
+obbbbbbobbbbbbbbbobbbbbbbo
+oooooooooooooooooooooooooo
+ o    o    o         o
+ o    o    o         o
+'''

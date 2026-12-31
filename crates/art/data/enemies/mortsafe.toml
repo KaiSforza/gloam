@@ -1,0 +1,43 @@
+name = "mortsafe"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+       ╔════════╗
+       ║        ║
+  ╔════╩╦══════╦╩════╗
+  ║▒░▒▒░║      ║▒░▒▒░║
+  ║·▒░░▒║╔════╗║░▒░░▒║
+  ║▒░▒▒░║║◉░░◉║║▒░▒▒░║
+  ║░▒⌬░▒║║░▼▼░║║░▒⌬░▒║
+  ║▒░▒▒░║╚╦╦╦╦╝║▒░▒▒░║
+  ║░▒░░▒║ ╵╵╵╵ ║░▒░░▒║
+  ║▒░▒▒░║▒░▒▒░░║▒░▒▒░║
+  ║░▒░░▒║░▒░░▒▒║░▒░·▒║
+  ║▒░▒▒░║▒░▒▒░░║▒░▒▒░║
+  ╚╦════╩══════╩════╦╝
+   ║                ║
+   ╵                ╵
+'''
+color = '''
+       oooooooooo
+       o        o
+  oooooooooooooooooooo
+  obbbbbo      obbbbbo
+  oobbbboooooooobbbbbo
+  obbbbbooebbeoobbbbbo
+  obbobboobaaboobbobbo
+  obbbbboooooooobbbbbo
+  obbbbbo oooo obbbbbo
+  obbbbbobbbbbbobbbbbo
+  obbbbbobbbbbbobbbobo
+  obbbbbobbbbbbobbbbbo
+  oooooooooooooooooooo
+   o                o
+   o                o
+'''

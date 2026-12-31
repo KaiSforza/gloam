@@ -1,22 +1,23 @@
 # Character poses
 
-Each playable character has a full-length picture in twelve poses. They live in one text
-file in the art tables of the front end: `crates/tui/src/art/witch.poses`,
-`haunter.poses` and `keeper.poses`. The loader is `crates/tui/src/art/pose.rs`; the
+Each playable character has a full-length picture in twelve poses. They live in one
+sprite file each, `crates/art/data/characters/witch.toml`, `haunter.toml` and `keeper.toml`
+(the format is in [art.md][art]). The poses are read by `crates/tui/src/art/pose.rs`; the
 `core` crate knows nothing of them.
 
 ## The file
 
-A pose is a `[name]` line, 18 rows of art, a `--` line, and 18 rows of letters. A letter
-says which part of the picture a cell is, so the screen can colour it. A space in the art
-is a space in the letters, trailing spaces may be left off, and an empty row is an empty
-line. Every pose is 18 rows tall and at most 32 columns wide (the combat panel is 30 wide
-and a pose may reach 8 past it). The character stands where `normal` puts it, so keep the
-body where it is and move only what the pose changes.
+A pose is a frame, `[frames.<pose>]`, of 18 rows of `art` and 18 rows of `color` letters. A
+letter says which part of the picture a cell is, so the screen can colour it. A space in the
+art is a space in the letters, trailing spaces may be left off, and an empty row is an empty
+line. A pose with no art of its own (an empty `[frames.sway]` table) is `idle`, which is the
+`normal` pose. Every pose is 18 rows tall and at most 32 columns wide (the combat panel is 30
+wide and a pose may reach 8 past it). The character stands where `normal` puts it, so keep
+the body where it is and move only what the pose changes.
 
-The letters are each character's own (see the comment on `poses_text` in
-`crates/tui/src/art/characters.rs`). `E` is always an eye: `◉`, or `×` and `─` when it is
-shut.
+The letters are each character's own (see the comment on `file` in
+`crates/tui/src/art/characters.rs` and the `[palette]` of the file). `E` is always an eye:
+`◉`, or `×` and `─` when it is shut.
 
 ## The poses
 
@@ -44,5 +45,8 @@ except after it, when `victory` and `defeated` show.
 
 ## Adding to them
 
-Edit the `.poses` file, then run `cargo test -p gloam art`: it checks every
-pose for the right size and for letters that line up with the art cell for cell.
+Edit the sprite file, then run `cargo test -p gloam art`: it checks every
+pose for the right size and for letters that line up with the art cell for cell. The build
+itself refuses a colour layer that does not line up with its art.
+
+[art]: art.md

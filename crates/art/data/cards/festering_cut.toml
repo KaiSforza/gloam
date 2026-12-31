@@ -1,0 +1,10 @@
+name = "festering_cut"
+
+[frames.idle]
+art = '''
+        ╱╱  
+    ◦  ╱╱   
+   ◦  ╱╱  ◦ 
+    ━╋━  ◦  
+     ╵  ◦   
+'''

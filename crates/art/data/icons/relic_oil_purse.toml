@@ -1,0 +1,7 @@
+name = "relic_oil_purse"
+# A Nerd Font glyph: U+F0C2.
+
+[frames.idle]
+art = '''
+
+'''

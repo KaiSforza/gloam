@@ -1,0 +1,43 @@
+name = "twin_bell"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+         ╷
+         │
+       ╭─┴─╮
+       ╱░▒░╲
+      ╱░▒░░▒╲
+     ╱▒░▒░▒▒░╲
+    ╱▒╲░▒░╱▒░▒╲
+   ╱▒▒░◉░◉▒▒░▒░╲
+  ╱░▒▒░▒░▒▒░░⌬░▒╲
+  │░▼▲▼▲▼▲▼▒░▒░░▒╲
+  │▒╌╌╌╌╌░░▒▒░▒░▒│
+ ╭╯▒░░▒▒░▒░▒▒░░▒░╰╮
+ ╰───────┬────────╯
+         │
+        ╶╯
+'''
+color = '''
+         o
+         o
+       ooooo
+       obbbo
+      obbbbbo
+     obbbbbbbo
+    obobbbobbbo
+   obbbebebbbbbo
+  obbbbbbbbbbobbo
+  obaaaaaaabbbbbbo
+  obaaaaabbbbbbbbo
+ oobbbbbbbbbbbbbboo
+ oooooooooooooooooo
+         o
+        oo
+'''

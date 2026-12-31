@@ -1,0 +1,10 @@
+name = "deep_sleep"
+
+[frames.idle]
+art = '''
+  ╭────╮
+  ╰──╮ ╰╮
+     ╰──╯
+   z  Z
+    z   Z
+'''

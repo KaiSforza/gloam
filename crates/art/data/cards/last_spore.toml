@@ -1,0 +1,10 @@
+name = "last_spore"
+
+[frames.idle]
+art = '''
+     ✦
+     ◦
+    ╭─╮
+   ╰─┬─╯
+   ▒▒┴▒▒
+'''

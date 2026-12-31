@@ -1,0 +1,7 @@
+name = "relic_mortuary_bell"
+# A Nerd Font glyph: U+F0B7F.
+
+[frames.idle]
+art = '''
+󰭿
+'''

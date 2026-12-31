@@ -1,0 +1,33 @@
+name = "charred_zealot"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+✦     ⠒ ⠔    ✦
+╻   ┏━━━━┓   ╻
+┃   ┃◉░◉░┃   ┃
+┃   ┃▓▒░▓┃   ┃
+┗━━┳┻━━━━┻┳━━┛
+   ┃▒░▓▒✦░┃
+   ┃░▒╲▒░▓┃
+   ┃▓▒▓╱▒▓┃
+   ┃▓▒░▓▒▓┃
+   ┗━╸ ╺━━┛
+'''
+color = '''
+o     o o    o
+o   oaaaao   o
+o   oebebo   o
+o   obbbbo   o
+oaaooaaaaooaao
+   obbbbobo
+   obbobbbo
+   obbbobbo
+   obbbbbbo
+   oao oaao
+'''

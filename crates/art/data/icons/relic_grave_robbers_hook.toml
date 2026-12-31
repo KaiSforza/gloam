@@ -1,0 +1,7 @@
+name = "relic_grave_robbers_hook"
+# A Nerd Font glyph: U+F0C1.
+
+[frames.idle]
+art = '''
+
+'''

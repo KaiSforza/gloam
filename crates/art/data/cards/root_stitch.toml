@@ -1,0 +1,10 @@
+name = "root_stitch"
+
+[frames.idle]
+art = '''
+    ╭──╮
+    ╰┬─╯
+     │
+  ╲  │  ╱
+  ═╪═╧═╪══
+'''

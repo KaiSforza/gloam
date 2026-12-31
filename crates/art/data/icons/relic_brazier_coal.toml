@@ -1,0 +1,7 @@
+name = "relic_brazier_coal"
+# A Nerd Font glyph: U+F0E4.
+
+[frames.idle]
+art = '''
+
+'''

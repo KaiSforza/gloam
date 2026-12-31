@@ -1,0 +1,7 @@
+name = "relic_rain_catcher"
+# A Nerd Font glyph: U+F0597.
+
+[frames.idle]
+art = '''
+󰖗
+'''

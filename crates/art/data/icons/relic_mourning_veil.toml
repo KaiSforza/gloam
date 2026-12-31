@@ -1,0 +1,7 @@
+name = "relic_mourning_veil"
+# A Nerd Font glyph: U+F186.
+
+[frames.idle]
+art = '''
+
+'''

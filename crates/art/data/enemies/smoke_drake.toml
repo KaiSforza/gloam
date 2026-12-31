@@ -1,0 +1,33 @@
+name = "smoke_drake"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+    ⠢    ⠔▓╲     ╱▓⠢
+  ⠒⠔⠢      ╲▓▒╲ ╱▒▓╱
+            ╲▓▒▓█╱
+       ┏━━━━━━━━━━━━━━━┓
+ ┏━━━━━┫▒░▒▓░▒░▓▒░▒▓░▒░┃⠒⠔
+ ┃◉░◉░░┃▒░▓▒░▒▓░▒░▓✦░▒▓┃ ⠢
+ ┃▒▓▒░▒┃▒▓░▒░▓▒░╲▓░▒░▓▒┃  ⠒
+ ┃▓▒░▒▓┃▓▒░▒╱░▒░▓▒░▒▓░▒┃
+ ┗━━━━━┻━━━━┳━━━━━━┳━━━┛
+            ╹      ╹
+'''
+color = '''
+    o    obo     obo
+  ooo      obbo obbo
+            obbbbo
+       oaaaaaaaaaaaaaaao
+ oaaaaaobbbbbbbbbbbbbbbooo
+ oebebbobbbbbbbbbbbobbbo o
+ obbbbbobbbbbbbbobbbbbbo  o
+ obbbbbobbbbobbbbbbbbbbo
+ oaaaaaoaaaaoaaaaaaoaaao
+            o      o
+'''

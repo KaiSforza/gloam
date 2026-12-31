@@ -1,0 +1,7 @@
+name = "status_last_stand"
+# A Nerd Font glyph: U+F0F3.
+
+[frames.idle]
+art = '''
+
+'''

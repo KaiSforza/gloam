@@ -1,0 +1,7 @@
+name = "status_first_light"
+# A Nerd Font glyph: U+F06D.
+
+[frames.idle]
+art = '''
+
+'''

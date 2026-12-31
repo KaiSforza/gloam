@@ -1,0 +1,16 @@
+name = "_placeholder"
+# PLACEHOLDER: copy this file, rename it and draw (docs/art.md).
+
+[palette]
+B = "body"
+F = "fold"
+G = "glow"
+M = "mote"
+
+[frames.idle]
+art = '''
+░·▒?▒·░
+'''
+color = '''
+MMBGBMM
+'''

@@ -1,0 +1,10 @@
+name = "barbed_wick"
+
+[frames.idle]
+art = '''
+   ╲ ╱ 
+  ─ ▲ ─
+  ╱ │ ╲
+  ─ ┃ ─
+   ╱┃╲ 
+'''

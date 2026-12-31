@@ -1,0 +1,7 @@
+name = "relic_opening_spark"
+# A Nerd Font glyph: U+F0D0.
+
+[frames.idle]
+art = '''
+
+'''

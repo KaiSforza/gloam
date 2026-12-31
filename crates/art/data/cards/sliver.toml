@@ -1,0 +1,10 @@
+name = "sliver"
+
+[frames.idle]
+art = '''
+
+     ╱╱
+    ◢╱
+   ╱╱
+
+'''

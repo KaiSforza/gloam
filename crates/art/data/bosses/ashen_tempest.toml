@@ -1,0 +1,16 @@
+name = "ashen_tempest"
+# The one-row icon of this boss on the map.
+
+[palette]
+B = "body"
+F = "fold"
+G = "glow"
+M = "mote"
+
+[frames.idle]
+art = '''
+░·≈≈·░
+'''
+color = '''
+MMBGBMM
+'''

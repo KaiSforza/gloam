@@ -1,0 +1,10 @@
+name = "sliver_storm"
+
+[frames.idle]
+art = '''
+  ╱   ╱   ╱ 
+ ◢   ◢   ◢  
+    ╱    ╱  
+   ◢    ◢   
+  ·   ·   · 
+'''

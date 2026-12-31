@@ -1,0 +1,7 @@
+name = "status_strength"
+# A Nerd Font glyph: U+F0FD6.
+
+[frames.idle]
+art = '''
+󰿖
+'''

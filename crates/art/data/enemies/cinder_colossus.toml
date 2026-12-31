@@ -1,0 +1,41 @@
+name = "cinder_colossus"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+      ┏━━━━━┓         ⠒
+      ┃░◉░◉▒┃  ✦   ·
+      ┃░▒░▒░┃     ✦
+    ┏━┻━━━━━┻━━━━━━━┓
+┏━━┓┃▓░▒▓▓▒▓█▓░▒▓▓▒▓┃┏━━┓
+┃▒▓┃┃▒▓█▓╲▒▓▓▒▓█▓░▒▓┃┃▒▓┃
+┃▒▓┃┃▒▓▓▒▓╲▓░▒▓▓▒▓█▓┃┃▒▓┃
+┃█▓┃┃█▓░▒▓▓╱▓█▓✦▒▓▓▒┃┃█▓┃
+┃▓▒┃┃▓▒▓█▓░▒╱▓▒▓█▓░▒┃┃▓▒┃
+┃░▒┃┃░▒▓▓▒▓█▓░▒▓▓▒▓█┃┃░▒┃
+┗━━┛┗━━━┳━━━━━━━┳━━━┛┗━━┛
+        ┃       ┃
+        ┃       ┃
+      ▓▓╹▓▓   ▓▓╹▓▓
+'''
+color = '''
+      oaaaaao         o
+      obebebo  o   o
+      obbbbbo     o
+    oaoaaaaaoaaaaaaao
+oaaoobbbbbbbbbbbbbbbooaao
+obboobbbbobbbbbbbbbboobbo
+obboobbbbbobbbbbbbbboobbo
+obboobbbbbbobbbobbbboobbo
+obboobbbbbbbobbbbbbboobbo
+obboobbbbbbbbbbbbbbboobbo
+oaaooaaaoaaaaaaaoaaaooaao
+        o       o
+        o       o
+      bbobb   bbobb
+'''

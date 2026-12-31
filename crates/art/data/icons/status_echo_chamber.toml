@@ -1,0 +1,7 @@
+name = "status_echo_chamber"
+# A Nerd Font glyph: U+F01E.
+
+[frames.idle]
+art = '''
+
+'''

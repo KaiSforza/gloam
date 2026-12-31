@@ -1,0 +1,10 @@
+name = "etching_needle"
+
+[frames.idle]
+art = '''
+      ╱
+     ╱
+    ╱▒
+   ╱░
+  ╵
+'''

@@ -1,0 +1,23 @@
+name = "sporeling"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+◦  ╭────╮
+   │◉◉▒▒│ ◌
+   │▼▲▼▲│
+   ╰┬──┬╯  ·
+    ╵  ╵
+'''
+color = '''
+a  oooooo
+   oeebbo o
+   oaaaao
+   oooooo  o
+    o  o
+'''

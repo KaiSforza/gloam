@@ -1,0 +1,7 @@
+name = "relic_cap_hook"
+# A Nerd Font glyph: U+F0338.
+
+[frames.idle]
+art = '''
+󰌸
+'''

@@ -1,0 +1,7 @@
+name = "relic_hearth_tongs"
+# A Nerd Font glyph: U+F06B.
+
+[frames.idle]
+art = '''
+
+'''

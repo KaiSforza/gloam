@@ -1,0 +1,10 @@
+name = "needle_rot"
+
+[frames.idle]
+art = '''
+  ╷  ╷  ╷
+  │  │  │
+  ╽  ╽  ╽
+ ▒░▒░▒░▒░
+  ░ ▒ ░ ·
+'''

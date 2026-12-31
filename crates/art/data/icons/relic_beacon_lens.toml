@@ -1,0 +1,7 @@
+name = "relic_beacon_lens"
+# A Nerd Font glyph: U+F0C8.
+
+[frames.idle]
+art = '''
+
+'''

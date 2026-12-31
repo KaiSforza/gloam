@@ -1,0 +1,7 @@
+name = "relic_keepers_lantern"
+# A Nerd Font glyph: U+F0F19.
+
+[frames.idle]
+art = '''
+󰼙
+'''

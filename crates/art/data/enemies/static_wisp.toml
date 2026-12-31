@@ -1,0 +1,29 @@
+name = "static_wisp"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+   ✦        ✦
+    ╲ ┏━━┓ ╱
+     ┏┛▒░┗┓
+   ╱ ┃◉░░◉┃ ╲
+  ╱  ┗┓░▓┏┛  ╱
+   ╲  ┗╸╺┛  ╲
+        ╱
+      ✦╱
+'''
+color = '''
+   o        o
+    o oaao o
+     oobboo
+   o oebbeo o
+  o  oobboo  o
+   o  oooo  o
+        o
+      oo
+'''

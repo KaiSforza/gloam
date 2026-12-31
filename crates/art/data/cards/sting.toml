@@ -1,0 +1,10 @@
+name = "sting"
+
+[frames.idle]
+art = '''
+     ▲
+    ╱│╲
+     │
+     │
+     ╵
+'''

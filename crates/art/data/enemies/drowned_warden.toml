@@ -1,0 +1,43 @@
+name = "drowned_warden"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+  ╱    ◦    ╲
+   ╭───────╮
+   │╲▒▓▒░░╱│
+   │░▒◉░◉░▒│      ▲ ▲ ▲
+   │░▼▲▼▲▼▒│    ╭───────╮
+ ╭─┴───────┴──╮ │░▒▓░▒░▒│
+◦│░▒▓▒░░▒▓░▒░▒│ │░▒▓▒░░▒│
+ │░▒▓░▒░▒▓▒░░▒├─┤░▒▓⌬▒░▒│
+ │░▒▓╌╌╌╌╌╌╌╌▒│ │░▒▓▒░░▒│
+◦│░▒▓░▒░▒▓▒░░▒│ ╰╮▒░▒░▒╭╯
+ │░▒▓▒░░▒▓░▒░▒│  ╰─────╯
+ │░▒▓░▒░▒▓▒░░▒│
+ ╰─┬────────┬─╯
+   │        │    ◦
+   ╵        ╵       ░▒░░▒░
+'''
+color = '''
+  o    a    o
+   ooooooooo
+   oobbbbboo
+   obbebebbo      a a a
+   obaaaaabo    ooooooooo
+ oooooooooooooo obbbbbbbo
+aobbbbbbbbbbbbo obbbbbbbo
+ obbbbbbbbbbbbooobbbobbbo
+ obbbaaaaaaaabo obbbbbbbo
+aobbbbbbbbbbbbo oobbbbboo
+ obbbbbbbbbbbbo  ooooooo
+ obbbbbbbbbbbbo
+ oooooooooooooo
+   o        o    a
+   o        o       bbbbbb
+'''

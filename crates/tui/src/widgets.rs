@@ -616,10 +616,44 @@ pub fn enemy_palette(kind: EnemyKind) -> EnemyPalette {
     }
 }
 
+/// What a cell of an enemy's picture is made of: the roles of its colour layer.
+#[derive(Clone, Copy)]
+enum Part {
+    Eye,
+    Accent,
+    Body,
+    Outline,
+}
+
+/// The part a colour role of an enemy sprite names (see docs/art.md).
+fn part_of_role(role: &str) -> Part {
+    match role {
+        "eye" => Part::Eye,
+        "accent" => Part::Accent,
+        "body" => Part::Body,
+        _ => Part::Outline,
+    }
+}
+
+/// The part of a glyph, for art that is not a sprite's own: it was altered (crumbled, dying,
+/// eyes shut), so there is no colour layer for it.
+fn part_of_glyph(c: char) -> Part {
+    match c {
+        EYE => Part::Eye,
+        '▼' | '▲' | '◦' | '╌' | '━' => Part::Accent,
+        '░' | '▒' | '▓' | '█' | '▄' | '▀' | '▌' | '▐' => Part::Body,
+        _ => Part::Outline,
+    }
+}
+
 /// An enemy's picture in its own colours: outlines, solid body (darker lower down),
-/// accents, and glowing eyes. The art is passed in so that crumbling art can be drawn too.
+/// accents, and glowing eyes. The sprite's own picture takes them from its colour layer; art
+/// that was altered (crumbling, dying, shut eyes) is passed in too and is coloured by glyph.
 pub fn enemy_lines(art: &[&str], kind: EnemyKind, tone: Tone) -> Vec<Line<'static>> {
     let pal = enemy_palette(kind);
+    let sprite = crate::art::enemy_sprite(kind);
+    let idle = sprite.idle();
+    let layer = idle.color.filter(|_| art == idle.art);
     let width = art.iter().map(|l| l.chars().count()).max().unwrap_or(0);
     let rows = art.len().max(1) as f32;
     art.iter()
@@ -630,15 +664,23 @@ pub fn enemy_lines(art: &[&str], kind: EnemyKind, tone: Tone) -> Vec<Line<'stati
             let mut run = String::new();
             let mut run_style: Option<Style> = None;
             let padded = format!("{row:<width$}");
-            for c in padded.chars() {
-                let (mut color, glow) = match c {
-                    EYE => (pal.eye, true),
-                    '▼' | '▲' | '◦' | '╌' | '━' => (pal.accent, false),
-                    '░' | '▒' | '▓' | '█' | '▄' | '▀' | '▌' | '▐' => (
+            let letters: Vec<char> = layer.map_or_else(Vec::new, |l| l[y].chars().collect());
+            for (x, c) in padded.chars().enumerate() {
+                let part = match (layer, letters.get(x)) {
+                    (Some(_), Some(&l)) if l != ' ' => {
+                        sprite.role(l).map_or(Part::Outline, part_of_role)
+                    }
+                    (Some(_), _) => Part::Outline,
+                    (None, _) => part_of_glyph(c),
+                };
+                let (mut color, glow) = match part {
+                    Part::Eye => (pal.eye, true),
+                    Part::Accent => (pal.accent, false),
+                    Part::Body => (
                         theme::mix(pal.fill, Color::Rgb(24, 24, 34), depth * 0.45),
                         false,
                     ),
-                    _ => (pal.outline, false),
+                    Part::Outline => (pal.outline, false),
                 };
                 match tone {
                     Tone::Normal => {}

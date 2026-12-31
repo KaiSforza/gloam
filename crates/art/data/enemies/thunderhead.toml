@@ -1,0 +1,41 @@
+name = "thunderhead"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+  ┏━━━━━━━━━━━━━━━━━━━━┓
+  ┃▓░▒▓▒░▓▒▓░▒▓▒░▓▒▓░▒▓┃
+  ┃░▓▒▓░▒▓▒░▓▒▓░▒▓▒░▓▒▓┃
+  ┗━━━━━┓▓▒▓░▓▒▓░▓┏━━━━┛
+   ╱    ┃▒▓░▒▓▒╲▓▒┃
+     ╱  ┃▒◉░◉▓░▒╲▒┃  ╱
+  ╱     ┃░▒▒▒░▓╱▓░┃     ╱
+    ╱   ┃▓▒▓░▒╱▒░▓┃    ╱
+        ┃▓▒░▓▒▓╲✦▓┃
+        ╱▓░▒▓▒░▓▒▓╲
+       ╱░▓▒▓░▒▓▒░▓▒╲
+      ╱▒▓▒░▓▒▓░▒▓▒░▓╲
+   ░▒░░▒░░▒░░▒░░▒░░▒░░
+      ▒░▒░▒░▒░▒░▒░▒░
+'''
+color = '''
+  oaaaaaaaaaaaaaaaaaaaao
+  obbbbbbbbbbbbbbbbbbbbo
+  obbbbbbbbbbbbbbbbbbbbo
+  oaaaaaobbbbbbbbboaaaao
+   o    obbbbbbobbo
+     o  obebebbbobo  o
+  o     obbbbbbobbo     o
+    o   obbbbbobbbo    o
+        obbbbbboobo
+        obbbbbbbbbo
+       obbbbbbbbbbbo
+      obbbbbbbbbbbbbo
+   bbbbbbbbbbbbbbbbbbb
+      bbbbbbbbbbbbbb
+'''

@@ -1,0 +1,33 @@
+name = "gravel_ghoul"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+       ╔═════════╗
+       ║▒░╱▓▒░▓▓▒║
+       ║░▓▓▒○▒▓▒░║
+ ╔═════╣▒▓▒░▓▓▒○▒║
+ ║◉░◉░░║▓▒░▒▓▒░▓▓║╲
+ ║▓▓▓▓▓║▒░▓▓▒╲▒▓▒║ ╲
+ ║▒▓▒▓▒║░▒▓▒░▓▓▒░║  ╲
+ ╚═╦═══╩═══╦══╦══╝   ╲
+   ║       ║  ║       ╲
+   ╵       ╵  ╵      ▒▒
+'''
+color = '''
+       ooooooooooo
+       obbobbbbbbo
+       obbbbobbbbo
+ ooooooobbbbbbbobo
+ oebebbobbbbbbbbboo
+ obbbbbobbbbbobbbo o
+ obbbbbobbbbbbbbbo  o
+ ooooooooooooooooo   o
+   o       o  o       o
+   o       o  o      bb
+'''

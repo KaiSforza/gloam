@@ -1,0 +1,29 @@
+name = "hail_wisp"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+        ╱╲   ·
+ ◦     ╱▒░╲
+      ╱░▒░▒╲
+◦ ◌  ╱▓◉░◉▒░╲
+     ┃░▓░▒░▒┃ ◌
+     ┃▒▓▓▒░░┃
+     ┃░▒░▓░▒┃  ◦
+     ┗━╸ ╺━━┛
+'''
+color = '''
+        oo   o
+ a     obbo
+      obbbbo
+a o  obebebbo
+     obbbbbbo o
+     obbbbbbo
+     obbbbbbo  a
+     oao oaao
+'''

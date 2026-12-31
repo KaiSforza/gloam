@@ -18,6 +18,7 @@ default = ["native"]
 native = ["dep:gloam-store", "ratatui/crossterm"]
 
 [dependencies]
+gloam-art = { path = "../art" }
 gloam-core = { path = "../core" }
 gloam-middle = { path = "../middle" }
 # Without crossterm (which does not build for a browser) unless `native` asks for it.

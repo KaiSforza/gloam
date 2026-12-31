@@ -1,0 +1,7 @@
+name = "status_open_the_flue"
+# A Nerd Font glyph: U+F0E4.
+
+[frames.idle]
+art = '''
+
+'''

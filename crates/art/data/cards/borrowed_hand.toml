@@ -1,0 +1,10 @@
+name = "borrowed_hand"
+
+[frames.idle]
+art = '''
+  ╭─╮╭─╮
+  │░││▒│
+  ╰┬╯╰┬╯
+   ╰──╯
+    ░░
+'''

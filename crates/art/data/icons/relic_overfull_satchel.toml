@@ -1,0 +1,7 @@
+name = "relic_overfull_satchel"
+# A Nerd Font glyph: U+F0B1.
+
+[frames.idle]
+art = '''
+
+'''

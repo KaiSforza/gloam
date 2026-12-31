@@ -1,0 +1,35 @@
+name = "wake_mourner"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+      ╔════╗
+      ║◉░░◉║
+      ║·▼▼·║
+      ╚╦╦╦╦╝
+       ║║║║
+     ╔═╩╩╩╩═════════╗
+╔════╣▓▓░▓▒▓░▒▓▓░▓▒▓║ ◌
+║▒◯░▒║▓░▒▓▓░▓▒▓░▒▓▓░║
+╚════╣░▓▒▓░▒▓▓░▓▒▓░▒║ ◦
+     ║▒▓▓░▓▒▓░▒▓▓░▓▒║
+     ╚══╴ ╶══╴ ╶════╝
+'''
+color = '''
+      oooooo
+      oebbeo
+      ooaaoo
+      oooooo
+       oooo
+     oooooooooooooooo
+oooooobbbbbbbbbbbbbbo o
+obobbobbbbbbbbbbbbbbo
+oooooobbbbbbbbbbbbbbo a
+     obbbbbbbbbbbbbbo
+     oooo oooo oooooo
+'''

@@ -1,0 +1,10 @@
+name = "burn_bright"
+
+[frames.idle]
+art = '''
+  ✦  ✧  ✦   
+     ╱╲     
+    ╱▓▓╲    
+   │▓██▓│   
+    ╲▓▓╱    
+'''

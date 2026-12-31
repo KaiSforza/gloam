@@ -1,0 +1,35 @@
+name = "winding_sheet"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+  ╔═══════╗
+  ║▓░▒▒░▒▒║
+  ║◉░◉▓░▒▒║
+  ║▪▪▪▒▒░▓║
+ ╔╩═══════╩═╗
+ ║░╲▒░▓╲▒▒░╲║
+ ║░▒╲░▒▒╲▓░▒║
+ ║▒░▓╲▒▒░╲▒░║
+ ║▒░▒▒╲▓░▒╲░║
+ ╚═╴ ╶══╴ ╶═╝
+   ╲    ╱ ·
+'''
+color = '''
+  ooooooooo
+  obbbbbbbo
+  oebebbbbo
+  oooobbbbo
+ oooooooooooo
+ obobbbobbboo
+ obbobbbobbbo
+ obbbobbbobbo
+ obbbbobbbobo
+ ooo oooo ooo
+   o    o o
+'''

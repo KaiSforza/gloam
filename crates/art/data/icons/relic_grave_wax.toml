@@ -1,0 +1,7 @@
+name = "relic_grave_wax"
+# A Nerd Font glyph: U+F0C5.
+
+[frames.idle]
+art = '''
+
+'''

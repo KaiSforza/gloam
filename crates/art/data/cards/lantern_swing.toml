@@ -1,0 +1,10 @@
+name = "lantern_swing"
+
+[frames.idle]
+art = '''
+    ╲       
+     ╰╮     
+    ╭─┴─╮   
+ ·  │ ✦ │   
+  ╌ ╰───╯   
+'''

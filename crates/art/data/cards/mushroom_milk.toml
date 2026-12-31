@@ -1,0 +1,10 @@
+name = "mushroom_milk"
+
+[frames.idle]
+art = '''
+     ╭╮
+    ╭┴┴╮
+    │░░│
+    │╭╮│
+    ╰┴┴╯
+'''

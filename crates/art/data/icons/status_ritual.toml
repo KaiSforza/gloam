@@ -1,0 +1,7 @@
+name = "status_ritual"
+# A Nerd Font glyph: U+F0D0.
+
+[frames.idle]
+art = '''
+
+'''

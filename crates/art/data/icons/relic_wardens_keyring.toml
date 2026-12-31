@@ -1,0 +1,7 @@
+name = "relic_wardens_keyring"
+# A Nerd Font glyph: U+F1574.
+
+[frames.idle]
+art = '''
+󱕴
+'''

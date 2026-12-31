@@ -1,0 +1,7 @@
+name = "status_poison"
+# A Nerd Font glyph: U+F043.
+
+[frames.idle]
+art = '''
+
+'''

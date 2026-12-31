@@ -1,0 +1,23 @@
+name = "_placeholder"
+# PLACEHOLDER: copy this file, rename it and draw (docs/art.md).
+
+[palette]
+e = "edge"
+f = "fill"
+m = "mark"
+
+[frames.idle]
+art = '''
+┏╍╍╍╍╍╍╍╍╍╍┓
+┇░░░░░░░░░░┇
+┇░   ?    ░┇
+┇░  CARD  ░┇
+┗╍╍╍╍╍╍╍╍╍╍┛
+'''
+color = '''
+eeeeeeeeeeee
+effffffffffe
+ef   m    fe
+ef  mmmm  fe
+eeeeeeeeeeee
+'''

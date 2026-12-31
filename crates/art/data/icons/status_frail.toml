@@ -1,0 +1,7 @@
+name = "status_frail"
+# A Nerd Font glyph: U+F099C.
+
+[frames.idle]
+art = '''
+󰦜
+'''

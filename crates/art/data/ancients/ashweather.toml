@@ -1,0 +1,105 @@
+name = "ashweather"
+# idle: the big picture; emblem: the five rows on the map (full-width rows).
+
+[palette]
+a = "hood"
+b = "body"
+c = "hood_line"
+d = "curl"
+e = "eye"
+f = "fold"
+g = "glow"
+h = "tree"
+i = "shawl"
+j = "cane"
+k = "shawl_line"
+l = "hut_line"
+m = "hut"
+n = "iron"
+o = "brew"
+B = "body"
+F = "fold"
+G = "glow"
+M = "mote"
+
+[frames.idle]
+art = '''
+
+
+                                         ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+                                     ▄▄██▀▀▀▀▀▀▀▀▀▀▀▀▀▀██▄▄
+                                    ▄██▀▀              ▀▀██▄
+                                    ██▀╭─────╮    ╭─────╮▀██
+                                   ▐█▀ │ ◉◉◉ │─── │ ◉◉◉ │ ▀█▌
+                                   ▐█  │ ◉◉◉ │    │ ◉◉◉ │  █▌
+                                   ▐█  ╰─────╯    ╰─────╯  █▌
+                                   ▐█▄                    ▄█▌          ˚         ·
+                                    ▀██▄▄▄▄▄▄▄▀▄▄▀▄▄▄▄▄▄▄██▀           ╰╮     ╭╌╯                     ▄  ▄  ▄
+                                          ▄▄▄▄▄▄▄▄▄▄▄▄                  ╰╌╮  ╱                         ╲ │ ╱
+                                       ▄▄██▀▀▀▀▀▀▀▀▀▀██▄▄█                ╰╮╱                         ▄ ╲│╱ ▄
+                           ▄▄▄▄      ▄██▀▀▒╱▒▒▒╱▒▒▒╱▒▒▒╱▀▀██▄             ╭╯╰╮                        ╲  ║  ╱
+                           ▀▀▀█      █╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱█             ╭╯  ╰╮                        ╲ ║ ╱
+                              █     █╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒█           ·╯   ╭╯                         ╲║╱
+         ╭───╮                █    █╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱█            ░▒░╯                           ║
+         │░░░│               ▄██▄  █╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱█      ╭─────────────╮                      ║
+         │▒▒▒│               ▀██▀ █╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒█    ╭┴░░░▒▒▓◉▓▒▒░░░┴╮                     ║
+         │▄█▄│                █  █╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱█  ╰╮╔═════════════╗╭╯                    ║
+        ▄█████▄               █ █╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒█   ║▓▓▓▓▓▓▓▓▓▓▓▓▓║                      ║
+      ▄█████████▄             ██╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱█  ║▓╭─────────╮▓║                      ║
+    ▄█▀▀▀▀▀▀▀▀▀▀▀█▄           █╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒█ ║▓╰─────────╯▓║                      ║
+     █ ▄▄▄  ▄▄▄  █           ██▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱▒▒▒╱█╚═════════════╝                      ║
+     █ █◉█  █▄█  █          █╱█░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░█ ▀▀▀    ▀▀▀                         ║
+     █ ▀▀▀  ▐█▌  █          █╱█░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░█                                    ║
+     █▄▄▄▄▄▄▐█▌▄▄█         █╱░█░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱█                                   ║
+                          █╱░░█╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░█                                  ║
+                         █╱░░░█░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱█                                 ║
+                        █╱░░░╱█░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░░╱░░█                                ║
+'''
+color = '''
+
+
+                                         aaaaaaaaaaaaaa
+                                     aaaaaaaaaaaaaaaaaaaaaa
+                                    aaaaa              aaaaa
+                                    aaaccccccc    cccccccaaa
+                                   aaa c eee cccc c eee c aaa
+                                   aa  c eee c    c eee c  aa
+                                   aa  ccccccc    ccccccc  aa
+                                   aaa                    aaa          d         d
+                                    aaaaaaaaaaaaaaaaaaaaaaaa           dd     ddd                     h  h  h
+                                          iiiiiiiiiiii                  ddd  d                         h h h
+                                       iiiiiiiiiiiiiiiiiii                ddd                         h hhh h
+                           jjjj      iiiiiikiiikiiikiiikiiiii             dddd                        h  h  h
+                           jjjj      ikiiikiiikiiikiiikiiiki             dd  dd                        h h h
+                              j     ikiiikiiikiiikiiikiiikiii           dd   dd                         hhh
+         lllll                j    ikiiikiiikiiikiiikiiikiiiki            dddd                           h
+         lmmml               jjjj  ikiiikiiikiiikiiikiiikiiiki      nnnnnnnnnnnnnnn                      h
+         lmmml               jjjj ikiiikiiikiiikiiikiiikiiikiii    nnoooooogoooooonn                     h
+         lmmml                j  ikiiikiiikiiikiiikiiikiiikiiiki  nnnnnnnnnnnnnnnnnnn                    h
+        mmmmmmm               j ikiiikiiikiiikiiikiiikiiikiiikiii   nnnnnnnnnnnnnnn                      h
+      mmmmmmmmmmm             jikiiikiiikiiikiiikiiikiiikiiikiiiki  nnnnnnnnnnnnnnn                      h
+    mmmmmmmmmmmmmmm           jkiiikiiikiiikiiikiiikiiikiiikiiikiii nnnnnnnnnnnnnnn                      h
+     m mmm  mmm  m           ijiiikiiikiiikiiikiiikiiikiiikiiikiiikinnnnnnnnnnnnnnn                      h
+     m mgm  mmm  m          ikjiikiiikiiikiiikiiikiiikiiikiiikiiikiii nnn    nnn                         h
+     m mmm  mmm  m          ikjiikiiikiiikiiikiiikiiikiiikiiikiiikiii                                    h
+     mmmmmmmmmmmmm         ikijikiiikiiikiiikiiikiiikiiikiiikiiikiiiki                                   h
+                          ikiijkiiikiiikiiikiiikiiikiiikiiikiiikiiikiii                                  h
+                         ikiiijiiikiiikiiikiiikiiikiiikiiikiiikiiikiiiki                                 h
+                        ikiiikjiikiiikiiikiiikiiikiiikiiikiiikiiikiiikiii                                h
+'''
+
+[frames.emblem]
+art = '''
+ ░▒▓██▓▒░ 
+▓██▒██▓██▒
+ ▀▓▀▀▒▀  
+· ░  ▐  · 
+  · ░  · ░
+'''
+color = '''
+ BBBBBBBB 
+BBBBBBBBBB
+ BBBGBBB  
+M M  G  M 
+  M M  M M
+'''

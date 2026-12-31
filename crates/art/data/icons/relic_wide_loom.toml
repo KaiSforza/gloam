@@ -1,0 +1,7 @@
+name = "relic_wide_loom"
+# A Nerd Font glyph: U+F0CE.
+
+[frames.idle]
+art = '''
+
+'''

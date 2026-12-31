@@ -1,0 +1,7 @@
+name = "relic_wayfarers_whistle"
+# A Nerd Font glyph: U+F0A1.
+
+[frames.idle]
+art = '''
+
+'''

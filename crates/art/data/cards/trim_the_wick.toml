@@ -1,0 +1,10 @@
+name = "trim_the_wick"
+
+[frames.idle]
+art = '''
+     ╻      
+    ╱│╲     
+   ╱ ╳ ╲    
+  ╲ ╱┃      
+   ╳ ┴      
+'''

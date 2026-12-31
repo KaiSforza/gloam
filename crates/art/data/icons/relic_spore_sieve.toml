@@ -1,0 +1,7 @@
+name = "relic_spore_sieve"
+# A Nerd Font glyph: U+F0ABA.
+
+[frames.idle]
+art = '''
+󰪺
+'''

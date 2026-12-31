@@ -1,0 +1,35 @@
+name = "tallow_brute"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+    ╭───╮         ▲
+    │╲░╱│        ╭─╮
+    │◉░◉│        │▒│
+    │▼▲▼│        ╰┬╯
+  ╭─┴───┴─────────┴─╮
+  │░▒░▒░░▒▒░░▒░▒░░▒▒│
+  │░▒▒╌╌╌╌╌╌╌╌·░░▒░▒│
+  │▒░▒░░▒▒◦░▒░▒░░▒▒░│
+  │▒▒░░▒░▒░░▒▒░░▒░▒░│
+  ╰──┬──────────┬───╯
+     ╵          ╵
+'''
+color = '''
+    ooooo         a
+    ooboo        ooo
+    oebeo        obo
+    oaaao        ooo
+  ooooooooooooooooooo
+  obbbbbbbbbbbbbbbbbo
+  obbbaaaaaaaaobbbbbo
+  obbbbbbbabbbbbbbbbo
+  obbbbbbbbbbbbbbbbbo
+  ooooooooooooooooooo
+     o          o
+'''

@@ -1,0 +1,49 @@
+name = "cairn_king"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+     ╷  ╷  ╷  ╷
+   ╔═╧══╧══╧══╧═╗
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║    ╔═══╗
+   ║▓▓◉▒▓◉▓▓▒▓▓▓║    ║▓▓▓║
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║    ║▒▓▒║
+   ║▓▄▀▄▀▄▀▓▒▓▓▓║    ╚═══╝
+╔══╩═══╦═════╦══╩═══╗
+║▒▒▓▒▒▓║▒▒▓▒▓║▒▓▒▒▓▒║
+║▓▒▒▒▓▒║▒▒⌬▒▒║▒▒▒▓▒▓║
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+╠═══╦══╩══╦══╩══╦═══╣
+║▒▓▒║▓▓▒▒▓║▒▓▒▓▒║▓▓▒║
+║▓▒▒║▒▒▓▒▓║▒▓▓▒▒║▒▒▓║
+║▒▓▒║▒▒▓▓▒║▓▒▒▓▒║▒▒▓║
+╠═══╩══╦══╩══╦══╩═══╣
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+║▒▒▓▒▒▒║▒▓▒▒▓║▒▓▒▒▒▓║
+╚══════╩═════╩══════╝
+'''
+color = '''
+     o  o  o  o
+   oooooooooooooo
+   obbbbbbbbbbbbo    ooooo
+   obbebbebbbbbbo    obbbo
+   obbbbbbbbbbbbo    obbbo
+   obbbbbbbbbbbbo    ooooo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbobbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+'''

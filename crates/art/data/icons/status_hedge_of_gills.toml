@@ -1,0 +1,7 @@
+name = "status_hedge_of_gills"
+# A Nerd Font glyph: U+F04E6.
+
+[frames.idle]
+art = '''
+󰓦
+'''

@@ -1,20 +1,10 @@
 //! A character's full-length picture, in every pose it can strike.
 //!
-//! Each character keeps its poses in one text file next to this one (for example
-//! `witch.poses`). Every pose is a header line, 18 rows of art, a line with `--`, and 18
-//! rows of letters saying which part of the picture each cell is, so the screen can
-//! colour the parts:
-//!
-//! ```text
-//! [normal]
-//! ...18 rows of art...
-//! --
-//! ...18 rows of letters...
-//! ```
-//!
-//! Spaces in the art and in the letters line up (a space is nothing), trailing spaces
-//! may be left off, and an empty row is an empty line. `normal` is the picture the
-//! character select, the library and the shop show.
+//! Each character is one sprite file (`crates/art/data/characters/witch.toml`): a frame
+//! for each pose, named by [`Pose::key`], and the colour layer that says which part of the
+//! picture each cell is, so the screen can colour the parts. A pose with no art of its own
+//! shows the `idle` frame, which is the `normal` pose, the picture the character select, the
+//! library and the shop show. See docs/art.md.
 
 use gloam_core::character::Character;
 use std::sync::OnceLock;
@@ -65,7 +55,7 @@ impl Pose {
         Pose::Defeated,
     ];
 
-    /// The name in the `.poses` file.
+    /// The name of the pose's frame in the character's sprite file.
     pub fn key(self) -> &'static str {
         match self {
             Pose::Normal => "normal",
@@ -116,65 +106,30 @@ impl PoseSet {
         self.width
     }
 
-    fn parse(text: &'static str, who: &str) -> PoseSet {
-        fn take(
-            lines: &mut std::str::Lines<'static>,
-            who: &str,
-            key: &str,
-            what: &str,
-        ) -> Vec<&'static str> {
-            (0..POSE_ROWS)
-                .map(|y| {
-                    lines
-                        .next()
-                        .unwrap_or_else(|| panic!("{who} {key}: {what} ends at row {y}"))
-                })
-                .collect()
-        }
-        let mut lines = text.lines();
-        let mut found: Vec<(Pose, Frame)> = Vec::new();
-        while let Some(line) = lines.next() {
-            if line.trim().is_empty() || line.starts_with('#') {
-                continue;
-            }
-            let key = line
-                .strip_prefix('[')
-                .and_then(|l| l.strip_suffix(']'))
-                .unwrap_or_else(|| panic!("{who}: expected a [pose] header, got {line:?}"));
-            let pose = Pose::ALL
-                .into_iter()
-                .find(|p| p.key() == key)
-                .unwrap_or_else(|| panic!("{who}: no pose called {key:?}"));
-            let art = take(&mut lines, who, key, "the art");
-            let sep = lines.next();
-            assert_eq!(sep, Some("--"), "{who} {key}: expected -- after the art");
-            let parts = take(&mut lines, who, key, "the letters");
-            found.push((pose, Frame { art, parts }));
-        }
-        let frames: Vec<Frame> = Pose::ALL
+    /// The poses of a sprite: the frame of each pose's name (idle when it has none).
+    fn of(sprite: &gloam_art::Sprite) -> PoseSet {
+        let frames = Pose::ALL
             .into_iter()
-            .map(|p| {
-                let at = found
-                    .iter()
-                    .position(|(q, _)| *q == p)
-                    .unwrap_or_else(|| panic!("{who}: no {} pose", p.key()));
-                found.swap_remove(at).1
+            .map(|pose| {
+                let frame = sprite.frame(pose.key());
+                Frame {
+                    art: frame.art.to_vec(),
+                    parts: frame
+                        .color
+                        .map_or_else(|| vec![""; frame.art.len()], <[&str]>::to_vec),
+                }
             })
             .collect();
-        let width = frames
-            .iter()
-            .flat_map(|f| f.art.iter())
-            .map(|row| row.chars().count())
-            .max()
-            .unwrap_or(0);
-        PoseSet { frames, width }
+        PoseSet {
+            frames,
+            width: sprite.width,
+        }
     }
 }
 
-/// The poses of a character, read from its file the first time they're wanted.
+/// The poses of a character, read from its sprite the first time they're wanted.
 pub fn poses(who: Character) -> &'static PoseSet {
     static SETS: [OnceLock<PoseSet>; Character::ALL.len()] =
         [const { OnceLock::new() }; Character::ALL.len()];
-    SETS[who as usize]
-        .get_or_init(|| PoseSet::parse(super::characters::poses_text(who), who.name()))
+    SETS[who as usize].get_or_init(|| PoseSet::of(super::characters::character_sprite(who)))
 }

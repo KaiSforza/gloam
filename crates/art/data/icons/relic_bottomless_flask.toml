@@ -1,0 +1,7 @@
+name = "relic_bottomless_flask"
+# A Nerd Font glyph: U+F0FC.
+
+[frames.idle]
+art = '''
+
+'''

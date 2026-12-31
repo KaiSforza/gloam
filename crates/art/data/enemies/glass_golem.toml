@@ -1,0 +1,35 @@
+name = "glass_golem"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+  ┏━━━━━┓   ⠒
+  ┃◉░◉░░┃      ⠔
+  ┃▒░▒░▒┃         ✦
+ ┏┻━━━━━┻━━━━━━━━┓
+ ┃█▓▒█▓█▒▓█▓▒█▓█▒┃
+ ┃█▒▓█╲▒█▓█▒▓✦▓▒█┃
+ ┃▒█▓█▒╲█▓▒╱▓█▒▓█┃ ·
+ ┃▓█◇▒█▓█▒▓█╱▒█▓█┃
+ ┃▓█▒▓█▓▒█▓█▒▓█▓▒┃
+ ┗━━┳━━━━━━━━━┳━━┛
+    ╹         ╹
+'''
+color = '''
+  oaaaaao   o
+  oebebbo      o
+  obbbbbo         o
+ ooaaaaaoaaaaaaaao
+ obbbbbbbbbbbbbbbo
+ obbbbobbbbbbobbbo
+ obbbbbobbbobbbbbo o
+ obbobbbbbbbobbbbo
+ obbbbbbbbbbbbbbbo
+ oaaoaaaaaaaaaoaao
+    o         o
+'''

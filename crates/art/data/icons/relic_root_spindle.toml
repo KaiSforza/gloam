@@ -1,0 +1,7 @@
+name = "relic_root_spindle"
+# A Nerd Font glyph: U+F0249.
+
+[frames.idle]
+art = '''
+󰉉
+'''

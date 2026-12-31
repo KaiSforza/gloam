@@ -1,0 +1,49 @@
+name = "ashen_tempest"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+   ┏━━┓  ┏━━━━┓  ┏━━━┓
+┏━━┛░░┗━━┛░░░░┗━━┛░░░┗━━┓
+┃▒▓╲╲╲░░▒▒░▒▒░▒░▓▒▒░▒▓░▒┃
+┃░░┏━━━━━┓░▓▒▒░▒▓░▒▒░░▒▒┃
+┃▒▒┃▓▓◉▓▓┃▒▓░▒▒░░▒▒░▒▒░▒┃
+┃▓▒┗━━━━━┛░░▒▒░▒▒░▒░▓▒▒░┃
+┃▓░▒▒▼▼▼▼▼▼▼▼▼▼▼▼▒░▒▓░▒▒┃
+┃░▒▒░▓▓▓▓▓▓▓▓▓▓▓▓▒▒░░▒▒░┃
+┗━━━━┓▒░▒░▓▒▒░▒▓░▒▒┏━━━━┛
+      ╲▓▒▓▓▒▓▓▒▓▓▒╱ ╲
+  ╱    ╲▓▓▒▓▓▒▓▓▒╱   ╲
+    ╱   ╲▒▓▓▒▓▓▒╱     ◆
+ ╱       ╲▓▒▓▓▒╱     ╱
+   ╱      ╲▓▓▒╱     ◆
+     ╱     ╲▓╱       ╲
+  ╱         ▼         ◆
+     ░▒░░▒░░▒░▒░░▒   ✦
+   ░▒░░▒▒░░▒░▒▒░░▒░░▒░
+'''
+color = '''
+   oaao  oaaaao  oaaao
+oaaobboaaobbbboaaobbboaao
+obbooobbbbbbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbobbebbobbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbbbaaaaaaaaaaaabbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+oaaaaobbbbbbbbbbbbboaaaao
+      obbbbbbbbbbbo o
+  o    obbbbbbbbbo   o
+    o   obbbbbbbo     o
+ o       obbbbbo     o
+   o      obbbo     o
+     o     obo       o
+  o         a         o
+     bbbbbbbbbbbbb   o
+   bbbbbbbbbbbbbbbbbbb
+'''

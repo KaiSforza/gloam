@@ -1,0 +1,7 @@
+name = "relic_fogbank"
+# A Nerd Font glyph: U+F0591.
+
+[frames.idle]
+art = '''
+󰖑
+'''

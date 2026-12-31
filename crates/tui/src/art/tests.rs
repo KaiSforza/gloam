@@ -400,7 +400,7 @@ fn character_art_matches_the_recorded_copy() {
     assert_eq!(seen, Character::ALL.len(), "every character is recorded");
 }
 
-/// What the pose loader makes of the `.poses` files is what it made in the core crate.
+/// What the poses are made of the sprite files is what the `.poses` files held.
 #[test]
 fn the_pose_files_load_as_recorded() {
     let golden = include_str!("../../tests/golden/poses.txt");
@@ -434,4 +434,82 @@ fn the_pose_files_load_as_recorded() {
         seen += 1;
     }
     assert_eq!(seen, Character::ALL.len(), "every character is recorded");
+}
+
+/// Every enemy, ancient and character has a sprite file of its own (none shows the placeholder).
+#[test]
+fn nothing_shows_the_placeholder() {
+    for k in EnemyKind::ALL {
+        let sprite = super::enemy_sprite(k);
+        assert!(
+            !std::ptr::eq(sprite, gloam_art::enemy_placeholder()),
+            "{k:?}"
+        );
+    }
+    for a in Ancient::ALL {
+        let sprite = super::ancient_sprite(a);
+        assert!(
+            !std::ptr::eq(sprite, gloam_art::ancient_placeholder()),
+            "{a:?}"
+        );
+    }
+    for ch in Character::ALL {
+        let sprite = super::character_sprite(ch);
+        assert!(
+            !std::ptr::eq(sprite, gloam_art::character_placeholder()),
+            "{ch:?}"
+        );
+    }
+    for id in CardId::ALL {
+        assert!(gloam_art::card(&super::snake(&id)).is_some(), "{id:?}");
+    }
+    for id in RelicId::ALL {
+        assert!(
+            gloam_art::icon(&format!("relic_{}", super::snake(&id))).is_some(),
+            "{id:?}"
+        );
+    }
+    for id in IncenseId::ALL {
+        assert!(
+            gloam_art::icon(&format!("incense_{}", super::snake(&id))).is_some(),
+            "{id:?}"
+        );
+    }
+    for s in Status::ALL {
+        assert!(
+            gloam_art::icon(&format!("status_{}", super::snake(&s))).is_some(),
+            "{s:?}"
+        );
+    }
+    for id in EncounterId::ALL {
+        if id.tier() == RoomKind::Boss {
+            let boss = id
+                .enemies()
+                .iter()
+                .find(|e| super::enemy_icon(**e).is_some());
+            assert!(boss.is_some(), "{id:?} has no boss icon of its own");
+        }
+    }
+}
+
+/// The colour layers of the enemies use the roles the screen knows (see `enemy_lines`).
+#[test]
+fn enemy_sprites_use_the_roles_the_screen_knows() {
+    for k in EnemyKind::ALL {
+        let sprite = super::enemy_sprite(k);
+        assert!(sprite.idle().color.is_some(), "{k:?} has no colour layer");
+        for (_, role) in sprite.palette {
+            assert!(
+                ["outline", "body", "accent", "eye"].contains(role),
+                "{k:?}: {role}"
+            );
+        }
+    }
+}
+
+/// A sprite file name is the id in snake case.
+#[test]
+fn ids_are_named_in_snake_case() {
+    assert_eq!(super::snake(&CardId::BankTheCoals), "bank_the_coals");
+    assert_eq!(super::snake(&EnemyKind::AshWretch), "ash_wretch");
 }

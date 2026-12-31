@@ -1,0 +1,7 @@
+name = "relic_whetstone_chip"
+# A Nerd Font glyph: U+F0E7.
+
+[frames.idle]
+art = '''
+
+'''

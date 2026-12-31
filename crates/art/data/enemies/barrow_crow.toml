@@ -1,0 +1,31 @@
+name = "barrow_crow"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+         ◦
+   ╔═══╗
+◂▓▓║░◉░╚════════╗
+   ║▓▓▒▓▓╲╲╲╲▓▒▓║▓╲
+   ║░·▓▓▓▒╲╲╲╲▓▓║╲▓╲
+   ║▒▓▓░▒▓▓▓▒▓▓░║ ╲▓
+   ╚═══╦═══╦════╝  ╲╲
+   ╔═══╩═══╩════╗
+   ╚════════════╝
+'''
+color = '''
+         a
+   ooooo
+obbobeboooooooooo
+   obbbbboooobbbobo
+   obobbbboooobboobo
+   obbbbbbbbbbbbo ob
+   oooooooooooooo  oo
+   oooooooooooooo
+   oooooooooooooo
+'''

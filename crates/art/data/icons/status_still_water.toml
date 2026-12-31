@@ -1,0 +1,7 @@
+name = "status_still_water"
+# A Nerd Font glyph: U+F0AC.
+
+[frames.idle]
+art = '''
+
+'''

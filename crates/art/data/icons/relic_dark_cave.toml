@@ -1,0 +1,7 @@
+name = "relic_dark_cave"
+# A Nerd Font glyph: U+F183D.
+
+[frames.idle]
+art = '''
+󱠽
+'''

@@ -1,0 +1,7 @@
+name = "relic_chime_of_chance"
+# A Nerd Font glyph: U+F074.
+
+[frames.idle]
+art = '''
+
+'''

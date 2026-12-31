@@ -1,0 +1,7 @@
+name = "relic_merchants_lamp"
+# A Nerd Font glyph: U+F1EA.
+
+[frames.idle]
+art = '''
+
+'''

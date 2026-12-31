@@ -1,0 +1,73 @@
+name = "_placeholder"
+# PLACEHOLDER: copy this file, rename it and draw (docs/art.md).
+
+[palette]
+C = "cloak"
+E = "eye"
+F = "face"
+
+[frames.idle]
+art = '''
+┏╍╍╍╍╍╍╍╍╍╍╍╍╍╍┓
+┇░░░░░░░░░░░░░░┇
+┇░░░░░░░░░░░░░░┇
+┇░░░░░░░░░░░░░░┇
+┇░░░░░░░░░░░░░░┇
+┇░░░░░░░░░░░░░░┇
+┇░░░░░░░░░░░░░░┇
+┇░   ◉ ? ◉    ░┇
+┇░░░░░░░░░░░░░░┇
+┇░    HERO    ░┇
+┇░░░░░░░░░░░░░░┇
+┇░░░░░░░░░░░░░░┇
+┇░░░░░░░░░░░░░░┇
+┇░░░░░░░░░░░░░░┇
+┇░░░░░░░░░░░░░░┇
+┇░░░░░░░░░░░░░░┇
+┇░░░░░░░░░░░░░░┇
+┗╍╍╍╍╍╍╍╍╍╍╍╍╍╍┛
+'''
+color = '''
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CC   E F E    CC
+CCCCCCCCCCCCCCCC
+CC    FFFF    CC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+'''
+
+[frames.normal]
+
+[frames.sway]
+
+[frames.attacking]
+
+[frames.casting]
+
+[frames.buffing]
+
+[frames.blocking]
+
+[frames.hit]
+
+[frames.resting]
+
+[frames.shopping]
+
+[frames.talking]
+
+[frames.victory]
+
+[frames.defeated]

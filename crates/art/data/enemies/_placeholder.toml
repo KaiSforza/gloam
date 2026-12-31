@@ -1,0 +1,26 @@
+name = "_placeholder"
+# PLACEHOLDER: copy this file, rename it and draw (docs/art.md).
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+┏╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍┓
+┇░░░░░░░░░░░░░░░░┇
+┇░    ◉ ? ◉     ░┇
+┇░    ENEMY     ░┇
+┇░░░░░░░░░░░░░░░░┇
+┗╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍┛
+'''
+color = '''
+oooooooooooooooooo
+obbbbbbbbbbbbbbbbo
+ob    e a e     bo
+ob    aaaaa     bo
+obbbbbbbbbbbbbbbbo
+oooooooooooooooooo
+'''

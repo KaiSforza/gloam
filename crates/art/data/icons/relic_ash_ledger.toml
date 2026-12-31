@@ -1,0 +1,7 @@
+name = "relic_ash_ledger"
+# A Nerd Font glyph: U+F02D.
+
+[frames.idle]
+art = '''
+
+'''

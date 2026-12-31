@@ -1,0 +1,43 @@
+name = "ossuary_knight"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+                     ╱▓╲
+    ╔══════╗         ║▓║
+    ║◉░░◉░░║         ║▓║
+    ║░▼▼░░░║         ║▓║
+    ╚╦╦╦╦╦╦╝         ║▓║
+  ╔══╩╩╩╩╩╩═══════╗  ║▓║
+  ║╔═══╗░░░░░░░░░░║  ║▓║
+  ║║▒⌬▒║╱▓▓▓▓▓▓▓▓▓║  ╚╦╝
+  ║║▓▒▓║░░░░░░⌬░░░╠═══╣
+  ║╚═══╝▓▓▓╲▓▓▓▓▓▓║   ║
+  ║░░░░░░░░░░░░░░░║ ╔═╩═╗
+  ╚══╦═════════╦══╝ ╵   ╵
+     ║         ║
+     ║         ║
+     ╵         ╵
+'''
+color = '''
+                     obo
+    oooooooo         obo
+    oebbebbo         obo
+    obaabbbo         obo
+    oooooooo         obo
+  ooooooooooooooooo  obo
+  oooooobbbbbbbbbbo  obo
+  ooboboobbbbbbbbbo  ooo
+  oobbbobbbbbbobbbooooo
+  oooooobbbobbbbbbo   o
+  obbbbbbbbbbbbbbbo ooooo
+  ooooooooooooooooo o   o
+     o         o
+     o         o
+     o         o
+'''

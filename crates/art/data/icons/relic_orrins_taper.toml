@@ -1,0 +1,7 @@
+name = "relic_orrins_taper"
+# A Nerd Font glyph: U+F06C.
+
+[frames.idle]
+art = '''
+
+'''

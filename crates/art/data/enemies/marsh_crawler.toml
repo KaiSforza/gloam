@@ -1,0 +1,31 @@
+name = "marsh_crawler"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+  ◦     ◦  ▲    ▲    ▲
+   ╲   ╱╭────┬─────┬────╮
+   ╭────┤▒░▒▒│▒░▒▒░│▒░▒▒│
+   │╲▒░╱│░▒░▒│░▒░▒▒│░▒░▒│
+   │░◉◉▒│░▒░░│░▒░░▒│░▒░░│
+   │▼▲▼▲│▒░▒░│▒░▒░▒│▒░▒░│
+   ╰┬──┬┴──┬─┴─┬─┬─┴─┬─┬╯
+    │  │   │   │ │   │ │
+    ╵  ╵   ╵   ╵ ╵   ╵ ╵
+'''
+color = '''
+  a     a  a    a    a
+   o   oooooooooooooooooo
+   oooooobbbbobbbbbobbbbo
+   oobboobbbbobbbbbobbbbo
+   obeebobbbbobbbbbobbbbo
+   oaaaaobbbbobbbbbobbbbo
+   oooooooooooooooooooooo
+    o  o   o   o o   o o
+    o  o   o   o o   o o
+'''

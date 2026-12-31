@@ -1,0 +1,49 @@
+name = "sexton"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+              ╔══════╗
+              ╵      ║
+     ╔══════╗        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▓▓▓▒▓║        ║
+     ║▓◉▒◉▓▓║        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▄▀▄▀▄║        ║
+     ║▓▓▒▓▓▓║        ║
+   ╔═╩══════╩═════╗  ║
+   ║░░▒░▒╷▒░▒░░▒░▒║  ║
+   ║░▒░▒╔╧╗░▒▒░░▒▒╠══╣
+   ║░▒░▒╱▒╲▒▒░░▒░▒║  ║
+   ║░░▒▒╚═╝░▒░◇░▒░║  ║
+   ║░▒░▒░▒░▒░░▒░▒▒║  ║
+   ║▒░▒░░▒░▒▒░░▒▒░║  ║
+   ╚═╦══╦═══╦══╦══╝  ║
+     ╵  ╵   ╵  ╵     ╵
+'''
+color = '''
+              oooooooo
+              o      o
+     oooooooo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obebebbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+   oooooooooooooooo  o
+   obbbbbobbbbbbbbo  o
+   obbbbooobbbbbbboooo
+   obbbbobobbbbbbbo  o
+   obbbbooobbbobbbo  o
+   obbbbbbbbbbbbbbo  o
+   obbbbbbbbbbbbbbo  o
+   oooooooooooooooo  o
+     o  o   o  o     o
+'''

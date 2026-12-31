@@ -1,0 +1,102 @@
+name = "lamplighter"
+# idle: the big picture; emblem: the five rows on the map (full-width rows).
+
+[palette]
+a = "lantern_line"
+b = "body"
+c = "lantern"
+d = "hood"
+e = "eye"
+f = "fold"
+g = "glow"
+h = "hood_line"
+i = "pole"
+j = "post"
+k = "robe"
+l = "robe_line"
+B = "body"
+F = "fold"
+G = "glow"
+M = "mote"
+
+[frames.idle]
+art = '''
+                                                                              ╷
+                                                                         ╭────┴────╮
+                                                                      ╭──┴─────────┴──╮
+                                                                      │▒│░░░░░│░░░░░│▒│
+                                             ▄▄▄▄▄▄▄▄▄▄               │▒│░▒▓▓▓◉▓▓▓▒░│▒│
+                                         ▄▄▄██▀▀▀▀▀▀▀▀██▄▄▄           │▒│░░▒▓▓│▓▓▒░░│▒│
+                                       ▄██▀▀            ▀▀██▄         ╰──┬─────────┬──╯
+                                      ██▀ ▄▄▄▄▄      ▄▄▄▄▄ ▀██           ╰────┬────╯
+                                     ██▀ ▐─◉◉◉─▌    ▐─◉◉◉─▌ ▀██              ▐█▌
+                                    ██▀  ▐◉◉◉◉◉▌    ▐◉◉◉◉◉▌  ▀██             ▐█▌
+        ▄▄▄▄▄                       ██    ▀▀▀▀▀      ▀▀▀▀▀    ██             ▐█▌
+       ▐░◉◉◉░▌                      ██▄                      ▄██             ▐█▌
+        ▀███▀                        ▀██▄▄████████████████▄▄██▀              ▐█▌
+          █                          ▄▄██▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀██▄▄              ▐█▌                      ▄▄▄▄▄
+          █                              █▓▓│▓▓▓▓▓│▓▓▓▓▓│▓▓█             ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄           ▐░◉◉◉░▌
+         ▐█▌                            █▓▓│▓▓▓▓▓│▓▓▓▓▓│▓▓▓▓█         ▄▄█████████████████▌            ▀███▀
+         ▐█▌                          █▓▓│▓▓▓▓▓│▓▓▓▓▓│▓▓▓▓▓│▓▓█      ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀██              █
+         ▐█▌                         █▓▓│▓▓▓▓▓│▓▓▓▓▓│▓▓▓▓▓│▓▓▓▓█             ▐█▌                        █
+         ▐█▌                        █▓▓│▓▓▓▓▓│▓▓▓▓▓│▓▓▓▓▓│▓▓▓▓▓│█            ▐█▌                       ▐█▌
+         ▐█▌                       █▓▓│▓▓▓▓▓│▓▓▓▓▓│▓▓▓▓▓│▓▓▓▓▓│▓▓█           ▐█▌                       ▐█▌
+         ▐█▌                      █▒▒│▒▒▒▒▒│▒▒▒▒▒│▒▒▒▒▒│▒▒▒▒▒│▒▒▒▒█          ▐█▌                       ▐█▌
+         ▐█▌                    █▒▒│▒▒▒▒▒│▒▒▒▒▒│▒▒▒▒▒│▒▒▒▒▒│▒▒▒▒▒│▒▒█        ▐█▌                       ▐█▌
+         ▐█▌                   █▒▒│▒▒▒▒▒│▒▒▒▒▒┃▒▒▒▒▒│▒▒▒▒▒│▒▒▒▒▒│▒▒▒▒█       ▐█▌                       ▐█▌
+         ▐█▌                  █▒▒│▒▒▒▒▒│▒▒▒▒▒│▄█▄▒▒│▒▒▒▒▒│▒▒▒▒▒│▒▒▒▒▒│█      ▐█▌                       ▐█▌
+         ▐█▌                 █▒▒│▒▒▒▒▒│▒▒▒▒▒│▒█◉█▒│▒▒▒┃▒│▒▒▒▒▒│▒▒▒▒▒│▒▒█     ▐█▌                       ▐█▌
+       ▄▄▄███▄▄▄            █░░│░░░░░│░░░░░│░░▀█▀│░░░░▄█▄░░░░│░░░░░│░░░░█    ▐█▌                     ▄▄▄███▄▄▄
+                           █░░│░░░░░│░░░░░│░░░░░│░░░░░█◉█░░░│░░░░░│░░░░░│█   ▐█▌
+                         █░░│░░░░░│░░░░░│░░░░░│░░░░░│░▀█▀░│░░░░░│░░░░░│░░░░█ ▐█▌
+                        █░░│░░░░░│░░░░░│░░░░░│░░░░░│░░░░░│░░░░░│░░░░░│░░░░░│█▐█▌
+                       █░░│░░░░░│░░░░░│░░░░░│░░░░░│░░░░░│░░░░░│░░░░░│░░░░░│░░██▌
+'''
+color = '''
+                                                                              a
+                                                                         aaaaaaaaaaa
+                                                                      aaaaaaaaaaaaaaaaa
+                                                                      acacccccacccccaca
+                                             dddddddddd               acacccccgcccccaca
+                                         dddddddddddddddddd           acacccccacccccaca
+                                       ddddd            ddddd         aaaaaaaaaaaaaaaaa
+                                      ddd ddddd      ddddd ddd           aaaaaaaaaaa
+                                     ddd dheeehd    dheeehd ddd              ccc
+                                    ddd  deeeeed    deeeeed  ddd             iii
+        jjjjj                       dd    ddddd      ddddd    dd             iii
+       jjgggjj                      ddd                      ddd             iii
+        jjjjj                        dddddddddddddddddddddddddd              iii
+          j                          kkkkkkkkkkkkkkkkkkkkkkkkkk              iii                      jjjjj
+          j                              kkklkkkkklkkkkklkkk             kkkkiiikkkkkkkkkk           jjgggjj
+         jjj                            kkklkkkkklkkkkklkkkkk         kkkkkkkiiikkkkkkkkkk            jjjjj
+         jjj                          kkklkkkkklkkkkklkkkkklkkk      kkkkkkkkiiikkkkkkkkkk              j
+         jjj                         kkklkkkkklkkkkklkkkkklkkkkk             iii                        j
+         jjj                        kkklkkkkklkkkkklkkkkklkkkkklk            iii                       jjj
+         jjj                       kkklkkkkklkkkkklkkkkklkkkkklkkk           iii                       jjj
+         jjj                      kkklkkkkklkkkkklkkkkklkkkkklkkkkk          iii                       jjj
+         jjj                    kkklkkkkklkkkkklkkkkklkkkkklkkkkklkkk        iii                       jjj
+         jjj                   kkklkkkkklkkkkklkkkkklkkkkklkkkkklkkkkk       iii                       jjj
+         jjj                  kkklkkkkklkkkkklkkkkklkkkkklkkkkklkkkkklk      iii                       jjj
+         jjj                 kkklkkkkklkkkkklkkgkklkkklklkkkkklkkkkklkkk     iii                       jjj
+       jjjjjjjjj            kkklkkkkklkkkkklkkkkklkkkkkkkkkkklkkkkklkkkkk    iii                     jjjjjjjjj
+                           kkklkkkkklkkkkklkkkkklkkkkkkgkkkklkkkkklkkkkklk   iii
+                         kkklkkkkklkkkkklkkkkklkkkkklkkkkklkkkkklkkkkklkkkkk iii
+                        kkklkkkkklkkkkklkkkkklkkkkklkkkkklkkkkklkkkkklkkkkklkiii
+                       kkklkkkkklkkkkklkkkkklkkkkklkkkkklkkkkklkkkkklkkkkklkkiii
+'''
+
+[frames.emblem]
+art = '''
+ ▗██▖  ·  
+ ▟██▙ ╭─╮ 
+ ████─││ 
+ ▟██▙ ╰─╯·
+▟████▙    
+'''
+color = '''
+ BBBB  M  
+ BBBB FFF 
+ BBBBFFGF 
+ BBBB FFFM
+BBBBBB    
+'''

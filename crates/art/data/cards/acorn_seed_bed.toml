@@ -1,0 +1,10 @@
+name = "acorn_seed_bed"
+
+[frames.idle]
+art = '''
+     ╭─╮
+    ╰─┬─╯
+      │
+  ▒▒▒▒┼▒▒▒▒
+    ╱─┴─╲
+'''

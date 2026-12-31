@@ -1,0 +1,35 @@
+name = "bone_piper"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+ ◦   ╔════╗
+·    ║◉░░◉║
+  ◌  ║░▼▼░║
+▀·▀▀▀╚╦╦╦╦╝
+      ║║║║
+    ╔═╩╩╩╩═════╗
+    ║▒▒░▓▒▓░▓▒▒║
+    ║▓░▓▒⌬░▓▒▓░║
+    ║░▓▒▓░▓▒▒░▓║
+    ╚═╦══╴ ╶══╦╝
+      ╵       ╵
+'''
+color = '''
+ a   oooooo
+o    oebbeo
+  o  obaabo
+bobbboooooo
+      oooo
+    oooooooooooo
+    obbbbbbbbbbo
+    obbbbobbbbbo
+    obbbbbbbbbbo
+    oooooo ooooo
+      o       o
+'''

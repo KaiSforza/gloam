@@ -1,0 +1,7 @@
+name = "status_murk"
+# A Nerd Font glyph: U+F186.
+
+[frames.idle]
+art = '''
+
+'''

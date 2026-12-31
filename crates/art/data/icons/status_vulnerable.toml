@@ -1,0 +1,7 @@
+name = "status_vulnerable"
+# A Nerd Font glyph: U+F05B.
+
+[frames.idle]
+art = '''
+
+'''

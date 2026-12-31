@@ -1,0 +1,35 @@
+name = "grave_digger"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+  ╔════╗          ╷
+  ║◉░░◉║          ║
+  ║░▼▼╲║          ║
+  ╚╦╦╦╦╝          ║
+   ║║║║           ║
+ ╔═╩╩╩╩═══════╗   ║
+ ║▓▒░▓▒▓░▓▓▒░▓╠═══╣
+ ║▓░▓▓╱░▓▒▓░▓▓║ ╔═╩═╗
+ ║░▓▒▓░▓▓╱░▓▒▓║ ║▒▒▒║
+ ╚═╦═══════╦══╝ ║▒░▒║
+   ╵ ▒░▒░▒ ╵    ╚═══╝
+'''
+color = '''
+  oooooo          o
+  oebbeo          o
+  obaaoo          o
+  oooooo          o
+   oooo           o
+ oooooooooooooo   o
+ obbbbbbbbbbbbooooo
+ obbbbobbbbbbbo ooooo
+ obbbbbbbobbbbo obbbo
+ oooooooooooooo obbbo
+   o bbbbb o    ooooo
+'''

@@ -1,0 +1,7 @@
+name = "status_ring_of_rot"
+# A Nerd Font glyph: U+F0D0B.
+
+[frames.idle]
+art = '''
+󰴋
+'''

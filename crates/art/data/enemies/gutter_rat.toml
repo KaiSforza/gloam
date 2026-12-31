@@ -1,0 +1,33 @@
+name = "gutter_rat"
+
+[palette]
+a = "accent"
+b = "body"
+e = "eye"
+o = "outline"
+
+[frames.idle]
+art = '''
+   ╭─╮  ╭─╴
+   │▒│  │▒╲     ╭╮
+  ╭┴─┴──┴─╮ ╭╮  ││
+  │░◉▒▒░░▒├─┴┴──┴┴─╮
+╌╌│▼▒░░▒▒▒│▒╱╱╱▒▒░░│
+╌ │░▒▒▒▒◉░│░▒▒▒·▒▒·├─╮
+╌╌│▼▒▼▼░▒▼│▒░░▒▒▒░░│ ╰╮
+  ╰─┬──┬──┴───┬────╯  │
+    │  ╵      ╵       ╰─╴
+    ╵
+'''
+color = '''
+   ooo  ooo
+   obo  obo     oo
+  ooooooooo oo  oo
+  obebbbbboooooooooo
+aaoabbbbbbobooobbbbo
+a obbbbbebobbbbobboooo
+aaoabaabbaobbbbbbbbo oo
+  oooooooooooooooooo  o
+    o  o      o       ooo
+    o
+'''

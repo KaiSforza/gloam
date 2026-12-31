@@ -1,0 +1,7 @@
+name = "relic_reapers_tally"
+# A Nerd Font glyph: U+F0CA.
+
+[frames.idle]
+art = '''
+
+'''
