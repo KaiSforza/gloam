@@ -170,6 +170,19 @@ fn the_score_is_the_cores_for_the_run_so_far() {
 }
 
 #[test]
+fn the_score_table_has_a_row_for_each_bonus_earned() {
+    let mut s = on_the_map();
+    s.run.stats.clean_fights = 2;
+    s.run.stats.best_turn_cards = 7;
+    let table = s.score();
+    let labels: Vec<_> = table.lines.iter().map(|l| l.label).collect();
+    assert!(labels.contains(&"Flawless fights") && labels.contains(&"Combo turn"));
+    assert!(!labels.contains(&"Relics found"), "nothing earned, no row");
+    let points = |l: &str| table.lines.iter().find(|x| x.label == l).unwrap().points;
+    assert_eq!((points("Flawless fights"), points("Combo turn")), (4, 9));
+}
+
+#[test]
 fn quitting_on_the_victory_screen_keeps_the_win() {
     let mut s = won();
     s.quit_game();

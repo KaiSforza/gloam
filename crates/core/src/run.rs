@@ -24,7 +24,9 @@ use crate::relic::{RelicId, roll_treasure_relic};
 use crate::rewards::{
     CARD_CHOICES, CardOdds, Rewards, RoomKind, maybe_upgraded_at, roll_cards_boosted, roll_cards_of,
 };
-use crate::score::{BOSSES_TO_WIN, RunRecord, RunStats, ScoreEntry, score_for};
+use crate::score::{
+    BOSSES_TO_WIN, CLOSE_SHAVE_PERCENT, RunRecord, RunStats, SWIFT_TURNS, ScoreEntry, score_for,
+};
 use crate::seed::{Seed, Stream};
 use crate::shop::Shop;
 
@@ -791,6 +793,7 @@ impl Run {
         self.gold -= price;
         self.stats.spent += price as u32;
         self.removals += 1;
+        self.stats.pruned += 1;
         let card = self.deck.remove(deck_index);
         self.log(
             HistoryEntry::new(HistoryKind::CardRemoved, card.def().display_name())
@@ -863,6 +866,7 @@ impl Run {
                     return Err(RunError::Eternal);
                 }
                 let card = self.deck.remove(i);
+                self.stats.pruned += 1;
                 self.log(
                     HistoryEntry::new(HistoryKind::CardRemoved, card.def().display_name())
                         .nums(0, 0)
@@ -1061,6 +1065,7 @@ impl Run {
             return Err(RunError::AtFullHp);
         }
         self.incense[slot] = None;
+        self.stats.incense_used += 1;
         id.def().take_effect_in_run(self);
         Ok(id)
     }
@@ -1070,6 +1075,7 @@ impl Run {
             return;
         }
         self.relics.push(relic);
+        self.stats.relics_found += 1;
         if let Some(crate::relic::Drawback::MaxHp(loss)) = relic.def().drawback() {
             self.lose_max_hp(loss.min(self.max_hp - 1));
         }
@@ -1137,16 +1143,41 @@ impl Run {
         EncounterId::roll_boss(self.ancient, &mut rng)
     }
 
+    /// Count what a won fight earns bonuses for: coming out unhurt, winning fast, winning
+    /// barely.
+    fn note_fight_won(&mut self, kind: RoomKind, hp_before: i32, combat: &Combat) {
+        let hp = combat.player.hp;
+        if hp >= hp_before {
+            match kind {
+                RoomKind::Normal => self.stats.clean_fights += 1,
+                RoomKind::Elite => self.stats.clean_elites += 1,
+                RoomKind::Boss => self.stats.clean_bosses += 1,
+            }
+        } else if hp > 0 && hp * 100 <= self.max_hp * CLOSE_SHAVE_PERCENT {
+            self.stats.close_shaves += 1;
+        }
+        if combat.turn <= SWIFT_TURNS {
+            self.stats.swift_wins += 1;
+        }
+    }
+
     /// Carry the result of a finished fight back into the run. A win rolls
     /// rewards for a room of `kind`; a loss ends the run.
     pub fn finish_combat(&mut self, combat: &Combat, kind: RoomKind) {
         // Kills count even if you then fall.
         self.stats.enemies += combat.kills;
         // What was burned, thrown or discarded stays gone.
+        let carried = self.incense.iter().flatten().count();
         self.incense = combat.incense;
+        let kept = self.incense.iter().flatten().count();
+        self.stats.incense_used += carried.saturating_sub(kept) as u32;
+        let (best_damage, best_cards) = (combat.best_turn_damage, combat.best_turn_cards);
+        self.stats.best_turn_damage = self.stats.best_turn_damage.max(best_damage.max(0) as u32);
+        self.stats.best_turn_cards = self.stats.best_turn_cards.max(best_cards);
         let hp_before = self.hp;
         match combat.phase {
             Phase::Won => {
+                self.note_fight_won(kind, hp_before, combat);
                 match kind {
                     RoomKind::Normal => {}
                     RoomKind::Elite => self.stats.elites += 1,
@@ -1340,5 +1371,7 @@ impl Run {
 mod incense_tests;
 #[cfg(test)]
 mod relic_tests;
+#[cfg(test)]
+mod score_tests;
 #[cfg(test)]
 mod tests;

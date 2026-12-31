@@ -1055,6 +1055,7 @@ fn buying_a_removal() {
     assert_eq!(r.gold, 1000 - 75);
     assert_eq!(r.deck.len(), 11);
     assert_eq!(r.removals, 1);
+    assert_eq!(r.stats.pruned, 1);
     assert_eq!(r.buy_removal(0), Err(RunError::AlreadySold));
 }
 
@@ -1346,7 +1347,8 @@ fn the_run_counts_rooms_kills_elites_and_bosses() {
             enemies: 6,
             elites: 1,
             bosses: 1,
-            spent: 0
+            spent: 0,
+            ..r.stats
         }
     );
     assert!(!r.won, "one boss is not enough");

@@ -448,6 +448,7 @@ impl Run {
                             }
                             PickKind::Remove => {
                                 self.deck.remove(i);
+                                self.stats.pruned += 1;
                                 lines.push(format!("{name} is gone from your deck."));
                             }
                             PickKind::Transform => {

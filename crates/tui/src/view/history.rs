@@ -163,12 +163,29 @@ fn draw_detail(f: &mut Frame, area: Rect, run: &RunSummary) {
     }
     lines.push(Line::raw(""));
     lines.push(Line::styled("Score", bold(theme::TEXT)));
-    for (label, detail, points) in &d.score {
-        lines.push(Line::from(vec![
-            Span::styled(format!("  {label:<16}"), fg(theme::TEXT)),
-            Span::styled(format!("{detail:<16}"), fg(theme::DIM)),
-            Span::styled(format!("{points:>6}"), fg(theme::TEXT)),
-        ]));
+    // What is below the score rows: the total, and the relics and the deck (which wrap).
+    let text_w = (inner.width.saturating_sub(4) as usize).max(1);
+    let wrapped = |s: &str| s.chars().count().div_ceil(text_w).max(1);
+    let below = 6 + wrapped(&d.relics) + wrapped(&d.deck);
+    let room = (inner.height.saturating_sub(1) as usize).saturating_sub(lines.len() + below);
+    if d.score.len() <= room {
+        for (label, detail, points) in &d.score {
+            lines.push(Line::from(vec![
+                Span::styled(format!("  {label:<16}"), fg(theme::TEXT)),
+                Span::styled(format!("{detail:<16}"), fg(theme::DIM)),
+                Span::styled(format!("{points:>6}"), fg(theme::TEXT)),
+            ]));
+        }
+    } else {
+        // Too many rows for the panel: two to a line, without the counts.
+        for pair in d.score.chunks(2) {
+            let mut spans = Vec::new();
+            for (label, _, points) in pair {
+                spans.push(Span::styled(format!("  {label:<16}"), fg(theme::TEXT)));
+                spans.push(Span::styled(format!("{points:>5}"), fg(theme::TEXT)));
+            }
+            lines.push(Line::from(spans));
+        }
     }
     lines.push(Line::from(vec![
         Span::styled(format!("  {:<32}", "Total"), bold(theme::GOLD)),

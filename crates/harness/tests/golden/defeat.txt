@@ -390,8 +390,8 @@ DEFEAT. Do: continue
  1. Main menu — Start another run, or browse the library.
  2. Quit — Leave the game.
 Do: choose N, deck, relics
-RESULT {"act":1,"bosses":0,"character":"The Witch","commands":15,"deck":12,"elites":0,"enemies":0,"gold":99,"hp":0,"max_hp":64,"outcome":"lost","relics":2,"rooms":1,"score":10,"seed":"9WX2-YZ3A"}
+RESULT {"act":1,"bosses":0,"character":"The Witch","commands":15,"deck":12,"elites":0,"enemies":0,"gold":99,"hp":0,"max_hp":64,"outcome":"lost","relics":2,"rooms":1,"score":15,"seed":"9WX2-YZ3A"}
 > choose 1
 == Title  The Witch · seed 9WX2-YZ3A · act 1 floor 1 · HP 0/64 · 99 gold · 12 cards · relics: Tin Terrarium, Orrin's Taper · incense: [- | - | -]
-RESULT {"act":1,"bosses":0,"character":"The Witch","commands":16,"deck":12,"elites":0,"enemies":0,"gold":99,"hp":0,"max_hp":64,"outcome":"lost","relics":2,"rooms":1,"score":10,"seed":"9WX2-YZ3A"}
-RESULT {"act":1,"bosses":0,"character":"The Witch","commands":16,"deck":12,"elites":0,"enemies":0,"gold":99,"hp":0,"max_hp":64,"outcome":"lost","relics":2,"rooms":1,"score":10,"seed":"9WX2-YZ3A"}
+RESULT {"act":1,"bosses":0,"character":"The Witch","commands":16,"deck":12,"elites":0,"enemies":0,"gold":99,"hp":0,"max_hp":64,"outcome":"lost","relics":2,"rooms":1,"score":15,"seed":"9WX2-YZ3A"}
+RESULT {"act":1,"bosses":0,"character":"The Witch","commands":16,"deck":12,"elites":0,"enemies":0,"gold":99,"hp":0,"max_hp":64,"outcome":"lost","relics":2,"rooms":1,"score":15,"seed":"9WX2-YZ3A"}

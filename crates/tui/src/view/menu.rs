@@ -71,7 +71,8 @@ fn wrap(text: &str, width: usize) -> Vec<String> {
     lines
 }
 
-/// The score breakdown: a row per thing earned, the time, and the total.
+/// The score breakdown: a row per thing earned (a won run with every bonus is 16, which
+/// fits the smallest terminal the game runs in: 150x40), the time, and the total.
 fn score_lines(s: &gloam_middle::session::ScoreTable) -> Vec<Line<'static>> {
     let mut lines: Vec<Line<'static>> = s
         .rows

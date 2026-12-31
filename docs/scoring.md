@@ -29,6 +29,36 @@ and stops when the run ends. It is never part of the game engine, which stays
 deterministic: the engine only counts rooms, kills, elites and bosses, and the screen
 adds the time.
 
+## Bonuses
+
+On top of that, nine bonuses reward how you played. Each counts for any run, won or lost,
+and shows as a row of its own only once it has paid something. They are small next to the
+table above: a long run earns roughly 100 to 200 points from all of them. In `core`,
+`score::bonus_rules()` lists them with a one-line rule each, built from the same
+constants the score uses, so a screen can show them without copying a number.
+
+| Bonus           | Rule                                                          | Cap |
+| --------------- | ------------------------------------------------------------- | --- |
+| Flawless fights | 2 per fight won, 15 per elite, 40 per boss, losing no HP      | -   |
+| Swift victories | 2 per fight won by turn 3                                     | -   |
+| Close shaves    | 5 per fight won on 20% of max HP or less after taking a hit   | 6   |
+| Incense burned  | 4 per incense used, in a fight or out of one                  | 8   |
+| Relics found    | 5 per relic picked up (the one you start with does not count) | 10  |
+| Cards pruned    | 6 per card removed (shop, event or Quick Play's shop)         | 5   |
+| Gold spent      | 1 per 20 gold spent at shops                                  | 40  |
+| Heavy turn      | 1 per 4 damage dealt in your biggest turn, past 20            | 30  |
+| Combo turn      | 3 per card played in your longest turn, past 4                | 30  |
+
+The caps are in events for Close shaves, Incense burned, Relics found and Cards pruned,
+and in points for Gold spent, Heavy turn and Combo turn.
+
+"Losing no HP" means the fight ended with you no lower than it began, so a heal in the
+fight can hide a hit. A close shave needs the HP to have dropped and you to still stand.
+
+The engine keeps cheap counters for them in `RunStats` (`clean_fights`, `swift_wins`,
+`best_turn_damage`, ...); each bonus is a pure function of those. Saves from before the
+bonuses lack the counters and read them as zero, so they load as before.
+
 ## Saved runs
 
 Finished runs, and the run in progress, go into one SQLite database, `gloam.db`. Where

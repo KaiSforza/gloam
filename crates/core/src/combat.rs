@@ -206,6 +206,12 @@ pub struct Combat {
     pub next_card_cut: i32,
     /// Cards played this turn, counting the one being played once it is paid for.
     pub cards_played: u32,
+    /// Damage dealt to enemies since your turn began (poison on their turn included).
+    pub turn_damage: i32,
+    /// The most damage dealt in one turn so far this fight.
+    pub best_turn_damage: i32,
+    /// The most cards played in one turn so far this fight.
+    pub best_turn_cards: u32,
     /// What the card being played cost.
     pub(crate) cost_paid: i32,
     /// uid for the next card created during the fight.
@@ -481,6 +487,9 @@ impl Combat {
             cost_cuts: Vec::new(),
             next_card_cut: 0,
             cards_played: 0,
+            turn_damage: 0,
+            best_turn_damage: 0,
+            best_turn_cards: 0,
             cost_paid: 0,
             next_uid,
             character,
@@ -795,6 +804,7 @@ impl Combat {
         self.player.energy -= cost;
         self.cost_paid = cost;
         self.cards_played += 1;
+        self.best_turn_cards = self.best_turn_cards.max(self.cards_played);
         self.plays += 1;
         // The first card of the turn has had its discount.
         let first_light = self.player.statuses.get(Status::FirstLight);
@@ -1197,6 +1207,7 @@ impl Combat {
         self.events.push(Event::TurnStarted { turn: self.turn });
         self.glove_used = false;
         self.cards_played = 0;
+        self.turn_damage = 0;
         self.exhausts_turn = 0;
         // Poison first, then the old Block goes (all but what Steadfast keeps).
         self.tick_poison(Combatant::Player);
@@ -1628,6 +1639,8 @@ impl Combat {
             hp_left,
         });
         if let Combatant::Enemy(enemy) = target {
+            self.turn_damage += hp_loss;
+            self.best_turn_damage = self.best_turn_damage.max(self.turn_damage);
             if hp_left == 0 {
                 self.events.push(Event::EnemyDied { enemy });
                 self.kills += 1;
