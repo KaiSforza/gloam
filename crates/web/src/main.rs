@@ -286,3 +286,71 @@ fn use_covered_glyphs(buf: &mut ratzilla::ratatui::buffer::Buffer) {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn web(code: KeyCode, ctrl: bool, alt: bool, shift: bool) -> WebKey {
+        WebKey {
+            code,
+            ctrl,
+            alt,
+            shift,
+        }
+    }
+
+    fn mapped(code: KeyCode, shift: bool) -> Option<(Key, KeyModifiers)> {
+        match key(web(code, false, false, shift)) {
+            Some(Event::Key(k)) => Some((k.code, k.modifiers)),
+            Some(_) => panic!("not a key"),
+            None => None,
+        }
+    }
+
+    #[test]
+    fn the_keys_web_md_names_reach_the_game() {
+        let plain = KeyModifiers::NONE;
+        for (code, want) in [
+            (KeyCode::Char('a'), Key::Char('a')),
+            (KeyCode::Char(' '), Key::Char(' ')),
+            (KeyCode::Char('/'), Key::Char('/')),
+            (KeyCode::Char('\''), Key::Char('\'')),
+            (KeyCode::Enter, Key::Enter),
+            (KeyCode::Backspace, Key::Backspace),
+            (KeyCode::Tab, Key::Tab),
+            (KeyCode::Left, Key::Left),
+            (KeyCode::Right, Key::Right),
+            (KeyCode::Up, Key::Up),
+            (KeyCode::Down, Key::Down),
+            (KeyCode::PageUp, Key::PageUp),
+            (KeyCode::PageDown, Key::PageDown),
+            (KeyCode::Home, Key::Home),
+            (KeyCode::End, Key::End),
+            (KeyCode::Delete, Key::Delete),
+            (KeyCode::Esc, Key::Esc),
+            (KeyCode::F(1), Key::F(1)),
+            (KeyCode::F(10), Key::F(10)),
+        ] {
+            assert_eq!(mapped(code.clone(), false), Some((want, plain)), "{code:?}");
+        }
+    }
+
+    #[test]
+    fn shift_tab_is_back_tab_and_an_unknown_key_is_dropped() {
+        let (code, mods) = mapped(KeyCode::Tab, true).unwrap();
+        assert_eq!(code, Key::BackTab);
+        assert!(mods.contains(KeyModifiers::SHIFT));
+        assert_eq!(mapped(KeyCode::Unidentified, false), None);
+    }
+
+    #[test]
+    fn modifiers_are_carried() {
+        let Some(Event::Key(k)) = key(web(KeyCode::Char('c'), true, true, false)) else {
+            panic!("no key");
+        };
+        assert!(k.modifiers.contains(KeyModifiers::CONTROL));
+        assert!(k.modifiers.contains(KeyModifiers::ALT));
+        assert!(!k.modifiers.contains(KeyModifiers::SHIFT));
+    }
+}

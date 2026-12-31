@@ -30,26 +30,35 @@ Options:
                     then $XDG_DATA_HOME/gloam/gloam.db, then
                     ~/.local/share/gloam/gloam.db.
   -h, --help        Show this help.
+  -V, --version     Show the version and the commit it was built from.
 
 Needs a terminal of at least 150x40.";
 
+#[derive(Debug, PartialEq)]
 struct Args {
-    seed: Seed,
+    /// `None`: choose a random one.
+    seed: Option<Seed>,
     speed: AnimSpeed,
     db: Option<PathBuf>,
 }
 
-fn parse_args() -> Result<Args, String> {
-    let mut args = std::env::args().skip(1);
+#[derive(Debug, PartialEq)]
+enum Parsed {
+    Help,
+    Version,
+    Run(Args),
+}
+
+/// The command line (without the program name) as what to do, or what is wrong with it.
+fn parse_args<I: IntoIterator<Item = String>>(args: I) -> Result<Parsed, String> {
+    let mut args = args.into_iter();
     let mut seed = None;
     let mut speed = AnimSpeed::Normal;
     let mut db = None;
     while let Some(a) = args.next() {
         match a.as_str() {
-            "-h" | "--help" => {
-                println!("{USAGE}");
-                std::process::exit(0);
-            }
+            "-h" | "--help" => return Ok(Parsed::Help),
+            "-V" | "--version" => return Ok(Parsed::Version),
             "-s" | "--seed" => {
                 let value = args.next().ok_or("--seed needs a value")?;
                 seed = Some(
@@ -69,11 +78,7 @@ fn parse_args() -> Result<Args, String> {
             other => return Err(format!("unknown argument {other:?}\n\n{USAGE}")),
         }
     }
-    Ok(Args {
-        seed: seed.unwrap_or_else(Seed::random),
-        speed,
-        db,
-    })
+    Ok(Parsed::Run(Args { seed, speed, db }))
 }
 
 fn run(
@@ -185,8 +190,19 @@ fn open_failed(path: &Path, error: StoreError) -> (Option<Store>, Option<String>
 }
 
 fn main() -> ExitCode {
-    let args = match parse_args() {
-        Ok(s) => s,
+    let args = match parse_args(std::env::args().skip(1)) {
+        Ok(Parsed::Run(args)) => args,
+        Ok(Parsed::Help) => {
+            println!("{USAGE}");
+            return ExitCode::SUCCESS;
+        }
+        Ok(Parsed::Version) => {
+            println!(
+                "gloam {}",
+                gloam_tui::version_label().trim_start_matches('v')
+            );
+            return ExitCode::SUCCESS;
+        }
         Err(msg) => {
             eprintln!("{msg}");
             return ExitCode::from(2);
@@ -215,7 +231,7 @@ fn main() -> ExitCode {
     }));
     let _ = execute!(io::stdout(), EnableMouseCapture);
 
-    let mut app = App::main_menu(args.seed);
+    let mut app = App::main_menu(args.seed.unwrap_or_else(Seed::random));
     app.set_anim_speed(args.speed);
     let mut store = store;
     if let Some(s) = &store {
@@ -271,6 +287,67 @@ mod tests {
             interactive,
         );
         (choice, String::from_utf8(out).unwrap())
+    }
+
+    fn parse(args: &[&str]) -> Result<Parsed, String> {
+        parse_args(args.iter().map(|s| s.to_string()))
+    }
+
+    fn run_args(args: &[&str]) -> Args {
+        match parse(args) {
+            Ok(Parsed::Run(a)) => a,
+            other => panic!("{args:?}: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn no_arguments_run_with_the_defaults() {
+        let a = run_args(&[]);
+        assert_eq!(a.seed, None);
+        assert_eq!(a.speed, AnimSpeed::Normal);
+        assert_eq!(a.db, None);
+    }
+
+    #[test]
+    fn a_seed_is_parsed_in_both_spellings_and_a_bad_one_is_refused() {
+        let want = "K7QM-X2PA".parse::<Seed>().unwrap();
+        assert_eq!(run_args(&["--seed", "K7QM-X2PA"]).seed, Some(want));
+        assert_eq!(run_args(&["-s", "K7QM-X2PA"]).seed, Some(want));
+        assert!(parse(&["-s", "nope"]).unwrap_err().starts_with("bad seed"));
+        assert_eq!(parse(&["-s"]).unwrap_err(), "--seed needs a value");
+    }
+
+    #[test]
+    fn animation_speed_has_three_spellings() {
+        assert_eq!(run_args(&["--no-animations"]).speed, AnimSpeed::Off);
+        assert_eq!(run_args(&["-a", "off"]).speed, AnimSpeed::Off);
+        assert_eq!(run_args(&["--animations", "fast"]).speed, AnimSpeed::Fast);
+        assert!(
+            parse(&["-a", "slow"])
+                .unwrap_err()
+                .contains("bad animation speed")
+        );
+        assert_eq!(parse(&["-a"]).unwrap_err(), "--animations needs a value");
+    }
+
+    #[test]
+    fn db_takes_a_path() {
+        assert_eq!(
+            run_args(&["--db", "/x/y.db"]).db,
+            Some(PathBuf::from("/x/y.db"))
+        );
+        assert_eq!(parse(&["--db"]).unwrap_err(), "--db needs a path");
+    }
+
+    #[test]
+    fn help_and_version_win_and_an_unknown_flag_is_refused_with_the_usage() {
+        assert_eq!(parse(&["-h"]), Ok(Parsed::Help));
+        assert_eq!(parse(&["--seed", "K7QM-X2PA", "--help"]), Ok(Parsed::Help));
+        assert_eq!(parse(&["--version"]), Ok(Parsed::Version));
+        assert_eq!(parse(&["-V"]), Ok(Parsed::Version));
+        let err = parse(&["--bogus"]).unwrap_err();
+        assert!(err.contains("unknown argument \"--bogus\""), "{err}");
+        assert!(err.contains("Usage: gloam"), "{err}");
     }
 
     #[test]
