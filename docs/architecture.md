@@ -92,7 +92,10 @@ takes it:
   kept. `MemoryStorage` is the store for tests and scripts; `gloam_store::Store` (SQLite) is
   the real one.
 - `SavedRun`, `RunSummary` and `SAVE_VERSION` (`middle/src/save.rs`) are the save
-  format. Old saves must keep loading: change them with care.
+  format. Old saves must keep loading: change them with care. A save of another
+  `SAVE_VERSION` is left behind, and `Session::load` tells the player once
+  (`Storage::run_from_other_version`); damage stays silent. RNG keys must never read
+  presentation data such as the history (see `docs/scoring.md`, `RULES_REV`).
 
 ## Where things live
 

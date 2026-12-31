@@ -8,7 +8,9 @@ use serde::{Deserialize, Serialize};
 
 /// The layout of a saved run. Raise it whenever the run's data changes in a
 /// way an older save can't be read as; such saves are then left behind.
-pub const SAVE_VERSION: u32 = 7;
+///
+/// 8: `Run::rolls` (R9, the intended reseed); a version 7 run would roll differently.
+pub const SAVE_VERSION: u32 = 8;
 
 /// The run being played, as it is kept between sessions.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -40,18 +42,49 @@ impl SavedRun {
     /// it), or refused by [`Run::validate`]. Both stores read through this and keep the
     /// reason beside the copy they make of a save they set aside.
     pub fn read(text: &str) -> Result<SavedRun, String> {
+        SavedRun::read_typed(text).map_err(|why| why.to_string())
+    }
+
+    /// As [`SavedRun::read`], with the reason as a [`Refusal`], so that a save of another
+    /// layout can be told apart from a damaged one.
+    pub fn read_typed(text: &str) -> Result<SavedRun, Refusal> {
         let value = serde_json::from_str::<serde_json::Value>(text)
-            .map_err(|e| format!("not readable: {e}"))?;
+            .map_err(|e| Refusal::Damaged(format!("not readable: {e}")))?;
         match value.get("version").and_then(|v| v.as_u64()) {
             Some(v) if v == SAVE_VERSION as u64 => {}
-            other => return Err(format!("save version {other:?}, this reads {SAVE_VERSION}")),
+            other => return Err(Refusal::OtherVersion(other)),
         }
         serde_json::from_value::<SavedRun>(value)
-            .map_err(|e| format!("not a saved run: {e}"))?
+            .map_err(|e| Refusal::Damaged(format!("not a saved run: {e}")))?
             .checked()
-            .map_err(|e| format!("refused: {e}"))
+            .map_err(|e| Refusal::Damaged(format!("refused: {e}")))
     }
 }
+
+/// Why a saved run cannot be used.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Refusal {
+    /// Written under another [`SAVE_VERSION`] (`None`: it names none). Not damage: the
+    /// player is told, and the text is still copied aside before it is replaced.
+    OtherVersion(Option<u64>),
+    /// Damaged, not a saved run, or refused by [`Run::validate`]. Left silent.
+    Damaged(String),
+}
+
+impl std::fmt::Display for Refusal {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Refusal::OtherVersion(v) => {
+                write!(f, "save version {v:?}, this reads {SAVE_VERSION}")
+            }
+            Refusal::Damaged(why) => f.write_str(why),
+        }
+    }
+}
+
+/// The one line shown at startup when a saved run was left behind because it is of another
+/// save version.
+pub const OLD_RUN_NOTICE: &str = "An unfinished run from an older version could not be continued.";
 
 /// A finished run as read back from the database, for the run history.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

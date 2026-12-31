@@ -20,7 +20,7 @@
 //! in the game, see `docs/web.md`). A key that cannot be read at all (an error, not a
 //! missing key) is never written over.
 
-use crate::save::{LogBrief, RunLog, RunSummary, SavedRun};
+use crate::save::{LogBrief, Refusal, RunLog, RunSummary, SavedRun};
 use crate::storage::{Storage, StorageError};
 use gloam_core::score::{RunRecord, ScoreEntry};
 use serde::{Deserialize, Serialize};
@@ -358,6 +358,13 @@ impl<K: KeyValue> Storage for JsonStorage<K> {
 
     fn load_run(&self) -> Result<Option<SavedRun>, StorageError> {
         Ok(self.kv.get(RUN_KEY)?.and_then(|t| decode_run(&t)))
+    }
+
+    fn run_from_other_version(&self) -> Result<bool, StorageError> {
+        Ok(self
+            .kv
+            .get(RUN_KEY)?
+            .is_some_and(|t| matches!(SavedRun::read_typed(&t), Err(Refusal::OtherVersion(_)))))
     }
 
     fn clear_run(&mut self) -> Result<(), StorageError> {

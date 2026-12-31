@@ -50,8 +50,14 @@ fn another_version_or_damage_reads_as_nothing() {
     assert_ne!(old, text);
     s.kv.set(RUN_KEY, &old).unwrap();
     assert!(s.load_run().unwrap().is_none());
+    // Another version is told to the player; damage is not.
+    assert!(s.run_from_other_version().unwrap());
     s.kv.set(RUN_KEY, "{not json").unwrap();
     assert!(s.load_run().unwrap().is_none());
+    assert!(!s.run_from_other_version().unwrap());
+    s.kv.set(RUN_KEY, &text).unwrap();
+    assert!(!s.run_from_other_version().unwrap());
+    s.kv.set(RUN_KEY, "{not json").unwrap();
     s.kv.set(HISTORY_KEY, "[[[").unwrap();
     assert_eq!(s.count().unwrap(), 0);
     assert!(s.runs().unwrap().is_empty());
@@ -615,14 +621,14 @@ fn fixture_history() -> Vec<RunSummary> {
             bytes: 2500,
         },
         rules: "1.2.3".into(),
-        rules_rev: 1,
+        rules_rev: 2,
     }]
 }
 
 /// What `encode_history` wrote for [`fixture_history`] when the layout was version 1. If
 /// this test fails, the stored layout changed: older stored histories must still read
 /// (give the new field a `#[serde(default)]`), then update the string.
-const STORED_HISTORY: &str = r#"{"version":1,"runs":[{"id":7,"finished_at":1700000000,"seed":"K7QM-X2PA","won":true,"score":1234,"secs":987,"act":3,"rooms":40,"enemies":20,"elites":5,"bosses":3,"hp":33,"max_hp":80,"gold":99,"mode":"Quick","lines":[["Rooms","40 x 10",400]],"deck":[["Strike",true],["Defend",false]],"relics":["Ember Ring"],"log":{"entries":12,"fights":3,"turns":14,"cards_played":50,"top_cards":[["Strike",9]],"replayable":true,"kept":true,"bytes":2500},"rules":"1.2.3","rules_rev":1}]}"#;
+const STORED_HISTORY: &str = r#"{"version":1,"runs":[{"id":7,"finished_at":1700000000,"seed":"K7QM-X2PA","won":true,"score":1234,"secs":987,"act":3,"rooms":40,"enemies":20,"elites":5,"bosses":3,"hp":33,"max_hp":80,"gold":99,"mode":"Quick","lines":[["Rooms","40 x 10",400]],"deck":[["Strike",true],["Defend",false]],"relics":["Ember Ring"],"log":{"entries":12,"fights":3,"turns":14,"cards_played":50,"top_cards":[["Strike",9]],"replayable":true,"kept":true,"bytes":2500},"rules":"1.2.3","rules_rev":2}]}"#;
 
 /// What was stored before the rules stamps existed. It must keep reading, with the stamps
 /// empty and 0 (unknown: an old run, counted as rev 1).
@@ -635,10 +641,22 @@ fn a_history_from_before_the_stamps_reads_with_empty_ones() {
     expected[0].rules = String::new();
     expected[0].rules_rev = 0;
     assert_eq!(runs, expected);
-    // Rev 0 counts as rev 1, so what was whole is still replayable.
+    // Rev 0 counts as rev 1, which this build (rev 2, R9) no longer replays: the log stays,
+    // marked not replayable.
     let mut s = JsonStorage::new(Map::default());
     s.kv.set(HISTORY_KEY, UNSTAMPED_HISTORY).unwrap();
-    assert!(s.runs().unwrap()[0].log.replayable);
+    let run = &s.runs().unwrap()[0];
+    assert!(run.log.kept && !run.log.replayable);
+}
+
+#[test]
+fn a_log_recorded_under_rev_1_is_not_replayable() {
+    let rev1 = STORED_HISTORY.replacen("\"rules_rev\":2", "\"rules_rev\":1", 1);
+    assert_ne!(rev1, STORED_HISTORY);
+    let mut s = JsonStorage::new(Map::default());
+    s.kv.set(HISTORY_KEY, &rev1).unwrap();
+    let run = &s.runs().unwrap()[0];
+    assert!(run.log.kept && !run.log.replayable);
 }
 
 #[test]

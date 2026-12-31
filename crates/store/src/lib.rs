@@ -22,7 +22,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 // (`CREATE TABLE IF NOT EXISTS`). A migration that makes it must do the same.
 const VERSION: i32 = 5;
 
-use gloam_middle::save::{LogBrief, RunLog, RunSummary, SavedRun};
+use gloam_middle::save::{LogBrief, Refusal, RunLog, RunSummary, SavedRun};
 use gloam_middle::storage::{Storage, StorageError};
 
 /// Added in version 2. One row at most: there is only one run to resume.
@@ -472,6 +472,22 @@ impl Store {
         Ok(state.and_then(|s| decode_saved_run(&s)))
     }
 
+    /// A saved run is kept that was written under another save version (not a damaged one).
+    pub fn run_from_other_version(&self) -> rusqlite::Result<bool> {
+        let state: Option<String> = self
+            .db
+            .query_row("SELECT state FROM saved_run WHERE id = 1", [], |r| r.get(0))
+            .map(Some)
+            .or_else(|e| match e {
+                rusqlite::Error::QueryReturnedNoRows => Ok(None),
+                e => Err(e),
+            })?;
+        Ok(
+            state
+                .is_some_and(|s| matches!(SavedRun::read_typed(&s), Err(Refusal::OtherVersion(_)))),
+        )
+    }
+
     /// Forget the run in progress (it ended or was abandoned).
     pub fn clear_run(&mut self) -> rusqlite::Result<()> {
         self.back_up_unreadable_run()?;
@@ -702,6 +718,10 @@ impl Storage for Store {
 
     fn load_run(&self) -> Result<Option<SavedRun>, StorageError> {
         Store::load_run(self).map_err(failed)
+    }
+
+    fn run_from_other_version(&self) -> Result<bool, StorageError> {
+        Store::run_from_other_version(self).map_err(failed)
     }
 
     fn clear_run(&mut self) -> Result<(), StorageError> {

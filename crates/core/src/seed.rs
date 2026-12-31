@@ -159,14 +159,13 @@ pub mod keys {
     pub const EXTRA_CARD_CHOICE: u32 = 40_000;
     /// Quick Play's card pool, rolled once: exactly `50_000`.
     pub const QUICK_POOL: u32 = 50_000;
-    // R9: derived from presentation data today
-    /// A gray card choice: `+ history.len() + fights`; spans `60_000..=69_999`.
+    /// A gray card choice: `+ fights * FIGHT_STRIDE + rolls % FIGHT_STRIDE`, where `rolls`
+    /// counts earlier such rolls; spans `60_000..=69_999`. Nothing shown to the player keys it.
     pub const GRAY_CHOICE: u32 = 60_000;
-    // R9: derived from presentation data today
-    /// Upgrading random cards: `+ fights * FIGHT_STRIDE + deck.len()`; spans
+    /// Upgrading random cards: keyed as [`GRAY_CHOICE`] (one shared `rolls` count); spans
     /// `70_000..=79_999`.
     pub const UPGRADE_RANDOM: u32 = 70_000;
-    /// Per fight in [`UPGRADE_RANDOM`], so a deck of under 100 cards stays in its fight.
+    /// Per fight in [`GRAY_CHOICE`] and [`UPGRADE_RANDOM`].
     pub const FIGHT_STRIDE: u32 = 100;
 
     // ---- Stream::Shop ---------------------------------------------------

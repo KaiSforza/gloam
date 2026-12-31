@@ -113,6 +113,15 @@ change alters what any seed rolls or what any recorded action does; a log whose 
 this build's (`gloam_core::replayable_under_this_build`) shows as not replayable instead of
 failing midway.
 
+`RULES_REV` 2 is the reseed of R9: the gray card offer and the random upgrade (Hearth Tongs,
+Smith's Anvil, Mason's Chisel) used to be keyed on the history length and the deck size, so
+adding a history line changed what a seed rolled. They are now keyed on the fight count and
+`Run.rolls`, a counter of such rolls. Logs recorded under rev 1 (and unstamped ones) are kept
+but show as not replayable, and a saved run of `SAVE_VERSION` 7 is not continued: the menu
+says "An unfinished run from an older version could not be continued." once at startup (a
+damaged save stays silent), and the text is still copied to the backup. Seeds are promised
+only within one `RULES_REV`; from now on a new history line must not change what a seed rolls.
+
 ## The run log
 
 Every run keeps a log of its decisions in `Run.log` (in `core`, so every front end, the

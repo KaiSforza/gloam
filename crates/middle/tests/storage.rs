@@ -333,6 +333,30 @@ fn loading_a_session_reads_the_best_runs_and_the_saved_run() {
     assert_eq!(s.resume.as_ref().map(|r| r.run_ms), Some(7));
 }
 
+#[test]
+fn a_run_of_an_older_save_version_gives_one_notice_and_no_continue() {
+    let mut m = MemoryStorage::new();
+    let mut saved = SavedRun::new(on_the_map().run, 1);
+    saved.version = SAVE_VERSION - 1;
+    m.save_run(&saved).unwrap();
+    let mut s: S = Session::new(seed());
+    s.load(&m);
+    assert!(s.resume.is_none());
+    assert_eq!(
+        s.notice.as_deref(),
+        Some("An unfinished run from an older version could not be continued.")
+    );
+    assert!(s.notice.as_deref().unwrap().is_ascii());
+    // A readable save, or none, says nothing.
+    let mut ok = MemoryStorage::new();
+    ok.save_run(&SavedRun::new(on_the_map().run, 1)).unwrap();
+    for storage in [&ok, &MemoryStorage::new()] {
+        let mut s: S = Session::new(seed());
+        s.load(storage);
+        assert!(s.notice.is_none());
+    }
+}
+
 // ---- the run log ----
 
 #[test]

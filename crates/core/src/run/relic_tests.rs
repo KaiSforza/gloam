@@ -387,6 +387,35 @@ fn offer_gray_choice_is_the_same_for_the_same_run() {
     assert_eq!(a.rewards, b.rewards);
 }
 
+#[test]
+fn a_history_line_or_a_deck_change_does_not_change_the_next_gray_offer_or_upgrade_roll() {
+    let (mut plain, mut busy) = (run(), run());
+    busy.log(HistoryEntry::new(HistoryKind::Rest, "Rest"));
+    busy.log(HistoryEntry::new(HistoryKind::Rest, "Rest"));
+    busy.deck.push(CardRef::new(CardId::Sting));
+    busy.deck.push(CardRef::new(CardId::Sting));
+    // The gray card offer is the same.
+    plain.offer_gray_choice();
+    busy.offer_gray_choice();
+    assert_eq!(plain.rewards, busy.rewards);
+    // So is the random upgrade's key (the cards it picks from differ, the roll does not).
+    let (mut plain, mut busy) = (run(), run());
+    busy.log(HistoryEntry::new(HistoryKind::Rest, "Rest"));
+    busy.deck.push(CardRef::new(CardId::Sting));
+    assert_eq!(plain.next_roll_key(), busy.next_roll_key());
+    assert_eq!(plain.next_roll_key(), busy.next_roll_key());
+}
+
+#[test]
+fn each_roll_outside_a_fight_counts_so_two_offers_differ_in_key() {
+    let mut r = run();
+    let (a, b) = (r.next_roll_key(), r.next_roll_key());
+    assert_ne!(a, b);
+    assert_eq!(r.rolls, 2);
+    r.fights = 3;
+    assert_ne!(r.next_roll_key(), a);
+}
+
 // ---- the Ancient relics for gray cards -----------------------------------
 
 fn gray_ids(cards: &[CardRef]) -> bool {

@@ -132,6 +132,20 @@ fn a_save_from_another_layout_is_left_behind() {
     saved.version = SAVE_VERSION + 1;
     store.save_run(&saved).unwrap();
     assert!(store.load_run().unwrap().is_none());
+    assert!(store.run_from_other_version().unwrap());
+}
+
+#[test]
+fn a_damaged_save_is_not_told_as_another_version() {
+    let store = Store::open_in_memory().unwrap();
+    store
+        .conn()
+        .execute(
+            "INSERT INTO saved_run (id, saved_at, state) VALUES (1, 0, '{not json')",
+            [],
+        )
+        .unwrap();
+    assert!(!store.run_from_other_version().unwrap());
 }
 
 #[test]

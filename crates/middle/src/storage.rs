@@ -27,6 +27,11 @@ pub trait Storage {
     fn save_run(&mut self, saved: &SavedRun) -> Result<(), StorageError>;
     /// The run in progress, if there is one that this version can read.
     fn load_run(&self) -> Result<Option<SavedRun>, StorageError>;
+    /// A run in progress is kept but was written under another save version, so
+    /// [`Storage::load_run`] leaves it behind. (Damage does not count: that stays silent.)
+    fn run_from_other_version(&self) -> Result<bool, StorageError> {
+        Ok(false)
+    }
     /// Forget the run in progress (it ended or was abandoned).
     fn clear_run(&mut self) -> Result<(), StorageError>;
     /// The best `n` runs, highest score first (faster first on a tie).
@@ -344,6 +349,13 @@ impl Storage for MemoryStorage {
             .saved
             .clone()
             .filter(|saved| saved.version == SAVE_VERSION))
+    }
+
+    fn run_from_other_version(&self) -> Result<bool, StorageError> {
+        Ok(self
+            .saved
+            .as_ref()
+            .is_some_and(|s| s.version != SAVE_VERSION))
     }
 
     fn clear_run(&mut self) -> Result<(), StorageError> {

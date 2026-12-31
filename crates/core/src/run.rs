@@ -150,6 +150,10 @@ pub struct Run {
     pub act: u32,
     /// Fights started so far; keys each fight's RNG streams.
     pub fights: u32,
+    /// Seeded rolls made outside a fight so far (gray card offers, random upgrades); with
+    /// `fights` it keys those rolls, so nothing shown to the player can change them.
+    #[serde(default)]
+    pub rolls: u32,
     pub dead: bool,
     pub ancient: Ancient,
     /// Boons on offer now. Empty once one is chosen.
@@ -253,6 +257,7 @@ impl Run {
             incense: [None; SLOTS],
             act: 1,
             fights: 0,
+            rolls: 0,
             dead: false,
             ancient: Ancient::for_act(1),
             offers: Vec::new(),
@@ -674,6 +679,14 @@ impl Run {
         Ok(healed)
     }
 
+    /// The key part for the next outside-a-fight roll: `fights * FIGHT_STRIDE + rolls`,
+    /// the roll count wrapping within a fight's stride. Counts the roll.
+    fn next_roll_key(&mut self) -> u32 {
+        let key = self.fights * keys::FIGHT_STRIDE + self.rolls % keys::FIGHT_STRIDE;
+        self.rolls += 1;
+        key
+    }
+
     /// Upgrade up to `count` random cards in the deck (all of one `kind` if given),
     /// chosen the same way every time for the same run. Cards that can't be upgraded
     /// are skipped. Returns how many were upgraded. `by` is the relic doing it, if any.
@@ -683,10 +696,9 @@ impl Run {
         count: usize,
         by: Option<RelicId>,
     ) -> usize {
-        let mut rng = self.seed.stream_n(
-            Stream::Rewards,
-            keys::UPGRADE_RANDOM + self.fights * keys::FIGHT_STRIDE + self.deck.len() as u32,
-        );
+        let mut rng = self
+            .seed
+            .stream_n(Stream::Rewards, keys::UPGRADE_RANDOM + self.next_roll_key());
         let mut options: Vec<usize> = self
             .deck
             .iter()
@@ -1019,11 +1031,10 @@ impl Run {
     /// nothing waits, otherwise behind the card choices already there. False if there is
     /// no gray card to offer.
     pub(crate) fn queue_gray_choice(&mut self) -> bool {
-        // What has happened so far keys the roll, so two offers in a run differ.
-        let mut rng = self.seed.stream_n(
-            Stream::Rewards,
-            keys::GRAY_CHOICE + self.history.len() as u32 + self.fights,
-        );
+        // The fight and the roll count key it, so two offers in a run differ.
+        let mut rng = self
+            .seed
+            .stream_n(Stream::Rewards, keys::GRAY_CHOICE + self.next_roll_key());
         let cards: Vec<CardRef> = gray_choice(&mut rng, CARD_CHOICES)
             .into_iter()
             .map(CardRef::new)

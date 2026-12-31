@@ -144,5 +144,10 @@ impl Session {
         }
         self.resume = storage.load_run().ok().flatten();
         self.saved_on_disk = self.resume.is_some();
+        // A run of another save version is left behind (and copied aside before it is
+        // replaced): say so. Damage stays silent.
+        if self.resume.is_none() && storage.run_from_other_version().unwrap_or(false) {
+            self.notice = Some(crate::save::OLD_RUN_NOTICE.to_string());
+        }
     }
 }

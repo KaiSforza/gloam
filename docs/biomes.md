@@ -56,8 +56,8 @@ Facts that matter for the design:
   whatever `for_act` says. The codec header is a version byte (`CODEC_VERSION = 1`) and the
   decoder checks ids by name, so renaming or adding variants is safe. Nothing in the log says
   which Ancient was met: it is implied by the rules.
-* **Saves.** A mid-run `SavedRun` holds the whole `Run` (`SAVE_VERSION = 7`, anything else is
-  ignored). `Run.ancient` is saved by variant name, so extra variants load. New `Run` fields
+* **Saves.** A mid-run `SavedRun` holds the whole `Run` (`SAVE_VERSION`, 7 when this was written,
+  now 8; any other is left behind). `Run.ancient` is saved by variant name, so extra variants load. New `Run` fields
   with `#[serde(default)]` do not need a version bump.
 * **History.** `HistoryEntry` stores the act number and the Ancient's *name* as a string note, so
   finished runs need no migration. `RunRecord.act` stays a number.
