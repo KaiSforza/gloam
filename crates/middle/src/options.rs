@@ -7,7 +7,7 @@ pub struct Setting {
 }
 
 /// The options, in the order they are listed.
-pub const SETTINGS: [Setting; 2] = [
+pub const SETTINGS: [Setting; SETTING_COUNT] = [
     Setting {
         name: "Animation",
         values: &["Off", "Fast", "Normal"],
@@ -16,25 +16,40 @@ pub const SETTINGS: [Setting; 2] = [
         name: "Explanations",
         values: &["Short", "Normal", "Long"],
     },
+    Setting {
+        name: "Confirm cards",
+        values: &["Off", "On"],
+    },
 ];
+
+/// How many options there are.
+pub const SETTING_COUNT: usize = 3;
+
+/// The place of "Confirm cards" in [`SETTINGS`].
+pub const CONFIRM_CARDS: usize = 2;
 
 /// What each option is set to (an index into its values), and whether they are showing.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Options {
     pub open: bool,
-    pub at: [usize; 2],
+    pub at: [usize; SETTING_COUNT],
 }
 
 impl Default for Options {
     fn default() -> Options {
         Options {
             open: false,
-            at: [2, 1],
+            at: [2, 1, 0],
         }
     }
 }
 
 impl Options {
+    /// Whether every playable card waits for a confirmation before it is played.
+    pub fn confirm_cards(&self) -> bool {
+        self.at[CONFIRM_CARDS] == 1
+    }
+
     /// The value of option `i`, in words.
     pub fn value(&self, i: usize) -> &'static str {
         SETTINGS[i].values[self.at[i]]
@@ -61,5 +76,18 @@ mod tests {
         o.step(1);
         assert_eq!(o.value(1), "Long");
         o.step(7);
+    }
+
+    #[test]
+    fn confirm_cards_starts_off_and_toggles() {
+        let mut o = Options::default();
+        assert_eq!(SETTINGS[CONFIRM_CARDS].name, "Confirm cards");
+        assert_eq!(o.value(CONFIRM_CARDS), "Off");
+        assert!(!o.confirm_cards());
+        o.step(CONFIRM_CARDS);
+        assert_eq!(o.value(CONFIRM_CARDS), "On");
+        assert!(o.confirm_cards());
+        o.step(CONFIRM_CARDS);
+        assert!(!o.confirm_cards());
     }
 }

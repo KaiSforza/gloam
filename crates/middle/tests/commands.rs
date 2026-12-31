@@ -394,6 +394,35 @@ fn play_aims_a_card_at_an_enemy_and_confirm_plays_it() {
 }
 
 #[test]
+fn the_confirm_cards_setting_makes_a_play_wait_for_the_confirm_command() {
+    let mut s = fight_with(&[LEECH], &[], &[CardId::Shroud, CardId::Shroud]);
+    // Off: played at once.
+    s.apply(combat(CombatCommand::Play(0)));
+    assert_eq!(fight(&s).combat.hand.len(), 1);
+    // On: it waits, and cancelling keeps it.
+    s.apply(Command::StepSetting(2));
+    assert_eq!(s.options.value(2), "On");
+    assert!(s.apply(combat(CombatCommand::Play(0))).is_empty());
+    assert_eq!(fight(&s).confirming, Some(0));
+    s.apply(combat(CombatCommand::CancelTargeting));
+    assert!(fight(&s).confirming.is_none());
+    assert_eq!(fight(&s).combat.hand.len(), 1);
+    s.apply(combat(CombatCommand::Play(0)));
+    let events = s.apply(combat(CombatCommand::ConfirmTarget));
+    assert!(!events.is_empty());
+    assert!(fight(&s).combat.hand.is_empty());
+}
+
+#[test]
+fn a_numbered_play_is_a_whole_play_even_with_confirm_cards_on() {
+    let mut s = fight_with(&[LEECH], &[], &[CardId::Shroud, CardId::Shroud]);
+    s.apply(Command::StepSetting(2));
+    s.play_numbered(1, None).unwrap();
+    assert!(fight(&s).confirming.is_none());
+    assert_eq!(fight(&s).combat.hand.len(), 1);
+}
+
+#[test]
 fn target_skips_an_enemy_that_is_gone_and_a_fight_not_aiming() {
     let mut s = fight_with(&[LEECH, LEECH], &[], &[CardId::Cut]);
     s.apply(combat(CombatCommand::Target(1)));

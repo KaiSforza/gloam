@@ -110,7 +110,11 @@ impl Session {
     /// and no enemy is being aimed for.
     fn card_popup(&self) -> Option<Popup> {
         let fight = self.combat.as_ref()?;
-        if !fight.focused || fight.targeting.is_some() || fight.is_over() {
+        if !fight.focused
+            || fight.targeting.is_some()
+            || fight.confirming.is_some()
+            || fight.is_over()
+        {
             return None;
         }
         let card = fight.combat.hand.get(fight.selected)?.card_ref();

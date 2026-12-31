@@ -126,7 +126,8 @@ Keyboard and mouse both work everywhere.
 |           | Enter, Space or Up play it             | Wheel changes the selection     |
 |           | `e` end turn                           | Click the End Turn button       |
 | Targeting | Left/Right pick enemy, Enter confirm   | Hover or click an enemy         |
-|           | Esc cancel                             | Right-click cancels             |
+|           | Esc cancel                             | Right-click, or Cancel, cancels |
+| Confirm   | Enter or Space plays, Esc cancels      | Click the card or the bar again |
 | Card tips | Appear after resting on a card ~0.6 s  | Only while the pointer is on it |
 | Quit?     | `y` yes, `n` or Esc no, arrows + Enter | Click Yes or No                 |
 | Upgrades  | Any key next card, Esc skips them all  | Click next card                 |
@@ -207,8 +208,14 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
 - **You:** rest the mouse on your own panel to see your HP, Block and every buff,
   debuff and power, with what each one does.
 - **Options (`o`, `?` or the gear):** animation speed, tooltip delay (Short 0.3 s,
-  Normal 0.6 s, Long 1 s), and shortcuts to abandon the run or quit (both ask first).
-  In a fight it also lists the keys. Not saved yet.
+  Normal 0.6 s, Long 1 s), Confirm cards (Off or On), and shortcuts to abandon the run or
+  quit (both ask first). In a fight it also lists the keys. Not saved yet.
+- **Confirm cards:** with it On, a card that needs no target waits like an aimed one: the
+  first click or Enter lifts it, and a second click on it (or on the bar above the enemies),
+  Enter or Space plays it. Esc, a right click or Cancel puts it back. Off by default.
+- **Cancel:** a button in the top bar, shown only while something can be backed out of (an
+  aim, a waiting card, a viewer, the options, the quit question, a deck pick). It does what
+  Esc and a right click do, for screens that have neither.
 
 Quitting always asks first. The dialog starts on No, so a stray Enter is safe. A second
 Ctrl-C while it is open quits straight away.

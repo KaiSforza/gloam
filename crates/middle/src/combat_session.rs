@@ -16,6 +16,8 @@ const LOG_LIMIT: usize = 1000;
 pub enum PromptKind {
     /// A card is being aimed at an enemy.
     Aiming,
+    /// A card that needs no target waits for the player to confirm it ("Confirm cards").
+    Confirming,
     /// An incense is being thrown at an enemy.
     Throwing,
     /// A card must be discarded.
@@ -68,6 +70,12 @@ pub struct CombatSession {
     /// moving the selection or playing a card from the hand sets it.
     pub focused: bool,
     pub targeting: Option<Targeting>,
+    /// Whether every card that is played waits to be confirmed (the "Confirm cards"
+    /// option). The session sets it before each command.
+    pub confirm_cards: bool,
+    /// The hand index of a card that needs no target and waits to be confirmed. Cards
+    /// aimed at an enemy wait in `targeting` instead.
+    pub confirming: Option<usize>,
     /// Which of the three offered cards is highlighted while choosing.
     pub offer_cursor: usize,
     pub log: Vec<String>,
@@ -88,6 +96,8 @@ impl CombatSession {
             selected: 0,
             focused: false,
             targeting: None,
+            confirm_cards: false,
+            confirming: None,
             offer_cursor: 0,
             log: vec![format!("{} bars the way.", encounter.name())],
             slot_kinds: Vec::new(),
@@ -181,15 +191,15 @@ impl CombatSession {
     /// The pointer is over the hand card at `index`: it is lifted, unless an enemy is being
     /// aimed at or the fight is over.
     pub fn hover_card(&mut self, index: usize) {
-        if self.targeting.is_none() && !self.is_over() {
+        if self.targeting.is_none() && self.confirming.is_none() && !self.is_over() {
             self.select(index);
         }
     }
 
-    /// The pointer is over nothing of the hand: no card is lifted (while aiming, the aimed
-    /// card stays up).
+    /// The pointer is over nothing of the hand: no card is lifted (while aiming or
+    /// confirming, the card stays up).
     pub fn hover_away(&mut self) {
-        if self.targeting.is_none() {
+        if self.targeting.is_none() && self.confirming.is_none() {
             self.focused = false;
         }
     }
@@ -212,6 +222,7 @@ impl CombatSession {
     /// Take the offered card at `index`.
     pub fn choose(&mut self, index: usize) {
         self.targeting = None;
+        self.confirming = None;
         if self.offered().is_none() || index >= OFFERS {
             return;
         }
@@ -225,7 +236,13 @@ impl CombatSession {
 
     /// Play (or, while discarding, discard) the card at `hand_index`.
     pub fn play(&mut self, hand_index: usize) {
+        // The card that waits for a confirmation is played by asking for it again.
+        if self.confirming == Some(hand_index) {
+            self.confirm_target();
+            return;
+        }
         self.targeting = None;
+        self.confirming = None;
         if hand_index >= self.combat.hand.len() {
             return;
         }
@@ -266,6 +283,7 @@ impl CombatSession {
                     });
                 }
             }
+            _ if self.confirm_cards => self.confirming = Some(hand_index),
             _ => self.run(Action::PlayCard {
                 hand_index,
                 target: None,
@@ -275,6 +293,7 @@ impl CombatSession {
 
     pub fn end_turn(&mut self) {
         self.targeting = None;
+        self.confirming = None;
         if matches!(self.combat.phase, Phase::Discarding { .. }) {
             self.log
                 .push("! Choose a card to discard first.".to_string());
@@ -310,7 +329,18 @@ impl CombatSession {
         t.cursor = living[next];
     }
 
+    /// Play what waits: the card that waits to be confirmed, or the one (or the incense)
+    /// that is aimed at the highlighted enemy.
     pub fn confirm_target(&mut self) {
+        if let Some(hand_index) = self.confirming.take() {
+            if hand_index < self.combat.hand.len() {
+                self.run(Action::PlayCard {
+                    hand_index,
+                    target: None,
+                });
+            }
+            return;
+        }
         if let Some(t) = self.targeting {
             self.targeting = None;
             match t.incense {
@@ -330,6 +360,7 @@ impl CombatSession {
     /// for the target first, the others go at once.
     pub fn use_incense(&mut self, slot: usize) {
         self.targeting = None;
+        self.confirming = None;
         let Some(id) = self.combat.incense.get(slot).copied().flatten() else {
             return;
         };
@@ -354,12 +385,14 @@ impl CombatSession {
     /// Pick the incense in `slot` while the game asks for one (Second Breath).
     pub fn pick_incense(&mut self, slot: usize) {
         self.targeting = None;
+        self.confirming = None;
         self.run(Action::PickIncense(slot));
     }
 
     /// Throw the incense in `slot` away unused.
     pub fn discard_incense(&mut self, slot: usize) {
         self.targeting = None;
+        self.confirming = None;
         self.run(Action::DiscardIncense { slot });
     }
 
@@ -373,11 +406,17 @@ impl CombatSession {
         }
     }
 
+    /// Put away what waits: the aim, or the card waiting to be confirmed. The card stays
+    /// in the hand.
     pub fn cancel_targeting(&mut self) {
         self.targeting = None;
+        self.confirming = None;
     }
 
     fn run(&mut self, action: Action) {
+        // The hand changes: an index that waited for a confirmation may point at another
+        // card.
+        self.confirming = None;
         match self.combat.apply(action) {
             Ok(events) => {
                 self.log_events(&events);
@@ -429,6 +468,13 @@ impl CombatSession {
             } else {
                 say(PromptKind::Aiming, "AIMING", "Choose a target".into())
             };
+        }
+        if self.confirming.is_some() {
+            return say(
+                PromptKind::Confirming,
+                "PLAY",
+                "Confirm to play this card".into(),
+            );
         }
         if let Phase::Discarding { count } = self.combat.phase {
             let what = if count == 1 {

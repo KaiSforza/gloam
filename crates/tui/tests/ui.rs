@@ -1141,6 +1141,167 @@ fn right_click_cancels_targeting() {
     assert!(app.session.combat.as_ref().unwrap().targeting.is_none());
 }
 
+// ---- the Cancel button and the "Confirm cards" option ---------------------------
+
+/// A fight with `cards` in hand and "Confirm cards" as given.
+fn confirm_fight(confirm: bool, cards: &[gloam_core::card::CardId]) -> App {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    set_hand(&mut app, cards);
+    if confirm {
+        let _ = app
+            .session
+            .apply(gloam_middle::command::Command::StepSetting(2));
+    }
+    render(&mut app);
+    app
+}
+
+fn hand_len(app: &App) -> usize {
+    app.session.combat.as_ref().unwrap().combat.hand.len()
+}
+
+fn confirming(app: &App) -> Option<usize> {
+    app.session.combat.as_ref().unwrap().confirming
+}
+
+#[test]
+fn with_confirm_cards_off_a_click_plays_the_card_at_once() {
+    use gloam_core::card::CardId;
+    let mut app = confirm_fight(false, &[CardId::Shroud, CardId::Shroud]);
+    click_hit(&mut app, Hit::Card(0));
+    assert_eq!(hand_len(&app), 1);
+    assert_eq!(confirming(&app), None);
+    render(&mut app);
+    assert!(!app.hits.iter().any(|h| h.hit == Hit::Cancel));
+}
+
+#[test]
+fn with_confirm_cards_on_a_click_arms_the_card_and_a_second_click_plays_it() {
+    use gloam_core::card::CardId;
+    let mut app = confirm_fight(true, &[CardId::Shroud, CardId::Shroud]);
+    click_hit(&mut app, Hit::Card(0));
+    assert_eq!(hand_len(&app), 2, "not played yet");
+    assert_eq!(confirming(&app), Some(0));
+    let text = render(&mut app);
+    assert!(text.contains("Confirm to play this card"), "{text}");
+    click_hit(&mut app, Hit::Card(0));
+    assert_eq!(hand_len(&app), 1);
+    assert_eq!(confirming(&app), None);
+}
+
+#[test]
+fn a_card_that_waits_is_played_by_enter_or_space_or_the_message() {
+    use gloam_core::card::CardId;
+    let mut app = confirm_fight(true, &[CardId::Shroud; 3]);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(confirming(&app), Some(0));
+    assert_eq!(hand_len(&app), 3);
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(hand_len(&app), 2);
+    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Char(' '));
+    assert_eq!(hand_len(&app), 1);
+    render(&mut app);
+    click_hit(&mut app, Hit::Card(0));
+    render(&mut app);
+    click_hit(&mut app, Hit::Message);
+    assert_eq!(hand_len(&app), 0);
+}
+
+#[test]
+fn escape_and_right_click_put_a_waiting_card_back() {
+    use gloam_core::card::CardId;
+    let mut app = confirm_fight(true, &[CardId::Shroud, CardId::Shroud]);
+    key(&mut app, KeyCode::Enter);
+    key(&mut app, KeyCode::Esc);
+    assert_eq!(confirming(&app), None);
+    assert_eq!(hand_len(&app), 2);
+    key(&mut app, KeyCode::Enter);
+    mouse(&mut app, MouseEventKind::Down(MouseButton::Right), 5, 5);
+    assert_eq!(confirming(&app), None);
+    assert_eq!(hand_len(&app), 2);
+}
+
+#[test]
+fn the_cancel_button_shows_while_a_card_waits_and_puts_it_back() {
+    use gloam_core::card::CardId;
+    let mut app = confirm_fight(true, &[CardId::Shroud, CardId::Shroud]);
+    assert!(
+        !app.hits.iter().any(|h| h.hit == Hit::Cancel),
+        "nothing yet"
+    );
+    click_hit(&mut app, Hit::Card(0));
+    let text = render(&mut app);
+    assert!(text.contains("Cancel"), "{text}");
+    let at = app.hits.iter().find(|h| h.hit == Hit::Cancel).unwrap().rect;
+    assert_eq!(at.y, 0, "in the top bar");
+    for other in [Hit::MapButton, Hit::Deck, Hit::Options, Hit::Log] {
+        let r = app.hits.iter().find(|h| h.hit == other).unwrap().rect;
+        assert!(r.x >= at.right() || r.right() <= at.x, "{other:?} overlaps");
+    }
+    click_hit(&mut app, Hit::Cancel);
+    assert_eq!(confirming(&app), None);
+    assert_eq!(hand_len(&app), 2, "the card stays in the hand");
+    render(&mut app);
+    assert!(
+        !app.hits.iter().any(|h| h.hit == Hit::Cancel),
+        "hidden again"
+    );
+}
+
+#[test]
+fn the_cancel_button_shows_while_aiming_and_stops_it() {
+    use gloam_core::card::CardId;
+    use gloam_core::enemy::EnemyKind;
+    let mut app = fight_against(&[EnemyKind::MireLeech, EnemyKind::MireLeech]);
+    set_hand(&mut app, &[CardId::Cut, CardId::Cut]);
+    render(&mut app);
+    assert!(!app.hits.iter().any(|h| h.hit == Hit::Cancel));
+    click_hit(&mut app, Hit::Card(0));
+    assert!(app.session.combat.as_ref().unwrap().targeting.is_some());
+    render(&mut app);
+    click_hit(&mut app, Hit::Cancel);
+    assert!(app.session.combat.as_ref().unwrap().targeting.is_none());
+    assert_eq!(hand_len(&app), 2);
+}
+
+#[test]
+fn the_cancel_button_closes_a_viewer_the_options_and_the_quit_question() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    ch(&mut app, 'd');
+    assert!(app.session.viewer.open.is_some());
+    render(&mut app);
+    click_hit(&mut app, Hit::Cancel);
+    assert!(app.session.viewer.open.is_none());
+    ch(&mut app, 'o');
+    render(&mut app);
+    click_hit(&mut app, Hit::Cancel);
+    assert!(app.options.is_none());
+    ch(&mut app, 'q');
+    assert!(app.confirm_quit);
+    render(&mut app);
+    click_hit(&mut app, Hit::Cancel);
+    assert!(!app.confirm_quit);
+    render(&mut app);
+    assert!(!app.hits.iter().any(|h| h.hit == Hit::Cancel));
+}
+
+#[test]
+fn the_options_menu_toggles_confirm_cards() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    ch(&mut app, 'o');
+    let text = render(&mut app);
+    assert!(text.contains("Confirm cards"), "{text}");
+    assert_eq!(app.session.options.value(2), "Off");
+    click_hit(&mut app, Hit::OptRow(2));
+    assert_eq!(app.session.options.value(2), "On");
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.session.options.value(2), "Off");
+}
+
 #[test]
 fn clicking_end_turn_ends_the_turn() {
     let mut app = App::new(seed());
@@ -4648,12 +4809,14 @@ fn the_options_menu_leads_to_abandoning_and_quitting_through_the_dialog() {
     ch(&mut app, 'o');
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Enter); // Abandon run
     assert!(app.options.is_none() && app.confirm_quit);
     assert_eq!(app.confirm_sel, ConfirmSel::Menu);
     key(&mut app, KeyCode::Esc);
     assert!(!app.confirm_quit && app.session.mode == Mode::Run);
     ch(&mut app, 'o');
+    key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Down);
@@ -7150,8 +7313,8 @@ fn settings_open_from_the_menu_with_the_mouse() {
     render(&mut app);
     click_hit(&mut app, Hit::OptRow(0));
     assert_eq!(app.anim.speed(), AnimSpeed::Fast);
-    // Only the two settings are rows.
-    assert_eq!(app.option_rows(), 2);
+    // Only the three settings are rows.
+    assert_eq!(app.option_rows(), 3);
     click(&mut app, 2, 2);
     assert!(app.options.is_none());
 }

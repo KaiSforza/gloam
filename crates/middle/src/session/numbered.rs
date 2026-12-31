@@ -436,6 +436,15 @@ impl Session {
             return Ok(());
         };
         self.apply(Command::Combat(CombatCommand::Play(index)));
+        // With "Confirm cards" on, the card now waits for a confirmation: a driver that
+        // plays a numbered card means it, so it is confirmed here, as an aim is let go.
+        if self
+            .combat
+            .as_ref()
+            .is_some_and(|ui| ui.confirming.is_some())
+        {
+            self.apply(Command::Combat(CombatCommand::ConfirmTarget));
+        }
         // A card that is not aimed, that costs too much, or that is a discard leaves nothing
         // waiting for a target: aiming then does nothing.
         self.aim(target)

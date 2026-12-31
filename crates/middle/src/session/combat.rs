@@ -16,9 +16,12 @@ impl Session {
         if matches!(cmd, CombatCommand::HoverAway | CombatCommand::HoverCard(_)) {
             self.tip = None;
         }
+        let confirm_cards = self.options.confirm_cards();
         let Some(fight) = self.combat.as_mut() else {
             return Some(Vec::new());
         };
+        // Whether a played card waits to be confirmed is the option as it stands now.
+        fight.confirm_cards = confirm_cards;
         // Once the fight is over it takes no input but leaving it, which is not a fight
         // command. The four that used to be refused by the rules (and say so in the log)
         // still are, so that the log reads as it always did.

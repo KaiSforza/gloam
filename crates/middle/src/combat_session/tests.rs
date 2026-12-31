@@ -131,6 +131,96 @@ fn clicking_an_enemy_plays_the_card_on_it() {
     assert!(u.combat.enemies[1].hp < u.combat.enemies[1].max_hp);
 }
 
+#[test]
+fn with_confirm_cards_off_an_untargeted_card_is_played_at_once() {
+    let mut u = ui(&[LEECH]);
+    set_hand(&mut u, &[CardId::Shroud]);
+    u.play_selected();
+    assert!(u.confirming.is_none());
+    assert!(u.combat.hand.is_empty());
+    assert!(u.combat.player.block > 0);
+}
+
+#[test]
+fn with_confirm_cards_on_a_card_waits_until_it_is_confirmed() {
+    let mut u = ui(&[LEECH]);
+    u.confirm_cards = true;
+    set_hand(&mut u, &[CardId::Shroud]);
+    u.play_selected();
+    assert_eq!(u.confirming, Some(0));
+    assert_eq!(u.combat.hand.len(), 1, "nothing is spent yet");
+    assert_eq!(u.combat.player.block, 0);
+    let p = u.prompt().unwrap();
+    assert_eq!((p.kind, p.tag), (PromptKind::Confirming, "PLAY"));
+    u.confirm_target();
+    assert!(u.confirming.is_none());
+    assert!(u.combat.hand.is_empty());
+    assert!(u.combat.player.block > 0);
+    assert!(u.prompt().is_none());
+}
+
+#[test]
+fn asking_for_the_waiting_card_again_plays_it() {
+    let mut u = ui(&[LEECH]);
+    u.confirm_cards = true;
+    set_hand(&mut u, &[CardId::Shroud, CardId::Shroud]);
+    u.play(1);
+    u.play(0);
+    assert_eq!(u.confirming, Some(0), "another card takes the wait");
+    assert_eq!(u.combat.hand.len(), 2);
+    u.play(0);
+    assert!(u.confirming.is_none());
+    assert_eq!(u.combat.hand.len(), 1);
+}
+
+#[test]
+fn cancelling_a_confirmation_keeps_the_card() {
+    let mut u = ui(&[LEECH]);
+    u.confirm_cards = true;
+    set_hand(&mut u, &[CardId::Shroud]);
+    u.play_selected();
+    u.cancel_targeting();
+    assert!(u.confirming.is_none());
+    assert_eq!(u.combat.hand.len(), 1);
+    assert_eq!(u.combat.player.block, 0);
+    assert!(u.prompt().is_none());
+}
+
+#[test]
+fn with_confirm_cards_on_an_aimed_card_still_waits_in_targeting() {
+    let mut u = ui(&[LEECH]);
+    u.confirm_cards = true;
+    set_hand(&mut u, &[CardId::Cut]);
+    u.play_selected();
+    assert!(u.confirming.is_none());
+    assert!(u.targeting.is_some());
+}
+
+#[test]
+fn a_card_waiting_for_confirmation_keeps_the_hand_still_and_ends_with_the_turn() {
+    let mut u = ui(&[LEECH]);
+    u.confirm_cards = true;
+    set_hand(&mut u, &[CardId::Shroud, CardId::Shroud]);
+    u.play(1);
+    u.hover_card(0);
+    u.hover_away();
+    assert_eq!(u.selected, 1);
+    assert!(u.focused);
+    u.end_turn();
+    assert!(u.confirming.is_none());
+}
+
+#[test]
+fn discarding_never_asks_for_a_confirmation() {
+    let mut u = ui(&[LEECH]);
+    u.confirm_cards = true;
+    set_hand(&mut u, &[CardId::Shroud, CardId::Shroud, CardId::Shroud]);
+    u.combat.phase = Phase::Discarding { count: 1 };
+    u.play(0);
+    assert!(u.confirming.is_none());
+    assert_eq!(u.combat.hand.len(), 2, "it was thrown away at once");
+}
+
 fn numbers(segs: &[Segment]) -> Vec<(i32, i32)> {
     segs.iter()
         .filter_map(|s| match s {

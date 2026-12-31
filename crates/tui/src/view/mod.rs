@@ -35,6 +35,7 @@ use crate::widgets::{
 use crate::{MIN_HEIGHT, MIN_WIDTH};
 use gloam_core::card::CardRef;
 use gloam_core::run::{Run, RunMode};
+use gloam_middle::options::{CONFIRM_CARDS, SETTINGS};
 use gloam_middle::session::{Mode, Screen};
 use gloam_middle::text::PileKind;
 use gloam_middle::text::enemy_label;
@@ -375,11 +376,14 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
         fg(theme::TEXT)
     };
     f.render_widget(Paragraph::new(Line::styled(map, map_style)), map_rect);
+    // The leftmost of the buttons.
+    let mut bar_left = map_rect.x;
     // The combat log, in a fight, beside the map.
     if app.session.combat.is_some() && app.session.screen() == Screen::Combat {
         let log = format!(" {} Log ", icons::LOG);
         let log_w = log.chars().count() as u16;
         let log_rect = Rect::new(map_rect.x.saturating_sub(log_w + 1), area.y, log_w, 1);
+        bar_left = log_rect.x;
         let log_style = if app.session.viewer.open == Some(crate::app::Overlay::Log) {
             Style::new().fg(Color::Black).bg(theme::SELECT)
         } else {
@@ -395,6 +399,27 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
         rect: map_rect,
         hit: Hit::MapButton,
     });
+    // Cancel, left of the buttons, whenever there is something to back out of: what Esc
+    // and a right click do, for a screen with neither.
+    if app.can_cancel() {
+        let label = " Cancel ";
+        let w = label.chars().count() as u16;
+        let cancel_rect = Rect::new(bar_left.saturating_sub(w + 1), area.y, w, 1);
+        f.render_widget(
+            Paragraph::new(Line::styled(
+                label,
+                Style::new()
+                    .fg(Color::Black)
+                    .bg(theme::BAD)
+                    .add_modifier(Modifier::BOLD),
+            )),
+            cancel_rect,
+        );
+        app.hits.push(HitRegion {
+            rect: cancel_rect,
+            hit: Hit::Cancel,
+        });
+    }
     let gear_style = if app.options.is_some() {
         Style::new().fg(Color::Black).bg(theme::SELECT)
     } else {
@@ -666,6 +691,10 @@ fn draw_options(f: &mut Frame, area: Rect, app: &mut App) {
     let rows: [(&str, String); OPTION_ROWS] = [
         ("Animations", format!("◂ {} ▸", app.anim.speed().name())),
         ("Tooltip delay", format!("◂ {} ▸", app.tip_delay.name())),
+        (
+            SETTINGS[CONFIRM_CARDS].name,
+            format!("◂ {} ▸", app.session.options.value(CONFIRM_CARDS)),
+        ),
         ("Main menu", String::new()),
         ("Quit game", String::new()),
     ];

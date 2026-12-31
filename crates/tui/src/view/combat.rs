@@ -834,6 +834,10 @@ fn mode_bar(ui: &CombatSession) -> Option<(String, Color)> {
             ": click an enemy, or ←/→ and Enter.   Esc cancels",
             theme::SELECT,
         ),
+        PromptKind::Confirming => (
+            ": click the card or here, or Enter plays.   Esc cancels",
+            theme::SELECT,
+        ),
         PromptKind::Discarding => ("   ←/→ select, Enter discards", theme::BAD),
         PromptKind::PickingIncense => ("   F1-F3 or click an incense", theme::SELECT),
         PromptKind::PickingCard => ("   ←/→ select, Enter picks", theme::SELECT),
@@ -890,7 +894,9 @@ fn draw_hand(
         .filter(|t| t.incense.is_none())
         .map(|t| t.hand_index);
     // A card is lifted when it is pointed at (or aimed); with none pointed at, they rest.
-    let focus = aimed.or(ui.focused.then_some(ui.selected));
+    let focus = aimed
+        .or(ui.confirming)
+        .or(ui.focused.then_some(ui.selected));
     let laid = layout(&rows, focus, ui.targeting.is_some(), area.width);
     let discarding = matches!(c.phase, Phase::Discarding { .. });
     let picking = matches!(c.phase, Phase::PickingCard { .. });
@@ -916,7 +922,8 @@ fn draw_hand(
         // While aiming, only the card being aimed stays lit.
         let aiming_elsewhere = ui
             .targeting
-            .is_some_and(|t| t.incense.is_some() || t.hand_index != i);
+            .is_some_and(|t| t.incense.is_some() || t.hand_index != i)
+            || ui.confirming.is_some_and(|c| c != i);
         let playable = ui.card_usable(i) && !aiming_elsewhere;
         // A card still flying in from the draw pile isn't there yet.
         let arrived = !anim.hidden(card.uid);
@@ -955,7 +962,7 @@ fn draw_hand(
     }
     // Explain the card being looked at (after a short pause), unless the
     // player is busy aiming it (the enemies must stay in view then).
-    if let (Some((anchor, card)), None) = (tip, ui.targeting) {
+    if let (Some((anchor, card)), None, None) = (tip, ui.targeting, ui.confirming) {
         let bounds = Rect::new(0, 1, f.area().width, f.area().height.saturating_sub(1));
         // Beside the card: cards are taller than they are wide, so the room is at the side.
         draw_card_tooltip(f, bounds, anchor, TipSide::Beside, card);

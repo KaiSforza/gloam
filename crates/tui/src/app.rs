@@ -81,11 +81,12 @@ pub struct IncenseMenu {
 }
 
 /// The rows of the options menu.
-pub const OPTION_ROWS: usize = 4;
+pub const OPTION_ROWS: usize = 5;
 pub const OPT_ANIM: usize = 0;
 pub const OPT_TIPS: usize = 1;
-pub const OPT_ABANDON: usize = 2;
-pub const OPT_QUIT: usize = 3;
+pub const OPT_CONFIRM: usize = 2;
+pub const OPT_ABANDON: usize = 3;
+pub const OPT_QUIT: usize = 4;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TipSource {
@@ -147,6 +148,8 @@ pub enum Hit {
     Return,
     /// The gear that opens the options menu.
     Options,
+    /// The Cancel button in the top bar: Esc, for a screen with no such key.
+    Cancel,
     /// A row of the options menu.
     OptRow(usize),
     /// The buttons of the quit confirmation.
@@ -437,7 +440,6 @@ impl App {
                 Some(Hit::IncenseRow(i)) => self.pick_incense_row(i),
                 _ => self.incense_menu = None,
             },
-            MouseEventKind::Down(MouseButton::Right) => self.incense_menu = None,
             _ => {}
         }
     }
@@ -1290,6 +1292,9 @@ impl App {
             Mode::History => return self.on_history_key(key),
             Mode::Run => {}
         }
+        if key.code == KeyCode::Esc && self.can_cancel() {
+            return self.cancel();
+        }
         if self.confirm_quit {
             self.on_confirm_key(key.code);
             return;
@@ -1471,7 +1476,6 @@ impl App {
                 // Anywhere else closes it.
                 _ => self.close_overlay(),
             },
-            MouseEventKind::Down(MouseButton::Right) => self.close_overlay(),
             MouseEventKind::ScrollUp => {
                 self.overlay_cursor = self.overlay_cursor.saturating_sub(LIB_COLS)
             }
@@ -1530,6 +1534,11 @@ impl App {
                 self.set_anim_speed(all[(at + delta).rem_euclid(3) as usize]);
             }
             OPT_TIPS => self.tip_delay = self.tip_delay.step(delta),
+            OPT_CONFIRM => {
+                let _ = self
+                    .session
+                    .apply(Command::StepSetting(gloam_middle::options::CONFIRM_CARDS));
+            }
             OPT_ABANDON | OPT_QUIT => {
                 self.options = None;
                 self.ask_to_quit();
@@ -1560,6 +1569,51 @@ impl App {
                 self.options_step(sel, 1)
             }
             _ => {}
+        }
+    }
+
+    /// Whether a run's screen has something to back out of: what the Cancel button, Esc
+    /// and a right click all do. The other screens have a back button of their own.
+    pub fn can_cancel(&self) -> bool {
+        self.session.mode == Mode::Run
+            && (self.confirm_quit
+                || self.options.is_some()
+                || self.incense_menu.is_some()
+                || self.session.viewer.open.is_some()
+                || self
+                    .session
+                    .combat
+                    .as_ref()
+                    .is_some_and(|ui| ui.targeting.is_some() || ui.confirming.is_some())
+                || self.session.picking.is_some()
+                || (self.session.screen() == Screen::Rewards && self.session.cards_open()))
+    }
+
+    /// Back out of the topmost thing that is open: the quit question, the options, the
+    /// incense menu, a viewer, the aim or the card that waits to be confirmed, a deck pick,
+    /// the card picker of the spoils. Esc, a right click and the Cancel button all come
+    /// here.
+    fn cancel(&mut self) {
+        if self.confirm_quit {
+            self.confirm_quit = false;
+        } else if self.options.is_some() {
+            self.options = None;
+        } else if self.incense_menu.is_some() {
+            self.incense_menu = None;
+        } else if self.session.viewer.open.is_some() {
+            self.close_overlay();
+        } else if self
+            .session
+            .combat
+            .as_ref()
+            .is_some_and(|ui| ui.targeting.is_some() || ui.confirming.is_some())
+        {
+            self.combat_command(CombatCommand::CancelTargeting);
+        } else if self.session.picking.is_some() {
+            self.cancel_pick();
+        } else if self.session.screen() == Screen::Rewards && self.session.cards_open() {
+            let _ = self.session.apply(Command::CloseSpoils);
+            self.cursor_to_rewards_entry();
         }
     }
 
@@ -1751,7 +1805,7 @@ impl App {
                 }
                 _ => None,
             }
-        } else if ui.targeting.is_some() {
+        } else if ui.targeting.is_some() || ui.confirming.is_some() {
             match code {
                 KeyCode::Left | KeyCode::Char('h') | KeyCode::Up | KeyCode::Char('k') => {
                     Some(CombatCommand::MoveTarget(-1))
@@ -1819,6 +1873,18 @@ impl App {
             },
             _ => None,
         };
+        // A right click, or a click on the Cancel button, backs out of whatever is open.
+        let cancelling = match m.kind {
+            MouseEventKind::Down(MouseButton::Right) => true,
+            MouseEventKind::Down(MouseButton::Left) => {
+                self.hit_at(m.column, m.row) == Some(Hit::Cancel)
+            }
+            _ => false,
+        };
+        if cancelling {
+            self.cancel();
+            return;
+        }
         if self.confirm_quit {
             match m.kind {
                 MouseEventKind::Moved | MouseEventKind::Drag(_) => {
@@ -1835,7 +1901,6 @@ impl App {
                     // The No button, or anywhere outside the dialog.
                     _ => self.confirm(ConfirmSel::No),
                 },
-                MouseEventKind::Down(MouseButton::Right) => self.confirm_quit = false,
                 _ => {}
             }
             return;
@@ -1858,15 +1923,6 @@ impl App {
                     return;
                 }
                 self.on_click(m.column, m.row);
-            }
-            MouseEventKind::Down(MouseButton::Right) => {
-                if self.session.viewer.open.is_some() {
-                    self.close_overlay();
-                } else if self.session.combat.is_some() {
-                    self.combat_command(CombatCommand::CancelTargeting);
-                } else {
-                    self.cancel_pick();
-                }
             }
             MouseEventKind::ScrollUp => self.on_scroll(-1),
             MouseEventKind::ScrollDown => self.on_scroll(1),
@@ -2005,7 +2061,7 @@ impl App {
                 if let Some(ui) = self.session.combat.as_ref() {
                     let cmd = if ui.offered().is_some() {
                         CombatCommand::MoveOffer(delta)
-                    } else if ui.targeting.is_some() {
+                    } else if ui.targeting.is_some() || ui.confirming.is_some() {
                         CombatCommand::MoveTarget(delta)
                     } else {
                         CombatCommand::MoveSelection(delta)
@@ -2084,7 +2140,19 @@ impl App {
                     };
                 }
             }
-            Hit::Energy | Hit::Message => {}
+            // The message over the stage is the confirm button while a card waits.
+            Hit::Message => {
+                if self
+                    .session
+                    .combat
+                    .as_ref()
+                    .is_some_and(|ui| ui.confirming.is_some())
+                {
+                    self.combat_command(CombatCommand::ConfirmTarget);
+                }
+            }
+            Hit::Cancel => self.cancel(),
+            Hit::Energy => {}
             Hit::Log => {
                 if self.session.combat.is_some() {
                     self.open_overlay(Overlay::Log);
