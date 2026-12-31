@@ -1,5 +1,5 @@
 {
-  description = "Gloamspire: a deck-building roguelike TUI";
+  description = "Gloam: a deck-building roguelike TUI";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -61,6 +61,8 @@
           tui = builtins.fromTOML (builtins.readFile ./crates/tui/Cargo.toml);
           # One place for the version: the workspace's Cargo.toml.
           version = cargoToml.workspace.package.version;
+          # The commit the build is of; the sandbox has no repository to ask.
+          rev = inputs.self.shortRev or inputs.self.dirtyShortRev or "unknown";
 
           # The game: only `bin/gloam`.
           gloam = naersk'.buildPackage {
@@ -70,7 +72,7 @@
             # Only this build gets it, so a new commit never rebuilds the
             # dependencies.
             overrideMain = _: {
-              GLOAM_REV = inputs.self.shortRev or inputs.self.dirtyShortRev or "unknown";
+              GLOAM_REV = rev;
             };
             cargoBuildOptions = opts: opts ++ [ "--package" "gloam" ];
             meta.mainProgram = tui.package.default-run;
@@ -85,7 +87,7 @@
             cargoBuildOptions = opts: opts ++ [ "--package" "gloam-harness" ];
             meta.mainProgram = "gloam-play";
           };
-          # The browser build (crates/web, its own workspace): a Rust that can target wasm32,
+          # The browser build (crates/web, a workspace member): a Rust that can target wasm32,
           # and the tools that turn what it builds into a page.
           wasmRust = (import inputs.nixpkgs {
             inherit system;
@@ -110,7 +112,7 @@
               "wasm32-unknown-unknown"
             ];
             overrideMain = _: {
-              GLOAM_REV = inputs.self.shortRev or inputs.self.dirtyShortRev or "unknown";
+              GLOAM_REV = rev;
               # What cargo builds is not an executable it reports, so naersk would find nothing
               # to install: the wasm is taken from the target directory.
               installPhase = ''
@@ -168,7 +170,8 @@
                     ${./crates/web/index.html} > $out/index.html
                   # What makes it an installable, offline app (PWA): manifest, worker, icons.
                   cp ${./crates/web/manifest.webmanifest} $out/manifest.webmanifest
-                  cp ${./crates/web/sw.js} $out/sw.js
+                  # The worker names its cache after the revision, so a new build replaces the old.
+                  sed 's/^const REV = "dev"/const REV = "${rev}"/' ${./crates/web/sw.js} > $out/sw.js
                   cp ${./crates/web/icon.svg} $out/icon.svg
                   for s in 180 192 512; do
                     rsvg-convert -w $s -h $s ${./crates/web/icon.svg} -o $out/icon-$s.png
@@ -249,8 +252,10 @@
               type = "app";
               program = toString (pkgs.writeShellScript "gloam-web" ''
                 port="''${1:-''${PORT:-8000}}"
-                echo "Gloam: http://100.64.0.8:$port"
-                exec ${pkgs.busybox}/bin/busybox httpd -f -p "100.64.0.8:$port" -h ${gloam-web}
+                # The address to listen on: GLOAM_WEB_HOST (default 127.0.0.1, this machine only).
+                host="''${GLOAM_WEB_HOST:-127.0.0.1}"
+                echo "Gloam: http://$host:$port"
+                exec ${pkgs.busybox}/bin/busybox httpd -f -p "$host:$port" -h ${gloam-web}
               '');
             };
           };
@@ -267,6 +272,16 @@
               inherit src;
               mode = "clippy";
             };
+            fmt = pkgs.runCommand "gloam-fmt"
+              {
+                nativeBuildInputs = [ pkgs.cargo pkgs.rustfmt ];
+              }
+              ''
+                export HOME=$TMPDIR
+                cd ${src}
+                cargo fmt --all -- --check
+                mkdir -p $out
+              '';
           } // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
             # The site in a real browser (scripts/browser_tests.py): `nix flake check`, or
             # `nix build .#checks.<system>.web-browser`.
@@ -288,6 +303,8 @@
               cargo-nextest
               nixpkgs-fmt
               git
+              nushell
+              python3
             ];
 
             shellHook = ''
