@@ -1707,6 +1707,7 @@ impl Combat {
             hp_loss = self.last_stand(hp_loss);
         }
         let (hp, _, _) = self.parts(target);
+        let was_alive = *hp > 0;
         hp_loss = hp_loss.min(*hp);
         let (hp, _, _) = self.parts(target);
         *hp -= hp_loss;
@@ -1722,9 +1723,12 @@ impl Combat {
             self.turn_damage += hp_loss;
             self.best_turn_damage = self.best_turn_damage.max(self.turn_damage);
             if hp_left == 0 {
-                self.events.push(Event::EnemyDied { enemy });
-                self.kills += 1;
-                self.on_enemy_died(enemy);
+                // Only the hit that kills it counts: a corpse does not die again.
+                if was_alive {
+                    self.events.push(Event::EnemyDied { enemy });
+                    self.kills += 1;
+                    self.on_enemy_died(enemy);
+                }
             } else {
                 self.update_phase(enemy);
             }

@@ -5300,3 +5300,22 @@ fn stolen_hour_wears_down_your_own_weak_once_per_end_of_turn() {
     c.apply(Action::EndTurn).unwrap();
     assert_eq!(c.player.statuses.get(Status::Weak), 2);
 }
+
+#[test]
+fn hitting_a_dead_enemy_does_not_kill_it_again() {
+    let mut c = fight(&[EnemyKind::ReedShade, EnemyKind::BogWisp]);
+    c.enemies[0].hp = 1;
+    c.enemies[0].block = 0;
+    c.hit(Combatant::Enemy(0), 5, true);
+    assert_eq!(c.enemies[0].hp, 0);
+    let kills = c.kills;
+    c.events.clear();
+    c.hit(Combatant::Enemy(0), 5, true);
+    assert_eq!(c.kills, kills, "a corpse is not a second kill");
+    let died = c
+        .events
+        .iter()
+        .filter(|e| matches!(e, Event::EnemyDied { .. }))
+        .count();
+    assert_eq!(died, 0, "and does not die again");
+}
