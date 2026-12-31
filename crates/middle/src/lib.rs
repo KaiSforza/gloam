@@ -8,6 +8,7 @@ pub mod command;
 pub mod entry;
 pub mod event;
 pub mod float;
+pub mod guide;
 pub mod history;
 pub mod json_storage;
 pub mod library;

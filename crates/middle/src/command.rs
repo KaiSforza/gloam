@@ -116,6 +116,8 @@ pub enum Command {
     LibraryMove(i32),
     /// Look at this entry of the library's open tab.
     LibrarySelect(usize),
+    /// Scroll the open entry's detail this many lines down (negative: up), where it is long.
+    LibraryScroll(i32),
     /// Press this item of the library's filter column (its `index` in `FilterRow`).
     LibraryFilter(usize),
     /// Put every filter box of the library's open tab back to off.

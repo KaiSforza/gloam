@@ -22,7 +22,6 @@ use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Clear, Paragraph, Wrap};
 
-const TAB_W: u16 = 16;
 /// The filter column, with its frame.
 const FILTER_W: u16 = 20;
 const LIST_W: u16 = 40;
@@ -68,6 +67,8 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         LibTab::Characters => draw_characters(f, body, app),
         LibTab::Incense => draw_incense(f, body, app),
         LibTab::Effects => draw_effects(f, body, app),
+        LibTab::Encounters => draw_encounters(f, body, app),
+        LibTab::Guide => draw_guide(f, body, app),
     }
     f.render_widget(
         Paragraph::new(Line::styled(
@@ -76,15 +77,21 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
                     "up/down move   space or Enter: in, out, off   c clear   f or right back to the list   Esc back"
                 }
                 LibTab::Cards => {
-                    "Tab or 1-7 switch   arrows move   wheel scrolls   f filters   c clear   u upgraded cards   Esc back"
+                    "Tab or 1-9 switch   arrows move   wheel scrolls   f filters   c clear   u upgraded cards   Esc back"
                 }
                 LibTab::Relics | LibTab::Enemies | LibTab::Incense | LibTab::Effects => {
-                    "Tab or 1-7 switch   arrows move   wheel scrolls   f filters   c clear   Esc back"
+                    "Tab or 1-9 switch   arrows move   wheel scrolls   f filters   c clear   Esc back"
+                }
+                LibTab::Encounters => {
+                    "Tab or 1-9 switch   arrows move   PgUp/PgDn scroll   f filters   c clear   Esc back"
+                }
+                LibTab::Guide => {
+                    "Tab or 1-9 switch   up/down pick a page   PgUp/PgDn scroll   Esc back"
                 }
                 LibTab::Ancients => {
-                    "Tab or 1-7 switch   arrows move   Enter shows the whole picture   Esc back"
+                    "Tab or 1-9 switch   arrows move   Enter shows the whole picture   Esc back"
                 }
-                LibTab::Characters => "Tab or 1-7 switch   arrows move   Esc back",
+                LibTab::Characters => "Tab or 1-9 switch   arrows move   Esc back",
             },
             fg(theme::DIM),
         ))
@@ -113,21 +120,36 @@ fn button(f: &mut Frame, rect: Rect, label: String, selected: bool) {
     );
 }
 
+/// What a tab's button says: its name and how many things it holds (the two tabs of
+/// explanations just have their name).
+fn tab_label(tab: LibTab) -> String {
+    match tab {
+        LibTab::Encounters | LibTab::Guide => tab.name().to_string(),
+        _ => format!("{} ({})", tab.name(), tab.len()),
+    }
+}
+
 fn draw_tabs(f: &mut Frame, inner: Rect, app: &mut App) {
+    let w = 12;
+    let labels: Vec<String> = LibTab::ALL.iter().map(|t| tab_label(*t)).collect();
+    let chars: usize = labels.iter().map(|l| l.chars().count()).sum();
+    let avail = inner.width.saturating_sub(1 + w + 1) as usize;
+    // Roomy if it fits, then snug, then touching.
+    let (pad, gap) = [(4, 1), (2, 1), (2, 0)]
+        .into_iter()
+        .find(|(pad, gap)| chars + labels.len() * pad + (labels.len() - 1) * gap <= avail)
+        .unwrap_or((2, 0));
+    let mut x = inner.x + 1;
     for (i, tab) in LibTab::ALL.iter().enumerate() {
-        let rect = Rect::new(inner.x + 1 + i as u16 * (TAB_W + 1), inner.y, TAB_W, 3);
-        button(
-            f,
-            rect,
-            format!("{} ({})", tab.name(), tab.len()),
-            *tab == app.session.library.tab,
-        );
+        let width = (labels[i].chars().count() + pad) as u16;
+        let rect = Rect::new(x, inner.y, width, 3);
+        x += width + gap as u16;
+        button(f, rect, labels[i].clone(), *tab == app.session.library.tab);
         app.hits.push(HitRegion {
             rect,
             hit: Hit::LibTab(i),
         });
     }
-    let w = 12;
     let back = Rect::new(inner.right().saturating_sub(w), inner.y, w, 3);
     button(f, back, "Back (Esc)".to_string(), false);
     app.hits.push(HitRegion {
@@ -694,6 +716,148 @@ fn draw_incense(f: &mut Frame, area: Rect, app: &mut App) {
             inner.width.saturating_sub(4),
             inner.height.saturating_sub(1),
         ),
+    );
+}
+
+// ---- encounters and the guide -----------------------------------------------
+
+/// The lines of the entry under the cursor, coloured, from `skip` lines down.
+fn detail_lines(app: &App) -> Vec<Line<'static>> {
+    app.session
+        .library_detail()
+        .lines
+        .into_iter()
+        .map(|l| {
+            let style = fg(theme::tone_color(l.tone));
+            Line::styled(
+                l.text,
+                if l.bold {
+                    style.add_modifier(Modifier::BOLD)
+                } else {
+                    style
+                },
+            )
+        })
+        .collect()
+}
+
+/// Draw the open entry's detail text in `area`, scrolled to the session's line.
+fn draw_scrolled(f: &mut Frame, area: Rect, app: &App) {
+    let lines = detail_lines(app);
+    let top = app
+        .session
+        .library
+        .detail_scroll
+        .min(lines.len().saturating_sub(1));
+    f.render_widget(
+        Paragraph::new(lines)
+            .wrap(Wrap { trim: false })
+            .scroll((top as u16, 0)),
+        area,
+    );
+}
+
+fn draw_encounters(f: &mut Frame, area: Rect, app: &mut App) {
+    let (list, detail) = split_list_and_detail(area);
+    let all = app.session.library.encounters.apply();
+    if all.is_empty() {
+        f.render_widget(
+            Paragraph::new(Line::styled(
+                app.session.library_empty_text(),
+                fg(theme::DIM),
+            )),
+            list,
+        );
+        return;
+    }
+    let rows = all
+        .iter()
+        .map(|e| {
+            let color = match e.tier() {
+                gloam_core::rewards::RoomKind::Normal => theme::TEXT,
+                gloam_core::rewards::RoomKind::Elite => theme::GOLD,
+                gloam_core::rewards::RoomKind::Boss => theme::BAD,
+            };
+            (
+                e.name().to_string(),
+                format!("{} - act {}", tier_name(e.tier()), e.ancient().act()),
+                color,
+            )
+        })
+        .collect();
+    draw_list(f, list, app, rows);
+
+    let Some(&id) = all.get(app.session.library.cursor) else {
+        return;
+    };
+    let block = detail_block(id.name());
+    let inner = block.inner(detail);
+    f.render_widget(block, detail);
+
+    // The enemies stand in a row on top, as many as fit (and are not too tall to leave room).
+    let max_h = (inner.height / 2).saturating_sub(1);
+    let mut x = inner.x + 2;
+    let mut art_h = 0;
+    let mut seen = Vec::new();
+    for &kind in id.enemies() {
+        if seen.contains(&kind) {
+            continue;
+        }
+        seen.push(kind);
+        let art = enemy_art(kind);
+        let (w, h) = (
+            art.iter().map(|r| r.chars().count()).max().unwrap_or(0) as u16,
+            art.len() as u16,
+        );
+        if h > max_h || x + w + 2 > inner.right() {
+            continue;
+        }
+        f.render_widget(
+            Paragraph::new(enemy_lines(art, kind, Tone::Normal)),
+            Rect::new(x, inner.y + 1, w, h),
+        );
+        x += w + 3;
+        art_h = art_h.max(h);
+    }
+    let top = inner.y + 1 + if art_h > 0 { art_h + 1 } else { 0 };
+    draw_scrolled(
+        f,
+        Rect::new(
+            inner.x + 2,
+            top,
+            inner.width.saturating_sub(4),
+            inner.bottom().saturating_sub(top),
+        ),
+        app,
+    );
+}
+
+fn draw_guide(f: &mut Frame, area: Rect, app: &mut App) {
+    let (list, detail) = split_list_and_detail(area);
+    let rows = gloam_middle::guide::entries()
+        .into_iter()
+        .map(|e| {
+            let color = match e.section {
+                gloam_middle::guide::Section::Guide => theme::TEXT,
+                gloam_middle::guide::Section::Rules => theme::ACCENT,
+            };
+            (e.title, e.section.name().to_string(), color)
+        })
+        .collect();
+    draw_list(f, list, app, rows);
+    let title = app.session.library_detail().title;
+    let block = detail_block(&title);
+    let inner = block.inner(detail);
+    f.render_widget(block, detail);
+    draw_scrolled(
+        f,
+        Rect::new(
+            inner.x + 2,
+            inner.y + 1,
+            inner.width.saturating_sub(4),
+            inner.height.saturating_sub(1),
+        ),
+        app,
     );
 }
 

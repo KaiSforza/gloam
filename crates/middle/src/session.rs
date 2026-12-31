@@ -38,8 +38,8 @@ pub use history_screen::HistoryScreen;
 pub use incense::{IncenseAct, IncenseTry};
 pub use library_screen::{
     BoonParts, DetailLine, FilterRow, LibDetail, LibFocus, LibRow, LibTab, LibraryScreen,
-    action_text, boon_line, boon_parts, cost_text, effect_notes, found_in, incense_note,
-    relic_found_text,
+    action_text, boon_line, boon_parts, cost_text, effect_notes, encounter_rooms, found_in,
+    incense_note, move_text, relic_found_text,
 };
 pub use numbered::{
     AimError, Answer, Awaiting, IncenseUse, LineName, Outcome, PickWhat, PlayVerb, Refusal, Summary,

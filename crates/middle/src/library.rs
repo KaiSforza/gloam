@@ -8,6 +8,7 @@ use crate::cards::{CardSort, KINDS, RARITIES as CARD_RARITIES, kind_label, rarit
 use gloam_core::ancient::Ancient;
 use gloam_core::card::CardRef;
 use gloam_core::character::Character;
+use gloam_core::encounter::EncounterId;
 use gloam_core::enemy::EnemyKind;
 use gloam_core::incense::{IncenseId, Reach};
 use gloam_core::keyword::Keyword;
@@ -410,6 +411,62 @@ impl EnemyFilter {
             EnemySort::Hp => kinds.sort_by_key(|k| (k.hp_range().1, k.name())),
         }
         kinds
+    }
+}
+
+// ---- encounters ----------------------------------------------------------
+
+/// Which encounters (the groups of enemies a room holds) the library shows.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct EncounterFilter {
+    /// The ancient whose act they are met in.
+    pub place: Marks,
+    /// Normal fights, elites or bosses.
+    pub tier: Marks,
+}
+
+impl Filters for EncounterFilter {
+    fn groups(&self) -> Vec<Group> {
+        vec![
+            Group {
+                title: "Place",
+                labels: labels(&Ancient::ALL, Ancient::place),
+                radio: false,
+            },
+            Group {
+                title: "Tier",
+                labels: labels(&TIERS, tier_name),
+                radio: false,
+            },
+        ]
+    }
+
+    fn mark(&self, group: usize, item: usize) -> Mark {
+        match group {
+            0 => self.place.get(item),
+            _ => self.tier.get(item),
+        }
+    }
+
+    fn press(&mut self, group: usize, item: usize) {
+        match group {
+            0 => self.place.cycle(item),
+            _ => self.tier.cycle(item),
+        }
+    }
+
+    fn clear(&mut self) {
+        *self = EncounterFilter::default();
+    }
+}
+
+impl EncounterFilter {
+    pub fn apply(&self) -> Vec<EncounterId> {
+        EncounterId::ALL
+            .into_iter()
+            .filter(|e| self.place.allows(index_of(&Ancient::ALL, &e.ancient())))
+            .filter(|e| self.tier.allows(index_of(&TIERS, &e.tier())))
+            .collect()
     }
 }
 

@@ -5,8 +5,8 @@ use super::Session;
 use crate::command::Command;
 use crate::event::GameEvent;
 use crate::library::{
-    self, CardFilter, EffectFilter, EffectItem, EffectKind, EnemyFilter, Filters, IncenseFilter,
-    Mark, RelicFilter, effect_kind_name, reach_name, relic_rarity_name, tier_name,
+    self, CardFilter, EffectFilter, EffectItem, EffectKind, EncounterFilter, EnemyFilter, Filters,
+    IncenseFilter, Mark, RelicFilter, effect_kind_name, reach_name, relic_rarity_name, tier_name,
 };
 use crate::tone::{Tone, kind_tone};
 use gloam_core::ancient::{Ancient, Boon, Cost, Gain, Tier};
@@ -29,10 +29,14 @@ pub enum LibTab {
     Characters,
     Incense,
     Effects,
+    /// The groups of enemies a room holds, act by act.
+    Encounters,
+    /// The tutorial and the rules it leans on.
+    Guide,
 }
 
 impl LibTab {
-    pub const ALL: [LibTab; 7] = [
+    pub const ALL: [LibTab; 9] = [
         LibTab::Cards,
         LibTab::Relics,
         LibTab::Enemies,
@@ -40,6 +44,8 @@ impl LibTab {
         LibTab::Characters,
         LibTab::Incense,
         LibTab::Effects,
+        LibTab::Encounters,
+        LibTab::Guide,
     ];
 
     pub fn name(self) -> &'static str {
@@ -51,6 +57,8 @@ impl LibTab {
             LibTab::Characters => "Characters",
             LibTab::Incense => "Incense",
             LibTab::Effects => "Effects",
+            LibTab::Encounters => "Encounters",
+            LibTab::Guide => "How to play",
         }
     }
 
@@ -64,6 +72,8 @@ impl LibTab {
             LibTab::Characters => Character::ALL.len(),
             LibTab::Incense => IncenseId::ALL.len(),
             LibTab::Effects => EffectItem::all().len(),
+            LibTab::Encounters => EncounterId::ALL.len(),
+            LibTab::Guide => crate::guide::entries().len(),
         }
     }
 
@@ -95,6 +105,9 @@ pub struct LibraryScreen {
     pub enemies: EnemyFilter,
     pub incense: IncenseFilter,
     pub effects: EffectFilter,
+    pub encounters: EncounterFilter,
+    /// The first line of the entry's detail shown, for the tabs whose entries are long.
+    pub detail_scroll: usize,
     /// Whether the keys move in the list or in the filter column.
     pub focus: LibFocus,
     /// The highlighted item of the filter column (an index into [`library::items`]).
@@ -113,6 +126,8 @@ impl Default for LibraryScreen {
             enemies: EnemyFilter::default(),
             incense: IncenseFilter::default(),
             effects: EffectFilter::default(),
+            encounters: EncounterFilter::default(),
+            detail_scroll: 0,
             focus: LibFocus::List,
             filter_cursor: 0,
         }
@@ -317,7 +332,8 @@ impl LibraryScreen {
             LibTab::Enemies => Some(&self.enemies),
             LibTab::Incense => Some(&self.incense),
             LibTab::Effects => Some(&self.effects),
-            LibTab::Ancients | LibTab::Characters => None,
+            LibTab::Encounters => Some(&self.encounters),
+            LibTab::Ancients | LibTab::Characters | LibTab::Guide => None,
         }
     }
 
@@ -328,13 +344,15 @@ impl LibraryScreen {
             LibTab::Enemies => Some(&mut self.enemies),
             LibTab::Incense => Some(&mut self.incense),
             LibTab::Effects => Some(&mut self.effects),
-            LibTab::Ancients | LibTab::Characters => None,
+            LibTab::Encounters => Some(&mut self.encounters),
+            LibTab::Ancients | LibTab::Characters | LibTab::Guide => None,
         }
     }
 
     fn top(&mut self) {
         self.cursor = 0;
         self.scroll = 0;
+        self.detail_scroll = 0;
     }
 }
 
@@ -348,7 +366,8 @@ impl Session {
             LibTab::Enemies => l.enemies.apply().len(),
             LibTab::Incense => l.incense.apply().len(),
             LibTab::Effects => l.effects.apply().len(),
-            LibTab::Ancients | LibTab::Characters => l.tab.len(),
+            LibTab::Encounters => l.encounters.apply().len(),
+            LibTab::Ancients | LibTab::Characters | LibTab::Guide => l.tab.len(),
         }
     }
 
@@ -427,6 +446,27 @@ impl Session {
                     )
                 })
                 .collect(),
+            LibTab::Encounters => l
+                .encounters
+                .apply()
+                .into_iter()
+                .map(|e| {
+                    let tone = match e.tier() {
+                        RoomKind::Normal => Tone::Text,
+                        RoomKind::Elite => Tone::Gold,
+                        RoomKind::Boss => Tone::Bad,
+                    };
+                    row(
+                        e.name().to_string(),
+                        format!("{} - act {}", tier_name(e.tier()), e.ancient().act()),
+                        tone,
+                    )
+                })
+                .collect(),
+            LibTab::Guide => crate::guide::entries()
+                .into_iter()
+                .map(|e| row(e.title, e.section.name().to_string(), Tone::Text))
+                .collect(),
             LibTab::Effects => l
                 .effects
                 .apply()
@@ -455,7 +495,8 @@ impl Session {
             LibTab::Enemies => "No enemy matches these filters.",
             LibTab::Incense => "No incense matches these filters.",
             LibTab::Effects => "No effect matches these filters.",
-            LibTab::Ancients | LibTab::Characters => "Nothing here.",
+            LibTab::Encounters => "No encounter matches these filters.",
+            LibTab::Ancients | LibTab::Characters | LibTab::Guide => "Nothing here.",
         }
     }
 
@@ -552,6 +593,14 @@ impl Session {
                 Some(&effect) => effect_detail(effect),
                 None => nothing,
             },
+            LibTab::Encounters => match l.encounters.apply().get(l.cursor) {
+                Some(&id) => encounter_detail(id),
+                None => nothing,
+            },
+            LibTab::Guide => match crate::guide::entries().into_iter().nth(l.cursor) {
+                Some(e) => guide_detail(e),
+                None => nothing,
+            },
         }
     }
 
@@ -587,14 +636,32 @@ impl Session {
             Command::LibraryMove(by) => {
                 let len = self.library_len();
                 let l = &mut self.library;
+                let was = l.cursor;
                 l.cursor = (l.cursor as i64 + i64::from(by))
                     .clamp(0, len as i64 - 1)
                     .max(0) as usize;
+                if l.cursor != was {
+                    l.detail_scroll = 0;
+                }
                 self.library_settle();
             }
             Command::LibrarySelect(i) => {
-                self.library.cursor = i;
+                let l = &mut self.library;
+                if l.cursor != i {
+                    l.detail_scroll = 0;
+                }
+                l.cursor = i;
                 self.library_settle();
+                // (A cursor past the end was pulled back: the scroll starts over too.)
+                if self.library.cursor != i {
+                    self.library.detail_scroll = 0;
+                }
+            }
+            Command::LibraryScroll(by) => {
+                let last = self.library_detail().lines.len().saturating_sub(1);
+                let l = &mut self.library;
+                l.detail_scroll =
+                    (l.detail_scroll as i64 + i64::from(by)).clamp(0, last as i64) as usize;
             }
             Command::LibraryFilter(index) => {
                 let l = &mut self.library;
@@ -711,9 +778,21 @@ fn enemy_detail(kind: EnemyKind) -> LibDetail {
             false,
         ),
         line(kind.blurb(), Tone::Text, false),
-        gap(),
-        line("Moves", Tone::Text, true),
     ];
+    let start: Vec<String> = kind
+        .start_statuses()
+        .iter()
+        .map(|(s, n)| format!("{} {n}", s.name()))
+        .collect();
+    if !start.is_empty() {
+        lines.push(line(
+            format!("Starts with {}", start.join(", ")),
+            Tone::Good,
+            false,
+        ));
+    }
+    lines.push(gap());
+    lines.push(line("Moves", Tone::Text, true));
     for mv in kind.moves() {
         let text = mv
             .effects()
@@ -894,6 +973,136 @@ pub fn effect_notes(effect: EffectItem) -> Vec<String> {
         notes.push(format!("At 3: {example}"));
     }
     notes
+}
+
+/// What an enemy's move does, in words (its effects, one after another).
+pub fn move_text(mv: gloam_core::enemy::EnemyMove) -> String {
+    format!(
+        "{}.",
+        mv.effects()
+            .into_iter()
+            .map(action_text)
+            .collect::<Vec<_>>()
+            .join(". ")
+    )
+}
+
+/// Where in the game an encounter's room is found, in words.
+pub fn encounter_rooms(id: EncounterId) -> String {
+    use gloam_core::map::{ELITE_MIN_FLOOR, NodeKind};
+    let ancient = id.ancient();
+    match id.tier() {
+        RoomKind::Normal if EncounterId::easy(ancient).contains(&id) => format!(
+            "{} rooms, on the first {} floors only",
+            NodeKind::Fight.name(),
+            gloam_core::encounter::EASY_FLOORS
+        ),
+        RoomKind::Normal => format!("{} rooms", NodeKind::Fight.name()),
+        RoomKind::Elite => format!(
+            "{} rooms, from floor {} up",
+            NodeKind::Elite.name(),
+            ELITE_MIN_FLOOR + 1
+        ),
+        RoomKind::Boss => format!("The {} room at the end of the act", NodeKind::Boss.name()),
+    }
+}
+
+fn encounter_detail(id: EncounterId) -> LibDetail {
+    let ancient = id.ancient();
+    let tone = match id.tier() {
+        RoomKind::Normal => Tone::Text,
+        RoomKind::Elite => Tone::Gold,
+        RoomKind::Boss => Tone::Bad,
+    };
+    let mut lines = vec![
+        line(
+            format!(
+                "{} - act {}, {} ({})",
+                tier_name(id.tier()),
+                ancient.act(),
+                ancient.place(),
+                ancient.name()
+            ),
+            tone,
+            true,
+        ),
+        line(
+            format!("Met in: {}", encounter_rooms(id)),
+            Tone::Accent,
+            false,
+        ),
+        gap(),
+    ];
+    // Each enemy once, with a count if it comes in a group.
+    let mut seen: Vec<EnemyKind> = Vec::new();
+    for &kind in id.enemies() {
+        if seen.contains(&kind) {
+            continue;
+        }
+        seen.push(kind);
+        let count = id.enemies().iter().filter(|k| **k == kind).count();
+        let (lo, hi) = kind.hp_range();
+        let times = if count > 1 {
+            format!("{count}x ")
+        } else {
+            String::new()
+        };
+        lines.push(line(
+            format!(
+                "{times}{}   HP {lo}-{hi}   {}",
+                kind.name(),
+                tier_name(kind.tier())
+            ),
+            Tone::Text,
+            true,
+        ));
+        lines.push(line(kind.blurb(), Tone::Dim, false));
+        let start: Vec<String> = kind
+            .start_statuses()
+            .iter()
+            .map(|(s, n)| format!("{} {n}", s.name()))
+            .collect();
+        if !start.is_empty() {
+            lines.push(line(
+                format!("  Starts with {}", start.join(", ")),
+                Tone::Good,
+                false,
+            ));
+        }
+        for mv in kind.moves() {
+            lines.push(line(
+                format!("  {:<8}{}", mv.name(), move_text(mv)),
+                Tone::Attack,
+                false,
+            ));
+        }
+        lines.push(gap());
+    }
+    lines.pop();
+    LibDetail {
+        title: id.name().to_string(),
+        tone,
+        lines,
+    }
+}
+
+fn guide_detail(entry: crate::guide::GuideEntry) -> LibDetail {
+    let lines = entry
+        .lines
+        .into_iter()
+        .map(|l| {
+            if l.heading {
+                line(l.text, Tone::Accent, true)
+            } else {
+                line(l.text, Tone::Text, false)
+            }
+        })
+        .collect();
+    LibDetail {
+        title: entry.title,
+        tone: Tone::Accent,
+        lines,
+    }
 }
 
 fn effect_detail(effect: EffectItem) -> LibDetail {
