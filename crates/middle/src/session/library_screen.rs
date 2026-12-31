@@ -108,6 +108,8 @@ pub struct LibraryScreen {
     pub encounters: EncounterFilter,
     /// The first line of the entry's detail shown, for the tabs whose entries are long.
     pub detail_scroll: usize,
+    /// How the card grid is scrolled when the Scrolling option is Smooth.
+    pub grid: crate::scroll::Scroll,
     /// Whether the keys move in the list or in the filter column.
     pub focus: LibFocus,
     /// The highlighted item of the filter column (an index into [`library::items`]).
@@ -128,6 +130,7 @@ impl Default for LibraryScreen {
             effects: EffectFilter::default(),
             encounters: EncounterFilter::default(),
             detail_scroll: 0,
+            grid: crate::scroll::Scroll::default(),
             focus: LibFocus::List,
             filter_cursor: 0,
         }
@@ -353,6 +356,7 @@ impl LibraryScreen {
         self.cursor = 0;
         self.scroll = 0;
         self.detail_scroll = 0;
+        self.grid.reset();
     }
 }
 
@@ -644,6 +648,11 @@ impl Session {
                     l.detail_scroll = 0;
                 }
                 self.library_settle();
+                // Smooth scrolling keeps the card the keys moved to in view, by text rows.
+                if self.options.scroll_smooth() && self.library.tab == LibTab::Cards {
+                    let at = self.library.cursor;
+                    self.library.grid.reveal_item(at);
+                }
             }
             Command::LibrarySelect(i) => {
                 let l = &mut self.library;
@@ -655,6 +664,21 @@ impl Session {
                 // (A cursor past the end was pulled back: the scroll starts over too.)
                 if self.library.cursor != i {
                     self.library.detail_scroll = 0;
+                }
+            }
+            // PgUp and PgDn on the cards move the selection a viewport of card rows.
+            Command::LibraryScroll(by) if self.library.tab == LibTab::Cards => {
+                if self.options.scroll_smooth() {
+                    let page = self.library.grid.page_items() as i32;
+                    let to = self.library.cursor as i64 + i64::from(by.signum()) * i64::from(page);
+                    let len = self.library_len() as i64;
+                    let was = self.library.cursor;
+                    self.library.cursor = to.clamp(0, (len - 1).max(0)) as usize;
+                    if self.library.cursor != was {
+                        self.library.detail_scroll = 0;
+                    }
+                    let at = self.library.cursor;
+                    self.library.grid.reveal_item(at);
                 }
             }
             Command::LibraryScroll(by) => {

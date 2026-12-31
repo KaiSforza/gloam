@@ -127,7 +127,16 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         inner.width.saturating_sub(2),
         inner.height.saturating_sub(5),
     );
-    grid::draw_grid(f, content, &items, cursor, &mut app.hits, Hit::Choice);
+    let smooth = app.session.options.scroll_smooth();
+    grid::draw_grid(
+        f,
+        content,
+        &items,
+        cursor,
+        &mut app.hits,
+        Hit::Choice,
+        smooth.then_some(&mut app.session.pick_grid),
+    );
     grid::draw_status(
         f,
         content,
@@ -137,6 +146,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
             format!("{} cards in your deck", deck.len()),
             fg(theme::DIM),
         )),
+        smooth.then_some(&app.session.pick_grid),
     );
     if let Some(&card) = deck.get(cursor) {
         grid::draw_panel(f, content, card);

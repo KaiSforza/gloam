@@ -91,6 +91,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
             Rect::new(content.x + 1, content.y, 40, 1),
         );
     }
+    let smooth = app.session.options.scroll_smooth();
     grid::draw_grid(
         f,
         content,
@@ -98,6 +99,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
         app.overlay_cursor,
         &mut app.hits,
         Hit::LibItem,
+        smooth.then_some(&mut app.session.viewer.grid),
     );
     let extra = if preview {
         Line::styled("u: showing every card upgraded", bold(theme::GOOD))
@@ -111,7 +113,14 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
             fg(theme::DIM),
         )
     };
-    grid::draw_status(f, content, app.overlay_cursor, items.len(), extra);
+    grid::draw_status(
+        f,
+        content,
+        app.overlay_cursor,
+        items.len(),
+        extra,
+        smooth.then_some(&app.session.viewer.grid),
+    );
     if let Some(item) = items.get(app.overlay_cursor) {
         grid::draw_panel(f, content, item.card);
     }

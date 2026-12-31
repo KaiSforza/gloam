@@ -4,6 +4,7 @@ use super::Session;
 use crate::cards::{CardView, show_upgraded};
 use crate::command::Command;
 use crate::event::GameEvent;
+use crate::scroll::Scroll;
 use crate::tone::Tone;
 use gloam_core::card::CardRef;
 
@@ -28,6 +29,8 @@ pub struct Viewer {
     pub view: CardView,
     /// Every card shown upgraded.
     pub upgrades: bool,
+    /// How the grid of cards is scrolled (smooth scrolling).
+    pub grid: Scroll,
 }
 
 impl Session {
@@ -85,6 +88,23 @@ impl Session {
             .collect()
     }
 
+    /// The scroll wheel over a grid of cards that is open: the deck or pile viewer, a deck
+    /// pick or the library's cards. Smooth scrolling moves it `WHEEL_ROWS` text rows a tick,
+    /// leaving the selection where it is; with whole rows nothing happens here (the wheel moves
+    /// the selection, as it always did).
+    fn wheel_grid(&mut self, ticks: i32) {
+        if !self.options.scroll_smooth() {
+            return;
+        }
+        if matches!(self.viewer.open, Some(Overlay::Deck | Overlay::Piles)) {
+            self.viewer.grid.wheel(ticks);
+        } else if self.picking.is_some() {
+            self.pick_grid.wheel(ticks);
+        } else if self.mode == super::Mode::Library && self.library.tab == super::LibTab::Cards {
+            self.library.grid.wheel(ticks);
+        }
+    }
+
     /// Do `cmd` if it is about a viewer. `None` when it is some other command's.
     pub(super) fn apply_overlay(&mut self, cmd: Command) -> Option<Vec<GameEvent>> {
         match cmd {
@@ -111,14 +131,17 @@ impl Session {
             Command::ViewerTab(tab) => {
                 if self.viewer.open == Some(Overlay::Piles) {
                     self.viewer.tab = tab.min(2);
+                    self.viewer.grid.reset();
                 }
             }
             Command::ViewerSort(which) => {
                 if self.viewer.open == Some(Overlay::Deck) {
                     self.viewer.view.cycle(which);
+                    self.viewer.grid.reset();
                 }
             }
             Command::ViewerUpgrades => self.viewer.upgrades = !self.viewer.upgrades,
+            Command::WheelGrid(ticks) => self.wheel_grid(ticks),
             Command::ScrollLog(by) => {
                 let most = self.log_lines().len().saturating_sub(1);
                 self.viewer.scroll = self

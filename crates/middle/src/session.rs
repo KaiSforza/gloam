@@ -117,6 +117,8 @@ pub struct Session {
     pub run: Run,
     pub combat: Option<CombatSession>,
     pub picking: Option<Pick>,
+    /// How the grid of cards of a deck pick is scrolled (smooth scrolling).
+    pub pick_grid: crate::scroll::Scroll,
     /// The deck card an upgrade is being previewed for.
     pub pick_preview: Option<usize>,
     /// Whether the rewards screen is showing. Closing it (to look at the map)
@@ -189,6 +191,7 @@ impl Session {
             run: Run::new(seed),
             combat: None,
             picking: None,
+            pick_grid: crate::scroll::Scroll::default(),
             pick_preview: None,
             rewards_open: false,
             reward_cards_open: false,
@@ -400,6 +403,7 @@ impl Session {
     /// to the caller.
     pub fn apply(&mut self, cmd: Command) -> Vec<GameEvent> {
         let fight = matches!(cmd, Command::Combat(_));
+        let picking = self.picking;
         let mut events = self.do_command(cmd);
         // Whatever the command upgraded outside a fight, once, after its own event.
         let upgraded = self.run.take_upgraded();
@@ -422,6 +426,10 @@ impl Session {
         // A fight (or a pick) that is now due starts without the caller asking.
         if self.sync() {
             self.top = true;
+        }
+        // A new pick starts at the top of its grid.
+        if self.picking != picking {
+            self.pick_grid.reset();
         }
         events
     }

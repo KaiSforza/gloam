@@ -4,11 +4,13 @@ use crate::app::{App, Hit, HitRegion, LIB_CARD_COLS, LIB_ROWS, LibFocus, LibTab}
 use crate::icons;
 use crate::theme::{self, bold, fg};
 use crate::view::ancient_look::Pose;
+use crate::view::clip::draw_clipped;
 use crate::widgets::{
     CARD_H, CARD_W, CardLook, Tone, centered, draw_card, draw_tooltip_box, enemy_art, enemy_lines,
-    plain_segments, player_lines, tooltip_lines,
+    plain_segments, player_lines, render_card, tooltip_lines,
 };
 use gloam_core::ancient::{Ancient, Boon, Tier};
+use gloam_core::card::CardRef;
 use gloam_core::character::Character;
 use gloam_core::encounter::EncounterId;
 use gloam_middle::library::Mark;
@@ -251,7 +253,11 @@ fn draw_cards(f: &mut Frame, area: Rect, app: &mut App) {
     let upgraded = app.session.library.upgraded;
     let cards = app.library_cards();
     let first = app.session.library.scroll * LIB_CARD_COLS;
-    for slot in 0..LIB_CARD_COLS * LIB_ROWS {
+    let smooth = app.session.options.scroll_smooth();
+    if smooth {
+        draw_cards_smooth(f, area, app, &cards);
+    }
+    for slot in 0..if smooth { 0 } else { LIB_CARD_COLS * LIB_ROWS } {
         let i = first + slot;
         let Some(&card) = cards.get(i) else {
             break;
@@ -290,13 +296,25 @@ fn draw_cards(f: &mut Frame, area: Rect, app: &mut App) {
 
     // Under the grid: where you are, and whether upgrades are showing.
     let rows = cards.len().div_ceil(LIB_CARD_COLS);
+    let (first_row, last_row) = if smooth {
+        let g = &app.session.library.grid;
+        (
+            g.offset / CARD_H as usize,
+            (g.offset + g.view()).div_ceil(CARD_H as usize),
+        )
+    } else {
+        (
+            app.session.library.scroll,
+            app.session.library.scroll + LIB_ROWS,
+        )
+    };
     let mut status = vec![Span::styled(
         format!(
             "{} of {}   rows {}-{} of {rows}   ",
             (app.session.library.cursor + 1).min(cards.len()),
             cards.len(),
-            (app.session.library.scroll + 1).min(rows),
-            (app.session.library.scroll + LIB_ROWS).min(rows)
+            (first_row + 1).min(rows),
+            last_row.min(rows)
         ),
         fg(theme::DIM),
     )];
@@ -322,6 +340,41 @@ fn draw_cards(f: &mut Frame, area: Rect, app: &mut App) {
         let lines = tooltip_lines(card, panel.width.saturating_sub(4) as usize);
         let h = (lines.len() as u16 + 2).min(panel.height);
         draw_tooltip_box(f, Rect::new(panel.x, panel.y, panel.width, h), card, lines);
+    }
+}
+
+/// The cards scrolled by text rows: those with a row in view, cut off at the top and the
+/// bottom of the grid, each clickable where it shows.
+fn draw_cards_smooth(f: &mut Frame, area: Rect, app: &mut App, cards: &[CardRef]) {
+    let step = CARD_W + 1;
+    let grid_w = LIB_CARD_COLS as u16 * step - 1;
+    let viewport = Rect::new(area.x, area.y, grid_w, LIB_ROWS as u16 * CARD_H);
+    let scroll = &mut app.session.library.grid;
+    scroll.report(
+        viewport.height as usize,
+        cards.len(),
+        LIB_CARD_COLS,
+        CARD_H as usize,
+    );
+    let cursor = app.session.library.cursor;
+    for i in app.session.library.grid.visible_items(cards.len()) {
+        let scroll = &app.session.library.grid;
+        let Some(clip) = scroll.clip(scroll.item_top(i), CARD_H as usize) else {
+            continue;
+        };
+        let card = cards[i];
+        let x = area.x + (i % LIB_CARD_COLS) as u16 * step;
+        let look = CardLook {
+            selected: i == cursor,
+            playable: true,
+        };
+        let rect = draw_clipped(f, viewport, x, CARD_W, CARD_H, clip, |buf, at| {
+            render_card(buf, at, card, look, &plain_segments(card), None)
+        });
+        app.hits.push(HitRegion {
+            rect,
+            hit: Hit::LibItem(i),
+        });
     }
 }
 

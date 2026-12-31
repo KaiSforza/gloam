@@ -15,6 +15,7 @@ pub mod library;
 pub mod options;
 pub mod play_text;
 pub mod save;
+pub mod scroll;
 pub mod session;
 pub mod storage;
 pub mod text;

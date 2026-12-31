@@ -110,6 +110,9 @@ pub enum Command {
     ViewerUpgrades,
     /// Scroll the log this many lines back (negative: forward).
     ScrollLog(i32),
+    /// The wheel, this many ticks down (negative: up), over a grid of cards: it scrolls the
+    /// grid by text rows when the Scrolling option is Smooth, and does nothing otherwise.
+    WheelGrid(i32),
     /// Open this tab of the library (its place in `LibTab::ALL`), from the top.
     LibraryTab(usize),
     /// Move the library's cursor this many entries down (negative: up), within the list.

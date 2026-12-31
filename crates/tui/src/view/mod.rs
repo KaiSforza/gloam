@@ -5,6 +5,7 @@ mod ancient;
 mod ancient_look;
 pub use ancient_look::PLANT_MS;
 mod backdrop;
+mod clip;
 mod combat;
 mod controls;
 mod emblem;
@@ -35,7 +36,7 @@ use crate::widgets::{
 use crate::{MIN_HEIGHT, MIN_WIDTH};
 use gloam_core::card::CardRef;
 use gloam_core::run::{Run, RunMode};
-use gloam_middle::options::{CONFIRM_CARDS, SETTINGS};
+use gloam_middle::options::{CONFIRM_CARDS, SCROLLING, SETTINGS};
 use gloam_middle::session::{Mode, Screen};
 use gloam_middle::text::PileKind;
 use gloam_middle::text::enemy_label;
@@ -716,6 +717,10 @@ fn draw_options(f: &mut Frame, area: Rect, app: &mut App) {
         (
             SETTINGS[CONFIRM_CARDS].name,
             format!("◂ {} ▸", app.session.options.value(CONFIRM_CARDS)),
+        ),
+        (
+            SETTINGS[SCROLLING].name,
+            format!("◂ {} ▸", app.session.options.value(SCROLLING)),
         ),
         ("Main menu", String::new()),
         ("Quit game", String::new()),

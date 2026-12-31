@@ -3,10 +3,13 @@
 
 use crate::app::{Hit, HitRegion, LIB_COLS, LIB_ROWS};
 use crate::theme::{self, fg};
+use crate::view::clip::draw_clipped;
 use crate::widgets::{
-    CARD_H, CARD_W, CardLook, draw_card_with_cost, draw_tooltip_box, plain_segments, tooltip_lines,
+    CARD_H, CARD_W, CardLook, draw_card_with_cost, draw_tooltip_box, plain_segments, render_card,
+    tooltip_lines,
 };
 use gloam_core::card::CardRef;
+use gloam_middle::scroll::Scroll;
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Modifier, Style};
@@ -36,7 +39,11 @@ pub fn draw_grid(
     cursor: usize,
     hits: &mut Vec<HitRegion>,
     hit: fn(usize) -> Hit,
+    smooth: Option<&mut Scroll>,
 ) {
+    if let Some(scroll) = smooth {
+        return draw_smooth(f, area, items, cursor, hits, hit, scroll);
+    }
     let first_row = (cursor / LIB_COLS + 1).saturating_sub(LIB_ROWS);
     for slot in 0..LIB_COLS * LIB_ROWS {
         let i = first_row * LIB_COLS + slot;
@@ -65,16 +72,69 @@ pub fn draw_grid(
     }
 }
 
-/// "3 of 12   rows 1-2 of 2", under the grid.
-pub fn draw_status(f: &mut Frame, area: Rect, cursor: usize, len: usize, extra: Line<'static>) {
+/// The grid scrolled by text rows: the cards that have a row in view, cut off at the top and
+/// the bottom of the viewport, each clickable where it shows.
+fn draw_smooth(
+    f: &mut Frame,
+    area: Rect,
+    items: &[Item],
+    cursor: usize,
+    hits: &mut Vec<HitRegion>,
+    hit: fn(usize) -> Hit,
+    scroll: &mut Scroll,
+) {
+    let viewport = Rect::new(area.x, area.y, GRID_W, GRID_H);
+    scroll.report(GRID_H as usize, items.len(), LIB_COLS, CARD_H as usize);
+    if cursor < items.len() {
+        scroll.sync(cursor);
+    }
+    for i in scroll.visible_items(items.len()) {
+        let item = &items[i];
+        let Some(clip) = scroll.clip(scroll.item_top(i), CARD_H as usize) else {
+            continue;
+        };
+        let x = area.x + (i % LIB_COLS) as u16 * STEP;
+        let look = CardLook {
+            selected: i == cursor,
+            playable: !item.dim,
+        };
+        let rect = draw_clipped(f, viewport, x, CARD_W, CARD_H, clip, |buf, at| {
+            render_card(
+                buf,
+                at,
+                item.card,
+                look,
+                &plain_segments(item.card),
+                item.cost,
+            )
+        });
+        hits.push(HitRegion { rect, hit: hit(i) });
+    }
+}
+
+/// "3 of 12   rows 1-2 of 2", under the grid. With smooth scrolling `scroll` says which
+/// rows of cards show, partly or whole.
+pub fn draw_status(
+    f: &mut Frame,
+    area: Rect,
+    cursor: usize,
+    len: usize,
+    extra: Line<'static>,
+    scroll: Option<&Scroll>,
+) {
     let rows = len.div_ceil(LIB_COLS).max(1);
-    let first = (cursor / LIB_COLS + 1).saturating_sub(LIB_ROWS);
+    let mut first = (cursor / LIB_COLS + 1).saturating_sub(LIB_ROWS);
+    let mut last = (first + LIB_ROWS).min(rows);
+    if let Some(s) = scroll {
+        first = s.offset / CARD_H as usize;
+        last = (s.offset + s.view()).div_ceil(CARD_H as usize).min(rows);
+    }
     let mut spans = vec![ratatui::text::Span::styled(
         format!(
             "{} of {len}   rows {}-{} of {rows}   ",
             (cursor + 1).min(len),
             first + 1,
-            (first + LIB_ROWS).min(rows)
+            last
         ),
         fg(theme::DIM),
     )];
