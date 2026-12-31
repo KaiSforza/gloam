@@ -1083,7 +1083,15 @@ impl Combat {
         // copy that foresees the enemies' turn keeps nothing: it can't be asked.)
         self.kept.clear();
         let pin = self.player.statuses.get(Status::Pin);
-        if pin > 0 && !self.hand.is_empty() && self.recorder.is_none() && !self.is_over() {
+        // Nothing to choose when no card would be discarded anyway: Still Water keeps the
+        // whole hand, and retained and Ethereal cards stay or go whatever you pick.
+        let keep_all = self.player.statuses.get(Status::StillWater) > 0;
+        let can_choose = !keep_all
+            && self.hand.iter().any(|c| {
+                let def = self.def_of(c);
+                !def.retain && !def.ethereal
+            });
+        if pin > 0 && can_choose && self.recorder.is_none() {
             self.phase = Phase::Keeping { max: pin as u32 };
             return Ok(());
         }

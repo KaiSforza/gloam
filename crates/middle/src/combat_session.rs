@@ -86,6 +86,9 @@ pub struct CombatSession {
     slot_kinds: Vec<EnemyKind>,
     /// Events not yet handed to the animator.
     events: Vec<Event>,
+    /// Whether the run settles a Debt when this fight is won (not in Quick Play). The
+    /// session sets it; without it the log says nothing of the debt.
+    pub pays_debt: bool,
 }
 
 impl CombatSession {
@@ -104,6 +107,7 @@ impl CombatSession {
             log: vec![format!("{} bars the way.", encounter.name())],
             slot_kinds: Vec::new(),
             events: Vec::new(),
+            pays_debt: true,
         };
         // Names as the fight opened, before anything has happened to them.
         ui.slot_kinds = ui.combat.enemies.iter().map(|e| e.kind).collect();
@@ -153,7 +157,7 @@ impl CombatSession {
             .player
             .statuses
             .get(gloam_core::status::Status::Debt);
-        if owed > 0 && events.contains(&Event::Victory) {
+        if owed > 0 && self.pays_debt && events.contains(&Event::Victory) {
             self.log.push(crate::text::debt_due_line(owed));
         }
         if self.log.len() > LOG_LIMIT {

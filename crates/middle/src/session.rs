@@ -337,6 +337,7 @@ impl Session {
         self.run_started = true;
         self.run = run;
         self.combat = None;
+        self.debt_paid = None;
         self.picking = None;
         self.pick_preview = None;
         self.rewards_open = self.run.rewards.is_some();
@@ -377,6 +378,8 @@ impl Session {
         }
         if self.run.rewards.is_none() {
             self.rewards_open = false;
+            // The spoils are left: their Debt line goes with them.
+            self.debt_paid = None;
         }
         if self.combat.is_some() || self.run.dead || !self.run.offers.is_empty() {
             return top;
@@ -395,7 +398,9 @@ impl Session {
             if let Ok((combat, kind, enc)) = self.run.start_room_combat() {
                 self.checkpoint = Some(before);
                 self.debt_paid = None;
-                self.combat = Some(CombatSession::new(combat, kind, enc));
+                let mut ui = CombatSession::new(combat, kind, enc);
+                ui.pays_debt = self.run.mode != RunMode::Quick;
+                self.combat = Some(ui);
                 top = true;
             }
         }

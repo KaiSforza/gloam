@@ -12,6 +12,7 @@ impl Session {
     pub fn leave_rewards(&mut self) {
         self.rewards_open = false;
         self.reward_cards_open = false;
+        self.debt_paid = None;
         if matches!(self.run.room, Some(Room::QuickShop(_))) {
             self.run.leave_rewards();
         }

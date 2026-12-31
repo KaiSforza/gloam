@@ -184,3 +184,23 @@ fn pin_is_explained_and_its_words_are_plain_ascii() {
     }
     assert!(Status::Pin.explain().is_ascii());
 }
+
+#[test]
+fn leaving_the_spoils_drops_the_debt_line() {
+    use gloam_core::run::DebtPaid;
+    let mut s = fight(&[CardId::Cut], 0);
+    s.debt_paid = Some(DebtPaid {
+        from_reward: 5,
+        from_purse: 0,
+        forgiven: 0,
+    });
+    s.leave_rewards();
+    assert_eq!(s.debt_paid, None, "a later spoils screen must not show it");
+    s.debt_paid = Some(DebtPaid {
+        from_reward: 5,
+        from_purse: 0,
+        forgiven: 0,
+    });
+    s.start_run();
+    assert_eq!(s.debt_paid, None);
+}

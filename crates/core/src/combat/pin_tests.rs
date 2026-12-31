@@ -213,19 +213,26 @@ fn pin_lasts_the_whole_fight_through_every_turn() {
 }
 
 #[test]
-fn still_water_keeps_all_and_pin_still_marks_what_was_chosen() {
+fn still_water_keeps_all_so_pin_does_not_ask() {
     let mut c = fight(&[CardId::Cut, CardId::Cut, CardId::FleetingCut], 1);
     c.player.statuses.add(Status::StillWater, 1);
     c.apply(Action::EndTurn).unwrap();
-    keep(&mut c, 1).unwrap();
-    c.apply(Action::KeepDone).unwrap();
+    assert_eq!(c.phase, Phase::PlayerTurn, "nothing to choose");
+    assert_eq!(c.turn, 2);
     assert!(
         in_hand(&c, uid(0)) && in_hand(&c, uid(1)),
         "Still Water keeps the hand"
     );
     assert!(c.exhaust.iter().any(|x| x.uid == uid(2)), "ethereal goes");
     assert!(c.discard.is_empty());
-    assert_eq!(c.kept, vec![uid(1)], "only the chosen card is marked");
+    assert!(c.kept.is_empty());
+}
+
+#[test]
+fn pin_still_asks_when_one_card_would_be_discarded() {
+    let mut c = fight(&[CardId::FleetingCut, CardId::Cut], 1);
+    c.apply(Action::EndTurn).unwrap();
+    assert_eq!(c.phase, Phase::Keeping { max: 1 });
 }
 
 #[test]

@@ -77,6 +77,14 @@ Tab or `1`-`9` switch tabs, arrows move, the wheel scrolls the list, Esc or righ
 goes back. The cards are five across. On Encounters and How to play, PgUp and PgDn scroll
 the long text beside the list; picking another entry starts it at the top.
 
+On the Enemies tab the picture is alive: it shows the enemy at rest (`idle`) first, and `a`
+plays the next of that enemy's animations (attack, hurt, death and so on), wrapping back to
+`idle` after the last. The name sits under the picture with an `(a: next)` hint. A looping
+animation repeats; the others play once, hold their last step for a moment and start over.
+Picking another enemy, another tab or a filter that puts a different enemy under the
+cursor goes back to `idle`. With animations off in Settings the picture stays at rest. A
+frame is clipped to the picture box, so a wide frame or a lunge never covers the text.
+
 Cards, Relics, Enemies, Encounters, Incense and Effects have a filter column on the left.
 Every item in it is a box with three states: off (it does nothing), in (keep only things with it;
 several ins mean any of them) and out (drop things with it). Click a box, or press space
@@ -252,7 +260,7 @@ the same dialog with only Menu and No.
   the fight lasts. When you win, it is paid first from the gold the fight gives, then from
   your purse (never below 0 gold); what is left is forgiven. It never costs HP, is not
   paid if you lose, and does not carry into another fight. The spoils screen says what
-  was paid. Cards and relics give it with Borrow (Energy now, Debt later) and Owe.
+  was paid. Nothing gives Debt yet.
 - Cards that hit every enemy say "to ALL enemies".
 - **Game words are highlighted** in card text, and the selected card pops up an
   explanation of each one (Weak, Poison, Exhaust, ...) and of its upgrade. The popup

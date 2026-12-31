@@ -564,3 +564,19 @@ fn a_won_fight_without_debt_logs_nothing_of_it() {
     assert!(u.is_over());
     assert!(!u.log.iter().any(|l| l.contains("debt")), "{:?}", u.log);
 }
+
+#[test]
+fn a_won_quick_play_fight_does_not_log_a_debt_that_is_not_paid() {
+    use gloam_core::status::Status;
+    let mut u = ui(&[EnemyKind::MireLeech]);
+    u.pays_debt = false;
+    u.combat.player.statuses.add(Status::Debt, 9);
+    u.combat.enemies[0].hp = 1;
+    set_hand(&mut u, &[CardId::Cut]);
+    u.run(Action::PlayCard {
+        hand_index: 0,
+        target: Some(0),
+    });
+    assert!(u.is_over());
+    assert!(!u.log.iter().any(|l| l.contains("debt")), "{:?}", u.log);
+}
