@@ -77,6 +77,12 @@ The main menu lists the best five. A win is kept however you leave the victory s
 If the database can't be opened, the game says so on starting and again on leaving, and
 carries on without saving.
 
+An older database is upgraded in one step (all of it or none). A database from a newer
+Gloam, or a file that is not a database, is never changed. At a terminal the game asks
+first: `c` plays on without saving (the default, also used when there is no terminal);
+`n` renames the file to `gloam.db.bak-<unix seconds>` (an existing backup is never
+overwritten) and starts a new database.
+
 Look at it with any SQLite tool, for example `sqlite3 gloam.db`:
 
 | Table         | One row per            | Holds                               |

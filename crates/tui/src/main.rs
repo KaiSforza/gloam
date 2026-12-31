@@ -1,13 +1,13 @@
 use gloam_core::seed::Seed;
 use gloam_middle::storage::{Effect, Kept, run_effects_kept};
-use gloam_store::{self as store, Store};
+use gloam_store::{self as store, Store, StoreError};
 use gloam_tui::anim::AnimSpeed;
 use gloam_tui::app::App;
 use gloam_tui::view;
 use ratatui::crossterm::event::{self, DisableMouseCapture, EnableMouseCapture};
 use ratatui::crossterm::execute;
-use std::io;
-use std::path::PathBuf;
+use std::io::{self, BufRead, IsTerminal, Write};
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
@@ -116,6 +116,88 @@ fn run(
     Ok(())
 }
 
+/// What to do about a database that is newer than this build or unreadable.
+#[derive(Debug, PartialEq, Eq)]
+enum Choice {
+    /// Play without saving; the file is not touched.
+    Continue,
+    /// Put the old file aside as a backup and start a new database.
+    NewDatabase,
+}
+
+/// Say what is wrong with the database and ask what to do, on plain terminal
+/// lines (before the TUI starts). Anything but `n` is `Continue`, as is no
+/// input at all, or not being `interactive` (no prompt is printed then).
+fn resolve_store_open(
+    path: &Path,
+    error: &StoreError,
+    input: &mut impl BufRead,
+    out: &mut impl Write,
+    interactive: bool,
+) -> Choice {
+    if !interactive {
+        return Choice::Continue;
+    }
+    let _ = writeln!(out, "{}: {error}.", path.display());
+    let _ = writeln!(
+        out,
+        "  [c] continue without saving (the file is left as it is)\n  \
+         [n] start a new database (the old file is kept as {}.bak-<time>)",
+        path.file_name().unwrap_or_default().to_string_lossy()
+    );
+    let _ = write!(out, "Choose [c/n]: ");
+    let _ = out.flush();
+    let mut line = String::new();
+    match input.read_line(&mut line) {
+        Ok(n) if n > 0 && line.trim().eq_ignore_ascii_case("n") => Choice::NewDatabase,
+        _ => Choice::Continue,
+    }
+}
+
+/// A store that would not open: a warning, or for a newer or unreadable file,
+/// a question first. Returns the store (if any) and the warning to show.
+fn open_failed(path: &Path, error: StoreError) -> (Option<Store>, Option<String>) {
+    let asked = matches!(error, StoreError::Newer { .. } | StoreError::Broken(_));
+    let interactive = io::stdin().is_terminal() && io::stderr().is_terminal();
+    let choice = if asked {
+        resolve_store_open(
+            path,
+            &error,
+            &mut io::stdin().lock(),
+            &mut io::stderr(),
+            interactive,
+        )
+    } else {
+        Choice::Continue
+    };
+    if choice == Choice::NewDatabase {
+        match Store::open_replacing(path) {
+            Ok((s, backup)) => {
+                if let Some(b) = backup {
+                    eprintln!("The old database is kept as {}.", b.display());
+                }
+                return (Some(s), None);
+            }
+            Err(e) => {
+                return (
+                    None,
+                    Some(format!(
+                        "can't start a new database at {}: {e}. Nothing will be saved.",
+                        path.display()
+                    )),
+                );
+            }
+        }
+    }
+    (
+        None,
+        Some(format!(
+            "can't open {}: {error}. Nothing will be saved.",
+            path.display()
+        )),
+    )
+}
+
 fn main() -> ExitCode {
     let args = match parse_args() {
         Ok(s) => s,
@@ -130,13 +212,7 @@ fn main() -> ExitCode {
     let (store, warning) = match store::db_path(args.db, |k| std::env::var_os(k)) {
         Ok(path) => match Store::open(&path) {
             Ok(s) => (Some(s), None),
-            Err(e) => (
-                None,
-                Some(format!(
-                    "can't open {}: {e}. Nothing will be saved.",
-                    path.display()
-                )),
-            ),
+            Err(e) => open_failed(&path, e),
         },
         Err(e) => (None, Some(format!("{e}. Nothing will be saved."))),
     };
@@ -181,5 +257,49 @@ fn main() -> ExitCode {
             eprintln!("error: {e}");
             ExitCode::FAILURE
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ask(answer: &str, interactive: bool) -> (Choice, String) {
+        let err = StoreError::Newer {
+            found: 99,
+            supported: 4,
+        };
+        let mut out = Vec::new();
+        let choice = resolve_store_open(
+            Path::new("/x/gloam.db"),
+            &err,
+            &mut answer.as_bytes(),
+            &mut out,
+            interactive,
+        );
+        (choice, String::from_utf8(out).unwrap())
+    }
+
+    #[test]
+    fn n_starts_a_new_database_and_says_what_is_wrong() {
+        let (choice, shown) = ask("n\n", true);
+        assert_eq!(choice, Choice::NewDatabase);
+        assert!(shown.contains("v99; this build knows v4"), "{shown}");
+        assert!(shown.contains("[c]") && shown.contains("[n]"), "{shown}");
+        assert_eq!(ask("  N \n", true).0, Choice::NewDatabase);
+    }
+
+    #[test]
+    fn c_anything_else_and_no_input_continue_without_saving() {
+        for answer in ["c\n", "\n", "yes\n", "nn\n", "x", ""] {
+            assert_eq!(ask(answer, true).0, Choice::Continue, "{answer:?}");
+        }
+    }
+
+    #[test]
+    fn a_non_interactive_start_does_not_ask() {
+        let (choice, shown) = ask("n\n", false);
+        assert_eq!(choice, Choice::Continue);
+        assert!(shown.is_empty());
     }
 }

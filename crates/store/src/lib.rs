@@ -3,13 +3,16 @@
 //! One row per run in `runs`, with the score breakdown, the final deck and
 //! relics, and the room-by-room history in tables of their own, so any of it
 //! can be queried later (`sqlite3 gloam.db`). Opening an old file upgrades it
-//! in place.
+//! in place, in one transaction. A file from a newer Gloam is refused and left
+//! alone ([`StoreError::Newer`]), as is one that is not a database
+//! ([`StoreError::Broken`]); [`Store::open_replacing`] puts such a file aside
+//! as a backup and starts a new one.
 //!
 //! The run in progress, if any, is kept too: a single row in `saved_run`.
 
 use gloam_core::run::RunMode;
 use gloam_core::score::{RunRecord, ScoreEntry};
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, TransactionBehavior, params};
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -54,6 +57,16 @@ CREATE TABLE IF NOT EXISTS run_log (
 
 fn json<T: serde::Serialize>(v: &T) -> rusqlite::Result<String> {
     serde_json::to_string(v).map_err(|e| rusqlite::Error::ToSqlConversionFailure(Box::new(e)))
+}
+
+/// The saved run in `state`, if this version can read it. The version is read first, so a
+/// save from another layout is told apart from a damaged one without trying to understand it.
+fn decode_saved_run(state: &str) -> Option<SavedRun> {
+    let value = serde_json::from_str::<serde_json::Value>(state).ok()?;
+    if value.get("version").and_then(|v| v.as_u64()) != Some(SAVE_VERSION as u64) {
+        return None;
+    }
+    serde_json::from_value(value).ok()
 }
 
 fn mode_text(mode: RunMode) -> &'static str {
@@ -128,6 +141,55 @@ pub struct Store {
     db: Connection,
 }
 
+/// Why a database could not be opened.
+#[derive(Debug)]
+pub enum StoreError {
+    /// Written by a newer Gloam. It is left exactly as it was.
+    Newer { found: i32, supported: i32 },
+    /// Not a SQLite database, or a damaged one.
+    Broken(String),
+    /// Anything else: a locked file, a full or read-only disk, ...
+    Sql(rusqlite::Error),
+    /// The old file could not be put aside.
+    Io(std::io::Error),
+}
+
+impl std::fmt::Display for StoreError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            StoreError::Newer { found, supported } => write!(
+                f,
+                "the database is from a newer Gloam (v{found}; this build knows v{supported})"
+            ),
+            StoreError::Broken(why) => write!(f, "the database is unreadable ({why})"),
+            StoreError::Sql(e) => e.fmt(f),
+            StoreError::Io(e) => e.fmt(f),
+        }
+    }
+}
+
+impl std::error::Error for StoreError {}
+
+impl From<rusqlite::Error> for StoreError {
+    fn from(e: rusqlite::Error) -> StoreError {
+        use rusqlite::ErrorCode::{DatabaseCorrupt, NotADatabase};
+        match &e {
+            rusqlite::Error::SqliteFailure(f, _)
+                if matches!(f.code, NotADatabase | DatabaseCorrupt) =>
+            {
+                StoreError::Broken(e.to_string())
+            }
+            _ => StoreError::Sql(e),
+        }
+    }
+}
+
+impl From<std::io::Error> for StoreError {
+    fn from(e: std::io::Error) -> StoreError {
+        StoreError::Io(e)
+    }
+}
+
 /// The database's file name.
 pub const DB_FILE: &str = "gloam.db";
 
@@ -161,7 +223,7 @@ pub fn db_path(
 
 impl Store {
     /// Open (or create) the database at `path`, making its directory if needed.
-    pub fn open(path: impl AsRef<Path>) -> rusqlite::Result<Store> {
+    pub fn open(path: impl AsRef<Path>) -> Result<Store, StoreError> {
         let path = path.as_ref();
         if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
             // If this fails, opening the file reports why.
@@ -170,26 +232,85 @@ impl Store {
         Store::init(Connection::open(path)?)
     }
 
-    pub fn open_in_memory() -> rusqlite::Result<Store> {
+    pub fn open_in_memory() -> Result<Store, StoreError> {
         Store::init(Connection::open_in_memory()?)
     }
 
-    fn init(db: Connection) -> rusqlite::Result<Store> {
+    /// Put the old file aside as `<name>.bak-<unix seconds>` (a number is added
+    /// if that name is taken: a backup is never overwritten) and open a new
+    /// database in its place. Returns the backup's path, if there was a file.
+    pub fn open_replacing(path: impl AsRef<Path>) -> Result<(Store, Option<PathBuf>), StoreError> {
+        let path = path.as_ref();
+        let mut backup = None;
+        if path.exists() {
+            let secs = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map_or(0, |d| d.as_secs());
+            let name = path.file_name().unwrap_or_default().to_string_lossy();
+            let target = (0u32..)
+                .map(|n| match n {
+                    0 => path.with_file_name(format!("{name}.bak-{secs}")),
+                    n => path.with_file_name(format!("{name}.bak-{secs}-{n}")),
+                })
+                .find(|p| std::fs::symlink_metadata(p).is_err())
+                .expect("an unused name");
+            std::fs::rename(path, &target)?;
+            // Leftovers of the old file must not be applied to the new one.
+            for suffix in ["-journal", "-wal", "-shm"] {
+                let mut side = path.as_os_str().to_owned();
+                side.push(suffix);
+                if Path::new(&side).exists() {
+                    let mut to = target.as_os_str().to_owned();
+                    to.push(suffix);
+                    std::fs::rename(&side, to)?;
+                }
+            }
+            backup = Some(target);
+        }
+        Ok((Store::open(path)?, backup))
+    }
+
+    /// Bring the database to `VERSION`: every step and the version write in one
+    /// transaction, so an interrupted upgrade leaves the old file as it was.
+    /// A database from a newer build is refused and not written to.
+    fn init(mut db: Connection) -> Result<Store, StoreError> {
+        // Not changeable inside a transaction.
         db.pragma_update(None, "foreign_keys", true)?;
-        let version: i32 = db.pragma_query_value(None, "user_version", |r| r.get(0))?;
-        if version < 1 {
-            db.execute_batch(SCHEMA)?;
+        let read = |db: &Connection| -> rusqlite::Result<i32> {
+            db.pragma_query_value(None, "user_version", |r| r.get(0))
+        };
+        let newer = |found: i32| StoreError::Newer {
+            found,
+            supported: VERSION,
+        };
+        let seen = read(&db)?;
+        if seen > VERSION {
+            return Err(newer(seen));
         }
-        if version < 2 {
-            db.execute_batch(SAVED_SCHEMA)?;
+        if seen < VERSION {
+            let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+            // Another copy may have upgraded the file since the first look.
+            let version = read(&tx)?;
+            if version > VERSION {
+                return Err(newer(version));
+            }
+            if version < 1 {
+                tx.execute_batch(SCHEMA)?;
+            }
+            if version < 2 {
+                tx.execute_batch(SAVED_SCHEMA)?;
+            }
+            if version < 3 {
+                tx.execute_batch(MODE_SCHEMA)?;
+            }
+            if version < 4 {
+                tx.execute_batch(LOG_SCHEMA)?;
+            }
+            if version < VERSION {
+                tx.pragma_update(None, "user_version", VERSION)?;
+            }
+            tx.commit()?;
         }
-        if version < 3 {
-            db.execute_batch(MODE_SCHEMA)?;
-        }
-        if version < 4 {
-            db.execute_batch(LOG_SCHEMA)?;
-        }
-        db.pragma_update(None, "user_version", VERSION)?;
         Ok(Store { db })
     }
 
@@ -293,6 +414,7 @@ impl Store {
             .map_or(0, |d| d.as_secs() as i64);
         let state = serde_json::to_string(saved)
             .map_err(|e| rusqlite::Error::ToSqlConversionFailure(Box::new(e)))?;
+        self.back_up_unreadable_run()?;
         self.db.execute(
             "INSERT OR REPLACE INTO saved_run (id, saved_at, state) VALUES (1, ?1, ?2)",
             params![now, state],
@@ -310,21 +432,45 @@ impl Store {
                 rusqlite::Error::QueryReturnedNoRows => Ok(None),
                 e => Err(e),
             })?;
-        // The version is read first, so a save from another layout is told
-        // apart from a damaged one without trying to understand it.
-        let Some(value) = state.and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok())
-        else {
-            return Ok(None);
-        };
-        if value.get("version").and_then(|v| v.as_u64()) != Some(SAVE_VERSION as u64) {
-            return Ok(None);
-        }
-        Ok(serde_json::from_value(value).ok())
+        Ok(state.and_then(|s| decode_saved_run(&s)))
     }
 
     /// Forget the run in progress (it ended or was abandoned).
     pub fn clear_run(&mut self) -> rusqlite::Result<()> {
+        self.back_up_unreadable_run()?;
         self.db.execute("DELETE FROM saved_run", [])?;
+        Ok(())
+    }
+
+    /// Before the saved run is replaced or deleted: if it is there and this version cannot
+    /// read it (damaged, or another save version), keep its text in `saved_run_backup`,
+    /// which is made now, not by a migration. Only the first such text is kept (the table
+    /// has one row, and an old one is not replaced). A failure to keep it is ignored; a
+    /// failure to look is not (nothing is written over what could not be looked at).
+    fn back_up_unreadable_run(&mut self) -> rusqlite::Result<()> {
+        let state: Option<String> = self
+            .db
+            .query_row("SELECT state FROM saved_run WHERE id = 1", [], |r| r.get(0))
+            .map(Some)
+            .or_else(|e| match e {
+                rusqlite::Error::QueryReturnedNoRows => Ok(None),
+                e => Err(e),
+            })?;
+        if state.is_none_or(|s| decode_saved_run(&s).is_some()) {
+            return Ok(());
+        }
+        let _ = self.db.execute_batch(
+            "CREATE TABLE IF NOT EXISTS saved_run_backup (
+                 id       INTEGER PRIMARY KEY CHECK (id = 1),
+                 saved_at INTEGER NOT NULL,
+                 state    TEXT    NOT NULL
+             )",
+        );
+        let _ = self.db.execute(
+            "INSERT OR IGNORE INTO saved_run_backup (id, saved_at, state)
+             SELECT 1, saved_at, state FROM saved_run WHERE id = 1",
+            [],
+        );
         Ok(())
     }
 

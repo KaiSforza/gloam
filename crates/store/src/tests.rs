@@ -148,6 +148,60 @@ fn a_saved_run_this_version_cannot_read_is_ignored() {
 }
 
 #[test]
+fn a_saved_run_this_version_cannot_read_is_kept_aside_before_it_goes() {
+    let backup = |store: &Store| -> Vec<String> {
+        let mut stmt = store
+            .conn()
+            .prepare("SELECT state FROM saved_run_backup")
+            .unwrap();
+        stmt.query_map([], |r| r.get(0))
+            .unwrap()
+            .map(Result::unwrap)
+            .collect()
+    };
+    let put = |store: &Store, text: &str| {
+        store
+            .conn()
+            .execute(
+                "INSERT OR REPLACE INTO saved_run (id, saved_at, state) VALUES (1, 0, ?1)",
+                [text],
+            )
+            .unwrap();
+    };
+    // Replaced by a save.
+    let mut store = Store::open_in_memory().unwrap();
+    put(&store, "{\"old\":1}");
+    store.save_run(&SavedRun::new(a_run(), 1)).unwrap();
+    assert_eq!(backup(&store), ["{\"old\":1}"]);
+    assert!(store.load_run().unwrap().is_some());
+    // Saving again, and a later unreadable text, keep the first copy.
+    store.save_run(&SavedRun::new(a_run(), 2)).unwrap();
+    put(&store, "{\"newer\":2}");
+    store.save_run(&SavedRun::new(a_run(), 3)).unwrap();
+    assert_eq!(backup(&store), ["{\"old\":1}"]);
+    // Deleted by a clear.
+    let mut store = Store::open_in_memory().unwrap();
+    put(&store, "damaged");
+    store.clear_run().unwrap();
+    assert_eq!(backup(&store), ["damaged"]);
+    assert!(store.load_run().unwrap().is_none());
+    // A save that reads leaves no copy (the table is not even made).
+    let mut store = Store::open_in_memory().unwrap();
+    store.save_run(&SavedRun::new(a_run(), 1)).unwrap();
+    store.save_run(&SavedRun::new(a_run(), 2)).unwrap();
+    store.clear_run().unwrap();
+    let tables: i64 = store
+        .conn()
+        .query_row(
+            "SELECT COUNT(*) FROM sqlite_master WHERE name = 'saved_run_backup'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(tables, 0);
+}
+
+#[test]
 fn a_file_keeps_its_runs_between_openings() {
     let dir = std::env::temp_dir().join(format!("gloam-store-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
@@ -429,4 +483,188 @@ fn a_log_is_stored_packed_and_an_old_json_row_still_reads() {
         )
         .unwrap();
     assert!(store.run_log(id).unwrap().is_none());
+}
+
+fn scratch(tag: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("gloam-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+fn version_of(path: &Path) -> i32 {
+    Connection::open(path)
+        .unwrap()
+        .pragma_query_value(None, "user_version", |r| r.get(0))
+        .unwrap()
+}
+
+fn tables_of(path: &Path) -> Vec<String> {
+    let db = Connection::open(path).unwrap();
+    let mut stmt = db
+        .prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
+        .unwrap();
+    stmt.query_map([], |r| r.get(0))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect()
+}
+
+#[test]
+fn a_newer_database_is_refused_and_left_alone() {
+    let dir = scratch("newer");
+    let path = dir.join("n.db");
+    {
+        let db = Connection::open(&path).unwrap();
+        db.execute_batch(SCHEMA).unwrap();
+        db.execute_batch(SAVED_SCHEMA).unwrap();
+        db.pragma_update(None, "user_version", 99).unwrap();
+    }
+    let before = std::fs::read(&path).unwrap();
+    let tables = tables_of(&path);
+    match Store::open(&path) {
+        Err(StoreError::Newer { found, supported }) => {
+            assert_eq!((found, supported), (99, VERSION))
+        }
+        other => panic!("expected Newer, got {:?}", other.map(|_| ())),
+    }
+    assert_eq!(version_of(&path), 99);
+    assert_eq!(tables_of(&path), tables);
+    assert_eq!(std::fs::read(&path).unwrap(), before);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_version_3_database_opens_twice() {
+    let dir = scratch("v3twice");
+    let path = dir.join("v3.db");
+    {
+        let old = Connection::open(&path).unwrap();
+        old.execute_batch(SCHEMA).unwrap();
+        old.execute_batch(SAVED_SCHEMA).unwrap();
+        old.execute_batch(MODE_SCHEMA).unwrap();
+        old.execute_batch(
+            "INSERT INTO runs (finished_at, seed, won, endless, score, secs, act, rooms,
+                               enemies, elites, bosses, hp, max_hp, gold, mode)
+             VALUES (1, 'K7QM-X2PA', 1, 0, 50, 60, 1, 5, 2, 0, 0, 10, 60, 7, 'quick');",
+        )
+        .unwrap();
+        old.pragma_update(None, "user_version", 3).unwrap();
+    }
+    drop(Store::open(&path).unwrap());
+    assert_eq!(version_of(&path), VERSION);
+    let store = Store::open(&path).unwrap();
+    assert_eq!(store.count().unwrap(), 1);
+    assert_eq!(version_of(&path), VERSION);
+    drop(store);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_failed_migration_rolls_back_all_of_it() {
+    let dir = scratch("rollback");
+    let path = dir.join("half.db");
+    {
+        // Version 1, but the mode column is already there: the step to
+        // version 3 fails, after the step to version 2 has made `saved_run`.
+        let old = Connection::open(&path).unwrap();
+        old.execute_batch(SCHEMA).unwrap();
+        old.execute_batch(MODE_SCHEMA).unwrap();
+        old.pragma_update(None, "user_version", 1).unwrap();
+    }
+    assert!(Store::open(&path).is_err());
+    assert_eq!(version_of(&path), 1);
+    let tables = tables_of(&path);
+    assert!(!tables.contains(&"saved_run".to_string()), "{tables:?}");
+    assert!(!tables.contains(&"run_log".to_string()), "{tables:?}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn user_version_is_rolled_back_with_the_transaction() {
+    let dir = scratch("uvtx");
+    let path = dir.join("v.db");
+    let mut db = Connection::open(&path).unwrap();
+    {
+        let tx = db.transaction().unwrap();
+        tx.pragma_update(None, "user_version", 7).unwrap();
+        let inside: i32 = tx
+            .pragma_query_value(None, "user_version", |r| r.get(0))
+            .unwrap();
+        assert_eq!(inside, 7);
+    }
+    let after: i32 = db
+        .pragma_query_value(None, "user_version", |r| r.get(0))
+        .unwrap();
+    assert_eq!(after, 0);
+    drop(db);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_file_that_is_not_a_database_is_an_error_and_untouched() {
+    let dir = scratch("notdb");
+    let path = dir.join("junk.db");
+    let junk = b"this is not a database, it is a note to self. ".repeat(20);
+    std::fs::write(&path, &junk).unwrap();
+    match Store::open(&path) {
+        Err(StoreError::Broken(_)) => {}
+        other => panic!("expected Broken, got {:?}", other.map(|_| ())),
+    }
+    assert_eq!(std::fs::read(&path).unwrap(), junk);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_fresh_file_is_made_at_the_current_version() {
+    let dir = scratch("fresh");
+    let path = dir.join("f.db");
+    drop(Store::open(&path).unwrap());
+    assert_eq!(version_of(&path), VERSION);
+    let tables = tables_of(&path);
+    for t in ["runs", "saved_run", "run_log", "history"] {
+        assert!(tables.contains(&t.to_string()), "{t} in {tables:?}");
+    }
+    // Opened again at the current version, nothing changes.
+    drop(Store::open(&path).unwrap());
+    assert_eq!(version_of(&path), VERSION);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn replacing_a_database_keeps_the_old_bytes_and_never_overwrites_a_backup() {
+    let dir = scratch("replace");
+    let path = dir.join("gloam.db");
+    {
+        let db = Connection::open(&path).unwrap();
+        db.execute_batch(SCHEMA).unwrap();
+        db.pragma_update(None, "user_version", 99).unwrap();
+    }
+    let old = std::fs::read(&path).unwrap();
+    let (store, backup) = Store::open_replacing(&path).unwrap();
+    let backup = backup.expect("a backup");
+    assert_eq!(store.count().unwrap(), 0);
+    drop(store);
+    assert_eq!(version_of(&path), VERSION);
+    assert_eq!(std::fs::read(&backup).unwrap(), old);
+    assert!(
+        backup
+            .file_name()
+            .unwrap()
+            .to_string_lossy()
+            .starts_with("gloam.db.bak-")
+    );
+    // A second time: the first backup stays as it was, the new one is another file.
+    let first = std::fs::read(&backup).unwrap();
+    let (store, again) = Store::open_replacing(&path).unwrap();
+    drop(store);
+    let again = again.expect("a second backup");
+    assert_ne!(again, backup);
+    assert_eq!(std::fs::read(&backup).unwrap(), first);
+    assert_eq!(version_of(&again), VERSION);
+    // No file, no backup.
+    let (store, none) = Store::open_replacing(dir.join("new.db")).unwrap();
+    drop(store);
+    assert!(none.is_none());
+    let _ = std::fs::remove_dir_all(&dir);
 }
