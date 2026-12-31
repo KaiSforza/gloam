@@ -100,7 +100,10 @@ fn entering_the_quick_shop_node_rolls_it_from_the_run_seed() {
     assert_eq!(r.enter_node(2), Ok(crate::map::NodeKind::Shop));
     let want = QuickShop::roll(
         &r,
-        &mut r.seed.stream_n(Stream::Shop, 1000 + r.act * 1000 + 2),
+        &mut r.seed.stream_n(
+            Stream::Shop,
+            crate::seed::keys::QUICK_SHOP + r.act * crate::seed::keys::ACT_STRIDE + 2,
+        ),
     );
     assert_eq!(shop(&r), &want);
 }

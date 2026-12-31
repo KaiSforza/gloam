@@ -108,3 +108,117 @@ fn golden_values() {
 }
 
 const GOLDEN_MAP: [u32; 5] = [479, 207, 774, 232, 513];
+
+/// One span of indexes a `stream_n` call can reach (see `keys`). `quick` is `Some(true)`
+/// for Quick Play only and `Some(false)` for normal runs only.
+struct Span {
+    stream: Stream,
+    name: &'static str,
+    lo: u32,
+    hi: u32,
+    quick: Option<bool>,
+}
+
+fn span(stream: Stream, name: &'static str, lo: u32, hi: u32, quick: Option<bool>) -> Span {
+    Span {
+        stream,
+        name,
+        lo,
+        hi,
+        quick,
+    }
+}
+
+#[test]
+fn no_two_key_spans_overlap_within_a_stream() {
+    use keys::*;
+    // Acts 1..=3, a node id below ACT_STRIDE, and the other counters as in `keys`.
+    let acts = crate::ancient::Ancient::ALL.len() as u32;
+    let per_act =
+        |base: u32, stride: u32, below: u32| (base + stride, base + acts * stride + below - 1);
+    let (t_lo, t_hi) = per_act(TREASURE, ACT_STRIDE, ACT_STRIDE);
+    let (s_lo, s_hi) = per_act(0, ACT_STRIDE, ACT_STRIDE);
+    let (q_lo, q_hi) = per_act(QUICK_SHOP, ACT_STRIDE, ACT_STRIDE);
+    let (er_lo, er_hi) = per_act(EVENT_ROLL, ACT_STRIDE, ACT_STRIDE);
+    let (eo_lo, eo_hi) = per_act(EVENT_OPTION, EVENT_ACT_STRIDE, 100);
+    let spans = [
+        span(Stream::Rewards, "bare fight", 0, 9_999, None),
+        span(Stream::Rewards, "TREASURE", t_lo, t_hi, None),
+        span(
+            Stream::Rewards,
+            "EXTRA_CARD_CHOICE",
+            EXTRA_CARD_CHOICE,
+            EXTRA_CARD_CHOICE + 9_999,
+            None,
+        ),
+        span(
+            Stream::Rewards,
+            "QUICK_POOL",
+            QUICK_POOL,
+            QUICK_POOL,
+            Some(true),
+        ),
+        span(
+            Stream::Rewards,
+            "GRAY_CHOICE",
+            GRAY_CHOICE,
+            GRAY_CHOICE + 9_999,
+            None,
+        ),
+        span(
+            Stream::Rewards,
+            "UPGRADE_RANDOM",
+            UPGRADE_RANDOM,
+            UPGRADE_RANDOM + 9_999,
+            None,
+        ),
+        span(Stream::Shop, "shop", s_lo, s_hi, Some(false)),
+        span(Stream::Shop, "QUICK_SHOP", q_lo, q_hi, Some(true)),
+        span(Stream::Events, "bare act", 1, acts, None),
+        span(
+            Stream::Events,
+            "EVENT_CARD_CHOICE",
+            EVENT_CARD_CHOICE + 1,
+            EVENT_CARD_CHOICE + acts,
+            None,
+        ),
+        span(Stream::Events, "EVENT_ROLL", er_lo, er_hi, None),
+        span(Stream::Events, "EVENT_OPTION", eo_lo, eo_hi, None),
+        span(Stream::Encounters, "bare fight", 0, 9_999, None),
+        span(
+            Stream::Encounters,
+            "ROOM_FIGHT",
+            ROOM_FIGHT,
+            ROOM_FIGHT + 9_999,
+            None,
+        ),
+        span(
+            Stream::Encounters,
+            "ACT_BOSS",
+            ACT_BOSS + 1,
+            ACT_BOSS + acts,
+            None,
+        ),
+        span(Stream::Map, "bare act", 1, acts, None),
+    ];
+    for (i, a) in spans.iter().enumerate() {
+        assert!(a.lo <= a.hi, "{} is empty", a.name);
+        for b in &spans[i + 1..] {
+            let modes_apart = matches!((a.quick, b.quick), (Some(x), Some(y)) if x != y);
+            if a.stream != b.stream || modes_apart {
+                continue;
+            }
+            assert!(
+                a.hi < b.lo || b.hi < a.lo,
+                "{} ({}..={}) overlaps {} ({}..={}) in {:?}",
+                a.name,
+                a.lo,
+                a.hi,
+                b.name,
+                b.lo,
+                b.hi,
+                a.stream
+            );
+        }
+    }
+}

@@ -99,7 +99,9 @@ fn quick_fights_use_the_acts_pools() {
             );
         }
         let enc = fight_at(&mut r, 7);
-        let mut rng = r.seed.stream_n(Stream::Encounters, 90_000 + act);
+        let mut rng = r
+            .seed
+            .stream_n(Stream::Encounters, crate::seed::keys::ACT_BOSS + act);
         assert_eq!(enc, EncounterId::roll_boss(ancient, &mut rng));
         assert_eq!(r.act_boss(), enc);
         r.act_complete = true;

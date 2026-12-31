@@ -27,7 +27,7 @@ use crate::rewards::{
 use crate::score::{
     BOSSES_TO_WIN, CLOSE_SHAVE_PERCENT, RunRecord, RunStats, SWIFT_TURNS, ScoreEntry, score_for,
 };
-use crate::seed::{Seed, Stream};
+use crate::seed::{Seed, Stream, keys};
 use crate::shop::{Shop, ShopItem};
 use crate::status::Status;
 
@@ -273,7 +273,7 @@ impl Run {
         };
         run.begin_act();
         if mode == RunMode::Quick {
-            let mut rng = seed.stream_n(Stream::Rewards, 50_000);
+            let mut rng = seed.stream_n(Stream::Rewards, keys::QUICK_POOL);
             run.quick_pool = roll_pool(character, &mut rng);
         }
         run
@@ -533,9 +533,10 @@ impl Run {
         self.log(HistoryEntry::new(HistoryKind::Room, kind.name()));
         if kind == NodeKind::Treasure {
             // A chest has no room to stand in: what is in it is simply there to claim.
-            let mut rng = self
-                .seed
-                .stream_n(Stream::Rewards, 20_000 + self.act * 1000 + id as u32);
+            let mut rng = self.seed.stream_n(
+                Stream::Rewards,
+                keys::TREASURE + self.act * keys::ACT_STRIDE + id as u32,
+            );
             self.rewards = Some(
                 match roll_treasure_relic(self.character, &self.relics, &mut rng) {
                     Some(relic) => Rewards {
@@ -568,15 +569,16 @@ impl Run {
             NodeKind::Rest => Room::Rest,
             NodeKind::Shop if self.mode == RunMode::Quick => {
                 // Each act has its own offers: the route's node ids repeat every act.
-                let mut rng = self
-                    .seed
-                    .stream_n(Stream::Shop, 1000 + self.act * 1000 + id as u32);
+                let mut rng = self.seed.stream_n(
+                    Stream::Shop,
+                    keys::QUICK_SHOP + self.act * keys::ACT_STRIDE + id as u32,
+                );
                 Room::QuickShop(QuickShop::roll(self, &mut rng))
             }
             NodeKind::Shop => {
                 let mut rng = self
                     .seed
-                    .stream_n(Stream::Shop, self.act * 1000 + id as u32);
+                    .stream_n(Stream::Shop, self.act * keys::ACT_STRIDE + id as u32);
                 let lamp = self.relics.contains(&RelicId::HagglersLamp);
                 let (gray_slots, gray_discount) = if lamp {
                     (
@@ -596,9 +598,10 @@ impl Run {
                 ))
             }
             NodeKind::Event => {
-                let mut rng = self
-                    .seed
-                    .stream_n(Stream::Events, 10_000 + self.act * 1000 + id as u32);
+                let mut rng = self.seed.stream_n(
+                    Stream::Events,
+                    keys::EVENT_ROLL + self.act * keys::ACT_STRIDE + id as u32,
+                );
                 let event = EventId::roll(&self.events_seen, &mut rng);
                 self.events_seen.push(event);
                 Room::Event(EventRoom {
@@ -679,7 +682,7 @@ impl Run {
     ) -> usize {
         let mut rng = self.seed.stream_n(
             Stream::Rewards,
-            70_000 + self.fights * 100 + self.deck.len() as u32,
+            keys::UPGRADE_RANDOM + self.fights * keys::FIGHT_STRIDE + self.deck.len() as u32,
         );
         let mut options: Vec<usize> = self
             .deck
@@ -977,7 +980,9 @@ impl Run {
             }
             Gain::GainCard(c) => self.deck.push(CardRef::new(c)),
             Gain::CardChoice(rarity) => {
-                let mut rng = self.seed.stream_n(Stream::Events, 100 + self.act);
+                let mut rng = self
+                    .seed
+                    .stream_n(Stream::Events, keys::EVENT_CARD_CHOICE + self.act);
                 let odds = CardOdds::for_relics(&self.relics);
                 let cards = match rarity {
                     Some(r) => roll_cards_of(r, self.character, CARD_CHOICES, &mut rng),
@@ -1014,7 +1019,7 @@ impl Run {
         // What has happened so far keys the roll, so two offers in a run differ.
         let mut rng = self.seed.stream_n(
             Stream::Rewards,
-            60_000 + self.history.len() as u32 + self.fights,
+            keys::GRAY_CHOICE + self.history.len() as u32 + self.fights,
         );
         let cards: Vec<CardRef> = gray_choice(&mut rng, CARD_CHOICES)
             .into_iter()
@@ -1148,7 +1153,9 @@ impl Run {
     /// from the `Encounters` stream. Returns the combat, the reward table to
     /// use when it ends, and which group was picked.
     pub fn start_room_combat(&mut self) -> Result<(Combat, RoomKind, EncounterId), RunError> {
-        let mut rng = self.seed.stream_n(Stream::Encounters, 10_000 + self.fights);
+        let mut rng = self
+            .seed
+            .stream_n(Stream::Encounters, keys::ROOM_FIGHT + self.fights);
         let floor = self.position.map_or(usize::MAX, |p| self.map.node(p).floor);
         let (ancient, easy) = (self.ancient, floor < EASY_FLOORS);
         let (kind, encounter) = match self.room {
@@ -1172,7 +1179,9 @@ impl Run {
     /// The boss that ends this act. It is fixed by the seed and the act, so the map can
     /// show it from the first step.
     pub fn act_boss(&self) -> EncounterId {
-        let mut rng = self.seed.stream_n(Stream::Encounters, 90_000 + self.act);
+        let mut rng = self
+            .seed
+            .stream_n(Stream::Encounters, keys::ACT_BOSS + self.act);
         EncounterId::roll_boss(self.ancient, &mut rng)
     }
 
@@ -1270,7 +1279,9 @@ impl Run {
                     && (fight + 1).is_multiple_of(n)
                     && rewards.cards.is_some()
                 {
-                    let mut rng = self.seed.stream_n(Stream::Rewards, 40_000 + fight);
+                    let mut rng = self
+                        .seed
+                        .stream_n(Stream::Rewards, keys::EXTRA_CARD_CHOICE + fight);
                     let odds = CardOdds::for_relics(&self.relics);
                     let pool = roll_cards_boosted(
                         kind,

@@ -13,7 +13,7 @@ use crate::history::{HistoryEntry, HistoryKind};
 use crate::relic::{RelicId, roll_elite_relic};
 use crate::rewards::RoomKind;
 use crate::run::{Room, Run, RunError};
-use crate::seed::{Rng, Stream};
+use crate::seed::{Rng, Stream, keys};
 
 mod auction;
 mod faceless_smith;
@@ -411,9 +411,10 @@ impl Run {
             lines.push(cost.description(self).replace("Lose", "You lose"));
         }
 
-        let mut rng = self
-            .seed
-            .stream_n(Stream::Events, 20_000 + self.act * 100 + self.stats.rooms);
+        let mut rng = self.seed.stream_n(
+            Stream::Events,
+            keys::EVENT_OPTION + self.act * keys::EVENT_ACT_STRIDE + self.stats.rooms,
+        );
         let mut note = option.label.to_string();
         if option.chance.is_some_and(|p| !rng.chance(p)) {
             lines.push("Fortune turns its back. Nothing comes of it.".to_string());

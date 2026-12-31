@@ -140,6 +140,64 @@ impl Stream {
     }
 }
 
+/// The `index` of every [`Seed::stream_n`] call that is not just an act or a fight number.
+///
+/// **Changing any value reseeds every run**, so never edit one: add a new one. Within one
+/// [`Stream`] the spans below must not overlap (a test checks it). A span is written as
+/// the lowest and highest index the call can reach with an act in `1..=3`, a map node id
+/// below [`ACT_STRIDE`], and the other counters below 100 or 10,000 as noted.
+pub mod keys {
+    /// Added per act so the route's node ids, which repeat every act, do not collide.
+    pub const ACT_STRIDE: u32 = 1000;
+
+    // ---- Stream::Rewards ------------------------------------------------
+    // Also keyed on the bare fight number: `0..=9_999`.
+
+    /// Treasure chest: `+ act * ACT_STRIDE + node id`; spans `21_000..=23_999`.
+    pub const TREASURE: u32 = 20_000;
+    /// Wide Loom's extra card choice: `+ fight`; spans `40_000..=49_999`.
+    pub const EXTRA_CARD_CHOICE: u32 = 40_000;
+    /// Quick Play's card pool, rolled once: exactly `50_000`.
+    pub const QUICK_POOL: u32 = 50_000;
+    // R9: derived from presentation data today
+    /// A gray card choice: `+ history.len() + fights`; spans `60_000..=69_999`.
+    pub const GRAY_CHOICE: u32 = 60_000;
+    // R9: derived from presentation data today
+    /// Upgrading random cards: `+ fights * FIGHT_STRIDE + deck.len()`; spans
+    /// `70_000..=79_999`.
+    pub const UPGRADE_RANDOM: u32 = 70_000;
+    /// Per fight in [`UPGRADE_RANDOM`], so a deck of under 100 cards stays in its fight.
+    pub const FIGHT_STRIDE: u32 = 100;
+
+    // ---- Stream::Shop ---------------------------------------------------
+    // The normal shop has no offset: `act * ACT_STRIDE + node id`, `1_000..=3_999`.
+
+    /// Quick Play shop: `+ act * ACT_STRIDE + node id`; spans `2_000..=4_999`. Quick Play
+    /// only, so it may overlap the normal shop's span.
+    pub const QUICK_SHOP: u32 = 1000;
+
+    // ---- Stream::Events -------------------------------------------------
+    // Also keyed on the bare act number: `1..=3`.
+
+    /// An event's card choice: `+ act`; spans `101..=103`.
+    pub const EVENT_CARD_CHOICE: u32 = 100;
+    /// Which event a room is: `+ act * ACT_STRIDE + node id`; spans `11_000..=13_999`.
+    pub const EVENT_ROLL: u32 = 10_000;
+    /// An event option's chance: `+ act * EVENT_ACT_STRIDE + rooms`; spans
+    /// `20_100..=20_399`.
+    pub const EVENT_OPTION: u32 = 20_000;
+    /// Per act in [`EVENT_OPTION`], so fewer than 100 rooms stay inside their act.
+    pub const EVENT_ACT_STRIDE: u32 = 100;
+
+    // ---- Stream::Encounters ---------------------------------------------
+    // Also keyed on the bare fight number in combat: `0..=9_999`.
+
+    /// Which group a room fight is: `+ fights`; spans `10_000..=19_999`.
+    pub const ROOM_FIGHT: u32 = 10_000;
+    /// The act's boss: `+ act`; spans `90_001..=90_003`.
+    pub const ACT_BOSS: u32 = 90_000;
+}
+
 /// Deterministic RNG handed to game logic.
 #[derive(Clone, Debug)]
 pub struct Rng(ChaCha8Rng);
