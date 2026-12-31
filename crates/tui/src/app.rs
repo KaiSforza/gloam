@@ -1040,13 +1040,23 @@ impl App {
 
     /// Send a library command to the session.
     fn lib_cmd(&mut self, cmd: Command) {
-        let before = (self.session.library.tab, self.session.library.cursor);
+        let before = self.lib_selection();
         let _ = self.session.apply(cmd);
-        // A different entry starts on its first animation (`idle`).
-        if before != (self.session.library.tab, self.session.library.cursor) {
+        // A different entry (or another enemy under the same cursor, after a filter change)
+        // starts on its first animation (`idle`).
+        if before != self.lib_selection() {
             self.lib_ui.enemy_anim = 0;
             self.lib_ui.enemy_anim_t0 = self.clock;
         }
+    }
+
+    /// What the library has selected: the tab, the cursor and, on the enemies tab, which enemy.
+    fn lib_selection(&self) -> (LibTab, usize, Option<EnemyKind>) {
+        let l = &self.session.library;
+        let kind = (l.tab == LibTab::Enemies)
+            .then(|| self.library_enemies().get(l.cursor).copied())
+            .flatten();
+        (l.tab, l.cursor, kind)
     }
 
     /// Move the library cursor by `delta` items (the session keeps it on screen).
@@ -1124,7 +1134,10 @@ impl App {
     fn lib_set_tab(&mut self, tab: LibTab) {
         let at = LibTab::ALL.iter().position(|t| *t == tab).unwrap_or(0);
         self.lib_cmd(Command::LibraryTab(at));
-        self.lib_ui = LibraryUi::default();
+        self.lib_ui = LibraryUi {
+            enemy_anim_t0: self.clock,
+            ..LibraryUi::default()
+        };
     }
 
     fn lib_cycle_tab(&mut self, delta: i32) {

@@ -81,8 +81,11 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
                 LibTab::Cards => {
                     "Tab or 1-9 switch   arrows move   wheel scrolls   f filters   c clear   u upgraded cards   Esc back"
                 }
-                LibTab::Relics | LibTab::Enemies | LibTab::Incense | LibTab::Effects => {
+                LibTab::Relics | LibTab::Incense | LibTab::Effects => {
                     "Tab or 1-9 switch   arrows move   wheel scrolls   f filters   c clear   Esc back"
+                }
+                LibTab::Enemies => {
+                    "Tab or 1-9 switch   arrows move   a next animation   f filters   c clear   Esc back"
                 }
                 LibTab::Encounters => {
                     "Tab or 1-9 switch   arrows move   PgUp/PgDn scroll   f filters   c clear   Esc back"
@@ -509,7 +512,7 @@ fn draw_relics(f: &mut Frame, area: Rect, app: &mut App) {
 
 /// The frame and offset an animation shows `t` ms after it started. A looping one repeats; the
 /// others play once, hold their last step a moment, and start over.
-fn anim_step_at(anim: &gloam_art::Animation, t: u64) -> (&'static str, i32, i32) {
+pub(crate) fn anim_step_at(anim: &gloam_art::Animation, t: u64) -> (&'static str, i32, i32) {
     let total: u64 = anim
         .steps
         .iter()
@@ -594,12 +597,11 @@ fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
             .max(i32::from(stage.x)),
     );
     let y = (i32::from(base.y + base.height) - i32::from(art_h) + dy).max(i32::from(stage.y));
-    let w = art_w.min(inner.x + inner.width - x as u16);
-    let h = art_h.min((inner.y + inner.height).saturating_sub(y as u16));
-    f.render_widget(
-        Paragraph::new(enemy_lines(art, kind, Tone::Normal)),
-        Rect::new(x as u16, y as u16, w, h),
-    );
+    // Clip to the picture box: a wide frame, a tall one or a lunge never reaches the text
+    // column or the animation's label.
+    let clip = stage.intersection(inner);
+    let rect = Rect::new(x as u16, y as u16, art_w, art_h).intersection(clip);
+    f.render_widget(Paragraph::new(enemy_lines(art, kind, Tone::Normal)), rect);
     if let Some(name) = pick {
         f.render_widget(
             Paragraph::new(Line::from(vec![
@@ -1170,4 +1172,65 @@ fn draw_ancients(f: &mut Frame, area: Rect, app: &mut App) {
             inner.bottom().saturating_sub(top),
         ),
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::anim_step_at;
+    use gloam_art::{Animation, Step};
+
+    const fn step(frame: &'static str, ms: u32, dx: i32) -> Step {
+        Step {
+            frame,
+            ms,
+            dx,
+            dy: 0,
+            hit: false,
+        }
+    }
+
+    const STEPS: &[Step] = &[step("a", 100, 0), step("b", 200, 3)];
+
+    fn anim(looped: bool) -> Animation {
+        Animation {
+            name: "x",
+            looped,
+            steps: STEPS,
+        }
+    }
+
+    #[test]
+    fn anim_step_at_picks_the_step_by_time() {
+        let a = anim(true);
+        assert_eq!(anim_step_at(&a, 0), ("a", 0, 0));
+        assert_eq!(anim_step_at(&a, 99), ("a", 0, 0));
+        assert_eq!(anim_step_at(&a, 100), ("b", 3, 0));
+        assert_eq!(anim_step_at(&a, 299), ("b", 3, 0));
+    }
+
+    #[test]
+    fn anim_step_at_loops_a_looping_animation() {
+        let a = anim(true);
+        assert_eq!(anim_step_at(&a, 300), ("a", 0, 0));
+        assert_eq!(anim_step_at(&a, 450), ("b", 3, 0));
+    }
+
+    #[test]
+    fn anim_step_at_holds_the_last_step_of_a_one_shot_then_restarts() {
+        let a = anim(false);
+        assert_eq!(anim_step_at(&a, 299), ("b", 3, 0));
+        assert_eq!(anim_step_at(&a, 300), ("b", 3, 0));
+        assert_eq!(anim_step_at(&a, 1199), ("b", 3, 0));
+        assert_eq!(anim_step_at(&a, 1200), ("a", 0, 0));
+    }
+
+    #[test]
+    fn anim_step_at_without_steps_is_idle() {
+        let a = Animation {
+            name: "x",
+            looped: true,
+            steps: &[],
+        };
+        assert_eq!(anim_step_at(&a, 5), ("idle", 0, 0));
+    }
 }
