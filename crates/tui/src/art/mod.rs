@@ -6,6 +6,7 @@ mod cards;
 mod characters;
 mod enemies;
 mod icons;
+mod palette;
 mod pose;
 pub mod sparkle;
 
@@ -14,6 +15,7 @@ pub use cards::card;
 pub use characters::{character, character_parts, character_sprite, frame};
 pub use enemies::{enemy, enemy_icon, enemy_sprite};
 pub use icons::{incense_icon, relic_icon, status_glyph};
+pub use palette::{EnemyPalette, enemy_palette};
 pub use pose::{Frame, POSE_ROWS, Pose, PoseSet, poses};
 
 /// A sprite's file name from the `Debug` form of an id: `BankTheCoals` is `bank_the_coals`.
