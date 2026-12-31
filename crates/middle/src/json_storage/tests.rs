@@ -320,7 +320,61 @@ fn a_history_that_reads_is_not_copied_and_a_missing_one_is_no_damage() {
 }
 
 #[test]
-fn a_failed_backup_does_not_stop_the_run_being_kept() {
+fn history_cut_in_the_middle_still_names_its_ids_and_logs_are_not_reused() {
+    let mut s = JsonStorage::new(Map::default());
+    for _ in 0..3 {
+        s.record(&a_run_with_a_log(1)).unwrap();
+    }
+    let log_3 = s.kv().get("gloam.log.3").unwrap().unwrap();
+    let text = s.kv().get(HISTORY_KEY).unwrap().unwrap();
+    let cut = &text[..text.rfind("\"id\":3").unwrap() + 8];
+    assert!(decode_history(cut).is_err());
+    assert_eq!(highest_id(cut), 3);
+    s.kv.set(HISTORY_KEY, cut).unwrap();
+    assert_eq!(s.record(&a_run_with_a_log(1)).unwrap(), 4);
+    assert_eq!(s.kv().get("gloam.log.3").unwrap().unwrap(), log_3);
+    // Text that names no id at all: the logs that are there are still not reused.
+    s.kv.set(HISTORY_KEY, "{trunc").unwrap();
+    s.kv.remove(HISTORY_BACKUP_KEY).unwrap();
+    assert_eq!(s.record(&a_run_with_a_log(1)).unwrap(), 5);
+    s.kv.set(HISTORY_KEY, "{trunc").unwrap();
+    s.kv.set(&format!("{LOG_KEY}.8"), "x").unwrap();
+    s.kv.set(&format!("{LOG_KEY}.6"), "x").unwrap();
+    s.kv.set(&format!("{LOG_KEY}.7"), "x").unwrap();
+    s.kv.set(HISTORY_BACKUP_KEY, "").unwrap();
+    assert_eq!(s.record(&a_run_with_a_log(1)).unwrap(), 9);
+}
+
+#[test]
+fn logs_of_a_replaced_history_make_room_when_the_history_does_not_fit() {
+    struct Tight(Map);
+    impl KeyValue for Tight {
+        fn get(&self, key: &str) -> Result<Option<String>, StorageError> {
+            self.0.get(key)
+        }
+        fn set(&mut self, key: &str, value: &str) -> Result<(), StorageError> {
+            // Room for the history only once the orphan log is gone.
+            if key == HISTORY_KEY && self.0.0.contains_key("gloam.log.1") {
+                return Err(StorageError("quota".into()));
+            }
+            self.0.set(key, value)
+        }
+        fn remove(&mut self, key: &str) -> Result<(), StorageError> {
+            self.0.remove(key)
+        }
+    }
+    let mut s = JsonStorage::new(Tight(Map::default()));
+    s.kv.0.set(HISTORY_KEY, "{trunc\"id\":1").unwrap();
+    s.kv.0.set("gloam.log.1", "x").unwrap();
+    s.kv.0.set("gloam.log.2", "x").unwrap();
+    let id = s.record(&a_run(1).record(5)).unwrap();
+    assert_eq!(id, 3);
+    assert!(!s.kv().0.0.contains_key("gloam.log.1"));
+    assert_eq!(s.count().unwrap(), 1);
+}
+
+#[test]
+fn a_failed_backup_stops_the_write_and_the_old_text_stays() {
     struct NoBackup(Map);
     impl KeyValue for NoBackup {
         fn get(&self, key: &str) -> Result<Option<String>, StorageError> {
@@ -339,6 +393,13 @@ fn a_failed_backup_does_not_stop_the_run_being_kept() {
     let mut s = JsonStorage::new(NoBackup(Map::default()));
     s.kv.0.set(HISTORY_KEY, "{garbage").unwrap();
     s.kv.0.set(RUN_KEY, "{garbage").unwrap();
+    assert!(s.record(&a_run(1).record(5)).is_err());
+    assert!(s.save_run(&SavedRun::new(a_run(1), 1)).is_err());
+    assert_eq!(s.kv().0.0[HISTORY_KEY], "{garbage");
+    assert_eq!(s.kv().0.0[RUN_KEY], "{garbage");
+    // Where the copy is already there, nothing needs making: the write goes on.
+    s.kv.0.set(HISTORY_BACKUP_KEY, "first").unwrap();
+    s.kv.0.set(RUN_BACKUP_KEY, "first").unwrap();
     s.record(&a_run(1).record(5)).unwrap();
     s.save_run(&SavedRun::new(a_run(1), 1)).unwrap();
     assert_eq!(s.count().unwrap(), 1);
@@ -606,10 +667,33 @@ fn a_stored_history_still_decodes() {
 
 #[test]
 fn a_full_history_and_its_logs_fit_the_browser() {
-    // Three times a summary with a deck and relics is room to spare for a real run's.
-    // History, its copy, the logs and a run in progress (whose JSON log is up to ~0.2 MB)
-    // all stay far below the 5 MB the browser allows.
-    let one = serde_json::to_string(&fixture_history()[0]).unwrap().len();
-    let all = (one * 3) * MAX_RUNS;
-    assert!(all * 2 + LOG_BUDGET + 200_000 < 4_000_000, "{all}");
+    // A summary taken from a record of a long run: 40 upgraded cards with the longest names,
+    // a dozen relics, and the score lines the game worked out.
+    let mut run = a_run(2);
+    run.offers.clear();
+    let start = run.map.start_nodes()[0];
+    run.enter_node(start).unwrap();
+    run.deck = gloam_core::card::CardId::ALL
+        .iter()
+        .map(|id| gloam_core::card::CardRef {
+            upgraded: true,
+            ..gloam_core::card::CardRef::new(*id)
+        })
+        .collect();
+    run.relics = gloam_core::relic::RelicId::ALL[..12].to_vec();
+    let mut rec = run.record(3600);
+    rec.deck
+        .sort_by_key(|(_, name, _)| std::cmp::Reverse(name.len()));
+    rec.deck.truncate(40);
+    let mut summary = summarize(500, 1_700_000_000, &rec);
+    assert_eq!(summary.deck.len(), 40);
+    // The browser counts the history, its copy, and the logs of the replaced one (which are
+    // not in the budget), as well as a run in progress (JSON log, up to ~0.2 MB).
+    summary.log.bytes = 3000;
+    let one = serde_json::to_string(&summary).unwrap().len();
+    let all = one * MAX_RUNS;
+    assert!(
+        all * 2 + LOG_BUDGET * 2 + 200_000 < 5_000_000,
+        "{one} {all}"
+    );
 }

@@ -27,8 +27,11 @@ entries as bytes, deflated, in base64, which is 1.5 to 3 KB for a whole run (the
 20 to 30 KB as JSON). The logs of all 500 runs the history holds come to about 1.5 MB at 3 KB
 each at most; they are kept newest first while they total 1.5 MB of text at most, and the older ones are let
 go of (the run keeps its numbers and shows as not replayable), so the 5 MB `localStorage`
-allows are not outgrown (history of 500 runs about 1 MB, a copy of it as below another 1 MB,
-logs 1.5 MB at most). A log the browser has no room for is dropped the same way and the
+allows are not outgrown (history of 500 runs about 0.8 MB, from a 40-card, 12-relic run's
+summary of 1.6 KB; a copy of it as below another 0.8 MB; logs 1.5 MB at most; the logs of a
+replaced history, as below, up to 1.5 MB more; the run in progress 0.2 MB at most: 4.8 MB in
+all, counting a character as a byte). If a write fails for room, the logs of runs below the
+oldest one in the history are removed, oldest first, until it fits. A log the browser has no room for is dropped the same way and the
 run is kept without it. Logs written as JSON by older versions are still read. The run in
 progress keeps its log as JSON, as before.
 
@@ -40,14 +43,17 @@ another save version, or damaged text, is ignored.
 Unreadable saves are not thrown away, though. Before the first write over a `gloam.history` or
 `gloam.run` whose text cannot be read (damaged, or of another version), the text is copied to
 `gloam.history.bak` or `gloam.run.bak`, but only if that key is empty, so the first copy
-survives. The game says nothing about it. A key that cannot be read at all (the browser
+survives. If the copy cannot be made (no room), nothing is written over the text: the write
+fails and the game keeps the run to try again. The game says nothing else about it. A key that cannot be read at all (the browser
 throws) is not written over. To get a copy back: open the developer tools, Application (or
 Storage), Local Storage, this site. Copy the value of the `.bak` key, and paste it as the value
 of the key without `.bak` (the run history of the new runs since then is replaced), then
 reload. A copy of a run in progress is only readable by the version that wrote it. Delete the
 `.bak` key afterwards, or it will keep the old text and no newer copy is made. The logs
-`gloam.log.<id>` of the old history stay where they are; new runs continue after the highest
-id the old history names, when it can be read.
+`gloam.log.<id>` of the old history stay where they are (and count against the 5 MB, which
+is why they are the first to go when room runs out); new runs take the first id above the
+highest the old text names (found by scanning it, so cut text works too) whose log key is
+free.
 
 The `persist` browser test (see
 [Testing](#testing)) plays into a run, reloads (Continue must be offered), plays until the run

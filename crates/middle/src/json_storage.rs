@@ -81,16 +81,30 @@ pub fn decode_history(text: &str) -> Result<Vec<RunSummary>, Undecodable> {
 
 /// The highest run id that unreadable history text names, as far as it can be told.
 fn highest_id(text: &str) -> i64 {
-    let Ok(value) = serde_json::from_str::<serde_json::Value>(text) else {
-        return 0;
-    };
-    value["runs"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(|r| r["id"].as_i64())
+    let parsed = serde_json::from_str::<serde_json::Value>(text).map_or(0, |value| {
+        value["runs"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|r| r["id"].as_i64())
+            .max()
+            .unwrap_or(0)
+    });
+    // Text cut in the middle does not parse: take every `"id":<digits>` in it.
+    let scanned = text
+        .split("\"id\":")
+        .skip(1)
+        .filter_map(|rest| {
+            let digits: String = rest
+                .trim_start()
+                .chars()
+                .take_while(char::is_ascii_digit)
+                .collect();
+            digits.parse::<i64>().ok()
+        })
         .max()
-        .unwrap_or(0)
+        .unwrap_or(0);
+    parsed.max(scanned)
 }
 
 /// Encode the history (oldest first), keeping the newest [`MAX_RUNS`].
@@ -218,16 +232,32 @@ impl<K: KeyValue> JsonStorage<K> {
         })
     }
 
-    /// Copy `text` to `backup` unless something is kept there already. A failure is ignored:
-    /// what is being kept goes on whether or not the copy could be made.
-    fn back_up(&mut self, backup: &str, text: &str) {
-        let empty = match self.kv.get(backup) {
-            Ok(kept) => kept.is_none_or(|b| b.is_empty()),
-            Err(_) => false,
-        };
-        if empty {
-            let _ = self.kv.set(backup, text);
+    /// Copy `text` to `backup` unless something is kept there already. If the copy cannot
+    /// be made (or the backup key cannot be read) that is an error, and the caller must not
+    /// write over `text`.
+    fn back_up(&mut self, backup: &str, text: &str) -> Result<(), StorageError> {
+        if self.kv.get(backup)?.is_none_or(|b| b.is_empty()) {
+            self.kv.set(backup, text)?;
         }
+        Ok(())
+    }
+
+    /// Write the history; if there is no room, let go of the logs of runs that are no longer in
+    /// it (ids below the oldest run's), oldest first, and try again.
+    fn write_history(&mut self, runs: &[RunSummary], text: &str) -> Result<(), StorageError> {
+        let Err(first) = self.kv.set(HISTORY_KEY, text) else {
+            return Ok(());
+        };
+        let below = runs.first().map_or(0, |r| r.id);
+        for id in 1..below {
+            if matches!(self.kv.get(&log_key(id)), Ok(Some(_))) {
+                let _ = self.kv.remove(&log_key(id));
+                if self.kv.set(HISTORY_KEY, text).is_ok() {
+                    return Ok(());
+                }
+            }
+        }
+        Err(first)
     }
 }
 
@@ -236,14 +266,17 @@ impl<K: KeyValue> Storage for JsonStorage<K> {
         // A history that cannot be read is replaced (after a copy), but one that cannot be
         // fetched is not: the error ends the write.
         let mut floor = 0;
+        let mut unreadable = false;
         let mut runs = match self.kv.get(HISTORY_KEY)? {
             None => Vec::new(),
             Some(text) => match decode_history(&text) {
                 Ok(runs) => runs,
                 Err(Undecodable) => {
-                    self.back_up(HISTORY_BACKUP_KEY, &text);
+                    // No copy, no write: the text must stay where it is.
+                    self.back_up(HISTORY_BACKUP_KEY, &text)?;
                     // The logs of the runs lost from the list are still there: ids must
                     // not reach them, so that a restored history shows its own logs.
+                    unreadable = true;
                     floor = highest_id(&text);
                     if let Ok(Some(old)) = self.kv.get(HISTORY_BACKUP_KEY) {
                         floor = floor.max(highest_id(&old));
@@ -252,7 +285,14 @@ impl<K: KeyValue> Storage for JsonStorage<K> {
                 }
             },
         };
-        let id = runs.iter().map(|r| r.id).max().unwrap_or(0).max(floor) + 1;
+        let mut id = runs.iter().map(|r| r.id).max().unwrap_or(0).max(floor) + 1;
+        if unreadable {
+            // The ids read from the text may fall short (cut text, logs the text no longer
+            // names): never take one whose log key is there.
+            while self.kv.get(&log_key(id))?.is_some() {
+                id += 1;
+            }
+        }
         let mut summary = summarize(id, self.kv.now_secs(), run);
         // The log first: a history that says a log is there must not be a lie.
         if summary.log.entries > 0 {
@@ -295,7 +335,7 @@ impl<K: KeyValue> Storage for JsonStorage<K> {
             }
         }
         let text = encode_history(&runs)?;
-        self.kv.set(HISTORY_KEY, &text)?;
+        self.write_history(&runs, &text)?;
         Ok(id)
     }
 
@@ -307,7 +347,7 @@ impl<K: KeyValue> Storage for JsonStorage<K> {
             if let Some(old) = self.kv.get(RUN_KEY)?
                 && decode_run(&old).is_none()
             {
-                self.back_up(RUN_BACKUP_KEY, &old);
+                self.back_up(RUN_BACKUP_KEY, &old)?;
             }
             self.run_checked = true;
         }
