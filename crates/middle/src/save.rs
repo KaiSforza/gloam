@@ -1,7 +1,9 @@
 //! What is written down about a run: the saved run in progress and the summary of a
 //! finished one. No database here; `gloam-tui`'s store keeps them.
 
-use gloam_core::run::{Run, RunMode};
+use gloam_core::card::CardRef;
+use gloam_core::character::Character;
+use gloam_core::run::{LogEntry, Run, RunMode, summarize};
 use serde::{Deserialize, Serialize};
 
 /// The layout of a saved run. Raise it whenever the run's data changes in a
@@ -53,4 +55,65 @@ pub struct RunSummary {
     /// The final deck: card name, upgraded.
     pub deck: Vec<(String, bool)>,
     pub relics: Vec<String>,
+    /// What the run's log holds. Runs kept before logs existed have none (`entries` is 0).
+    #[serde(default)]
+    pub log: LogBrief,
+}
+
+/// How many of the most played cards a [`LogBrief`] names.
+pub const BRIEF_TOP_CARDS: usize = 3;
+
+/// A run's log in a few numbers, kept with its summary so the history list needs not load
+/// the log itself (see [`RunLog`] and `Storage::run_log`).
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LogBrief {
+    /// How many entries the log has: 0 for a run with no log.
+    pub entries: usize,
+    pub fights: u32,
+    pub turns: u32,
+    pub cards_played: u32,
+    /// The cards played most, with how many times: name, count.
+    pub top_cards: Vec<(String, u32)>,
+    /// The log can be played back from the seed. False when it is not kept (an old run, or
+    /// one whose log the browser let go of to make room).
+    pub replayable: bool,
+    /// The whole log is kept and `Storage::run_log` has it.
+    pub kept: bool,
+}
+
+impl LogBrief {
+    /// The numbers of `log`; `replayable` says whether it covers the run.
+    pub fn of(log: &[LogEntry], replayable: bool) -> LogBrief {
+        let s = summarize(log, BRIEF_TOP_CARDS);
+        LogBrief {
+            entries: s.entries,
+            fights: s.fights,
+            turns: s.turns,
+            cards_played: s.cards_played,
+            top_cards: s
+                .top_cards
+                .into_iter()
+                .map(|(id, n)| (CardRef::new(id).def().display_name(), n))
+                .collect(),
+            replayable: replayable && !log.is_empty(),
+            kept: !log.is_empty(),
+        }
+    }
+
+    /// The log is no longer kept (only its numbers are), so it can't be played back.
+    pub fn forgotten(&self) -> LogBrief {
+        LogBrief {
+            replayable: false,
+            kept: false,
+            ..self.clone()
+        }
+    }
+}
+
+/// A finished run's whole log, as `Storage::run_log` gives it back: what a replay needs
+/// besides the seed and the mode (which are in the [`RunSummary`]).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RunLog {
+    pub character: Character,
+    pub entries: Vec<LogEntry>,
 }

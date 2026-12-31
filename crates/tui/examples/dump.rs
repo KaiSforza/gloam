@@ -314,6 +314,7 @@ fn main() {
                     ("Sting".into(), true),
                 ],
                 relics: vec!["Hollow Lantern".into()],
+                log: Default::default(),
             })
             .collect();
         h.set_history(rows);

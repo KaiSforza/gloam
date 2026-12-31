@@ -8,9 +8,13 @@
 //! - [`HISTORY_KEY`]: `{"version": 1, "runs": [...]}`, finished runs, oldest first, at most
 //!   [`MAX_RUNS`] of them. Best scores are worked out from it.
 //!
+//! - [`LOG_KEY`]`.<id>`: the log of a finished run, a [`RunLog`]. A log is some tens of
+//!   kilobytes, so only the newest [`KEEP_LOGS`] runs keep theirs (the others are marked as
+//!   not replayable in the history) and the 5 MB the browser allows are not outgrown.
+//!
 //! Missing or damaged data reads as empty.
 
-use crate::save::{RunSummary, SAVE_VERSION, SavedRun};
+use crate::save::{LogBrief, RunLog, RunSummary, SAVE_VERSION, SavedRun};
 use crate::storage::{Storage, StorageError};
 use gloam_core::score::{RunRecord, ScoreEntry};
 use serde::{Deserialize, Serialize};
@@ -19,6 +23,10 @@ use serde::{Deserialize, Serialize};
 pub const RUN_KEY: &str = "gloam.run";
 /// Key of the finished runs.
 pub const HISTORY_KEY: &str = "gloam.history";
+/// Key of a finished run's log, followed by `.` and the run's id.
+pub const LOG_KEY: &str = "gloam.log";
+/// How many of the newest finished runs keep their log.
+pub const KEEP_LOGS: usize = 20;
 /// The layout of the history.
 pub const HISTORY_VERSION: u32 = 1;
 /// How many finished runs are kept; the oldest go first.
@@ -98,7 +106,12 @@ pub fn summarize(id: i64, finished_at: i64, r: &RunRecord) -> RunSummary {
             .map(|(_, name, up)| (name.clone(), *up))
             .collect(),
         relics: r.relics.clone(),
+        log: LogBrief::of(&r.log, r.replayable),
     }
+}
+
+fn log_key(id: i64) -> String {
+    format!("{LOG_KEY}.{id}")
 }
 
 /// A [`Storage`] over a [`KeyValue`].
@@ -128,7 +141,28 @@ impl<K: KeyValue> Storage for JsonStorage<K> {
     fn record(&mut self, run: &RunRecord) -> Result<i64, StorageError> {
         let mut runs = self.history();
         let id = runs.iter().map(|r| r.id).max().unwrap_or(0) + 1;
-        runs.push(summarize(id, self.kv.now_secs(), run));
+        let mut summary = summarize(id, self.kv.now_secs(), run);
+        // The log first: a history that says a log is there must not be a lie.
+        if summary.log.entries > 0 {
+            let log = RunLog {
+                character: run.character,
+                entries: run.log.clone(),
+            };
+            let text = serde_json::to_string(&log).map_err(|e| StorageError(e.to_string()))?;
+            if self.kv.set(&log_key(id), &text).is_err() {
+                // No room for it: the run is kept without.
+                summary.log = summary.log.forgotten();
+            }
+        }
+        runs.push(summary);
+        // The oldest logs make room for the new one.
+        let keep_from = runs.len().saturating_sub(KEEP_LOGS);
+        for old in &mut runs[..keep_from] {
+            if old.log.kept {
+                let _ = self.kv.remove(&log_key(old.id));
+                old.log = old.log.forgotten();
+            }
+        }
         let text = encode_history(&runs)?;
         self.kv.set(HISTORY_KEY, &text)?;
         Ok(id)
@@ -173,6 +207,13 @@ impl<K: KeyValue> Storage for JsonStorage<K> {
 
     fn count(&self) -> Result<i64, StorageError> {
         Ok(self.history().len() as i64)
+    }
+
+    fn run_log(&self, id: i64) -> Result<Option<RunLog>, StorageError> {
+        Ok(self
+            .kv
+            .get(&log_key(id))
+            .and_then(|t| serde_json::from_str(&t).ok()))
     }
 }
 

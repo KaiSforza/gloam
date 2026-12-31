@@ -144,6 +144,55 @@ fn a_whole_run_can_be_played_with_commands_alone() {
     }
 }
 
+/// The run of `g` played back from its log, which the same head start (`boost` HP) is given.
+fn replayed(g: &Game, boost: i32) -> gloam_core::run::Run {
+    let run = &g.session().run;
+    let mut replayer =
+        gloam_core::run::Replayer::new(run.seed, run.character, run.mode, &run.log);
+    replayer.run.hp += boost;
+    replayer.run.max_hp += boost;
+    while replayer
+        .step()
+        .unwrap_or_else(|e| panic!("{e}\n{}", g.view()))
+        .is_some()
+    {}
+    replayer.run
+}
+
+fn same_run(a: &gloam_core::run::Run, b: &gloam_core::run::Run, who: &str) {
+    assert_eq!(
+        serde_json::to_value(a).unwrap(),
+        serde_json::to_value(b).unwrap(),
+        "{who}"
+    );
+}
+
+#[test]
+fn a_run_played_by_commands_replays_from_its_log() {
+    for who in Character::ALL {
+        for g in [play_out(who), play_out_quick(who)] {
+            let run = &g.session().run;
+            assert!(run.log_complete && !run.log.is_empty(), "{who:?}");
+            same_run(run, &replayed(&g, 0), &format!("{who:?}"));
+        }
+    }
+}
+
+#[test]
+fn a_run_that_goes_all_the_way_replays_from_its_log() {
+    for who in Character::ALL {
+        for mode in ["normal", "quick"] {
+            let mut g = Game::new_with_mode(seed(), who, mode).unwrap();
+            g.session_mut().run.hp += 5000;
+            g.session_mut().run.max_hp += 5000;
+            let g = finish_game(g);
+            let run = &g.session().run;
+            assert!(run.won, "{who:?} {mode}");
+            same_run(run, &replayed(&g, 5000), &format!("{who:?} {mode}"));
+        }
+    }
+}
+
 #[test]
 fn a_game_file_plays_back_to_the_same_game() {
     for who in Character::ALL {

@@ -1,7 +1,7 @@
 //! Where runs are kept, and what the session asks to have kept. No database here:
 //! `gloam-tui` keeps them in SQLite; [`MemoryStorage`] keeps them in memory.
 
-use crate::save::{RunSummary, SAVE_VERSION, SavedRun};
+use crate::save::{LogBrief, RunLog, RunSummary, SAVE_VERSION, SavedRun};
 use gloam_core::score::{RunRecord, ScoreEntry};
 
 /// Why something could not be kept or read.
@@ -32,6 +32,9 @@ pub trait Storage {
     fn runs(&self) -> Result<Vec<RunSummary>, StorageError>;
     /// How many runs are kept.
     fn count(&self) -> Result<i64, StorageError>;
+    /// The whole log of finished run `id`, if it was kept (a run from before logs, or one
+    /// whose log was let go of to make room, has none).
+    fn run_log(&self, id: i64) -> Result<Option<RunLog>, StorageError>;
 }
 
 /// A thing the session wants done to the storage.
@@ -175,11 +178,23 @@ impl Storage for MemoryStorage {
                     .map(|(_, name, up)| (name.clone(), *up))
                     .collect(),
                 relics: r.relics.clone(),
+                log: LogBrief::of(&r.log, r.replayable),
             })
             .collect())
     }
 
     fn count(&self) -> Result<i64, StorageError> {
         Ok(self.records.len() as i64)
+    }
+
+    fn run_log(&self, id: i64) -> Result<Option<RunLog>, StorageError> {
+        Ok(self
+            .records
+            .iter()
+            .find(|(i, r)| *i == id && !r.log.is_empty())
+            .map(|(_, r)| RunLog {
+                character: r.character,
+                entries: r.log.clone(),
+            }))
     }
 }

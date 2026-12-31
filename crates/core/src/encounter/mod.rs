@@ -80,7 +80,7 @@ pub trait EncounterSpec: Send + Sync {
     fn enemies(&self) -> &'static [EnemyKind];
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum EncounterId {
     // The Lamplighter's: the mire and its lights.
     LeechPair,

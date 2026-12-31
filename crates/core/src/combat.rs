@@ -206,6 +206,8 @@ pub struct Combat {
     pub next_card_cut: i32,
     /// Cards played this turn, counting the one being played once it is paid for.
     pub cards_played: u32,
+    /// Every action accepted so far, for the run's log.
+    pub actions: Vec<crate::run::Act>,
     /// Damage dealt to enemies since your turn began (poison on their turn included).
     pub turn_damage: i32,
     /// The most damage dealt in one turn so far this fight.
@@ -487,6 +489,7 @@ impl Combat {
             cost_cuts: Vec::new(),
             next_card_cut: 0,
             cards_played: 0,
+            actions: Vec::new(),
             turn_damage: 0,
             best_turn_damage: 0,
             best_turn_cards: 0,
@@ -751,6 +754,7 @@ impl Combat {
 
     /// Perform an action. On error nothing changes.
     pub fn apply(&mut self, action: Action) -> Result<Vec<Event>, ActionError> {
+        let act = crate::run::Act::of(self, action);
         match action {
             Action::PlayCard { hand_index, target } => self.play_card(hand_index, target)?,
             Action::Discard { hand_index } => self.discard_choice(hand_index)?,
@@ -761,6 +765,7 @@ impl Combat {
             Action::PickIncense(slot) => self.pick_incense(slot)?,
             Action::EndTurn => self.end_turn()?,
         }
+        self.actions.extend(act);
         Ok(mem::take(&mut self.events))
     }
 

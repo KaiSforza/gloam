@@ -10,4 +10,5 @@ name = "gloam_store"
 gloam-core = { path = "../core" }
 gloam-middle = { path = "../middle" }
 rusqlite = { workspace = true }
+serde = { workspace = true }
 serde_json = { workspace = true }

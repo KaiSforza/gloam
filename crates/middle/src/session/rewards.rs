@@ -13,7 +13,7 @@ impl Session {
         self.rewards_open = false;
         self.reward_cards_open = false;
         if matches!(self.run.room, Some(Room::QuickShop(_))) {
-            self.run.rewards = None;
+            self.run.leave_rewards();
         }
     }
 

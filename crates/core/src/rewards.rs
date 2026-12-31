@@ -153,7 +153,7 @@ pub fn roll_cards_boosted(
     chosen
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum RoomKind {
     Normal,
     Elite,

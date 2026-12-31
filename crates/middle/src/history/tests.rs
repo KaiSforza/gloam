@@ -20,6 +20,7 @@ fn run(id: i64, seed: &str, won: bool, score: i64, secs: u64) -> RunSummary {
         lines: Vec::new(),
         deck: Vec::new(),
         relics: Vec::new(),
+        log: Default::default(),
     }
 }
 
@@ -118,4 +119,85 @@ fn the_empty_list_and_the_position_have_words() {
     assert!(empty_text(3).starts_with("No run matches"));
     assert_eq!(position_text(2, 12, 40), "3 of 12   (40 kept in all)");
     assert_eq!(position_text(0, 0, 0), "0 of 0   (0 kept in all)");
+}
+
+// ---- the run log ----
+
+#[test]
+fn the_detail_says_what_the_log_holds_and_whether_it_replays() {
+    use crate::save::LogBrief;
+    use gloam_core::card::CardId;
+    use gloam_core::rewards::RoomKind;
+    use gloam_core::run::{Act, LogEntry};
+    let none = run_detail(&run(1, "AAAA-1111", false, 5, 1));
+    assert_eq!(none.log, vec!["No log kept for this run."]);
+    let log = vec![
+        LogEntry::Node(2),
+        LogEntry::Fight {
+            k: RoomKind::Normal,
+            e: None,
+            a: vec![
+                Act::Play(0, CardId::Cut, Some(0)),
+                Act::Play(1, CardId::Cut, Some(0)),
+                Act::EndTurn,
+            ],
+            t: 2,
+        },
+    ];
+    let mut r = run(2, "BBBB-2222", true, 9, 1);
+    r.log = LogBrief::of(&log, true);
+    let d = run_detail(&r);
+    assert_eq!(
+        d.log,
+        vec![
+            "1 fights, 2 turns, 2 cards played",
+            "Most played: Cut x2",
+            "Replayable: yes"
+        ]
+    );
+    r.log = r.log.forgotten();
+    assert_eq!(run_detail(&r).log.last().unwrap(), "Replayable: no");
+    for line in d.log {
+        assert!(line.is_ascii(), "{line}");
+    }
+}
+
+#[test]
+fn a_log_reads_as_lines_with_the_turn_of_each_action() {
+    use crate::save::RunLog;
+    use gloam_core::card::CardId;
+    use gloam_core::character::Character;
+    use gloam_core::incense::IncenseId;
+    use gloam_core::rewards::RoomKind;
+    use gloam_core::run::{Act, LogEntry};
+    let log = RunLog {
+        character: Character::Haunter,
+        entries: vec![
+            LogEntry::Boon(0),
+            LogEntry::Node(3),
+            LogEntry::Fight {
+                k: RoomKind::Elite,
+                e: Some(gloam_core::encounter::EncounterId::LeechPair),
+                a: vec![
+                    Act::Play(0, CardId::Cut, Some(1)),
+                    Act::EndTurn,
+                    Act::Burn(0, IncenseId::Stone, None),
+                    Act::EndTurn,
+                ],
+                t: 3,
+            },
+            LogEntry::Remove(4, CardId::Cut),
+            LogEntry::TakeGold,
+        ],
+    };
+    let lines = log_lines(&log);
+    assert_eq!(lines.len(), 5 + 4);
+    assert_eq!(lines[0], "   1 ancient: boon 1");
+    assert_eq!(lines[1], "   2 map: go to node 3");
+    assert!(lines[2].starts_with("   3 elite ") && lines[2].ends_with("4 actions, 3 turns"));
+    assert_eq!(lines[3], "       t1 play Cut at enemy 2");
+    assert_eq!(lines[4], "       t1 end turn");
+    assert_eq!(lines[5], "       t2 burn Stone Incense");
+    assert_eq!(lines[7], "   4 shop: remove Cut");
+    assert!(lines.iter().all(|l| l.is_ascii()), "{lines:?}");
 }

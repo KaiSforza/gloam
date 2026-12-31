@@ -296,6 +296,13 @@ fn an_unchanged_run_is_not_written_again() {
         fn count(&self) -> Result<i64, gloam_middle::storage::StorageError> {
             self.0.count()
         }
+        fn run_log(
+            &self,
+            id: i64,
+        ) -> Result<Option<gloam_middle::save::RunLog>, gloam_middle::storage::StorageError>
+        {
+            self.0.run_log(id)
+        }
     }
     let mut s = on_the_map();
     let mut st = Counting(MemoryStorage::new(), 0);
@@ -324,4 +331,26 @@ fn loading_a_session_reads_the_best_runs_and_the_saved_run() {
     s.load(&m);
     assert_eq!(s.scores.len(), 1);
     assert_eq!(s.resume.as_ref().map(|r| r.run_ms), Some(7));
+}
+
+// ---- the run log ----
+
+#[test]
+fn the_memory_storage_keeps_a_finished_runs_log() {
+    use gloam_core::run::LogEntry;
+    let mut m = MemoryStorage::new();
+    let mut rec = a_lost_run("3JTR-5BWM", 2);
+    rec.log.push(LogEntry::NextAct);
+    let mut bare = a_lost_run("9ZZZ-1111", 1);
+    bare.log.clear();
+    let id = m.record(&rec).unwrap();
+    let none = m.record(&bare).unwrap();
+    let log = m.run_log(id).unwrap().expect("a log");
+    assert_eq!(log.entries, rec.log);
+    assert_eq!(log.character, rec.character);
+    assert!(m.run_log(none).unwrap().is_none());
+    assert!(m.run_log(99).unwrap().is_none());
+    let runs = m.runs().unwrap();
+    assert!(runs[1].log.kept && runs[1].log.replayable && runs[1].log.entries == rec.log.len());
+    assert_eq!(runs[0].log.entries, 0);
 }

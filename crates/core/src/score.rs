@@ -412,6 +412,12 @@ pub struct RunRecord {
     pub history: Vec<HistoryEntry>,
     /// How the run was played.
     pub mode: crate::run::RunMode,
+    /// Who played it: a replay starts from the seed, the character and the mode.
+    pub character: crate::character::Character,
+    /// Every decision of the run, in order (see [`crate::run::LogEntry`]).
+    pub log: Vec<crate::run::LogEntry>,
+    /// The log covers the whole run, so it can be played back.
+    pub replayable: bool,
 }
 
 /// The best `n` entries, highest score first.

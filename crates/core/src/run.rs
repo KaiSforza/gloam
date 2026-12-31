@@ -165,6 +165,20 @@ pub struct Run {
     /// not saved, not part of the run's identity.
     #[serde(skip)]
     pub upgraded: Vec<Upgraded>,
+    /// Every decision of the run, in order: see [`record`]. A save from before the log has
+    /// none.
+    #[serde(default)]
+    pub log: Vec<LogEntry>,
+    /// The log covers the whole run, so it can be replayed. Saves from before the log read
+    /// as false.
+    #[serde(default)]
+    pub log_complete: bool,
+    /// A call that records itself is under way: the ones it makes are part of it.
+    #[serde(skip)]
+    in_call: bool,
+    /// The group of the fight started from a room, until it is finished.
+    #[serde(skip)]
+    last_enc: Option<EncounterId>,
 }
 
 /// A deck card that was upgraded outside a fight, for a screen to show.
@@ -232,6 +246,10 @@ impl Run {
             quick_pool: Vec::new(),
             innate_pending: 0,
             upgraded: Vec::new(),
+            log: Vec::new(),
+            log_complete: true,
+            in_call: false,
+            last_enc: None,
         };
         run.begin_act();
         if mode == RunMode::Quick {
@@ -247,7 +265,7 @@ impl Run {
     }
 
     /// Take the pool cards at `picks` (0 to [`POOL_PICKS`], no repeats) and close the pool.
-    pub fn confirm_pool(&mut self, picks: &[usize]) -> Result<(), RunError> {
+    pub(crate) fn confirm_pool_raw(&mut self, picks: &[usize]) -> Result<(), RunError> {
         if !self.pool_pending() {
             return Err(RunError::NoPoolPending);
         }
@@ -339,6 +357,9 @@ impl Run {
             relics: self.relics.iter().map(|r| r.name().to_string()).collect(),
             history: self.history.clone(),
             mode: self.mode,
+            character: self.character,
+            log: self.log.clone(),
+            replayable: self.log_complete,
         }
     }
 
@@ -352,7 +373,7 @@ impl Run {
     }
 
     /// Move on to the next act and its ancient.
-    pub fn next_act(&mut self) -> Result<(), RunError> {
+    pub(crate) fn next_act_raw(&mut self) -> Result<(), RunError> {
         if self.dead {
             return Err(RunError::RunOver);
         }
@@ -420,7 +441,7 @@ impl Run {
     }
 
     /// Step onto a node. Fights are then started with [`Run::start_combat`].
-    pub fn enter_node(&mut self, id: NodeId) -> Result<NodeKind, RunError> {
+    pub(crate) fn enter_node_raw(&mut self, id: NodeId) -> Result<NodeKind, RunError> {
         if self.dead {
             return Err(RunError::RunOver);
         }
@@ -537,7 +558,7 @@ impl Run {
     /// Walk out of a rest site or shop. Fight rooms end when the fight is won.
     /// The room is kept: [`Run::return_to_room`] goes back in until another
     /// room is entered.
-    pub fn leave_room(&mut self) -> Result<(), RunError> {
+    pub(crate) fn leave_room_raw(&mut self) -> Result<(), RunError> {
         match self.room {
             Some(Room::Rest) | Some(Room::Shop(_)) | Some(Room::QuickShop(_)) => {
                 self.left_room = self.room.take();
@@ -548,7 +569,7 @@ impl Run {
     }
 
     /// Walk back into the rest site or shop that was just left, as it was.
-    pub fn return_to_room(&mut self) -> Result<(), RunError> {
+    pub(crate) fn return_to_room_raw(&mut self) -> Result<(), RunError> {
         if self.dead {
             return Err(RunError::RunOver);
         }
@@ -573,7 +594,7 @@ impl Run {
     }
 
     /// Heal [`REST_HEAL_PERCENT`]% of max HP. Returns the HP actually healed.
-    pub fn rest_heal(&mut self) -> Result<i32, RunError> {
+    pub(crate) fn rest_heal_raw(&mut self) -> Result<i32, RunError> {
         if self.room != Some(Room::Rest) {
             return Err(RunError::WrongRoom);
         }
@@ -641,7 +662,7 @@ impl Run {
 
     /// Instead of healing, upgrade the card at `deck_index`. Each card can be
     /// upgraded once.
-    pub fn rest_upgrade(&mut self, deck_index: usize) -> Result<CardRef, RunError> {
+    pub(crate) fn rest_upgrade_raw(&mut self, deck_index: usize) -> Result<CardRef, RunError> {
         if self.room != Some(Room::Rest) {
             return Err(RunError::WrongRoom);
         }
@@ -673,7 +694,7 @@ impl Run {
         }
     }
 
-    pub fn buy_card(&mut self, index: usize) -> Result<(), RunError> {
+    pub(crate) fn buy_card_raw(&mut self, index: usize) -> Result<(), RunError> {
         let gold = self.gold;
         let item = self
             .shop_mut()?
@@ -698,7 +719,7 @@ impl Run {
         Ok(())
     }
 
-    pub fn buy_relic(&mut self, index: usize) -> Result<(), RunError> {
+    pub(crate) fn buy_relic_raw(&mut self, index: usize) -> Result<(), RunError> {
         let gold = self.gold;
         let item = self
             .shop_mut()?
@@ -721,7 +742,7 @@ impl Run {
     }
 
     /// Buy the gray card at `index`.
-    pub fn buy_gray(&mut self, index: usize) -> Result<(), RunError> {
+    pub(crate) fn buy_gray_raw(&mut self, index: usize) -> Result<(), RunError> {
         let gold = self.gold;
         let item = self
             .shop_mut()?
@@ -747,7 +768,7 @@ impl Run {
     }
 
     /// Buy the incense at `index`. It needs a free slot: discard one first if all are full.
-    pub fn buy_incense(&mut self, index: usize) -> Result<(), RunError> {
+    pub(crate) fn buy_incense_raw(&mut self, index: usize) -> Result<(), RunError> {
         let (gold, room) = (self.gold, self.incense_has_room());
         let item = self
             .shop_mut()?
@@ -774,7 +795,7 @@ impl Run {
 
     /// Pay to remove the card at `deck_index`. Once per shop; the price rises
     /// each time it is bought during the run.
-    pub fn buy_removal(&mut self, deck_index: usize) -> Result<CardRef, RunError> {
+    pub(crate) fn buy_removal_raw(&mut self, deck_index: usize) -> Result<CardRef, RunError> {
         let gold = self.gold;
         let target = self.deck.get(deck_index).copied();
         let shop = self.shop_mut()?;
@@ -808,7 +829,11 @@ impl Run {
     /// Take the free offer at `index`. Offers that work on a card of your deck
     /// (a picked upgrade, a removal) need `deck_index`. A refused offer is not spent.
     /// A rare-card choice opens as rewards and counts as taken at once.
-    pub fn take_offer(&mut self, index: usize, deck_index: Option<usize>) -> Result<(), RunError> {
+    pub(crate) fn take_offer_raw(
+        &mut self,
+        index: usize,
+        deck_index: Option<usize>,
+    ) -> Result<(), RunError> {
         let Some(Room::QuickShop(shop)) = &self.room else {
             return Err(RunError::NoQuickShop);
         };
@@ -890,7 +915,7 @@ impl Run {
 
     // ---- ancients -------------------------------------------------------
 
-    pub fn choose_boon(&mut self, index: usize) -> Result<(), RunError> {
+    pub(crate) fn choose_boon_raw(&mut self, index: usize) -> Result<(), RunError> {
         if self.offers.is_empty() {
             return Err(RunError::NoBoonPending);
         }
@@ -998,7 +1023,7 @@ impl Run {
 
     /// Make the deck card at `deck_index` Innate for the rest of the run, using up one of
     /// the picks Heirloom Locket gave.
-    pub fn choose_innate(&mut self, deck_index: usize) -> Result<(), RunError> {
+    pub(crate) fn choose_innate_raw(&mut self, deck_index: usize) -> Result<(), RunError> {
         if self.innate_pending == 0 {
             return Err(RunError::NothingToClaim);
         }
@@ -1039,7 +1064,7 @@ impl Run {
 
     /// Throw away the incense in `slot` unused, between fights: on the map, in a shop, over
     /// the rewards. (In a fight it is a combat action, so the fight's own state stays right.)
-    pub fn discard_incense(&mut self, slot: usize) -> Result<IncenseId, RunError> {
+    pub(crate) fn discard_incense_raw(&mut self, slot: usize) -> Result<IncenseId, RunError> {
         let id = self
             .incense
             .get_mut(slot)
@@ -1051,7 +1076,7 @@ impl Run {
 
     /// Burn the incense in `slot` outside a fight, if it can be ([`IncenseId::usable_out_of_combat`])
     /// and would do something now. It is gone from the slot, as it is when burned in a fight.
-    pub fn use_incense(&mut self, slot: usize) -> Result<IncenseId, RunError> {
+    pub(crate) fn use_incense_raw(&mut self, slot: usize) -> Result<IncenseId, RunError> {
         let id = self
             .incense
             .get(slot)
@@ -1133,6 +1158,7 @@ impl Run {
             _ => return Err(RunError::WrongRoom),
         };
         let combat = self.start_combat(encounter.enemies())?;
+        self.last_enc = Some(encounter);
         Ok((combat, kind, encounter))
     }
 
@@ -1255,6 +1281,15 @@ impl Run {
             }
             _ => return,
         }
+        let enc = self.last_enc.take();
+        // A fight that was not begun from a room can't be played back.
+        self.log_complete &= enc.is_some();
+        self.log.push(LogEntry::Fight {
+            k: kind,
+            e: enc,
+            a: combat.actions.clone(),
+            t: combat.turn,
+        });
         let names: Vec<&str> = combat.opened_with.iter().map(|k| k.name()).collect();
         let mut entry = HistoryEntry::new(HistoryKind::Fight, names.join(", "))
             .nums(hp_before as i64, self.hp as i64)
@@ -1270,7 +1305,7 @@ impl Run {
 
     // ---- rewards --------------------------------------------------------
 
-    pub fn claim_gold(&mut self) -> Result<(), RunError> {
+    pub(crate) fn claim_gold_raw(&mut self) -> Result<(), RunError> {
         let r = self.rewards.as_mut().ok_or(RunError::NothingToClaim)?;
         let gold = r.gold.take().ok_or(RunError::NothingToClaim)?;
         self.gold += gold;
@@ -1280,7 +1315,7 @@ impl Run {
     }
 
     /// Take the card at `index` from the card choices.
-    pub fn claim_card(&mut self, index: usize) -> Result<(), RunError> {
+    pub(crate) fn claim_card_raw(&mut self, index: usize) -> Result<(), RunError> {
         let r = self.rewards.as_mut().ok_or(RunError::NothingToClaim)?;
         let choices = r.cards.as_ref().ok_or(RunError::NothingToClaim)?;
         let card = *choices.get(index).ok_or(RunError::BadChoice)?;
@@ -1294,7 +1329,7 @@ impl Run {
         Ok(())
     }
 
-    pub fn skip_cards(&mut self) -> Result<(), RunError> {
+    pub(crate) fn skip_cards_raw(&mut self) -> Result<(), RunError> {
         let r = self.rewards.as_mut().ok_or(RunError::NothingToClaim)?;
         if r.cards.is_none() {
             return Err(RunError::NothingToClaim);
@@ -1314,7 +1349,7 @@ impl Run {
     }
 
     /// Take the gold a relic offers instead of a card from the card choice.
-    pub fn claim_gold_instead_of_card(&mut self) -> Result<(), RunError> {
+    pub(crate) fn claim_gold_instead_of_card_raw(&mut self) -> Result<(), RunError> {
         let gold = self.gold_for_skipping_cards();
         let r = self.rewards.as_mut().ok_or(RunError::NothingToClaim)?;
         if r.cards.is_none() {
@@ -1332,7 +1367,7 @@ impl Run {
 
     /// Take the incense a fight dropped. It needs a free slot: with all of them taken, the
     /// reward stays where it is until you have discarded one.
-    pub fn claim_incense(&mut self) -> Result<(), RunError> {
+    pub(crate) fn claim_incense_raw(&mut self) -> Result<(), RunError> {
         let r = self.rewards.as_ref().ok_or(RunError::NothingToClaim)?;
         let id = r.incense.ok_or(RunError::NothingToClaim)?;
         self.gain_incense(id)?;
@@ -1344,7 +1379,7 @@ impl Run {
         Ok(())
     }
 
-    pub fn claim_relic(&mut self) -> Result<(), RunError> {
+    pub(crate) fn claim_relic_raw(&mut self) -> Result<(), RunError> {
         let r = self.rewards.as_mut().ok_or(RunError::NothingToClaim)?;
         let relic = r.relic.take().ok_or(RunError::NothingToClaim)?;
         self.gain_relic(relic);
@@ -1356,7 +1391,7 @@ impl Run {
     /// Give up whatever is left. This also happens by itself when the player
     /// enters the next room or starts the next act; until then unclaimed
     /// rewards stay available.
-    pub fn leave_rewards(&mut self) {
+    pub(crate) fn leave_rewards_raw(&mut self) {
         self.rewards = None;
     }
 
@@ -1367,10 +1402,15 @@ impl Run {
     }
 }
 
+mod record;
+pub use record::{Act, LogEntry, LogSummary, ReplayError, Replayer, summarize};
+
 #[cfg(test)]
 mod incense_tests;
 #[cfg(test)]
 mod relic_tests;
+#[cfg(test)]
+mod replay_tests;
 #[cfg(test)]
 mod score_tests;
 #[cfg(test)]

@@ -1,6 +1,6 @@
 use super::*;
 use gloam_core::card::CardId;
-use gloam_core::run::Run;
+use gloam_core::run::{Run, RunMode};
 
 fn a_run() -> Run {
     let mut r = Run::new("K7QM-X2PA".parse().unwrap());
@@ -260,6 +260,116 @@ fn a_database_from_before_modes_opens_and_reads_as_normal() {
     assert_eq!(store.runs().unwrap()[0].mode, RunMode::Normal);
     assert_eq!(store.best(1).unwrap()[0].mode, RunMode::Normal);
     store.save(&a_run().record(9)).unwrap();
+    assert_eq!(store.count().unwrap(), 2);
+    drop(store);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+fn a_run_with_a_log() -> gloam_core::score::RunRecord {
+    use gloam_core::run::{Act, LogEntry};
+    let mut rec = a_run().record(60);
+    rec.log.push(LogEntry::Fight {
+        k: gloam_core::rewards::RoomKind::Normal,
+        e: Some(gloam_core::encounter::EncounterId::LeechPair),
+        a: vec![Act::Play(0, CardId::Cut, Some(0)), Act::EndTurn],
+        t: 1,
+    });
+    rec
+}
+
+#[test]
+fn a_finished_runs_log_is_kept_beside_it() {
+    let mut store = Store::open_in_memory().unwrap();
+    let rec = a_run_with_a_log();
+    assert!(rec.replayable && rec.log.len() == 2);
+    let id = store.save(&rec).unwrap();
+    let runs = store.runs().unwrap();
+    let brief = &runs[0].log;
+    assert_eq!(
+        (brief.entries, brief.fights, brief.turns, brief.cards_played),
+        (2, 1, 1, 1)
+    );
+    assert_eq!(brief.top_cards, vec![("Cut".to_string(), 1)]);
+    assert!(brief.replayable && brief.kept);
+    let log = store.run_log(id).unwrap().expect("the log");
+    assert_eq!(log.entries, rec.log);
+    assert_eq!(log.character, rec.character);
+    // The history list does not read the log text.
+    let n: i64 = store
+        .conn()
+        .query_row(
+            "SELECT COUNT(*) FROM run_log WHERE run_id = ?1",
+            [id],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(n, 1);
+    assert!(store.run_log(id + 1).unwrap().is_none());
+}
+
+#[test]
+fn a_run_without_a_log_has_no_log_row_and_a_log_that_is_not_whole_is_not_replayable() {
+    let mut store = Store::open_in_memory().unwrap();
+    let mut none = a_run().record(1);
+    none.log.clear();
+    let a = store.save(&none).unwrap();
+    let mut partial = a_run_with_a_log();
+    partial.replayable = false;
+    let b = store.save(&partial).unwrap();
+    assert!(store.run_log(a).unwrap().is_none());
+    assert!(store.run_log(b).unwrap().is_some());
+    let runs = store.runs().unwrap();
+    assert_eq!(runs[1].log, gloam_middle::save::LogBrief::default());
+    assert!(runs[0].log.kept && !runs[0].log.replayable);
+}
+
+#[test]
+fn a_database_from_before_logs_opens_upgrades_and_keeps_its_runs() {
+    let dir = std::env::temp_dir().join(format!("gloam-log-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("v3.db");
+    {
+        // The layout of version 3: runs with a mode, the saved run, and no run_log.
+        let old = Connection::open(&path).unwrap();
+        old.execute_batch(SCHEMA).unwrap();
+        old.execute_batch(SAVED_SCHEMA).unwrap();
+        old.execute_batch(MODE_SCHEMA).unwrap();
+        old.execute_batch(
+            "INSERT INTO runs (finished_at, seed, won, endless, score, secs, act, rooms,
+                               enemies, elites, bosses, hp, max_hp, gold, mode)
+             VALUES (1, 'K7QM-X2PA', 1, 0, 50, 60, 1, 5, 2, 0, 0, 10, 60, 7, 'quick');",
+        )
+        .unwrap();
+        old.pragma_update(None, "user_version", 3).unwrap();
+        let has: i64 = old
+            .query_row(
+                "SELECT COUNT(*) FROM sqlite_master WHERE name = 'run_log'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(has, 0);
+    }
+    let mut store = Store::open(&path).unwrap();
+    let version: i32 = store
+        .conn()
+        .pragma_query_value(None, "user_version", |r| r.get(0))
+        .unwrap();
+    assert_eq!(version, VERSION);
+    let runs = store.runs().unwrap();
+    assert_eq!(runs.len(), 1);
+    assert_eq!(runs[0].mode, RunMode::Quick);
+    assert!(
+        !runs[0].log.kept && runs[0].log.entries == 0,
+        "an old run has no log"
+    );
+    assert!(store.run_log(runs[0].id).unwrap().is_none());
+    let id = store.save(&a_run_with_a_log()).unwrap();
+    assert!(store.run_log(id).unwrap().is_some());
+    drop(store);
+    // Opened again, nothing is upgraded twice.
+    let store = Store::open(&path).unwrap();
     assert_eq!(store.count().unwrap(), 2);
     drop(store);
     let _ = std::fs::remove_dir_all(&dir);

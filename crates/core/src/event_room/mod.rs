@@ -336,17 +336,21 @@ impl Run {
     }
 
     /// Choose an option that needs nothing from the deck.
-    pub fn event_choose(&mut self, option: usize) -> Result<(), RunError> {
+    pub(crate) fn event_choose_raw(&mut self, option: usize) -> Result<(), RunError> {
         self.resolve_event(option, None)
     }
 
     /// Choose an option that works on the card at `deck_index`.
-    pub fn event_pick(&mut self, option: usize, deck_index: usize) -> Result<(), RunError> {
+    pub(crate) fn event_pick_raw(
+        &mut self,
+        option: usize,
+        deck_index: usize,
+    ) -> Result<(), RunError> {
         self.resolve_event(option, Some(deck_index))
     }
 
     /// Walk out of an event once it has played out.
-    pub fn leave_event(&mut self) -> Result<(), RunError> {
+    pub(crate) fn leave_event_raw(&mut self) -> Result<(), RunError> {
         match &self.room {
             Some(Room::Event(e)) if e.result.is_some() => {
                 self.room = None;

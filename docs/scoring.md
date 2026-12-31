@@ -83,11 +83,37 @@ Look at it with any SQLite tool, for example `sqlite3 gloam.db`:
 | ------------- | ---------------------- | ----------------------------------- |
 | `runs`        | finished run           | seed, outcome, score, time, totals  |
 | `score_lines` | score breakdown line   | label, detail, points               |
+| `run_log`     | finished run's log     | character, log JSON, its numbers    |
 | `deck`        | card in the final deck | card id, name, upgraded             |
 | `relics`      | relic held at the end  | name                                |
 | `history`     | thing that happened    | act, floor, kind, name, n1-n4, note |
 
 Everything but `runs` points back to it with `run_id`, and `ord` or `seq` keeps order.
+`run_log` (database version 4) has at most one row per run: runs from before it have none,
+and opening an old file adds the table without touching its rows.
+
+## The run log
+
+Every run keeps a log of its decisions in `Run.log` (in `core`, so every front end, the
+harness and the browser get it): the boon, each map node, shop buys and removals, rest
+choices, event options, reward picks and skips, incense used outside a fight, and for each
+fight its group, its turns and every action done in it (cards played with their hand
+index, card and target, discards, incense burned or thrown, picks, end turns). An entry is
+added where the rules accept the decision, never where a screen asks for it, and carries
+the card it names, so a replay can tell when it has drifted.
+
+`Run::replay(seed, character, mode, &log)` (or `Replayer`, one entry at a time) plays a
+log back through the same entry points and gives the same run, state for state; the first
+entry that is not legal stops it with its index. A fight in progress is not saved (a saved
+run counts it as not begun), so the log holds finished fights only. `log_complete` says the
+log covers the whole run; saves from before the log (and a fight started outside a room)
+read as false, and such runs show "Replayable: no".
+
+A whole Normal run is about 150 to 190 entries and 20 to 30 KB of JSON (up to about 1,200
+cards played); a Quick run about 10 to 15 KB. The history detail shows a "Run log"
+section: fights, turns, cards played, the most played cards and whether it replays.
+`Storage::run_log(id)` loads one finished run's whole log, and
+`gloam_middle::history::log_lines` turns it into text, for a viewer to come.
 
 ## History
 

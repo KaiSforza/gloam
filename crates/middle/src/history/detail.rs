@@ -19,6 +19,8 @@ pub struct RunDetail {
     pub relics: String,
     pub deck_title: String,
     pub deck: String,
+    /// The "Run log" section: what the log holds, and whether it can be replayed.
+    pub log: Vec<String>,
 }
 
 /// "Cut x5, Shroud x4, Sting+": the deck as names with counts.
@@ -81,6 +83,7 @@ pub fn run_detail(run: &RunSummary) -> RunDetail {
         },
         deck_title: format!("Deck ({})", run.deck.len()),
         deck: deck_text(&run.deck),
+        log: super::brief_lines(&run.log),
     }
 }
 

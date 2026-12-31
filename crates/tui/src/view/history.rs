@@ -166,7 +166,7 @@ fn draw_detail(f: &mut Frame, area: Rect, run: &RunSummary) {
     // What is below the score rows: the total, and the relics and the deck (which wrap).
     let text_w = (inner.width.saturating_sub(4) as usize).max(1);
     let wrapped = |s: &str| s.chars().count().div_ceil(text_w).max(1);
-    let below = 6 + wrapped(&d.relics) + wrapped(&d.deck);
+    let below = 8 + wrapped(&d.relics) + wrapped(&d.deck) + d.log.len();
     let room = (inner.height.saturating_sub(1) as usize).saturating_sub(lines.len() + below);
     if d.score.len() <= room {
         for (label, detail, points) in &d.score {
@@ -197,6 +197,11 @@ fn draw_detail(f: &mut Frame, area: Rect, run: &RunSummary) {
     lines.push(Line::raw(""));
     lines.push(Line::styled(d.deck_title, bold(theme::TEXT)));
     lines.push(Line::styled(d.deck, fg(theme::DIM)));
+    lines.push(Line::raw(""));
+    lines.push(Line::styled("Run log", bold(theme::TEXT)));
+    for text in d.log {
+        lines.push(Line::styled(text, fg(theme::DIM)));
+    }
     f.render_widget(
         Paragraph::new(lines).wrap(Wrap { trim: false }),
         Rect::new(

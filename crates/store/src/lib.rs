@@ -15,9 +15,9 @@ use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// The database version this code writes (`PRAGMA user_version`).
-const VERSION: i32 = 3;
+const VERSION: i32 = 4;
 
-use gloam_middle::save::{RunSummary, SAVE_VERSION, SavedRun};
+use gloam_middle::save::{LogBrief, RunLog, RunSummary, SAVE_VERSION, SavedRun};
 use gloam_middle::storage::{Storage, StorageError};
 
 /// Added in version 2. One row at most: there is only one run to resume.
@@ -34,6 +34,26 @@ CREATE TABLE IF NOT EXISTS saved_run (
 const MODE_SCHEMA: &str = "
 ALTER TABLE runs ADD COLUMN mode TEXT NOT NULL DEFAULT 'normal';
 ";
+
+/// Added in version 4: a finished run's log (every decision, as JSON), with its numbers
+/// beside it so the history list never reads the log itself. Runs from before have no row.
+const LOG_SCHEMA: &str = "
+CREATE TABLE IF NOT EXISTS run_log (
+    run_id       INTEGER PRIMARY KEY REFERENCES runs(id),
+    character    TEXT    NOT NULL,
+    complete     INTEGER NOT NULL,
+    entries      INTEGER NOT NULL,
+    fights       INTEGER NOT NULL,
+    turns        INTEGER NOT NULL,
+    cards_played INTEGER NOT NULL,
+    top_cards    TEXT    NOT NULL,
+    log          TEXT    NOT NULL
+);
+";
+
+fn json<T: serde::Serialize>(v: &T) -> rusqlite::Result<String> {
+    serde_json::to_string(v).map_err(|e| rusqlite::Error::ToSqlConversionFailure(Box::new(e)))
+}
 
 fn mode_text(mode: RunMode) -> &'static str {
     match mode {
@@ -165,6 +185,9 @@ impl Store {
         if version < 3 {
             db.execute_batch(MODE_SCHEMA)?;
         }
+        if version < 4 {
+            db.execute_batch(LOG_SCHEMA)?;
+        }
         db.pragma_update(None, "user_version", VERSION)?;
         Ok(Store { db })
     }
@@ -237,6 +260,25 @@ impl Store {
                     e.note
                 ])?;
             }
+        }
+        if !run.log.is_empty() {
+            let brief = LogBrief::of(&run.log, run.replayable);
+            tx.execute(
+                "INSERT INTO run_log (run_id, character, complete, entries, fights, turns,
+                                      cards_played, top_cards, log)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+                params![
+                    id,
+                    json(&run.character)?,
+                    brief.replayable,
+                    brief.entries,
+                    brief.fights,
+                    brief.turns,
+                    brief.cards_played,
+                    json(&brief.top_cards)?,
+                    json(&run.log)?,
+                ],
+            )?;
         }
         tx.commit()?;
         Ok(id)
@@ -333,6 +375,7 @@ impl Store {
                     lines: Vec::new(),
                     deck: Vec::new(),
                     relics: Vec::new(),
+                    log: LogBrief::default(),
                 })
             })?
             .collect::<rusqlite::Result<_>>()?;
@@ -367,7 +410,52 @@ impl Store {
                 runs[i].relics.push(name);
             }
         }
+        let mut stmt = self.db.prepare(
+            "SELECT run_id, complete, entries, fights, turns, cards_played, top_cards FROM run_log",
+        )?;
+        for row in stmt.query_map([], |r| {
+            Ok((
+                r.get::<_, i64>(0)?,
+                LogBrief {
+                    replayable: r.get(1)?,
+                    kept: true,
+                    entries: r.get(2)?,
+                    fights: r.get(3)?,
+                    turns: r.get(4)?,
+                    cards_played: r.get(5)?,
+                    top_cards: serde_json::from_str(&r.get::<_, String>(6)?).unwrap_or_default(),
+                },
+            ))
+        })? {
+            let (id, brief) = row?;
+            if let Some(&i) = at.get(&id) {
+                runs[i].log = brief;
+            }
+        }
         Ok(runs)
+    }
+
+    /// The whole log of run `id`, if it has one.
+    pub fn run_log(&self, id: i64) -> rusqlite::Result<Option<RunLog>> {
+        let row: Option<(String, String)> = self
+            .db
+            .query_row(
+                "SELECT character, log FROM run_log WHERE run_id = ?1",
+                [id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .map(Some)
+            .or_else(|e| match e {
+                rusqlite::Error::QueryReturnedNoRows => Ok(None),
+                e => Err(e),
+            })?;
+        // A log this version can't read is no log.
+        Ok(row.and_then(|(character, log)| {
+            Some(RunLog {
+                character: serde_json::from_str(&character).ok()?,
+                entries: serde_json::from_str(&log).ok()?,
+            })
+        }))
     }
 
     /// How many runs are kept.
@@ -413,6 +501,10 @@ impl Storage for Store {
 
     fn count(&self) -> Result<i64, StorageError> {
         Store::count(self).map_err(failed)
+    }
+
+    fn run_log(&self, id: i64) -> Result<Option<RunLog>, StorageError> {
+        Store::run_log(self, id).map_err(failed)
     }
 }
 
