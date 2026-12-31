@@ -5,6 +5,7 @@ use crate::art::sparkle;
 use crate::theme::{self, bold, fg};
 use crate::upgrade::{Phase, changed_words};
 use crate::widgets::{CARD_H, CARD_W, CardLook, centered, plain_segments, render_card};
+use gloam_middle::text::screens::upgrade as screens;
 use gloam_middle::text::upgrade_credit;
 use ratatui::Frame;
 use ratatui::layout::Rect;
@@ -95,17 +96,8 @@ pub fn draw(f: &mut Frame, area: Rect, app: &App) {
 
     // Where it is in the line, and how to skip.
     let (n, total) = pop.position();
-    let count = if total > 1 {
-        format!("{n}/{total}  ")
-    } else {
-        String::new()
-    };
     f.render_widget(
-        Paragraph::new(Line::styled(
-            format!("{count}any key: next  Esc: skip all"),
-            fg(theme::DIM),
-        ))
-        .centered(),
+        Paragraph::new(Line::styled(screens::skip_keys(n, total), fg(theme::DIM))).centered(),
         Rect::new(inner.x, inner.bottom().saturating_sub(1), inner.width, 1),
     );
 }

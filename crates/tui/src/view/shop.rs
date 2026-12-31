@@ -14,6 +14,7 @@ use gloam_core::map::NodeKind;
 use gloam_core::run::{Room, Run};
 use gloam_core::shop::{Shop, removal_price};
 use gloam_middle::command::Command;
+use gloam_middle::text::screens::shop as screens;
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::{Modifier, Style};
@@ -588,7 +589,7 @@ fn price_lines(price: Price, gold: i32) -> Vec<Line<'static>> {
     let mut lines = vec![Line::from(spans)];
     if gold < price.now {
         lines.push(Line::styled(
-            format!("Short by {} gold.", price.now - gold),
+            screens::short_by(price.now - gold),
             bold(theme::BAD),
         ));
     }
@@ -597,30 +598,24 @@ fn price_lines(price: Price, gold: i32) -> Vec<Line<'static>> {
 
 fn removal_lines(run: &Run, shop: &Shop) -> Vec<Line<'static>> {
     let width = (TIP_W - 4) as usize;
-    let mut lines: Vec<Line<'static>> = wrap_text("Pay to remove a card from your deck.", width)
+    let mut lines: Vec<Line<'static>> = wrap_text(screens::REMOVAL_BLURB, width)
         .into_iter()
         .map(|l| Line::styled(l, fg(theme::TEXT)))
         .collect();
     lines.push(Line::raw(""));
     if shop.removal_used {
-        lines.push(Line::styled(
-            "Done here: one removal per shop.",
-            fg(theme::DIM),
-        ));
+        lines.push(Line::styled(screens::REMOVAL_DONE, fg(theme::DIM)));
     } else {
         lines.extend(price_lines(Price::plain(shop.removal_price), run.gold));
     }
     lines.push(Line::raw(""));
     let step = removal_price(1) - removal_price(0);
     let next = removal_price(run.removals + 1 - shop.removal_used as u32);
-    for l in wrap_text(
-        &format!("Each removal costs {step} more than the last. The next one is {next}."),
-        width,
-    ) {
+    for l in wrap_text(&screens::removal_growth(step, next), width) {
         lines.push(Line::styled(l, fg(theme::TEXT)));
     }
     lines.push(Line::styled(
-        format!("Removed so far this run: {}", run.removals),
+        screens::removed_so_far(run.removals),
         fg(theme::DIM),
     ));
     lines

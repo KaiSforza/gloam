@@ -4,6 +4,7 @@ use crate::app::{App, ConfirmSel, Hit, HitRegion};
 use crate::theme::{self, bold, fg, mix};
 use crate::view::menu::draw_entry;
 use crate::widgets::centered;
+use gloam_middle::text::screens::title as screens;
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::{Color, Modifier, Style};
@@ -40,8 +41,8 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     let art = draw_title_art(f, area, app.anim.enabled().then_some(app.clock));
     f.render_widget(
         Paragraph::new(vec![
-            Line::styled("a deck-building roguelike", fg(theme::DIM)),
-            Line::styled("They walk the Mire alone.", fg(theme::TEXT)),
+            Line::styled(screens::TAGLINE, fg(theme::DIM)),
+            Line::styled(screens::BLURB, fg(theme::TEXT)),
         ])
         .alignment(Alignment::Center),
         Rect::new(area.x, art.bottom() + 1, area.width, 2),
@@ -127,29 +128,24 @@ pub fn draw_confirm_new(f: &mut Frame, area: Rect, app: &mut App) {
     let block = Block::bordered()
         .border_type(BorderType::Double)
         .border_style(bold(theme::SELECT))
-        .title(Line::styled(" Start a new run? ", bold(theme::TEXT)));
+        .title(Line::styled(
+            format!(" {} ", screens::CONFIRM_TITLE),
+            bold(theme::TEXT),
+        ));
     let inner = block.inner(r);
     f.render_widget(block, r);
     let saved = app
         .session
         .resume
         .as_ref()
-        .map(|s| {
-            format!(
-                "Your saved run (seed {}, act {}) will be lost.",
-                s.run.seed, s.run.act
-            )
-        })
+        .map(|s| screens::saved_run_lost(s.run.seed, s.run.act))
         .unwrap_or_default();
     f.render_widget(
         Paragraph::new(vec![
             Line::raw(""),
-            Line::styled(
-                "Are you sure you want to start a new run?",
-                bold(theme::TEXT),
-            ),
+            Line::styled(screens::CONFIRM_NEW, bold(theme::TEXT)),
             Line::styled(saved, fg(theme::BAD)),
-            Line::styled("Continue run keeps it.", fg(theme::DIM)),
+            Line::styled(screens::CONTINUE_KEEPS, fg(theme::DIM)),
         ])
         .centered(),
         Rect::new(inner.x, inner.y, inner.width, inner.height.min(4)),

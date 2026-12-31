@@ -2,6 +2,7 @@
 //! sentences and the content of the hover popups. Plain strings, or [`Line`]s of
 //! [`Tone`]d spans for a screen to color and wrap.
 
+pub mod screens;
 mod tooltip;
 
 use crate::tone::Tone;

@@ -4,6 +4,7 @@ use crate::app::{App, HISTORY_ROWS, Hit, HitRegion};
 use crate::theme::{self, bold, fg};
 use gloam_middle::history::{empty_text, position_text, run_detail, run_row};
 use gloam_middle::save::RunSummary;
+use gloam_middle::text::screens::history as screens;
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::{Color, Modifier, Style};
@@ -64,11 +65,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     }
 
     f.render_widget(
-        Paragraph::new(Line::styled(
-            "arrows, PgUp/PgDn, wheel scroll   s sort   f result   / seed   x clear   Esc back",
-            fg(theme::DIM),
-        ))
-        .alignment(Alignment::Center),
+        Paragraph::new(Line::styled(screens::KEYS, fg(theme::DIM))).alignment(Alignment::Center),
         Rect::new(inner.x, inner.bottom().saturating_sub(1), inner.width, 1),
     );
 }

@@ -9,6 +9,7 @@ use crate::art::ICON_W;
 use crate::theme::{self, bold, fg};
 use gloam_core::map::{Map, NodeId, NodeKind, WIDTH};
 use gloam_core::run::{Room, Run};
+use gloam_middle::text::screens::map as screens;
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
@@ -169,12 +170,12 @@ pub fn draw_overlay(f: &mut Frame, area: Rect, app: &mut App) {
     let x = rect.right() + 3;
     let run = &app.session.run;
     let mut lines: Vec<Line<'static>> = vec![
-        Line::styled(format!("The map, act {}", run.act), bold(theme::TEXT)),
+        Line::styled(screens::overlay_title(run.act), bold(theme::TEXT)),
         Line::raw(""),
     ];
     match run.position.map(|p| run.map.node(p)) {
         Some(node) => lines.push(Line::from(vec![
-            Span::styled("You are at ", fg(theme::DIM)),
+            Span::styled(screens::YOU_ARE_AT, fg(theme::DIM)),
             Span::styled(token(node.kind, true), bold(kind_color(node.kind))),
             Span::styled(
                 format!(
@@ -185,7 +186,7 @@ pub fn draw_overlay(f: &mut Frame, area: Rect, app: &mut App) {
                 bold(theme::TEXT),
             ),
         ])),
-        None => lines.push(Line::styled("You have not set out yet.", fg(theme::DIM))),
+        None => lines.push(Line::styled(screens::NOT_SET_OUT, fg(theme::DIM))),
     }
     lines.push(Line::raw(""));
     lines.push(Line::styled("Legend", bold(theme::TEXT)));
@@ -204,7 +205,7 @@ pub fn draw_overlay(f: &mut Frame, area: Rect, app: &mut App) {
         ]));
     }
     lines.push(Line::raw(""));
-    lines.push(Line::styled("Dimmed rooms are behind you.", fg(theme::DIM)));
+    lines.push(Line::styled(screens::DIMMED_ROOMS, fg(theme::DIM)));
     let h = lines.len() as u16;
     f.render_widget(
         Paragraph::new(lines),
@@ -385,11 +386,8 @@ fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
     let run = &app.session.run;
     let available = run.available_nodes();
     let mut lines: Vec<Line<'static>> = vec![
-        Line::styled("Choose your path", bold(theme::TEXT)),
-        Line::styled(
-            format!("Under the eye of {}", run.ancient.name()),
-            fg(theme::DIM),
-        ),
+        Line::styled(screens::CHOOSE_PATH, bold(theme::TEXT)),
+        Line::styled(screens::under_the_eye(run.ancient.name()), fg(theme::DIM)),
         Line::raw(""),
     ];
     if let Some(id) = app.map_hover.or_else(|| available.get(app.cursor).copied()) {
@@ -408,7 +406,7 @@ fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
         let quick = run.mode == gloam_core::run::RunMode::Quick;
         lines.push(Line::styled(kind_blurb(node.kind, quick), fg(theme::DIM)));
     } else {
-        lines.push(Line::styled("The path is closed.", fg(theme::DIM)));
+        lines.push(Line::styled(screens::PATH_CLOSED, fg(theme::DIM)));
     }
     lines.push(Line::raw(""));
     lines.push(Line::styled(
@@ -424,21 +422,13 @@ fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
     let mut rewards_row = None;
     if let Some(rw) = &run.rewards {
         lines.push(Line::raw(""));
-        lines.push(Line::styled("Unclaimed rewards", bold(theme::GOLD)));
-        let mut what: Vec<&str> = Vec::new();
-        if rw.gold.is_some() {
-            what.push("gold");
-        }
-        if rw.cards.is_some() {
-            what.push("a card");
-        }
-        if rw.relic.is_some() {
-            what.push("a relic");
-        }
-        lines.push(Line::styled(what.join(", "), fg(theme::TEXT)));
+        lines.push(Line::styled(screens::UNCLAIMED_REWARDS, bold(theme::GOLD)));
+        let what =
+            screens::unclaimed_list(rw.gold.is_some(), rw.cards.is_some(), rw.relic.is_some());
+        lines.push(Line::styled(what, fg(theme::TEXT)));
         rewards_row = Some(lines.len());
         lines.push(Line::styled(
-            "  [r] go back for them (lost when you enter the next room)  ",
+            screens::GO_BACK_FOR_REWARDS,
             bold(theme::SELECT),
         ));
     }
@@ -447,14 +437,11 @@ fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
     // room is entered.
     let mut return_row = None;
     if let Some(room) = &run.left_room {
-        let what = match room {
-            Room::Shop(_) | Room::QuickShop(_) => "the shop",
-            _ => "the rest site",
-        };
+        let shop = matches!(room, Room::Shop(_) | Room::QuickShop(_));
         lines.push(Line::raw(""));
-        lines.push(Line::styled(format!("You left {what}"), bold(theme::GOLD)));
+        lines.push(Line::styled(screens::left_room(shop), bold(theme::GOLD)));
         return_row = Some(lines.len());
-        lines.push(Line::styled("  [r] go back in  ", bold(theme::SELECT)));
+        lines.push(Line::styled(screens::GO_BACK_IN, bold(theme::SELECT)));
     }
 
     lines.push(Line::raw(""));
@@ -488,7 +475,7 @@ fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
     }
     lines.push(Line::raw(""));
     lines.push(Line::styled(
-        format!("Deck: {} cards", run.deck.len()),
+        screens::deck_size(run.deck.len()),
         fg(theme::TEXT),
     ));
 

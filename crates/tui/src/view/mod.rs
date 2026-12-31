@@ -40,6 +40,7 @@ use gloam_middle::options::{CONFIRM_CARDS, SCROLLING, SETTINGS};
 use gloam_middle::session::{Mode, Screen};
 use gloam_middle::text::PileKind;
 use gloam_middle::text::enemy_label;
+use gloam_middle::text::screens::too_small as screens;
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
@@ -256,19 +257,14 @@ fn draw_confirm(f: &mut Frame, area: Rect, app: &mut App) {
 
 fn draw_too_small(f: &mut Frame, area: Rect, can_quit: bool) {
     let text = vec![
-        Line::styled("Terminal too small", bold(theme::BAD)),
-        Line::raw(format!(
-            "Need {MIN_WIDTH}x{MIN_HEIGHT}, have {}x{}.",
-            area.width, area.height
+        Line::styled(screens::HEADING, bold(theme::BAD)),
+        Line::raw(screens::needed(
+            MIN_WIDTH,
+            MIN_HEIGHT,
+            area.width,
+            area.height,
         )),
-        Line::styled(
-            if can_quit {
-                "Resize the window, or press q to quit."
-            } else {
-                "Resize the window."
-            },
-            fg(theme::DIM),
-        ),
+        Line::styled(screens::advice(can_quit), fg(theme::DIM)),
     ];
     let r = centered(area, 44, 3);
     f.render_widget(Clear, r);

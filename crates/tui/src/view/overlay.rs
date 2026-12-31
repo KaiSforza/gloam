@@ -6,6 +6,7 @@ use crate::theme::{self, bold, fg};
 use crate::view::grid::{self, Item, button};
 use crate::widgets::wrap_text;
 use gloam_core::card::CardRef;
+use gloam_middle::text::screens::overlay as screens;
 use gloam_middle::tone::Tone;
 use ratatui::Frame;
 use ratatui::layout::Rect;
@@ -20,9 +21,9 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
     let preview = app.session.viewer.upgrades;
     let title = match which {
         Overlay::Deck | Overlay::Map | Overlay::Log => {
-            format!(" Your deck ({}) ", app.session.run.deck.len())
+            format!(" {} ", screens::deck_title(app.session.run.deck.len()))
         }
-        Overlay::Piles => " Draw, discard and exhaust piles ".to_string(),
+        Overlay::Piles => format!(" {} ", screens::PILES_TITLE),
     };
     let block = Block::bordered()
         .border_type(BorderType::Rounded)
@@ -81,11 +82,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
         inner.height.saturating_sub(5),
     );
     if items.is_empty() {
-        let what = if which == Overlay::Deck {
-            "no card matches these filters"
-        } else {
-            "empty"
-        };
+        let what = screens::empty(which == Overlay::Deck);
         f.render_widget(
             ratatui::widgets::Paragraph::new(Line::styled(what, fg(theme::DIM))),
             Rect::new(content.x + 1, content.y, 40, 1),
@@ -102,16 +99,9 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
         smooth.then_some(&mut app.session.viewer.grid),
     );
     let extra = if preview {
-        Line::styled("u: showing every card upgraded", bold(theme::GOOD))
+        Line::styled(screens::UPGRADES_SHOWN, bold(theme::GOOD))
     } else {
-        Line::styled(
-            if which == Overlay::Piles {
-                "Tab or 1-3 switch piles   u shows upgrades"
-            } else {
-                "s sort   f type   r rarity   u shows every card upgraded"
-            },
-            fg(theme::DIM),
-        )
+        Line::styled(screens::keys(which == Overlay::Piles), fg(theme::DIM))
     };
     grid::draw_status(
         f,
@@ -184,12 +174,7 @@ pub fn draw_log(f: &mut Frame, area: Rect, app: &mut App) {
         Rect::new(text.right() + 1, text.y, 1, text.height),
         &mut bar,
     );
-    let status = format!(
-        "Up/Down, PgUp/PgDn or the wheel scroll   Home oldest   End newest   c or Esc close            lines {}-{} of {}",
-        start + 1.min(rows.len()),
-        end,
-        rows.len()
-    );
+    let status = screens::log_status(start + 1.min(rows.len()), end, rows.len());
     f.render_widget(
         ratatui::widgets::Paragraph::new(Line::styled(status, fg(theme::DIM))),
         Rect::new(

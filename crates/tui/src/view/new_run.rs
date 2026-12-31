@@ -7,6 +7,7 @@ use crate::view::grid::button;
 use crate::widgets::{Tone, centered, player_lines};
 use gloam_core::card::CardId;
 use gloam_core::character::Character;
+use gloam_middle::text::screens::new_run as screens;
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::text::{Line, Span};
@@ -25,11 +26,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
 
     f.render_widget(
         Paragraph::new(Line::styled(
-            if app.session.menu.quick {
-                "Quick Play: choose who walks the Mire"
-            } else {
-                "Choose who walks the Mire"
-            },
+            screens::heading(app.session.menu.quick),
             bold(theme::TEXT),
         ))
         .alignment(Alignment::Center),
@@ -99,7 +96,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     });
 
     let hint = if app.session.menu.editing.is_some() {
-        "Type the seed   Backspace delete   Enter set   Esc cancel"
+        screens::SEED_KEYS
     } else {
         "←/→ choose   Enter begin   r random seed   e edit seed   Esc back"
     };
@@ -166,7 +163,10 @@ fn draw_details(f: &mut Frame, rect: Rect, ch: Character) {
         ]),
         Line::from(vec![
             Span::styled("Energy  ", fg(theme::DIM)),
-            Span::styled(format!("{} a turn", ch.base_energy()), bold(theme::SELECT)),
+            Span::styled(
+                screens::energy_per_turn(ch.base_energy()),
+                bold(theme::SELECT),
+            ),
         ]),
         Line::raw(""),
         Line::styled("Starting relic", fg(theme::DIM)),
@@ -209,10 +209,7 @@ pub(crate) fn starting_deck_lines(ch: Character) -> Vec<Line<'static>> {
         }
     }
     let total: usize = deck.iter().map(|(_, n)| n).sum();
-    let mut lines = vec![Line::styled(
-        format!("Starting deck ({total} cards)"),
-        fg(theme::DIM),
-    )];
+    let mut lines = vec![Line::styled(screens::starting_deck(total), fg(theme::DIM))];
     for (id, n) in deck {
         let def = id.def();
         lines.push(Line::from(vec![

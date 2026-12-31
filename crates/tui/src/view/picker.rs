@@ -9,8 +9,8 @@ use crate::widgets::{
     CARD_H, CARD_W, CardLook, TIP_W, draw_card, draw_tooltip_box, plain_segments, tooltip_lines,
 };
 use gloam_core::card::CardRef;
-use gloam_core::event_room::PickKind;
 use gloam_middle::session::Pick;
+use gloam_middle::text::screens::picker as screens;
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
@@ -47,29 +47,12 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     }
 
     let kind = app.session.pick_kind();
-    let hint = match (pick, kind) {
-        (_, Some(PickKind::Upgrade)) => {
-            "Choose a card to improve. You will see what it becomes first."
-        }
-        (Pick::ShopRemoval, _) => "Choose a card to pay to remove from your deck.",
-        (Pick::Innate, _) => "Choose a card. It is in your opening hand every fight.",
-        (_, Some(PickKind::Transform)) => "Choose a card to turn into a random one.",
-        _ => "Choose a card to remove from your deck for good.",
-    };
+    let hint = screens::prompt(pick, kind);
     let marked = app.session.removal_selected();
     let second = if let Some(prompt) = app.session.removal_prompt() {
         Line::styled(prompt, bold(theme::BAD))
     } else {
-        Line::styled(
-            if pick == Pick::Innate {
-                "Arrows or the mouse move, Enter picks."
-            } else if kind == Some(PickKind::Remove) {
-                "Click or Enter marks a card, then Confirm removes it. Esc goes back."
-            } else {
-                "Arrows or the mouse move, Enter picks, Esc goes back."
-            },
-            fg(theme::DIM),
-        )
+        Line::styled(screens::controls(pick, kind), fg(theme::DIM))
     };
     f.render_widget(
         Paragraph::new(vec![Line::styled(hint, fg(theme::TEXT)), second]),
@@ -143,7 +126,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         cursor,
         deck.len(),
         Line::from(Span::styled(
-            format!("{} cards in your deck", deck.len()),
+            screens::deck_count(deck.len()),
             fg(theme::DIM),
         )),
         smooth.then_some(&app.session.pick_grid),

@@ -10,6 +10,7 @@ use gloam_core::card::CardRef;
 use gloam_core::quick::POOL_PICKS;
 use gloam_middle::cards::kind_label;
 use gloam_middle::text::badge_text;
+use gloam_middle::text::screens::quick_pool as screens;
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Modifier, Style};
@@ -42,13 +43,10 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     f.render_widget(
         Paragraph::new(vec![
             Line::styled(
-                format!("Take up to {POOL_PICKS} ({} selected)", selected.len()),
+                screens::take_up_to(POOL_PICKS, selected.len()),
                 bold(theme::SELECT),
             ),
-            Line::styled(
-                "Click a card to take it, and again to put it back. Arrows move, Enter toggles.",
-                fg(theme::DIM),
-            ),
+            Line::styled(screens::HOW_TO_PICK, fg(theme::DIM)),
         ]),
         Rect::new(
             inner.x + 2,

@@ -18,6 +18,7 @@ use gloam_middle::library::{EffectItem, EffectKind, effect_kind_name, reach_name
 use gloam_middle::session::{
     action_text, boon_parts, effect_notes, found_in, incense_note, relic_found_text,
 };
+use gloam_middle::text::screens::{library as screens, new_run};
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::{Color, Modifier, Style};
@@ -74,30 +75,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
     }
     f.render_widget(
         Paragraph::new(Line::styled(
-            match app.session.library.tab {
-                _ if app.session.library.focus == LibFocus::Filters => {
-                    "up/down move   space or Enter: in, out, off   c clear   f or right back to the list   Esc back"
-                }
-                LibTab::Cards => {
-                    "Tab or 1-9 switch   arrows move   wheel scrolls   f filters   c clear   u upgraded cards   Esc back"
-                }
-                LibTab::Relics | LibTab::Incense | LibTab::Effects => {
-                    "Tab or 1-9 switch   arrows move   wheel scrolls   f filters   c clear   Esc back"
-                }
-                LibTab::Enemies => {
-                    "Tab or 1-9 switch   arrows move   a next animation   f filters   c clear   Esc back"
-                }
-                LibTab::Encounters => {
-                    "Tab or 1-9 switch   arrows move   PgUp/PgDn scroll   f filters   c clear   Esc back"
-                }
-                LibTab::Guide => {
-                    "Tab or 1-9 switch   up/down pick a page   PgUp/PgDn scroll   Esc back"
-                }
-                LibTab::Ancients => {
-                    "Tab or 1-9 switch   arrows move   Enter shows the whole picture   Esc back"
-                }
-                LibTab::Characters => "Tab or 1-9 switch   arrows move   Esc back",
-            },
+            screens::keys(app.session.library.tab, app.session.library.focus),
             fg(theme::DIM),
         ))
         .alignment(Alignment::Center),
@@ -312,19 +290,19 @@ fn draw_cards(f: &mut Frame, area: Rect, app: &mut App) {
         )
     };
     let mut status = vec![Span::styled(
-        format!(
-            "{} of {}   rows {}-{} of {rows}   ",
+        screens::card_position(
             (app.session.library.cursor + 1).min(cards.len()),
             cards.len(),
             (first_row + 1).min(rows),
-            last_row.min(rows)
+            last_row.min(rows),
+            rows,
         ),
         fg(theme::DIM),
     )];
     status.push(if upgraded {
-        Span::styled("u: showing upgraded cards", bold(theme::GOOD))
+        Span::styled(screens::UPGRADES_ON, bold(theme::GOOD))
     } else {
-        Span::styled("u: show upgraded cards", fg(theme::DIM))
+        Span::styled(screens::UPGRADES_OFF, fg(theme::DIM))
     });
     f.render_widget(
         Paragraph::new(Line::from(status)),
@@ -686,7 +664,7 @@ fn draw_ancient_art(f: &mut Frame, area: Rect, app: &App) {
                 format!("Act {}, {}", who.act(), who.place()),
                 fg(theme::TEXT),
             ),
-            Line::styled("Esc, Enter or a click goes back", fg(theme::DIM)),
+            Line::styled(screens::PICTURE_BACK, fg(theme::DIM)),
         ])
         .alignment(Alignment::Center),
         Rect::new(area.x, area.y, area.width, 3),
@@ -742,7 +720,10 @@ fn draw_characters(f: &mut Frame, area: Rect, app: &mut App) {
         ]),
         Line::from(vec![
             Span::styled("Energy  ", fg(theme::DIM)),
-            Span::styled(format!("{} a turn", who.base_energy()), bold(theme::SELECT)),
+            Span::styled(
+                new_run::energy_per_turn(who.base_energy()),
+                bold(theme::SELECT),
+            ),
         ]),
         Line::raw(""),
         Line::styled("Starting relic", fg(theme::DIM)),
@@ -1115,17 +1096,14 @@ fn draw_ancients(f: &mut Frame, area: Rect, app: &mut App) {
     let bosses: Vec<&str> = EncounterId::bosses(who).iter().map(|b| b.name()).collect();
     let head = vec![
         Line::from(vec![
-            Span::styled("Offers boons at the start of ", fg(theme::DIM)),
+            Span::styled(screens::BOONS_AT_START, fg(theme::DIM)),
             Span::styled(format!("act {act}"), bold(theme::ACCENT)),
         ]),
         Line::from(vec![
-            Span::styled("Boss at the end: ", fg(theme::DIM)),
+            Span::styled(screens::BOSS_AT_END, fg(theme::DIM)),
             Span::styled(bosses.join(" or "), bold(theme::ATTACK)),
         ]),
-        Line::styled(
-            "One gift and two bargains are offered. A gift is free; a bargain has a price.",
-            fg(theme::DIM),
-        ),
+        Line::styled(screens::GIFT_AND_BARGAINS, fg(theme::DIM)),
     ];
     let hx = ex + ew + 3;
     f.render_widget(
@@ -1146,10 +1124,7 @@ fn draw_ancients(f: &mut Frame, area: Rect, app: &mut App) {
         1,
     );
     f.render_widget(
-        Paragraph::new(Line::styled(
-            "[ See the whole picture (Enter) ]",
-            bold(theme::SELECT),
-        )),
+        Paragraph::new(Line::styled(screens::PICTURE_BUTTON, bold(theme::SELECT))),
         button_row,
     );
     app.hits.push(HitRegion {
