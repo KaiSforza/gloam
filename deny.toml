@@ -1,0 +1,19 @@
+# `cargo deny check bans sources` (a flake check; no network needed).
+
+[graph]
+# The browser build is part of the workspace, so its dependencies count.
+all-features = false
+
+[bans]
+# Several versions of a crate are known and come from the dependencies' own pins; they are
+# reported, not refused.
+multiple-versions = "warn"
+# The workspace's own crates depend on each other by path, with no version.
+wildcards = "allow"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+# The one git dependency: the browser terminal (crates/web, pinned by rev).
+allow-git = ["https://github.com/ratatui/ratzilla"]

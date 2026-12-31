@@ -109,6 +109,28 @@ fn golden_values() {
 
 const GOLDEN_MAP: [u32; 5] = [479, 207, 774, 232, 513];
 
+/// More of the same guard: `range`, `shuffle` and an indexed stream. Added later than
+/// `golden_values`, which stays as it was.
+#[test]
+fn golden_values_range_shuffle_and_indexed_stream() {
+    let seed: Seed = "K7QM-X2PA".parse().unwrap();
+
+    let mut rng = seed.stream(Stream::Combat);
+    let got: Vec<i32> = (0..5).map(|_| rng.range(-3, 3)).collect();
+    assert_eq!(got, [2, 2, 1, 1, 0], "range: got {got:?}");
+
+    let mut items: Vec<u32> = (0..10).collect();
+    seed.stream(Stream::Combat).shuffle(&mut items);
+    assert_eq!(
+        items,
+        [3, 0, 5, 9, 1, 2, 8, 4, 7, 6],
+        "shuffle: got {items:?}"
+    );
+
+    let got = draw(&mut seed.stream_n(Stream::Rewards, 12), 5);
+    assert_eq!(got, [872, 768, 512, 222, 435], "stream_n: got {got:?}");
+}
+
 /// One span of indexes a `stream_n` call can reach (see `keys`). `quick` is `Some(true)`
 /// for Quick Play only and `Some(false)` for normal runs only.
 struct Span {

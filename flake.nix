@@ -272,6 +272,32 @@
               inherit src;
               mode = "clippy";
             };
+            # Dependency rules (deny.toml): one registry, one git source, duplicates reported.
+            # The sources come from the lock file, so nothing is fetched at check time.
+            deny =
+              let
+                vendored = pkgs.rustPlatform.importCargoLock {
+                  lockFile = ./Cargo.lock;
+                  outputHashes."ratzilla-0.3.1" = "sha256-eiMkqJ6qEzyGSIJGo8tJ/suEVESnesBxgBb/9kezT/w=";
+                };
+              in
+              pkgs.runCommand "gloam-deny"
+                {
+                  nativeBuildInputs = [ pkgs.cargo pkgs.cargo-deny ];
+                }
+                ''
+                  export HOME=$TMPDIR
+                  cp -r ${src} work
+                  chmod -R u+w work
+                  cd work
+                  cp ${./deny.toml} deny.toml
+                  mkdir .cargo
+                  cp ${vendored}/.cargo/config.toml .cargo/config.toml
+                  # The config names the vendored sources by this relative path.
+                  ln -s ${vendored} cargo-vendor-dir
+                  cargo deny --offline check bans sources
+                  mkdir -p $out
+                '';
             fmt = pkgs.runCommand "gloam-fmt"
               {
                 nativeBuildInputs = [ pkgs.cargo pkgs.rustfmt ];

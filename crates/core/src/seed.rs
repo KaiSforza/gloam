@@ -203,11 +203,16 @@ pub struct Rng(ChaCha8Rng);
 
 impl Rng {
     /// Uniform in `0..n`. Panics if `n == 0`.
+    ///
+    /// What it returns for a seed is part of the game: `golden_values` in `seed/tests.rs`
+    /// guards it (with `rand` pinned in `Cargo.toml`).
     pub fn below(&mut self, n: u32) -> u32 {
         self.0.gen_range(0..n)
     }
 
     /// Uniform in `lo..=hi`.
+    ///
+    /// Guarded like [`Rng::below`], by `golden_values` in `seed/tests.rs`.
     pub fn range(&mut self, lo: i32, hi: i32) -> i32 {
         self.0.gen_range(lo..=hi)
     }
