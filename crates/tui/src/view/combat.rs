@@ -122,7 +122,10 @@ fn draw_stage(
                 anim.pose(who)
             },
         },
-        anim.flash(who),
+        // A card that waits to be confirmed and does something to you lights you up: you
+        // are what is clicked to play it.
+        anim.flash(who)
+            .or(ui.confirm_hits_player().then_some(theme::GOOD)),
     );
 
     let mush_width = if character == Character::Witch { 20 } else { 0 };
@@ -151,7 +154,7 @@ fn draw_stage(
     let through = c.attacks_getting_through();
     for i in 0..c.enemies.len() {
         let rect = Rect::new(start + i as u16 * (ew + gap), y, ew, PANEL_H);
-        let targeted = ui.targeting.is_some_and(|t| t.cursor == i);
+        let targeted = ui.targeting.is_some_and(|t| t.cursor == i) || ui.confirm_hits_enemy(i);
         let who = Combatant::Enemy(i);
         let view = anim.slot(i);
         let intent = anim.intent(i, c.enemies[i].intent);

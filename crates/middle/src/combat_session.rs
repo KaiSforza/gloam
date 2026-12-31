@@ -396,8 +396,40 @@ impl CombatSession {
         self.run(Action::DiscardIncense { slot });
     }
 
-    /// Clicking an enemy while targeting plays the card on it.
+    /// What the card that waits to be confirmed is aimed at.
+    pub fn confirming_target(&self) -> Option<gloam_core::card::CardTarget> {
+        let card = self.combat.hand.get(self.confirming?)?;
+        Some(card.def().target)
+    }
+
+    /// The card waiting to be confirmed does something to you alone (block, a power, a
+    /// buff): you are what is clicked to play it.
+    pub fn confirm_hits_player(&self) -> bool {
+        self.confirming_target() == Some(gloam_core::card::CardTarget::None)
+    }
+
+    /// The card waiting to be confirmed hits every enemy, and this one is alive to be hit:
+    /// it is lit, and a click on it plays the card.
+    pub fn confirm_hits_enemy(&self, enemy: usize) -> bool {
+        self.confirming_target() == Some(gloam_core::card::CardTarget::AllEnemies)
+            && self.enemy_alive(enemy)
+    }
+
+    /// Clicking yourself plays the card that waits to be confirmed, if it is one that does
+    /// something to you; with nothing like that waiting it does nothing.
+    pub fn click_player(&mut self) {
+        if self.confirm_hits_player() {
+            self.confirm_target();
+        }
+    }
+
+    /// Clicking an enemy while targeting plays the card on it; while an attack on all of
+    /// them waits to be confirmed, it plays that.
     pub fn click_enemy(&mut self, enemy: usize) {
+        if self.confirm_hits_enemy(enemy) {
+            self.confirm_target();
+            return;
+        }
         if let Some(t) = self.targeting.as_mut()
             && self.combat.enemies.get(enemy).is_some_and(|e| e.is_alive())
         {
@@ -446,6 +478,11 @@ impl CombatSession {
     /// What the card being aimed would do to `enemy`, if it is the highlighted
     /// target: (damage per hit, printed damage, hits).
     pub fn target_preview(&self, enemy: usize) -> Option<(i32, i32, u32)> {
+        // An attack on every enemy that waits to be confirmed shows on each of them.
+        if self.confirm_hits_enemy(enemy) {
+            let card = self.combat.hand.get(self.confirming?)?;
+            return self.combat.card_damage_preview(&card.def(), enemy);
+        }
         let t = self
             .targeting
             .filter(|t| t.cursor == enemy && t.incense.is_none())?;
@@ -470,11 +507,14 @@ impl CombatSession {
             };
         }
         if self.confirming.is_some() {
-            return say(
-                PromptKind::Confirming,
-                "PLAY",
-                "Confirm to play this card".into(),
-            );
+            let how = if self.confirm_hits_player() {
+                "Confirm to play this card: click yourself, or press Enter"
+            } else if self.confirming_target() == Some(gloam_core::card::CardTarget::AllEnemies) {
+                "Confirm to hit every enemy: click one, or press Enter"
+            } else {
+                "Confirm to play this card"
+            };
+            return say(PromptKind::Confirming, "PLAY", how.into());
         }
         if let Phase::Discarding { count } = self.combat.phase {
             let what = if count == 1 {

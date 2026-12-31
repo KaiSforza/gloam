@@ -194,6 +194,9 @@ pub enum CombatCommand {
     /// While aiming, aim at this enemy (if it is alive) and play the card (or throw the
     /// incense) at it at once: a click on an enemy.
     AimAndConfirm(usize),
+    /// Click yourself: plays the card waiting to be confirmed when it is one that does
+    /// something to you (block, a power, a buff); otherwise nothing.
+    ClickPlayer,
     /// Stop aiming.
     CancelTargeting,
     /// While aiming, move the highlight to the next (1) or previous (-1) living enemy.

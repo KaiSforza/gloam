@@ -448,3 +448,90 @@ fn throwing_an_incense_opens_targeting() {
     assert!(u.targeting.is_none());
     assert!(u.combat.enemies[0].hp < hp);
 }
+
+// ---- confirming a card by clicking what it is for ----
+
+#[test]
+fn a_self_card_waiting_to_be_confirmed_is_played_by_clicking_the_player() {
+    let mut u = ui(&[LEECH]);
+    u.confirm_cards = true;
+    set_hand(&mut u, &[CardId::Shroud]);
+    u.click_player(); // nothing waits
+    assert_eq!(u.combat.hand.len(), 1);
+    u.play_selected();
+    assert!(u.confirm_hits_player() && !u.confirm_hits_enemy(0));
+    assert!(u.prompt().unwrap().text.contains("click yourself"));
+    u.click_enemy(0); // an enemy is not what this one is for
+    assert_eq!(u.confirming, Some(0));
+    u.click_player();
+    assert!(u.confirming.is_none() && u.combat.hand.is_empty());
+    assert!(u.combat.player.block > 0);
+}
+
+#[test]
+fn clicking_the_player_does_nothing_for_an_aimed_card_or_with_nothing_waiting() {
+    let mut u = ui(&[LEECH]);
+    u.confirm_cards = true;
+    set_hand(&mut u, &[CardId::Cut]);
+    u.play_selected();
+    assert!(u.targeting.is_some());
+    u.click_player();
+    assert!(u.targeting.is_some() && u.combat.hand.len() == 1);
+}
+
+#[test]
+fn an_attack_on_every_enemy_waits_and_previews_each_living_enemy() {
+    use gloam_core::status::Status;
+    let mut u = ui(&[LEECH, LEECH, LEECH]);
+    u.confirm_cards = true;
+    u.combat.enemies[1].statuses.add(Status::Vulnerable, 2);
+    u.combat.enemies[2].hp = 0;
+    set_hand(&mut u, &[CardId::EmberRain]);
+    u.play_selected();
+    assert_eq!(u.confirming, Some(0));
+    assert!(u.targeting.is_none());
+    assert!(u.prompt().unwrap().text.contains("every enemy"));
+    let (plain, hurt) = (u.target_preview(0).unwrap(), u.target_preview(1).unwrap());
+    assert_eq!((plain.0, plain.1, plain.2), (3, 3, 3));
+    assert_eq!((hurt.0, hurt.1, hurt.2), (4, 3, 3), "Vulnerable counts");
+    assert!(u.confirm_hits_enemy(0) && u.confirm_hits_enemy(1));
+    assert!(!u.confirm_hits_enemy(2), "a dead enemy is not lit");
+    assert!(u.target_preview(2).is_none());
+    assert!(!u.confirm_hits_player());
+}
+
+#[test]
+fn clicking_any_living_enemy_plays_the_attack_on_all_of_them() {
+    let mut u = ui(&[LEECH, LEECH, LEECH]);
+    u.confirm_cards = true;
+    u.combat.enemies[2].hp = 0;
+    set_hand(&mut u, &[CardId::EmberRain]);
+    u.play_selected();
+    u.click_enemy(2); // dead: nothing
+    u.click_player(); // not for this card
+    assert_eq!(u.confirming, Some(0));
+    u.click_enemy(1);
+    assert!(u.confirming.is_none() && u.combat.hand.is_empty());
+    for i in 0..2 {
+        assert!(
+            u.combat.enemies[i].hp < u.combat.enemies[i].max_hp,
+            "enemy {i}"
+        );
+    }
+}
+
+#[test]
+fn an_attack_on_every_enemy_plays_at_once_without_the_option_and_cancel_keeps_it() {
+    let mut u = ui(&[LEECH, LEECH]);
+    set_hand(&mut u, &[CardId::EmberRain]);
+    u.play_selected();
+    assert!(u.confirming.is_none() && u.combat.hand.is_empty());
+    let mut u = ui(&[LEECH, LEECH]);
+    u.confirm_cards = true;
+    set_hand(&mut u, &[CardId::EmberRain]);
+    u.play_selected();
+    u.cancel_targeting();
+    assert!(u.confirming.is_none() && u.combat.hand.len() == 1);
+    assert!(u.target_preview(0).is_none());
+    assert!(u.combat.enemies.iter().all(|e| e.hp == e.max_hp));
+}

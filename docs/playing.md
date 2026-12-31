@@ -216,6 +216,9 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
 - **Confirm cards:** with it On, a card that needs no target waits like an aimed one: the
   first click or Enter lifts it, and a second click on it (or on the bar above the enemies),
   Enter or Space plays it. Esc, a right click or Cancel puts it back. Off by default.
+  A card that works on you (block, a power) lights you up in green: click yourself to play
+  it. An attack on every enemy waits too: each living enemy lights up with the damage it
+  will take, and a click on any of them plays it.
 - **Cancel:** a button in the top bar, shown only while something can be backed out of (an
   aim, a waiting card, a viewer, the options, the quit question, a deck pick). It does what
   Esc and a right click do, for screens that have neither.

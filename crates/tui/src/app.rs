@@ -2136,6 +2136,8 @@ impl App {
             // (Once the fight is over the session takes no card play: nothing to guard.)
             Hit::Card(i) => self.combat_command(CombatCommand::Play(i)),
             Hit::Enemy(i) => self.combat_command(CombatCommand::AimAndConfirm(i)),
+            // Does nothing unless a card that works on you waits to be confirmed.
+            Hit::Player => self.combat_command(CombatCommand::ClickPlayer),
             Hit::Offer(i) => {
                 self.combat_command(CombatCommand::ChooseOffered(i));
             }
@@ -2185,12 +2187,7 @@ impl App {
             Hit::Return => self.return_to_room(),
             Hit::Options => self.open_options(),
             Hit::Incense(i) => self.open_incense_menu(i),
-            Hit::Relic(_)
-            | Hit::OptRow(_)
-            | Hit::IncenseRow(_)
-            | Hit::Player
-            | Hit::Mush
-            | Hit::MapNode(_) => {}
+            Hit::Relic(_) | Hit::OptRow(_) | Hit::IncenseRow(_) | Hit::Mush | Hit::MapNode(_) => {}
             Hit::Rewards => {
                 let _ = self.session.apply(Command::ReviewRewards);
             }

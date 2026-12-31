@@ -60,6 +60,7 @@ impl Session {
             }
             CombatCommand::ConfirmTarget => fight.confirm_target(),
             CombatCommand::AimAndConfirm(enemy) => fight.click_enemy(enemy),
+            CombatCommand::ClickPlayer => fight.click_player(),
             CombatCommand::CancelTargeting => fight.cancel_targeting(),
             CombatCommand::MoveTarget(delta) => fight.move_target(delta),
             CombatCommand::MoveOffer(delta) => fight.move_offer(delta),

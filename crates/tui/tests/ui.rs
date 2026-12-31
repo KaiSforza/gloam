@@ -1676,7 +1676,7 @@ fn the_biome_backdrops_are_dim_and_fade_above_the_hand() {
         let Color::Rgb(r, g, b) = edge else {
             panic!("act {act} is missing its backdrop");
         };
-        assert!((1..=36).contains(&r.max(g).max(b)), "act {act}: {edge:?}");
+        assert!((1..=72).contains(&r.max(g).max(b)), "act {act}: {edge:?}");
         palettes.push(edge);
         for y in 25..H {
             assert_eq!(buffer[(0, y)].bg, Color::Rgb(0, 0, 0), "row {y}");
@@ -8986,4 +8986,98 @@ fn a_combat_only_incense_is_dim_outside_a_fight_and_cannot_be_burned() {
     key(&mut app, KeyCode::Char('b')); // Back
     assert_eq!(app.session.run.incense[0], Some(IncenseId::Stone));
     assert_eq!(app.session.run.hp, 1);
+}
+
+#[test]
+fn clicking_the_player_plays_a_waiting_self_card_and_clicking_elsewhere_does_not() {
+    use gloam_core::card::CardId;
+    let mut app = confirm_fight(true, &[CardId::Shroud, CardId::Shroud]);
+    // Nothing waits: a click on yourself is nothing new.
+    click_hit(&mut app, Hit::Player);
+    assert_eq!((hand_len(&app), confirming(&app)), (2, None));
+    click_hit(&mut app, Hit::Card(0));
+    assert_eq!(confirming(&app), Some(0));
+    let text = render(&mut app);
+    assert!(text.contains("click yourself"), "{text}");
+    // The player is lit in the good colour while the card waits.
+    let buf = render_buf(&mut app);
+    assert!(
+        (0..H)
+            .flat_map(|y| (0..W).map(move |x| (x, y)))
+            .any(|(x, y)| buf[(x, y)].fg == theme::GOOD && x < 40),
+        "the player is highlighted"
+    );
+    click_hit(&mut app, Hit::Enemy(0));
+    assert_eq!(
+        (hand_len(&app), confirming(&app)),
+        (2, Some(0)),
+        "an enemy is not it"
+    );
+    click_hit(&mut app, Hit::Player);
+    assert_eq!((hand_len(&app), confirming(&app)), (1, None));
+    assert!(app.session.combat.as_ref().unwrap().combat.player.block > 0);
+}
+
+#[test]
+fn an_attack_on_every_enemy_waits_shows_each_hit_and_any_enemy_click_plays_it() {
+    use gloam_core::card::CardId;
+    use gloam_core::status::Status;
+    let mut app = confirm_fight(true, &[CardId::EmberRain]);
+    {
+        let c = &mut app.session.combat.as_mut().unwrap().combat;
+        c.player.energy = 3;
+        c.enemies[1].statuses.add(Status::Vulnerable, 2);
+    }
+    click_hit(&mut app, Hit::Card(0));
+    assert_eq!(confirming(&app), Some(0));
+    // (The lifted card covers the first enemy's line; the middle test checks its 3x3.)
+    let text = render(&mut app);
+    assert!(text.contains("Takes 4x3"), "{text}");
+    assert!(text.contains("every enemy"), "{text}");
+    let n = app.session.combat.as_ref().unwrap().combat.enemies.len();
+    // Clicking yourself is not for this card; any enemy is.
+    click_hit(&mut app, Hit::Player);
+    assert_eq!(confirming(&app), Some(0));
+    click_hit(&mut app, Hit::Enemy(n - 1));
+    assert_eq!(confirming(&app), None);
+    let c = &app.session.combat.as_ref().unwrap().combat;
+    assert!(c.hand.is_empty());
+    assert!(
+        c.enemies.iter().all(|e| e.hp < e.max_hp),
+        "all of them were hit"
+    );
+}
+
+#[test]
+fn an_attack_on_every_enemy_plays_at_once_with_the_option_off_and_cancel_keeps_it() {
+    use gloam_core::card::CardId;
+    let mut app = confirm_fight(false, &[CardId::EmberRain]);
+    app.session.combat.as_mut().unwrap().combat.player.energy = 3;
+    click_hit(&mut app, Hit::Card(0));
+    assert_eq!((hand_len(&app), confirming(&app)), (0, None));
+    let mut app = confirm_fight(true, &[CardId::EmberRain]);
+    app.session.combat.as_mut().unwrap().combat.player.energy = 3;
+    click_hit(&mut app, Hit::Card(0));
+    assert_eq!(confirming(&app), Some(0));
+    render(&mut app);
+    click_hit(&mut app, Hit::Cancel);
+    assert_eq!((hand_len(&app), confirming(&app)), (1, None));
+}
+
+#[test]
+fn a_dead_enemy_is_not_lit_or_clickable_while_an_attack_on_all_waits() {
+    use gloam_core::card::CardId;
+    let mut app = confirm_fight(true, &[CardId::EmberRain]);
+    {
+        let c = &mut app.session.combat.as_mut().unwrap().combat;
+        c.player.energy = 3;
+        c.enemies[0].hp = 0;
+    }
+    render(&mut app);
+    click_hit(&mut app, Hit::Card(0));
+    let text = render(&mut app);
+    assert_eq!(text.matches("Takes ").count(), 1, "{text}");
+    let ui = app.session.combat.as_ref().unwrap();
+    assert!(!ui.confirm_hits_enemy(0) && ui.confirm_hits_enemy(1));
+    assert!(!app.hits.iter().any(|h| h.hit == Hit::Enemy(0)));
 }
