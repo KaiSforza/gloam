@@ -47,3 +47,823 @@ oaaaaobbbbbbbbbbbbboaaaao
      bbbbbbbbbbbbb   o
    bbbbbbbbbbbbbbbbbbb
 '''
+
+# Swirling: the debris has moved a step round the funnel.
+[frames.swirl]
+art = '''
+   ┏━━┓  ┏━━━━┓  ┏━━━┓
+┏━━┛░░┗━━┛░░░░┗━━┛░░░┗━━┓
+┃▒▓╱╲╲░░▒▒░▒▒░▒░▓▒▒░▒▓░▒┃
+┃░░┏━━━━━┓░▓▒▒░▒▓░▒▒░░▒▒┃
+┃▒▒┃▓▓◉▓▓┃▒▓░▒▒░░▒▒░▒▒░▒┃
+┃▓▒┗━━━━━┛░░▒▒░▒▒░▒░▓▒▒░┃
+┃▓░▒▒▼▼▼▼▼▼▼▼▼▼▼▼▒░▒▓░▒▒┃
+┃░▒▒░▓▓▓▓▓▓▓▓▓▓▓▓▒▒░░▒▒░┃
+┗━━━━┓▒░▒░▓▒▒░▒▓░▒▒┏━━━━┛
+      ╲▓▒▓▓▒▓▓▒▓▓▒╱ ╲
+   ╱   ╲▓▓▒▓▓▒▓▓▒╱  ╲
+     ╱  ╲▒▓▓▒▓▓▒╱   ◆
+  ╱      ╲▓▒▓▓▒╱   ╱
+    ╱     ╲▓▓▒╱   ◆
+      ╱    ╲▓╱     ╲
+   ╱        ▼        ◆
+     ░▒░░▒░░▒░▒░░▒   ✦
+   ░▒░░▒▒░░▒░▒▒░░▒░░▒░
+'''
+color = '''
+   oaao  oaaaao  oaaao
+oaaobboaaobbbboaaobbboaao
+obbooobbbbbbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbobbebbobbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbbbaaaaaaaaaaaabbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+oaaaaobbbbbbbbbbbbboaaaao
+      obbbbbbbbbbbo o
+   o   obbbbbbbbbo  o
+     o  obbbbbbbo   o
+  o      obbbbbo   o
+    o     obbbo   o
+      o    obo     o
+   o        a        o
+     bbbbbbbbbbbbb   o
+   bbbbbbbbbbbbbbbbbbb
+'''
+
+# Swirling, the eye blinking.
+[frames.swirl2]
+art = '''
+   ┏━━┓  ┏━━━━┓  ┏━━━┓
+┏━━┛░░┗━━┛░░░░┗━━┛░░░┗━━┓
+┃▒▓╲╱╲░░▒▒░▒▒░▒░▓▒▒░▒▓░▒┃
+┃░░┏━━━━━┓░▓▒▒░▒▓░▒▒░░▒▒┃
+┃▒▒┃▓▓─▓▓┃▒▓░▒▒░░▒▒░▒▒░▒┃
+┃▓▒┗━━━━━┛░░▒▒░▒▒░▒░▓▒▒░┃
+┃▓░▒▒▼▼▼▼▼▼▼▼▼▼▼▼▒░▒▓░▒▒┃
+┃░▒▒░▓▓▓▓▓▓▓▓▓▓▓▓▒▒░░▒▒░┃
+┗━━━━┓▒░▒░▓▒▒░▒▓░▒▒┏━━━━┛
+      ╲▓▒▓▓▒▓▓▒▓▓▒╱ ╲
+    ╱  ╲▓▓▒▓▓▒▓▓▒╱   ╲
+      ╱ ╲▒▓▓▒▓▓▒╱    ◆
+   ╱     ╲▓▒▓▓▒╱    ╱
+     ╱    ╲▓▓▒╱    ◆
+       ╱   ╲▓╱      ╲
+    ╱       ▼         ◆
+     ░▒░░▒░░▒░▒░░▒   ✦
+   ░▒░░▒▒░░▒░▒▒░░▒░░▒░
+'''
+color = '''
+   oaao  oaaaao  oaaao
+oaaobboaaobbbboaaobbboaao
+obbooobbbbbbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbobbobbobbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbbbaaaaaaaaaaaabbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+oaaaaobbbbbbbbbbbbboaaaao
+      obbbbbbbbbbbo o
+    o  obbbbbbbbbo   o
+      o obbbbbbbo    o
+   o     obbbbbo    o
+     o    obbbo    o
+       o   obo      o
+    o       a         o
+     bbbbbbbbbbbbb   o
+   bbbbbbbbbbbbbbbbbbb
+'''
+
+# Gathering: the eye narrows, sparks spit and the debris is dragged in.
+[frames.gather]
+art = '''
+✦  ┏━━┓  ┏━━━━┓  ┏━━━┓ ✦
+┏━━┛░░┗━━┛░░░░┗━━┛░░░┗━━┓
+┃▒▓╲╲╲░░▒▒░▒▒░▒░▓▒▒░▒▓░▒┃
+┃░░┏━━━━━┓░▓▒▒░▒▓░▒▒░░▒▒┃
+┃▒▒┃━━◉━━┃▒▓░▒▒░░▒▒░▒▒░▒┃
+┃▓▒┗━━━━━┛░░▒▒░▒▒░▒░▓▒▒░┃
+┃▓░▒▒▼▼▼▼▼▼▼▼▼▼▼▼▒░▒▓░▒▒┃
+┃░▒▒░▓▓▓▓▓▓▓▓▓▓▓▓▒▒░░▒▒░┃
+┗━━━━┓▒░▒░▓▒▒░▒▓░▒▒┏━━━━┛
+      ╲▓▒▓▓▒▓▓▒▓▓▒╱ ╲
+  ╱    ╲▓▓▒▓▓▒▓▓▒╱   ╲
+    ╱   ╲▒▓▓▒▓▓▒╱  ◆
+ ╱       ╲▓▒▓▓▒╱     ╱
+   ╱      ╲▓▓▒╱  ◆
+     ╱     ╲▓╱       ╲
+  ╱         ▼    ◆
+     ░▒░░▒░░▒░▒░░▒   ✦
+   ░▒░░▒▒░░▒░▒▒░░▒░░▒░
+'''
+color = '''
+o  oaao  oaaaao  oaaao o
+oaaobboaaobbbboaaobbboaao
+obbooobbbbbbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obboaaeaaobbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbbbaaaaaaaaaaaabbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+oaaaaobbbbbbbbbbbbboaaaao
+      obbbbbbbbbbbo o
+  o    obbbbbbbbbo   o
+    o   obbbbbbbo  o
+ o       obbbbbo     o
+   o      obbbo  o
+     o     obo       o
+  o         a    o
+     bbbbbbbbbbbbb   o
+   bbbbbbbbbbbbbbbbbbb
+'''
+
+# Charged: lightning crackling in the cloud.
+[frames.gather2]
+art = '''
+✦  ┏━━┓  ┏━✦━━┓  ┏━━━┓ ✦
+┏━━┛░░┗━━┛░░░░┗━━┛░░░┗━━┓
+┃▒▓╲╱╲░░▒▒░▒▒░▒░▓▒▒░▒▓░▒┃
+┃░░┏━━━━━┓░▓▒▒░▒▓░▒▒░░▒▒┃
+┃▒▒┃━━◉━━┃▒▓░▒▒░░▒▒░▒▒░▒┃
+┃▓▒┗━━━━━┛░░▒▒░▒▒░▒░▓▒▒░┃
+┃▓░▒▒▼▼▼▼▼▼▼▼▼▼▼▼▒░▒✦░▒▒┃
+┃░▒▒░▓▓✦▓▓▓▓▓▓✦▓▓▒▒░░▒▒░┃
+┗━━━━┓▒░▒░▓▒▒░▒▓░▒▒┏━━━━┛
+      ╲▓▒▓▓▒▓▓▒▓▓▒╱ ╲
+  ╱    ╲▓▓▒▓▓▒▓▓▒╱   ╲
+    ╱   ╲▒▓▓▒▓▓▒╱  ◆
+ ╱       ╲▓▒▓▓▒╱     ╱
+   ╱      ╲▓▓▒╱  ◆
+     ╱     ╲▓╱       ╲
+  ╱         ▼    ◆
+     ░▒░░▒░░▒░▒░░▒   ✦
+   ░▒░░▒▒░░▒░▒▒░░▒░░▒░
+'''
+color = '''
+o  oaao  oaoaao  oaaao o
+oaaobboaaobbbboaaobbboaao
+obbooobbbbbbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obboaaeaaobbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbbbaaaaaaaaaaaabbbobbbo
+obbbbbbobbbbbbobbbbbbbbbo
+oaaaaobbbbbbbbbbbbboaaaao
+      obbbbbbbbbbbo o
+  o    obbbbbbbbbo   o
+    o   obbbbbbbo  o
+ o       obbbbbo     o
+   o      obbbo  o
+     o     obo       o
+  o         a    o
+     bbbbbbbbbbbbb   o
+   bbbbbbbbbbbbbbbbbbb
+'''
+
+# Blowing: the wind streams out toward you, the debris blown away.
+[frames.blow]
+art = '''
+   ┏━━┓  ┏━━━━┓  ┏━━━┓
+┏━━┛░░┗━━┛░░░░┗━━┛░░░┗━━┓
+┃▒▓╲╲╲░░▒▒░▒▒░▒░▓▒▒░▒▓░▒┃
+┃░░┏━━━━━┓░▓▒▒░▒▓░▒▒░░▒▒┃
+┃▒▒┃▓▓◉▓▓┃▒▓░▒▒░░▒▒░▒▒░▒┃
+┃▓▒┗━━━━━┛░░▒▒░▒▒░▒░▓▒▒░┃
+┃▓░▒▒▼▼▼▼▼▼▼▼▼▼▼▼▒░▒▓░▒▒┃
+┃░▒▒░▓▓▓▓▓▓▓▓▓▓▓▓▒▒░░▒▒░┃
+┗━━━━┓▒░▒░▓▒▒░▒▓░▒▒┏━━━━┛
+  ═══╸╲▓▒▓▓▒▓▓▒▓▓▒╱
+═══╸   ╲▓▓▒▓▓▒▓▓▒╱
+═════╸  ╲▒▓▓▒▓▓▒╱
+═══╸     ╲▓▒▓▓▒╱
+═══════╸  ╲▓▓▒╱
+  ═══╸     ╲▓╱
+     ╸      ▼
+     ░▒░░▒░░▒░▒░░▒
+   ░▒░░▒▒░░▒░▒▒░░▒░░▒░
+'''
+color = '''
+   oaao  oaaaao  oaaao
+oaaobboaaobbbboaaobbboaao
+obbooobbbbbbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbobbebbobbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbbbaaaaaaaaaaaabbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+oaaaaobbbbbbbbbbbbboaaaao
+  ooooobbbbbbbbbbbo
+oooo   obbbbbbbbbo
+oooooo  obbbbbbbo
+oooo     obbbbbo
+oooooooo  obbbo
+  oooo     obo
+     o      a
+     bbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbb
+'''
+
+# Blowing, the gust the other way.
+[frames.blow2]
+art = '''
+   ┏━━┓  ┏━━━━┓  ┏━━━┓
+┏━━┛░░┗━━┛░░░░┗━━┛░░░┗━━┓
+┃▒▓╲╲╲░░▒▒░▒▒░▒░▓▒▒░▒▓░▒┃
+┃░░┏━━━━━┓░▓▒▒░▒▓░▒▒░░▒▒┃
+┃▒▒┃▓▓◉▓▓┃▒▓░▒▒░░▒▒░▒▒░▒┃
+┃▓▒┗━━━━━┛░░▒▒░▒▒░▒░▓▒▒░┃
+┃▓░▒▒▼▼▼▼▼▼▼▼▼▼▼▼▒░▒▓░▒▒┃
+┃░▒▒░▓▓▓▓▓▓▓▓▓▓▓▓▒▒░░▒▒░┃
+┗━━━━┓▒░▒░▓▒▒░▒▓░▒▒┏━━━━┛
+═══╸  ╲▓▒▓▓▒▓▓▒▓▓▒╱
+     ╸ ╲▓▓▒▓▓▒▓▓▒╱
+  ═══╸  ╲▒▓▓▒▓▓▒╱
+         ╲▓▒▓▓▒╱
+  ═════╸  ╲▓▓▒╱
+           ╲▓╱
+═══╸        ▼
+     ░▒░░▒░░▒░▒░░▒
+   ░▒░░▒▒░░▒░▒▒░░▒░░▒░
+'''
+color = '''
+   oaao  oaaaao  oaaao
+oaaobboaaobbbboaaobbboaao
+obbooobbbbbbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbobbebbobbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbbbaaaaaaaaaaaabbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+oaaaaobbbbbbbbbbbbboaaaao
+oooo  obbbbbbbbbbbo
+     o obbbbbbbbbo
+  oooo  obbbbbbbo
+         obbbbbo
+  oooooo  obbbo
+           obo
+oooo        a
+     bbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbb
+'''
+
+# Hail: stones rattle down around the funnel.
+[frames.hail]
+art = '''
+   ┏━━┓  ┏━━━━┓  ┏━━━┓
+┏━━┛░░┗━━┛░░░░┗━━┛░░░┗━━┓
+┃▒▓╲╲╲░░▒▒░▒▒░▒░▓▒▒░▒▓░▒┃
+┃░░┏━━━━━┓░▓▒▒░▒▓░▒▒░░▒▒┃
+┃▒▒┃▓▓◉▓▓┃▒▓░▒▒░░▒▒░▒▒░▒┃
+┃▓▒┗━━━━━┛░░▒▒░▒▒░▒░▓▒▒░┃
+┃▓░▒▒▼▼▼▼▼▼▼▼▼▼▼▼▒░▒▓░▒▒┃
+┃░▒▒░▓▓▓▓▓▓▓▓▓▓▓▓▒▒░░▒▒░┃
+┗━━━━┓▒░▒░▓▒▒░▒▓░▒▒┏━━━━┛
+  ◦  ·╲▓▒▓▓▒▓▓▒▓▓▒╱ ╲
+ ·   ◦ ╲▓▓▒▓▓▒▓▓▒╱·  ◦
+◦   ·   ╲▒▓▓▒▓▓▒╱ ◦
+ ·  ◦    ╲▓▒▓▓▒╱◦   ·
+◦  ·  ◦   ╲▓▓▒╱  ·  ◦
+  ◦   ·    ╲▓╱ ·    ◦
+·  ◦        ▼  ◦     ·
+     ░▒░░▒░░▒░▒░░▒·  ◦
+   ░▒░░▒▒░░▒░▒▒░░▒░░▒░
+'''
+color = '''
+   oaao  oaaaao  oaaao
+oaaobboaaobbbboaaobbboaao
+obbooobbbbbbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbobbebbobbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbbbaaaaaaaaaaaabbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+oaaaaobbbbbbbbbbbbboaaaao
+  a  oobbbbbbbbbbbo o
+ o   a obbbbbbbbboo  a
+a   o   obbbbbbbo a
+ o  a    obbbbboa   o
+a  o  a   obbbo  o  a
+  a   o    obo o    a
+o  a        a  a     o
+     bbbbbbbbbbbbbo  a
+   bbbbbbbbbbbbbbbbbbb
+'''
+
+# Hail, the next volley.
+[frames.hail2]
+art = '''
+   ┏━━┓  ┏━━━━┓  ┏━━━┓
+┏━━┛░░┗━━┛░░░░┗━━┛░░░┗━━┓
+┃▒▓╲╲╲░░▒▒░▒▒░▒░▓▒▒░▒▓░▒┃
+┃░░┏━━━━━┓░▓▒▒░▒▓░▒▒░░▒▒┃
+┃▒▒┃▓▓◉▓▓┃▒▓░▒▒░░▒▒░▒▒░▒┃
+┃▓▒┗━━━━━┛░░▒▒░▒▒░▒░▓▒▒░┃
+┃▓░▒▒▼▼▼▼▼▼▼▼▼▼▼▼▒░▒▓░▒▒┃
+┃░▒▒░▓▓▓▓▓▓▓▓▓▓▓▓▒▒░░▒▒░┃
+┗━━━━┓▒░▒░▓▒▒░▒▓░▒▒┏━━━━┛
+◦   ·  ▓▒▓▓▒▓▓▒▓▓▒╱ ╲
+  ◦   ·╲▓▓▒▓▓▒▓▓▒╱◦  ·
+ ·   ◦  ╲▒▓▓▒▓▓▒╱  ·
+◦   ·   ◦╲▓▒▓▓▒╱ ·  ◦
+ ·  ◦   · ╲▓▓▒╱◦   ·
+◦   ·      ╲▓╱  ◦   ·
+ ◦  ·       ▼ ·   ◦    ·
+     ░▒░░▒░░▒░▒░░▒◦  ·
+   ░▒░░▒▒░░▒░▒▒░░▒░░▒░
+'''
+color = '''
+   oaao  oaaaao  oaaao
+oaaobboaaobbbboaaobbboaao
+obbooobbbbbbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbobbebbobbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbbbaaaaaaaaaaaabbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+oaaaaobbbbbbbbbbbbboaaaao
+a   o  bbbbbbbbbbbo o
+  a   oobbbbbbbbboa  o
+ o   a  obbbbbbbo  o
+a   o   aobbbbbo o  a
+ o  a   o obbboa   o
+a   o      obo  a   o
+ a  o       a o   a    o
+     bbbbbbbbbbbbba  o
+   bbbbbbbbbbbbbbbbbbb
+'''
+
+# Surging: the cloud swells and the eye blazes.
+[frames.surge]
+art = '''
+░▒▓┏━━┓  ┏━━━━┓  ┏━▓▒░
+┏━━┛░░┗━━┛░░░░┗━━┛░░░┗━━┓
+┃▒▓╲╲╲░░▒▒░✦▒░▒░▓▒▒✦▒▓░▒┃
+┃░░┏━━━━━┓░▓▒▒░▒▓░▒▒░░▒▒┃
+┃▒▒┃▓▓✦▓▓┃▒▓░▒▒░░▒▒░▒▒░▒┃
+┃▓▒┗━━━━━┛░░▒▒░▒▒░▒░▓▒▒░┃
+┃▓░▒▒▼▼▼▼▼▼▼▼▼▼▼▼▒░▒▓░▒▒┃
+┃░▒▒░▓▓▓▓▓▓▓▓▓▓▓▓▒▒░░▒▒░┃
+┗━━━━┓▒░▒░▓▒▒░▒▓░▒▒┏━━━━┛
+      ╲▓▒▓▓▒▓▓▒▓▓▒╱ ╲
+  ╱    ╲▓▓▒▓▓▒▓▓▒╱   ╲
+    ╱   ╲▒▓▓▒▓▓▒╱     ◆
+ ╱       ╲▓▒▓▓▒╱     ╱
+   ╱      ╲▓▓▒╱     ◆
+     ╱     ╲▓╱       ╲
+◌ ╱         ▼         ◆
+     ░▒░░▒░░▒░▒░░▒   ✦
+░▒░▒░░▒▒░░▒░▒▒░░▒░░▒░▒░▒░
+'''
+color = '''
+bbboaao  oaaaao  oabbb
+oaaobboaaobbbboaaobbboaao
+obbooobbbbbobbbbbbbobbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbobbobbobbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbbbaaaaaaaaaaaabbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+oaaaaobbbbbbbbbbbbboaaaao
+      obbbbbbbbbbbo o
+  o    obbbbbbbbbo   o
+    o   obbbbbbbo     o
+ o       obbbbbo     o
+   o      obbbo     o
+     o     obo       o
+o o         a         o
+     bbbbbbbbbbbbb   o
+bbbbbbbbbbbbbbbbbbbbbbbbb
+'''
+
+# Surging: the sparks move round the cloud.
+[frames.surge2]
+art = '''
+▓▒░┏━━┓  ┏━━━━┓  ┏━░▒▓
+┏━━┛░░┗━━┛░░░░┗━━┛░░░┗━━┓
+┃▒▓╲╲╲░░▒▒░▒▒░▒░▓▒▒░▒▓░▒┃
+┃░░┏━━━━━┓░▓▒▒✦▒▓░▒▒░░▒▒┃
+┃▒▒┃▓▓✦▓▓┃▒▓░▒▒░░▒▒░▒▒░▒┃
+┃▓▒┗━━━━━┛░░▒▒░▒▒░▒░▓▒✦░┃
+┃▓░▒▒▼▼▼▼▼▼▼▼▼▼▼▼▒░▒▓░▒▒┃
+┃░▒▒░▓▓▓▓✦▓▓▓▓▓▓▓▒▒░░▒▒░┃
+┗━━━━┓▒░▒░▓▒▒░▒▓░▒▒┏━━━━┛
+      ╲▓▒▓▓▒▓▓▒▓▓▒╱ ╲
+  ╱    ╲▓▓▒▓▓▒▓▓▒╱   ╲
+    ╱   ╲▒▓▓▒▓▓▒╱     ·
+ ╱       ╲▓▒▓▓▒╱     ╱
+   ╱      ╲▓▓▒╱     ◆
+     ╱     ╲▓╱       ╲
+◦ ╱         ▼         ◆
+     ░▒░░▒░░▒░▒░░▒   ✦
+▒░▒░░▒▒░░▒░▒▒░░▒░░▒░▒░▒░
+'''
+color = '''
+bbboaao  oaaaao  oabbb
+oaaobboaaobbbboaaobbboaao
+obbooobbbbbbbbbbbbbbbbbbo
+obboaaaaaobbbbobbbbbbbbbo
+obbobbobbobbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbobo
+obbbbaaaaaaaaaaaabbbbbbbo
+obbbbbbbbobbbbbbbbbbbbbbo
+oaaaaobbbbbbbbbbbbboaaaao
+      obbbbbbbbbbbo o
+  o    obbbbbbbbbo   o
+    o   obbbbbbbo     o
+ o       obbbbbo     o
+   o      obbbo     o
+     o     obo       o
+a o         a         o
+     bbbbbbbbbbbbb   o
+bbbbbbbbbbbbbbbbbbbbbbbb
+'''
+
+# The Eye of the Storm: the eye opens wide and lightning splits the air.
+[frames.eye]
+art = '''
+✦  ┏━━┓  ┏━━━━┓  ┏━━━┓ ✦
+┏━━┛░░┗━━┛░░░░┗━━┛░░░┗━━┓
+┃▒▓╲╲╲░░▒▒░▒▒░▒░▓▒▒░▒▓░▒┃
+┃░░┏━━━━━┓░▓▒▒░▒▓░▒▒░░▒▒┃
+┃▒▒┃◉◉◉◉◉┃▒▓░▒▒░░▒▒░▒▒░▒┃
+┃▓▒┗━━━━━┛░░▒▒░▒▒░▒░▓▒▒░┃
+┃▓░▒▒▼▼▼▼▼▼▼▼▼▼▼▼▒░▒▓░▒▒┃
+┃░▒▒░▓▓▓▓▓▓▓▓▓▓▓▓▒▒░░▒▒░┃
+┗━━━━┓▒░▒░▓▒▒░▒▓░▒▒┏━━━━┛
+   ╲  ╲▓▒▓▓▒▓▓▒▓▓▒╱
+  ╱    ╲▓▓▒▓▓▒▓▓▒╱
+   ╲    ╲▒▓▓▒▓▓▒╱
+  ╱      ╲▓▒▓▓▒╱
+   ╲      ╲▓▓▒╱
+  ╱        ╲▓╱
+   ╲        ✦         ◆
+✦    ░▒░░▒░░▒░▒░░▒
+   ░▒░░▒▒░░▒░▒▒░░▒░░▒░
+'''
+color = '''
+o  oaao  oaaaao  oaaao o
+oaaobboaaobbbboaaobbboaao
+obbooobbbbbbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obboeeeeeobbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbbbaaaaaaaaaaaabbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+oaaaaobbbbbbbbbbbbboaaaao
+   o  obbbbbbbbbbbo
+  o    obbbbbbbbbo
+   o    obbbbbbbo
+  o      obbbbbo
+   o      obbbo
+  o        obo
+   o        o         o
+o    bbbbbbbbbbbbb
+   bbbbbbbbbbbbbbbbbbb
+'''
+
+# Struck: the eye shut, the cloud ragged.
+[frames.flinch]
+art = '''
+✦  ┏━━┓  ┏━━━━┓  ┏━━━┓ ✦
+┏━━┛░░┗━━┛░░░░┗━━┛░░░┗━━┓
+┃▒▓╱╲╱░░▒▒░▒▒░▒░▓▒▒░▒▓░▒┃
+┃░░┏━━━━━┓░▓▒▒░▒▓░▒▒░░▒▒┃
+┃▒▒┃▓▓─▓▓┃▒▓░▒▒░░▒▒░▒▒░▒┃
+┃▓▒┗━━━━━┛░░▒▒░▒▒░▒░▓▒▒░┃
+┃▓░▒▒▼▼▼▼▼▼▼▼▼▼▼▼▒░▒▓░▒▒┃
+┃░▒▒░▓▓▓▓▓▓▓▓▓▓▓▓▒▒░░▒▒░┃
+┗━━━━┓▒░▒░▓▒▒░▒▓░▒▒┏━━━━┛
+      ╲▓▒▓▓▒▓▓▒▓▓▒╱ ╲
+  ╱    ╲▓▓▒▓▓▒▓▓▒╱   ╲
+    ╱   ╲▒▓▓▒▓▓▒╱     ◆
+ ╱       ╲▓▒▓▓▒╱     ╱
+   ╱      ╲▓▓▒╱     ◆
+     ╱     ╲▓╱       ╲
+  ╱         ▼         ◆
+     ░▒░░▒░░▒░▒░░▒   ✦
+   ░▒░░▒▒░░▒░▒▒░░▒░░▒░
+'''
+color = '''
+o  oaao  oaaaao  oaaao o
+oaaobboaaobbbboaaobbboaao
+obbooobbbbbbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbobbobbobbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbbbaaaaaaaaaaaabbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+oaaaaobbbbbbbbbbbbboaaaao
+      obbbbbbbbbbbo o
+  o    obbbbbbbbbo   o
+    o   obbbbbbbo     o
+ o       obbbbbo     o
+   o      obbbo     o
+     o     obo       o
+  o         a         o
+     bbbbbbbbbbbbb   o
+   bbbbbbbbbbbbbbbbbbb
+'''
+
+# Dying: the cloud thins and the eye goes dark.
+[frames.fade1]
+art = '''
+   ·  ·  ┏━━━━┓  ┏━━━┓
+┏━━┛░░┗━━┛░░░░┗━━┛░░░┗━━┓
+┃▒▒╱ ╲░░▒▒░▒▒░▒░▒▒▒░▒▒░▒┃
+┃░░┏━━━━━┓░▒▒▒░▒▒░▒▒░░▒▒┃
+┃▒▒┃▒▒×▒▒┃▒▒░▒▒░░▒▒░▒▒░▒┃
+┃▒▒┗━━━━━┛░░▒▒░▒▒░▒░▒▒▒░┃
+┃▒░▒▒▼▼▼▼▼▼▼▼▼▼▼▼▒░▒▒░▒▒┃
+┃░▒▒░▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░▒▒░┃
+┗━━━━┓▒░▒░▒▒▒░▒▒░▒▒┏━━━━┛
+      ╲▒▒▒▒▒▒▒▒▒▒▒╱ ╲
+  ╱    ╲▒▒▒▒▒▒▒▒▒╱   ╲
+    ╱   ╲▒▒▒▒▒▒▒╱     ◆
+ ╱       ╲▒▒▒▒▒╱     ╱
+   ╱      ╲▒▒▒╱     ◆
+     ╱     ╲▒╱       ╲
+  ╱         ▼         ◆
+     ░▒░░▒░░▒░▒░░▒   ✦
+   ░▒░░▒▒░░▒░▒▒░░▒░░▒░
+'''
+color = '''
+   o  o  oaaaao  oaaao
+oaaobboaaobbbboaaobbboaao
+obbo obbbbbbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbobbobbobbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbbbaaaaaaaaaaaabbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+oaaaaobbbbbbbbbbbbboaaaao
+      obbbbbbbbbbbo o
+  o    obbbbbbbbbo   o
+    o   obbbbbbbo     o
+ o       obbbbbo     o
+   o      obbbo     o
+     o     obo       o
+  o         a         o
+     bbbbbbbbbbbbb   o
+   bbbbbbbbbbbbbbbbbbb
+'''
+
+# Dying: nothing but rags of cloud, the eye a hollow.
+[frames.fade2]
+art = '''
+
+┏━━┛░░┗━━┛░░░░┗━━┛░░░┗━━┓
+┃░░╲╲╲░░░░░░░░░░░░░░░░░░┃
+┃░░┏━━━━━┓░░· ░░░░░░░░░░┃
+┃░░┃░░×░░┃░░░░░░░░░░░░░░┃
+┃░░┗━━━━━┛░░░░░░░░ ·░░░░┃
+┃░░░░▼▼▼▼ ▼ ▼ ▼ ▼ ▼░░░░░┃
+┃░░░░░░░░░░░░░░░░░░░░░░░┃
+┗━━━━┓░░░░░░░░░░░░░┏━━━━┛
+      ╲░░░░░░░░░░░╱ ╲
+  ╱    ╲░░░░░░░░░╱   ╲
+    ╱   ╲░░░░░░░╱     ◆
+ ╱       ╲░░░░░╱     ╱
+   ╱      ╲░░░╱     ◆
+     ╱     ╲░╱       ╲
+  ╱         ▼         ◆
+     ░░░░░░░░░░░░░   ✦
+   ░░░░░░░░░░░░░░░░░░░
+'''
+color = '''
+
+oaaobboaaobbbboaaobbboaao
+obbooobbbbbbbbbbbbbbbbbbo
+obboaaaaaobbo bbbbbbbbbbo
+obbobbobbobbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbb obbbbo
+obbbbaaaa a a a a abbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+oaaaaobbbbbbbbbbbbboaaaao
+      obbbbbbbbbbbo o
+  o    obbbbbbbbbo   o
+    o   obbbbbbbo     o
+ o       obbbbbo     o
+   o      obbbo     o
+     o     obo       o
+  o         a         o
+     bbbbbbbbbbbbb   o
+   bbbbbbbbbbbbbbbbbbb
+'''
+
+# Dying: the funnel unwinds.
+[frames.thin]
+art = '''
+  ░░░░░░░░░░░░░░░░░░░░
+    ╲░░░░░░░░░░░░╱
+      ╲░░░░░░░░╱
+        ╲░░░░╱
+          ╲░╱
+           ╵
+      ░ ·  ░░  ·   ░
+'''
+color = '''
+  bbbbbbbbbbbbbbbbbbbb
+    obbbbbbbbbbbbo
+      obbbbbbbbo
+        obbbbo
+          obo
+           o
+      b o  bb  o   b
+'''
+
+# Dying: only rain.
+[frames.drizzle]
+art = '''
+   ╷   ╷    ╷   ╷
+     ·    ╷   ·
+  ·   ╷  ·    ╷
+   ░·░░ ░░·░░░░ ░
+'''
+color = '''
+   o   o    o   o
+     o    o   o
+  o   o  o    o
+   bobb bbobbbb b
+'''
+
+# Dying: mist.
+[frames.mist]
+art = '''
+    ·    ░    ·
+'''
+color = '''
+    o    b    o
+'''
+
+
+[frames.idle_a]
+art = '''
+   ┏━━┓  ┏━━━━┓  ┏━━━┓
+┏━━┛░░┗━━┛░░░░┗━━┛░░░┗━━┓
+┃▒▓╲╲╲░░░▒░▒▒░▒░▓▒▒░▒▓░▒┃
+┃░░┏━━━━━┓░▓▒▒░▒░░▒▒░░▒▒┃
+┃▒▒┃▓▓◉▓▓┃▒▓░▒▒░░▒▒░▒▒░▒┃
+┃▓▒┗━━━━━┛░░▒▒░▒▒░▒░▓▒▒░┃
+┃▓░▒▒▼▼▼▼▼▼▼▼▼▼▼▼▒░▒▓░▒▒┃
+┃░▒▒░▓▓▓▓▓▓▓▓▓▓▓▓▒▒░░▒▒░┃
+┗━━━━┓▒░▒░▓▒▒░▒▓░▒▒┏━━━━┛
+      ╲▓▒▓▓▒▓▓▒▓▓▒╱ ╲
+  ╱    ╲▓▓▒▓▓▒▓▓▒╱   ╲
+    ╱   ╲▒▓▓▒▓▓▒╱     ◆
+ ╱       ╲▓▒▓▓▒╱     ╱
+   ╱      ╲▓▓▒╱     ◆
+     ╱     ╲▓╱       ╲
+  ╱         ▼         ◆
+     ░▒░░▒░░▒░▒░░▒   ·
+   ░▒░░▒▒░░▒░▒▒░░▒░░▒░
+'''
+color = '''
+   oaao  oaaaao  oaaao
+oaaobboaaobbbboaaobbboaao
+obbooobbbbbbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbobbebbobbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbbbaaaaaaaaaaaabbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+oaaaaobbbbbbbbbbbbboaaaao
+      obbbbbbbbbbbo o
+  o    obbbbbbbbbo   o
+    o   obbbbbbbo     o
+ o       obbbbbo     o
+   o      obbbo     o
+     o     obo       o
+  o         a         o
+     bbbbbbbbbbbbb   o
+   bbbbbbbbbbbbbbbbbbb
+'''
+
+[frames.idle_b]
+art = '''
+   ┏━━┓  ┏━━━━┓  ┏━━━┓
+┏━━┛░░┗━━┛░░░░┗━━┛░░░┗━━┓
+┃▒▓╲╲╲░░▒▒░▒▒░▒░▓▒▒░▒▓░▒┃
+┃░░┏━━━━━┓░▓▒▒░▒▓░▒▒░░▒▒┃
+┃▒▒┃▓▓◉▓▓┃▒▓░▒░░░▒▒░▒▒░▒┃
+┃▓▒┗━━━━━┛░░▒▒░▒▒░▒░▓▒▒░┃
+┃▓░▒▒▼▼▼▼▼▼▼▼▼▼▼▼▒░▒▓░▒▒┃
+┃░▒▒░▓▓▓▓▓▓▓▓▓▓▓▓▒▒░░▒▒░┃
+┗━━━━┓▒░▒░▓▒▒░▒▓░▒▒┏━━━━┛
+      ╲▓▒▓▓▒░▓▒▓▓▒╱ ╲
+  ╱    ╲▓▓▒▓▓▒▓▓▒╱   ╲
+    ╱   ╲▒▓▓▒▓▓▒╱     ◆
+ ╱       ╲▓▒▓▓▒╱     ╱
+   ╱      ╲▓▓▒╱     ◆
+     ╱     ╲▓╱       ╲
+  ╱         ▼         ·
+     ░▒░░▒░░▒░▒░░▒   ✦
+   ░▒░░▒▒░░▒░▒▒░░▒░░▒░
+'''
+color = '''
+   oaao  oaaaao  oaaao
+oaaobboaaobbbboaaobbboaao
+obbooobbbbbbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbobbebbobbbbbbbbbbbbbbo
+obboaaaaaobbbbbbbbbbbbbbo
+obbbbaaaaaaaaaaaabbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+oaaaaobbbbbbbbbbbbboaaaao
+      obbbbbbbbbbbo o
+  o    obbbbbbbbbo   o
+    o   obbbbbbbo     o
+ o       obbbbbo     o
+   o      obbbo     o
+     o     obo       o
+  o         a         o
+     bbbbbbbbbbbbb   o
+   bbbbbbbbbbbbbbbbbbb
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1300 }, { frame = "idle_a", ms = 900 }, { frame = "idle_b", ms = 1100 } ]
+
+# The eye narrows, sparks spit, the debris is dragged in: slow and heavy.
+[animations.windup]
+steps = [
+  { frame = "gather", ms = 170, dx = 1 },
+  { frame = "gather2", ms = 240, dx = 2, dy = -1 },
+  { frame = "gather2", ms = 150, dx = 3, dy = -1 },
+]
+
+[animations.attack]
+steps = [
+  { frame = "blow", ms = 70, dx = -3 },
+  { frame = "blow", ms = 100, dx = -8, hit = true },
+  { frame = "blow2", ms = 90, dx = -8 },
+  { frame = "idle", ms = 130, dx = -4 },
+  { frame = "idle", ms = 150, dx = -1 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 100, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 70 } ]
+
+# Gust: three blasts of wind, one after another.
+[animations.move_gust]
+steps = [
+  { frame = "gather", ms = 150, dx = 1 },
+  { frame = "gather2", ms = 220, dx = 2, dy = -1 },
+  { frame = "gather2", ms = 120, dx = 3, dy = -1 },
+  { frame = "blow", ms = 60, dx = -4 },
+  { frame = "blow", ms = 130, dx = -6, hit = true },
+  { frame = "blow2", ms = 130, dx = -6, hit = true },
+  { frame = "blow", ms = 130, dx = -6, hit = true },
+  { frame = "idle", ms = 130, dx = -3 },
+  { frame = "idle", ms = 150, dx = -1 },
+]
+
+# Hail: four volleys of stones.
+[animations.move_hail]
+steps = [
+  { frame = "gather", ms = 150, dx = 1, dy = -1 },
+  { frame = "gather2", ms = 220, dx = 2, dy = -1 },
+  { frame = "gather2", ms = 110, dx = 3, dy = -1 },
+  { frame = "hail", ms = 60, dx = -2 },
+  { frame = "hail", ms = 130, dx = -3, hit = true },
+  { frame = "hail2", ms = 130, dx = -3, hit = true },
+  { frame = "hail", ms = 130, dx = -3, hit = true },
+  { frame = "hail2", ms = 130, dx = -3, hit = true },
+  { frame = "idle", ms = 130, dx = -2 },
+  { frame = "idle", ms = 150, dx = -1 },
+]
+
+# Surge: the storm swells, sparks racing round the cloud.
+[animations.move_surge]
+steps = [
+  { frame = "surge", ms = 180, dy = -1 },
+  { frame = "surge2", ms = 200, dy = -1 },
+  { frame = "surge", ms = 180, dy = -1 },
+  { frame = "surge2", ms = 220, dy = -1 },
+  { frame = "idle", ms = 120 },
+]
+
+# Eye of the Storm: the eye opens wide, lightning splits the air, and the whole storm bears down.
+[animations.move_eye_of_the_storm]
+steps = [
+  { frame = "gather", ms = 180, dx = 1 },
+  { frame = "gather2", ms = 300, dx = 2, dy = -2 },
+  { frame = "gather2", ms = 180, dx = 3, dy = -2 },
+  { frame = "eye", ms = 110, dx = -4, dy = -1 },
+  { frame = "eye", ms = 200, dx = -8, hit = true },
+  { frame = "blow", ms = 140, dx = -5 },
+  { frame = "idle", ms = 160, dx = -3 },
+  { frame = "idle", ms = 200, dx = -1 },
+]
+
+# Death: the cloud thins, the eye goes dark, the funnel unwinds, and only rain is left.
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 130, dx = 2 },
+  { frame = "fade1", ms = 150, dx = 1 },
+  { frame = "fade1", ms = 130, dx = 2 },
+  { frame = "fade2", ms = 190, dx = 1 },
+  { frame = "thin", ms = 220 },
+  { frame = "drizzle", ms = 240 },
+  { frame = "mist", ms = 220 },
+]

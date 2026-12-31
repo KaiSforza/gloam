@@ -47,3 +47,761 @@ ooo obbbbbbbbbbbbbbbbo
     ooooooooooooooooooo
       o  o  o   o
 '''
+
+# Flicker: both lamps gutter and the wick leans.
+[frames.flick]
+art = '''
+          ╵
+          │
+       ╭──┴──╮    ╭─╮
+       │░╲░▒▒│    │◦│
+       │◉▒•░▒│    ╰─╯
+       │▼▲▼▒▒│
+       ╰─┬─┬─╯
+         │ │
+    ╭────┴─┴───╮
+    │░▒▒░░▒░▒▒░▒╲
+    │▒░▒▒░▒░░▒▒░▒╲
+    │▒░░╌╌◇╌╌▒▒░░▒╲
+╭─╮ │░▒░▒▒░░▒░▒▒░▒░╲
+│◦│ │░░▒░▒▒░▒░░▒▒░▒░╲
+╰─╯ │▒░▒░░▒▒░▒░▒▒░░▒░╲
+    │▒▒░▒░▒▒░░▒░▒▒░▒░░╲
+    ╰─┬──┬──┬───┬─────╯
+      ╵  ╵  ╵   ╵
+'''
+color = '''
+          o
+          o
+       ooooooo    ooo
+       obobbbo    oao
+       oebobbo    ooo
+       oaaabbo
+       ooooooo
+         o o
+    oooooooooooo
+    obbbbbbbbbbbo
+    obbbbbbbbbbbbo
+    obbbaaoaabbbbbo
+ooo obbbbbbbbbbbbbbo
+oao obbbbbbbbbbbbbbbo
+ooo obbbbbbbbbbbbbbbbo
+    obbbbbbbbbbbbbbbbbo
+    ooooooooooooooooooo
+      o  o  o   o
+'''
+
+# Blinking: the eye shuts and the lamps shrink to sparks.
+[frames.flick2]
+art = '''
+         ╷
+          │
+       ╭──┴──╮    ╭─╮
+       │░╲░▒▒│    │·│
+       │─▒•░▒│    ╰─╯
+       │▼▲▼▒▒│
+       ╰─┬─┬─╯
+         │ │
+    ╭────┴─┴───╮
+    │░▒▒░░▒░▒▒░▒╲
+    │▒░▒▒░▒░░▒▒░▒╲
+    │▒░░╌╌◇╌╌▒▒░░▒╲
+╭─╮ │░▒░▒▒░░▒░▒▒░▒░╲
+│·│ │░░▒░▒▒░▒░░▒▒░▒░╲
+╰─╯ │▒░▒░░▒▒░▒░▒▒░░▒░╲
+    │▒▒░▒░▒▒░░▒░▒▒░▒░░╲
+    ╰─┬──┬──┬───┬─────╯
+      ╵  ╵  ╵   ╵
+'''
+color = '''
+         o
+          o
+       ooooooo    ooo
+       obobbbo    ooo
+       oobobbo    ooo
+       oaaabbo
+       ooooooo
+         o o
+    oooooooooooo
+    obbbbbbbbbbbo
+    obbbbbbbbbbbbo
+    obbbaaoaabbbbbo
+ooo obbbbbbbbbbbbbbo
+ooo obbbbbbbbbbbbbbbo
+ooo obbbbbbbbbbbbbbbbo
+    obbbbbbbbbbbbbbbbbo
+    ooooooooooooooooooo
+      o  o  o   o
+'''
+
+# Raising the lamp: the wick flares and the hand lamp comes up.
+[frames.raise]
+art = '''
+          ✦
+          │
+       ╭──┴──╮    ╭─╮
+       │░╲░▒▒│    │◌│
+       │◉▒•░▒│    ╰─╯
+       │▼▲▼▒▒│
+       ╰─┬─┬─╯
+         │ │
+    ╭────┴─┴───╮
+╭─╮ │░▒▒░░▒░▒▒░▒╲
+│◌│ │▒░▒▒░▒░░▒▒░▒╲
+╰─╯ │▒░░╌╌◇╌╌▒▒░░▒╲
+    │░▒░▒▒░░▒░▒▒░▒░╲
+    │░░▒░▒▒░▒░░▒▒░▒░╲
+    │▒░▒░░▒▒░▒░▒▒░░▒░╲
+    │▒▒░▒░▒▒░░▒░▒▒░▒░░╲
+    ╰─┬──┬──┬───┬─────╯
+      ╵  ╵  ╵   ╵
+'''
+color = '''
+          o
+          o
+       ooooooo    ooo
+       obobbbo    ooo
+       oebobbo    ooo
+       oaaabbo
+       ooooooo
+         o o
+    oooooooooooo
+ooo obbbbbbbbbbbo
+ooo obbbbbbbbbbbbo
+ooo obbbaaoaabbbbbo
+    obbbbbbbbbbbbbbo
+    obbbbbbbbbbbbbbbo
+    obbbbbbbbbbbbbbbbo
+    obbbbbbbbbbbbbbbbbo
+    ooooooooooooooooooo
+      o  o  o   o
+'''
+
+# Lamp overhead, sparks flying.
+[frames.raise2]
+art = '''
+          ✦
+    ✦     │    ·
+       ╭──┴──╮    ╭─╮
+       │░╲░▒▒│    │◌│
+       │◉▒•░▒│    ╰─╯
+       │▼▲▼▒▒│
+╭─╮    ╰─┬─┬─╯
+│◌│      │ │
+╰─╯ ╭────┴─┴───╮
+    │░▒▒░░▒░▒▒░▒╲
+    │▒░▒▒░▒░░▒▒░▒╲
+    │▒░░╌╌◇╌╌▒▒░░▒╲
+    │░▒░▒▒░░▒░▒▒░▒░╲
+    │░░▒░▒▒░▒░░▒▒░▒░╲
+    │▒░▒░░▒▒░▒░▒▒░░▒░╲
+    │▒▒░▒░▒▒░░▒░▒▒░▒░░╲
+    ╰─┬──┬──┬───┬─────╯
+      ╵  ╵  ╵   ╵
+'''
+color = '''
+          o
+    o     o    o
+       ooooooo    ooo
+       obobbbo    ooo
+       oebobbo    ooo
+       oaaabbo
+ooo    ooooooo
+ooo      o o
+ooo oooooooooooo
+    obbbbbbbbbbbo
+    obbbbbbbbbbbbo
+    obbbaaoaabbbbbo
+    obbbbbbbbbbbbbbo
+    obbbbbbbbbbbbbbbo
+    obbbbbbbbbbbbbbbbo
+    obbbbbbbbbbbbbbbbbo
+    ooooooooooooooooooo
+      o  o  o   o
+'''
+
+# Swinging the lamp down at you.
+[frames.swing]
+art = '''
+          ╷
+          │
+       ╭──┴──╮    ╭─╮
+       │░╲░▒▒│    │◌│
+       │◉▒•░▒│    ╰─╯
+       │▼▲▼▒▒│
+       ╰─┬─┬─╯
+         │ │
+    ╭────┴─┴───╮
+    │░▒▒░░▒░▒▒░▒╲
+    │▒░▒▒░▒░░▒▒░▒╲
+    │▒░░╌╌◇╌╌▒▒░░▒╲
+╲   │░▒░▒▒░▒░░▒░▒░╲
+ ╲  │░░▒░▒▒░▒░░▒▒░▒░╲
+╭─╮ │▒░▒░░▒▒░▒░▒▒░░▒░╲
+│✦│ │▒▒░▒░▒▒░░▒░▒▒░▒░░╲
+╰─╯ ╰─┬──┬──┬───┬─────╯
+      ╵  ╵  ╵   ╵
+'''
+color = '''
+          o
+          o
+       ooooooo    ooo
+       obobbbo    ooo
+       oebobbo    ooo
+       oaaabbo
+       ooooooo
+         o o
+    oooooooooooo
+    obbbbbbbbbbbo
+    obbbbbbbbbbbbo
+    obbbaaoaabbbbbo
+o   obbbbbbbbbbbbbo
+ o  obbbbbbbbbbbbbbbo
+ooo obbbbbbbbbbbbbbbbo
+ooo obbbbbbbbbbbbbbbbbo
+ooo ooooooooooooooooooo
+      o  o  o   o
+'''
+
+# Tipping the oil: the hand lamp tilts and a thread of oil runs down.
+[frames.pour]
+art = '''
+          ╷
+          │
+       ╭──┴──╮    ╭─╮
+       │░╲░▒▒│    │◌│
+       │◉▒•░▒│    ╰─╯
+       │▼▲▼▒▒│
+       ╰─┬─┬─╯
+         │ │
+    ╭────┴─┴───╮
+    │░▒▒░░▒░▒▒░▒╲
+    │▒░▒▒░▒░░▒▒░▒╲
+    │▒░░╌╌◇╌╌▒▒░░▒╲
+╭─╮ │░▒░▒▒░░▒░▒▒░▒░╲
+│▼│ │░░▒░▒▒░▒░░▒▒░▒░╲
+╰┬╯ │▒░▒░░▒▒░▒░▒▒░░▒░╲
+ ╷  │▒▒░▒░▒▒░░▒░▒▒░▒░░╲
+ ·  ╰─┬──┬──┬───┬─────╯
+░▒░   ╵  ╵  ╵   ╵
+'''
+color = '''
+          o
+          o
+       ooooooo    ooo
+       obobbbo    ooo
+       oebobbo    ooo
+       oaaabbo
+       ooooooo
+         o o
+    oooooooooooo
+    obbbbbbbbbbbo
+    obbbbbbbbbbbbo
+    obbbaaoaabbbbbo
+ooo obbbbbbbbbbbbbbo
+oao obbbbbbbbbbbbbbbo
+ooo obbbbbbbbbbbbbbbbo
+ o  obbbbbbbbbbbbbbbbbo
+ o  ooooooooooooooooooo
+bbb   o  o  o   o
+'''
+
+# The oil spreads over the floor.
+[frames.pour2]
+art = '''
+          ╷
+          │
+       ╭──┴──╮    ╭─╮
+       │░╲░▒▒│    │◌│
+       │◉▒•░▒│    ╰─╯
+       │▼▲▼▒▒│
+       ╰─┬─┬─╯
+         │ │
+    ╭────┴─┴───╮
+    │░▒▒░░▒░▒▒░▒╲
+    │▒░▒▒░▒░░▒▒░▒╲
+    │▒░░╌╌◇╌╌▒▒░░▒╲
+╭─╮ │░▒░▒▒░░▒░▒▒░▒░╲
+│▼│ │░░▒░▒▒░▒░░▒▒░▒░╲
+╰┬╯ │▒░▒░░▒▒░▒░▒▒░░▒░╲
+ ╷  │▒▒░▒░▒▒░░▒░▒▒░▒░░╲
+░▒░ ╰─┬──┬──┬───┬─────╯
+▒░▒░▒░╵  ╵  ╵   ╵
+'''
+color = '''
+          o
+          o
+       ooooooo    ooo
+       obobbbo    ooo
+       oebobbo    ooo
+       oaaabbo
+       ooooooo
+         o o
+    oooooooooooo
+    obbbbbbbbbbbo
+    obbbbbbbbbbbbo
+    obbbaaoaabbbbbo
+ooo obbbbbbbbbbbbbbo
+oao obbbbbbbbbbbbbbbo
+ooo obbbbbbbbbbbbbbbbo
+ o  obbbbbbbbbbbbbbbbbo
+bbb ooooooooooooooooooo
+bbbbbbo  o  o   o
+'''
+
+# Flaring: the wick throws sparks and the eyes burn.
+[frames.flare]
+art = '''
+        ╲ ✦ ╱
+         ·│·
+       ╭──┴──╮    ╭─╮
+       │░╲░▒▒│    │✦│
+       │◉▒•░▒│    ╰─╯
+       │▼▲▼▒▒│
+       ╰─┬─┬─╯
+         │ │
+    ╭────┴─┴───╮
+    │░▒▒░░▒░▒▒░▒╲
+    │▒░▒▒░▒░░▒▒░▒╲
+    │▒░░╌╌◇╌╌▒▒░░▒╲
+╭─╮ │░▒░▒▒░░▒░▒▒░▒░╲
+│✦│ │░░▒░▒▒░▒░░▒▒░▒░╲
+╰─╯ │▒░▒░░▒▒░▒░▒▒░░▒░╲
+    │▒▒░▒░▒▒░░▒░▒▒░▒░░╲
+    ╰─┬──┬──┬───┬─────╯
+      ╵  ╵  ╵   ╵
+'''
+color = '''
+        o o o
+         ooo
+       ooooooo    ooo
+       obobbbo    ooo
+       oebobbo    ooo
+       oaaabbo
+       ooooooo
+         o o
+    oooooooooooo
+    obbbbbbbbbbbo
+    obbbbbbbbbbbbo
+    obbbaaoaabbbbbo
+ooo obbbbbbbbbbbbbbo
+ooo obbbbbbbbbbbbbbbo
+ooo obbbbbbbbbbbbbbbbo
+    obbbbbbbbbbbbbbbbbo
+    ooooooooooooooooooo
+      o  o  o   o
+'''
+
+[frames.flare2]
+art = '''
+        ─ ✦ ─
+        ╲ │ ╱
+       ╭──┴──╮    ╭─╮
+       │░╲░▒▒│    │◌│
+       │◉▒•░▒│    ╰─╯
+       │▼▲▼▒▒│
+       ╰─┬─┬─╯
+         │ │
+    ╭────┴─┴───╮
+    │░▒▒░░▒░▒▒░▒╲
+    │▒░▒▒░▒░░▒▒░▒╲
+    │▒░░╌╌◇╌╌▒▒░░▒╲
+╭─╮ │░▒░▒▒░░▒░▒▒░▒░╲
+│◌│ │░░▒░▒▒░▒░░▒▒░▒░╲
+╰─╯ │▒░▒░░▒▒░▒░▒▒░░▒░╲
+    │▒▒░▒░▒▒░░▒░▒▒░▒░░╲
+    ╰─┬──┬──┬───┬─────╯
+      ╵  ╵  ╵   ╵
+'''
+color = '''
+        o o o
+        o o o
+       ooooooo    ooo
+       obobbbo    ooo
+       oebobbo    ooo
+       oaaabbo
+       ooooooo
+         o o
+    oooooooooooo
+    obbbbbbbbbbbo
+    obbbbbbbbbbbbo
+    obbbaaoaabbbbbo
+ooo obbbbbbbbbbbbbbo
+ooo obbbbbbbbbbbbbbbo
+ooo obbbbbbbbbbbbbbbbo
+    obbbbbbbbbbbbbbbbbo
+    ooooooooooooooooooo
+      o  o  o   o
+'''
+
+# Blaze: the wick bursts into a pillar of fire.
+[frames.blaze]
+art = '''
+        ░▒▲▒░
+        ▒▓▓▓▒
+       ╭──┴──╮    ╭─╮
+       │░╲░▒▒│    │✦│
+       │◉▒•░▒│    ╰─╯
+       │▼▲▼▒▒│
+╭─╮    ╰─┬─┬─╯
+│✦│      │ │
+╰─╯ ╭────┴─┴───╮
+    │░▒▒░░▒░▒▒░▒╲
+    │▒░▒▒░▒░░▒▒░▒╲
+    │▒░░╌╌◇╌╌▒▒░░▒╲
+    │░▒░▒▒░░▒░▒▒░▒░╲
+    │░░▒░▒▒░▒░░▒▒░▒░╲
+    │▒░▒░░▒▒░▒░▒▒░░▒░╲
+    │▒▒░▒░▒▒░░▒░▒▒░▒░░╲
+    ╰─┬──┬──┬───┬─────╯
+      ╵  ╵  ╵   ╵
+'''
+color = '''
+        bbabb
+        bbbbb
+       ooooooo    ooo
+       obobbbo    ooo
+       oebobbo    ooo
+       oaaabbo
+ooo    ooooooo
+ooo      o o
+ooo oooooooooooo
+    obbbbbbbbbbbo
+    obbbbbbbbbbbbo
+    obbbaaoaabbbbbo
+    obbbbbbbbbbbbbbo
+    obbbbbbbbbbbbbbbo
+    obbbbbbbbbbbbbbbbo
+    obbbbbbbbbbbbbbbbbo
+    ooooooooooooooooooo
+      o  o  o   o
+'''
+
+# Struck: the eye shuts and the wick gutters.
+[frames.flinch]
+art = '''
+        ✦ ╵
+          │
+       ╭──┴──╮    ╭─╮
+       │░╲░▒▒│    │·│
+       │─▒•░▒│    ╰─╯
+       │▼▲▼▒▒│
+       ╰─┬─┬─╯
+         │ │
+    ╭────┴─┴───╮
+    │░▒▒░░▒░▒▒░▒╲
+    │▒░▒▒░▒░░▒▒░▒╲
+    │▒░░╌╌◇╌╌▒▒░░▒╲
+╭─╮ │░▒░▒▒░░▒░▒▒░▒░╲
+│·│ │░░▒░▒▒░▒░░▒▒░▒░╲
+╰─╯ │▒░▒░░▒▒░▒░▒▒░░▒░╲
+    │▒▒░▒░▒▒░░▒░▒▒░▒░░╲
+    ╰─┬──┬──┬───┬─────╯
+      ╵  ╵  ╵   ╵
+'''
+color = '''
+        o o
+          o
+       ooooooo    ooo
+       obobbbo    ooo
+       oobobbo    ooo
+       oaaabbo
+       ooooooo
+         o o
+    oooooooooooo
+    obbbbbbbbbbbo
+    obbbbbbbbbbbbo
+    obbbaaoaabbbbbo
+ooo obbbbbbbbbbbbbbo
+ooo obbbbbbbbbbbbbbbo
+ooo obbbbbbbbbbbbbbbbo
+    obbbbbbbbbbbbbbbbbo
+    ooooooooooooooooooo
+      o  o  o   o
+'''
+
+# Dying: the wick goes out in a thread of smoke, the eye dark.
+[frames.out]
+art = '''
+         ░
+          ░
+       ╭──┴──╮    ╭─╮
+       │░╲░▒▒│    │·│
+       │×▒•░▒│    ╰─╯
+       │▼▲▼▒▒│
+       ╰─┬─┬─╯
+         │ │
+    ╭────┴─┴───╮
+    │░▒▒░░▒░▒▒░▒╲
+    │▒░▒▒░▒░░▒▒░▒╲
+    │▒░░╌╌◇╌╌▒▒░░▒╲
+╭─╮ │░▒░▒▒░░▒░▒▒░▒░╲
+│·│ │░░▒░▒▒░▒░░▒▒░▒░╲
+╰─╯ │▒░▒░░▒▒░▒░▒▒░░▒░╲
+    │▒▒░▒░▒▒░░▒░▒▒░▒░░╲
+    ╰─┬──┬──┬───┬─────╯
+      ╵  ╵  ╵   ╵
+'''
+color = '''
+         b
+          b
+       ooooooo    ooo
+       obobbbo    ooo
+       oobobbo    ooo
+       oaaabbo
+       ooooooo
+         o o
+    oooooooooooo
+    obbbbbbbbbbbo
+    obbbbbbbbbbbbo
+    obbbaaoaabbbbbo
+ooo obbbbbbbbbbbbbbo
+ooo obbbbbbbbbbbbbbbo
+ooo obbbbbbbbbbbbbbbbo
+    obbbbbbbbbbbbbbbbbo
+    ooooooooooooooooooo
+      o  o  o   o
+'''
+
+# Dying: the body slumps, both lamps dark.
+[frames.slump]
+art = '''
+         ░
+       ╭──┴──╮    ╭─╮
+       │░╲░▒▒│    │ │
+       │×▒•░▒│    ╰─╯
+       │▼▲▼▒▒│
+       ╰─┬─┬─╯
+         │ │
+    ╭────┴─┴───╮
+    │░▒▒░░▒░▒▒░▒╲
+    │▒░▒▒░▒░░▒▒░▒╲
+    │▒░░╌╌◇╌╌▒▒░░▒╲
+╭─╮ │░▒░▒▒░░▒░▒▒░▒░╲
+│ │ │░░▒░▒▒░▒░░▒▒░▒░╲
+╰─╯ │▒░▒░░▒▒░▒░▒▒░░▒░╲
+    │▒▒░▒░▒▒░░▒░▒▒░▒░░╲
+    ╰─┬──┬──┬───┬─────╯
+      ╵  ╵  ╵   ╵
+'''
+color = '''
+         b
+       ooooooo    ooo
+       obobbbo    o o
+       oobobbo    ooo
+       oaaabbo
+       ooooooo
+         o o
+    oooooooooooo
+    obbbbbbbbbbbo
+    obbbbbbbbbbbbo
+    obbbaaoaabbbbbo
+ooo obbbbbbbbbbbbbbo
+o o obbbbbbbbbbbbbbbo
+ooo obbbbbbbbbbbbbbbbo
+    obbbbbbbbbbbbbbbbbo
+    ooooooooooooooooooo
+      o  o  o   o
+'''
+
+# Dying: the head tips off the shoulders and the body folds.
+[frames.fold]
+art = '''
+    ╭──┴──╮
+    │░╲×▒▒│ ╭─╮
+ ╭──┴─────┴─┴──────╮
+ │░▒▒░░▒░▒▒░▒▒░▒░▒░╲
+ │▒░░╌╌◇╌╌▒▒░░▒░▒░▒░╲
+╭┴──┬──┬──┬───┬──────╯
+╵    ╵  ╵  ╵   ╵
+'''
+color = '''
+    ooooooo
+    oboobbo ooo
+ ooooooooooooooooooo
+ obbbbbbbbbbbbbbbbbo
+ obbbaaoaabbbbbbbbbbo
+oooooooooooooooooooooo
+o    o  o  o   o
+'''
+
+# Dying: only the wreck and a thread of smoke.
+[frames.wreck]
+art = '''
+  ░  ░
+   ░ ▒░
+ ╭───┬──┬───┬──╮
+ ╰─╯╵░▒░╵░▒░╵░╯
+'''
+color = '''
+  b  b
+   b bb
+ ooooooooooooooo
+ oooobbbobbbobo
+'''
+
+[frames.smoke]
+art = '''
+   ·  ░   ·
+'''
+color = '''
+   o  b   o
+'''
+
+
+[frames.idle_a]
+art = '''
+          ╷
+          │
+       ╭──┴──╮    ╭─╮
+       │░╲░▒▒│    │◦│
+       │◉▒•░▒│    ╰─╯
+       │▼▲▼▒▒│
+       ╰─┬─┬─╯
+         │ │
+    ╭────┴─┴───╮
+    │░▒▒░░▒░▒▒░▒╲
+    │▒░▒░░▒░░▒▒░▒╲
+    │▒░░╌╌◇╌╌▒▒░░▒╲
+╭─╮ │░▒░▒▒░░▒░▒▒░▒░╲
+│◌│ │░░▒░▒▒░▒░░▒▒░▒░╲
+╰─╯ │▒░▒░░░▒░▒░▒▒░░▒░╲
+    │▒▒░▒░▒▒░░▒░▒▒░▒░░╲
+    ╰─┬──┬──┬───┬─────╯
+      ╵  ╵  ╵   ╵
+'''
+color = '''
+          o
+          o
+       ooooooo    ooo
+       obobbbo    oao
+       oebobbo    ooo
+       oaaabbo
+       ooooooo
+         o o
+    oooooooooooo
+    obbbbbbbbbbbo
+    obbbbbbbbbbbbo
+    obbbaaoaabbbbbo
+ooo obbbbbbbbbbbbbbo
+ooo obbbbbbbbbbbbbbbo
+ooo obbbbbbbbbbbbbbbbo
+    obbbbbbbbbbbbbbbbbo
+    ooooooooooooooooooo
+      o  o  o   o
+'''
+
+[frames.idle_b]
+art = '''
+          ╷
+          │
+       ╭──┴──╮    ╭─╮
+       │░╲░▒▒│    │◌│
+       │◉▒•░▒│    ╰─╯
+       │▼▲▼▒▒│
+       ╰─┬─┬─╯
+         │ │
+    ╭────┴─┴───╮
+    │░▒▒░░▒░▒▒░▒╲
+    │▒░▒▒░▒░░▒▒░▒╲
+    │▒░░╌╌◇╌╌▒▒░░▒╲
+╭─╮ │░▒▒▒▒░░▒░▒▒░▒░╲
+│◦│ │░░▒░▒▒░▒░░▒▒░▒░╲
+╰─╯ │▒░▒░░▒▒░▒░▒▒░░▒░╲
+    │▒▒░▒░▒░░░▒░▒▒░▒░░╲
+    ╰─┬──┬──┬───┬─────╯
+      ╵  ╵  ╵   ╵
+'''
+color = '''
+          o
+          o
+       ooooooo    ooo
+       obobbbo    ooo
+       oebobbo    ooo
+       oaaabbo
+       ooooooo
+         o o
+    oooooooooooo
+    obbbbbbbbbbbo
+    obbbbbbbbbbbbo
+    obbbaaoaabbbbbo
+ooo obbbbbbbbbbbbbbo
+oao obbbbbbbbbbbbbbbo
+ooo obbbbbbbbbbbbbbbbo
+    obbbbbbbbbbbbbbbbbo
+    ooooooooooooooooooo
+      o  o  o   o
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1400 }, { frame = "idle_a", ms = 1000 }, { frame = "idle_b", ms = 800 } ]
+
+# Raises the hand lamp overhead, wick flaring: slow and deliberate.
+[animations.windup]
+steps = [
+  { frame = "raise", ms = 170, dx = 1 },
+  { frame = "raise2", ms = 240, dx = 2, dy = -1 },
+  { frame = "raise2", ms = 140, dx = 3, dy = -1 },
+]
+
+[animations.attack]
+steps = [
+  { frame = "swing", ms = 70, dx = -3 },
+  { frame = "swing", ms = 100, dx = -8, hit = true },
+  { frame = "swing", ms = 90, dx = -6 },
+  { frame = "idle", ms = 130, dx = -3 },
+  { frame = "idle", ms = 140, dx = -1 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 100, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 70 } ]
+
+# Oil Slick: tips the lamp, the oil runs out across the floor.
+[animations.move_oil_slick]
+steps = [
+  { frame = "raise", ms = 140 },
+  { frame = "pour", ms = 190 },
+  { frame = "pour2", ms = 240 },
+  { frame = "pour2", ms = 220 },
+  { frame = "idle", ms = 120 },
+]
+
+# Flare: the wick spits sparks in three bursts.
+[animations.move_flare]
+steps = [
+  { frame = "raise", ms = 150, dx = 1 },
+  { frame = "raise2", ms = 220, dx = 2, dy = -1 },
+  { frame = "raise2", ms = 120, dx = 3, dy = -1 },
+  { frame = "flare", ms = 60, dx = -3 },
+  { frame = "flare", ms = 130, dx = -5, hit = true },
+  { frame = "flare2", ms = 130, dx = -5, hit = true },
+  { frame = "flare", ms = 130, dx = -5, hit = true },
+  { frame = "idle", ms = 130, dx = -3 },
+  { frame = "idle", ms = 150, dx = -1 },
+]
+
+# Blaze: both lamps up, the wick becomes a pillar of fire, then it comes down on you.
+[animations.move_blaze]
+steps = [
+  { frame = "raise", ms = 160, dx = 1 },
+  { frame = "raise2", ms = 280, dx = 2, dy = -2 },
+  { frame = "raise2", ms = 160, dx = 3, dy = -2 },
+  { frame = "blaze", ms = 130, dx = -5, dy = -1 },
+  { frame = "blaze", ms = 120, dx = -8 },
+  { frame = "swing", ms = 140, dx = -6, hit = true },
+  { frame = "idle", ms = 160, dx = -3 },
+  { frame = "idle", ms = 180, dx = -1 },
+]
+
+# Death: the wick goes out, the body slumps, the head rolls off, the wreck smoulders.
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 120, dx = 2 },
+  { frame = "out", ms = 160, dx = 1 },
+  { frame = "out", ms = 140, dx = 2 },
+  { frame = "slump", ms = 170, dx = 1 },
+  { frame = "fold", ms = 200 },
+  { frame = "wreck", ms = 220 },
+  { frame = "smoke", ms = 200 },
+]

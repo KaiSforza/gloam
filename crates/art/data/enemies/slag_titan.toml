@@ -47,3 +47,800 @@ color = '''
     obobbo o obbbbo
     oaaaao   oaaaao
 '''
+
+# Smouldering: the smoke curls the other way and the furnace flickers.
+[frames.embers]
+art = '''
+        ⠔    ⠒        ┏━━━┓
+          ⠒    ⠢      ┃▓█▓┃
+      ┏━━━━━━━━┓      ┃█▓█┃
+      ┃▓╲▓╲▓█▓▓┃      ┗━━━┛
+      ┃█◉▓◉▓█▓▓┃        ╱▓╱
+      ┃▼▲▼▲▼▲▼▲┃       ╱▓╱
+      ┗━━┳━━┳━━┛      ╱▓╱
+         ┃  ┃        ╱▓╱
+  ┏━━━━━━┻━━┻━━━━━━━┓▓╱
+  ┃▓▒▓▓█▓▒▓▓▒▓█▓▒▓▓▒┃  ✦·
+  ┃▓▒▓▓┏━━┳━┳━━┓▓╲▓▓┃
+  ┃▓╱▓▒┃▲▲┃▼┃▲▲┃▓█╱▒┃
+  ┃▓▒╲▓┃▲▲┃▼┃▲▲┃▓▒▓▓┃
+  ┃▓▒▓▓┗━━┻━┻━━┛▓▒▓▓┃
+  ┃▓█▓▒▓╲▒▓▓█▓▒╱▓▒▓█┃
+  ┗━┳━━━━┳━━━┳━━━━┳━┛
+    ┃▓✦█▓┃ ✦ ┃▓▒█▓┃
+    ┗━━━━┛   ┗━━━━┛
+'''
+color = '''
+        o    o        oaaao
+          o    o      obbbo
+      oaaaaaaaao      obbbo
+      obobobbbbo      oaaao
+      obebebbbbo        obo
+      oaaaaaaaao       obo
+      oaaoaaoaao      obo
+         o  o        obo
+  oaaaaaaoaaoaaaaaaaobo
+  obbbbbbbbbbbbbbbbbo  oo
+  obbbboaaoaoaaobobbo
+  obobboaaoaoaaobbobo
+  obboboaaoaoaaobbbbo
+  obbbboaaoaoaaobbbbo
+  obbbbbobbbbbbobbbbo
+  oaoaaaaoaaaoaaaaoao
+    obobbo o obbbbo
+    oaaaao   oaaaao
+'''
+
+# Eyes shut for a moment.
+[frames.blink]
+art = '''
+        ⠠    ⠔        ┏━━━┓
+          ⠔    ⠒      ┃▓█▓┃
+      ┏━━━━━━━━┓      ┃█▓█┃
+      ┃▓╲▓╲▓█▓▓┃      ┗━━━┛
+      ┃█─▓─▓█▓▓┃        ╱▓╱
+      ┃▼▲▼▲▼▲▼▲┃       ╱▓╱
+      ┗━━┳━━┳━━┛      ╱▓╱
+         ┃  ┃        ╱▓╱
+  ┏━━━━━━┻━━┻━━━━━━━┓▓╱
+  ┃▓▒▓▓█▓▒▓▓▒▓█▓▒▓▓▒┃  ✦
+  ┃▓▒▓▓┏━━┳━┳━━┓▓╲▓▓┃
+  ┃▓╱▓▒┃▲▲┃▲┃▲▲┃▓█╱▒┃
+  ┃▓▒╲▓┃▲▲┃▲┃▲▲┃▓▒▓▓┃
+  ┃▓▒▓▓┗━━┻━┻━━┛▓▒▓▓┃
+  ┃▓█▓▒▓╲▒▓▓█▓▒╱▓▒▓█┃
+  ┗━┳━━━━┳━━━┳━━━━┳━┛
+    ┃▓✦█▓┃ ✦ ┃▓▒█▓┃
+    ┗━━━━┛   ┗━━━━┛
+'''
+color = '''
+        o    o        oaaao
+          o    o      obbbo
+      oaaaaaaaao      obbbo
+      obobobbbbo      oaaao
+      obobobbbbo        obo
+      oaaaaaaaao       obo
+      oaaoaaoaao      obo
+         o  o        obo
+  oaaaaaaoaaoaaaaaaaobo
+  obbbbbbbbbbbbbbbbbo  o
+  obbbboaaoaoaaobobbo
+  obobboaaoaoaaobbobo
+  obboboaaoaoaaobbbbo
+  obbbboaaoaoaaobbbbo
+  obbbbbobbbbbbobbbbo
+  oaoaaaaoaaaoaaaaoao
+    obobbo o obbbbo
+    oaaaao   oaaaao
+'''
+
+# Gathering: steam vents from the head and embers rise from the arm.
+[frames.raise]
+art = '''
+       ░▒░ ░▒░        ┏━━━┓
+        ░▒░░   ⠒      ┃▓█▓┃
+      ┏━━━━━━━━┓      ┃█▓█┃
+      ┃▓╲▓╲▓█▓▓┃      ┗━━━┛
+      ┃█◉▓◉▓█▓▓┃        ╱▓╱
+      ┃▼▲▼▲▼▲▼▲┃       ╱▓╱
+      ┗━━┳━━┳━━┛      ╱▓╱
+         ┃  ┃        ╱▓╱
+  ┏━━━━━━┻━━┻━━━━━━━┓▓╱
+  ┃▓▒▓▓█▓▒▓▓▒▓█▓▒▓▓▒┃  ✦✦
+  ┃▓▒▓▓┏━━┳━┳━━┓▓╲▓▓┃    ·
+  ┃▓╱▓▒┃▲▲┃▲┃▲▲┃▓█╱▒┃
+  ┃▓▒╲▓┃▲▲┃▲┃▲▲┃▓▒▓▓┃
+  ┃▓▒▓▓┗━━┻━┻━━┛▓▒▓▓┃
+  ┃▓█▓▒▓╲▒▓▓█▓▒╱▓▒▓█┃
+  ┗━┳━━━━┳━━━┳━━━━┳━┛
+    ┃▓✦█▓┃ ✦ ┃▓▒█▓┃
+    ┗━━━━┛   ┗━━━━┛
+'''
+color = '''
+       bbb bbb        oaaao
+        bbbb   o      obbbo
+      oaaaaaaaao      obbbo
+      obobobbbbo      oaaao
+      obebebbbbo        obo
+      oaaaaaaaao       obo
+      oaaoaaoaao      obo
+         o  o        obo
+  oaaaaaaoaaoaaaaaaaobo
+  obbbbbbbbbbbbbbbbbo  oo
+  obbbboaaoaoaaobobbo    o
+  obobboaaoaoaaobbobo
+  obboboaaoaoaaobbbbo
+  obbbboaaoaoaaobbbbo
+  obbbbbobbbbbbobbbbo
+  oaoaaaaoaaaoaaaaoao
+    obobbo o obbbbo
+    oaaaao   oaaaao
+'''
+
+# The hammer glowing white-hot, the furnace roaring.
+[frames.raise2]
+art = '''
+       ░▒▓░▒▓░        ┏━━━┓
+        ▒▓▒▓   ⠒      ┃✦█✦┃
+      ┏━━━━━━━━┓      ┃█✦█┃
+      ┃▓╲▓╲▓█▓▓┃      ┗━━━┛
+      ┃█◉▓◉▓█▓▓┃        ╱▓╱
+      ┃▼▲▼▲▼▲▼▲┃       ╱▓╱
+      ┗━━┳━━┳━━┛      ╱▓╱
+         ┃  ┃        ╱▓╱
+  ┏━━━━━━┻━━┻━━━━━━━┓▓╱
+  ┃▓▒▓▓█▓▒▓▓▒▓█▓▒▓▓▒┃ ✦ ✦ ·
+  ┃▓▒▓▓┏━━┳━┳━━┓▓╲▓▓┃
+  ┃▓╱▓▒┃▼▼┃▼┃▼▼┃▓█╱▒┃
+  ┃▓▒╲▓┃▼▼┃▼┃▼▼┃▓▒▓▓┃
+  ┃▓▒▓▓┗━━┻━┻━━┛▓▒▓▓┃
+  ┃▓█▓▒▓╲▒▓▓█▓▒╱▓▒▓█┃
+  ┗━┳━━━━┳━━━┳━━━━┳━┛
+    ┃▓✦█▓┃ ✦ ┃▓▒█▓┃
+    ┗━━━━┛   ┗━━━━┛
+'''
+color = '''
+       bbbbbbb        oaaao
+        bbbb   o      ooboo
+      oaaaaaaaao      obobo
+      obobobbbbo      oaaao
+      obebebbbbo        obo
+      oaaaaaaaao       obo
+      oaaoaaoaao      obo
+         o  o        obo
+  oaaaaaaoaaoaaaaaaaobo
+  obbbbbbbbbbbbbbbbbo o o o
+  obbbboaaoaoaaobobbo
+  obobboaaoaoaaobbobo
+  obboboaaoaoaaobbbbo
+  obbbboaaoaoaaobbbbo
+  obbbbbobbbbbbobbbbo
+  oaoaaaaoaaaoaaaaoao
+    obobbo o obbbbo
+    oaaaao   oaaaao
+'''
+
+# Smashing down: the hammer brought round in front of him.
+[frames.smash]
+art = '''
+        ⠒    ⠔
+          ⠢    ⠒
+      ┏━━━━━━━━┓
+      ┃▓╲▓╲▓█▓▓┃
+      ┃█◉▓◉▓█▓▓┃
+      ┃▼▲▼▲▼▲▼▲┃
+      ┗━━┳━━┳━━┛
+         ┃  ┃
+  ┏━━━━━━┻━━┻━━━━━━━┓ ╲
+  ┃▓▒▓▓█▓▒▓▓▒▓█▓▒▓▓▒┃  ╲
+  ┃▓▒▓▓┏━━┳━┳━━┓▓╲▓▓┃ ┏━━━┓
+  ┃▓╱▓▒┃▲▲┃▲┃▲▲┃▓█╱▒┃ ┃▓█▓┃
+  ┃▓▒╲▓┃▲▲┃▲┃▲▲┃▓▒▓▓┃ ┃█▓█┃
+  ┃▓▒▓▓┗━━┻━┻━━┛▓▒▓▓┃ ┗━━━┛
+  ┃▓█▓▒▓╲▒▓▓█▓▒╱▓▒▓█┃  ░▒░▒
+  ┗━┳━━━━┳━━━┳━━━━┳━┛  ·░▒
+    ┃▓✦█▓┃ ✦ ┃▓▒█▓┃
+    ┗━━━━┛   ┗━━━━┛
+'''
+color = '''
+        o    o
+          o    o
+      oaaaaaaaao
+      obobobbbbo
+      obebebbbbo
+      oaaaaaaaao
+      oaaoaaoaao
+         o  o
+  oaaaaaaoaaoaaaaaaao o
+  obbbbbbbbbbbbbbbbbo  o
+  obbbboaaoaoaaobobbo oaaao
+  obobboaaoaoaaobbobo obbbo
+  obboboaaoaoaaobbbbo obbbo
+  obbbboaaoaoaaobbbbo oaaao
+  obbbbbobbbbbbobbbbo  bbbb
+  oaoaaaaoaaaoaaaaoao  obb
+    obobbo o obbbbo
+    oaaaao   oaaaao
+'''
+
+# The hammer driving into the ground, dust and slag thrown up.
+[frames.smash2]
+art = '''
+        ⠒    ⠔
+          ⠢    ⠒
+      ┏━━━━━━━━┓
+      ┃▓╲▓╲▓█▓▓┃
+      ┃█◉▓◉▓█▓▓┃
+      ┃▼▲▼▲▼▲▼▲┃
+      ┗━━┳━━┳━━┛
+         ┃  ┃
+  ┏━━━━━━┻━━┻━━━━━━━┓ ╲
+  ┃▓▒▓▓█▓▒▓▓▒▓█▓▒▓▓▒┃  ╲
+  ┃▓▒▓▓┏━━┳━┳━━┓▓╲▓▓┃   ╲
+  ┃▓╱▓▒┃▲▲┃▲┃▲▲┃▓█╱▒┃ ┏━━━┓
+  ┃▓▒╲▓┃▲▲┃▲┃▲▲┃▓▒▓▓┃ ┃▓█▓┃
+  ┃▓▒▓▓┗━━┻━┻━━┛▓▒▓▓┃ ┃█▓█┃
+  ┃▓█▓▒▓╲▒▓▓█▓▒╱▓▒▓█┃ ┗━━━┛
+  ┗━┳━━━━┳━━━┳━━━━┳━┛░▒░▒░▒
+    ┃▓✦█▓┃ ✦ ┃▓▒█▓┃ · ░▒░▒░
+    ┗━━━━┛   ┗━━━━┛░▒░▒░▒░▒
+'''
+color = '''
+        o    o
+          o    o
+      oaaaaaaaao
+      obobobbbbo
+      obebebbbbo
+      oaaaaaaaao
+      oaaoaaoaao
+         o  o
+  oaaaaaaoaaoaaaaaaao o
+  obbbbbbbbbbbbbbbbbo  o
+  obbbboaaoaoaaobobbo   o
+  obobboaaoaoaaobbobo oaaao
+  obboboaaoaoaaobbbbo obbbo
+  obbbboaaoaoaaobbbbo obbbo
+  obbbbbobbbbbbobbbbo oaaao
+  oaoaaaaoaaaoaaaaoaobbbbbb
+    obobbo o obbbbo o bbbbb
+    oaaaao   oaaaaobbbbbbbb
+'''
+
+# Quake: dust leaps up on both sides of the feet.
+[frames.quake]
+art = '''
+       ░▒░ ░▒░        ┏━━━┓
+          ⠢    ⠒      ┃▓█▓┃
+      ┏━━━━━━━━┓      ┃█▓█┃
+      ┃▓╲▓╲▓█▓▓┃      ┗━━━┛
+      ┃█◉▓◉▓█▓▓┃        ╱▓╱
+      ┃▼▲▼▲▼▲▼▲┃       ╱▓╱
+      ┗━━┳━━┳━━┛      ╱▓╱
+         ┃  ┃        ╱▓╱
+  ┏━━━━━━┻━━┻━━━━━━━┓▓╱
+  ┃▓▒▓▓█▓▒▓▓▒▓█▓▒▓▓▒┃  ✦
+  ┃▓▒▓▓┏━━┳━┳━━┓▓╲▓▓┃
+  ┃▓╱▓▒┃▲▲┃▲┃▲▲┃▓█╱▒┃
+  ┃▓▒╲▓┃▲▲┃▲┃▲▲┃▓▒▓▓┃
+  ┃▓▒▓▓┗━━┻━┻━━┛▓▒▓▓┃
+  ┃▓█▓▒▓╲▒▓▓█▓▒╱▓▒▓█┃
+  ┗━┳━━━━┳━━━┳━━━━┳━┛ ░▒░░▒
+░▒  ┃▓✦█▓┃ ✦ ┃▓▒█▓┃  ░▒░░░
+▒░╲╱┗━━━━┛   ┗━━━━┛ ╱╲░▒░░
+'''
+color = '''
+       bbb bbb        oaaao
+          o    o      obbbo
+      oaaaaaaaao      obbbo
+      obobobbbbo      oaaao
+      obebebbbbo        obo
+      oaaaaaaaao       obo
+      oaaoaaoaao      obo
+         o  o        obo
+  oaaaaaaoaaoaaaaaaaobo
+  obbbbbbbbbbbbbbbbbo  o
+  obbbboaaoaoaaobobbo
+  obobboaaoaoaaobbobo
+  obboboaaoaoaaobbbbo
+  obbbboaaoaoaaobbbbo
+  obbbbbobbbbbbobbbbo
+  oaoaaaaoaaaoaaaaoao bbbbb
+bb  obobbo o obbbbo  bbbbb
+bboooaaaao   oaaaao oobbbb
+'''
+
+# Quake: the ground splits and stones jump.
+[frames.quake2]
+art = '''
+       ░▒░ ░▒░        ┏━━━┓
+          ⠢    ⠒      ┃▓█▓┃
+      ┏━━━━━━━━┓      ┃█▓█┃
+      ┃▓╲▓╲▓█▓▓┃      ┗━━━┛
+      ┃█◉▓◉▓█▓▓┃        ╱▓╱
+      ┃▼▲▼▲▼▲▼▲┃       ╱▓╱
+      ┗━━┳━━┳━━┛      ╱▓╱
+         ┃  ┃        ╱▓╱
+  ┏━━━━━━┻━━┻━━━━━━━┓▓╱
+  ┃▓▒▓▓█▓▒▓▓▒▓█▓▒▓▓▒┃  ✦
+  ┃▓▒▓▓┏━━┳━┳━━┓▓╲▓▓┃
+  ┃▓╱▓▒┃▲▲┃▲┃▲▲┃▓█╱▒┃
+  ┃▓▒╲▓┃▲▲┃▲┃▲▲┃▓▒▓▓┃
+  ┃▓▒▓▓┗━━┻━┻━━┛▓▒▓▓┃
+◦ ┃▓█▓▒▓╲▒▓▓█▓▒╱▓▒▓█┃    ◦
+░▒░━┳━━━━┳━━━┳━━━━┳━┛ ░▒░░▒
+╲╱╲ ┃▓✦█▓┃ ✦ ┃▓▒█▓┃  ╱╲╱╲░
+╱╲╱╲▒░━━━┛   ┗━━━━┛ ╲╱╲╱░▒░
+'''
+color = '''
+       bbb bbb        oaaao
+          o    o      obbbo
+      oaaaaaaaao      obbbo
+      obobobbbbo      oaaao
+      obebebbbbo        obo
+      oaaaaaaaao       obo
+      oaaoaaoaao      obo
+         o  o        obo
+  oaaaaaaoaaoaaaaaaaobo
+  obbbbbbbbbbbbbbbbbo  o
+  obbbboaaoaoaaobobbo
+  obobboaaoaoaaobbobo
+  obboboaaoaoaaobbbbo
+  obbbboaaoaoaaobbbbo
+a obbbbbobbbbbbobbbbo    a
+bbbaoaaaaoaaaoaaaaoao bbbbb
+ooo obobbo o obbbbo  oooob
+oooobbaaao   oaaaao oooobbb
+'''
+
+# Forging: sparks fly and the plates thicken.
+[frames.forge]
+art = '''
+        ✦    ⠔        ┏━━━┓
+          ⠢    ⠒      ┃▓█▓┃
+      ┏━━━━━━━━┓      ┃█▓█┃
+      ┃▓╲▓╲▓█▓▓┃      ┗━━━┛
+      ┃█◉▓◉▓█▓▓┃        ╱▓╱
+      ┃▼▲▼▲▼▲▼▲┃       ╱▓╱
+      ┗━━┳━━┳━━┛      ╱▓╱
+         ┃  ┃        ╱▓╱
+  ┏━━━━━━┻━━┻━━━━━━━┓▓╱
+  ┃▓▓▓▓█▓▓▓▓▓▓█▓▓▓▓▓┃  ✦✦
+  ┃▓▓▓▓┏━━┳━┳━━┓▓╲▓▓┃
+· ┃▓╱▓▓┃▲▲┃▲┃▲▲┃▓█╱▓┃
+✦ ┃▓▓╲▓┃▲▲┃▲┃▲▲┃▓▓▓▓┃
+  ┃▓▓▓▓┗━━┻━┻━━┛▓▓▓▓┃
+  ┃▓█▓▓▓╲▓▓▓█▓▓╱▓▓▓█┃   ✦
+  ┗━┳━━━━┳━━━┳━━━━┳━┛
+    ┃▓✦█▓┃ ✦ ┃▓▒█▓┃
+    ┗━━━━┛   ┗━━━━┛
+'''
+color = '''
+        o    o        oaaao
+          o    o      obbbo
+      oaaaaaaaao      obbbo
+      obobobbbbo      oaaao
+      obebebbbbo        obo
+      oaaaaaaaao       obo
+      oaaoaaoaao      obo
+         o  o        obo
+  oaaaaaaoaaoaaaaaaaobo
+  obbbbbbbbbbbbbbbbbo  oo
+  obbbboaaoaoaaobobbo
+o obobboaaoaoaaobbobo
+o obboboaaoaoaaobbbbo
+  obbbboaaoaoaaobbbbo
+  obbbbbobbbbbbobbbbo   o
+  oaoaaaaoaaaoaaaaoao
+    obobbo o obbbbo
+    oaaaao   oaaaao
+'''
+
+# Forged: heavier plates, sparks all round.
+[frames.forge2]
+art = '''
+        ⠒    ✦        ┏━━━┓
+          ⠢    ⠒      ┃▓█▓┃
+      ┏━━━━━━━━┓      ┃█▓█┃
+      ┃▓╲▓╲▓█▓▓┃      ┗━━━┛
+      ┃█◉▓◉▓█▓▓┃        ╱▓╱
+      ┃▼▲▼▲▼▲▼▲┃       ╱▓╱
+      ┗━━┳━━┳━━┛      ╱▓╱
+         ┃  ┃        ╱▓╱
+  ┏━━━━━━┻━━┻━━━━━━━┓▓╱
+✦ ┃█████████████████┃  ✦
+  ┃████┏━━┳━┳━━┓█╲██┃
+✦ ┃█╱██┃▼▼┃▼┃▼▼┃██╱█┃
+  ┃██╲█┃▼▼┃▼┃▼▼┃████┃    ✦
+  ┃████┗━━┻━┻━━┛████┃   ✦
+  ┃█████╲██████╱████┃
+  ┗━┳━━━━┳━━━┳━━━━┳━┛   ·
+    ┃▓✦█▓┃ ✦ ┃▓▒█▓┃
+    ┗━━━━┛   ┗━━━━┛
+'''
+color = '''
+        o    o        oaaao
+          o    o      obbbo
+      oaaaaaaaao      obbbo
+      obobobbbbo      oaaao
+      obebebbbbo        obo
+      oaaaaaaaao       obo
+      oaaoaaoaao      obo
+         o  o        obo
+  oaaaaaaoaaoaaaaaaaobo
+o obbbbbbbbbbbbbbbbbo  o
+  obbbboaaoaoaaobobbo
+o obobboaaoaoaaobbobo
+  obboboaaoaoaaobbbbo    o
+  obbbboaaoaoaaobbbbo   o
+  obbbbbobbbbbbobbbbo
+  oaoaaaaoaaaoaaaaoao   o
+    obobbo o obbbbo
+    oaaaao   oaaaao
+'''
+
+# Meltdown: the furnace bursts through the chest, fire above the head.
+[frames.melt]
+art = '''
+      ░▒▓▒░▒▓░        ┏━━━┓
+       ▒▓▒▓▒▓  ⠒      ┃▓█▓┃
+      ┏━━━━━━━━┓      ┃█▓█┃
+      ┃▓╲▓╲▓█▓▓┃      ┗━━━┛
+      ┃█✦▓✦▓█▓▓┃        ╱▓╱
+      ┃▼▲▼▲▼▲▼▲┃       ╱▓╱
+      ┗━━┳━━┳━━┛      ╱▓╱
+         ┃  ┃        ╱▓╱
+  ┏━━━━━━┻━━┻━━━━━━━┓▓╱
+  ┃▓▒▓▓█▓▒▓▓▒▓█▓▒▓▓▒┃  ✦✦
+  ┃▓▒▓▓┏━━┳━┳━━┓▓╲▓▓┃
+  ┃▓╱▓▒┃✦✦┃✦┃✦✦┃▓█╱▒┃
+  ┃▓▒╲▓┃✦✦┃✦┃✦✦┃▓▒▓▓┃
+  ┃▓▒▓▓┗━━┻━┻━━┛▓▒▓▓┃
+  ┃▓█▓▒▓╲▒▓▓█▓▒╱▓▒▓█┃
+  ┗━┳━━━━┳━━━┳━━━━┳━┛
+·   ┃▓✦█▓┃ ✦ ┃▓▒█▓┃
+░▒░ ┗━━━━┛   ┗━━━━┛
+'''
+color = '''
+      bbbbbbbb        oaaao
+       bbbbbb  o      obbbo
+      oaaaaaaaao      obbbo
+      obobobbbbo      oaaao
+      obobobbbbo        obo
+      oaaaaaaaao       obo
+      oaaoaaoaao      obo
+         o  o        obo
+  oaaaaaaoaaoaaaaaaaobo
+  obbbbbbbbbbbbbbbbbo  oo
+  obbbboaaoaoaaobobbo
+  obobbooooooooobbobo
+  obbobooooooooobbbbo
+  obbbboaaoaoaaobbbbo
+  obbbbbobbbbbbobbbbo
+  oaoaaaaoaaaoaaaaoao
+o   obobbo o obbbbo
+bbb oaaaao   oaaaao
+'''
+
+# Struck: the eyes shut, embers thrown.
+[frames.flinch]
+art = '''
+        ✦    ⠔        ┏━━━┓
+          ⠢    ⠒      ┃▓█▓┃
+      ┏━━━━━━━━┓      ┃█▓█┃
+      ┃▓╲▓╲▓█▓▓┃      ┗━━━┛
+      ┃█─▓─▓█▓▓┃        ╱▓╱
+      ┃▼▲▼▲▼▲▼▲┃       ╱▓╱
+      ┗━━┳━━┳━━┛      ╱▓╱
+         ┃  ┃        ╱▓╱
+  ┏━━━━━━┻━━┻━━━━━━━┓▓╱
+  ┃▓▒▓▓█▓▒▓▓▒▓█▓▒▓▓▒┃  ✦✦
+  ┃▓▒▓▓┏━━┳━┳━━┓▓╲▓▓┃    ✦
+  ┃▓╱▓▒┃▲▲┃▲┃▲▲┃▓█╱▒┃
+  ┃▓▒╲▓┃▲▲┃▲┃▲▲┃▓▒▓▓┃
+  ┃▓▒▓▓┗━━┻━┻━━┛▓▒▓▓┃
+  ┃▓█▓▒▓╲▒▓▓█▓▒╱▓▒▓█┃
+  ┗━┳━━━━┳━━━┳━━━━┳━┛
+    ┃▓✦█▓┃ ✦ ┃▓▒█▓┃
+    ┗━━━━┛   ┗━━━━┛
+'''
+color = '''
+        o    o        oaaao
+          o    o      obbbo
+      oaaaaaaaao      obbbo
+      obobobbbbo      oaaao
+      obobobbbbo        obo
+      oaaaaaaaao       obo
+      oaaoaaoaao      obo
+         o  o        obo
+  oaaaaaaoaaoaaaaaaaobo
+  obbbbbbbbbbbbbbbbbo  oo
+  obbbboaaoaoaaobobbo    o
+  obobboaaoaoaaobbobo
+  obboboaaoaoaaobbbbo
+  obbbboaaoaoaaobbbbo
+  obbbbbobbbbbbobbbbo
+  oaoaaaaoaaaoaaaaoao
+    obobbo o obbbbo
+    oaaaao   oaaaao
+'''
+
+# Dying: the furnace dies, cracks run across the plate.
+[frames.crack]
+art = '''
+                      ┏━━━┓
+          ⠢    ⠒      ┃▓█▓┃
+      ┏━━━━━━━━┓      ┃█▓█┃
+      ┃▓╲▓╲▓█▓▓┃      ┗━━━┛
+      ┃█×▓×▓█▓▓┃        ╱▓╱
+      ┃▼▲▼▲▼▲▼▲┃       ╱▓╱
+      ┗━━┳━━┳━━┛      ╱▓╱
+         ┃  ┃        ╱▓╱
+  ┏━━━━━━┻━━┻━━━━━━━┓▓╱
+  ┃▓▒▓▓█▓▒▓▓▒▓█▓▒▓▓▒┃  ✦✦
+  ┃▓▒▓▓┏━━┳━┳━━┓▓╲▓▓┃
+  ┃▓╱▓▒┃··┃·┃··┃▓█╱▒┃
+  ┃▓▒╲▓┃··┃·┃··┃▓▒▓▓┃
+  ┃▓▒▓▓┗━━┻━┻━━┛▓▒▓▓┃
+  ┃▓█▓▒▓╲╱╲╱█▓▒╱▓▒▓█┃
+  ┗━┳━━━━┳━━━┳━━━━┳━┛
+    ┃▓✦█▓┃ ✦ ┃▓▒█▓┃
+    ┗━━━━┛   ┗━━━━┛
+'''
+color = '''
+                      oaaao
+          o    o      obbbo
+      oaaaaaaaao      obbbo
+      obobobbbbo      oaaao
+      obobobbbbo        obo
+      oaaaaaaaao       obo
+      oaaoaaoaao      obo
+         o  o        obo
+  oaaaaaaoaaoaaaaaaaobo
+  obbbbbbbbbbbbbbbbbo  oo
+  obbbboaaoaoaaobobbo
+  obobbooooooooobbobo
+  obbobooooooooobbbbo
+  obbbboaaoaoaaobbbbo
+  obbbbboooobbbobbbbo
+  oaoaaaaoaaaoaaaaoao
+    obobbo o obbbbo
+    oaaaao   oaaaao
+'''
+
+# Dying: the hammer falls from his hand; the head slumps.
+[frames.crumble]
+art = '''
+      ┏━━━━━━━━┓
+      ┃▓╲▓╲▓█▓▓┃
+      ┃█×▓×▓█▓▓┃
+      ┗━━┳━━┳━━┛
+  ┏━━━━━━┻━━┻━━━━━━━┓
+  ┃▓▒▓▓█▓▒▓▓▒▓█▓▒▓▓▒┃  ✦
+  ┃▓▒▓▓┏━━┳━┳━━┓▓╲▓▓┃
+  ┃▓╱▓▒┃··┃·┃··┃▓█╱▒┃
+  ┃▓▒╲▓┃··┃·┃··┃▓▒▓▓┃
+  ┃▓▒▓▓┗━━┻━┻━━┛▓▒▓▓┃
+  ┃▓█▓▒▓╲╱╲╱█▓▒╱▓▒▓█┃ ┏━━━┓
+  ┗━┳━━━━┳━━━┳━━━━┳━┛ ┃▓█▓┃
+    ┃▓✦█▓┃ ✦ ┃▓▒█▓┃   ┃█▓█┃
+    ┗━━━━┛   ┗━━━━┛   ┗━━━┛
+'''
+color = '''
+      oaaaaaaaao
+      obobobbbbo
+      obobobbbbo
+      oaaoaaoaao
+  oaaaaaaoaaoaaaaaaao
+  obbbbbbbbbbbbbbbbbo  o
+  obbbboaaoaoaaobobbo
+  obobbooooooooobbobo
+  obbobooooooooobbbbo
+  obbbboaaoaoaaobbbbo
+  obbbbboooobbbobbbbo oaaao
+  oaoaaaaoaaaoaaaaoao obbbo
+    obobbo o obbbbo   obbbo
+    oaaaao   oaaaao   oaaao
+'''
+
+# Dying: the body breaks into slabs.
+[frames.heap]
+art = '''
+      ┏━━━━━┓
+      ┃▓×▓╲┃
+   ┏━━┻━┳━━━┻━━━━━┓
+   ┃▓▒▓▓█┃▓╲▒▓▓█▓▒┃  ┏━━━┓
+   ┃▓╱▓▒·┃·┃▓█╱▒▓┃  ┃▓█▓┃
+   ┗━┳━━━━┻━┳━━━━━┛  ┗━━━┛
+   ░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░
+'''
+color = '''
+      oaaaaao
+      oboboo
+   oaaoaoaaaoaaaaao
+   obbbbbobobbbbbbo  oaaao
+   obobboooobbobbo  obbbo
+   oaoaaaaoaoaaaaao  oaaao
+   bbbbbbbbbbbbbbbbbbbbb
+'''
+
+# Dying: scrap and cooling slag.
+[frames.scrap]
+art = '''
+    ┏━┓ ░ ┏━━━┓
+  ░▒┗━┛▒░┗━┓▓█▓┃░▒
+ ░▒░▒░▒░▒░▒░┗━━━┛▒░░
+'''
+color = '''
+    oao b oaaao
+  bboaobboaobbbobb
+ bbbbbbbbbbboaaaobbb
+'''
+
+# Dying: only the smoke.
+[frames.cool]
+art = '''
+  ⠒   ·  ⠔   ░   ·
+'''
+color = '''
+  o   o  o   b   o
+'''
+
+
+[frames.idle_a]
+art = '''
+        ⠠    ⠔        ┏━━━┓
+          ⠢    ⠒      ┃▓█▓┃
+      ┏━━━━━━━━┓      ┃█▓█┃
+      ┃▓╲▓╲▓█▓▓┃      ┗━━━┛
+      ┃█◉▓◉▓█▓▓┃        ╱▓╱
+      ┃▼▲▼▲▼▲▼▲┃       ╱▓╱
+      ┗━━┳━━┳━━┛      ╱▓╱
+         ┃  ┃        ╱▓╱
+  ┏━━━━━━┻━━┻━━━━━━━┓▓╱
+  ┃▓▒▓▓█░▒▓▓▒▓█▓▒▓▓▒┃  ✦
+  ┃▓▒▓▓┏━━┳━┳━━┓▓╲▓▓┃
+  ┃▓╱▓▒┃▲▲┃▲┃▲▲┃▓█╱▒┃
+  ┃▓▒╲▓┃▲▲┃▲┃▲▲┃▓▒▓▓┃
+  ┃▓▒▓▓┗━━┻━┻━━┛▓▒▓▓┃
+  ┃▓█▓▒░╲▒▓▓█▓▒╱▓▒▓█┃
+  ┗━┳━━━━┳━━━┳━━━━┳━┛
+    ┃▓✦█▓┃ ✦ ┃▓▒█▓┃
+    ┗━━━━┛   ┗━━━━┛
+'''
+color = '''
+        o    o        oaaao
+          o    o      obbbo
+      oaaaaaaaao      obbbo
+      obobobbbbo      oaaao
+      obebebbbbo        obo
+      oaaaaaaaao       obo
+      oaaoaaoaao      obo
+         o  o        obo
+  oaaaaaaoaaoaaaaaaaobo
+  obbbbbbbbbbbbbbbbbo  o
+  obbbboaaoaoaaobobbo
+  obobboaaoaoaaobbobo
+  obboboaaoaoaaobbbbo
+  obbbboaaoaoaaobbbbo
+  obbbbbobbbbbbobbbbo
+  oaoaaaaoaaaoaaaaoao
+    obobbo o obbbbo
+    oaaaao   oaaaao
+'''
+
+[frames.idle_b]
+art = '''
+        ⠒    ⠔        ┏━━━┓
+          ⠒    ⠒      ┃▓█▓┃
+      ┏━━━━━━━━┓      ┃█▓█┃
+      ┃▓╲▓╲▓█▓▓┃      ┗━━━┛
+      ┃█◉▓◉▓█▓▓┃        ╱▓╱
+      ┃▼▲▼▲▼▲▼▲┃       ╱▓╱
+      ┗━━┳━━┳━━┛      ╱▓╱
+         ┃  ┃        ╱▓╱
+  ┏━━━━━━┻━━┻━━━━━━━┓▓╱
+  ┃▓▒▓▓█▓▒▓▓▒▓█▓▒▓▓▒┃  ✦
+  ┃▓▒▓▓┏━━┳━┳━━┓▓╲▓▓┃
+  ┃▓╱▓▒┃▲▲┃▲┃▲▲┃▓█╱▒┃
+  ┃▓▒╲░┃▲▲┃▲┃▲▲┃▓▒▓▓┃
+  ┃▓▒▓▓┗━━┻━┻━━┛▓▒▓▓┃
+  ┃▓█▓▒▓╲▒▓▓█▓▒╱▓▒▓█┃
+  ┗━┳━━━━┳━━━┳━━━━┳━┛
+    ┃▓·█▓┃ ✦ ┃▓▒█▓┃
+    ┗━━━━┛   ┗━━━━┛
+'''
+color = '''
+        o    o        oaaao
+          o    o      obbbo
+      oaaaaaaaao      obbbo
+      obobobbbbo      oaaao
+      obebebbbbo        obo
+      oaaaaaaaao       obo
+      oaaoaaoaao      obo
+         o  o        obo
+  oaaaaaaoaaoaaaaaaaobo
+  obbbbbbbbbbbbbbbbbo  o
+  obbbboaaoaoaaobobbo
+  obobboaaoaoaaobbobo
+  obboboaaoaoaaobbbbo
+  obbbboaaoaoaaobbbbo
+  obbbbbobbbbbbobbbbo
+  oaoaaaaoaaaoaaaaoao
+    obobbo o obbbbo
+    oaaaao   oaaaao
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1500 }, { frame = "idle_a", ms = 1000 }, { frame = "idle_b", ms = 800 } ]
+
+# Steam vents, the hammer glows white-hot: slow and heavy.
+[animations.windup]
+steps = [
+  { frame = "raise", ms = 200, dx = 1 },
+  { frame = "raise2", ms = 270, dx = 2, dy = -1 },
+  { frame = "raise2", ms = 170, dx = 3, dy = -1 },
+]
+
+[animations.attack]
+steps = [
+  { frame = "smash", ms = 80, dx = -3 },
+  { frame = "smash", ms = 110, dx = -7, hit = true },
+  { frame = "smash2", ms = 100, dx = -7 },
+  { frame = "idle", ms = 150, dx = -4 },
+  { frame = "idle", ms = 160, dx = -1 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 110, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 80 } ]
+
+# Forge Armor: sparks fly, the plates thicken.
+[animations.move_forge_armor]
+steps = [
+  { frame = "forge", ms = 170, dy = -1 },
+  { frame = "forge2", ms = 200, dy = -1 },
+  { frame = "forge", ms = 170, dy = -1 },
+  { frame = "forge2", ms = 230, dy = -1 },
+  { frame = "idle", ms = 120 },
+]
+
+# Quake: he stamps three times, the ground splitting.
+[animations.move_quake]
+steps = [
+  { frame = "raise", ms = 160, dx = 1 },
+  { frame = "raise2", ms = 240, dx = 2, dy = -2 },
+  { frame = "raise2", ms = 120, dx = 3, dy = -2 },
+  { frame = "quake", ms = 60, dx = -2 },
+  { frame = "quake2", ms = 130, dx = -2, hit = true },
+  { frame = "idle", ms = 60, dx = -2, dy = -1 },
+  { frame = "quake", ms = 130, dx = -2, hit = true },
+  { frame = "idle", ms = 60, dx = -2, dy = -1 },
+  { frame = "quake2", ms = 130, dx = -2, hit = true },
+  { frame = "idle", ms = 140, dx = -2 },
+  { frame = "idle", ms = 160, dx = -1 },
+]
+
+# Meltdown: the furnace bursts through the chest, then he brings it all down on you.
+[animations.move_meltdown]
+steps = [
+  { frame = "raise", ms = 170, dx = 1 },
+  { frame = "raise2", ms = 300, dx = 2, dy = -2 },
+  { frame = "raise2", ms = 170, dx = 3, dy = -2 },
+  { frame = "melt", ms = 130, dx = -3, dy = -1 },
+  { frame = "melt", ms = 190, dx = -6 },
+  { frame = "smash2", ms = 150, dx = -6, hit = true },
+  { frame = "quake2", ms = 150, dx = -3 },
+  { frame = "idle", ms = 180, dx = -1 },
+]
+
+# Death: the furnace dies, the plates crack, the hammer falls, he breaks into slabs and scrap.
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 130, dx = 2 },
+  { frame = "crack", ms = 150, dx = 1 },
+  { frame = "crack", ms = 130, dx = 2 },
+  { frame = "crumble", ms = 190, dx = 1 },
+  { frame = "heap", ms = 220 },
+  { frame = "scrap", ms = 240 },
+  { frame = "cool", ms = 220 },
+]

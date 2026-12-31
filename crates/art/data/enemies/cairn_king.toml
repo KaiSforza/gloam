@@ -47,3 +47,790 @@ obbbbbbobbbbbobbbbbbo
 obbbbbbobbbbbobbbbbbo
 ooooooooooooooooooooo
 '''
+
+# Breathing: the floating stone drifts up a row.
+[frames.breathe]
+art = '''
+     ╷  ╷  ╷  ╷
+   ╔═╧══╧══╧══╧═╗    ╔═══╗
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║    ║▓▓▓║
+   ║▓▓◉▒▓◉▓▓▒▓▓▓║    ║▒▓▒║
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║    ╚═══╝
+   ║▓▄▀▄▀▄▀▓▒▓▓▓║
+╔══╩═══╦═════╦══╩═══╗
+║▒▒▓▒▒▓║▒▒▓▒▓║▒▓▒▒▓▒║
+║▓▒▒▒▓▒║▒▒⌬▒▒║▒▒▒▓▒▓║
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+╠═══╦══╩══╦══╩══╦═══╣
+║▒▓▒║▓▓▒▒▓║▒▓▒▓▒║▓▓▒║
+║▓▒▒║▒▒▓▒▓║▒▓▓▒▒║▒▒▓║
+║▒▓▒║▒▒▓▓▒║▓▒▒▓▒║▒▒▓║
+╠═══╩══╦══╩══╦══╩═══╣
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+║▒▒▓▒▒▒║▒▓▒▒▓║▒▓▒▒▒▓║
+╚══════╩═════╩══════╝
+'''
+color = '''
+     o  o  o  o
+   oooooooooooooo    ooooo
+   obbbbbbbbbbbbo    obbbo
+   obbebbebbbbbbo    obbbo
+   obbbbbbbbbbbbo    ooooo
+   obbbbbbbbbbbbo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbobbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+'''
+
+# The crown glints and the eyes close.
+[frames.glint]
+art = '''
+     ·  ╷  ·  ╷
+   ╔═╧══╧══╧══╧═╗
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║    ╔═══╗
+   ║▓▓─▒▓─▓▓▒▓▓▓║    ║▓▓▓║
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║    ║▒▓▒║
+   ║▓▄▀▄▀▄▀▓▒▓▓▓║    ╚═══╝
+╔══╩═══╦═════╦══╩═══╗
+║▒▒▓▒▒▓║▒▒▓▒▓║▒▓▒▒▓▒║
+║▓▒▒▒▓▒║▒▒◇▒▒║▒▒▒▓▒▓║
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+╠═══╦══╩══╦══╩══╦═══╣
+║▒▓▒║▓▓▒▒▓║▒▓▒▓▒║▓▓▒║
+║▓▒▒║▒▒▓▒▓║▒▓▓▒▒║▒▒▓║
+║▒▓▒║▒▒▓▓▒║▓▒▒▓▒║▒▒▓║
+╠═══╩══╦══╩══╦══╩═══╣
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+║▒▒▓▒▒▒║▒▓▒▒▓║▒▓▒▒▒▓║
+╚══════╩═════╩══════╝
+'''
+color = '''
+     o  o  o  o
+   oooooooooooooo
+   obbbbbbbbbbbbo    ooooo
+   obbobbobbbbbbo    obbbo
+   obbbbbbbbbbbbo    obbbo
+   obbbbbbbbbbbbo    ooooo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbobbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+'''
+
+# Gathering: the stone rises high, the crown flares.
+[frames.raise]
+art = '''
+   ✦ ╷  ╷  ╷  ╷ ✦    ╔═══╗
+   ╔═╧══╧══╧══╧═╗    ║▓▓▓║
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║    ║▒▓▒║
+   ║▓▓◉▒▓◉▓▓▒▓▓▓║    ╚═══╝
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║
+   ║▓▄▀▄▀▄▀▓▒▓▓▓║
+╔══╩═══╦═════╦══╩═══╗
+║▒▒▓▒▒▓║▒▒▓▒▓║▒▓▒▒▓▒║
+║▓▒▒▒▓▒║▒▒⌬▒▒║▒▒▒▓▒▓║
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+╠═══╦══╩══╦══╩══╦═══╣
+║▒▓▒║▓▓▒▒▓║▒▓▒▓▒║▓▓▒║
+║▓▒▒║▒▒▓▒▓║▒▓▓▒▒║▒▒▓║
+║▒▓▒║▒▒▓▓▒║▓▒▒▓▒║▒▒▓║
+╠═══╩══╦══╩══╦══╩═══╣
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+║▒▒▓▒▒▒║▒▓▒▒▓║▒▓▒▒▒▓║
+╚══════╩═════╩══════╝
+'''
+color = '''
+   o o  o  o  o o    ooooo
+   oooooooooooooo    obbbo
+   obbbbbbbbbbbbo    obbbo
+   obbebbebbbbbbo    ooooo
+   obbbbbbbbbbbbo
+   obbbbbbbbbbbbo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbobbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+'''
+
+# The stone overhead, the maw open and the whole king leaning back.
+[frames.raise2]
+art = '''
+  ✦  ╷  ╷  ╷  ╷  ✦   ╔═══╗
+   ╔═╧══╧══╧══╧═╗    ║▓▓▓║
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║    ║▒▓▒║
+   ║▓▓◉▒▓◉▓▓▒▓▓▓║    ╚═══╝
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║
+   ║▓▄    ▀▓▒▓▓▓║
+╔══╩═══╦═════╦══╩═══╗
+║▒▒▓▒▒▓║▒▒▓▒▓║▒▓▒▒▓▒║
+║▓▒▒▒▓▒║▒▒⌬▒▒║▒▒▒▓▒▓║
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+╠═══╦══╩══╦══╩══╦═══╣
+║▒▓▒║▓▓▒▒▓║▒▓▒▓▒║▓▓▒║
+║▓▒▒║▒▒▓▒▓║▒▓▓▒▒║▒▒▓║
+║▒▓▒║▒▒▓▓▒║▓▒▒▓▒║▒▒▓║
+╠═══╩══╦══╩══╦══╩═══╣
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+║▒▒▓▒▒▒║▒▓▒▒▓║▒▓▒▒▒▓║
+╚══════╩═════╩══════╝
+'''
+color = '''
+  o  o  o  o  o  o   ooooo
+   oooooooooooooo    obbbo
+   obbbbbbbbbbbbo    obbbo
+   obbebbebbbbbbo    ooooo
+   obbbbbbbbbbbbo
+   obb    bbbbbbo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbobbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+'''
+
+# The stone hurled down: a streak behind it.
+[frames.drop]
+art = '''
+     ╷  ╷  ╷  ╷
+   ╔═╧══╧══╧══╧═╗      │
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║      │
+   ║▓▓◉▒▓◉▓▓▒▓▓▓║      │
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║      │
+   ║▓▄    ▀▓▒▓▓▓║      ╷
+╔══╩═══╦═════╦══╩═══╗
+║▒▒▓▒▒▓║▒▒▓▒▓║▒▓▒▒▓▒║ ╔═╗
+║▓▒▒▒▓▒║▒▒⌬▒▒║▒▒▒▓▒▓║ ║▓║
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║ ╚═╝
+╠═══╦══╩══╦══╩══╦═══╣
+║▒▓▒║▓▓▒▒▓║▒▓▒▓▒║▓▓▒║
+║▓▒▒║▒▒▓▒▓║▒▓▓▒▒║▒▒▓║
+║▒▓▒║▒▒▓▓▒║▓▒▒▓▒║▒▒▓║
+╠═══╩══╦══╩══╦══╩═══╣
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+║▒▒▓▒▒▒║▒▓▒▒▓║▒▓▒▒▒▓║
+╚══════╩═════╩══════╝
+'''
+color = '''
+     o  o  o  o
+   oooooooooooooo      o
+   obbbbbbbbbbbbo      o
+   obbebbebbbbbbo      o
+   obbbbbbbbbbbbo      o
+   obb    bbbbbbo      o
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo ooo
+obbbbbbobbobbobbbbbbo obo
+obbbbbbobbbbbobbbbbbo ooo
+ooooooooooooooooooooo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+'''
+
+# Landslide: the stone bursts and rubble pours over him.
+[frames.slide]
+art = '''
+  ░▒ ·  ░▒ ·░ ▒░ ·  ▒░
+   ╔═╧══╧══╧══╧═╗    ░▒░
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║   ·░▒
+   ║▓▓◉▒▓◉▓▓▒▓▓▓║    ▒░·
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║   ░·
+   ║▓▄▀▄▀▄▀▓▒▓▓▓║     ▒
+╔══╩═══╦═════╦══╩═══╗
+║▒▒▓▒▒▓║▒▒▓▒▓║▒▓▒▒▓▒║
+║▓▒▒▒▓▒║▒▒⌬▒▒║▒▒▒▓▒▓║
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+╠═══╦══╩══╦══╩══╦═══╣
+║▒▓▒║▓▓▒▒▓║▒▓▒▓▒║▓▓▒║
+║▓▒▒║▒▒▓▒▓║▒▓▓▒▒║▒▒▓║
+║▒▓▒║▒▒▓▓▒║▓▒▒▓▒║▒▒▓║
+╠═══╩══╦══╩══╦══╩═══╣
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+║▒▒▓▒▒▒║▒▓▒▒▓║▒▓▒▒▒▓║
+╚══════╩═════╩══════╝░▒
+'''
+color = '''
+  bb o  bb ob bb o  bb
+   oooooooooooooo    bbb
+   obbbbbbbbbbbbo   obb
+   obbebbebbbbbbo    bbo
+   obbbbbbbbbbbbo   bo
+   obbbbbbbbbbbbo     b
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbobbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooobb
+'''
+
+[frames.slide2]
+art = '''
+ ·░ ▒░  ·▒░ ·  ▒░  · ░▒░
+   ╔═╧══╧══╧══╧═╗   ·▒░
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║    ░·
+   ║▓▓◉▒▓◉▓▓▒▓▓▓║   ░▒░
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║    ·▒
+   ║▓▄▀▄▀▄▀▓▒▓▓▓║   ░
+╔══╩═══╦═════╦══╩═══╗
+║▒▒▓▒▒▓║▒▒▓▒▓║▒▓▒▒▓▒║
+║▓▒▒▒▓▒║▒▒⌬▒▒║▒▒▒▓▒▓║
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+╠═══╦══╩══╦══╩══╦═══╣
+║▒▓▒║▓▓▒▒▓║▒▓▒▓▒║▓▓▒║
+║▓▒▒║▒▒▓▒▓║▒▓▓▒▒║▒▒▓║
+║▒▓▒║▒▒▓▓▒║▓▒▒▓▒║▒▒▓║
+╠═══╩══╦══╩══╦══╩═══╣
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+║▒▒▓▒▒▒║▒▓▒▒▓║▒▓▒▒▒▓║
+╚══════╩═════╩══════╝ ·░
+'''
+color = '''
+ ob bb  obb o  bb  o bbb
+   oooooooooooooo   obb
+   obbbbbbbbbbbbo    bo
+   obbebbebbbbbbo   bbb
+   obbbbbbbbbbbbo    ob
+   obbbbbbbbbbbbo   b
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbobbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo ob
+'''
+
+# Crown Guard: thorns of stone grow from the shoulders and the crown blazes.
+[frames.guard]
+art = '''
+   ✦ ╷  ╷  ╷  ╷ ✦
+   ╔═╧══╧══╧══╧═╗    ╔═══╗
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║    ║▓▓▓║
+   ║▓▓─▒▓─▓▓▒▓▓▓║    ║▒▓▒║
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║    ╚═══╝
+ ▲ ║▓▄▀▄▀▄▀▓▒▓▓▓║ ▲
+╔══╩═══╦═════╦══╩═══╗
+║▒▒▓▒▒▓║▒▒▓▒▓║▒▓▒▒▓▒║
+║▓▒▒▒▓▒║▒▒◇▒▒║▒▒▒▓▒▓║
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+╠═══╦══╩══╦══╩══╦═══╣
+║▒▓▒║▓▓▒▒▓║▒▓▒▓▒║▓▓▒║
+║▓▒▒║▒▒▓▒▓║▒▓▓▒▒║▒▒▓║
+║▒▓▒║▒▒▓▓▒║▓▒▒▓▒║▒▒▓║
+╠═══╩══╦══╩══╦══╩═══╣
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+║▒▒▓▒▒▒║▒▓▒▒▓║▒▓▒▒▒▓║
+╚══════╩═════╩══════╝
+'''
+color = '''
+   o o  o  o  o o
+   oooooooooooooo    ooooo
+   obbbbbbbbbbbbo    obbbo
+   obbobbobbbbbbo    obbbo
+   obbbbbbbbbbbbo    ooooo
+ a obbbbbbbbbbbbo a
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbobbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+'''
+
+[frames.guard2]
+art = '''
+   ✦ ╷  ╷  ╷  ╷ ✦
+   ╔═╧══╧══╧══╧═╗    ╔═══╗
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║    ║▓▓▓║
+   ║▓▓─▒▓─▓▓▒▓▓▓║    ║▒▓▒║
+ ▲ ║▓▓▓▒▓▓▓▓▒▓▓▓║ ▲  ╚═══╝
+▲▲ ║▓▄▀▄▀▄▀▓▒▓▓▓║ ▲▲
+╔══╩═══╦═════╦══╩═══╗
+║▒▒▓▒▒▓║▒▒▓▒▓║▒▓▒▒▓▒║
+║▓▒▒▒▓▒║▒▒◇▒▒║▒▒▒▓▒▓║
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+╠═══╦══╩══╦══╩══╦═══╣
+║▒▓▒║▓▓▒▒▓║▒▓▒▓▒║▓▓▒║
+║▓▒▒║▒▒▓▒▓║▒▓▓▒▒║▒▒▓║
+║▒▓▒║▒▒▓▓▒║▓▒▒▓▒║▒▒▓║
+╠═══╩══╦══╩══╦══╩═══╣
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+║▒▒▓▒▒▒║▒▓▒▒▓║▒▓▒▒▒▓║
+╚══════╩═════╩══════╝
+'''
+color = '''
+   o o  o  o  o o
+   oooooooooooooo    ooooo
+   obbbbbbbbbbbbo    obbbo
+   obbobbobbbbbbo    obbbo
+ a obbbbbbbbbbbbo a  ooooo
+aa obbbbbbbbbbbbo aa
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbobbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+'''
+
+# Entomb: a hail of stone over the crown and the ground shaking.
+[frames.entomb]
+art = '''
+ ▓▒▓▒▒▓▒▓▒▓▒▒▓▒▓▒▒▓▒▓▒▓▒
+ ▒▓▒ ▓▒▓▒ ▓▒▓▒ ▓▒▓▒ ▒▓▒
+   ╔═╧══╧══╧══╧═╗    ╔═══╗
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║    ║▓▓▓║
+   ║▓▓◉▒▓◉▓▓▒▓▓▓║    ║▒▓▒║
+   ║▓▄    ▀▓▒▓▓▓║    ╚═══╝
+╔══╩═══╦═════╦══╩═══╗
+║▒▒▓▒▒▓║▒▒▓▒▓║▒▓▒▒▓▒║
+║▓▒▒▒▓▒║▒▒⌬▒▒║▒▒▒▓▒▓║
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+╠═══╦══╩══╦══╩══╦═══╣
+║▒▓▒║▓▓▒▒▓║▒▓▒▓▒║▓▓▒║
+║▓▒▒║▒▒▓▒▓║▒▓▓▒▒║▒▒▓║
+║▒▓▒║▒▒▓▓▒║▓▒▒▓▒║▒▒▓║
+╠═══╩══╦══╩══╦══╩═══╣
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+║▒▒▓▒▒▒║▒▓▒▒▓║▒▓▒▒▒▓║
+╚══════╩═════╩══════╝
+'''
+color = '''
+ bbbbbbbbbbbbbbbbbbbbbbb
+ bbb bbbb bbbb bbbb bbb
+   oooooooooooooo    ooooo
+   obbbbbbbbbbbbo    obbbo
+   obbebbebbbbbbo    obbbo
+   obb    bbbbbbo    ooooo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbobbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+'''
+
+# Struck: the crown rocks, the eyes shut.
+[frames.flinch]
+art = '''
+     ╷  ╷  ╷  ╷ ✦
+   ╔═╧══╧══╧══╧═╗    ╔═══╗
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║    ║▓▓▓║
+   ║▓▓─▒▓─▓▓▒▓▓▓║    ║▒▓▒║
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║    ╚═══╝
+   ║▓▄▀▄▀▄▀▓▒▓▓▓║
+╔══╩═══╦═════╦══╩═══╗
+║▒▒▓▒▒▓║▒▒▓▒▓║▒▓▒▒▓▒║
+║▓▒▒▒▓▒║▒▒⌬▒▒║▒▒▒▓▒▓║
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+╠═══╦══╩══╦══╩══╦═══╣
+║▒▓▒║▓▓▒▒▓║▒▓▒▓▒║▓▓▒║
+║▓▒▒║▒▒▓▒▓║▒▓▓▒▒║▒▒▓║
+║▒▓▒║▒▒▓▓▒║▓▒▒▓▒║▒▒▓║
+╠═══╩══╦══╩══╦══╩═══╣
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+║▒▒▓▒▒▒║▒▓▒▒▓║▒▓▒▒▒▓║
+╚══════╩═════╩══════╝
+'''
+color = '''
+     o  o  o  o o
+   oooooooooooooo    ooooo
+   obbbbbbbbbbbbo    obbbo
+   obbobbobbbbbbo    obbbo
+   obbbbbbbbbbbbo    ooooo
+   obbbbbbbbbbbbo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbobbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+'''
+
+# Dying: cracks race through the stone, the eyes go dark.
+[frames.crack]
+art = '''
+     ╷  ·  ╷  ·
+   ╔═╧══╧╲ ╱╧══╧═╗
+   ║▓▓▓▒▓▓▓╲▒▓▓▓║    ╔═══╗
+   ║▓▓×▒▓×▓▓▒▓▓▓║    ║▒╲▓║
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║    ║▒▓╲║
+   ║▓▄▀▄▀▄▀▓▒▓▓▓║    ╚═══╝
+╔══╩═══╦═════╦══╩═══╗
+║▒▒▓▒▒▓║▒▒▓╲▓║▒▓▒▒▓▒║
+║▓▒▒▒▓▒║▒▒⌬ ▒║▒▒▒▓▒▓║
+║▒▓▒▒▓▒║▓▒▒╲▓║▓▒▒▓▒▒║
+╠═══╦══╩══╦══╩══╦═══╣
+║▒▓▒║▓▓▒▒▓║▒▓▒▓▒║▓▓▒║
+║▓▒▒║▒▒▓▒▓║▒▓▓▒▒║▒▒▓║
+║▒▓▒║▒▒▓▓▒║▓▒▒▓▒║▒▒▓║
+╠═══╩══╦══╩══╦══╩═══╣
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+║▒▒▓▒▒▒║▒▓▒▒▓║▒▓▒▒▒▓║
+╚══════╩═════╩══════╝
+'''
+color = '''
+     o  o  o  o
+   ooooooo ooooooo
+   obbbbbbbobbbbo    ooooo
+   obbobbobbbbbbo    obobo
+   obbbbbbbbbbbbo    obboo
+   obbbbbbbbbbbbo    ooooo
+ooooooooooooooooooooo
+obbbbbbobbbobobbbbbbo
+obbbbbbobbo bobbbbbbo
+obbbbbbobbbobobbbbbbo
+ooooooooooooooooooooo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+'''
+
+# Dying: the head slides off the neck, the stone falls from the air.
+[frames.slip]
+art = '''
+
+      ╷     ·
+    ╔═╧══╧╲ ╱╧╗
+   ║▓▓▓▒▓▓▓╲▒▓▓▓║
+   ║▓▓×▒▓×▓▓▒▓▓▓║
+   ║▓▄▀▄▀▄▀▓▒▓▓▓║   ╔═══╗
+╔══╩═══╦═════╦══╩═══╗║▓▒╲║
+║▒▒▓▒▒▓║▒▒▓╲▓║▓▒▒▓▒║╚═══╝
+║▓▒▒▒▓▒║▒▒⌬ ▒║▒▒▒▓▒▓║
+║▒▓▒▒▓▒║▓▒▒╲▓║▓▒▒▓▒▒║
+╠═══╦══╩══╦══╩══╦═══╣
+║▒▓▒║▓▓▒▒▓║▒▓▒▓▒║▓▓▒║
+║▓▒▒║▒▒▓▒▓║▒▓▓▒▒║▒▒▓║
+║▒▓▒║▒▒▓▓▒║▓▒▒▓▒║▒▒▓║
+╠═══╩══╦══╩══╦══╩═══╣
+║▒▓▒▒▓▒║▓▒▒▒▒▓║▓▒▒▓▒▒║
+╚══════╩═════╩══════╝
+'''
+color = '''
+
+      o     o
+    ooooooo ooo
+   obbbbbbbobbbbo
+   obbobbobbbbbbo
+   obbbbbbbbbbbbo   ooooo
+oooooooooooooooooooooobboo
+obbbbbbobbbobobbbbboooooo
+obbbbbbobbo bobbbbbbo
+obbbbbbobbbobobbbbbbo
+ooooooooooooooooooooo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+ooooooooooooooooooooo
+obbbbbbobbbbbbobbbbbbo
+ooooooooooooooooooooo
+'''
+
+# Dying: the body falls in on itself: slabs and a toppled head.
+[frames.tumble]
+art = '''
+  ╔═══╗
+ ╔╝▓×▒║╗
+ ║▓▄▀▄╝║    ╔═══╗
+╔╩══╦══╩═══╗ ║▒╲▓║
+║▒▒▓▒╲▓║▒▓▒║ ╚═══╝
+╠═══╦══╩══╦═╩═╗
+║▒▓▒║▓▓╲▒▓║▒▓▒▓▒║
+╠═══╩══╦══╩══╦══╩═══╣
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+╚══════╩═════╩══════╝
+'''
+color = '''
+  ooooo
+ ooboboo
+ obbbboo    ooooo
+oooooooooooo obobo
+obbbbobobbbo ooooo
+ooooooooooooooo
+obbbobbobbobbbbbo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+'''
+
+# Dying: a heap of stone.
+[frames.rubble]
+art = '''
+    ╔═╗  ░▒
+  ╔═╝▓╚═╗▒░▒╔═╗
+ ╔╝▒░▒▓▒░╚═╗░▓▒╗
+ ╚═▓▒░▒▓▒░▒▓╝▒░╚═╗
+░▒░▒░▒░▒░▒░▒░▒░▒░▒░
+'''
+color = '''
+    ooo  bb
+  ooobooobbbooo
+ oobbbbbbooobbbo
+ oobbbbbbbbbobbooo
+bbbbbbbbbbbbbbbbbbb
+'''
+
+[frames.dust]
+art = '''
+    ░▒░   ·   ░▒░░
+  ·  ░▒░░▒░  ·  ░
+'''
+color = '''
+    bbb   o   bbbb
+  o  bbbbbb  o  b
+'''
+
+[frames.grit]
+art = '''
+    ·  ░   ·   ░
+'''
+color = '''
+    o  b   o   b
+'''
+
+
+[frames.idle_a]
+art = '''
+     ╷  ╷  ╷  ╷
+   ╔═╧══╧══╧══╧═╗
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║    ╔═══╗
+   ║▓▓◉▒▓◉▓▓▒▓▓▓║    ║▓▓▓║
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║    ║▒▓▒║
+   ║▓▄▀▄▀▄▀▓▒▓▓▓║    ╚═══╝
+╔══╩═══╦═════╦══╩═══╗
+║▒▒░▒▒▓║▒▒▓▒▓║▒▓▒▒▓▒║
+║▓▒▒▒▓▒║▒▒◇▒▒║▒▒▒▓▒▓║
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+╠═══╦══╩══╦══╩══╦═══╣
+║▒▓▒║▓▓▒▒▓║▒▓▒▓▒║▓▓▒║
+║▓▒▒║░▒▓▒▓║▒▓▓▒▒║▒▒▓║
+║▒▓▒║▒▒▓▓▒║▓▒▒▓▒║▒▒▓║
+╠═══╩══╦══╩══╦══╩═══╣
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+║▒▒▓▒▒▒║▒▓▒▒▓║▒▓▒▒▒▓║
+╚══════╩═════╩══════╝
+'''
+color = '''
+     o  o  o  o
+   oooooooooooooo
+   obbbbbbbbbbbbo    ooooo
+   obbebbebbbbbbo    obbbo
+   obbbbbbbbbbbbo    obbbo
+   obbbbbbbbbbbbo    ooooo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbobbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+'''
+
+[frames.idle_b]
+art = '''
+     ╷  ╷  ╷  ╷
+   ╔═╧══╧══╧══╧═╗
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║    ╔═══╗
+   ║▓▓─▒▓◉▓▓▒▓▓▓║    ║▓▓▓║
+   ║▓▓▓▒▓▓▓▓▒▓▓▓║    ║▒▓▒║
+   ║▓▄▀▄▀▄▀▓▒▓▓▓║    ╚═══╝
+╔══╩═══╦═════╦══╩═══╗
+║▒▒▓▒▒▓║▒▒▓▒▓║▒▓▒▒▓▒║
+║▓▒▒▒▓▒║▒▒⌬▒▒║▒▒▒▓▒▓║
+║▒▓▒▒░▒║▓▒▒▒▓║▓▒▒▓▒▒║
+╠═══╦══╩══╦══╩══╦═══╣
+║▒▓▒║▓▓▒▒▓║▒▓▒▓▒║▓▓▒║
+║▓▒▒║▒▒▓▒▓║▒▓▓▒▒║▒▒▓║
+║▒▓▒║▒▒▓▓▒║▓▒▒▓▒║▒▒▓║
+╠═══╩══╦══╩══╦══╩═══╣
+║▒▓▒▒▓▒║▓▒▒▒▓║▓▒▒▓▒▒║
+║▒▒░▒▒▒║▒▓▒▒▓║▒▓▒▒▒▓║
+╚══════╩═════╩══════╝
+'''
+color = '''
+     o  o  o  o
+   oooooooooooooo
+   obbbbbbbbbbbbo    ooooo
+   obbobbebbbbbbo    obbbo
+   obbbbbbbbbbbbo    obbbo
+   obbbbbbbbbbbbo    ooooo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbobbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+obbbobbbbbobbbbbobbbo
+ooooooooooooooooooooo
+obbbbbbobbbbbobbbbbbo
+obbbbbbobbbbbobbbbbbo
+ooooooooooooooooooooo
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1500 }, { frame = "idle_a", ms = 1100 }, { frame = "idle_b", ms = 800 } ]
+
+# The stone rises over his head, the crown flares, the whole king leans back.
+[animations.windup]
+steps = [
+  { frame = "raise", ms = 190, dx = 1 },
+  { frame = "raise2", ms = 260, dx = 2, dy = -1 },
+  { frame = "raise2", ms = 170, dx = 3, dy = -1 },
+]
+
+[animations.attack]
+steps = [
+  { frame = "drop", ms = 80, dx = -3 },
+  { frame = "drop", ms = 110, dx = -7, hit = true },
+  { frame = "drop", ms = 90, dx = -5 },
+  { frame = "idle", ms = 140, dx = -3 },
+  { frame = "idle", ms = 150, dx = -1 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 110, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 80 } ]
+
+# Crown Guard: thorns of stone thrust from his shoulders, taller, then settle.
+[animations.move_crown_guard]
+steps = [
+  { frame = "guard", ms = 180 },
+  { frame = "guard2", ms = 220, dy = -1 },
+  { frame = "guard2", ms = 220, dy = -1 },
+  { frame = "guard", ms = 150 },
+  { frame = "idle", ms = 110 },
+]
+
+# Decree: raises the stone, flings it at you with a ringing command.
+[animations.move_decree]
+steps = [
+  { frame = "raise", ms = 160, dx = 1, dy = -1 },
+  { frame = "raise2", ms = 240, dx = 2, dy = -1 },
+  { frame = "drop", ms = 90, dx = -4 },
+  { frame = "drop", ms = 110, dx = -7, hit = true },
+  { frame = "idle", ms = 160, dx = -4 },
+  { frame = "idle", ms = 170, dx = -1 },
+]
+
+# Landslide: the stone bursts and the rubble comes down three times.
+[animations.move_landslide]
+steps = [
+  { frame = "raise", ms = 160, dx = 1 },
+  { frame = "raise2", ms = 220, dx = 2, dy = -1 },
+  { frame = "raise2", ms = 120, dx = 3, dy = -1 },
+  { frame = "slide", ms = 60, dx = -3 },
+  { frame = "slide", ms = 130, dx = -5, hit = true },
+  { frame = "slide2", ms = 130, dx = -5, hit = true },
+  { frame = "slide", ms = 130, dx = -5, hit = true },
+  { frame = "idle", ms = 140, dx = -3 },
+  { frame = "idle", ms = 160, dx = -1 },
+]
+
+# Entomb: the sky of stone falls on you.
+[animations.move_entomb]
+steps = [
+  { frame = "raise", ms = 180, dx = 1 },
+  { frame = "raise2", ms = 300, dx = 2, dy = -2 },
+  { frame = "raise2", ms = 180, dx = 3, dy = -2 },
+  { frame = "entomb", ms = 110, dx = -4 },
+  { frame = "entomb", ms = 200, dx = -8, hit = true },
+  { frame = "slide2", ms = 140, dx = -5 },
+  { frame = "idle", ms = 160, dx = -3 },
+  { frame = "idle", ms = 200, dx = -1 },
+]
+
+# Death: the cracks run through him, the head slips, the slabs tumble, a heap of stone.
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 130, dx = 2 },
+  { frame = "crack", ms = 150, dx = 1 },
+  { frame = "crack", ms = 130, dx = 2 },
+  { frame = "slip", ms = 190, dx = 1 },
+  { frame = "tumble", ms = 210 },
+  { frame = "rubble", ms = 240 },
+  { frame = "dust", ms = 220 },
+  { frame = "grit", ms = 200 },
+]

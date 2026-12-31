@@ -47,3 +47,799 @@ color = '''
    oooooooooooooooo  o
      o  o   o  o     o
 '''
+
+# Breathing: the shades of the cowl drift and the scythe tip dips.
+[frames.breathe]
+art = '''
+              ╔══════╗
+              ╷      ║
+     ╔══════╗        ║
+     ║▒▓▒▒▒▓║        ║
+     ║▓▒▒▒▓▒║        ║
+     ║▓◉▒◉▓▓║        ║
+     ║▒▓▒▒▒▓║        ║
+     ║▒▄▀▄▀▄║        ║
+     ║▓▓▒▓▓▓║        ║
+   ╔═╩══════╩═════╗  ║
+   ║░░▒░▒╷▒░▒░░▒░▒║  ║
+   ║░▒░▒╔╧╗░▒▒░░▒▒╠══╣
+   ║░▒░▒╱▒╲▒▒░░▒░▒║  ║
+   ║░░▒▒╚═╝░▒░◇░▒░║  ║
+   ║░▒░▒░▒░▒░░▒░▒▒║  ║
+   ║▒░▒░░▒░▒▒░░▒▒░║  ║
+   ╚═╦══╦═══╦══╦══╝  ║
+     ╵  ╵   ╵  ╵     ╵
+'''
+color = '''
+              oooooooo
+              o      o
+     oooooooo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obebebbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+   oooooooooooooooo  o
+   obbbbbobbbbbbbbo  o
+   obbbbooobbbbbbboooo
+   obbbbobobbbbbbbo  o
+   obbbbooobbbobbbo  o
+   obbbbbbbbbbbbbbo  o
+   obbbbbbbbbbbbbbo  o
+   oooooooooooooooo  o
+     o  o   o  o     o
+'''
+
+# Eyes shut for a moment.
+[frames.blink]
+art = '''
+              ╔══════╗
+              ╵      ║
+     ╔══════╗        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▓▓▓▒▓║        ║
+     ║▓─▒─▓▓║        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▄▀▄▀▄║        ║
+     ║▓▓▒▓▓▓║        ║
+   ╔═╩══════╩═════╗  ║
+   ║░░▒░▒│▒░▒░░▒░▒║  ║
+   ║░▒░▒╔╧╗░▒▒░░▒▒╠══╣
+   ║░▒░▒╱▒╲▒▒░░▒░▒║  ║
+   ║░░▒▒╚═╝░▒░◇░▒░║  ║
+   ║░▒░▒░▒░▒░░▒░▒▒║  ║
+   ║▒░▒░░▒░▒▒░░▒▒░║  ║
+   ╚═╦══╦═══╦══╦══╝  ║
+     ╵  ╵   ╵  ╵     ╵
+'''
+color = '''
+              oooooooo
+              o      o
+     oooooooo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obobobbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+   oooooooooooooooo  o
+   obbbbbobbbbbbbbo  o
+   obbbbooobbbbbbboooo
+   obbbbobobbbbbbbo  o
+   obbbbooobbbobbbo  o
+   obbbbbbbbbbbbbbo  o
+   obbbbbbbbbbbbbbo  o
+   oooooooooooooooo  o
+     o  o   o  o     o
+'''
+
+# Gathering: eyes narrowed, the scythe glinting.
+[frames.raise]
+art = '''
+             ✦╔══════╗
+              ╵      ║
+     ╔══════╗        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▓▓▓▒▓║        ║
+     ║▓◉▒◉▓▓║        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▀▄▀▄▀║        ║
+     ║▓▓▒▓▓▓║        ║
+   ╔═╩══════╩═════╗  ║
+   ║░░▒░▒╷▒░▒░░▒░▒║  ║
+   ║░▒░▒╔╧╗░▒▒░░▒▒╠══╣
+   ║░▒░▒╱▒╲▒▒░░▒░▒║  ║
+   ║░░▒▒╚═╝░▒░◇░▒░║  ║
+   ║░▒░▒░▒░▒░░▒░▒▒║  ║
+   ║▒░▒░░▒░▒▒░░▒▒░║  ║
+   ╚═╦══╦═══╦══╦══╝  ║
+     ╵  ╵   ╵  ╵     ╵
+'''
+color = '''
+             ooooooooo
+              o      o
+     oooooooo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obebebbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+   oooooooooooooooo  o
+   obbbbbobbbbbbbbo  o
+   obbbbooobbbbbbboooo
+   obbbbobobbbbbbbo  o
+   obbbbooobbbobbbo  o
+   obbbbbbbbbbbbbbo  o
+   obbbbbbbbbbbbbbo  o
+   oooooooooooooooo  o
+     o  o   o  o     o
+'''
+
+# Scythe drawn back: a trail of wind behind the blade.
+[frames.raise2]
+art = '''
+  ·    ─╱╱    ╔══════╗
+        ╱╱╱   ╵      ║
+     ╔══════╗        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▓▓▓▒▓║        ║
+     ║▓◉▒◉▓▓║        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▀▄▀▄▀║        ║
+     ║▓▓▒▓▓▓║        ║
+   ╔═╩══════╩═════╗  ║
+   ║░░▒░▒╷▒░▒░░▒░▒║  ║
+   ║░▒░▒╔╧╗░▒▒░░▒▒╠══╣
+   ║░▒░▒╱▒╲▒▒░░▒░▒║  ║
+   ║░░▒▒╚═╝░▒░◇░▒░║  ║
+   ║░▒░▒░▒░▒░░▒░▒▒║  ║
+   ║▒░▒░░▒░▒▒░░▒▒░║  ║
+   ╚═╦══╦═══╦══╦══╝  ║
+     ╵  ╵   ╵  ╵     ╵
+'''
+color = '''
+  o    ooo    oooooooo
+        ooo   o      o
+     oooooooo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obebebbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+   oooooooooooooooo  o
+   obbbbbobbbbbbbbo  o
+   obbbbooobbbbbbboooo
+   obbbbobobbbbbbbo  o
+   obbbbooobbbobbbo  o
+   obbbbbbbbbbbbbbo  o
+   obbbbbbbbbbbbbbo  o
+   oooooooooooooooo  o
+     o  o   o  o     o
+'''
+
+# The scythe in mid-swing: the blade a long blur.
+[frames.blur]
+art = '''
+      ╔══════════════╗
+      ╵              ║
+     ╔══════╗        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▓▓▓▒▓║        ║
+     ║▓◉▒◉▓▓║        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▄▀▄▀▄║        ║
+     ║▓▓▒▓▓▓║        ║
+   ╔═╩══════╩═════╗  ║
+   ║░░▒░▒╷▒░▒░░▒░▒║  ║
+   ║░▒░▒╔╧╗░▒▒░░▒▒╠══╣
+   ║░▒░▒╱▒╲▒▒░░▒░▒║  ║
+   ║░░▒▒╚═╝░▒░◇░▒░║  ║
+   ║░▒░▒░▒░▒░░▒░▒▒║  ║
+   ║▒░▒░░▒░▒▒░░▒▒░║  ║
+   ╚═╦══╦═══╦══╦══╝  ║
+     ╵  ╵   ╵  ╵     ╵
+'''
+color = '''
+      oooooooooooooooo
+      o              o
+     oooooooo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obebebbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+   oooooooooooooooo  o
+   obbbbbobbbbbbbbo  o
+   obbbbooobbbbbbboooo
+   obbbbobobbbbbbbo  o
+   obbbbooobbbobbbo  o
+   obbbbbbbbbbbbbbo  o
+   obbbbbbbbbbbbbbo  o
+   oooooooooooooooo  o
+     o  o   o  o     o
+'''
+
+# The backswing: the blur the other way.
+[frames.blur2]
+art = '''
+        ╔════════════╗
+        ╵            ║
+     ╔══════╗        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▓▓▓▒▓║        ║
+     ║▓◉▒◉▓▓║        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▄▀▄▀▄║        ║
+     ║▓▓▒▓▓▓║        ║
+   ╔═╩══════╩═════╗  ║
+   ║░░▒░▒╷▒░▒░░▒░▒║  ║
+   ║░▒░▒╔╧╗░▒▒░░▒▒╠══╣
+   ║░▒░▒╱▒╲▒▒░░▒░▒║  ║
+   ║░░▒▒╚═╝░▒░◇░▒░║  ║
+   ║░▒░▒░▒░▒░░▒░▒▒║  ║
+   ║▒░▒░░▒░▒▒░░▒▒░║  ║
+   ╚═╦══╦═══╦══╦══╝  ║
+     ╵  ╵   ╵  ╵     ╵
+'''
+color = '''
+        oooooooooooooo
+        o            o
+     oooooooo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obebebbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+   oooooooooooooooo  o
+   obbbbbobbbbbbbbo  o
+   obbbbooobbbbbbboooo
+   obbbbobobbbbbbbo  o
+   obbbbooobbbobbbo  o
+   obbbbbbbbbbbbbbo  o
+   obbbbbbbbbbbbbbo  o
+   oooooooooooooooo  o
+     o  o   o  o     o
+'''
+
+# The scythe brought down on the ground: dust and a shock of earth.
+[frames.slam]
+art = '''
+              ╔══════╗
+              ╵      ║
+     ╔══════╗        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▓▓▓▒▓║        ║
+     ║▓◉▒◉▓▓║        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▄▀▄▀▄║        ║
+     ║▓▓▒▓▓▓║        ║
+   ╔═╩══════╩═════╗  ║
+   ║░░▒░▒╷▒░▒░░▒░▒║  ║
+   ║░▒░▒╔╧╗░▒▒░░▒▒╠══╣
+   ║░▒░▒╱▒╲▒▒░░▒░▒║  ║
+   ║░░▒▒╚═╝░▒░◇░▒░║  ║
+   ║░▒░▒░▒░▒░░▒░▒▒║  ║
+   ║▒░▒░░▒░▒▒░░▒▒░║  ║
+   ╚═╦══╦═══╦══╦══╝  ║
+░▒░▒░▒░╵░▒░▒░╵░▒░▒░▒░
+'''
+color = '''
+              oooooooo
+              o      o
+     oooooooo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obebebbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+   oooooooooooooooo  o
+   obbbbbobbbbbbbbo  o
+   obbbbooobbbbbbboooo
+   obbbbobobbbbbbbo  o
+   obbbbooobbbobbbo  o
+   obbbbbbbbbbbbbbo  o
+   obbbbbbbbbbbbbbo  o
+   oooooooooooooooo  o
+bbbbbbbobbbbbobbbbbbb
+'''
+
+# Tolling the bell: it swings one way...
+[frames.bell_l]
+art = '''
+              ╔══════╗
+              ╵      ║
+     ╔══════╗        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▓▓▓▒▓║        ║
+     ║▓◉▒◉▓▓║        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▄▀▄▀▄║        ║
+     ║▓▓▒▓▓▓║        ║
+   ╔═╩══════╩═════╗  ║
+ ◦ ║░░▒░╷▒▒░▒░░▒░▒║  ║
+·  ║░▒░╔╧╗░░▒▒░░▒▒╠══╣
+ ◦ ║░▒░╱▒╲░▒▒░░▒░▒║  ║
+   ║░░▒╚═╝░░▒░◇░▒░║  ║
+   ║░▒░▒░▒░▒░░▒░▒▒║  ║
+   ║▒░▒░░▒░▒▒░░▒▒░║  ║
+   ╚═╦══╦═══╦══╦══╝  ║
+     ╵  ╵   ╵  ╵     ╵
+'''
+color = '''
+              oooooooo
+              o      o
+     oooooooo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obebebbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+   oooooooooooooooo  o
+ a obbbbobbbbbbbbbo  o
+o  obbbooobbbbbbbboooo
+ a obbbobobbbbbbbbo  o
+   obbbooobbbbobbbo  o
+   obbbbbbbbbbbbbbo  o
+   obbbbbbbbbbbbbbo  o
+   oooooooooooooooo  o
+     o  o   o  o     o
+'''
+
+# ...and the other.
+[frames.bell_r]
+art = '''
+              ╔══════╗
+              ╵      ║
+     ╔══════╗        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▓▓▓▒▓║        ║
+     ║▓─▒─▓▓║        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▄▀▄▀▄║        ║
+     ║▓▓▒▓▓▓║        ║
+   ╔═╩══════╩═════╗  ║
+   ║░░▒░▒░╷░▒░░▒░▒║  ║
+   ║░▒░▒░╔╧╗▒▒░░▒▒╠══╣
+   ║░▒░▒░╱▒╲▒░░▒░▒║  ║
+   ║░░▒▒░╚═╝▒░◇░▒░║  ║
+   ║░▒░▒░▒░▒░░▒░▒▒║  ║
+   ║▒░▒░░▒░▒▒░░▒▒░║  ║
+   ╚═╦══╦═══╦══╦══╝  ║
+     ╵  ╵   ╵  ╵     ╵
+'''
+color = '''
+              oooooooo
+              o      o
+     oooooooo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obobobbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+   oooooooooooooooo  o
+   obbbbbbobbbbbbbo  o
+   obbbbbooobbbbbboooo
+   obbbbbobobbbbbbo  o
+   obbbbbooobbobbbo  o
+   obbbbbbbbbbbbbbo  o
+   obbbbbbbbbbbbbbo  o
+   oooooooooooooooo  o
+     o  o   o  o     o
+'''
+
+# Digging: eyes down, the scythe point in the earth, soil flung up.
+[frames.dig]
+art = '''
+              ╔══════╗
+              ╵      ║
+     ╔══════╗        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▓▓▓▒▓║        ║
+     ║▓─▒─▓▓║        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▄▀▄▀▄║        ║
+     ║▓▓▒▓▓▓║        ║
+   ╔═╩══════╩═════╗  ║
+   ║░░▒░▒╷▒░▒░░▒░▒║  ║
+   ║░▒░▒╔╧╗░▒▒░░▒▒╠══╣
+   ║░▒░▒╱▒╲▒▒░░▒░▒║  ║
+   ║░░▒▒╚═╝░▒░◇░▒░║  ║
+·  ║░▒░▒░▒░▒░░▒░▒▒║  ║
+░· ║▒░▒░░▒░▒▒░░▒▒░║  ║
+▒░▒╚═╦══╦═══╦══╦══╝  ║
+░▒░▒░╵  ╵   ╵  ╵     ╧
+'''
+color = '''
+              oooooooo
+              o      o
+     oooooooo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obobobbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+   oooooooooooooooo  o
+   obbbbbobbbbbbbbo  o
+   obbbbooobbbbbbboooo
+   obbbbobobbbbbbbo  o
+   obbbbooobbbobbbo  o
+o  obbbbbbbbbbbbbbo  o
+bo obbbbbbbbbbbbbbo  o
+bbboooooooooooooooo  o
+bbbbbo  o   o  o     o
+'''
+
+[frames.dig2]
+art = '''
+              ╔══════╗
+              ╵      ║
+     ╔══════╗        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▓▓▓▒▓║        ║
+     ║▓◉▒◉▓▓║        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▄▀▄▀▄║        ║
+     ║▓▓▒▓▓▓║        ║
+   ╔═╩══════╩═════╗  ║
+   ║░░▒░▒╷▒░▒░░▒░▒║  ║
+   ║░▒░▒╔╧╗░▒▒░░▒▒╠══╣
+   ║░▒░▒╱▒╲▒▒░░▒░▒║  ║
+·  ║░░▒▒╚═╝░▒░◇░▒░║  ║
+░  ║░▒░▒░▒░▒░░▒░▒▒║  ║
+▒░· ║▒░▒░░▒░▒▒░░▒▒░║  ║
+░▒░╚═╦══╦═══╦══╦══╝  ║
+▒░▒░▒╵  ╵   ╵  ╵     ╧
+'''
+color = '''
+              oooooooo
+              o      o
+     oooooooo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obebebbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+   oooooooooooooooo  o
+   obbbbbobbbbbbbbo  o
+   obbbbooobbbbbbboooo
+   obbbbobobbbbbbbo  o
+o  obbbbooobbbobbbo  o
+b  obbbbbbbbbbbbbbo  o
+bbo obbbbbbbbbbbbbbo  o
+bbboooooooooooooooo  o
+bbbbbo  o   o  o     o
+'''
+
+# Struck: the cowl rocks back and the eyes screw shut.
+[frames.flinch]
+art = '''
+              ╔══════╗
+              ╵   ✦  ║
+     ╔══════╗        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▓▓▓▒▓║        ║
+     ║▓─▒─▓▓║        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▄▀▄▀▄║        ║
+     ║▓▓▒▓▓▓║        ║
+   ╔═╩══════╩═════╗  ║
+   ║░░▒░▒╷▒░▒░░▒░▒║  ║
+   ║░▒░▒╔╧╗░▒▒░░▒▒╠══╣
+   ║░▒░▒╱▒╲▒▒░░▒░▒║  ║
+   ║░░▒▒╚═╝░▒░◇░▒░║  ║
+   ║░▒░▒░▒░▒░░▒░▒▒║  ║
+   ║▒░▒░░▒░▒▒░░▒▒░║  ║
+   ╚═╦══╦═══╦══╦══╝  ║
+     ╵  ╵   ╵  ╵     ╵
+'''
+color = '''
+              oooooooo
+              o   o  o
+     oooooooo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obobobbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+   oooooooooooooooo  o
+   obbbbbobbbbbbbbo  o
+   obbbbooobbbbbbboooo
+   obbbbobobbbbbbbo  o
+   obbbbooobbbobbbo  o
+   obbbbbbbbbbbbbbo  o
+   obbbbbbbbbbbbbbo  o
+   oooooooooooooooo  o
+     o  o   o  o     o
+'''
+
+# Dying: the cowl hangs, the eyes dark.
+[frames.stoop]
+art = '''
+              ╔══════╗
+              ╵      ║
+     ╔══════╗        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▓▓▓▒▓║        ║
+     ║▓×▒×▓▓║        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▄▀▄▀▄║        ║
+     ║▓▓▒▓▓▓║        ║
+   ╔═╩══════╩═════╗  ║
+   ║░░▒░▒╷▒░▒░░▒░▒║  ║
+   ║░▒░▒╔╧╗░▒▒░░▒▒╠══╣
+   ║░▒░▒╱▒╲▒▒░░▒░▒║  ║
+   ║░░▒▒╚═╝░▒░◇░▒░║  ║
+   ║░▒░▒░▒░▒░░▒░▒▒║  ║
+   ║▒░▒░░▒░▒▒░░▒▒░║  ║
+   ╚═╦══╦═══╦══╦══╝  ║
+     ╵  ╵   ╵  ╵     ╵
+'''
+color = '''
+              oooooooo
+              o      o
+     oooooooo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obobobbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+   oooooooooooooooo  o
+   obbbbbobbbbbbbbo  o
+   obbbbooobbbbbbboooo
+   obbbbobobbbbbbbo  o
+   obbbbooobbbobbbo  o
+   obbbbbbbbbbbbbbo  o
+   obbbbbbbbbbbbbbo  o
+   oooooooooooooooo  o
+     o  o   o  o     o
+'''
+
+# Dying: the scythe slips, the cowl bows to the chest, the bell cracks.
+[frames.kneel]
+art = '''
+     ╔══════╗        ╤
+     ║▓×▒×▓▓║        ║
+     ║▒▄▀▄▀▄║        ║
+   ╔═╩══════╩═════╗  ║
+   ║░░▒░▒╷▒░▒░░▒░▒║  ║
+   ║░▒░▒╔╧╗░▒▒░░▒▒╠══╣
+   ║░▒░▒╱ ╲▒▒░░▒░▒║  ║
+   ║░░▒▒╚═╝░▒░◇░▒░║  ║
+   ║░▒░▒░▒░▒░░▒░▒▒║  ║
+   ║▒░▒░░▒░▒▒░░▒▒░║  ║
+   ╚═╦══╦═══╦══╦══╝  ║
+     ╵  ╵   ╵  ╵     ╵
+'''
+color = '''
+     oooooooo        o
+     obobobbo        o
+     obbbbbbo        o
+   oooooooooooooooo  o
+   obbbbbobbbbbbbbo  o
+   obbbbooobbbbbbboooo
+   obbbbo obbbbbbbo  o
+   obbbbooobbbobbbo  o
+   obbbbbbbbbbbbbbo  o
+   obbbbbbbbbbbbbbo  o
+   oooooooooooooooo  o
+     o  o   o  o     o
+'''
+
+# Dying: he topples; the scythe lies along the ground.
+[frames.fallen]
+art = '''
+     ╔══════╗
+     ║▓×▒×▓▓║
+   ╔═╩══════╩═════╗
+   ║░▒░▒╔╧╗░▒▒░░▒▒║
+   ╚═╦══╦═══╦══╦══╝
+ ╔═════════════════╧═╗
+ ╵
+'''
+color = '''
+     oooooooo
+     obobobbo
+   oooooooooooooooo
+   obbbbooobbbbbbbo
+   oooooooooooooooo
+ ooooooooooooooooooooo
+ o
+'''
+
+[frames.dust]
+art = '''
+  ░▒░  ·  ░▒░░  ·
+ ·  ░▒░  ░  ·░▒░
+'''
+color = '''
+  bbb  o  bbbb  o
+ o  bbb  b  obbb
+'''
+
+[frames.bones]
+art = '''
+   ·  ░   ·  ░
+'''
+color = '''
+   o  b   o  b
+'''
+
+
+[frames.idle_a]
+art = '''
+              ╔══════╗
+              ╵      ║
+     ╔══════╗        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▓▓▓▒▓║        ║
+     ║▓◉▒◉▓▓║        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▄▀▄▀▄║        ║
+     ║▓▓▒▓▓▓║        ║
+   ╔═╩══════╩═════╗  ║
+   ║░▒▒░▒╷▒░▒░░▒░▒║  ║
+   ║░▒░▒╔╧╗░▒▒░░▒▒╠══╣
+   ║░▒░▒╱▒╲▒▒░░▒░▒║  ║
+   ║░░▒▒╚═╝▒▒░◇░▒░║  ║
+   ║░▒░▒░▒░▒░░▒░▒▒║  ║
+   ║▒░▒▒░▒░▒▒░░▒▒░║  ║
+   ╚═╦══╦═══╦══╦══╝  ║
+     ╵  ╵   ╵  ╵     ╵
+'''
+color = '''
+              oooooooo
+              o      o
+     oooooooo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obebebbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+   oooooooooooooooo  o
+   obbbbbobbbbbbbbo  o
+   obbbbooobbbbbbboooo
+   obbbbobobbbbbbbo  o
+   obbbbooobbbobbbo  o
+   obbbbbbbbbbbbbbo  o
+   obbbbbbbbbbbbbbo  o
+   oooooooooooooooo  o
+     o  o   o  o     o
+'''
+
+[frames.idle_b]
+art = '''
+              ╔══════╗
+              ╵      ║
+     ╔══════╗        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▓▓▓▒▓║        ║
+     ║▓─▒◉▓▓║        ║
+     ║▓▒▓▓▓▒║        ║
+     ║▒▄▀▄▀▄║        ║
+     ║▓▓▒▓▓▓║        ║
+   ╔═╩══════╩═════╗  ║
+   ║░░▒░▒╷▒░▒░░▒░▒║  ║
+   ║░▒░▒╔╧╗░▒▒░░▒▒╠══╣
+   ║░▒▒▒╱▒╲▒▒░░▒░▒║  ║
+   ║░░▒▒╚═╝░▒░◇░▒░║  ║
+   ║░▒░▒░▒▒▒░░▒░▒▒║  ║
+   ║▒░▒░░▒░▒▒░░▒▒░║  ║
+   ╚═╦══╦═══╦══╦══╝  ║
+     ╵  ╵   ╵  ╵     ╵
+'''
+color = '''
+              oooooooo
+              o      o
+     oooooooo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obobebbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+     obbbbbbo        o
+   oooooooooooooooo  o
+   obbbbbobbbbbbbbo  o
+   obbbbooobbbbbbboooo
+   obbbbobobbbbbbbo  o
+   obbbbooobbbobbbo  o
+   obbbbbbbbbbbbbbo  o
+   obbbbbbbbbbbbbbo  o
+   oooooooooooooooo  o
+     o  o   o  o     o
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1600 }, { frame = "idle_a", ms = 1000 }, { frame = "idle_b", ms = 700 } ]
+
+# He takes the scythe back, slowly.
+[animations.windup]
+steps = [
+  { frame = "raise", ms = 180, dx = 1 },
+  { frame = "raise2", ms = 250, dx = 2, dy = -1 },
+  { frame = "raise2", ms = 160, dx = 3, dy = -1 },
+]
+
+[animations.attack]
+steps = [
+  { frame = "blur", ms = 70, dx = -3 },
+  { frame = "blur", ms = 110, dx = -8, hit = true },
+  { frame = "blur2", ms = 90, dx = -8 },
+  { frame = "idle", ms = 130, dx = -4 },
+  { frame = "idle", ms = 150, dx = -1 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 100, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 70 } ]
+
+# Knell: the bell on his chest swings back and forth, and the sound rings out.
+[animations.move_knell]
+steps = [
+  { frame = "bell_l", ms = 150, dx = 1 },
+  { frame = "bell_r", ms = 150, dx = -1 },
+  { frame = "bell_l", ms = 150, dx = 1 },
+  { frame = "bell_r", ms = 150, dx = -1 },
+  { frame = "idle", ms = 110 },
+]
+
+# Dig: the point into the earth, soil thrown over his shoulder; he rises stronger.
+[animations.move_dig]
+steps = [
+  { frame = "dig", ms = 150 },
+  { frame = "dig2", ms = 150 },
+  { frame = "dig", ms = 150 },
+  { frame = "dig2", ms = 150 },
+  { frame = "raise", ms = 140, dy = -1 },
+  { frame = "idle", ms = 120 },
+]
+
+# Scythe: three sweeps, the blade a blur.
+[animations.move_scythe]
+steps = [
+  { frame = "raise", ms = 160, dx = 1 },
+  { frame = "raise2", ms = 220, dx = 2, dy = -1 },
+  { frame = "raise2", ms = 120, dx = 3, dy = -1 },
+  { frame = "blur", ms = 60, dx = -4 },
+  { frame = "blur", ms = 130, dx = -6, hit = true },
+  { frame = "blur2", ms = 130, dx = -6, hit = true },
+  { frame = "blur", ms = 130, dx = -6, hit = true },
+  { frame = "idle", ms = 130, dx = -3 },
+  { frame = "idle", ms = 150, dx = -1 },
+]
+
+# Interment: the scythe high, then driven into the ground with the whole of him.
+[animations.move_interment]
+steps = [
+  { frame = "raise", ms = 180, dx = 1 },
+  { frame = "raise2", ms = 300, dx = 2, dy = -2 },
+  { frame = "raise2", ms = 180, dx = 3, dy = -2 },
+  { frame = "slam", ms = 110, dx = -5 },
+  { frame = "slam", ms = 180, dx = -8, hit = true },
+  { frame = "idle", ms = 150, dx = -5 },
+  { frame = "idle", ms = 200, dx = -2 },
+]
+
+# Death: the scythe slips, he bows, topples; only dust is left.
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 120, dx = 2 },
+  { frame = "stoop", ms = 150, dx = 1 },
+  { frame = "stoop", ms = 130, dx = 2 },
+  { frame = "kneel", ms = 180, dx = 1 },
+  { frame = "fallen", ms = 220 },
+  { frame = "dust", ms = 220 },
+  { frame = "bones", ms = 200 },
+]

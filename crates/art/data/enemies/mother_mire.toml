@@ -47,3 +47,703 @@ oobbbbabbbbbbbobbbbbbbbbo
       o  o  o    o
       o  o  o    o
 '''
+
+# Breathing: the feelers lean the other way and the lights in the belly swap.
+[frames.breathe]
+art = '''
+  ╱╷╲    ╱╷╲    ╱╷╲
+   │      │      │
+ ╭─┴──────┴──────┴──╮
+╭╯░▒░▒▒░▒░░▒▒░▒░▒▒░░╰╮
+│░▒╲░▒▒░▒╲▒▒░░▒░▒▒░▒░░╲
+│▒░◉░▒◉░░◉░▒▒░▒░░▒▒░▒░▒╲
+│▒░░▒░▒▒░▒░░▒▒░▒░▒▒░░▒░▒╲
+│▒▒▼▼▼▼▼▼▼▼▼▼▒░░▒░▒▒░▒░░│
+│░▒▓▓▓▓▓▓▓▓▓▓▒▒░▒░░▒▒░▒░│
+│░▒▲▲▲▲▲▲▲▲▲▲░▒▒░▒░▒▒░░▒│
+╰╮▒░▒▒·▒░░▒▒░▒◦▒▒░░▒░▒▒░│
+ ╰╮▒░░▒▒░▒░▒▒░░▒░▒·░▒░░╭╯
+  ╰╮░▒░▒▒░░◦░▒▒░▒░░▒▒░╭╯
+   ╰╮░░▒░▒▒░▒░░◦▒░▒░▒╭╯
+    ╰╮▒░▒░░▒▒░▒░▒▒░░╭╯
+     ╰┬──┬──┬────┬──╯
+      │  │  │    │
+      ╵  ╵  ╵    ╵
+'''
+color = '''
+  ooo    ooo    ooo
+   o      o      o
+ oooooooooooooooooooo
+oobbbbbbbbbbbbbbbbbboo
+obbobbbbbobbbbbbbbbbbbo
+obbebbebbebbbbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+oobbbbobbbbbbbabbbbbbbbbo
+ oobbbbbbbbbbbbbbbobbbboo
+  oobbbbbbbabbbbbbbbbboo
+   oobbbbbbbbbbabbbbboo
+    oobbbbbbbbbbbbbboo
+     oooooooooooooooo
+      o  o  o    o
+      o  o  o    o
+'''
+
+# Swaying: one feeler leans left, one right, and the eyes narrow.
+[frames.sway]
+art = '''
+  ╱╷╱    ╲╷╲    ╱╷╱
+   │      │      │
+ ╭─┴──────┴──────┴──╮
+╭╯░▒░▒▒░▒░░▒▒░▒░▒▒░░╰╮
+│░▒╲░▒▒░▒╲▒▒░░▒░▒▒░▒░░╲
+│▒░◉░▒◉░░◉░▒▒░▒░░▒▒░▒░▒╲
+│▒░░▒░▒▒░▒░░▒▒░▒░▒▒░░▒░▒╲
+│▒▒▼▼▼▼▼▼▼▼▼▼▒░░▒░▒▒░▒░░│
+│░▒▓▓▓▓▓▓▓▓▓▓▒▒░▒░░▒▒░▒░│
+│░▒▲▲▲▲▲▲▲▲▲▲░▒▒░▒░▒▒░░▒│
+╰╮▒░▒▒◦▒░░▒▒░▒·▒▒░░▒░▒▒░│
+ ╰╮▒░░▒▒░▒░▒▒░░▒░▒◦░▒░░╭╯
+  ╰╮░▒░▒▒░░·░▒▒░▒░░▒▒░╭╯
+   ╰╮░░▒░▒▒░▒░░·▒░▒░▒╭╯
+    ╰╮▒░▒░░▒▒░▒░▒▒░░╭╯
+     ╰┬──┬──┬────┬──╯
+      │  │  │    │
+      ╵  ╵  ╵    ╵
+'''
+color = '''
+  ooo    ooo    ooo
+   o      o      o
+ oooooooooooooooooooo
+oobbbbbbbbbbbbbbbbbboo
+obbobbbbbobbbbbbbbbbbbo
+obbebbebbebbbbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+oobbbbabbbbbbbobbbbbbbbbo
+ oobbbbbbbbbbbbbbbabbbboo
+  oobbbbbbbobbbbbbbbbboo
+   oobbbbbbbbbbobbbbboo
+    oobbbbbbbbbbbbbboo
+     oooooooooooooooo
+      o  o  o    o
+      o  o  o    o
+'''
+
+# Rearing: the feelers flare and the maw begins to open.
+[frames.rear]
+art = '''
+  ╲╷╱    ╲╷╱    ╲╷╱
+  ╱│╲    ╱│╲    ╱│╲
+ ╭─┴──────┴──────┴──╮
+╭╯░▒░▒▒░▒░░▒▒░▒░▒▒░░╰╮
+│░▒╲░▒▒░▒╲▒▒░░▒░▒▒░▒░░╲
+│▒░◉░▒◉░░◉░▒▒░▒░░▒▒░▒░▒╲
+│▒░░▒░▒▒░▒░░▒▒░▒░▒▒░░▒░▒╲
+│▒▒▼▼▼▼▼▼▼▼▼▼▒░░▒░▒▒░▒░░│
+│░▒▓▓▓▓    ▓▓▒▒░▒░░▒▒░▒░│
+│░▒▲▲▲▲▲▲▲▲▲▲░▒▒░▒░▒▒░░▒│
+╰╮▒░▒▒◦▒░░▒▒░▒·▒▒░░▒░▒▒░│
+ ╰╮▒░░▒▒░▒░▒▒░░▒░▒◦░▒░░╭╯
+  ╰╮░▒░▒▒░░◦░▒▒░▒░░▒▒░╭╯
+   ╰╮░░▒░▒▒░▒░░·▒░▒░▒╭╯
+    ╰╮▒░▒░░▒▒░▒░▒▒░░╭╯
+     ╰┬──┬──┬────┬──╯
+      │  │  │    │
+      ╵  ╵  ╵    ╵
+'''
+color = '''
+  ooo    ooo    ooo
+  ooo    ooo    ooo
+ oooooooooooooooooooo
+oobbbbbbbbbbbbbbbbbboo
+obbobbbbbobbbbbbbbbbbbo
+obbebbebbebbbbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+obbbbbb    bbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+oobbbbabbbbbbbobbbbbbbbbo
+ oobbbbbbbbbbbbbbbabbbboo
+  oobbbbbbbabbbbbbbbbboo
+   oobbbbbbbbbbobbbbboo
+    oobbbbbbbbbbbbbboo
+     oooooooooooooooo
+      o  o  o    o
+      o  o  o    o
+'''
+
+# Fully reared: feelers flung wide, the maw gaping.
+[frames.rear2]
+art = '''
+ ╲╲╷╱╱  ╲╲╷╱╱  ╲╲╷╱╱
+  ╱│╲    ╱│╲    ╱│╲
+ ╭─┴──────┴──────┴──╮
+╭╯░▒░▒▒░▒░░▒▒░▒░▒▒░░╰╮
+│░▒╲░▒▒░▒╲▒▒░░▒░▒▒░▒░░╲
+│▒░◉░▒◉░░◉░▒▒░▒░░▒▒░▒░▒╲
+│▒░░▒░▒▒░▒░░▒▒░▒░▒▒░░▒░▒╲
+│▒▒▼▼▼▼▼▼▼▼▼▼▒░░▒░▒▒░▒░░│
+│░▒          ▒▒░▒░░▒▒░▒░│
+│░▒▲▲▲▲▲▲▲▲▲▲░▒▒░▒░▒▒░░▒│
+╰╮▒░▒▒◦▒░░▒▒░▒·▒▒░░▒░▒▒░│
+ ╰╮▒░░▒▒░▒░▒▒░░▒░▒◦░▒░░╭╯
+  ╰╮░▒░▒▒░░◦░▒▒░▒░░▒▒░╭╯
+   ╰╮░░▒░▒▒░▒░░·▒░▒░▒╭╯
+    ╰╮▒░▒░░▒▒░▒░▒▒░░╭╯
+     ╰┬──┬──┬────┬──╯
+      │  │  │    │
+      ╵  ╵  ╵    ╵
+'''
+color = '''
+ ooooo  ooooo  ooooo
+  ooo    ooo    ooo
+ oooooooooooooooooooo
+oobbbbbbbbbbbbbbbbbboo
+obbobbbbbobbbbbbbbbbbbo
+obbebbebbebbbbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+obb          bbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+oobbbbabbbbbbbobbbbbbbbbo
+ oobbbbbbbbbbbbbbbabbbboo
+  oobbbbbbbabbbbbbbbbboo
+   oobbbbbbbbbbobbbbboo
+    oobbbbbbbbbbbbbboo
+     oooooooooooooooo
+      o  o  o    o
+      o  o  o    o
+'''
+
+# Lashing left: the feelers whip out toward you.
+[frames.lash]
+art = '''
+═══╲╷╱  ═══╲╷╱  ═══╲╷╱
+   ╲      ╲      ╲
+ ╭─┴──────┴──────┴──╮
+╭╯░▒░▒▒░▒░░▒▒░▒░▒▒░░╰╮
+│░▒╲░▒▒░▒╲▒▒░░▒░▒▒░▒░░╲
+│▒░◉░▒◉░░◉░▒▒░▒░░▒▒░▒░▒╲
+│▒░░▒░▒▒░▒░░▒▒░▒░▒▒░░▒░▒╲
+│▒▒▼▼▼▼▼▼▼▼▼▼▒░░▒░▒▒░▒░░│
+│░▒▓▓▓▓▓▓▓▓▓▓▒▒░▒░░▒▒░▒░│
+│░▒▲▲▲▲▲▲▲▲▲▲░▒▒░▒░▒▒░░▒│
+╰╮▒░▒▒◦▒░░▒▒░▒·▒▒░░▒░▒▒░│
+ ╰╮▒░░▒▒░▒░▒▒░░▒░▒◦░▒░░╭╯
+  ╰╮░▒░▒▒░░◦░▒▒░▒░░▒▒░╭╯
+   ╰╮░░▒░▒▒░▒░░·▒░▒░▒╭╯
+    ╰╮▒░▒░░▒▒░▒░▒▒░░╭╯
+     ╰┬──┬──┬────┬──╯
+      │  │  │    │
+      ╵  ╵  ╵    ╵
+'''
+color = '''
+oooooo  oooooo  oooooo
+   o      o      o
+ oooooooooooooooooooo
+oobbbbbbbbbbbbbbbbbboo
+obbobbbbbobbbbbbbbbbbbo
+obbebbebbebbbbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+oobbbbabbbbbbbobbbbbbbbbo
+ oobbbbbbbbbbbbbbbabbbboo
+  oobbbbbbbabbbbbbbbbboo
+   oobbbbbbbbbbobbbbboo
+    oobbbbbbbbbbbbbboo
+     oooooooooooooooo
+      o  o  o    o
+      o  o  o    o
+'''
+
+# Lashing the other way, for the frenzy.
+[frames.lash2]
+art = '''
+  ╲╷╱═══  ╲╷╱═══  ╲╷╱═══
+   ╱      ╱      ╱
+ ╭─┴──────┴──────┴──╮
+╭╯░▒░▒▒░▒░░▒▒░▒░▒▒░░╰╮
+│░▒╲░▒▒░▒╲▒▒░░▒░▒▒░▒░░╲
+│▒░◉░▒◉░░◉░▒▒░▒░░▒▒░▒░▒╲
+│▒░░▒░▒▒░▒░░▒▒░▒░▒▒░░▒░▒╲
+│▒▒▼▼▼▼▼▼▼▼▼▼▒░░▒░▒▒░▒░░│
+│░▒▓▓▓▓▓▓▓▓▓▓▒▒░▒░░▒▒░▒░│
+│░▒▲▲▲▲▲▲▲▲▲▲░▒▒░▒░▒▒░░▒│
+╰╮▒░▒▒◦▒░░▒▒░▒·▒▒░░▒░▒▒░│
+ ╰╮▒░░▒▒░▒░▒▒░░▒░▒◦░▒░░╭╯
+  ╰╮░▒░▒▒░░◦░▒▒░▒░░▒▒░╭╯
+   ╰╮░░▒░▒▒░▒░░·▒░▒░▒╭╯
+    ╰╮▒░▒░░▒▒░▒░▒▒░░╭╯
+     ╰┬──┬──┬────┬──╯
+      │  │  │    │
+      ╵  ╵  ╵    ╵
+'''
+color = '''
+  oooooo  oooooo  oooooo
+   o      o      o
+ oooooooooooooooooooo
+oobbbbbbbbbbbbbbbbbboo
+obbobbbbbobbbbbbbbbbbbo
+obbebbebbebbbbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+oobbbbabbbbbbbobbbbbbbbbo
+ oobbbbbbbbbbbbbbbabbbboo
+  oobbbbbbbabbbbbbbbbboo
+   oobbbbbbbbbbobbbbboo
+    oobbbbbbbbbbbbbboo
+     oooooooooooooooo
+      o  o  o    o
+      o  o  o    o
+'''
+
+# Slamming down: the feelers fold flat, the maw wide, dust at the feet.
+[frames.slam]
+art = '''
+  ═══    ═══    ═══
+   │      │      │
+ ╭─┴──────┴──────┴──╮
+╭╯░▒░▒▒░▒░░▒▒░▒░▒▒░░╰╮
+│░▒╲░▒▒░▒╲▒▒░░▒░▒▒░▒░░╲
+│▒░◉░▒◉░░◉░▒▒░▒░░▒▒░▒░▒╲
+│▒░░▒░▒▒░▒░░▒▒░▒░▒▒░░▒░▒╲
+│▒▒▼▼▼▼▼▼▼▼▼▼▒░░▒░▒▒░▒░░│
+│░▒          ▒▒░▒░░▒▒░▒░│
+│░▒▲▲▲▲▲▲▲▲▲▲░▒▒░▒░▒▒░░▒│
+╰╮▒░▒▒◦▒░░▒▒░▒·▒▒░░▒░▒▒░│
+ ╰╮▒░░▒▒░▒░▒▒░░▒░▒◦░▒░░╭╯
+  ╰╮░▒░▒▒░░◦░▒▒░▒░░▒▒░╭╯
+   ╰╮░░▒░▒▒░▒░░·▒░▒░▒╭╯
+    ╰╮▒░▒░░▒▒░▒░▒▒░░╭╯
+     ╰┬──┬──┬────┬──╯
+      │  │  │    │
+    ░▒░╵░░▒░╵░▒░░╵░▒░
+'''
+color = '''
+  ooo    ooo    ooo
+   o      o      o
+ oooooooooooooooooooo
+oobbbbbbbbbbbbbbbbbboo
+obbobbbbbobbbbbbbbbbbbo
+obbebbebbebbbbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+obb          bbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+oobbbbabbbbbbbobbbbbbbbbo
+ oobbbbbbbbbbbbbbbabbbboo
+  oobbbbbbbabbbbbbbbbboo
+   oobbbbbbbbbbobbbbboo
+    oobbbbbbbbbbbbbboo
+     oooooooooooooooo
+      o  o  o    o
+    bbbobbbbobbbbobbb
+'''
+
+# Struck: eyes screwed shut, the feelers thrown up.
+[frames.flinch]
+art = '''
+  ╱╷╲    ╱╷╲    ╱╷╲
+   │      │      │
+ ╭─┴──────┴──────┴──╮ ✦
+╭╯░▒░▒▒░▒░░▒▒░▒░▒▒░░╰╮
+│░▒╲░▒▒░▒╲▒▒░░▒░▒▒░▒░░╲
+│▒░─░▒─░░─░▒▒░▒░░▒▒░▒░▒╲
+│▒░░▒░▒▒░▒░░▒▒░▒░▒▒░░▒░▒╲
+│▒▒▼▼▼▼▼▼▼▼▼▼▒░░▒░▒▒░▒░░│
+│░▒▓▓▓▓▓▓▓▓▓▓▒▒░▒░░▒▒░▒░│
+│░▒▲▲▲▲▲▲▲▲▲▲░▒▒░▒░▒▒░░▒│
+╰╮▒░▒▒◦▒░░▒▒░▒·▒▒░░▒░▒▒░│
+ ╰╮▒░░▒▒░▒░▒▒░░▒░▒◦░▒░░╭╯
+  ╰╮░▒░▒▒░░◦░▒▒░▒░░▒▒░╭╯
+   ╰╮░░▒░▒▒░▒░░·▒░▒░▒╭╯
+    ╰╮▒░▒░░▒▒░▒░▒▒░░╭╯
+     ╰┬──┬──┬────┬──╯
+      │  │  │    │
+      ╵  ╵  ╵    ╵
+'''
+color = '''
+  ooo    ooo    ooo
+   o      o      o
+ oooooooooooooooooooo o
+oobbbbbbbbbbbbbbbbbboo
+obbobbbbbobbbbbbbbbbbbo
+obbobbobbobbbbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+oobbbbabbbbbbbobbbbbbbbbo
+ oobbbbbbbbbbbbbbbabbbboo
+  oobbbbbbbabbbbbbbbbboo
+   oobbbbbbbbbbobbbbboo
+    oobbbbbbbbbbbbbboo
+     oooooooooooooooo
+      o  o  o    o
+      o  o  o    o
+'''
+
+# Brooding: eyes shut, the belly swells with pale pods.
+[frames.brood]
+art = '''
+  ╲╷╱    ╲╷╱    ╲╷╱
+   ◌      ◌      ◌
+ ╭─┴──────┴──────┴──╮
+╭╯░▒░▒▒░▒░░▒▒░▒░▒▒░░╰╮
+│░▒╲░▒▒░▒╲▒▒░░▒░▒▒░▒░░╲
+│▒░─░▒─░░─░▒▒░▒░░▒▒░▒░▒╲
+│▒░░▒░▒▒░▒░░▒▒░▒░▒▒░░▒░▒╲
+│▒▒▼▼▼▼▼▼▼▼▼▼▒░░▒░▒▒░▒░░│
+│░▒▓▓▓▓▓▓▓▓▓▓▒▒░▒░░▒▒░▒░│
+│░▒▲▲▲▲▲▲▲▲▲▲░▒▒░▒░▒▒░░▒│
+╰╮▒░▒▒◌▒░░▒▒░▒◌▒▒░░▒░▒▒░│
+ ╰╮▒░░▒▒░▒░▒▒░░▒░▒◌░▒░░╭╯
+  ╰╮░▒░▒▒░░◌░▒▒░▒░░▒▒░╭╯
+   ╰╮░░▒░▒▒░▒░░◌▒░▒░▒╭╯
+    ╰╮▒░▒░░▒▒░▒░▒▒░░╭╯
+     ╰┬──┬──┬────┬──╯
+      │  │  │    │
+      ╵  ╵  ╵    ╵
+'''
+color = '''
+  ooo    ooo    ooo
+   o      o      o
+ oooooooooooooooooooo
+oobbbbbbbbbbbbbbbbbboo
+obbobbbbbobbbbbbbbbbbbo
+obbobbobbobbbbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+oobbbbobbbbbbbobbbbbbbbbo
+ oobbbbbbbbbbbbbbbobbbboo
+  oobbbbbbbobbbbbbbbbboo
+   oobbbbbbbbbbobbbbboo
+    oobbbbbbbbbbbbbboo
+     oooooooooooooooo
+      o  o  o    o
+      o  o  o    o
+'''
+
+# Spawning: the maw opens and a leech slides out.
+[frames.brood2]
+art = '''
+  ╲╷╱    ╲╷╱    ╲╷╱
+   ◌      ◌      ◌
+ ╭─┴──────┴──────┴──╮
+╭╯░▒░▒▒░▒░░▒▒░▒░▒▒░░╰╮
+│░▒╲░▒▒░▒╲▒▒░░▒░▒▒░▒░░╲
+│▒░◉░▒◉░░◉░▒▒░▒░░▒▒░▒░▒╲
+│▒░░▒░▒▒░▒░░▒▒░▒░▒▒░░▒░▒╲
+│▒▒▼▼▼▼▼▼▼▼▼▼▒░░▒░▒▒░▒░░│
+│░▒ ◌ ◦ ◌ ◦  ▒▒░▒░░▒▒░▒░│
+│░▒▲▲▲▲▲▲▲▲▲▲░▒▒░▒░▒▒░░▒│
+╰╮▒░▒▒·▒░░▒▒░▒◦▒▒░░▒░▒▒░│
+ ╰╮▒░░▒▒░▒░▒▒░░▒░▒·░▒░░╭╯
+  ╰╮░▒░▒▒░░·░▒▒░▒░░▒▒░╭╯
+   ╰╮░░▒░▒▒░▒░░◦▒░▒░▒╭╯
+    ╰╮▒░▒░░▒▒░▒░▒▒░░╭╯
+     ╰┬──┬──┬────┬──╯
+      │  │  │    │
+      ╵  ╵  ╵    ╵
+'''
+color = '''
+  ooo    ooo    ooo
+   o      o      o
+ oooooooooooooooooooo
+oobbbbbbbbbbbbbbbbbboo
+obbobbbbbobbbbbbbbbbbbo
+obbebbebbebbbbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+obb o a o a  bbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+oobbbbobbbbbbbabbbbbbbbbo
+ oobbbbbbbbbbbbbbbobbbboo
+  oobbbbbbbobbbbbbbbbboo
+   oobbbbbbbbbbabbbbboo
+    oobbbbbbbbbbbbbboo
+     oooooooooooooooo
+      o  o  o    o
+      o  o  o    o
+'''
+
+# Dying: cracked, the eyes gone dark.
+[frames.crack]
+art = '''
+
+   ╲      │      ╱
+ ╭─┴──────┴──────┴──╮
+╭╯░▒░▒▒░▒░░▒▒░▒░▒▒░░╰╮ ✦
+│░▒╲░▒▒░▒╲▒▒░░▒░▒▒░▒░░╲
+│▒░×░▒×░░×░▒▒░▒░░▒▒░▒░▒╲
+│▒░░▒░▒▒░ ╱╲ ▒░▒░▒▒░░▒░▒╲
+│▒▒▼▼▼▼▼▼▼▼▼▼▒░░▒░▒▒░▒░░│
+│░▒          ▒▒░▒░░▒▒░▒░│
+│░▒▲▲▲    ▲▲▲░▒▒░▒░▒▒░░▒│
+╰╮▒░▒▒◦▒░░▒▒░▒·▒▒░░▒░▒▒░│
+ ╰╮▒░░▒▒░▒░▒▒░░▒░▒◦░▒░░╭╯
+  ╰╮░▒░▒▒░░◦░▒▒░▒░░▒▒░╭╯
+   ╰╮░░▒░▒▒░▒░░·▒░▒░▒╭╯
+    ╰╮▒░▒░░▒▒░▒░▒▒░░╭╯
+     ╰┬──┬──┬────┬──╯
+      │  │  │    │
+      ╵  ╵  ╵    ╵
+'''
+color = '''
+
+   o      o      o
+ oooooooooooooooooooo
+oobbbbbbbbbbbbbbbbbboo o
+obbobbbbbobbbbbbbbbbbbo
+obbobbobbobbbbbbbbbbbbbo
+obbbbbbbb oo bbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+obb          bbbbbbbbbbbo
+obbaaa    aaabbbbbbbbbbbo
+oobbbbabbbbbbbobbbbbbbbbo
+ oobbbbbbbbbbbbbbbabbbboo
+  oobbbbbbbabbbbbbbbbboo
+   oobbbbbbbbbbobbbbboo
+    oobbbbbbbbbbbbbboo
+     oooooooooooooooo
+      o  o  o    o
+      o  o  o    o
+'''
+
+# Dying: the mound slumps, the maw hanging open.
+[frames.sunk]
+art = '''
+╭╯░▒░▒▒░▒░░▒▒░▒░▒▒░░╰╮
+│▒░×░▒×░░×░▒▒░▒░░▒▒░▒░▒╲
+│▒░░▒░▒▒░ ╱╲ ▒░▒░▒▒░░▒░▒╲
+│▒▒▼▼▼▼▼▼▼▼▼▼▒░░▒░▒▒░▒░░│
+│░▒          ▒▒░▒░░▒▒░▒░│
+│░▒▲▲▲    ▲▲▲░▒▒░▒░▒▒░░▒│
+╰╮▒░▒▒◦▒░░▒▒░▒·▒▒░░▒░▒▒░│
+ ╰╮▒░░▒▒░▒░▒▒░░▒░▒◦░▒░░╭╯
+  ╰╮░▒░▒▒░░◦░▒▒░▒░░▒▒░╭╯
+   ╰╮░░▒░▒▒░▒░░·▒░▒░▒╭╯
+    ╰╮▒░▒░░▒▒░▒░▒▒░░╭╯
+     ╰┬──┬──┬────┬──╯
+      │  │  │    │
+      ╵  ╵  ╵    ╵
+'''
+color = '''
+oobbbbbbbbbbbbbbbbbboo
+obbobbobbobbbbbbbbbbbbbo
+obbbbbbbb oo bbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+obb          bbbbbbbbbbbo
+obbaaa    aaabbbbbbbbbbbo
+oobbbbabbbbbbbobbbbbbbbbo
+ oobbbbbbbbbbbbbbbabbbboo
+  oobbbbbbbabbbbbbbbbboo
+   oobbbbbbbbbbobbbbboo
+    oobbbbbbbbbbbbbboo
+     oooooooooooooooo
+      o  o  o    o
+      o  o  o    o
+'''
+
+# Dying: it spreads out and lies still.
+[frames.puddle]
+art = '''
+    ╭──╮░▒░▒░▒░░▒░▒░▒
+  ╭╯░▒▒░▒×░▒░░×▒░▒▒░░╰╮
+ │░▒░▒▒░▒░░▒▒░▒░▒▒░░▒░│
+ ╰┬─┬──┬───────┬──┬──╯
+   ╵ ╵  ╵       ╵  ╵
+'''
+color = '''
+    oooobbbbbbbbbbbbb
+  oobbbbbobbbbobbbbbboo
+ obbbbbbbbbbbbbbbbbbbbo
+ ooooooooooooooooooooo
+   o o  o       o  o
+'''
+
+[frames.ooze]
+art = '''
+ ░▒░░▒·░▒░▒░░·▒░░▒░░▒░
+  ·  ░▒░  ·   ░░  ·  ░▒
+'''
+color = '''
+ bbbbbobbbbbbobbbbbbbb
+  o  bbb  o   bb  o  bb
+'''
+
+[frames.mud]
+art = '''
+   ·  ░   ·  ░    ·
+'''
+color = '''
+   o  b   o  b    o
+'''
+
+
+[frames.idle_a]
+art = '''
+  ╲╷╱    ╲╷╱    ╲╷╱
+   │      │      │
+ ╭─┴──────┴──────┴──╮
+╭╯░▒▒▒▒░▒░░▒▒░▒░▒▒░░╰╮
+│░▒╲░▒▒░▒╲▒▒░░▒░▒▒░▒░░╲
+│▒░◉░▒◉░░◉░▒▒░▒░░▒▒░▒░▒╲
+│▒░░░░▒▒░▒░░▒▒░▒░▒▒░░▒░▒╲
+│▒▒▼▼▼▼▼▼▼▼▼▼▒░░▒░▒▒░▒░░│
+│░▒▓▓▓▓▓▓▓▓▓▓▒▒░▒░░▒▒░▒░│
+│░▒▲▲▲▲▲▲▲▲▲▲░▒▒░▒░▒▒░░▒│
+╰╮▒░▒▒·▒░░▒▒░▒·▒▒░░▒░▒▒░│
+ ╰╮▒░░▒▒░▒░▒▒░░▒░▒◦░▒░░╭╯
+  ╰╮░▒░▒▒░░◦░▒▒░▒░░▒▒░╭╯
+   ╰╮░░▒░▒▒░▒░░·▒░▒░▒╭╯
+    ╰╮▒░▒░░▒▒░▒░▒▒░░╭╯
+     ╰┬──┬──┬────┬──╯
+      │  │  │    │
+      ╵  ╵  ╵    ╵
+'''
+color = '''
+  ooo    ooo    ooo
+   o      o      o
+ oooooooooooooooooooo
+oobbbbbbbbbbbbbbbbbboo
+obbobbbbbobbbbbbbbbbbbo
+obbebbebbebbbbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+oobbbbobbbbbbbobbbbbbbbbo
+ oobbbbbbbbbbbbbbbabbbboo
+  oobbbbbbbabbbbbbbbbboo
+   oobbbbbbbbbbobbbbboo
+    oobbbbbbbbbbbbbboo
+     oooooooooooooooo
+      o  o  o    o
+      o  o  o    o
+'''
+
+[frames.idle_b]
+art = '''
+  ╲╷╱    ╲╷╱    ╲╷╱
+   │      │      │
+ ╭─┴──────┴──────┴──╮
+╭╯░▒░▒▒░▒░░▒▒░▒░▒▒░░╰╮
+│░▒╲░▒▒░▒╲▒▒░░▒░▒▒░▒░░╲
+│▒░•░▒◉░░◉░▒▒░▒░░▒▒░▒░▒╲
+│▒░░▒░▒▒░▒░░▒▒░▒░▒▒░░▒░▒╲
+│▒▒▼▼▼▼▼▼▼▼▼▼▒░░▒░▒▒░▒░░│
+│░▒▓▓▓▓▓▓▓▓▓▓▒▒░▒░░▒▒░▒░│
+│░▒▲▲▲▲▲▲▲▲▲▲░▒▒░▒░▒▒░░▒│
+╰╮▒░▒▒◦▒░░▒▒░▒·▒▒░░▒░▒▒░│
+ ╰╮▒░▒▒▒░▒░▒▒░░▒░▒◦░▒░░╭╯
+  ╰╮░▒░▒▒░░◦░▒▒░▒░░▒▒░╭╯
+   ╰╮░░▒░▒░░▒░░·▒░▒░▒╭╯
+    ╰╮▒░▒░░▒▒░▒░▒▒░░╭╯
+     ╰┬──┬──┬────┬──╯
+      │  │  │    │
+      ╵  ╵  ╵    ╵
+'''
+color = '''
+  ooo    ooo    ooo
+   o      o      o
+ oooooooooooooooooooo
+oobbbbbbbbbbbbbbbbbboo
+obbobbbbbobbbbbbbbbbbbo
+obbobbebbebbbbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+obbbbbbbbbbbbbbbbbbbbbbbo
+obbaaaaaaaaaabbbbbbbbbbbo
+oobbbbabbbbbbbobbbbbbbbbo
+ oobbbbbbbbbbbbbbbabbbboo
+  oobbbbbbbabbbbbbbbbboo
+   oobbbbbbbbbbobbbbboo
+    oobbbbbbbbbbbbbboo
+     oooooooooooooooo
+      o  o  o    o
+      o  o  o    o
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1500 }, { frame = "idle_a", ms = 900 }, { frame = "idle_b", ms = 1200 } ]
+
+# Rises, flares its feelers, opens wide: slow and heavy.
+[animations.windup]
+steps = [
+  { frame = "rear", ms = 170, dx = 1 },
+  { frame = "rear2", ms = 230, dx = 2, dy = -1 },
+  { frame = "rear2", ms = 150, dx = 3, dy = -1 },
+]
+
+[animations.attack]
+steps = [
+  { frame = "lash", ms = 70, dx = -3 },
+  { frame = "lash", ms = 100, dx = -8, hit = true },
+  { frame = "lash2", ms = 90, dx = -8 },
+  { frame = "idle", ms = 120, dx = -4 },
+  { frame = "idle", ms = 140, dx = -1 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 100, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 70 } ]
+
+# Summon: shuts its eyes, the pods swell, then the maw opens and a leech slides out.
+[animations.move_summon]
+steps = [
+  { frame = "brood", ms = 170, dy = -1 },
+  { frame = "brood", ms = 200, dy = -1 },
+  { frame = "brood2", ms = 180, dy = -1 },
+  { frame = "brood2", ms = 220, dy = -1 },
+  { frame = "idle", ms = 120 },
+]
+
+# Frenzy: the feelers whip left and right, again and again.
+[animations.move_frenzy]
+steps = [
+  { frame = "rear", ms = 150, dx = 1 },
+  { frame = "rear2", ms = 200, dx = 2, dy = -1 },
+  { frame = "rear2", ms = 110, dx = 3, dy = -1 },
+  { frame = "lash", ms = 70, dx = -4 },
+  { frame = "lash", ms = 130, dx = -6, hit = true },
+  { frame = "lash2", ms = 130, dx = -6, hit = true },
+  { frame = "lash", ms = 130, dx = -6, hit = true },
+  { frame = "idle", ms = 130, dx = -3 },
+  { frame = "idle", ms = 150, dx = -1 },
+]
+
+# Crush: the feelers flung up, then it comes down on you with all its weight.
+[animations.move_crush]
+steps = [
+  { frame = "rear", ms = 180, dx = 1 },
+  { frame = "rear2", ms = 260, dx = 2, dy = -2 },
+  { frame = "rear2", ms = 160, dx = 3, dy = -2 },
+  { frame = "slam", ms = 110, dx = -5 },
+  { frame = "slam", ms = 160, dx = -8, hit = true },
+  { frame = "idle", ms = 140, dx = -5 },
+  { frame = "idle", ms = 180, dx = -2 },
+]
+
+# Death: it reels, cracks across the middle, slumps, spreads out and dries away.
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 120, dx = 2 },
+  { frame = "crack", ms = 150, dx = 1 },
+  { frame = "crack", ms = 130, dx = 2 },
+  { frame = "sunk", ms = 170, dx = 1 },
+  { frame = "puddle", ms = 200 },
+  { frame = "ooze", ms = 220 },
+  { frame = "mud", ms = 200 },
+]
