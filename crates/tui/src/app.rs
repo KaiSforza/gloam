@@ -221,6 +221,10 @@ pub struct LibraryUi {
     /// The first row a one-line list shows. It moves only when the highlight leaves the rows
     /// in view, so pointing at a row never scrolls the list under the pointer.
     pub list_top: usize,
+    /// Which of the selected enemy's animations the enemies tab plays (0 is the first).
+    pub enemy_anim: usize,
+    /// The clock when that animation last started, so it plays from its first step.
+    pub enemy_anim_t0: u64,
 }
 
 /// How many runs the history lists at once.
@@ -594,7 +598,9 @@ impl App {
             || (self.anim.enabled()
                 && self.session.mode == Mode::Run
                 && self.session.screen() == Screen::Ancient)
-            || (self.anim.enabled() && self.session.mode == Mode::Library && self.lib_ui.art)
+            || (self.anim.enabled()
+                && self.session.mode == Mode::Library
+                && (self.lib_ui.art || self.session.library.tab == LibTab::Enemies))
     }
 
     /// The ancient has planted their staff: now the offer is taken.
@@ -1034,7 +1040,13 @@ impl App {
 
     /// Send a library command to the session.
     fn lib_cmd(&mut self, cmd: Command) {
+        let before = (self.session.library.tab, self.session.library.cursor);
         let _ = self.session.apply(cmd);
+        // A different entry starts on its first animation (`idle`).
+        if before != (self.session.library.tab, self.session.library.cursor) {
+            self.lib_ui.enemy_anim = 0;
+            self.lib_ui.enemy_anim_t0 = self.clock;
+        }
     }
 
     /// Move the library cursor by `delta` items (the session keeps it on screen).
@@ -1159,6 +1171,11 @@ impl App {
                 self.lib_ui.art = true
             }
             KeyCode::Char('c') => self.lib_clear_filters(),
+            // On the enemies tab `a` plays the next of the enemy's animations.
+            KeyCode::Char('a') if self.session.library.tab == LibTab::Enemies => {
+                self.lib_ui.enemy_anim = self.lib_ui.enemy_anim.wrapping_add(1);
+                self.lib_ui.enemy_anim_t0 = self.clock;
+            }
             // `f` flips between the list and the filter column.
             KeyCode::Char('f') => {
                 self.lib_cmd(Command::LibraryFocus(match self.session.library.focus {

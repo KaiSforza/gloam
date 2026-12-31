@@ -507,6 +507,32 @@ fn draw_relics(f: &mut Frame, area: Rect, app: &mut App) {
 
 // ---- enemies ----------------------------------------------------------------
 
+/// The frame and offset an animation shows `t` ms after it started. A looping one repeats; the
+/// others play once, hold their last step a moment, and start over.
+fn anim_step_at(anim: &gloam_art::Animation, t: u64) -> (&'static str, i32, i32) {
+    let total: u64 = anim
+        .steps
+        .iter()
+        .map(|s| u64::from(s.ms))
+        .sum::<u64>()
+        .max(1);
+    let t = if anim.looped {
+        t % total
+    } else {
+        t % (total + 900)
+    };
+    let mut at = 0;
+    for s in anim.steps {
+        at += u64::from(s.ms);
+        if t < at {
+            return (s.frame, s.dx, s.dy);
+        }
+    }
+    anim.steps
+        .last()
+        .map_or(("idle", 0, 0), |s| (s.frame, s.dx, s.dy))
+}
+
 fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
     let (list, detail) = split_list_and_detail(area);
     let enemies = app.library_enemies();
@@ -536,16 +562,58 @@ fn draw_enemies(f: &mut Frame, area: Rect, app: &mut App) {
     let inner = block.inner(detail);
     f.render_widget(block, detail);
 
-    let art = enemy_art(kind);
+    let idle = enemy_art(kind);
+    let sprite = crate::art::enemy_sprite(kind);
+    // `idle` comes first, so it is what shows until `a` is pressed.
+    let mut names: Vec<&str> = sprite.animations.iter().map(|a| a.name).collect();
+    names.sort_by_key(|n| *n != "idle");
+    let pick = names
+        .get(app.lib_ui.enemy_anim % names.len().max(1))
+        .copied();
+    let (art, dx, dy) = match pick.and_then(|n| sprite.animation(n)) {
+        Some(anim) if app.anim.enabled() => {
+            let (frame, dx, dy) =
+                anim_step_at(anim, app.clock.saturating_sub(app.lib_ui.enemy_anim_t0));
+            (sprite.try_frame(frame).map_or(idle, |fr| fr.art), dx, dy)
+        }
+        _ => (idle, 0, 0),
+    };
+    let stage_h = idle.len() as u16;
     let art_h = art.len() as u16;
     // The picture stands on the left (the big ones are 18 rows), the text beside it.
     let pic_w = 30.min(inner.width);
     let art_w = art.iter().map(|r| r.chars().count()).max().unwrap_or(0) as u16;
-    let art_rect = Rect::new(inner.x + 1, inner.y + 1, pic_w, art_h.min(inner.height));
+    let idle_w = idle.iter().map(|r| r.chars().count()).max().unwrap_or(0) as u16;
+    let stage = Rect::new(inner.x + 1, inner.y + 1, pic_w, stage_h.min(inner.height));
+    let base = centered(stage, idle_w.min(pic_w), stage.height);
+    // A shorter frame (a dying one) sits on the ground line; the lunge moves it sideways.
+    let x = (i32::from(base.x) + dx).clamp(
+        i32::from(stage.x),
+        i32::from(stage.x + pic_w)
+            .saturating_sub(i32::from(art_w))
+            .max(i32::from(stage.x)),
+    );
+    let y = (i32::from(base.y + base.height) - i32::from(art_h) + dy).max(i32::from(stage.y));
+    let w = art_w.min(inner.x + inner.width - x as u16);
+    let h = art_h.min((inner.y + inner.height).saturating_sub(y as u16));
     f.render_widget(
         Paragraph::new(enemy_lines(art, kind, Tone::Normal)),
-        centered(art_rect, art_w.min(pic_w), art_h.min(inner.height)),
+        Rect::new(x as u16, y as u16, w, h),
     );
+    if let Some(name) = pick {
+        f.render_widget(
+            Paragraph::new(Line::from(vec![
+                Span::styled(format!("{name} "), fg(theme::DIM)),
+                Span::styled("(a: next)", fg(theme::DIM)),
+            ])),
+            Rect::new(
+                inner.x + 1,
+                (stage.y + stage.height).min(inner.y + inner.height.saturating_sub(1)),
+                pic_w,
+                1,
+            ),
+        );
+    }
     let text_x = inner.x + pic_w + 3;
 
     let (lo, hi) = kind.hp_range();
