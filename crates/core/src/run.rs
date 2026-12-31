@@ -28,7 +28,7 @@ use crate::score::{
     BOSSES_TO_WIN, CLOSE_SHAVE_PERCENT, RunRecord, RunStats, SWIFT_TURNS, ScoreEntry, score_for,
 };
 use crate::seed::{Seed, Stream};
-use crate::shop::Shop;
+use crate::shop::{Shop, ShopItem};
 use crate::status::Status;
 
 /// What a won fight's Debt cost, in gold. The three parts add up to the debt: nothing is
@@ -539,21 +539,13 @@ impl Run {
             self.rewards = Some(
                 match roll_treasure_relic(self.character, &self.relics, &mut rng) {
                     Some(relic) => Rewards {
-                        gold: None,
-                        cards: None,
-                        extra_cards: None,
-                        then_cards: None,
                         relic: Some(relic),
-                        incense: None,
+                        ..Rewards::default()
                     },
                     // Nothing left to find: some gold instead.
                     None => Rewards {
                         gold: Some(TREASURE_GOLD),
-                        cards: None,
-                        extra_cards: None,
-                        then_cards: None,
-                        relic: None,
-                        incense: None,
+                        ..Rewards::default()
                     },
                 },
             );
@@ -757,11 +749,17 @@ impl Run {
         }
     }
 
-    pub(crate) fn buy_card_raw(&mut self, index: usize) -> Result<(), RunError> {
+    /// The part every shelf purchase shares: the index, sold and price checks, then the
+    /// gold and `spent` update. `veto` is an error that stops the buy after the price is
+    /// known to be affordable. Returns what was bought and what it cost.
+    fn take_shop_item<T: Copy>(
+        &mut self,
+        shelf: fn(&mut Shop) -> &mut Vec<ShopItem<T>>,
+        index: usize,
+        veto: Option<RunError>,
+    ) -> Result<(T, i32), RunError> {
         let gold = self.gold;
-        let item = self
-            .shop_mut()?
-            .cards
+        let item = shelf(self.shop_mut()?)
             .get_mut(index)
             .ok_or(RunError::BadChoice)?;
         if item.sold {
@@ -770,10 +768,18 @@ impl Run {
         if item.price > gold {
             return Err(RunError::NotEnoughGold);
         }
+        if let Some(err) = veto {
+            return Err(err);
+        }
         item.sold = true;
-        let (card, price) = (item.item, item.price);
+        let (bought, price) = (item.item, item.price);
         self.gold -= price;
         self.stats.spent += price as u32;
+        Ok((bought, price))
+    }
+
+    pub(crate) fn buy_card_raw(&mut self, index: usize) -> Result<(), RunError> {
+        let (card, price) = self.take_shop_item(|s| &mut s.cards, index, None)?;
         self.deck.push(card);
         self.log(
             HistoryEntry::new(HistoryKind::CardBought, card.def().display_name())
@@ -783,22 +789,7 @@ impl Run {
     }
 
     pub(crate) fn buy_relic_raw(&mut self, index: usize) -> Result<(), RunError> {
-        let gold = self.gold;
-        let item = self
-            .shop_mut()?
-            .relics
-            .get_mut(index)
-            .ok_or(RunError::BadChoice)?;
-        if item.sold {
-            return Err(RunError::AlreadySold);
-        }
-        if item.price > gold {
-            return Err(RunError::NotEnoughGold);
-        }
-        item.sold = true;
-        let (relic, price) = (item.item, item.price);
-        self.gold -= price;
-        self.stats.spent += price as u32;
+        let (relic, price) = self.take_shop_item(|s| &mut s.relics, index, None)?;
         self.gain_relic(relic);
         self.log(HistoryEntry::new(HistoryKind::RelicBought, relic.name()).nums(price as i64, 0));
         Ok(())
@@ -806,22 +797,7 @@ impl Run {
 
     /// Buy the gray card at `index`.
     pub(crate) fn buy_gray_raw(&mut self, index: usize) -> Result<(), RunError> {
-        let gold = self.gold;
-        let item = self
-            .shop_mut()?
-            .gray
-            .get_mut(index)
-            .ok_or(RunError::BadChoice)?;
-        if item.sold {
-            return Err(RunError::AlreadySold);
-        }
-        if item.price > gold {
-            return Err(RunError::NotEnoughGold);
-        }
-        item.sold = true;
-        let (card, price) = (item.item, item.price);
-        self.gold -= price;
-        self.stats.spent += price as u32;
+        let (card, price) = self.take_shop_item(|s| &mut s.gray, index, None)?;
         self.deck.push(card);
         self.log(
             HistoryEntry::new(HistoryKind::CardBought, card.def().display_name())
@@ -832,25 +808,8 @@ impl Run {
 
     /// Buy the incense at `index`. It needs a free slot: discard one first if all are full.
     pub(crate) fn buy_incense_raw(&mut self, index: usize) -> Result<(), RunError> {
-        let (gold, room) = (self.gold, self.incense_has_room());
-        let item = self
-            .shop_mut()?
-            .incense
-            .get_mut(index)
-            .ok_or(RunError::BadChoice)?;
-        if item.sold {
-            return Err(RunError::AlreadySold);
-        }
-        if item.price > gold {
-            return Err(RunError::NotEnoughGold);
-        }
-        if !room {
-            return Err(RunError::IncenseFull);
-        }
-        item.sold = true;
-        let (id, price) = (item.item, item.price);
-        self.gold -= price;
-        self.stats.spent += price as u32;
+        let veto = (!self.incense_has_room()).then_some(RunError::IncenseFull);
+        let (id, price) = self.take_shop_item(|s| &mut s.incense, index, veto)?;
         self.gain_incense(id)?;
         self.log(HistoryEntry::new(HistoryKind::IncenseBought, id.name()).nums(price as i64, 0));
         Ok(())
@@ -915,12 +874,8 @@ impl Run {
             }
             OfferKind::RareCards => {
                 self.rewards = Some(Rewards {
-                    gold: None,
                     cards: Some(offer.cards).filter(|c| !c.is_empty()),
-                    extra_cards: None,
-                    then_cards: None,
-                    relic: None,
-                    incense: None,
+                    ..Rewards::default()
                 });
             }
             OfferKind::TwoCards => {
@@ -1035,12 +990,8 @@ impl Run {
                     ),
                 };
                 self.rewards = Some(Rewards {
-                    gold: None,
                     cards: Some(maybe_upgraded_at(cards, odds.upgraded_percent, &mut rng)),
-                    extra_cards: None,
-                    then_cards: None,
-                    relic: None,
-                    incense: None,
+                    ..Rewards::default()
                 });
             }
         }
@@ -1072,14 +1023,7 @@ impl Run {
         if cards.is_empty() {
             return false;
         }
-        let rewards = self.rewards.get_or_insert(Rewards {
-            gold: None,
-            cards: None,
-            extra_cards: None,
-            then_cards: None,
-            relic: None,
-            incense: None,
-        });
+        let rewards = self.rewards.get_or_insert_with(Rewards::default);
         rewards.push_card_choice(cards);
         true
     }
