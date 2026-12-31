@@ -14,9 +14,9 @@ type Landscape = fn(f32, f32, f32) -> f32;
 
 pub(super) fn draw(f: &mut Frame, body: Rect, act: u32, clock: Option<u64>) {
     let (landscape, palette): (Landscape, [u8; 3]) = match act {
-        1 => (mire, [26, 35, 21]),
-        2 => (barrow, [29, 26, 38]),
-        3 => (ashfall, [40, 27, 25]),
+        1 => (mire, [47, 63, 38]),
+        2 => (barrow, [52, 47, 68]),
+        3 => (ashfall, [72, 49, 45]),
         _ => return,
     };
     let time =
