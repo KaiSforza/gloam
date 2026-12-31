@@ -70,10 +70,10 @@ THE WITCH  52/64 HP  [3 Block]     MUSHROOM  7/11 HP
 ## Cards
 
 Card faces have **12 columns × 6 rows** for rules text. “All” means all
-enemies and “½” means half, rounded up.
+enemies, and “half” is rounded up.
 
 Cards say just **Grow 2**, not “Grow Mush 2”; the **Grow** hover tooltip says who:
-“Mush grows: add the stated amount to his current and max HP. If he’s absent, he
+“Mush grows: add the stated amount to his current and max HP. If he's absent, he
 appears with that much current and max HP.” **Mush**, **Heal**, **Draw**, **Thorns**
 and **Energized** are highlighted card words with a tooltip too. Relics and incense
 still say “Grow Mush”, because they have no tooltip.
@@ -107,7 +107,7 @@ still say “Grow Mush”, because they have no tooltip.
 
 | Card           | Type   | Cost | Card face                                        |
 | -------------- | ------ | ---- | ------------------------------------------------ |
-| Sporeglass     | Attack | 1    | Mush deals 5 damage. Apply ½ his HP as Spore.    |
+| Sporeglass     | Attack | 1    | Mush deals 5 damage. Apply half his HP as Spore. |
 | Root Cellar    | Skill  | 2    | Grow 5.                                          |
 | Nightcap       | Skill  | 1    | Apply 3 Spore. Gain 5 Block.                     |
 | Capstone       | Skill  | 1    | Gain Block equal to Mush HP.                     |
@@ -123,7 +123,7 @@ still say “Grow Mush”, because they have no tooltip.
 | Card          | Type   | Cost | Card face                                             |
 | ------------- | ------ | ---- | ----------------------------------------------------- |
 | Giant Parasol | Skill  | 2    | Gain Block equal to Mush max HP.                      |
-| Black Morel   | Attack | 2    | Mush deals 8 + 2× his HP damage. Remove him. Exhaust. |
+| Black Morel   | Attack | 2    | Mush deals 8 + 2x his HP damage. Remove him. Exhaust. |
 | Ring of Rot   | Power  | 2    | Card heals Mush: apply 2 Spore to all.                |
 | Last Spore    | Skill  | 1    | Retain. Grow 5. Full heal, +8 Block. Exhaust.         |
 | Nettle Cap    | Power  | 1    | Gain 2 Thorns. Grow 1.                                |

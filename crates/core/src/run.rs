@@ -59,6 +59,12 @@ const TREASURE_GOLD: i32 = 50;
 /// Harder ascensions will lower it (80, 60); nothing does yet.
 pub const ANCIENT_HEAL_PERCENT: i32 = 100;
 
+/// The highest act a run can be in. [`Run::validate`] refuses a save past it: the act
+/// feeds the numbers that key the fight, shop, event and reward streams (`act * 1000 + id`),
+/// so an edited huge act would overflow them. It is not tied to how many Ancients there are
+/// (`Ancient::for_act` wraps); raise it together with the number of acts.
+pub const MAX_ACT: u32 = 3;
+
 pub const STARTING_HP: i32 = 70;
 pub const STARTING_GOLD: i32 = 99;
 
@@ -365,14 +371,11 @@ impl Run {
                 "visited room {v} is outside the map ({nodes} rooms)"
             ));
         }
-        if self.position != self.visited.last().copied() {
-            return Err("the position is not the last room visited".into());
-        }
         if self.max_hp < 1 || !(0..=self.max_hp).contains(&self.hp) {
             return Err(format!("hp {} is outside 0..={}", self.hp, self.max_hp));
         }
-        if !(1..=Ancient::ALL.len() as u32).contains(&self.act) {
-            return Err(format!("act {} does not exist", self.act));
+        if !(1..=MAX_ACT).contains(&self.act) {
+            return Err(format!("act {} is outside 1..={MAX_ACT}", self.act));
         }
         for room in [&self.room, &self.left_room].into_iter().flatten() {
             if let Room::QuickShop(shop) = room

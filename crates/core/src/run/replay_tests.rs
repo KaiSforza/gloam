@@ -22,6 +22,9 @@ pub(super) fn bot_with(
     r.hp += hp;
     r.max_hp += hp;
     for step in 0..6000usize {
+        // Every state a played run passes through is one a save may be read back from.
+        r.validate()
+            .unwrap_or_else(|e| panic!("step {step}, act {}: {e}", r.act));
         if r.dead || r.is_finished_victory() {
             break;
         }

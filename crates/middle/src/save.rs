@@ -34,6 +34,23 @@ impl SavedRun {
     pub fn checked(self) -> Result<SavedRun, String> {
         self.run.validate().map(|()| self)
     }
+
+    /// The saved run in `text`, or why it cannot be used: damaged, of another layout (the
+    /// version is read first, so that is told apart from damage without trying to understand
+    /// it), or refused by [`Run::validate`]. Both stores read through this and keep the
+    /// reason beside the copy they make of a save they set aside.
+    pub fn read(text: &str) -> Result<SavedRun, String> {
+        let value = serde_json::from_str::<serde_json::Value>(text)
+            .map_err(|e| format!("not readable: {e}"))?;
+        match value.get("version").and_then(|v| v.as_u64()) {
+            Some(v) if v == SAVE_VERSION as u64 => {}
+            other => return Err(format!("save version {other:?}, this reads {SAVE_VERSION}")),
+        }
+        serde_json::from_value::<SavedRun>(value)
+            .map_err(|e| format!("not a saved run: {e}"))?
+            .checked()
+            .map_err(|e| format!("refused: {e}"))
+    }
 }
 
 /// A finished run as read back from the database, for the run history.

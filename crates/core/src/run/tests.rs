@@ -1792,12 +1792,19 @@ fn a_run_that_does_not_hold_together_is_refused_without_panicking() {
     r.enter_node(first).unwrap();
     assert_eq!(r.validate(), Ok(()));
     type Edit = (&'static str, fn(&mut Run));
-    let edits: [Edit; 7] = [
+    let edits: [Edit; 11] = [
         ("position", |r| r.position = Some(usize::MAX)),
         ("visited", |r| r.visited.push(99_999)),
         ("hp over", |r| r.hp = r.max_hp + 1),
         ("hp under", |r| r.hp = -1),
+        ("max hp", |r| {
+            r.max_hp = 0;
+            r.hp = 0;
+        }),
         ("act", |r| r.act = 99),
+        ("act past the last", |r| r.act = MAX_ACT + 1),
+        ("act zero", |r| r.act = 0),
+        ("no rooms", |r| r.map.nodes.clear()),
         ("next", |r| r.map.nodes[0].next.push(99_999)),
         ("quick shop", |r| {
             r.room = Some(Room::QuickShop(QuickShop {
@@ -1811,4 +1818,24 @@ fn a_run_that_does_not_hold_together_is_refused_without_panicking() {
         edit(&mut bad);
         assert!(bad.validate().is_err(), "{what}");
     });
+}
+
+#[test]
+fn validate_asks_for_no_more_than_safe_indexing() {
+    let mut r = ready();
+    let first = r.available_nodes()[0];
+    r.enter_node(first).unwrap();
+    // Where the player stands need not be the last room visited (only in range).
+    r.visited.insert(0, r.map.boss());
+    assert_eq!(r.validate(), Ok(()));
+    r.visited.clear();
+    assert_eq!(r.validate(), Ok(()));
+    // Any act up to the last is real, whichever Ancient it has.
+    (1..=MAX_ACT).for_each(|act| {
+        r.act = act;
+        assert_eq!(r.validate(), Ok(()), "act {act}");
+    });
+    // The reason says what is wrong.
+    r.position = Some(99_999);
+    assert!(r.validate().unwrap_err().contains("99999"));
 }

@@ -1,4 +1,5 @@
 use super::*;
+use crate::save::SAVE_VERSION;
 use gloam_core::run::{Run, RunMode};
 use std::collections::HashMap;
 
@@ -532,9 +533,31 @@ fn a_save_that_does_not_hold_together_reads_as_no_save_and_is_copied_aside() {
             Some(text.as_str()),
             "{what}"
         );
+        // And why, beside the copy.
+        let why = s.kv().get(RUN_WHY_KEY).unwrap().unwrap();
+        assert!(why.starts_with("refused: "), "{what}: {why}");
     }
     // The same text with nothing edited reads.
     assert!(decode_run(&edited_save(|_| {})).is_some());
+}
+
+#[test]
+fn the_reason_a_save_is_unreadable_is_kept_with_its_copy() {
+    for (text, want) in [
+        ("{not json", "not readable"),
+        ("{\"version\":1,\"run\":{},\"run_ms\":0}", "save version"),
+    ] {
+        let mut s = JsonStorage::new(Map::default());
+        s.kv.set(RUN_KEY, text).unwrap();
+        s.save_run(&SavedRun::new(a_run(1), 1)).unwrap();
+        let why = s.kv().get(RUN_WHY_KEY).unwrap().unwrap();
+        assert!(why.contains(want), "{why}");
+    }
+    // A save that reads has none.
+    let mut s = JsonStorage::new(Map::default());
+    s.save_run(&SavedRun::new(a_run(1), 1)).unwrap();
+    s.save_run(&SavedRun::new(a_run(2), 2)).unwrap();
+    assert_eq!(s.kv().get(RUN_WHY_KEY).unwrap(), None);
 }
 
 #[test]

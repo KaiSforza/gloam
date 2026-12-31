@@ -22,7 +22,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 // (`CREATE TABLE IF NOT EXISTS`). A migration that makes it must do the same.
 const VERSION: i32 = 5;
 
-use gloam_middle::save::{LogBrief, RunLog, RunSummary, SAVE_VERSION, SavedRun};
+use gloam_middle::save::{LogBrief, RunLog, RunSummary, SavedRun};
 use gloam_middle::storage::{Storage, StorageError};
 
 /// Added in version 2. One row at most: there is only one run to resume.
@@ -71,14 +71,7 @@ fn json<T: serde::Serialize>(v: &T) -> rusqlite::Result<String> {
 /// The saved run in `state`, if this version can read it. The version is read first, so a
 /// save from another layout is told apart from a damaged one without trying to understand it.
 fn decode_saved_run(state: &str) -> Option<SavedRun> {
-    let value = serde_json::from_str::<serde_json::Value>(state).ok()?;
-    if value.get("version").and_then(|v| v.as_u64()) != Some(SAVE_VERSION as u64) {
-        return None;
-    }
-    serde_json::from_value::<SavedRun>(value)
-        .ok()?
-        .checked()
-        .ok()
+    SavedRun::read(state).ok()
 }
 
 fn mode_text(mode: RunMode) -> &'static str {
@@ -504,10 +497,13 @@ impl Store {
                 rusqlite::Error::QueryReturnedNoRows => Ok(None),
                 e => Err(e),
             })?;
-        if state.is_none_or(|s| decode_saved_run(&s).is_some()) {
-            self.run_checked = true;
-            return Ok(());
-        }
+        let why = match state.as_deref().map(SavedRun::read) {
+            None | Some(Ok(_)) => {
+                self.run_checked = true;
+                return Ok(());
+            }
+            Some(Err(why)) => why,
+        };
         self.db.execute_batch(
             "CREATE TABLE IF NOT EXISTS saved_run_backup (
                  id       INTEGER PRIMARY KEY CHECK (id = 1),
@@ -520,6 +516,18 @@ impl Store {
              SELECT 1, saved_at, state FROM saved_run WHERE id = 1",
             [],
         )?;
+        // Why it was set aside, beside the copy (the first reason stays with the first copy).
+        // Not worth stopping a save for.
+        let _ = self.db.execute_batch(
+            "CREATE TABLE IF NOT EXISTS saved_run_backup_why (
+                 id  INTEGER PRIMARY KEY CHECK (id = 1),
+                 why TEXT    NOT NULL
+             )",
+        );
+        let _ = self.db.execute(
+            "INSERT OR IGNORE INTO saved_run_backup_why (id, why) VALUES (1, ?1)",
+            params![why],
+        );
         self.run_checked = true;
         Ok(())
     }

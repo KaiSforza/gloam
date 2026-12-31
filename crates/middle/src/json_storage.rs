@@ -4,7 +4,7 @@
 //!
 //! Keys:
 //! - [`RUN_KEY`]: the run in progress, a [`SavedRun`] (ignored unless its version is
-//!   [`SAVE_VERSION`]);
+//!   [`crate::save::SAVE_VERSION`]);
 //! - [`HISTORY_KEY`]: `{"version": 1, "runs": [...]}`, finished runs, oldest first, at most
 //!   [`MAX_RUNS`] of them. Best scores are worked out from it.
 //!
@@ -20,7 +20,7 @@
 //! in the game, see `docs/web.md`). A key that cannot be read at all (an error, not a
 //! missing key) is never written over.
 
-use crate::save::{LogBrief, RunLog, RunSummary, SAVE_VERSION, SavedRun};
+use crate::save::{LogBrief, RunLog, RunSummary, SavedRun};
 use crate::storage::{Storage, StorageError};
 use gloam_core::score::{RunRecord, ScoreEntry};
 use serde::{Deserialize, Serialize};
@@ -38,6 +38,9 @@ pub const LOG_BUDGET: usize = 1_500_000;
 pub const HISTORY_BACKUP_KEY: &str = "gloam.history.bak";
 /// Where the text of an unreadable [`RUN_KEY`] is copied before it is replaced.
 pub const RUN_BACKUP_KEY: &str = "gloam.run.bak";
+/// Why the text in [`RUN_BACKUP_KEY`] was set aside (damaged, another version, or refused by
+/// `Run::validate` and with what reason). Written with the copy, if it can be.
+pub const RUN_WHY_KEY: &str = "gloam.run.bak.why";
 /// The layout of the history.
 pub const HISTORY_VERSION: u32 = 1;
 /// How many finished runs the browser keeps; the oldest go first. (The SQLite store of the
@@ -119,14 +122,7 @@ pub fn encode_history(runs: &[RunSummary]) -> Result<String, StorageError> {
 
 /// Decode a saved run; `None` for damaged text or another layout (as the SQLite store does).
 pub fn decode_run(text: &str) -> Option<SavedRun> {
-    let value: serde_json::Value = serde_json::from_str(text).ok()?;
-    if value.get("version").and_then(|v| v.as_u64()) != Some(SAVE_VERSION as u64) {
-        return None;
-    }
-    serde_json::from_value::<SavedRun>(value)
-        .ok()?
-        .checked()
-        .ok()
+    SavedRun::read(text).ok()
 }
 
 /// What the run history shows of a finished run.
@@ -345,9 +341,15 @@ impl<K: KeyValue> Storage for JsonStorage<K> {
         // copied aside. (Later writes replace what this session wrote.)
         if !self.run_checked {
             if let Some(old) = self.kv.get(RUN_KEY)?
-                && decode_run(&old).is_none()
+                && let Err(why) = SavedRun::read(&old)
             {
+                let fresh = self.kv.get(RUN_BACKUP_KEY)?.is_none_or(|b| b.is_empty());
                 self.back_up(RUN_BACKUP_KEY, &old)?;
+                if fresh {
+                    // Beside the copy, why it was set aside; losing this is no reason to
+                    // keep the run from being saved.
+                    let _ = self.kv.set(RUN_WHY_KEY, &why);
+                }
             }
             self.run_checked = true;
         }

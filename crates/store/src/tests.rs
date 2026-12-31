@@ -1,6 +1,7 @@
 use super::*;
 use gloam_core::card::CardId;
 use gloam_core::run::{Run, RunMode};
+use gloam_middle::save::SAVE_VERSION;
 
 fn a_run() -> Run {
     let mut r = Run::new("K7QM-X2PA".parse().unwrap());
@@ -287,6 +288,11 @@ fn a_save_that_does_not_hold_together_reads_as_no_save_and_is_kept_aside() {
         .query_row("SELECT state FROM saved_run_backup", [], |r| r.get(0))
         .unwrap();
     assert_eq!(kept, text);
+    let why: String = store
+        .conn()
+        .query_row("SELECT why FROM saved_run_backup_why", [], |r| r.get(0))
+        .unwrap();
+    assert!(why.starts_with("refused: position 99999"), "{why}");
     assert!(store.load_run().unwrap().is_some());
 }
 
