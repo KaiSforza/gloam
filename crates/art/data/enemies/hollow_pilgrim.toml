@@ -33,3 +33,250 @@ color = '''
  o oooooooooo
  o  oo   oo
 '''
+
+
+# Idle: a few shades shift and a mote twinkles; the outline never moves.
+[frames.shade_a]
+art = '''
+ ◇   ╭────╮
+ ╷   │╲░░╱│
+ │   │▒◉◉░│   ◦
+ │   │▼▲▼▲│
+ │ ╭─┴────┴─╮  ·
+ │ │▒▒░▒▒░░▒│
+ ├─┤░░▒◌▒░▒░│ ·
+ │ │░▒░░▒▒░░│
+ │ │▒▒░▒░░▒▒│
+ │ ╰─┬────┬─╯
+ ╵  ╶╯   ╶╯
+'''
+color = '''
+ o   oooooo
+ o   oobboo
+ o   obeebo   a
+ o   oaaaao
+ o oooooooooo  o
+ o obbbbbbbbo
+ ooobbbobbbbo a
+ o obbbbbbbbo
+ o obbbbbbbbo
+ o oooooooooo
+ o  oo   oo
+'''
+
+[frames.shade_b]
+art = '''
+ ◇   ╭────╮
+ ╷   │╲░░╱│
+ │   │░◉◉░│   ◦
+ │   │▼▲▼▲│
+ │ ╭─┴────┴─╮  ◦
+ │ │░▒░░▒░░▒│
+ ├─┤▒░▒◌░░░░│ ◦
+ │ │░▒░░▒▒▒░│
+ │ │▒░░▒░░▒▒│
+ │ ╰─┬────┬─╯
+ ╵  ╶╯   ╶╯
+'''
+color = '''
+ o   oooooo
+ o   oobboo
+ o   obeebo   a
+ o   oaaaao
+ o oooooooooo  o
+ o obbbbbbbbo
+ ooobbbobbbbo a
+ o obbbbbbbbo
+ o obbbbbbbbo
+ o oooooooooo
+ o  oo   oo
+'''
+
+# Gathering: the charm flares, the brow drawn down.
+[frames.raise]
+art = '''
+ ✦   ╭────╮
+ ╷   │╱░░╲│
+ │   │░◉◉░│   ◦
+ │   │▼▲▼▲│
+ │ ╭─┴────┴─╮  ·
+ │ │▒▒░░▒░░▒│
+ ├─┤░░▒◌░░▒░│ ◦
+ │ │░▒░░▒▒░░│
+ │ │▒░░▒░░▒▒│
+ │ ╰─┬────┬─╯
+ ╵  ╶╯   ╶╯
+'''
+color = '''
+ o   oooooo
+ o   oobboo
+ o   obeebo   a
+ o   oaaaao
+ o oooooooooo  o
+ o obbbbbbbbo
+ ooobbbobbbbo a
+ o obbbbbbbbo
+ o obbbbbbbbo
+ o oooooooooo
+ o  oo   oo
+'''
+
+# Striking: the staff swung down and forward, the air torn.
+[frames.strike]
+art = '''
+     ╭────╮
+ ╌╌  │╲░░╱│
+     │░◉◉░│   ◦
+ ◆   │▼▲▼▲│
+ │ ╭─┴────┴─╮  ·
+ │ │▒▒░░▒░░▒│
+ ╞═╡░░▒◌░░▒░│ ◦
+ │ │░▒░░▒▒░░│
+ │ │▒░░▒░░▒▒│
+ │ ╰─┬────┬─╯
+ ╵  ╶╯   ╶╯
+'''
+color = '''
+     oooooo
+ aa  oobboo
+     obeebo   a
+ o   oaaaao
+ o oooooooooo  o
+ o obbbbbbbbo
+ ooobbbobbbbo a
+ o obbbbbbbbo
+ o obbbbbbbbo
+ o oooooooooo
+ o  oo   oo
+'''
+
+# Chanting: the mouth open, sparks climbing off the robe.
+[frames.chant]
+art = '''
+ ◆   ╭────╮   ✦
+ ╷   │╲░░╱│ ✦
+ │   │░◉◉░│   ◦
+ │   │ ▼▲ │ ·
+ │ ╭─┴────┴─╮  ✦
+ │ │▒▒░░▒░░▒│ ·
+ ├─┤░░▒◌░░▒░│ ✦
+ │ │░▒░░▒▒░░│
+ │ │▒░░▒░░▒▒│
+ │ ╰─┬────┬─╯
+ ╵  ╶╯   ╶╯
+'''
+color = '''
+ o   oooooo   o
+ o   oobboo o
+ o   obeebo   a
+ o   o aa o o
+ o oooooooooo  o
+ o obbbbbbbbo o
+ ooobbbobbbbo o
+ o obbbbbbbbo
+ o obbbbbbbbo
+ o oooooooooo
+ o  oo   oo
+'''
+
+[frames.flinch]
+art = '''
+ ✦   ╭────╮
+ ╷   │╲░░╱│
+ │   │░──░│   ◦
+ │   │▼▲▼▲│
+ │ ╭─┴────┴─╮  ·
+ │ │▒▒░░▒░░▒│
+ ├─┤░░▒◌░░▒░│ ◦
+ │ │░▒░░▒▒░░│
+ │ │▒░░▒░░▒▒│
+ │ ╰─┬────┬─╯
+ ╵  ╶╯   ╶╯
+'''
+color = '''
+ o   oooooo
+ o   oobboo
+ o   oboobo   a
+ o   oaaaao
+ o oooooooooo  o
+ o obbbbbbbbo
+ ooobbbobbbbo a
+ o obbbbbbbbo
+ o obbbbbbbbo
+ o oooooooooo
+ o  oo   oo
+'''
+
+# Dying: the hood slumps, the robe settles, the staff falls and lies.
+[frames.sag]
+art = '''
+ ╷   ╭────╮
+ │   │╲░░╱│
+ │   │░××░│
+ │ ╭─┴────┴─╮
+ ├─┤░░▒◌░░▒░│
+ │ │▒░░▒░░▒▒│
+ │ ╰─┬────┬─╯
+ ╵  ╶╯   ╶╯
+'''
+color = '''
+ o   oooooo
+ o   oobboo
+ o   oboobo
+ o oooooooooo
+ ooobbbobbbbo
+ o obbbbbbbbo
+ o oooooooooo
+ o  oo   oo
+'''
+
+[frames.heap]
+art = '''
+   ╭─┴────┴─╮
+ ◇─┤░░×◌×░░░│
+ ╵ ╰─┴────┴─╯
+'''
+color = '''
+   oooooooooo
+ ooobbooobbbo
+ o oooooooooo
+'''
+
+[frames.ash]
+art = '''
+ ◇─    ░▒░░▒░  ·
+  ·    ░    ·   ◦
+'''
+color = '''
+ oo    bbbbbb  o
+  o    b    o   a
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1340 }, { frame = "shade_a", ms = 980 }, { frame = "idle", ms = 1260 }, { frame = "shade_b", ms = 880 } ]
+
+[animations.windup]
+steps = [ { frame = "raise", ms = 140, dx = 1 }, { frame = "raise", ms = 100, dx = 2 } ]
+
+[animations.attack]
+steps = [
+  { frame = "strike", ms = 80, dx = -2 },
+  { frame = "strike", ms = 110, dx = -4, hit = true },
+  { frame = "idle", ms = 110, dx = -1 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 100, dx = 2 }, { frame = "flinch", ms = 100, dx = 1 }, { frame = "idle", ms = 60 } ]
+
+# Chant: a buff (Ritual).
+[animations.buff]
+steps = [ { frame = "chant", ms = 160, dy = -1 }, { frame = "chant", ms = 240 }, { frame = "idle", ms = 90 } ]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 120, dx = 2 },
+  { frame = "sag", ms = 170, dx = 1 },
+  { frame = "heap", ms = 220 },
+  { frame = "ash", ms = 190 },
+]

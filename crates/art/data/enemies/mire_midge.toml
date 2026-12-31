@@ -25,3 +25,193 @@ oooeebbo     a
   oooooo   o
    oo
 '''
+
+
+# Idle: a few shades shift and a mote twinkles; the outline never moves.
+[frames.shade_a]
+art = '''
+  ·     ╱▒╲ ╱╲
+      ╱▒▒╱░░╲
+  ╭────╮
+◂╶┤◉◉░▒│     ◦
+  │▼▲▼▲│
+  ╰┬┬──╯   ·
+   ╵╵
+'''
+color = '''
+  a     obo oo
+      obbobbo
+  oooooo
+oooeebbo     a
+  oaaaao
+  oooooo   o
+   oo
+'''
+
+[frames.shade_b]
+art = '''
+  ◦     ╱▒╲ ╱╲
+      ╱░░╱░░╲
+  ╭────╮
+◂╶┤◉◉░▒│     ◦
+  │▼▲▼▲│
+  ╰┬┬──╯   ◦
+   ╵╵
+'''
+color = '''
+  a     obo oo
+      obbobbo
+  oooooo
+oooeebbo     a
+  oaaaao
+  oooooo   o
+   oo
+'''
+
+# Drawing back to strike: the sting bold, the legs folded.
+[frames.rear]
+art = '''
+  ·     ╲░╱ ╲╱
+      ╲▒░╲░▒╱
+  ╭────╮
+◂━┤◉◉▒▒│     ·
+  │▼▲▼▲│
+  ╰┬┬──╯
+'''
+color = '''
+  o     obo oo
+      obbobbo
+  oooooo
+oaoeebbo     o
+  oaaaao
+  oooooo
+'''
+
+# Stinging: the sting out, a streak behind.
+[frames.sting]
+art = '''
+  ◦     ╱░╲ ╱╲
+      ╱▒░╱░▒╲
+  ╭────╮
+◂━┤◉◉▒▒│╌╌╌╌╌
+  │▼▲▼▲│╌╌╌
+  ╰┬┬──╯
+   ╵╵
+'''
+color = '''
+  a     obo oo
+      obbobbo
+  oooooo
+oaoeebboaaaaa
+  oaaaaoaaa
+  oooooo
+   oo
+'''
+
+# Droning: the wings a blur, the air humming.
+[frames.drone]
+art = '''
+  ≈≈    ░▒░ ░▒
+      ░▒░░░▒░
+  ╭────╮    ·
+◂╶┤◉◉▒▒│  ≈≈≈≈
+  │▼▲▼▲│
+  ╰┬┬──╯   ·
+   ╵╵
+'''
+color = '''
+  oo    bbb bb
+      bbbbbbb
+  oooooo    o
+oooeebbo  oooo
+  oaaaao
+  oooooo   o
+   oo
+'''
+
+[frames.flinch]
+art = '''
+  ✦     ╱░╲ ╱╲
+      ╱▒░╱░▒╲
+  ╭────╮
+◂╶┤──▒▒│     ◦
+  │▼▲▼▲│
+  ╰┬┬──╯   ·
+   ╵╵
+'''
+color = '''
+  o     obo oo
+      obbobbo
+  oooooo
+ooooobbo     a
+  oaaaao
+  oooooo   o
+   oo
+'''
+
+[frames.sag]
+art = '''
+  ╭────╮
+◂╶┤××▒▒│
+  │▼▲▼▲│
+  ╰┬┬──╯
+   ╵╵
+'''
+color = '''
+  oooooo
+ooooobbo
+  oaaaao
+  oooooo
+   oo
+'''
+
+[frames.heap]
+art = '''
+     ░▒░ ╲╱
+◂╶┤××▒▒│
+  ╰┴┴──╯
+'''
+color = '''
+     bbb oo
+ooooobbo
+  oooooo
+'''
+
+[frames.ash]
+art = '''
+   ░▒░ · ░▒
+  ·   ░
+'''
+color = '''
+   bbb o bb
+  o   b
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1260 }, { frame = "shade_a", ms = 820 }, { frame = "idle", ms = 940 }, { frame = "shade_b", ms = 720 } ]
+
+[animations.windup]
+steps = [ { frame = "rear", ms = 60, dx = 1 }, { frame = "rear", ms = 40, dx = 1 } ]
+
+[animations.attack]
+steps = [
+  { frame = "sting", ms = 50, dx = -3 },
+  { frame = "sting", ms = 90, dx = -7, hit = true },
+  { frame = "idle", ms = 70, dx = -3 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 70, dx = 2 }, { frame = "flinch", ms = 70, dx = 1 }, { frame = "idle", ms = 40 } ]
+
+# Drone: a debuff.
+[animations.debuff]
+steps = [ { frame = "drone", ms = 110, dy = -1 }, { frame = "drone", ms = 150 }, { frame = "idle", ms = 70 } ]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 90, dx = 2 },
+  { frame = "sag", ms = 130, dx = 1 },
+  { frame = "heap", ms = 180 },
+  { frame = "ash", ms = 150 },
+]

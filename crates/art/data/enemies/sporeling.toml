@@ -21,3 +21,144 @@ a  oooooo
    oooooo  o
     o  o
 '''
+
+
+# Idle: a few shades shift and a mote twinkles; the outline never moves.
+[frames.shade_a]
+art = '''
+◦  ╭────╮
+   │◉◉░░│ ◦
+   │▼▲▼▲│
+   ╰┬──┬╯  ·
+    ╵  ╵
+'''
+color = '''
+a  oooooo
+   oeebbo o
+   oaaaao
+   oooooo  o
+    o  o
+'''
+
+[frames.shade_b]
+art = '''
+◦  ╭────╮
+   │◉◉░░│ ◌
+   │▼▲▼▲│
+   ╰┬──┬╯  ◦
+    ╵  ╵
+'''
+color = '''
+a  oooooo
+   oeebbo o
+   oaaaao
+   oooooo  o
+    o  o
+'''
+
+# Crouching to spring.
+[frames.hop]
+art = '''
+◦  ╭────╮
+   │◉◉▒▒│
+   ╰┬──┬╯
+    ╵  ╵
+'''
+color = '''
+a  oooooo
+   oeebbo
+   oooooo
+    o  o
+'''
+
+# Nibbling: the mouth open, the legs wide.
+[frames.nibble]
+art = '''
+   ╭────╮
+   │◉◉▒▒│
+   │╲╱╲╱│
+   ╰┬──┬╯
+   ╱    ╲
+'''
+color = '''
+   oooooo
+   oeebbo
+   oooooo
+   oooooo
+   o    o
+'''
+
+[frames.flinch]
+art = '''
+✦  ╭────╮
+   │──▒▒│ ◌
+   │▼▲▼▲│
+   ╰┬──┬╯  ·
+    ╵  ╵
+'''
+color = '''
+o  oooooo
+   ooobbo o
+   oaaaao
+   oooooo  o
+    o  o
+'''
+
+[frames.sag]
+art = '''
+   ╭────╮
+   │××▒▒│
+   ╰┬──┬╯
+    ╵  ╵
+'''
+color = '''
+   oooooo
+   ooobbo
+   oooooo
+    o  o
+'''
+
+[frames.heap]
+art = '''
+   │××▒▒│
+   ╰┴──┴╯
+'''
+color = '''
+   ooobbo
+   oooooo
+'''
+
+[frames.ash]
+art = '''
+   ░▒░░▒░
+  ·  ░  ·
+'''
+color = '''
+   bbbbbb
+  o  b  o
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1380 }, { frame = "shade_a", ms = 760 }, { frame = "idle", ms = 920 }, { frame = "shade_b", ms = 660 } ]
+
+[animations.windup]
+steps = [ { frame = "hop", ms = 70, dx = 1 }, { frame = "hop", ms = 50, dx = 1 } ]
+
+[animations.attack]
+steps = [
+  { frame = "nibble", ms = 60, dx = -3 },
+  { frame = "nibble", ms = 100, dx = -5, hit = true },
+  { frame = "idle", ms = 90, dx = -2 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 80, dx = 2 }, { frame = "flinch", ms = 80, dx = 1 }, { frame = "idle", ms = 50 } ]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 100, dx = 2 },
+  { frame = "sag", ms = 140, dx = 1 },
+  { frame = "heap", ms = 180 },
+  { frame = "ash", ms = 160 },
+]

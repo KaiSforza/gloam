@@ -29,3 +29,193 @@ a ooooooooo
     oo oo
   o  ooo
 '''
+
+
+# Idle: a few shades shift and a mote twinkles; the outline never moves.
+[frames.shade_a]
+art = '''
+  ╲ ╷ ╷ ╷ ╱
+◦ ╭─┴─┴─┴─╮
+  │░◉░◉░░▒│
+  │▒▒░░▒▒▒│ ◌
+  │░▒░▒░░░│
+  ╰╮▒░░▒▒╭╯ ◦
+   ╰╮░░░╭╯
+    ╰╮ ╭╯
+  ·  ╰─╯
+'''
+color = '''
+  o o o o o
+a ooooooooo
+  obebebbbo
+  obbbbbbbo o
+  obbbbbbbo
+  oobbbbboo o
+   oobbboo
+    oo oo
+  o  ooo
+'''
+
+[frames.shade_b]
+art = '''
+  ╲ ╷ ╷ ╷ ╱
+◦ ╭─┴─┴─┴─╮
+  │░◉▒◉░░░│
+  │▒░░░▒▒▒│ ◦
+  │▒▒▒▒░▒░│
+  ╰╮▒░░░▒╭╯ ·
+   ╰╮░▒░╭╯
+    ╰╮ ╭╯
+  ·  ╰─╯
+'''
+color = '''
+  o o o o o
+a ooooooooo
+  obebebbbo
+  obbbbbbbo o
+  obbbbbbbo
+  oobbbbboo o
+   oobbboo
+    oo oo
+  o  ooo
+'''
+
+# Gathering: the reeds drawn up straight, the body low.
+[frames.coil]
+art = '''
+  ╷ ╷ ╷ ╷ ╷
+◦ ╭─┴─┴─┴─╮
+  │░◉░◉░░░│
+  │▒▒░░▒▒▒│ ◌
+  │▒▒░▒░▒░│
+  ╰╮▒░░▒▒╭╯ ·
+   ╰╮░▒░╭╯
+    ╰╮ ╭╯
+'''
+color = '''
+  o o o o o
+a ooooooooo
+  obebebbbo
+  obbbbbbbo o
+  obbbbbbbo
+  oobbbbboo o
+   oobbboo
+    oo oo
+'''
+
+# Lashing: the reeds whip out in front.
+[frames.lash]
+art = '''
+◂╌╌╌╌╌╌╌╌ ╱
+◦ ╭─┴─┴─┴─╮
+  │░◉░◉░░░│
+  │▒▒░░▒▒▒│ ◌
+  │▒▒░▒░▒░│
+  ╰╮▒░░▒▒╭╯ ·
+   ╰╮░▒░╭╯
+    ╰╮ ╭╯
+  ·  ╰─╯
+'''
+color = '''
+oaaaaaaaa o
+a ooooooooo
+  obebebbbo
+  obbbbbbbo o
+  obbbbbbbo
+  oobbbbboo o
+   oobbboo
+    oo oo
+  o  ooo
+'''
+
+[frames.flinch]
+art = '''
+  ╱ ╷ ╷ ╷ ╲
+◦ ╭─┴─┴─┴─╮
+  │░─░─░░░│
+  │▒▒░░▒▒▒│ ◌
+  │▒▒░▒░▒░│
+  ╰╮▒░░▒▒╭╯ ·
+   ╰╮░▒░╭╯
+    ╰╮ ╭╯
+  ·  ╰─╯
+'''
+color = '''
+  o o o o o
+a ooooooooo
+  obobobbbo
+  obbbbbbbo o
+  obbbbbbbo
+  oobbbbboo o
+   oobbboo
+    oo oo
+  o  ooo
+'''
+
+# Dying: the reeds wilt, the shape sags, and it is only mist.
+[frames.sag]
+art = '''
+◦ ╭─╯─╯─╯─╮
+  │░×░×░░░│
+  │▒▒░░▒▒▒│
+  │▒▒░▒░▒░│
+  ╰╮▒░░▒▒╭╯
+   ╰╮░▒░╭╯
+    ╰╮ ╭╯
+'''
+color = '''
+a ooooooooo
+  obobobbbo
+  obbbbbbbo
+  obbbbbbbo
+  oobbbbboo
+   oobbboo
+    oo oo
+'''
+
+[frames.heap]
+art = '''
+◦ ╭─╯─╯─╯─╮
+  │░×░×░░░│
+  ╰─┴─┴─┴─╯
+'''
+color = '''
+a ooooooooo
+  obobobbbo
+  ooooooooo
+'''
+
+[frames.mist]
+art = '''
+  ╷ ╷ ░▒░ ╷
+ ·  ░  ·  ░
+'''
+color = '''
+  o o bbb o
+ o  b  o  b
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1490 }, { frame = "shade_a", ms = 930 }, { frame = "idle", ms = 1110 }, { frame = "shade_b", ms = 830 } ]
+
+[animations.windup]
+steps = [ { frame = "coil", ms = 100, dx = 1 }, { frame = "coil", ms = 70, dx = 1 } ]
+
+[animations.attack]
+steps = [
+  { frame = "lash", ms = 70, dx = -3 },
+  { frame = "lash", ms = 110, dx = -6, hit = true },
+  { frame = "idle", ms = 100, dx = -2 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 90, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 60 } ]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 110, dx = 2 },
+  { frame = "sag", ms = 160, dx = 1 },
+  { frame = "heap", ms = 200 },
+  { frame = "mist", ms = 180 },
+]

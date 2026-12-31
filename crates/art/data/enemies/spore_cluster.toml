@@ -29,3 +29,224 @@ color = '''
    oooooooooooooooo
      o    o
 '''
+
+
+# Idle: a few shades shift and a mote twinkles; the outline never moves.
+[frames.shade_a]
+art = '''
+      ╭─╮    ◦
+     ╭╯◉╰╮      ◦
+   ╭─┴───┴──╮     ◦
+   │░╲░▒▒░╱▒│  ·
+   │░▒◉░▒◉▒▒├─────╮
+   │▒▼▲▼▲▼▲▒│▒░◉◉▒│
+   │▒▒░▒░▒▒░│▒▼▲▼▲│
+   ╰─┬────┬─┴─────╯
+     ╵    ╵
+'''
+color = '''
+      ooo    a
+     ooeoo      o
+   oooooooooo     a
+   obobbbbobo  o
+   obbebbebbooooooo
+   obaaaaaabobbeebo
+   obbbbbbbbobaaaao
+   oooooooooooooooo
+     o    o
+'''
+
+[frames.shade_b]
+art = '''
+      ╭─╮    ◦
+     ╭╯◉╰╮      ◌
+   ╭─┴───┴──╮     ·
+   │░╲░░▒░╱░│  ·
+   │░░◉░▒◉░▒├─────╮
+   │▒▼▲▼▲▼▲░│▒▒◉◉▒│
+   │▒░░░░▒▒░│▒▼▲▼▲│
+   ╰─┬────┬─┴─────╯
+     ╵    ╵
+'''
+color = '''
+      ooo    a
+     ooeoo      o
+   oooooooooo     a
+   obobbbbobo  o
+   obbebbebbooooooo
+   obaaaaaabobbeebo
+   obbbbbbbbobaaaao
+   oooooooooooooooo
+     o    o
+'''
+
+# Swelling: the body pulled tight, the spores drawn in.
+[frames.swell]
+art = '''
+      ╭─╮
+     ╭╯◉╰╮
+   ╭─┴───┴──╮
+   ┃░╲░▒▒░╱░┃
+   ┃░▒◉░▒◉░▒├─────╮
+   ┃▒▼▲▼▲▼▲░┃▒░◉◉▒│
+   ┃▒░░▒░▒▒░┃▒▼▲▼▲│
+   ╰─┬────┬─┴─────╯
+     ╵    ╵
+'''
+color = '''
+      ooo
+     ooeoo
+   oooooooooo
+   obobbbbobo
+   obbebbebbooooooo
+   obaaaaaabobbeebo
+   obbbbbbbbobaaaao
+   oooooooooooooooo
+     o    o
+'''
+
+# Bursting: the cap pops and spores fly out in front.
+[frames.burst]
+art = '''
+     ╲╭─╮╱   ◦
+     ╭╯◉╰╮      ◌
+   ╭─┴───┴──╮     ◦
+ ·◦│░╲░▒▒░╱░│  ·
+◦·◌│░▒◉░▒◉░▒├─────╮
+ ◌·│▒▼▲▼▲▼▲░│▒░◉◉▒│
+   │▒░░▒░▒▒░│▒▼▲▼▲│
+   ╰─┬────┬─┴─────╯
+     ╵    ╵
+'''
+color = '''
+     ooooo   a
+     ooeoo      o
+   oooooooooo     a
+ oaobobbbbobo  o
+aooobbebbebbooooooo
+ ooobaaaaaabobbeebo
+   obbbbbbbbobaaaao
+   oooooooooooooooo
+     o    o
+'''
+
+# Puffing: a cloud of spores around the cap.
+[frames.puff]
+art = '''
+   ░▒░╭─╮░▒░ ◦
+   ░▒╭╯◉╰╮▒░    ◌
+   ╭─┴───┴──╮     ◦
+   │░╲░▒▒░╱░│  ·
+   │░▒◉░▒◉░▒├─────╮
+   │▒▼▲▼▲▼▲░│▒░◉◉▒│
+   │▒░░▒░▒▒░│▒▼▲▼▲│
+   ╰─┬────┬─┴─────╯
+     ╵    ╵
+'''
+color = '''
+   bbbooobbb a
+   bbooeoobb    o
+   oooooooooo     a
+   obobbbbobo  o
+   obbebbebbooooooo
+   obaaaaaabobbeebo
+   obbbbbbbbobaaaao
+   oooooooooooooooo
+     o    o
+'''
+
+[frames.flinch]
+art = '''
+      ╭─╮    ✦
+     ╭╯─╰╮      ◌
+   ╭─┴───┴──╮     ◦
+   │░╲░▒▒░╱░│  ·
+   │░▒─░▒─░▒├─────╮
+   │▒▼▲▼▲▼▲░│▒░──▒│
+   │▒░░▒░▒▒░│▒▼▲▼▲│
+   ╰─┬────┬─┴─────╯
+     ╵    ╵
+'''
+color = '''
+      ooo    o
+     ooooo      o
+   oooooooooo     a
+   obobbbbobo  o
+   obbobbobbooooooo
+   obaaaaaabobboobo
+   obbbbbbbbobaaaao
+   oooooooooooooooo
+     o    o
+'''
+
+# Dying: it collapses, flattens, and the spores drift off.
+[frames.sag]
+art = '''
+   ╭─┴───┴──╮
+   │░╲░▒▒░╱░│
+   │░▒×░▒×░▒├─────╮
+   │▒▼▲▼▲▼▲░│▒░××▒│
+   │▒░░▒░▒▒░│▒▼▲▼▲│
+   ╰─┬────┬─┴─────╯
+     ╵    ╵
+'''
+color = '''
+   oooooooooo
+   obobbbbobo
+   obbobbobbooooooo
+   obaaaaaabobboobo
+   obbbbbbbbobaaaao
+   oooooooooooooooo
+     o    o
+'''
+
+[frames.heap]
+art = '''
+   │░▒×░▒×░▒├─────╮
+   │▒░░▒░▒▒░│▒░××▒│
+   ╰─┴────┴─┴─────╯
+'''
+color = '''
+   obbobbobbooooooo
+   obbbbbbbbobboobo
+   oooooooooooooooo
+'''
+
+[frames.ash]
+art = '''
+   ░▒░  ░▒░░░ ░▒░
+  ·  ░   ◦   ░    ·
+'''
+color = '''
+   bbb  bbbbb bbb
+  o  b   a   b    o
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1150 }, { frame = "shade_a", ms = 950 }, { frame = "idle", ms = 1250 }, { frame = "shade_b", ms = 850 } ]
+
+[animations.windup]
+steps = [ { frame = "swell", ms = 130, dx = 1 }, { frame = "swell", ms = 90, dx = 1 } ]
+
+[animations.attack]
+steps = [
+  { frame = "burst", ms = 80, dx = -2 },
+  { frame = "burst", ms = 120, dx = -4, hit = true },
+  { frame = "idle", ms = 100, dx = -1 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 90, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 60 } ]
+
+# Puff: a debuff.
+[animations.debuff]
+steps = [ { frame = "puff", ms = 140, dy = -1 }, { frame = "puff", ms = 220 }, { frame = "idle", ms = 90 } ]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 110, dx = 2 },
+  { frame = "sag", ms = 160, dx = 1 },
+  { frame = "heap", ms = 200 },
+  { frame = "ash", ms = 180 },
+]

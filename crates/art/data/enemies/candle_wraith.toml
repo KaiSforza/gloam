@@ -33,3 +33,279 @@ color = '''
     oooooooo
   bbbobobobbbbb
 '''
+
+
+# Idle: a few shades shift and a mote twinkles; the outline never moves.
+[frames.shade_a]
+art = '''
+      ╱╲
+     ╱▒╷╲
+    ╭──┴───╮
+    │╲░░╱▒▒│
+    │◉░◉▒▒▒│
+    │▼▲▼▲░▒├──╮
+    │░░░▒░░│  │
+    │░░░▒▒░│  ╵
+    │░░░░░░│
+    ╰┬─┬─┬─╯
+  ░▒░╵▒╵▒╵░░▒░░
+'''
+color = '''
+      oo
+     oboo
+    oooooooo
+    oobbobbo
+    oebebbbo
+    oaaaabboooo
+    obbbbbbo  o
+    obbbbbbo  o
+    obbbbbbo
+    oooooooo
+  bbbobobobbbbb
+'''
+
+[frames.shade_b]
+art = '''
+      ╱╲
+     ╱▒╷╲
+    ╭──┴───╮
+    │╲▒░╱▒▒│
+    │◉░◉▒░▒│
+    │▼▲▼▲▒▒├──╮
+    │░░░▒░░│  │
+    │░░░░▒▒│  ╵
+    │░░░░░▒│
+    ╰┬─┬─┬─╯
+  ░░░╵▒╵░╵░░▒░░
+'''
+color = '''
+      oo
+     oboo
+    oooooooo
+    oobbobbo
+    oebebbbo
+    oaaaabboooo
+    obbbbbbo  o
+    obbbbbbo  o
+    obbbbbbo
+    oooooooo
+  bbbobobobbbbb
+'''
+
+# Gathering: the arm drawn up, the flame bright.
+[frames.raise]
+art = '''
+      ╱╲  ✦
+     ╱▒╷╲
+    ╭──┴───╮
+    │╲░░╱▒▒├──╮
+    │◉░◉▒░▒│  │
+    │▼▲▼▲░▒│  ╵
+    │░░░▒░░│
+    │░░░░▒░│
+    │░░░░░▒│
+    ╰┬─┬─┬─╯
+  ░▒░╵▒╵░╵░░▒░░
+'''
+color = '''
+      oo  o
+     oboo
+    oooooooo
+    oobbobboooo
+    oebebbbo  o
+    oaaaabbo  o
+    obbbbbbo
+    obbbbbbo
+    obbbbbbo
+    oooooooo
+  bbbobobobbbbb
+'''
+
+# Raking: the first claws come down on the left...
+[frames.rake]
+art = '''
+      ╱╲
+     ╱▒╷╲
+    ╭──┴───╮
+  ╲╲│╲░░╱▒▒│
+  ╲╲│◉░◉▒░▒│
+  ╲╲│▼▲▼▲░▒├──╮
+    │░░░▒░░│  │
+    │░░░░▒░│  ╵
+    │░░░░░▒│
+    ╰┬─┬─┬─╯
+  ░▒░╵▒╵░╵░░▒░░
+'''
+color = '''
+      oo
+     oboo
+    oooooooo
+  oooobbobbo
+  oooebebbbo
+  oooaaaabboooo
+    obbbbbbo  o
+    obbbbbbo  o
+    obbbbbbo
+    oooooooo
+  bbbobobobbbbb
+'''
+
+# ...and the second pair, lower.
+[frames.rake2]
+art = '''
+      ╱╲
+     ╱▒╷╲
+    ╭──┴───╮
+    │╲░░╱▒▒│
+    │◉░◉▒░▒│
+  ╲╲│▼▲▼▲░▒├──╮
+  ╲╲│░░░▒░░│  │
+  ╲╲│░░░░▒░│  ╵
+    │░░░░░▒│
+    ╰┬─┬─┬─╯
+  ░▒░╵▒╵░╵░░▒░░
+'''
+color = '''
+      oo
+     oboo
+    oooooooo
+    oobbobbo
+    oebebbbo
+  oooaaaabboooo
+  ooobbbbbbo  o
+  ooobbbbbbo  o
+    obbbbbbo
+    oooooooo
+  bbbobobobbbbb
+'''
+
+# Hexing: the arm up, the flame and the hem flaring.
+[frames.hex]
+art = '''
+     ✦╱╲✦
+     ╱▒╷╲
+    ╭──┴───╮
+    │╲░░╱▒▒├──╮
+    │◉░◉▒░▒│  │
+    │▼▲▼▲░▒│  ╵
+    │░░░▒░░│
+    │░░░░▒░│
+    │░░░░░▒│
+    ╰┬─┬─┬─╯
+░▒░▒░╵▒╵░╵░░▒░░
+'''
+color = '''
+     oooo
+     oboo
+    oooooooo
+    oobbobboooo
+    oebebbbo  o
+    oaaaabbo  o
+    obbbbbbo
+    obbbbbbo
+    obbbbbbo
+    oooooooo
+bbbbbobobobbbbb
+'''
+
+[frames.flinch]
+art = '''
+      ╱╲ ✦
+     ╱▒╷╲
+    ╭──┴───╮
+    │╲░░╱▒▒│
+    │─░─▒░▒│
+    │▼▲▼▲░▒├──╮
+    │░░░▒░░│  │
+    │░░░░▒░│  ╵
+    │░░░░░▒│
+    ╰┬─┬─┬─╯
+  ░▒░╵▒╵░╵░░▒░░
+'''
+color = '''
+      oo o
+     oboo
+    oooooooo
+    oobbobbo
+    oobobbbo
+    oaaaabboooo
+    obbbbbbo  o
+    obbbbbbo  o
+    obbbbbbo
+    oooooooo
+  bbbobobobbbbb
+'''
+
+# Dying: the flame gutters, the robe falls, the candle is left standing.
+[frames.sag]
+art = '''
+    ╭──┴───╮
+    │╲░░╱▒▒│
+    │×░×▒░▒│
+    │░░░▒░░│
+    │░░░░░▒│
+    ╰┬─┬─┬─╯
+  ░▒░╵▒╵░╵░░▒░░
+'''
+color = '''
+    oooooooo
+    oobbobbo
+    oobobbbo
+    obbbbbbo
+    obbbbbbo
+    oooooooo
+  bbbobobobbbbb
+'''
+
+[frames.heap]
+art = '''
+    ╭──┴───╮
+    │×░×▒░▒│
+  ░▒░░▒░░░░▒░░▒░░
+'''
+color = '''
+    oooooooo
+    oobobbbo
+  bbbbbbbbbbbbbbb
+'''
+
+[frames.ash]
+art = '''
+       ╷    ·
+  ░▒░░ ░▒░░ ░▒░
+'''
+color = '''
+       o    o
+  bbbb bbbb bbb
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1300 }, { frame = "shade_a", ms = 900 }, { frame = "idle", ms = 1100 }, { frame = "shade_b", ms = 800 } ]
+
+[animations.windup]
+steps = [ { frame = "raise", ms = 100, dx = 1, dy = -1 }, { frame = "raise", ms = 70, dx = 2, dy = -1 } ]
+
+# Rake: two swipes.
+[animations.attack]
+steps = [
+  { frame = "raise", ms = 50, dx = -1 },
+  { frame = "rake", ms = 70, dx = -3, hit = true },
+  { frame = "rake2", ms = 90, dx = -5, hit = true },
+  { frame = "idle", ms = 100, dx = -2 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 90, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 60 } ]
+
+# Hex: block and frail. The arm up, the flame flaring.
+[animations.move_hex]
+steps = [ { frame = "hex", ms = 140, dy = -1 }, { frame = "hex", ms = 220, dy = -1 }, { frame = "idle", ms = 90 } ]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 110, dx = 2 },
+  { frame = "sag", ms = 160, dx = 1 },
+  { frame = "heap", ms = 200 },
+  { frame = "ash", ms = 180 },
+]

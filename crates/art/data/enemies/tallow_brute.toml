@@ -33,3 +33,286 @@ color = '''
   ooooooooooooooooooo
      o          o
 '''
+
+
+# Idle: a few shades shift and a mote twinkles; the outline never moves.
+[frames.shade_a]
+art = '''
+    ╭───╮         ▲
+    │╲░╱│        ╭─╮
+    │◉░◉│        │▒│
+    │▼▲▼│        ╰┬╯
+  ╭─┴───┴─────────┴─╮
+  │░▒░▒░░▒▒░▒▒░▒░░▒▒│
+  │░▒▒╌╌╌╌╌╌╌╌·░░▒░▒│
+  │▒░▒░░░▒◦░▒░▒░░▒▒░│
+  │▒▒▒░▒░▒░░▒░░░▒░▒░│
+  ╰──┬──────────┬───╯
+     ╵          ╵
+'''
+color = '''
+    ooooo         a
+    ooboo        ooo
+    oebeo        obo
+    oaaao        ooo
+  ooooooooooooooooooo
+  obbbbbbbbbbbbbbbbbo
+  obbbaaaaaaaaobbbbbo
+  obbbbbbbabbbbbbbbbo
+  obbbbbbbbbbbbbbbbbo
+  ooooooooooooooooooo
+     o          o
+'''
+
+[frames.shade_b]
+art = '''
+    ╭───╮         ▲
+    │╲░╱│        ╭─╮
+    │◉▒◉│        │▒│
+    │▼▲▼│        ╰┬╯
+  ╭─┴───┴─────────┴─╮
+  │░▒░▒░░▒▒░░▒▒▒░░▒▒│
+  │░▒▒╌╌╌╌╌╌╌╌·░░▒░▒│
+  │▒░▒░░▒▒◦▒▒░▒░░▒▒░│
+  │▒▒░░▒░▒░░▒▒░▒▒░▒░│
+  ╰──┬──────────┬───╯
+     ╵          ╵
+'''
+color = '''
+    ooooo         a
+    ooboo        ooo
+    oebeo        obo
+    oaaao        ooo
+  ooooooooooooooooooo
+  obbbbbbbbbbbbbbbbbo
+  obbbaaaaaaaaobbbbbo
+  obbbbbbbabbbbbbbbbo
+  obbbbbbbbbbbbbbbbbo
+  ooooooooooooooooooo
+     o          o
+'''
+
+# Heaving: the chest drawn tight, the club held ready.
+[frames.heave]
+art = '''
+    ╭───╮         ✦
+    │╲░╱│        ╭─╮
+    │◉░◉│        │▒│
+    │▼▲▼│        ╰┬╯
+  ╭─┴───┴─────────┴─╮
+  ┃░▒░▒░░▒▒░░▒░▒░░▒▒┃
+  ┃░▒▒╌╌╌╌╌╌╌╌·░░▒░▒┃
+  ┃▒░▒░░▒▒◦░▒░▒░░▒▒░┃
+  ┃▒▒░░▒░▒░░▒▒░░▒░▒░┃
+  ╰──┬──────────┬───╯
+     ╵          ╵
+'''
+color = '''
+    ooooo         o
+    ooboo        ooo
+    oebeo        obo
+    oaaao        ooo
+  ooooooooooooooooooo
+  obbbbbbbbbbbbbbbbbo
+  obbbaaaaaaaaobbbbbo
+  obbbbbbbabbbbbbbbbo
+  obbbbbbbbbbbbbbbbbo
+  ooooooooooooooooooo
+     o          o
+'''
+
+# Cleaving: the club's arc sweeps down in front of it.
+[frames.cleave]
+art = '''
+╲   ╭───╮         ·
+ ╲  │╲░╱│
+  ╲ │◉░◉│
+   ╲│▼▲▼│
+  ╭─┴───┴─────────┴─╮
+  │░▒░▒░░▒▒░░▒░▒░░▒▒│
+  │░▒▒╌╌╌╌╌╌╌╌·░░▒░▒│
+  │▒░▒░░▒▒◦░▒░▒░░▒▒░│
+  │▒▒░░▒░▒░░▒▒░░▒░▒░│
+  ╰──┬──────────┬───╯
+     ╵          ╵
+'''
+color = '''
+o   ooooo         o
+ o  ooboo
+  o oebeo
+   ooaaao
+  ooooooooooooooooooo
+  obbbbbbbbbbbbbbbbbo
+  obbbaaaaaaaaobbbbbo
+  obbbbbbbabbbbbbbbbo
+  obbbbbbbbbbbbbbbbbo
+  ooooooooooooooooooo
+     o          o
+'''
+
+# The blow lands: the ground shakes.
+[frames.cleave2]
+art = '''
+    ╭───╮
+    │╲░╱│
+    │◉░◉│
+    │▼▲▼│
+  ╭─┴───┴─────────┴─╮
+╌╌│░▒░▒░░▒▒░░▒░▒░░▒▒│
+╌╌│░▒▒╌╌╌╌╌╌╌╌·░░▒░▒│
+╌╌│▒░▒░░▒▒◦░▒░▒░░▒▒░│
+  │▒▒░░▒░▒░░▒▒░░▒░▒░│
+  ╰──┬──────────┬───╯
+     ╵          ╵
+'''
+color = '''
+    ooooo
+    ooboo
+    oebeo
+    oaaao
+  ooooooooooooooooooo
+aaobbbbbbbbbbbbbbbbbo
+aaobbbaaaaaaaaobbbbbo
+aaobbbbbbbabbbbbbbbbo
+  obbbbbbbbbbbbbbbbbo
+  ooooooooooooooooooo
+     o          o
+'''
+
+# Roaring: the mouth open, the sound pouring out, the flame leaping.
+[frames.roar]
+art = '''
+    ╭───╮         ✦
+  ╌ │╲░╱│        ╭─╮
+╌╌╌ │◉░◉│        │▒│
+  ╌ │▼ ▼│        ╰┬╯
+  ╭─┴───┴─────────┴─╮
+  ┃░▒░▒░░▒▒░░▒░▒░░▒▒┃
+  ┃░▒▒╌╌╌╌╌╌╌╌·░░▒░▒┃
+  ┃▒░▒░░▒▒◦░▒░▒░░▒▒░┃
+  ┃▒▒░░▒░▒░░▒▒░░▒░▒░┃
+  ╰──┬──────────┬───╯
+     ╵          ╵
+'''
+color = '''
+    ooooo         o
+  a ooboo        ooo
+aaa oebeo        obo
+  a oa ao        ooo
+  ooooooooooooooooooo
+  obbbbbbbbbbbbbbbbbo
+  obbbaaaaaaaaobbbbbo
+  obbbbbbbabbbbbbbbbo
+  obbbbbbbbbbbbbbbbbo
+  ooooooooooooooooooo
+     o          o
+'''
+
+[frames.flinch]
+art = '''
+    ╭───╮         ✦
+    │╲░╱│        ╭─╮
+    │─░─│        │▒│
+    │▼▲▼│        ╰┬╯
+  ╭─┴───┴─────────┴─╮
+  │░▒░▒░░▒▒░░▒░▒░░▒▒│
+  │░▒▒╌╌╌╌╌╌╌╌·░░▒░▒│
+  │▒░▒░░▒▒◦░▒░▒░░▒▒░│
+  │▒▒░░▒░▒░░▒▒░░▒░▒░│
+  ╰──┬──────────┬───╯
+     ╵          ╵
+'''
+color = '''
+    ooooo         o
+    ooboo        ooo
+    ooboo        obo
+    oaaao        ooo
+  ooooooooooooooooooo
+  obbbbbbbbbbbbbbbbbo
+  obbbaaaaaaaaobbbbbo
+  obbbbbbbabbbbbbbbbo
+  obbbbbbbbbbbbbbbbbo
+  ooooooooooooooooooo
+     o          o
+'''
+
+# Dying: the club falls away, the great body slumps, and the wax runs.
+[frames.sag]
+art = '''
+    │×░×│
+    │▼▲▼│
+  ╭─┴───┴─────────┴─╮
+  │░▒░▒░░▒▒░░▒░▒░░▒▒│
+  │░▒▒╌╌╌╌╌╌╌╌·░░▒░▒│
+  │▒░▒░░▒▒◦░▒░▒░░▒▒░│
+  │▒▒░░▒░▒░░▒▒░░▒░▒░│
+  ╰──┬──────────┬───╯
+     ╵          ╵
+'''
+color = '''
+    ooboo
+    oaaao
+  ooooooooooooooooooo
+  obbbbbbbbbbbbbbbbbo
+  obbbaaaaaaaaobbbbbo
+  obbbbbbbabbbbbbbbbo
+  obbbbbbbbbbbbbbbbbo
+  ooooooooooooooooooo
+     o          o
+'''
+
+[frames.heap]
+art = '''
+    ╭───╮
+    │×░×│
+  ╭─┴───┴─────────┴─╮
+  │▒▒░░▒░▒░░▒▒░░▒░▒░│
+  ╰──┴──────────┴───╯
+'''
+color = '''
+    ooooo
+    ooboo
+  ooooooooooooooooooo
+  obbbbbbbbbbbbbbbbbo
+  ooooooooooooooooooo
+'''
+
+[frames.ash]
+art = '''
+  ░▒░▒░░▒▒░░▒░▒░░▒▒░
+   ·   ░   ·    ░   ▲
+'''
+color = '''
+  bbbbbbbbbbbbbbbbbb
+   o   b   o    b   a
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1030 }, { frame = "shade_a", ms = 710 }, { frame = "idle", ms = 1270 }, { frame = "shade_b", ms = 610 } ]
+
+# Heavy: a long windup, a small step.
+[animations.windup]
+steps = [ { frame = "heave", ms = 220, dx = 1 }, { frame = "heave", ms = 150, dx = 1, dy = -1 } ]
+
+[animations.attack]
+steps = [
+  { frame = "cleave", ms = 90, dx = -2 },
+  { frame = "cleave2", ms = 110, dx = -3, hit = true },
+  { frame = "idle", ms = 140, dx = -1 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 110, dx = 2 }, { frame = "flinch", ms = 110, dx = 1 }, { frame = "idle", ms = 70 } ]
+
+# Roar: block and strength.
+[animations.move_roar]
+steps = [ { frame = "roar", ms = 170, dy = -1 }, { frame = "roar", ms = 260 }, { frame = "idle", ms = 100 } ]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 130, dx = 2 },
+  { frame = "sag", ms = 190, dx = 1 },
+  { frame = "heap", ms = 240 },
+  { frame = "ash", ms = 200 },
+]

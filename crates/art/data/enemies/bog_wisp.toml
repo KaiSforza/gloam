@@ -29,3 +29,225 @@ color = '''
      oooooooo o
        o  o
 '''
+
+
+# Idle: a few shades shift and a mote twinkles; the outline never moves.
+[frames.shade_a]
+art = '''
+              ◦
+        ╭╮
+       ╭╯╰╮    ◌
+      ╭╯  ╰╮
+     ╭╯╲▒╱░╰╮
+     │◉▒◉▒▒░│  ·
+     │▼▲▼▲░░│
+     ╰─┬──┬─╯ ◌
+       ╵  ╵
+'''
+color = '''
+              a
+        oo
+       oooo    o
+      oo  oo
+     oooboboo
+     oebebbbo  a
+     oaaaabbo
+     oooooooo o
+       o  o
+'''
+
+[frames.shade_b]
+art = '''
+              ◦
+        ╭╮
+       ╭╯╰╮    ◌
+      ╭╯  ╰╮
+     ╭╯╲▒╱▒╰╮
+     │◉░◉░▒▒│  ◦
+     │▼▲▼▲░░│
+     ╰─┬──┬─╯ ◦
+       ╵  ╵
+'''
+color = '''
+              a
+        oo
+       oooo    o
+      oo  oo
+     oooboboo
+     oebebbbo  a
+     oaaaabbo
+     oooooooo o
+       o  o
+'''
+
+# Drawing itself in: the flame tall, the motes pulled close.
+[frames.gather]
+art = '''
+         ╷
+        ╭╮
+       ╭╯╰╮
+      ╭╯  ╰╮
+     ╭╯╲░╱▒╰╮
+     │◉▒◉░▒░│
+     │▼▲▼▲▒░│
+     ╰─┬──┬─╯
+       ╵  ╵
+'''
+color = '''
+         o
+        oo
+       oooo
+      oo  oo
+     oooboboo
+     oebebbbo
+     oaaaabbo
+     oooooooo
+       o  o
+'''
+
+# Zapping: a bolt streams out in front of it.
+[frames.zap]
+art = '''
+              ◦
+        ╭╮
+       ╭╯╰╮    ◌
+      ╭╯  ╰╮
+     ╭╯╲░╱▒╰╮
+◂╌╌╌╌│◉▒◉░▒░│  ◦
+  ╌╌╌│▼▲▼▲▒░│
+     ╰─┬──┬─╯ ◌
+       ╵  ╵
+'''
+color = '''
+              a
+        oo
+       oooo    o
+      oo  oo
+     oooboboo
+oaaaaoebebbbo  a
+  aaaoaaaabbo
+     oooooooo o
+       o  o
+'''
+
+# Flickering out: the body thins until you can see through it.
+[frames.dim]
+art = '''
+              ◦
+        ╭╮
+       ╭╯╰╮    ◌
+      ╭╯  ╰╮
+     ╭╯╲ ╱░╰╮
+     │◉░◉ ░ │  ◦
+     │▼▲▼▲░ │
+     ╰─┬──┬─╯ ◌
+       ╵  ╵
+'''
+color = '''
+              a
+        oo
+       oooo    o
+      oo  oo
+     ooo oboo
+     oebe b o  a
+     oaaaab o
+     oooooooo o
+       o  o
+'''
+
+[frames.flinch]
+art = '''
+              ✦
+        ╭╮
+       ╭╯╰╮    ◌
+      ╭╯  ╰╮
+     ╭╯╲░╱▒╰╮
+     │─▒─░▒░│  ◦
+     │▼▲▼▲▒░│
+     ╰─┬──┬─╯ ◌
+       ╵  ╵
+'''
+color = '''
+              o
+        oo
+       oooo    o
+      oo  oo
+     oooboboo
+     oobobbbo  a
+     oaaaabbo
+     oooooooo o
+       o  o
+'''
+
+# Dying: it sinks, goes dark, then is only a few cold motes.
+[frames.sag]
+art = '''
+     ╭╯╲░╱▒╰╮
+     │×▒×░▒░│
+     ╰─┬──┬─╯
+       ╵  ╵
+'''
+color = '''
+     oooboboo
+     oobobbbo
+     oooooooo
+       o  o
+'''
+
+[frames.heap]
+art = '''
+     ╭──────╮
+     │×▒×░▒░│
+     ╰─┴──┴─╯
+'''
+color = '''
+     oooooooo
+     oobobbbo
+     oooooooo
+'''
+
+[frames.motes]
+art = '''
+      ░ ·  ◦  ░
+    ·  ◌   ·  ·
+'''
+color = '''
+      b o  a  b
+    o  o   o  o
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1460 }, { frame = "shade_a", ms = 920 }, { frame = "idle", ms = 1240 }, { frame = "shade_b", ms = 820 } ]
+
+[animations.windup]
+steps = [ { frame = "gather", ms = 100, dx = 1 }, { frame = "gather", ms = 70, dx = 2 } ]
+
+[animations.attack]
+steps = [
+  { frame = "zap", ms = 60, dx = -2 },
+  { frame = "zap", ms = 110, dx = -4, hit = true },
+  { frame = "idle", ms = 90, dx = -1 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 80, dx = 2 }, { frame = "flinch", ms = 80, dx = 1 }, { frame = "idle", ms = 50 } ]
+
+# Flicker: a block. It winks out and in.
+[animations.block]
+steps = [
+  { frame = "dim", ms = 90, dy = -1 },
+  { frame = "idle", ms = 70 },
+  { frame = "dim", ms = 90, dy = -1 },
+  { frame = "idle", ms = 70 },
+  { frame = "dim", ms = 110 },
+  { frame = "idle", ms = 80 },
+]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 100, dx = 2 },
+  { frame = "sag", ms = 150, dx = 1 },
+  { frame = "heap", ms = 200 },
+  { frame = "motes", ms = 170 },
+]

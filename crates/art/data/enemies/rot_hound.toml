@@ -34,29 +34,57 @@ a oooooooooooooooooooo
     o o        o o
 '''
 
-# Breathing: the spines lie the other way and the belly lifts.
-[frames.breathe]
+# Idle: a few shades shift and a mote twinkles; the outline never moves.
+[frames.shade_a]
 art = '''
-   ╷   ╷   ╲╱  ╲╱  ╲╱  ·
-· ╭┴───┴─────────────╮
-  │╲░▒▒╱░▒░▒▒░▒░░▒▒░▒│ ◦
-  │░◉░◉▒░▒░░▒▒░▒░·▒░░│
+   ╷   ╷   ╱╲  ╱╲  ╱╲  ·
+◦ ╭┴───┴─────────────╮
+  │╲░▒▒╱░▒░▒▒░░░░▒▒░▒│ ◌
+  │░◉▒◉▒░▒░░▒▒░▒░·▒░▒│
   │▼▲▼▲▼▲▼▒╌╌╌╌╌╌╌╌▒░│
   │▲▼▲▼▲▼▲░╌╌╌╌╌╌╌╌╌▒│
-  │▒░░▒░▒▒░╌╌╌╌╌╌╌▒▒░│
-  │▒▒░▒░◦▒▒░▒░▒▒░░▒░▒│
+  │▒░░▒░▒▒░╌╌╌╌·╌╌╌▒▒│
+  │▒▒░▒░◦░▒░▒░▒▒░░▒░▒│
   ╰─┬─┬────────┬─┬───╯
     │ │        │ │
     ╵ ╵        ╵ ╵
 '''
 color = '''
-   o   o   oo  oo  oo  o
-o oooooooooooooooooooo
-  oobbbobbbbbbbbbbbbbo a
+   o   o   oo  oo  oo  a
+a oooooooooooooooooooo
+  oobbbobbbbbbbbbbbbbo o
   obebebbbbbbbbbbobbbo
   oaaaaaaabaaaaaaaabbo
   oaaaaaaabaaaaaaaaabo
-  obbbbbbbbaaaaaaabbbo
+  obbbbbbbbaaaaoaaabbo
+  obbbbbabbbbbbbbbbbbo
+  oooooooooooooooooooo
+    o o        o o
+    o o        o o
+'''
+
+[frames.shade_b]
+art = '''
+   ╷   ╷   ╱╲  ╱╲  ╱╲  ◦
+◦ ╭┴───┴─────────────╮
+  │╲░▒▒╱░▒░▒▒░▒░░▒▒░▒│ ◦
+  │░◉░◉▒▒▒░░▒▒░▒░·▒░░│
+  │▼▲▼▲▼▲▼▒╌╌╌╌╌╌╌╌▒░│
+  │▲▼▲▼▲▼▲░╌╌╌╌╌╌╌╌╌▒│
+  │▒░░▒▒▒▒░╌╌╌╌·╌╌╌▒▒│
+  │▒▒░▒░◦▒▒▒▒░▒▒░░▒▒▒│
+  ╰─┬─┬────────┬─┬───╯
+    │ │        │ │
+    ╵ ╵        ╵ ╵
+'''
+color = '''
+   o   o   oo  oo  oo  a
+a oooooooooooooooooooo
+  oobbbobbbbbbbbbbbbbo o
+  obebebbbbbbbbbbobbbo
+  oaaaaaaabaaaaaaaabbo
+  oaaaaaaabaaaaaaaaabo
+  obbbbbbbbaaaaoaaabbo
   obbbbbabbbbbbbbbbbbo
   oooooooooooooooooooo
     o o        o o
@@ -218,7 +246,7 @@ color = '''
 
 [animations.idle]
 loop = true
-steps = [ { frame = "idle", ms = 1100 }, { frame = "breathe", ms = 700 } ]
+steps = [ { frame = "idle", ms = 1220 }, { frame = "shade_a", ms = 740 }, { frame = "idle", ms = 1280 }, { frame = "shade_b", ms = 640 } ]
 
 [animations.windup]
 steps = [ { frame = "crouch", ms = 90, dx = 1 }, { frame = "crouch", ms = 70, dx = 2 } ]

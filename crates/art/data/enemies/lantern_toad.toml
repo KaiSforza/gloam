@@ -33,3 +33,247 @@ color = '''
   oooooooooooooooooo
     o o      o o
 '''
+
+
+# Idle: a few shades shift and a mote twinkles; the outline never moves.
+[frames.shade_a]
+art = '''
+              ╭─╮   ◦
+              │◌│
+   ╭─╮ ╭─╮    ╰┬╯  ◦
+   │◉│ │◉│     │
+  ╭┴─┴─┴─┴─────┴───╮
+  │▒░▒░▒░░░▒░▒▒░░·░│
+  │▼▲▼▲▼▲▼▲▼▲░·▒░▒░│
+  │╌╌╌╌╌╌╌╌╌╌░▒▒░◦▒│
+  │░░▒░▒░▒▒░░▒░▒▒▒▒│
+  ╰─┬─┬──────┬─┬───╯
+    ╵ ╵      ╵ ╵
+'''
+color = '''
+              ooo   a
+              ooo
+   ooo ooo    ooo  o
+   oeo oeo     o
+  oooooooooooooooooo
+  obbbbbbbbbbbbbbobo
+  oaaaaaaaaaabobbbbo
+  oaaaaaaaaaabbbbabo
+  obbbbbbbbbbbbbbbbo
+  oooooooooooooooooo
+    o o      o o
+'''
+
+[frames.shade_b]
+art = '''
+              ╭─╮   ·
+              │◌│
+   ╭─╮ ╭─╮    ╰┬╯  ◌
+   │◉│ │◉│     │
+  ╭┴─┴─┴─┴─────┴───╮
+  │▒░▒░▒▒░▒▒░▒▒░▒·░│
+  │▼▲▼▲▼▲▼▲▼▲▒·▒░▒░│
+  │╌╌╌╌╌╌╌╌╌╌░▒▒░◦▒│
+  │░▒▒▒▒░▒▒░░▒▒▒▒░▒│
+  ╰─┬─┬──────┬─┬───╯
+    ╵ ╵      ╵ ╵
+'''
+color = '''
+              ooo   a
+              ooo
+   ooo ooo    ooo  o
+   oeo oeo     o
+  oooooooooooooooooo
+  obbbbbbbbbbbbbbobo
+  oaaaaaaaaaabobbbbo
+  oaaaaaaaaaabbbbabo
+  obbbbbbbbbbbbbbbbo
+  oooooooooooooooooo
+    o o      o o
+'''
+
+# Gathering itself: low and wide, a row shorter.
+[frames.squat]
+art = '''
+              ╭─╮   ◦
+              │◌│
+   ╭─╮ ╭─╮    ╰┬╯  ◌
+   │◉│ │◉│     │
+  ╭┴─┴─┴─┴─────┴───╮
+  │▒░▒░▒▒░░▒░▒▒░▒·░│
+  │▼▲▼▲▼▲▼▲▼▲░·▒░▒░│
+  │╌╌╌╌╌╌╌╌╌╌░▒▒░◦▒│
+  ╰─┬─┬──────┬─┬───╯
+    ╵ ╵      ╵ ╵
+'''
+color = '''
+              ooo   a
+              ooo
+   ooo ooo    ooo  o
+   oeo oeo     o
+  oooooooooooooooooo
+  obbbbbbbbbbbbbbobo
+  oaaaaaaaaaabobbbbo
+  oaaaaaaaaaabbbbabo
+  oooooooooooooooooo
+    o o      o o
+'''
+
+# Slamming down: the mouth open, the legs flung wide.
+[frames.slam]
+art = '''
+              ╭─╮   ◦
+              │◌│
+   ╭─╮ ╭─╮    ╰┬╯  ◌
+   │◉│ │◉│     │
+  ╭┴─┴─┴─┴─────┴───╮
+  │▒░▒░▒▒░░▒░▒▒░▒·░│
+  │▼▲▼▲▼▲▼▲▼▲░·▒░▒░│
+  │          ░▒▒░◦▒│
+  │░▒▒░▒░▒▒░░▒░▒▒░▒│
+  ╰─┬─┬──────┬─┬───╯
+  ╱ ╱          ╲ ╲
+'''
+color = '''
+              ooo   a
+              ooo
+   ooo ooo    ooo  o
+   oeo oeo     o
+  oooooooooooooooooo
+  obbbbbbbbbbbbbbobo
+  oaaaaaaaaaabobbbbo
+  o          bbbbabo
+  obbbbbbbbbbbbbbbbo
+  oooooooooooooooooo
+  o o          o o
+'''
+
+# Croaking: the lantern flares and throws light.
+[frames.croak]
+art = '''
+             ╲╭─╮╱  ◦
+             ─│✦│─
+   ╭─╮ ╭─╮    ╰┬╯  ◌
+   │◉│ │◉│     │
+  ╭┴─┴─┴─┴─────┴───╮
+  │▒░▒░▒▒░░▒░▒▒░▒·░│
+  │▼▲▼▲▼▲▼▲▼▲░·▒░▒░│
+  │╌╌╌╌╌╌╌╌╌╌░▒▒░◦▒│
+  │░▒▒░▒░▒▒░░▒░▒▒░▒│
+  ╰─┬─┬──────┬─┬───╯
+    ╵ ╵      ╵ ╵
+'''
+color = '''
+             ooooo  a
+             ooooo
+   ooo ooo    ooo  o
+   oeo oeo     o
+  oooooooooooooooooo
+  obbbbbbbbbbbbbbobo
+  oaaaaaaaaaabobbbbo
+  oaaaaaaaaaabbbbabo
+  obbbbbbbbbbbbbbbbo
+  oooooooooooooooooo
+    o o      o o
+'''
+
+[frames.flinch]
+art = '''
+              ╭─╮   ✦
+              │◌│
+   ╭─╮ ╭─╮    ╰┬╯  ◌
+   │─│ │─│     │
+  ╭┴─┴─┴─┴─────┴───╮
+  │▒░▒░▒▒░░▒░▒▒░▒·░│
+  │▼▲▼▲▼▲▼▲▼▲░·▒░▒░│
+  │╌╌╌╌╌╌╌╌╌╌░▒▒░◦▒│
+  │░▒▒░▒░▒▒░░▒░▒▒░▒│
+  ╰─┬─┬──────┬─┬───╯
+    ╵ ╵      ╵ ╵
+'''
+color = '''
+              ooo   o
+              ooo
+   ooo ooo    ooo  o
+   ooo ooo     o
+  oooooooooooooooooo
+  obbbbbbbbbbbbbbobo
+  oaaaaaaaaaabobbbbo
+  oaaaaaaaaaabbbbabo
+  obbbbbbbbbbbbbbbbo
+  oooooooooooooooooo
+    o o      o o
+'''
+
+# Dying: the eyes go out, it settles, the lantern is left burning.
+[frames.sag]
+art = '''
+   ╭─╮ ╭─╮    ╭─╮
+   │×│ │×│    │◌│
+  ╭┴─┴─┴─┴────┴─┴──╮
+  │▒░▒░▒▒░░▒░▒▒░▒·░│
+  │╌╌╌╌╌╌╌╌╌╌░▒▒░◦▒│
+  ╰─┬─┬──────┬─┬───╯
+    ╵ ╵      ╵ ╵
+'''
+color = '''
+   ooo ooo    ooo
+   ooo ooo    ooo
+  oooooooooooooooooo
+  obbbbbbbbbbbbbbobo
+  oaaaaaaaaaabbbbabo
+  oooooooooooooooooo
+    o o      o o
+'''
+
+[frames.heap]
+art = '''
+  ╭┴─┴─┴─┴────┴─┴──╮
+  │▒░▒░▒▒░░▒░▒▒░▒·░│
+  ╰─┴─┴──────┴─┴───╯
+'''
+color = '''
+  oooooooooooooooooo
+  obbbbbbbbbbbbbbobo
+  oooooooooooooooooo
+'''
+
+[frames.ash]
+art = '''
+  ░▒░  ░▒░░  ░▒░  ╭─╮
+ ·   ░   ·  ░   ·  ╰◌╯
+'''
+color = '''
+  bbb  bbbb  bbb  ooo
+ o   b   o  b   o  ooo
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1190 }, { frame = "shade_a", ms = 730 }, { frame = "idle", ms = 910 }, { frame = "shade_b", ms = 630 } ]
+
+[animations.windup]
+steps = [ { frame = "squat", ms = 170, dx = 1 }, { frame = "squat", ms = 120, dx = 1 } ]
+
+# Heavy: it hops and lands, it does not lunge.
+[animations.attack]
+steps = [
+  { frame = "slam", ms = 90, dx = -2, dy = -1 },
+  { frame = "slam", ms = 110, dx = -4, hit = true },
+  { frame = "idle", ms = 130, dx = -1 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 100, dx = 2 }, { frame = "flinch", ms = 100, dx = 1 }, { frame = "idle", ms = 70 } ]
+
+# Croak: block and strength for its friends.
+[animations.move_croak]
+steps = [ { frame = "croak", ms = 150, dy = -1 }, { frame = "croak", ms = 220 }, { frame = "idle", ms = 90 } ]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 120, dx = 2 },
+  { frame = "sag", ms = 170, dx = 1 },
+  { frame = "heap", ms = 220 },
+  { frame = "ash", ms = 200 },
+]

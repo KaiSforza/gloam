@@ -29,3 +29,222 @@ color = '''
     o  o   o   o o   o o
     o  o   o   o o   o o
 '''
+
+
+# Idle: a few shades shift and a mote twinkles; the outline never moves.
+[frames.shade_a]
+art = '''
+  ◦     ·  ▲    ▲    ▲
+   ╲   ╱╭────┬─────┬────╮
+   ╭────┤▒░▒▒│▒░▒░░│▒░▒▒│
+   │╲▒░╱│░▒░▒│░░░▒▒│░▒░▒│
+   │▒◉◉▒│░▒░░│░▒░░▒│░▒▒░│
+   │▼▲▼▲│▒░▒░│▒░▒░▒│▒░▒░│
+   ╰┬──┬┴──┬─┴─┬─┬─┴─┬─┬╯
+    │  │   │   │ │   │ │
+    ╵  ╵   ╵   ╵ ╵   ╵ ╵
+'''
+color = '''
+  a     a  a    a    a
+   o   oooooooooooooooooo
+   oooooobbbbobbbbbobbbbo
+   oobboobbbbobbbbbobbbbo
+   obeebobbbbobbbbbobbbbo
+   oaaaaobbbbobbbbbobbbbo
+   oooooooooooooooooooooo
+    o  o   o   o o   o o
+    o  o   o   o o   o o
+'''
+
+[frames.shade_b]
+art = '''
+  ·     ◦  ▲    ▲    ▲
+   ╲   ╱╭────┬─────┬────╮
+   ╭────┤▒░▒▒│▒░▒▒░│░░▒▒│
+   │╲▒░╱│░▒▒▒│░▒░▒▒│░▒░▒│
+   │░◉◉▒│▒▒░░│░▒░░▒│░▒░░│
+   │▼▲▼▲│▒░▒░│▒░▒░░│▒░▒░│
+   ╰┬──┬┴──┬─┴─┬─┬─┴─┬─┬╯
+    │  │   │   │ │   │ │
+    ╵  ╵   ╵   ╵ ╵   ╵ ╵
+'''
+color = '''
+  a     a  a    a    a
+   o   oooooooooooooooooo
+   oooooobbbbobbbbbobbbbo
+   oobboobbbbobbbbbobbbbo
+   obeebobbbbobbbbbobbbbo
+   oaaaaobbbbobbbbbobbbbo
+   oooooooooooooooooooooo
+    o  o   o   o o   o o
+    o  o   o   o o   o o
+'''
+
+# Rearing: a row lower, the legs gathered.
+[frames.rear]
+art = '''
+  ◦     ◦  ▲    ▲    ▲
+   ╲   ╱╭────┬─────┬────╮
+   ╭────┤▒░▒▒│▒░▒▒░│▒░▒▒│
+   │╲▒░╱│░▒░▒│░▒░▒▒│░▒░▒│
+   │░◉◉▒│░▒░░│░▒░░▒│░▒░░│
+   │▼▲▼▲│▒░▒░│▒░▒░▒│▒░▒░│
+   ╰┬──┬┴──┬─┴─┬─┬─┴─┬─┬╯
+    ╵  ╵   ╵   ╵ ╵   ╵ ╵
+'''
+color = '''
+  a     a  a    a    a
+   o   oooooooooooooooooo
+   oooooobbbbobbbbbobbbbo
+   oobboobbbbobbbbbobbbbo
+   obeebobbbbobbbbbobbbbo
+   oaaaaobbbbobbbbbobbbbo
+   oooooooooooooooooooooo
+    o  o   o   o o   o o
+'''
+
+# Gnawing: the jaws open, the fore legs reaching.
+[frames.gnaw]
+art = '''
+  ◦     ◦  ▲    ▲    ▲
+   ╲   ╱╭────┬─────┬────╮
+   ╭────┤▒░▒▒│▒░▒▒░│▒░▒▒│
+   │╲▒░╱│░▒░▒│░▒░▒▒│░▒░▒│
+   │░◉◉▒│░▒░░│░▒░░▒│░▒░░│
+   │╲╱╲╱│▒░▒░│▒░▒░▒│▒░▒░│
+   ╰┬──┬┴──┬─┴─┬─┬─┴─┬─┬╯
+   ╱  ╱    │   │ │   │ │
+  ╱  ╱     ╵   ╵ ╵   ╵ ╵
+'''
+color = '''
+  a     a  a    a    a
+   o   oooooooooooooooooo
+   oooooobbbbobbbbbobbbbo
+   oobboobbbbobbbbbobbbbo
+   obeebobbbbobbbbbobbbbo
+   oooooobbbbobbbbbobbbbo
+   oooooooooooooooooooooo
+   o  o    o   o o   o o
+  o  o     o   o o   o o
+'''
+
+# Spitting: the mouth open, a glob flying out in front.
+[frames.spit]
+art = '''
+  ◦     ◦  ▲    ▲    ▲
+   ╲   ╱╭────┬─────┬────╮
+   ╭────┤▒░▒▒│▒░▒▒░│▒░▒▒│
+   │╲▒░╱│░▒░▒│░▒░▒▒│░▒░▒│
+·◦ │░◉◉▒│░▒░░│░▒░░▒│░▒░░│
+ ◦·│ ▼▲ │▒░▒░│▒░▒░▒│▒░▒░│
+   ╰┬──┬┴──┬─┴─┬─┬─┴─┬─┬╯
+    │  │   │   │ │   │ │
+    ╵  ╵   ╵   ╵ ╵   ╵ ╵
+'''
+color = '''
+  a     a  a    a    a
+   o   oooooooooooooooooo
+   oooooobbbbobbbbbobbbbo
+   oobboobbbbobbbbbobbbbo
+oa obeebobbbbobbbbbobbbbo
+ aoo aa obbbbobbbbbobbbbo
+   oooooooooooooooooooooo
+    o  o   o   o o   o o
+    o  o   o   o o   o o
+'''
+
+[frames.flinch]
+art = '''
+  ✦     ✦  ▲    ▲    ▲
+   ╲   ╱╭────┬─────┬────╮
+   ╭────┤▒░▒▒│▒░▒▒░│▒░▒▒│
+   │╲▒░╱│░▒░▒│░▒░▒▒│░▒░▒│
+   │░──▒│░▒░░│░▒░░▒│░▒░░│
+   │▼▲▼▲│▒░▒░│▒░▒░▒│▒░▒░│
+   ╰┬──┬┴──┬─┴─┬─┬─┴─┬─┬╯
+    │  │   │   │ │   │ │
+    ╵  ╵   ╵   ╵ ╵   ╵ ╵
+'''
+color = '''
+  o     o  a    a    a
+   o   oooooooooooooooooo
+   oooooobbbbobbbbbobbbbo
+   oobboobbbbobbbbbobbbbo
+   oboobobbbbobbbbbobbbbo
+   oaaaaobbbbobbbbbobbbbo
+   oooooooooooooooooooooo
+    o  o   o   o o   o o
+    o  o   o   o o   o o
+'''
+
+# Dying: the shell flattens, the legs splay, then it is only grit.
+[frames.sag]
+art = '''
+   ╭────┤▒░▒▒│▒░▒▒░│▒░▒▒│
+   │╲▒░╱│░▒░▒│░▒░▒▒│░▒░▒│
+   │░××▒│░▒░░│░▒░░▒│░▒░░│
+   ╰┬──┬┴──┬─┴─┬─┬─┴─┬─┬╯
+    ╵  ╵   ╵   ╵ ╵   ╵ ╵
+'''
+color = '''
+   oooooobbbbobbbbbobbbbo
+   oobboobbbbobbbbbobbbbo
+   oboobobbbbobbbbbobbbbo
+   oooooooooooooooooooooo
+    o  o   o   o o   o o
+'''
+
+[frames.heap]
+art = '''
+   │╲▒░╱│░▒░▒│░▒░▒▒│░▒░▒│
+   │░××▒│░▒░░│░▒░░▒│░▒░░│
+   ╰┴──┴┴──┴─┴─┴─┴─┴─┴─┴╯
+'''
+color = '''
+   oobboobbbbobbbbbobbbbo
+   oboobobbbbobbbbbobbbbo
+   oooooooooooooooooooooo
+'''
+
+[frames.ash]
+art = '''
+   ░▒░ ░▒░░░ ░▒░ ░░▒░
+  ·  ▲   ·   ▲   ·
+'''
+color = '''
+   bbb bbbbb bbb bbbb
+  o  a   o   a   o
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1070 }, { frame = "shade_a", ms = 790 }, { frame = "idle", ms = 930 }, { frame = "shade_b", ms = 690 } ]
+
+[animations.windup]
+steps = [ { frame = "rear", ms = 110, dx = 1 }, { frame = "rear", ms = 80, dx = 2 } ]
+
+[animations.attack]
+steps = [
+  { frame = "gnaw", ms = 70, dx = -3 },
+  { frame = "gnaw", ms = 110, dx = -6, hit = true },
+  { frame = "idle", ms = 100, dx = -2 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 90, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 60 } ]
+
+# Spit: a glob out of the mouth, the head held back.
+[animations.move_spit]
+steps = [
+  { frame = "spit", ms = 90, dx = -1 },
+  { frame = "spit", ms = 140, dx = -2, hit = true },
+  { frame = "idle", ms = 90, dx = -1 },
+]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 110, dx = 2 },
+  { frame = "sag", ms = 160, dx = 1 },
+  { frame = "heap", ms = 200 },
+  { frame = "ash", ms = 170 },
+]

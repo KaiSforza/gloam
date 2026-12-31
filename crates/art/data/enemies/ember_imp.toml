@@ -30,16 +30,40 @@ oaobbbbbbbo
     o   o
 '''
 
-# The sparks flicker.
-[frames.flicker]
+# Idle: a few shades shift and a mote twinkles; the outline never moves.
+[frames.shade_a]
 art = '''
- ⠔  ╻  ╻
-   ┏┻━━┻┓  ⠒
-   ┃◉░░◉┃
+ ⠒  ╻  ╻
+   ┏┻━━┻┓  ⠔
+   ┃◉░▒◉┃
    ┃░▒░▒┃
   ┏┻━━━━┻━┓
-╺━┫▒░▓▒░░▒┃
-  ┃░▒░▓▒░░┣━━━╸·
+╺━┫▒░▓▒▒░▒┃
+  ┃░▒▒▓▒░▒┣━━━╸✦
+  ┗━┳━━━┳━┛
+    ╹   ╹
+'''
+color = '''
+ o  o  o
+   ooaaoo  o
+   oebbeo
+   obbbbo
+  ooaaaaoao
+oaobbbbbbbo
+  obbbbbbboaaaoo
+  oaoaaaoao
+    o   o
+'''
+
+[frames.shade_b]
+art = '''
+ ⠒  ╻  ╻
+   ┏┻━━┻┓  ⠔
+   ┃◉░░◉┃
+   ┃░░░▒┃
+  ┏┻━━━━┻━┓
+╺━┫░░▓▒░░░┃
+  ┃░▒▒▓▒░░┣━━━╸✦
   ┗━┳━━━┳━┛
     ╹   ╹
 '''
@@ -200,7 +224,7 @@ color = '''
 
 [animations.idle]
 loop = true
-steps = [ { frame = "idle", ms = 1000 }, { frame = "flicker", ms = 600 } ]
+steps = [ { frame = "idle", ms = 1180 }, { frame = "shade_a", ms = 960 }, { frame = "idle", ms = 1120 }, { frame = "shade_b", ms = 860 } ]
 
 [animations.windup]
 steps = [ { frame = "raise", ms = 110, dy = -1 }, { frame = "raise", ms = 80 } ]

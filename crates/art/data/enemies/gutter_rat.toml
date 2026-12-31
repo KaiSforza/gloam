@@ -31,3 +31,236 @@ aaoabaabbaobbbbbbbbo oo
     o  o      o       ooo
     o
 '''
+
+
+# Idle: a few shades shift and a mote twinkles; the outline never moves.
+[frames.shade_a]
+art = '''
+   ╭─╮  ╭─╴
+   │▒│  │▒╲     ╭╮
+  ╭┴─┴──┴─╮ ╭╮  ││
+  │▒◉▒▒░░▒├─┴┴──┴┴─╮
+╌╌│▼▒░░▒▒▒│▒╱╱╱░▒░░│
+╌ │░▒▒▒░◉░│░▒▒▒·▒▒·├─╮
+╌╌│▼▒▼▼░▒▼│▒░▒▒▒▒░░│ ╰╮
+  ╰─┬──┬──┴───┬────╯  │
+    │  ╵      ╵       ╰─╴
+    ╵
+'''
+color = '''
+   ooo  ooo
+   obo  obo     oo
+  ooooooooo oo  oo
+  obebbbbboooooooooo
+aaoabbbbbbobooobbbbo
+a obbbbbebobbbbobboooo
+aaoabaabbaobbbbbbbbo oo
+  oooooooooooooooooo  o
+    o  o      o       ooo
+    o
+'''
+
+[frames.shade_b]
+art = '''
+   ╭─╮  ╭─╴
+   │▒│  │▒╲     ╭╮
+  ╭┴─┴──┴─╮ ╭╮  ││
+  │░◉▒░░░▒├─┴┴──┴┴─╮
+╌╌│▼▒░░▒░▒│▒╱╱╱▒▒░░│
+╌ │░▒▒▒▒◉░│▒▒▒▒·▒▒·├─╮
+╌╌│▼▒▼▼░░▼│▒░░▒▒▒░░│ ╰╮
+  ╰─┬──┬──┴───┬────╯  │
+    │  ╵      ╵       ╰─╴
+    ╵
+'''
+color = '''
+   ooo  ooo
+   obo  obo     oo
+  ooooooooo oo  oo
+  obebbbbboooooooooo
+aaoabbbbbbobooobbbbo
+a obbbbbebobbbbobboooo
+aaoabaabbaobbbbbbbbo oo
+  oooooooooooooooooo  o
+    o  o      o       ooo
+    o
+'''
+
+# Hunched: the ears flat, a row lower.
+[frames.hunch]
+art = '''
+   │▒│  │▒╲     ╭╮
+  ╭┴─┴──┴─╮ ╭╮  ││
+  │░◉▒▒░░▒├─┴┴──┴┴─╮
+╌╌│▼▒░░▒▒▒│▒╱╱╱▒▒░░│
+╌ │░▒▒▒▒◉░│░▒▒▒·▒▒·├─╮
+╌╌│▼▒▼▼░▒▼│▒░░▒▒▒░░│ ╰╮
+  ╰─┬──┬──┴───┬────╯  │
+    │  ╵      ╵       ╰─╴
+'''
+color = '''
+   obo  obo     oo
+  ooooooooo oo  oo
+  obebbbbboooooooooo
+aaoabbbbbbobooobbbbo
+a obbbbbebobbbbobboooo
+aaoabaabbaobbbbbbbbo oo
+  oooooooooooooooooo  o
+    o  o      o       ooo
+'''
+
+# Biting: teeth bared, the fore legs reaching.
+[frames.bite]
+art = '''
+   ╭─╮  ╭─╴
+   │▒│  │▒╲     ╭╮
+  ╭┴─┴──┴─╮ ╭╮  ││
+  │░◉▒▒░░▒├─┴┴──┴┴─╮
+╌╌│▼▲▼▲▼▲▒│▒╱╱╱▒▒░░│
+╌ │░▒▒▒▒◉░│░▒▒▒·▒▒·├─╮
+╌╌│▼▲▼▲░▒▼│▒░░▒▒▒░░│ ╰╮
+  ╰─┬──┬──┴───┬────╯  │
+   ╱│  ╵      ╵       ╰─╴
+  ╱
+'''
+color = '''
+   ooo  ooo
+   obo  obo     oo
+  ooooooooo oo  oo
+  obebbbbboooooooooo
+aaoaaaaaabobooobbbbo
+a obbbbbebobbbbobboooo
+aaoaaaabbaobbbbbbbbo oo
+  oooooooooooooooooo  o
+   oo  o      o       ooo
+  o
+'''
+
+# Snatching: the same, a card in its teeth.
+[frames.snatch]
+art = '''
+   ╭─╮  ╭─╴
+   │▒│  │▒╲     ╭╮
+  ╭┴─┴──┴─╮ ╭╮  ││
+  │░◉▒▒░░▒├─┴┴──┴┴─╮
+╌╌│▼▲▼▲▼▲▒│▒╱╱╱▒▒░░│
+▯╌│░▒▒▒▒◉░│░▒▒▒·▒▒·├─╮
+╌╌│▼▲▼▲░▒▼│▒░░▒▒▒░░│ ╰╮
+  ╰─┬──┬──┴───┬────╯  │
+   ╱│  ╵      ╵       ╰─╴
+  ╱
+'''
+color = '''
+   ooo  ooo
+   obo  obo     oo
+  ooooooooo oo  oo
+  obebbbbboooooooooo
+aaoaaaaaabobooobbbbo
+oaobbbbbebobbbbobboooo
+aaoaaaabbaobbbbbbbbo oo
+  oooooooooooooooooo  o
+   oo  o      o       ooo
+  o
+'''
+
+[frames.flinch]
+art = '''
+   ╭─╮  ╭─╴   ✦
+   │▒│  │▒╲     ╭╮
+  ╭┴─┴──┴─╮ ╭╮  ││
+  │░─▒▒░░▒├─┴┴──┴┴─╮
+╌╌│▼▒░░▒▒▒│▒╱╱╱▒▒░░│
+╌ │░▒▒▒▒─░│░▒▒▒·▒▒·├─╮
+╌╌│▼▒▼▼░▒▼│▒░░▒▒▒░░│ ╰╮
+  ╰─┬──┬──┴───┬────╯  │
+    │  ╵      ╵       ╰─╴
+    ╵
+'''
+color = '''
+   ooo  ooo   o
+   obo  obo     oo
+  ooooooooo oo  oo
+  obobbbbboooooooooo
+aaoabbbbbbobooobbbbo
+a obbbbbobobbbbobboooo
+aaoabaabbaobbbbbbbbo oo
+  oooooooooooooooooo  o
+    o  o      o       ooo
+    o
+'''
+
+# Dying: it goes slack, then flat, then is dust and whiskers.
+[frames.sag]
+art = '''
+  ╭┴─┴──┴─╮ ╭╮  ││
+  │░×▒▒░░▒├─┴┴──┴┴─╮
+╌╌│▼▒░░▒▒▒│▒╱╱╱▒▒░░│
+╌ │░▒▒▒▒×░│░▒▒▒·▒▒·├─╮
+╌╌│▼▒▼▼░▒▼│▒░░▒▒▒░░│ ╰╮
+  ╰─┬──┬──┴───┬────╯  │
+    │  ╵      ╵       ╰─╴
+'''
+color = '''
+  ooooooooo oo  oo
+  obobbbbboooooooooo
+aaoabbbbbbobooobbbbo
+a obbbbbobobbbbobboooo
+aaoabaabbaobbbbbbbbo oo
+  oooooooooooooooooo  o
+    o  o      o       ooo
+'''
+
+[frames.heap]
+art = '''
+  │░×▒▒░░▒├─┴┴──┴┴─╮
+╌╌│▼▒░░▒▒▒│▒╱╱╱▒▒░░│
+  ╰─┴──┴──┴───┴────╯
+'''
+color = '''
+  obobbbbboooooooooo
+aaoabbbbbbobooobbbbo
+  oooooooooooooooooo
+'''
+
+[frames.ash]
+art = '''
+╌╌ ░▒░░  ░▒░░ ░▒░
+  ·  ░   ·  ░  ·
+'''
+color = '''
+aa bbbb  bbbb bbb
+  o  b   o  b  o
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1110 }, { frame = "shade_a", ms = 870 }, { frame = "idle", ms = 1090 }, { frame = "shade_b", ms = 770 } ]
+
+[animations.windup]
+steps = [ { frame = "hunch", ms = 80, dx = 1 }, { frame = "hunch", ms = 60, dx = 2 } ]
+
+[animations.attack]
+steps = [
+  { frame = "bite", ms = 60, dx = -3 },
+  { frame = "bite", ms = 110, dx = -6, hit = true },
+  { frame = "idle", ms = 90, dx = -2 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 80, dx = 2 }, { frame = "flinch", ms = 80, dx = 1 }, { frame = "idle", ms = 50 } ]
+
+# Steal: a snatch with a card in its teeth.
+[animations.move_steal]
+steps = [
+  { frame = "snatch", ms = 70, dx = -3 },
+  { frame = "snatch", ms = 110, dx = -7, hit = true },
+  { frame = "idle", ms = 100, dx = -3 },
+]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 100, dx = 2 },
+  { frame = "sag", ms = 150, dx = 1 },
+  { frame = "heap", ms = 200 },
+  { frame = "ash", ms = 170 },
+]

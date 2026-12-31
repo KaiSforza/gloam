@@ -29,3 +29,226 @@ color = '''
     o  o  obbbbbbobbbo
           oooooooooooo o
 '''
+
+
+# Idle: a few shades shift and a mote twinkles; the outline never moves.
+[frames.shade_a]
+art = '''
+  ◦      ◦╭────────╮
+   ╲    ╱ │░▒░░▒▓▒░│
+   ╭────┬─┤▓░░▒◦░▓░│
+   │╲  ╱│ ╰────────╯  ·
+   │ ◉◉ │ ╭──────────╮
+   │▼▲▼▲├─┤▒▒░▓░▒░▒▒▓│
+   ╰┬──┬╯ │▒░░·▓░░▒▒░│
+    ╵  ╵  │░░▒░░▓·▒░░│
+          ╰──────────╯ ·
+'''
+color = '''
+  a      aoooooooooo
+   o    o obbbbbbbbo
+   oooooooobbbbabbbo
+   oo  oo oooooooooo  a
+   o ee o oooooooooooo
+   oaaaaooobbbbbbbbbbo
+   oooooo obbbobbbbbbo
+    o  o  obbbbbbobbbo
+          oooooooooooo o
+'''
+
+[frames.shade_b]
+art = '''
+  ·      ◦╭────────╮
+   ╲    ╱ │░▒░░▒▓░░│
+   ╭────┬─┤▓▒░▒◦░▓░│
+   │╲  ╱│ ╰────────╯  ◦
+   │ ◉◉ │ ╭──────────╮
+   │▼▲▼▲├─┤▒░░▓▒▒░░▒▓│
+   ╰┬──┬╯ │░░░·▓░░▒░░│
+    ╵  ╵  │▒░▒░░▓·▒░░│
+          ╰──────────╯ ·
+'''
+color = '''
+  a      aoooooooooo
+   o    o obbbbbbbbo
+   oooooooobbbbabbbo
+   oo  oo oooooooooo  a
+   o ee o oooooooooooo
+   oaaaaooobbbbbbbbbbo
+   oooooo obbbobbbbbbo
+    o  o  obbbbbbobbbo
+          oooooooooooo o
+'''
+
+# Folded: the wings drawn in for the beat.
+[frames.fold]
+art = '''
+  ◦      ◦╭────╮
+   ╲    ╱ │░▒░░│
+   ╭────┬─┤▓░▓░│
+   │╲  ╱│ ╰────╯  ◦
+   │ ◉◉ │ ╭──────╮
+   │▼▲▼▲├─┤▒░░░▒▓│
+   ╰┬──┬╯ │▒░░▒░░│
+    ╵  ╵  │░░·▒░░│
+          ╰──────╯ ·
+'''
+color = '''
+  a      aoooooo
+   o    o obbbbo
+   oooooooobbbbo
+   oo  oo oooooo  a
+   o ee o oooooooo
+   oaaaaooobbbbbbo
+   oooooo obbbbbbo
+    o  o  obbobbbo
+          oooooooo o
+'''
+
+# Swooping: the wings spread, the head down, the air streaming.
+[frames.swoop]
+art = '''
+  ╌      ╌╭────────╮
+╌╌ ╲    ╱ │░▒░░▒▓░░│
+   ╭────┬─┤▓░░▒◦░▓░│
+╌╌╌│╲  ╱│ ╰────────╯  ◦
+╌╌╌│ ◉◉ │ ╭──────────╮
+╌╌╌│▼▲▼▲├─┤▒░░▓░▒░░▒▓│
+   ╰┬──┬╯ │▒░░·▓░░▒░░│
+    ╵  ╵  │░░▒░░▓·▒░░│
+          ╰──────────╯ ·
+'''
+color = '''
+  a      aoooooooooo
+aa o    o obbbbbbbbo
+   oooooooobbbbabbbo
+aaaoo  oo oooooooooo  a
+aaao ee o oooooooooooo
+aaaoaaaaooobbbbbbbbbbo
+   oooooo obbbobbbbbbo
+    o  o  obbbbbbobbbo
+          oooooooooooo o
+'''
+
+# Shaking the wings: scales fall.
+[frames.dust]
+art = '''
+  ✦      ✦╭────────╮
+   ╲    ╱ │░ ░░ ▓░░│
+   ╭────┬─┤▓░ ▒ ░▓░│
+   │╲  ╱│ ╰────────╯  ◦
+   │ ◉◉ │ ╭──────────╮
+   │▼▲▼▲├─┤▒░ ▓░ ░░▒▓│
+   ╰┬──┬╯ │▒ ░·▓ ░▒░ │
+    ╵  ╵  │░░▒ ░▓·▒░░│
+  ·░ ▒·░  ╰──────────╯ ·
+'''
+color = '''
+  o      ooooooooooo
+   o    o ob bb bbbo
+   oooooooobb b bbbo
+   oo  oo oooooooooo  a
+   o ee o oooooooooooo
+   oaaaaooobb bb bbbbo
+   oooooo ob bob bbb o
+    o  o  obbb bbobbbo
+  ob bob  oooooooooooo o
+'''
+
+[frames.flinch]
+art = '''
+  ✦      ✦╭────────╮
+   ╲    ╱ │░▒░░▒▓░░│
+   ╭────┬─┤▓░░▒◦░▓░│
+   │╲  ╱│ ╰────────╯  ◦
+   │ ── │ ╭──────────╮
+   │▼▲▼▲├─┤▒░░▓░▒░░▒▓│
+   ╰┬──┬╯ │▒░░·▓░░▒░░│
+    ╵  ╵  │░░▒░░▓·▒░░│
+          ╰──────────╯ ·
+'''
+color = '''
+  o      ooooooooooo
+   o    o obbbbbbbbo
+   oooooooobbbbabbbo
+   oo  oo oooooooooo  a
+   o oo o oooooooooooo
+   oaaaaooobbbbbbbbbbo
+   oooooo obbbobbbbbbo
+    o  o  obbbbbbobbbo
+          oooooooooooo o
+'''
+
+# Dying: the wings droop, the eyes go out, the scales settle.
+[frames.sag]
+art = '''
+   ╭────╮ ╭──────────╮
+   │ ×× │ │▒░░▓░▒░░▒▓│
+   │▼▲▼▲├─┤▒░░▓░▒░░▒▓│
+   ╰┬──┬╯ │▒░░·▓░░▒░░│
+    ╵  ╵  ╰──────────╯
+'''
+color = '''
+   oooooo oooooooooooo
+   o oo o obbbbbbbbbbo
+   oaaaaooobbbbbbbbbbo
+   oooooo obbbobbbbbbo
+    o  o  oooooooooooo
+'''
+
+[frames.heap]
+art = '''
+   ╭────┬─┬──────────╮
+   │ ×× ├─┤▒░░▓░▒░░▒▓│
+   ╰┬──┬╯ ╰──────────╯
+'''
+color = '''
+   ooooooooooooooooooo
+   o oo ooobbbbbbbbbbo
+   oooooo oooooooooooo
+'''
+
+[frames.ash]
+art = '''
+  ·  ░▒░░  ·░▒░  ░▒░░  ·
+   ·    ░    ·  ░   ·
+'''
+color = '''
+  o  bbbb  obbb  bbbb  o
+   o    b    o  b   o
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1420 }, { frame = "shade_a", ms = 840 }, { frame = "idle", ms = 1080 }, { frame = "shade_b", ms = 740 } ]
+
+[animations.windup]
+steps = [ { frame = "fold", ms = 100, dx = 1 }, { frame = "fold", ms = 70, dx = 2 } ]
+
+[animations.attack]
+steps = [
+  { frame = "swoop", ms = 70, dx = -3 },
+  { frame = "swoop", ms = 110, dx = -6, hit = true },
+  { frame = "idle", ms = 100, dx = -2 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 90, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 50 } ]
+
+# Dust: it shakes the burning scales loose into your deck.
+[animations.other]
+steps = [
+  { frame = "fold", ms = 90 },
+  { frame = "dust", ms = 120, dy = -1 },
+  { frame = "fold", ms = 90 },
+  { frame = "dust", ms = 150, dy = -1 },
+  { frame = "idle", ms = 80 },
+]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 110, dx = 2 },
+  { frame = "sag", ms = 160, dx = 1 },
+  { frame = "heap", ms = 200 },
+  { frame = "ash", ms = 180 },
+]

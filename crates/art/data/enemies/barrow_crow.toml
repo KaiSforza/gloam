@@ -30,26 +30,50 @@ obbobeboooooooooo
    oooooooooooooo
 '''
 
-# Ruffling its feathers.
-[frames.ruffle]
+# Idle: a few shades shift and a mote twinkles; the outline never moves.
+[frames.shade_a]
 art = '''
          ·
    ╔═══╗
-◂▓▓║░◉░╚════════╗
-   ║▓▓▒▓▓╱╲╱╲▓▒▓║╲▓
-   ║░·▓▓▓▒╲╱╲╱▓▓║▓╲╲
-   ║▒▓▓░▒▓▓▓▒▓▓░║ ▓╲
+◂▓▓║░◉▒╚════════╗
+   ║▓▓▒▓▓╲╲╲╲▓▒▓║▓╲
+   ║▒·▓▓▓▒╲╲╲╲▓▓║╲▓╲
+   ║▒▓▓▒▒▓▓▓░▓▓░║ ╲▓
    ╚═══╦═══╦════╝  ╲╲
    ╔═══╩═══╩════╗
    ╚════════════╝
 '''
 color = '''
-         o
+         a
    ooooo
 obbobeboooooooooo
-   obbbbboooobbboob
-   obobbbboooobboboo
-   obbbbbbbbbbbbo bo
+   obbbbboooobbbobo
+   obobbbboooobboobo
+   obbbbbbbbbbbbo ob
+   oooooooooooooo  oo
+   oooooooooooooo
+   oooooooooooooo
+'''
+
+[frames.shade_b]
+art = '''
+         ·
+   ╔═══╗
+◂▓▓║░◉▒╚════════╗
+   ║▓▓▒▓▓╲╲╲╲▓▒▓║▓╲
+   ║▒·▓▓▓▒╲╲╲╲▓▓║╲▓╲
+   ║░▓▓░▒▓▓▓░▓▓░║ ╲▓
+   ╚═══╦═══╦════╝  ╲╲
+   ╔═══╩═══╩════╗
+   ╚════════════╝
+'''
+color = '''
+         a
+   ooooo
+obbobeboooooooooo
+   obbbbboooobbbobo
+   obobbbboooobboobo
+   obbbbbbbbbbbbo ob
    oooooooooooooo  oo
    oooooooooooooo
    oooooooooooooo
@@ -198,7 +222,7 @@ color = '''
 
 [animations.idle]
 loop = true
-steps = [ { frame = "idle", ms = 1300 }, { frame = "ruffle", ms = 500 } ]
+steps = [ { frame = "idle", ms = 1450 }, { frame = "shade_a", ms = 850 }, { frame = "idle", ms = 950 }, { frame = "shade_b", ms = 750 } ]
 
 [animations.windup]
 steps = [ { frame = "rear", ms = 120, dx = 1 }, { frame = "rear", ms = 70, dx = 2 } ]

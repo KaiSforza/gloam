@@ -27,3 +27,181 @@ color = '''
     ooooooooooooooooooooo
       o  o    o   o   o
 '''
+
+# Idle: a few shades shift and a mote twinkles; the outline never moves.
+[frames.shade_a]
+art = '''
+ ◌╲
+   ╲
+    ╭───────────┬───┬───╮
+    │╲░░▒▒╱▒░░▒▒│▒░▒│░▒▒│
+    │░◉░░◉▒░▒▒▒▒│░▒░│▒░▒│
+    │▼▲▼▲▼▲░░▒░░│░▒░│▒▒░│
+    ╰─┬──┬────┬─┴─┬─┴─┬─╯
+      ╵  ╵    ╵   ╵   ╵
+'''
+color = '''
+ oo
+   o
+    ooooooooooooooooooooo
+    oobbbbobbbbbobbbobbbo
+    obebbebbbbbbobbbobbbo
+    oaaaaaabbbbbobbbobbbo
+    ooooooooooooooooooooo
+      o  o    o   o   o
+'''
+
+[frames.shade_b]
+art = '''
+ ◌╲
+   ╲
+    ╭───────────┬───┬───╮
+    │╲▒░░▒╱▒░░▒▒│▒▒▒│░░▒│
+    │░◉░░◉▒░▒░▒░│░▒░│▒░▒│
+    │▼▲▼▲▼▲░▒▒░▒│░▒░│▒▒░│
+    ╰─┬──┬────┬─┴─┬─┴─┬─╯
+      ╵  ╵    ╵   ╵   ╵
+'''
+color = '''
+ oo
+   o
+    ooooooooooooooooooooo
+    oobbbbobbbbbobbbobbbo
+    obebbebbbbbbobbbobbbo
+    oaaaaaabbbbbobbbobbbo
+    ooooooooooooooooooooo
+      o  o    o   o   o
+'''
+
+# Gathering: the tail drawn up under the head.
+[frames.coil]
+art = '''
+ ◌╲
+   ╲
+    ╭───────────┬───╮
+    │╲▒░▒▒╱▒░░▒▒│░░▒│
+    │░◉░░◉▒░▒░▒▒│▒░▒│
+    │▼▲▼▲▼▲░░▒░▒│▒▒░│
+    ╰─┬──┬────┬─┴─┬─╯
+      ╵  ╵    ╵   ╵
+'''
+color = '''
+ oo
+   o
+    ooooooooooooooooo
+    oobbbbobbbbbobbbo
+    obebbebbbbbbobbbo
+    oaaaaaabbbbbobbbo
+    ooooooooooooooooo
+      o  o    o   o
+'''
+
+# Biting: the mouth gaping, the fore legs reaching.
+[frames.bite]
+art = '''
+ ◌╲
+   ╲
+    ╭───────────┬───┬───╮
+    │╲▒░▒▒╱▒░░▒▒│▒░▒│░░▒│
+    │░◉░░◉▒░▒░▒▒│░▒░│▒░▒│
+    │╲╱╲╱╲╱░░▒░▒│░▒░│▒▒░│
+    ╰─┬──┬────┬─┴─┬─┴─┬─╯
+    ╱  ╱      ╵   ╵   ╵
+'''
+color = '''
+ oo
+   o
+    ooooooooooooooooooooo
+    oobbbbobbbbbobbbobbbo
+    obebbebbbbbbobbbobbbo
+    ooooooobbbbbobbbobbbo
+    ooooooooooooooooooooo
+    o  o      o   o   o
+'''
+
+# Struck: eyes screwed shut, the feeler flung up.
+[frames.flinch]
+art = '''
+ ✦╲
+   ╲
+    ╭───────────┬───┬───╮
+    │╲▒░▒▒╱▒░░▒▒│▒░▒│░░▒│
+    │░─░░─▒░▒░▒▒│░▒░│▒░▒│
+    │▼▲▼▲▼▲░░▒░▒│░▒░│▒▒░│
+    ╰─┬──┬────┬─┴─┬─┴─┬─╯
+      ╵  ╵    ╵   ╵   ╵
+'''
+color = '''
+ oo
+   o
+    ooooooooooooooooooooo
+    oobbbbobbbbbobbbobbbo
+    obobbobbbbbbobbbobbbo
+    oaaaaaabbbbbobbbobbbo
+    ooooooooooooooooooooo
+      o  o    o   o   o
+'''
+
+# Dying: it goes slack, then flat, then is only a stain.
+[frames.sag]
+art = '''
+    ╭───────────┬───┬───╮
+    │╲▒░▒▒╱▒░░▒▒│▒░▒│░░▒│
+    │░×░░×▒░▒░▒▒│░▒░│▒░▒│
+    ╰─┬──┬────┬─┴─┬─┴─┬─╯
+       ╵ ╵     ╵    ╵
+'''
+color = '''
+    ooooooooooooooooooooo
+    oobbbbobbbbbobbbobbbo
+    obobbobbbbbbobbbobbbo
+    ooooooooooooooooooooo
+       o o     o    o
+'''
+
+[frames.heap]
+art = '''
+    ╭───────────┬───┬───╮
+    │░×░░×▒░▒░▒▒│░▒░│▒░▒│
+    ╰─┴──┴────┴─┴─┴─┴─┴─╯
+'''
+color = '''
+    ooooooooooooooooooooo
+    obobbobbbbbbobbbobbbo
+    ooooooooooooooooooooo
+'''
+
+[frames.stain]
+art = '''
+   ░▒░░▒▒░▒░░▒░░▒▒░▒░
+    ·  ░    ·   ░   ·
+'''
+color = '''
+   bbbbbbbbbbbbbbbbbb
+    o  b    o   b   o
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1230 }, { frame = "shade_a", ms = 810 }, { frame = "idle", ms = 1070 }, { frame = "shade_b", ms = 710 } ]
+
+[animations.windup]
+steps = [ { frame = "coil", ms = 120, dx = 1 }, { frame = "coil", ms = 80, dx = 2 } ]
+
+[animations.attack]
+steps = [
+  { frame = "bite", ms = 80, dx = -3 },
+  { frame = "bite", ms = 120, dx = -6, hit = true },
+  { frame = "idle", ms = 100, dx = -2 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 90, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 60 } ]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 110, dx = 2 },
+  { frame = "sag", ms = 160, dx = 1 },
+  { frame = "heap", ms = 200 },
+  { frame = "stain", ms = 160 },
+]
