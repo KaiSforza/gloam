@@ -1,7 +1,9 @@
 //! Gloam in a browser: the terminal game drawn by Ratzilla instead of a terminal.
 //!
-//! Saves are not kept yet (they need a store that is not SQLite), so a game lasts as long as
-//! the page does.
+//! Saves (the run in progress, the run history) are kept in the browser's `localStorage`:
+//! see [`storage`].
+
+mod storage;
 
 use gloam_core::seed::Seed;
 use gloam_tui::anim::AnimSpeed;
@@ -157,21 +159,27 @@ where
     // The app starts with animation off (which is what tests want); the terminal's own main
     // turns it on, and so must this.
     game.set_anim_speed(AnimSpeed::Normal);
+    let saves = Rc::new(RefCell::new(storage::Saves::new(&mut game)));
     let app = Rc::new(RefCell::new(game));
+    leave_hooks(&app, &saves);
     let mut terminal = Terminal::new(backend)?;
     terminal.on_key_event({
-        let app = app.clone();
+        let (app, saves) = (app.clone(), saves.clone());
         move |event| {
             if let Some(event) = key(event) {
-                app.borrow_mut().handle_event(&event);
+                let mut app = app.borrow_mut();
+                app.handle_event(&event);
+                saves.borrow_mut().flush(&mut app);
             }
         }
     })?;
     terminal.on_mouse_event({
-        let app = app.clone();
+        let (app, saves) = (app.clone(), saves.clone());
         move |event| {
             if let Some(event) = mouse(event) {
-                app.borrow_mut().handle_event(&event);
+                let mut app = app.borrow_mut();
+                app.handle_event(&event);
+                saves.borrow_mut().flush(&mut app);
             }
         }
     })?;
@@ -181,10 +189,51 @@ where
         let dt = (now - last.replace(now)).max(0.0) as u64;
         let mut app = app.borrow_mut();
         app.tick(dt);
+        saves.borrow_mut().flush(&mut app);
         view::draw(&mut app, frame);
         use_covered_glyphs(frame.buffer_mut());
     });
     Ok(())
+}
+
+/// Save when the page goes out of sight or away: a phone can kill a tab in the background
+/// without another word, so the last chance is when it is hidden.
+fn leave_hooks(app: &Rc<RefCell<App>>, saves: &Rc<RefCell<storage::Saves>>) {
+    use wasm_bindgen::JsCast;
+    use wasm_bindgen::closure::Closure;
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let leave = {
+        let (app, saves) = (app.clone(), saves.clone());
+        move || {
+            if let (Ok(mut app), Ok(mut saves)) = (app.try_borrow_mut(), saves.try_borrow_mut()) {
+                saves.leave(&mut app);
+            }
+        }
+    };
+    let hidden = {
+        let leave = leave.clone();
+        Closure::<dyn FnMut()>::new(move || {
+            let hidden = web_sys::window()
+                .and_then(|w| w.document())
+                .is_some_and(|d| d.visibility_state() == web_sys::VisibilityState::Hidden);
+            if hidden {
+                leave();
+            }
+        })
+    };
+    let gone = Closure::<dyn FnMut()>::new(leave);
+    if let Some(document) = window.document() {
+        let _ = document
+            .add_event_listener_with_callback("visibilitychange", hidden.as_ref().unchecked_ref());
+    }
+    for name in ["pagehide", "beforeunload"] {
+        let _ = window.add_event_listener_with_callback(name, gone.as_ref().unchecked_ref());
+    }
+    // They live as long as the page.
+    hidden.forget();
+    gone.forget();
 }
 
 /// The edge of a solid button, as the terminal draws it, is made of glyphs from Unicode's

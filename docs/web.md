@@ -14,9 +14,23 @@ nix run .#gloam-web          # or serve it at http://localhost:8000
 `index.html` has the wasm and its glue inside it, so it also runs when opened straight from the
 disk (`file://`), where a browser will not load a module or fetch a file.
 
-Nothing is saved yet: a game lasts as long as the page does. The terminal's saves are SQLite,
-which does not build for a browser; the browser needs a store of its own (IndexedDB or
-`localStorage`) behind the same interface.
+## Saves
+
+The run in progress (so the menu offers Continue) and the run history live in the browser's
+`localStorage`, under `gloam.run` and `gloam.history` (JSON; the history keeps the newest 200
+runs, and the best scores are worked out from it). They are written after every input and
+when the page is hidden or closed, since a phone can kill a tab in the background.
+
+They belong to one browser and one origin: `file://` pages and `http://localhost:8000` are
+separate origins with separate saves, and clearing the site's data clears them. Without
+`localStorage` (blocked by the browser) the game still runs, but keeps nothing. A save from
+another save version, or damaged text, is ignored. `scripts/webpersist.py` checks it in a
+browser: it plays into a run, reloads (Continue must be offered), plays until the run ends,
+reloads again and opens the run history. Serve the build first (`nix run .#gloam-web -- 8199`),
+then run it with a Python that has Playwright and a Playwright browser, such as
+`nixpkgs#python3Packages.playwright` and `nixpkgs#playwright-driver.browsers`
+(`PLAYWRIGHT_BROWSERS_PATH` set to the latter):
+`python3 scripts/webpersist.py http://localhost:8199/ /tmp/persist`.
 
 A page cannot close itself, so the browser build has no Quit: `App::set_can_quit(false)` takes
 it off the title, the options and the leave dialog (which then offers only Menu or No).
@@ -56,7 +70,7 @@ keys and takes screenshots.
 | Draws with             | ratatui and crossterm    | ratatui and Ratzilla                  |
 | Keys and clicks        | crossterm's event types  | the same names, in `tui/src/input.rs` |
 | Entry point            | `crates/tui/src/main.rs` | `crates/web/src/main.rs`              |
-| Saves                  | SQLite (`gloam-store`)   | none yet                              |
+| Saves                  | SQLite (`gloam-store`)   | `localStorage` (`web/src/storage.rs`) |
 | Cargo feature of `tui` | `native` (the default)   | off                                   |
 
 The `native` feature of `tui` is what brings in crossterm and the store, neither of which

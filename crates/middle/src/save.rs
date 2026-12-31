@@ -29,7 +29,7 @@ impl SavedRun {
 }
 
 /// A finished run as read back from the database, for the run history.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RunSummary {
     pub id: i64,
     /// Seconds since the Unix epoch.

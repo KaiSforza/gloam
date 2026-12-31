@@ -9,6 +9,7 @@ pub mod entry;
 pub mod event;
 pub mod float;
 pub mod history;
+pub mod json_storage;
 pub mod library;
 pub mod options;
 pub mod play_text;

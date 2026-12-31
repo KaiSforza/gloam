@@ -635,7 +635,9 @@ dependencies = [
  "gloam",
  "gloam-core",
  "gloam-middle",
+ "js-sys",
  "ratzilla",
+ "wasm-bindgen",
  "web-sys",
 ]
 
