@@ -13,368 +13,397 @@ use gloam_core::run::{REST_HEAL_PERCENT, Room, RunMode};
 
 impl Session {
     pub fn entries(&self) -> Vec<Entry> {
-        let run = &self.run;
         if self.picking.is_some() {
-            let kind = self.pick_kind();
-            let mut v: Vec<Entry> = run
-                .deck
-                .iter()
-                .enumerate()
-                .map(|(i, card)| {
-                    let def = card.def();
-                    let title = format!("{}  [{}]", def.display_name(), def.cost);
-                    let color = if def.upgraded {
-                        Tone::Good
-                    } else {
-                        kind_tone(def.kind)
-                    };
-                    if kind == Some(PickKind::Upgrade) {
-                        // Show what the upgrade does: before, then after.
-                        if !card.upgradable() {
-                            let why = if card.upgraded {
-                                "Already upgraded."
-                            } else {
-                                "Can't be improved."
-                            };
-                            return Entry::new(Command::Pick(i), title, why).enabled(false);
-                        }
-                        let up = card.id.upgraded_def();
-                        let detail = format!(
-                            "{}  →  {}  [{}]",
-                            def.description(),
-                            up.description(),
-                            up.cost
-                        );
-                        return Entry::new(Command::Pick(i), title, detail).color(color);
-                    }
-                    if matches!(kind, Some(PickKind::Remove | PickKind::Transform))
-                        && !card.removable()
-                    {
-                        return Entry::new(
-                            Command::Pick(i),
-                            title,
-                            "Eternal: it can't leave your deck.",
-                        )
-                        .enabled(false);
-                    }
-                    if self.picking == Some(Pick::Innate) && !card.can_be_made_innate() {
-                        return Entry::new(
-                            Command::Pick(i),
-                            title,
-                            "Already Innate, or only junk.",
-                        )
-                        .enabled(false);
-                    }
-                    Entry::new(Command::Pick(i), title, def.description()).color(color)
-                })
-                .map(|e| e.icon(IconKind::Deck))
-                .collect();
-            // A card picked for removal waits for Confirm.
-            if let (Some(i), Some(prompt)) = (self.removal_selected(), self.removal_prompt()) {
-                v.push(Entry::new(Command::Pick(i), "Confirm", prompt).color(Tone::Good));
-            }
-            // The Locket's pick can't be put off: no Back.
-            if self.picking != Some(Pick::Innate) {
-                v.push(Entry::new(
-                    Command::BackFromPick,
-                    "Back",
-                    "Choose something else.",
-                ));
-            }
-            return v;
+            return self.pick_entries();
         }
         match self.screen() {
-            Screen::Ancient => run
-                .offers
-                .iter()
-                .enumerate()
-                .map(|(i, b)| {
-                    let (tag, color) = match b.tier() {
-                        Tier::Gift => ("Gift", Tone::Good),
-                        Tier::Bargain => ("Bargain", Tone::Gold),
-                    };
-                    Entry::new(
-                        Command::Boon(i),
-                        format!("[{tag}] {}", b.name()),
-                        b.description(run),
-                    )
-                    .preview(Preview::of_gain(b.gain))
-                    .color(color)
-                })
-                .collect(),
+            Screen::Ancient => self.ancient_entries(),
             Screen::Rewards => self.reward_entries(self.cards_open()),
             Screen::QuickPool => self.pool_entries(),
             Screen::QuickShop => self.quick_shop_entries(),
-            Screen::Rest => {
-                let heal = (run.max_hp * REST_HEAL_PERCENT / 100)
-                    .max(1)
-                    .min(run.max_hp - run.hp);
-                let cursed = !run.can_rest_heal();
-                vec![
-                    Entry::new(
-                        Command::RestHeal,
-                        "Rest",
-                        if cursed {
-                            "The Chalice of Rot forbids healing.".to_string()
-                        } else {
-                            format!("Heal {heal} HP ({} / {}).", run.hp, run.max_hp)
-                        },
-                    )
-                    .icon(IconKind::Heal)
-                    .color(Tone::Good)
-                    .enabled(!cursed),
-                    Entry::new(
-                        Command::RestUpgrade,
-                        "Upgrade a card",
-                        if run.has_upgradable_card() {
-                            "Improve a card in your deck for the rest of the run."
-                        } else {
-                            "Every card in your deck is already upgraded."
-                        },
-                    )
-                    .icon(IconKind::Upgrade)
-                    .color(Tone::Keyword)
-                    .enabled(run.has_upgradable_card()),
-                    Entry::new(Command::Leave, "Leave", "Move on without doing anything."),
-                ]
-            }
-            Screen::Event => {
-                let mut v = Vec::new();
-                if run.event().is_some_and(|e| e.result.is_some()) {
-                    if run.rewards.is_some() {
-                        v.push(
-                            Entry::new(
-                                Command::ReviewRewards,
-                                "Choose a card",
-                                "Anything left behind is lost when you move on.",
-                            )
-                            .color(Tone::Gold),
-                        );
-                    }
-                    v.push(Entry::new(Command::Leave, "Continue", "Back to the map."));
-                } else {
-                    for (i, (o, ok)) in run.event_options().into_iter().enumerate() {
-                        let mut entry =
-                            Entry::new(Command::EventOption(i), o.label, o.description(run))
-                                .previews(
-                                    o.gains.iter().map(|g| Preview::of_event_gain(*g)).collect(),
-                                );
-                        if !o.is_leaving() {
-                            entry = entry.color(Tone::Select);
-                        }
-                        v.push(entry.enabled(ok));
-                    }
-                }
-                v
-            }
-            Screen::Shop => {
-                let mut v = Vec::new();
-                if let Some(Room::Shop(shop)) = &run.room {
-                    for (i, it) in shop.cards.iter().enumerate() {
-                        let def = it.item.def();
-                        let title = if it.sold {
-                            format!("SOLD  {}", def.display_name())
-                        } else {
-                            format!("{}  [{}]", def.display_name(), def.cost)
-                        };
-                        v.push(
-                            Entry::new(Command::BuyCard(i), title, def.description())
-                                .preview(Some(Preview::Card(it.item)))
-                                .color(kind_tone(def.kind))
-                                .price(it.price)
-                                .enabled(!it.sold && run.gold >= it.price),
-                        );
-                    }
-                    for (i, it) in shop.relics.iter().enumerate() {
-                        let title = if it.sold {
-                            format!("SOLD  {}", it.item.name())
-                        } else {
-                            it.item.name().to_string()
-                        };
-                        let entry = Entry::new(Command::BuyRelic(i), title, it.item.description());
-                        v.push(
-                            (if it.sold {
-                                entry
-                            } else {
-                                entry.icon(IconKind::Star)
-                            })
-                            .preview(Some(Preview::Relic(it.item)))
-                            .color(Tone::Accent)
-                            .price(it.price)
-                            .enabled(!it.sold && run.gold >= it.price),
-                        );
-                    }
-                    for (i, it) in shop.incense.iter().enumerate() {
-                        let title = if it.sold {
-                            format!("SOLD  {}", it.item.name())
-                        } else {
-                            it.item.name().to_string()
-                        };
-                        let entry =
-                            Entry::new(Command::BuyIncense(i), title, it.item.description());
-                        v.push(
-                            (if it.sold {
-                                entry
-                            } else {
-                                entry.icon(IconKind::Incense(it.item))
-                            })
-                            .color(Tone::Accent)
-                            .price(it.price)
-                            .enabled(!it.sold && run.gold >= it.price),
-                        );
-                    }
-                    for (i, it) in shop.gray.iter().enumerate() {
-                        let def = it.item.def();
-                        let title = if it.sold {
-                            format!("SOLD  {}", def.display_name())
-                        } else {
-                            format!("{}  [{}]", def.display_name(), def.cost)
-                        };
-                        v.push(
-                            Entry::new(Command::BuyGray(i), title, def.description())
-                                .preview(Some(Preview::Card(it.item)))
-                                .color(kind_tone(def.kind))
-                                .price(it.price)
-                                .enabled(!it.sold && run.gold >= it.price),
-                        );
-                    }
-                    v.push(
-                        Entry::new(
-                            Command::ShopRemoval,
-                            "Remove a card",
-                            "Pay to remove a card from your deck.",
-                        )
-                        .icon(IconKind::Remove)
-                        .price(shop.removal_price)
-                        .enabled(!shop.removal_used && run.gold >= shop.removal_price),
-                    );
-                }
-                v.push(Entry::new(
-                    Command::Register,
-                    "Register",
-                    "Gold spent at shops this run.",
-                ));
-                v.push(Entry::new(Command::Leave, "Leave", "Leave the shop."));
-                v
-            }
-            Screen::ActComplete => {
-                let mut v = Vec::new();
-                if run.rewards.is_some() {
-                    v.push(
-                        Entry::new(
-                            Command::ReviewRewards,
-                            "Collect your rewards",
-                            "Anything left behind is lost when you move on.",
-                        )
-                        .color(Tone::Gold),
-                    );
-                }
-                v.push(Entry::new(
-                    Command::NextAct,
-                    "Onward",
-                    "Descend to the next act.",
-                ));
-                v
-            }
-            Screen::Victory => {
-                let mut v = Vec::new();
-                if run.rewards.is_some() {
-                    v.push(
-                        Entry::new(
-                            Command::ReviewRewards,
-                            "Collect your rewards",
-                            "Take what the last boss left behind before you finish.",
-                        )
-                        .color(Tone::Gold),
-                    );
-                }
-                v.push(
-                    Entry::new(
-                        Command::FinishRun,
-                        "Finish the run",
-                        "Keep this score and return to the main menu.",
-                    )
-                    .color(Tone::Good),
-                );
-                v
-            }
-            Screen::GameOver => vec![Entry::new(
-                Command::BackToMenu,
-                "Main menu",
-                "Start another run, or browse the library.",
-            )]
-            .into_iter()
-            .chain(
-                self.can_quit
-                    .then(|| Entry::new(Command::Quit, "Quit", "Leave the game.")),
-            )
-            .collect(),
-            Screen::Title => {
-                let mut v = Vec::new();
-                if let Some(saved) = &self.resume {
-                    let r = &saved.run;
-                    v.push(
-                        Entry::new(
-                            Command::Continue,
-                            "Continue run",
-                            format!(
-                                "Act {}, {}/{} HP, {}{} played. Seed {}.",
-                                r.act,
-                                r.hp,
-                                r.max_hp,
-                                // Gold is not used in Quick Play.
-                                if r.mode == RunMode::Quick {
-                                    String::new()
-                                } else {
-                                    format!("{} gold, ", r.gold)
-                                },
-                                gloam_core::score::format_time(saved.run_ms / 1000),
-                                r.seed
-                            ),
-                        )
-                        .color(Tone::Good),
-                    );
-                }
-                let (start, start_detail) = if self.resume.is_some() {
-                    ("Start new run", "Asks first: it replaces the saved run.")
-                } else {
-                    ("Start run", "Choose who to play, then begin.")
-                };
-                v.push(Entry::new(Command::StartRun, start, start_detail).color(Tone::Good));
-                v.push(
-                    Entry::new(
-                        Command::QuickPlay,
-                        "Quick Play",
-                        "A short run: pick your cards, then three short acts with a free shop each.",
-                    )
-                    .color(Tone::Good),
-                );
-                v.extend([
-                    Entry::new(
-                        Command::OpenLibrary,
-                        "Library",
-                        "Every card, relic and enemy in the game.",
-                    ),
-                    Entry::new(
-                        Command::OpenHistory,
-                        "Run history",
-                        "Every finished run: scroll through them, sort and filter.",
-                    ),
-                    Entry::new(
-                        Command::OpenSettings,
-                        "Settings",
-                        "How much things move, and how long explanations take to appear.",
-                    ),
-                ]);
-                if self.can_quit {
-                    v.push(Entry::new(Command::Quit, "Quit", "Leave the game."));
-                }
-                v
-            }
+            Screen::Rest => self.rest_entries(),
+            Screen::Event => self.event_entries(),
+            Screen::Shop => self.shop_entries(),
+            Screen::ActComplete => self.act_complete_entries(),
+            Screen::Victory => self.victory_entries(),
+            Screen::GameOver => self.game_over_entries(),
+            Screen::Title => self.title_entries(),
             Screen::NewRun | Screen::Library | Screen::History | Screen::Combat | Screen::Map => {
                 Vec::new()
             }
         }
+    }
+
+    /// The deck picker: the deck's cards, then Confirm and Back.
+    fn pick_entries(&self) -> Vec<Entry> {
+        let run = &self.run;
+        let kind = self.pick_kind();
+        let mut v: Vec<Entry> = run
+            .deck
+            .iter()
+            .enumerate()
+            .map(|(i, card)| {
+                let def = card.def();
+                let title = format!("{}  [{}]", def.display_name(), def.cost);
+                let color = if def.upgraded {
+                    Tone::Good
+                } else {
+                    kind_tone(def.kind)
+                };
+                if kind == Some(PickKind::Upgrade) {
+                    // Show what the upgrade does: before, then after.
+                    if !card.upgradable() {
+                        let why = if card.upgraded {
+                            "Already upgraded."
+                        } else {
+                            "Can't be improved."
+                        };
+                        return Entry::new(Command::Pick(i), title, why).enabled(false);
+                    }
+                    let up = card.id.upgraded_def();
+                    let detail = format!(
+                        "{}  →  {}  [{}]",
+                        def.description(),
+                        up.description(),
+                        up.cost
+                    );
+                    return Entry::new(Command::Pick(i), title, detail).color(color);
+                }
+                if matches!(kind, Some(PickKind::Remove | PickKind::Transform)) && !card.removable()
+                {
+                    return Entry::new(
+                        Command::Pick(i),
+                        title,
+                        "Eternal: it can't leave your deck.",
+                    )
+                    .enabled(false);
+                }
+                if self.picking == Some(Pick::Innate) && !card.can_be_made_innate() {
+                    return Entry::new(Command::Pick(i), title, "Already Innate, or only junk.")
+                        .enabled(false);
+                }
+                Entry::new(Command::Pick(i), title, def.description()).color(color)
+            })
+            .map(|e| e.icon(IconKind::Deck))
+            .collect();
+        // A card picked for removal waits for Confirm.
+        if let (Some(i), Some(prompt)) = (self.removal_selected(), self.removal_prompt()) {
+            v.push(Entry::new(Command::Pick(i), "Confirm", prompt).color(Tone::Good));
+        }
+        // The Locket's pick can't be put off: no Back.
+        if self.picking != Some(Pick::Innate) {
+            v.push(Entry::new(
+                Command::BackFromPick,
+                "Back",
+                "Choose something else.",
+            ));
+        }
+        v
+    }
+
+    /// The Ancient's offers.
+    fn ancient_entries(&self) -> Vec<Entry> {
+        let run = &self.run;
+        run.offers
+            .iter()
+            .enumerate()
+            .map(|(i, b)| {
+                let (tag, color) = match b.tier() {
+                    Tier::Gift => ("Gift", Tone::Good),
+                    Tier::Bargain => ("Bargain", Tone::Gold),
+                };
+                Entry::new(
+                    Command::Boon(i),
+                    format!("[{tag}] {}", b.name()),
+                    b.description(run),
+                )
+                .preview(Preview::of_gain(b.gain))
+                .color(color)
+            })
+            .collect()
+    }
+
+    /// Rest site: heal, upgrade or leave.
+    fn rest_entries(&self) -> Vec<Entry> {
+        let run = &self.run;
+        let heal = (run.max_hp * REST_HEAL_PERCENT / 100)
+            .max(1)
+            .min(run.max_hp - run.hp);
+        let cursed = !run.can_rest_heal();
+        vec![
+            Entry::new(
+                Command::RestHeal,
+                "Rest",
+                if cursed {
+                    "The Chalice of Rot forbids healing.".to_string()
+                } else {
+                    format!("Heal {heal} HP ({} / {}).", run.hp, run.max_hp)
+                },
+            )
+            .icon(IconKind::Heal)
+            .color(Tone::Good)
+            .enabled(!cursed),
+            Entry::new(
+                Command::RestUpgrade,
+                "Upgrade a card",
+                if run.has_upgradable_card() {
+                    "Improve a card in your deck for the rest of the run."
+                } else {
+                    "Every card in your deck is already upgraded."
+                },
+            )
+            .icon(IconKind::Upgrade)
+            .color(Tone::Keyword)
+            .enabled(run.has_upgradable_card()),
+            Entry::new(Command::Leave, "Leave", "Move on without doing anything."),
+        ]
+    }
+
+    /// An event: its options, or what follows the result.
+    fn event_entries(&self) -> Vec<Entry> {
+        let run = &self.run;
+        let mut v = Vec::new();
+        if run.event().is_some_and(|e| e.result.is_some()) {
+            if run.rewards.is_some() {
+                v.push(
+                    Entry::new(
+                        Command::ReviewRewards,
+                        "Choose a card",
+                        "Anything left behind is lost when you move on.",
+                    )
+                    .color(Tone::Gold),
+                );
+            }
+            v.push(Entry::new(Command::Leave, "Continue", "Back to the map."));
+        } else {
+            for (i, (o, ok)) in run.event_options().into_iter().enumerate() {
+                let mut entry = Entry::new(Command::EventOption(i), o.label, o.description(run))
+                    .previews(o.gains.iter().map(|g| Preview::of_event_gain(*g)).collect());
+                if !o.is_leaving() {
+                    entry = entry.color(Tone::Select);
+                }
+                v.push(entry.enabled(ok));
+            }
+        }
+        v
+    }
+
+    /// The shop's wares, then Register and Leave.
+    fn shop_entries(&self) -> Vec<Entry> {
+        let run = &self.run;
+        let mut v = Vec::new();
+        if let Some(Room::Shop(shop)) = &run.room {
+            for (i, it) in shop.cards.iter().enumerate() {
+                let def = it.item.def();
+                let title = if it.sold {
+                    format!("SOLD  {}", def.display_name())
+                } else {
+                    format!("{}  [{}]", def.display_name(), def.cost)
+                };
+                v.push(
+                    Entry::new(Command::BuyCard(i), title, def.description())
+                        .preview(Some(Preview::Card(it.item)))
+                        .color(kind_tone(def.kind))
+                        .price(it.price)
+                        .enabled(!it.sold && run.gold >= it.price),
+                );
+            }
+            for (i, it) in shop.relics.iter().enumerate() {
+                let title = if it.sold {
+                    format!("SOLD  {}", it.item.name())
+                } else {
+                    it.item.name().to_string()
+                };
+                let entry = Entry::new(Command::BuyRelic(i), title, it.item.description());
+                v.push(
+                    (if it.sold {
+                        entry
+                    } else {
+                        entry.icon(IconKind::Star)
+                    })
+                    .preview(Some(Preview::Relic(it.item)))
+                    .color(Tone::Accent)
+                    .price(it.price)
+                    .enabled(!it.sold && run.gold >= it.price),
+                );
+            }
+            for (i, it) in shop.incense.iter().enumerate() {
+                let title = if it.sold {
+                    format!("SOLD  {}", it.item.name())
+                } else {
+                    it.item.name().to_string()
+                };
+                let entry = Entry::new(Command::BuyIncense(i), title, it.item.description());
+                v.push(
+                    (if it.sold {
+                        entry
+                    } else {
+                        entry.icon(IconKind::Incense(it.item))
+                    })
+                    .color(Tone::Accent)
+                    .price(it.price)
+                    .enabled(!it.sold && run.gold >= it.price),
+                );
+            }
+            for (i, it) in shop.gray.iter().enumerate() {
+                let def = it.item.def();
+                let title = if it.sold {
+                    format!("SOLD  {}", def.display_name())
+                } else {
+                    format!("{}  [{}]", def.display_name(), def.cost)
+                };
+                v.push(
+                    Entry::new(Command::BuyGray(i), title, def.description())
+                        .preview(Some(Preview::Card(it.item)))
+                        .color(kind_tone(def.kind))
+                        .price(it.price)
+                        .enabled(!it.sold && run.gold >= it.price),
+                );
+            }
+            v.push(
+                Entry::new(
+                    Command::ShopRemoval,
+                    "Remove a card",
+                    "Pay to remove a card from your deck.",
+                )
+                .icon(IconKind::Remove)
+                .price(shop.removal_price)
+                .enabled(!shop.removal_used && run.gold >= shop.removal_price),
+            );
+        }
+        v.push(Entry::new(
+            Command::Register,
+            "Register",
+            "Gold spent at shops this run.",
+        ));
+        v.push(Entry::new(Command::Leave, "Leave", "Leave the shop."));
+        v
+    }
+
+    /// End of an act.
+    fn act_complete_entries(&self) -> Vec<Entry> {
+        let run = &self.run;
+        let mut v = Vec::new();
+        if run.rewards.is_some() {
+            v.push(
+                Entry::new(
+                    Command::ReviewRewards,
+                    "Collect your rewards",
+                    "Anything left behind is lost when you move on.",
+                )
+                .color(Tone::Gold),
+            );
+        }
+        v.push(Entry::new(
+            Command::NextAct,
+            "Onward",
+            "Descend to the next act.",
+        ));
+        v
+    }
+
+    /// The run is won.
+    fn victory_entries(&self) -> Vec<Entry> {
+        let run = &self.run;
+        let mut v = Vec::new();
+        if run.rewards.is_some() {
+            v.push(
+                Entry::new(
+                    Command::ReviewRewards,
+                    "Collect your rewards",
+                    "Take what the last boss left behind before you finish.",
+                )
+                .color(Tone::Gold),
+            );
+        }
+        v.push(
+            Entry::new(
+                Command::FinishRun,
+                "Finish the run",
+                "Keep this score and return to the main menu.",
+            )
+            .color(Tone::Good),
+        );
+        v
+    }
+
+    /// The run is lost.
+    fn game_over_entries(&self) -> Vec<Entry> {
+        vec![Entry::new(
+            Command::BackToMenu,
+            "Main menu",
+            "Start another run, or browse the library.",
+        )]
+        .into_iter()
+        .chain(
+            self.can_quit
+                .then(|| Entry::new(Command::Quit, "Quit", "Leave the game.")),
+        )
+        .collect()
+    }
+
+    /// The title screen.
+    fn title_entries(&self) -> Vec<Entry> {
+        let mut v = Vec::new();
+        if let Some(saved) = &self.resume {
+            let r = &saved.run;
+            v.push(
+                Entry::new(
+                    Command::Continue,
+                    "Continue run",
+                    format!(
+                        "Act {}, {}/{} HP, {}{} played. Seed {}.",
+                        r.act,
+                        r.hp,
+                        r.max_hp,
+                        // Gold is not used in Quick Play.
+                        if r.mode == RunMode::Quick {
+                            String::new()
+                        } else {
+                            format!("{} gold, ", r.gold)
+                        },
+                        gloam_core::score::format_time(saved.run_ms / 1000),
+                        r.seed
+                    ),
+                )
+                .color(Tone::Good),
+            );
+        }
+        let (start, start_detail) = if self.resume.is_some() {
+            ("Start new run", "Asks first: it replaces the saved run.")
+        } else {
+            ("Start run", "Choose who to play, then begin.")
+        };
+        v.push(Entry::new(Command::StartRun, start, start_detail).color(Tone::Good));
+        v.push(
+            Entry::new(
+                Command::QuickPlay,
+                "Quick Play",
+                "A short run: pick your cards, then three short acts with a free shop each.",
+            )
+            .color(Tone::Good),
+        );
+        v.extend([
+            Entry::new(
+                Command::OpenLibrary,
+                "Library",
+                "Every card, relic and enemy in the game.",
+            ),
+            Entry::new(
+                Command::OpenHistory,
+                "Run history",
+                "Every finished run: scroll through them, sort and filter.",
+            ),
+            Entry::new(
+                Command::OpenSettings,
+                "Settings",
+                "How much things move, and how long explanations take to appear.",
+            ),
+        ]);
+        if self.can_quit {
+            v.push(Entry::new(Command::Quit, "Quit", "Leave the game."));
+        }
+        v
     }
 
     /// Quick Play's card pool: every card (selected ones marked), then Confirm.
