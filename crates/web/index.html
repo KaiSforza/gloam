@@ -51,6 +51,9 @@
         if (grid && document.activeElement !== grid) grid.focus();
       }, 250);
 
+      // A right click is the game's "cancel" (as in the terminal), not the browser's menu.
+      addEventListener("contextmenu", (e) => e.preventDefault());
+
       // Fullscreen needs a touch to ask for it. (iPhone Safari has none; there, install the
       // page to the home screen.) Only on a touch screen, and only once.
       addEventListener(
