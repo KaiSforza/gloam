@@ -7,6 +7,8 @@ empty. Each one is gone for the rest of the run once it is used.
 
 - **Burned**: the incense works on everything it reaches (you, all enemies, your side,
   everyone). Only in a fight, on your turn.
+- **Life Incense** can also be burned outside a fight (map, shop, rest, event, rewards): click
+  it or press its F-key. It is refused at full HP, so it is not wasted.
 - **Thrown**: aimed at one enemy, or at your ally Mush. Same timing.
 - **Discarded**: thrown away unused. Any time but the enemies' turn: in a fight, on the
   map, in a shop, over the rewards.

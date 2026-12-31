@@ -72,6 +72,11 @@ pub enum GameEvent {
     PreviewShown(usize),
     /// Going back put the preview away; the card was at this place of the deck.
     PreviewCleared(usize),
+    /// An incense was burned outside a fight and healed this much HP.
+    IncenseBurned {
+        id: gloam_core::incense::IncenseId,
+        healed: i32,
+    },
     /// What the fight's rules said while a combat command was done (also still queued in
     /// the fight for the animator).
     Combat(gloam_core::event::Event),

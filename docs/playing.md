@@ -241,6 +241,9 @@ the same dialog with only Menu and No.
   DISCARD window appears above the enemies and your hand gets red frames, so a click
   there can't be mistaken for playing a card. While aiming, a yellow AIMING window shows,
   the hand lowers and the cards you are not aiming are dimmed.
+- **Incense outside a fight.** The incense in the top bar can be clicked (or F1-F3) on any
+  screen of a run: Life Incense can be burned there to heal, the others are dimmed and can
+  only be discarded.
 - **Pick screens.** Some [gray cards][cards] stop the fight until you choose: Etching
   Needle (click or Enter on a card in your hand; a PICK banner shows), Second Breath
   (pick one of your incense slots with its key or a click) and Borrowed Hand (the usual

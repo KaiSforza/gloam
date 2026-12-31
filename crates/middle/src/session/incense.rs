@@ -70,6 +70,10 @@ impl Session {
                 rows.push((IncenseAct::Use, id.verb().to_string(), ready));
             }
         }
+        // Outside a fight, an incense that works on you alone can be burned too.
+        if self.combat.is_none() && id.usable_out_of_combat() {
+            rows.push((IncenseAct::Use, id.verb().to_string(), true));
+        }
         rows.push((
             IncenseAct::Discard,
             "Discard".to_string(),
@@ -92,6 +96,14 @@ impl Session {
         }
         match act {
             IncenseAct::Back => {}
+            IncenseAct::Use if self.combat.is_none() => {
+                // A refusal says why in the notice and leaves the menu open.
+                self.notice = None;
+                self.apply(Command::BurnIncense(slot));
+                if self.notice.is_some() {
+                    return IncenseTry::Refused;
+                }
+            }
             IncenseAct::Use => {
                 self.apply(Command::Combat(CombatCommand::UseIncense {
                     slot,

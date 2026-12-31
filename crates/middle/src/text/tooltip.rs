@@ -258,6 +258,15 @@ pub fn incense_tooltip(id: IncenseId) -> Vec<Line> {
         keyword_para(id.description()),
         Line::one("Click to use or discard it.", Tone::Dim, false),
     ]
+    .into_iter()
+    .chain(id.usable_out_of_combat().then(|| {
+        Line::one(
+            "Can also be burned outside a fight, when hurt.",
+            Tone::Good,
+            false,
+        )
+    }))
+    .collect()
 }
 
 /// A relic's description, with the price it carries (if any) as a bad thing.

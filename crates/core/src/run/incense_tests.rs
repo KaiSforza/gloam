@@ -247,3 +247,57 @@ fn a_dropped_incense_fits_the_character() {
         assert_ne!(rw.incense, Some(I::Seedling));
     }
 }
+
+// ---- burning outside a fight ----
+
+#[test]
+fn life_incense_heals_the_run_out_of_combat_and_leaves_the_slot_empty() {
+    let mut r = run();
+    r.max_hp = 70;
+    r.hp = 40;
+    r.gain_incense(I::Needle).unwrap();
+    r.gain_incense(I::Life).unwrap();
+    assert_eq!(r.use_incense(1), Ok(I::Life));
+    assert_eq!(r.hp, 40 + 14, "20% of 70, as in a fight");
+    assert_eq!(r.incense, [Some(I::Needle), None, None]);
+}
+
+#[test]
+fn life_incense_never_heals_past_max_hp_and_is_kept_at_full_hp() {
+    let mut r = run();
+    r.max_hp = 70;
+    r.hp = 65;
+    r.gain_incense(I::Life).unwrap();
+    assert_eq!(r.use_incense(0), Ok(I::Life));
+    assert_eq!(r.hp, 70);
+    r.gain_incense(I::Life).unwrap();
+    assert_eq!(r.use_incense(0), Err(RunError::AtFullHp));
+    assert_eq!(r.incense[0], Some(I::Life), "not wasted");
+}
+
+#[test]
+fn a_combat_only_incense_cannot_be_burned_outside_a_fight() {
+    let mut r = run();
+    r.hp = 1;
+    r.gain_incense(I::Stone).unwrap();
+    assert_eq!(r.use_incense(0), Err(RunError::Unavailable));
+    assert_eq!(r.use_incense(2), Err(RunError::NoIncense));
+    assert_eq!(r.incense[0], Some(I::Stone));
+    let usable: Vec<I> = I::ALL
+        .into_iter()
+        .filter(|i| i.usable_out_of_combat())
+        .collect();
+    assert_eq!(usable, vec![I::Life]);
+}
+
+#[test]
+fn the_burned_slot_survives_saving_and_loading() {
+    let mut r = run();
+    r.hp = 10;
+    r.gain_incense(I::Life).unwrap();
+    r.use_incense(0).unwrap();
+    let json = serde_json::to_string(&r).unwrap();
+    let back: Run = serde_json::from_str(&json).unwrap();
+    assert_eq!(back.incense, [None; SLOTS]);
+    assert_eq!(back.hp, r.hp);
+}

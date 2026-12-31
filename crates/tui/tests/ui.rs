@@ -5869,10 +5869,9 @@ fn resting_the_mouse_on_a_shops_gray_card_shows_the_card_and_its_price() {
 #[test]
 fn held_incense_keep_their_own_color_in_the_top_bar() {
     use gloam_core::incense::IncenseId;
-    let mut app = at_a_shop();
-    app.session.run.gain_incense(IncenseId::Stone).unwrap();
-    app.session.run.gain_incense(IncenseId::Hex).unwrap();
-    render(&mut app);
+    let mut app = into_a_fight_app();
+    app.session.combat.as_mut().unwrap().combat.incense =
+        [Some(IncenseId::Stone), Some(IncenseId::Hex), None];
     let buf = render_buf(&mut app);
     for id in [IncenseId::Stone, IncenseId::Hex] {
         let icon = gloam_tui::icons::incense(id).to_string();
@@ -5885,6 +5884,30 @@ fn held_incense_keep_their_own_color_in_the_top_bar() {
         theme::incense_color(IncenseId::Stone),
         theme::incense_color(IncenseId::Hex)
     );
+}
+
+#[test]
+fn outside_a_fight_only_the_incense_that_can_be_burned_keep_their_color() {
+    use gloam_core::incense::IncenseId;
+    let mut app = at_a_shop();
+    app.session.run.gain_incense(IncenseId::Life).unwrap();
+    app.session.run.gain_incense(IncenseId::Hex).unwrap();
+    let buf = render_buf(&mut app);
+    let icon = |id| gloam_tui::icons::incense(id).to_string();
+    assert!(
+        count_fg(
+            &buf,
+            &icon(IncenseId::Life),
+            theme::incense_color(IncenseId::Life)
+        ) >= 1
+    );
+    assert!(count_fg(&buf, &icon(IncenseId::Hex), theme::DIM) >= 1);
+}
+
+fn into_a_fight_app() -> App {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    app
 }
 
 #[test]
@@ -8903,4 +8926,64 @@ fn a_fight_never_shows_it() {
     ch(&mut app, 'e');
     app.tick(2000);
     assert!(app.upgrade_pop.is_none());
+}
+
+#[test]
+fn clicking_life_incense_on_the_map_burns_it_and_heals() {
+    use gloam_core::incense::IncenseId;
+    let mut app = App::new(seed());
+    take_first_boon(&mut app);
+    assert_eq!(app.session.screen(), Screen::Map);
+    app.session.run.max_hp = 70;
+    app.session.run.hp = 30;
+    app.session.run.incense = [Some(IncenseId::Life), None, None];
+    render(&mut app);
+    click_hit(&mut app, Hit::Incense(0));
+    let text = render(&mut app);
+    assert!(app.incense_menu.is_some());
+    assert!(text.contains("Burn") && text.contains("Discard"), "{text}");
+    key(&mut app, KeyCode::Enter); // Burn, the first row
+    assert!(app.incense_menu.is_none());
+    assert_eq!(app.session.run.hp, 44);
+    assert_eq!(app.session.run.incense, [None; 3]);
+    assert!(app.session.notice.is_none());
+}
+
+#[test]
+fn life_incense_at_full_hp_is_refused_with_a_notice_and_kept() {
+    use gloam_core::incense::IncenseId;
+    let mut app = App::new(seed());
+    take_first_boon(&mut app);
+    app.session.run.hp = app.session.run.max_hp;
+    app.session.run.incense = [None, Some(IncenseId::Life), None];
+    key(&mut app, KeyCode::F(2));
+    assert!(app.incense_menu.is_some(), "F2 opens it outside a fight");
+    key(&mut app, KeyCode::Enter);
+    assert_eq!(app.session.run.incense[1], Some(IncenseId::Life));
+    let text = render(&mut app);
+    assert!(text.contains("full HP"), "{text}");
+}
+
+#[test]
+fn a_combat_only_incense_is_dim_outside_a_fight_and_cannot_be_burned() {
+    use gloam_core::incense::IncenseId;
+    let mut app = App::new(seed());
+    take_first_boon(&mut app);
+    app.session.run.hp = 1;
+    app.session.run.incense = [Some(IncenseId::Stone), None, None];
+    render(&mut app);
+    let buf = render_buf(&mut app);
+    let icon = gloam_tui::icons::incense(IncenseId::Stone).to_string();
+    assert!(
+        count_fg(&buf, &icon, gloam_tui::theme::DIM) >= 1,
+        "dim outside a fight"
+    );
+    click_hit(&mut app, Hit::Incense(0));
+    let text = render(&mut app);
+    assert!(text.contains("Discard"), "{text}");
+    let labels: Vec<String> = app.incense_rows(0).into_iter().map(|r| r.1).collect();
+    assert_eq!(labels, ["Discard", "Back"]);
+    key(&mut app, KeyCode::Char('b')); // Back
+    assert_eq!(app.session.run.incense[0], Some(IncenseId::Stone));
+    assert_eq!(app.session.run.hp, 1);
 }

@@ -297,9 +297,16 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
     for (slot, held) in held.iter().enumerate() {
         match held {
             Some(id) => {
+                // Outside a fight, an incense that works only in one is dimmed (it can
+                // still be clicked, to discard it).
+                let color = if app.session.combat.is_none() && !id.usable_out_of_combat() {
+                    theme::DIM
+                } else {
+                    theme::incense_color(*id)
+                };
                 spans.push(Span::styled(
                     format!("{} ", icons::incense(*id)),
-                    bold(theme::incense_color(*id)),
+                    bold(color),
                 ));
                 hits.push(HitRegion {
                     rect: Rect::new(slot_x, area.y, 2, 1),

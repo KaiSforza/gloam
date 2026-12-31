@@ -55,6 +55,22 @@ impl Session {
                 self.finish_fight();
                 Some(Vec::new())
             }
+            Command::BurnIncense(slot) => {
+                if self.combat.is_some() {
+                    return Some(Vec::new());
+                }
+                let before = self.run.hp;
+                match self.run.use_incense(slot) {
+                    Ok(id) => Some(vec![GameEvent::IncenseBurned {
+                        id,
+                        healed: self.run.hp - before,
+                    }]),
+                    Err(e) => {
+                        self.notice = Some(run_error_text(e).to_string());
+                        Some(Vec::new())
+                    }
+                }
+            }
             Command::DropIncense(slot) => {
                 if self.combat.is_some() {
                     return self.apply_combat(Command::Combat(CombatCommand::DiscardIncense(slot)));

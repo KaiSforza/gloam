@@ -326,3 +326,81 @@ fn apply_starts_the_fight_that_is_due_without_a_manual_sync() {
     assert!(s.take_top(), "a fight began: the highlight goes to the top");
     assert!(!s.take_top(), "and only once");
 }
+
+// ---- BurnIncense ----
+
+#[test]
+fn burning_life_incense_on_the_map_heals_and_empties_the_slot() {
+    let mut s = on_the_map();
+    s.run.max_hp = 70;
+    s.run.hp = 30;
+    s.run.incense = [None, Some(IncenseId::Life), None];
+    let events = s.apply(Command::BurnIncense(1));
+    assert_eq!(
+        events,
+        vec![GameEvent::IncenseBurned {
+            id: IncenseId::Life,
+            healed: 14
+        }]
+    );
+    assert_eq!((s.run.hp, s.run.incense), (44, [None; 3]));
+    assert!(s.notice.is_none());
+    // The saved run keeps what happened.
+    assert_eq!(s.snapshot().run.incense, [None; 3]);
+    assert_eq!(s.snapshot().run.hp, 44);
+}
+
+#[test]
+fn burning_at_full_hp_is_refused_and_keeps_the_incense() {
+    let mut s = on_the_map();
+    s.run.hp = s.run.max_hp;
+    s.run.incense[0] = Some(IncenseId::Life);
+    assert!(s.apply(Command::BurnIncense(0)).is_empty());
+    assert_eq!(s.run.incense[0], Some(IncenseId::Life));
+    assert_eq!(
+        s.notice.as_deref(),
+        Some(run_error_text(RunError::AtFullHp))
+    );
+    assert!(run_error_text(RunError::AtFullHp).is_ascii());
+}
+
+#[test]
+fn a_combat_only_incense_is_refused_outside_a_fight_and_the_menu_has_no_burn_row() {
+    let mut s = on_the_map();
+    s.run.hp = 1;
+    s.run.incense = [Some(IncenseId::Stone), Some(IncenseId::Life), None];
+    assert!(s.apply(Command::BurnIncense(0)).is_empty());
+    assert_eq!(s.run.incense[0], Some(IncenseId::Stone));
+    assert!(s.notice.is_some());
+    let labels = |s: &Session, slot| -> Vec<String> {
+        s.incense_rows(slot).into_iter().map(|r| r.1).collect()
+    };
+    assert_eq!(labels(&s, 0), ["Discard", "Back"]);
+    assert_eq!(labels(&s, 1), ["Burn", "Discard", "Back"]);
+}
+
+#[test]
+fn the_incense_menu_burns_and_a_refusal_keeps_it_open() {
+    use gloam_middle::session::IncenseTry;
+    let mut s = on_the_map();
+    s.run.max_hp = 70;
+    s.run.hp = 70;
+    s.run.incense[0] = Some(IncenseId::Life);
+    assert_eq!(s.incense_row(0, 0), IncenseTry::Refused);
+    s.notice = None;
+    s.run.hp = 20;
+    assert_eq!(s.incense_row(0, 0), IncenseTry::Done);
+    assert_eq!((s.run.hp, s.run.incense[0]), (34, None));
+}
+
+#[test]
+fn burning_does_nothing_in_a_fight() {
+    let mut s = in_a_fight();
+    s.run.incense[0] = Some(IncenseId::Life);
+    s.combat.as_mut().unwrap().combat.incense[0] = Some(IncenseId::Life);
+    assert!(s.apply(Command::BurnIncense(0)).is_empty());
+    assert_eq!(
+        s.combat.as_ref().unwrap().combat.incense[0],
+        Some(IncenseId::Life)
+    );
+}

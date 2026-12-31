@@ -401,8 +401,15 @@ impl App {
         let Some(m) = self.incense_menu else { return };
         // The session says whether the row is open and does it; the menu is done with
         // unless the row was shut.
+        let hp = self.session.run.hp;
         if self.session.incense_row(m.slot, row) == IncenseTry::Done {
             self.incense_menu = None;
+            // Burned outside a fight: say what it healed.
+            let healed = self.session.run.hp - hp;
+            if self.session.combat.is_none() && healed > 0 {
+                self.anim
+                    .float_at(format!("+{healed} HP"), theme::HP, Anchor::Center);
+            }
         }
     }
 
@@ -653,6 +660,7 @@ impl App {
             | GameEvent::Bought { .. }
             | GameEvent::PoolChanged
             | GameEvent::Picked
+            | GameEvent::IncenseBurned { .. }
             | GameEvent::ActChanged
             | GameEvent::Left => {}
             GameEvent::CardsUpgraded(cards) => self.show_upgrades_popup(cards),

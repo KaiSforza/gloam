@@ -15,6 +15,7 @@
 
 use crate::character::Character;
 use crate::combat::Combat;
+use crate::run::Run;
 use crate::seed::Rng;
 
 mod bloody;
@@ -89,6 +90,20 @@ pub trait Incense: Send + Sync {
     fn weight(&self) -> u32;
     /// What a shop asks for it, give or take.
     fn price(&self) -> i32;
+
+    /// Whether it can be burned on the map, in a shop, at a rest site, an event or over the
+    /// rewards, not just in a fight. Only an incense that reaches no one but you, and does
+    /// something to the run itself, can be.
+    fn usable_out_of_combat(&self) -> bool {
+        false
+    }
+    /// Out of combat only: whether using it now would do anything (so a heal is not wasted
+    /// at full HP).
+    fn helps_out_of_combat(&self, _run: &Run) -> bool {
+        false
+    }
+    /// Out of combat only: what it does to the run. The same as in a fight, on the run's HP.
+    fn take_effect_in_run(&self, _run: &mut Run) {}
 
     /// What it does, once the fight has checked that it can be used. `enemy` is the target
     /// of a throw at an enemy and is `None` for everything else.
@@ -171,6 +186,11 @@ impl IncenseId {
 
     pub fn price(self) -> i32 {
         self.def().price()
+    }
+
+    /// Can be burned outside a fight (see [`Incense::usable_out_of_combat`]).
+    pub fn usable_out_of_combat(self) -> bool {
+        self.def().usable_out_of_combat()
     }
 
     /// "Burn" or "Throw": what you do with it.

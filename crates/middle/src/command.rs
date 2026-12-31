@@ -159,6 +159,11 @@ pub enum Command {
     /// [`CombatCommand::DiscardIncense`]; outside one the run does it, a refusal is a
     /// notice).
     DropIncense(usize),
+    /// Burn the incense in `slot` outside a fight, on the map, in a shop, at a rest site, an
+    /// event or over the rewards, when it can be ([`gloam_core::incense::IncenseId::usable_out_of_combat`]).
+    /// A refusal (not usable here, or nothing to heal) is a notice. In a fight it does nothing:
+    /// that is [`CombatCommand::UseIncense`].
+    BurnIncense(usize),
     /// An input to the fight in progress.
     Combat(CombatCommand),
 }

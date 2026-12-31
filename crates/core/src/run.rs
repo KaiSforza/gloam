@@ -77,6 +77,8 @@ pub enum RunError {
     IncenseFull,
     /// There is no incense in that slot.
     NoIncense,
+    /// Nothing to heal: using it now would waste it.
+    AtFullHp,
     /// Confirm your picks from the card pool first.
     PoolPending,
     /// There is no card pool to pick from.
@@ -1040,6 +1042,26 @@ impl Run {
             .and_then(Option::take)
             .ok_or(RunError::NoIncense)?;
         self.log(HistoryEntry::new(HistoryKind::IncenseDiscarded, id.name()));
+        Ok(id)
+    }
+
+    /// Burn the incense in `slot` outside a fight, if it can be ([`IncenseId::usable_out_of_combat`])
+    /// and would do something now. It is gone from the slot, as it is when burned in a fight.
+    pub fn use_incense(&mut self, slot: usize) -> Result<IncenseId, RunError> {
+        let id = self
+            .incense
+            .get(slot)
+            .copied()
+            .flatten()
+            .ok_or(RunError::NoIncense)?;
+        if !id.usable_out_of_combat() {
+            return Err(RunError::Unavailable);
+        }
+        if !id.def().helps_out_of_combat(self) {
+            return Err(RunError::AtFullHp);
+        }
+        self.incense[slot] = None;
+        id.def().take_effect_in_run(self);
         Ok(id)
     }
 
