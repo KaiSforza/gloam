@@ -32,6 +32,24 @@ then run it with a Python that has Playwright and a Playwright browser, such as
 (`PLAYWRIGHT_BROWSERS_PATH` set to the latter):
 `python3 scripts/webpersist.py http://localhost:8199/ /tmp/persist`.
 
+## Keys and the wheel
+
+The game's keys are the game's: `index.html` calls `preventDefault()` on them (the game still
+gets them), so the browser does not also act. That is Tab and Shift+Tab (so the focus stays on
+the game), Backspace, the arrows, PageUp/PageDown, Home/End, space, Enter, F1-F4 and F6-F10,
+and every printable key (`/` and `'` open quick find in Firefox). Escape is left alone, and
+so are F5, F11 and F12 (reload, fullscreen, devtools). A key held with Ctrl, Alt or Meta is
+the browser's (Ctrl+R, Ctrl+L, Ctrl+W, Ctrl+Shift+I, copy and paste); Shift alone is the
+game's.
+
+The scroll wheel is the game's too: the page never scrolls, and Ctrl+wheel still zooms.
+Ratzilla has no wheel events, so `crates/web/src/wheel.rs` listens itself and gives the game
+`ScrollUp`/`ScrollDown` (and left and right) at the cell under the pointer, worked out from
+`#term`'s box and the grid's size. A mouse wheel notch (100 px) is one tick; the small steps
+of a trackpad add up to one tick per 100 px, and one event gives at most five ticks. The
+game's lists, menus and viewers take the wheel as they take Up and Down. `scripts/webkeys.py`
+checks the keys and the wheel in a browser (run it like `webpersist.py`).
+
 A page cannot close itself, so the browser build has no Quit: `App::set_can_quit(false)` takes
 it off the title, the options and the leave dialog (which then offers only Menu or No).
 

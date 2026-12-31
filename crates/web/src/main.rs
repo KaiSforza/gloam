@@ -4,6 +4,7 @@
 //! see [`storage`].
 
 mod storage;
+mod wheel;
 
 use gloam_core::seed::Seed;
 use gloam_tui::anim::AnimSpeed;
@@ -19,7 +20,7 @@ use ratzilla::event::{
 };
 use ratzilla::ratatui::style::Color;
 use ratzilla::{DomBackend, WebGl2Backend, WebRenderer, ratatui::Terminal};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::io;
 use std::rc::Rc;
 
@@ -162,6 +163,9 @@ where
     let saves = Rc::new(RefCell::new(storage::Saves::new(&mut game)));
     let app = Rc::new(RefCell::new(game));
     leave_hooks(&app, &saves);
+    // The grid's size, as drawn last, for finding the cell under the wheel.
+    let size = Rc::new(Cell::new((0u16, 0u16)));
+    wheel::hook(&app, &saves, &size);
     let mut terminal = Terminal::new(backend)?;
     terminal.on_key_event({
         let (app, saves) = (app.clone(), saves.clone());
@@ -190,6 +194,7 @@ where
         let mut app = app.borrow_mut();
         app.tick(dt);
         saves.borrow_mut().flush(&mut app);
+        size.set((frame.area().width, frame.area().height));
         view::draw(&mut app, frame);
         use_covered_glyphs(frame.buffer_mut());
     });

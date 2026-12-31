@@ -10,7 +10,7 @@ gloam-tui = { package = "gloam", path = "../tui", default-features = false }
 # The release (0.3.1) sizes the terminal from the window, not from the font, so it never fits
 # the page; what is on its main branch measures the font.
 ratzilla = { git = "https://github.com/ratatui/ratzilla", rev = "2f6f7eff05d966b9e9efcbacbca0027991123b5a" }
-web-sys = { version = "0.3", features = ["Window", "Performance", "Location", "console", "Storage", "Document", "EventTarget", "Event", "VisibilityState"] }
+web-sys = { version = "0.3", features = ["Window", "Performance", "Location", "console", "Storage", "Document", "EventTarget", "Event", "VisibilityState", "WheelEvent", "MouseEvent", "Element", "DomRect", "AddEventListenerOptions"] }
 js-sys = "0.3"
 wasm-bindgen = "0.2"
 critical-section = { version = "1", features = ["std"] }
