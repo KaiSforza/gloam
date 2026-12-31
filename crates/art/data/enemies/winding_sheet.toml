@@ -33,3 +33,256 @@ color = '''
  ooo oooo ooo
    o    o o
 '''
+
+# The loose ends sway.
+[frames.sway]
+art = '''
+  ╔═══════╗
+  ║▓░▒▒░▒▒║
+  ║◉░◉▓░▒▒║
+  ║▪·▪▒▒░▓║
+ ╔╩═══════╩═╗
+ ║░╲▒░▓╲▒▒░╲║
+ ║░▒╲░▒▒╲▓░▒║
+ ║▒░▓╲▒▒░╲▒░║
+ ║▒░▒▒╲▓░▒╲░║
+ ╚═╴ ╶══╴ ╶═╝
+   ╲    ╱  
+'''
+color = '''
+  ooooooooo
+  obbbbbbbo
+  oebebbbbo
+  ooaobbbbo
+ oooooooooooo
+ obobbbobbboo
+ obbobbbobbbo
+ obbbobbbobbo
+ obbbbobbbobo
+ ooo oooo ooo
+   o    o
+'''
+
+# The strands lifted, the sheet gathering itself.
+[frames.rear]
+art = '''
+╲ ╔═══════╗ ╱
+╲ ║▓░▒▒░▒▒║ ╱
+  ║◉░◉▓░▒▒║
+  ║▪▪▪▒▒░▓║
+ ╔╩═══════╩═╗
+ ║░╲▒░▓╲▒▒░╲║
+ ║░▒╲░▒▒╲▓░▒║
+ ║▒░▓╲▒▒░╲▒░║
+ ║▒░▒▒╲▓░▒╲░║
+ ╚╴  ╶══╴  ╶╝
+   ╲    ╱ ·
+'''
+color = '''
+b ooooooooo b
+b obbbbbbbo b
+  oebebbbbo
+  oooobbbbo
+ oooooooooooo
+ obobbbobbboo
+ obbobbbobbbo
+ obbbobbbobbo
+ obbbbobbbobo
+ oo  oooo  oo
+   o    o o
+'''
+
+# Smother: the sheet flung forward.
+[frames.lunge]
+art = '''
+  ╔═══════╗
+  ║▓░▒▒░▒▒║
+  ║◉░◉▓░▒▒║
+  ║▀▀▀▒▒░▓║
+ ╔╩═══════╩═╗
+═║░╲▒░▓╲▒▒░╲║
+═║░▒╲░▒▒╲▓░▒║
+═║▒░▓╲▒▒░╲▒░║
+ ║▒░▒▒╲▓░▒╲░║
+ ╚═╴ ╶══╴ ╶═╝
+  ╲╲    ╱ ·
+'''
+color = '''
+  ooooooooo
+  obbbbbbbo
+  oebebbbbo
+  obbbbbbbo
+ oooooooooooo
+oobobbbobbboo
+oobbobbbobbbo
+oobbbobbbobbo
+ obbbbobbbobo
+ ooo oooo ooo
+  bo    o o
+'''
+
+# Struck: eyes shut.
+[frames.flinch]
+art = '''
+✦ ╔═══════╗ ✦
+  ║▓░▒▒░▒▒║
+  ║─░─▓░▒▒║
+  ║▪▪▪▒▒░▓║
+ ╔╩═══════╩═╗
+ ║░╲▒░▓╲▒▒░╲║
+ ║░▒╲░▒▒╲▓░▒║
+ ║▒░▓╲▒▒░╲▒░║
+ ║▒░▒▒╲▓░▒╲░║
+ ╚═╴ ╶══╴ ╶═╝
+   ╲    ╱ ·
+'''
+color = '''
+a ooooooooo a
+  obbbbbbbo
+  oebebbbbo
+  oooobbbbo
+ oooooooooooo
+ obobbbobbboo
+ obbobbbobbbo
+ obbbobbbobbo
+ obbbbobbbobo
+ ooo oooo ooo
+   o    o o
+'''
+
+# Wrap: the bandages wind, the strands flying.
+[frames.wrap_a]
+art = '''
+╲ ╔═══════╗ ╱
+╲ ║▓░▒▒░▒▒║ ╱
+  ║◉░◉▓░▒▒║
+  ║▪▪▪▒▒░▓║
+ ╔╩═══════╩═╗
+ ║░╱▒░▓╱▒▒░╱║
+ ║░▒╱░▒▒╱▓░▒║
+ ║▒░▓╱▒▒░╱▒░║
+ ║▒░▒▒╱▓░▒╱░║
+ ╚═╴ ╶══╴ ╶═╝
+  ╲╲    ╱╱ ·
+'''
+color = '''
+b ooooooooo b
+b obbbbbbbo b
+  oebebbbbo
+  oooobbbbo
+ oooooooooooo
+ obbbbbbbbbbo
+ obbbbbbbbbbo
+ obbbbbbbbbbo
+ obbbbbbbbbbo
+ ooo oooo ooo
+  bo    ob a
+'''
+
+[frames.wrap_b]
+art = '''
+╱ ╔═══════╗ ╲
+╱ ║▓░▒▒░▒▒║ ╲
+  ║◉░◉▓░▒▒║
+  ║▪▪▪▒▒░▓║
+ ╔╩═══════╩═╗
+ ║░╲▒░▓╲▒▒░╲║
+ ║░▒╲░▒▒╲▓░▒║
+ ║▒░▓╲▒▒░╲▒░║
+ ║▒░▒▒╲▓░▒╲░║
+ ╚═╴ ╶══╴ ╶═╝
+  ╱╱    ╲╲ ·
+'''
+color = '''
+b ooooooooo b
+b obbbbbbbo b
+  oebebbbbo
+  oooobbbbo
+ oooooooooooo
+ obobbbobbboo
+ obbobbbobbbo
+ obbbobbbobbo
+ obbbbobbbobo
+ ooo oooo ooo
+  bb    bb a
+'''
+
+# Dying: it unwinds and lies in a heap.
+[frames.slump]
+art = '''
+  ╔═══════╗
+  ║▓░▒▒░▒▒║
+  ║×░×▓░▒▒║
+ ╔╩═══════╩═╗
+ ║░╲▒░▓╲▒▒░╲║
+ ║▒░▓╲▒▒░╲▒░║
+ ╚═╴ ╶══╴ ╶═╝
+   ╲    ╱ ·
+'''
+color = '''
+  ooooooooo
+  obbbbbbbo
+  oebebbbbo
+ oooooooooooo
+ obbbbbbbbbbo
+ obbbbbbbbbbo
+ ooo oooo ooo
+   b    b a
+'''
+
+[frames.heap]
+art = '''
+  ║×░×▓░▒▒║
+ ╔╩═══════╩═╗
+ ╚═╴╲╶══╴╱╶═╝
+'''
+color = '''
+  oebebbbbo
+ oooooooooooo
+ oooboooobooo
+'''
+
+[frames.unwound]
+art = '''
+ ╲╱╲  ·  ╱╲╱
+ ░╲╱▒╱╲░╲╱▒░
+'''
+color = '''
+ bbb  a  bbb
+ bbbbbbbbbbb
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1300 }, { frame = "sway", ms = 900 } ]
+
+[animations.windup]
+steps = [ { frame = "rear", ms = 130, dy = -1 }, { frame = "rear", ms = 80 } ]
+
+[animations.attack]
+steps = [
+  { frame = "lunge", ms = 70, dx = -2 },
+  { frame = "lunge", ms = 110, dx = -5, hit = true },
+  { frame = "idle", ms = 100, dx = -2 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 90, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 50 } ]
+
+# Wrap: the bandages wind round you.
+[animations.debuff]
+steps = [
+  { frame = "wrap_a", ms = 120, dy = -1 },
+  { frame = "wrap_b", ms = 120 },
+  { frame = "wrap_a", ms = 120 },
+  { frame = "wrap_b", ms = 120 },
+  { frame = "idle", ms = 80 },
+]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 110, dx = 2 },
+  { frame = "slump", ms = 160, dx = 1 },
+  { frame = "heap", ms = 200 },
+  { frame = "unwound", ms = 180 },
+]

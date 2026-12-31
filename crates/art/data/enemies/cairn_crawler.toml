@@ -29,3 +29,219 @@ oooooooooooooooooooooooooo
  o    o    o         o
  o    o    o         o
 '''
+
+# Dust drifting, the legs shuffling.
+[frames.step]
+art = '''
+            ·       ◦
+       ╔═════════╗
+╔══════╣▓▓░▒▓▓▓▒▓╠═══════╗
+║▓◉▒▓◉░║▓▓▒╲▓░▒▓▓║▓▓▒▓▓░▒║
+║░░▪▪░▒║░▒▓▓╲▒▓▓░║░▒▓⌬▓▒▓║
+║▒▄▀▄▀▓║▒▓▒░░▓▓▒▒║▒▓▓░▒▓▓║
+╚╦════╦╩═══╦═════╩═══╦═══╝
+ ║    ║    ║         ║
+ ╵    ╵    ╵         ╵
+'''
+color = '''
+            a       a
+       ooooooooooo
+oooooooobbbbbbbbbooooooooo
+obebbebobbbobbbbbobbbbbbbo
+obboobbobbbbobbbbobbbobbbo
+obbbbbbobbbbbbbbbobbbbbbbo
+oooooooooooooooooooooooooo
+ o    o    o         o
+ o    o    o         o
+'''
+
+# Front legs lifted: it rears.
+[frames.rear]
+art = '''
+            ◦       ·
+       ╔═════════╗
+╔══════╣▓▓░▒▓▓▓▒▓╠═══════╗
+║▓◉▒▓◉░║▓▓▒╲▓░▒▓▓║▓▓▒▓▓░▒║
+║░░▪▪░▒║░▒▓▓╲▒▓▓░║░▒▓⌬▓▒▓║
+║▒▄▀▄▀▓║▒▓▒▒░▓▓▓▒║▒▓▓░▒▓▓║
+╚═════╦╩═══╦═════╩═══╦═══╝
+      ║    ║         ║
+      ╵    ╵         ╵
+'''
+color = '''
+            a       o
+       ooooooooooo
+oooooooobbbbbbbbbooooooooo
+obebbebobbbobbbbbobbbbbbbo
+obboobbobbbbobbbbobbbobbbo
+obbbbbbobbbbbbbbbobbbbbbbo
+oooooooooooooooooooooooooo
+      o    o         o
+      o    o         o
+'''
+
+# Jaws wide, legs splayed forward.
+[frames.strike]
+art = '''
+            ◦       ·
+       ╔═════════╗
+╔══════╣▓▓░▒▓▓▓▒▓╠═══════╗
+║▓◉▒▓◉░║▓▓▒╲▓░▒▓▓║▓▓▒▓▓░▒║
+║░░▪▪░▒║░▒▓▓╲▒▓▓░║░▒▓⌬▓▒▓║
+║▒▀▄▀▄▀║▒▓▒▒░▓▓▓▒║▒▓▓░▒▓▓║
+╚╦════╦╩═══╦═════╩═══╦═══╝
+╱╱   ╱     ║        ╲╲
+✦    ╵     ╵         ╵
+'''
+color = '''
+            a       o
+       ooooooooooo
+oooooooobbbbbbbbbooooooooo
+obebbebobbbobbbbbobbbbbbbo
+obboobbobbbbobbbbobbbobbbo
+obbbbbbobbbbbbbbbobbbbbbbo
+oooooooooooooooooooooooooo
+bb   b     o        bb
+a    o     o         o
+'''
+
+# Struck: eyes shut, chips flying.
+[frames.flinch]
+art = '''
+       ✦    ·       ✦
+       ╔═════════╗
+╔══════╣▓▓░▒▓▓▓▒▓╠═══════╗
+║▓─▒▓─░║▓▓▒╲▓░▒▓▓║▓▓▒▓▓░▒║
+║░░▪▪░▒║░▒▓▓╲▒▓▓░║░▒▓⌬▓▒▓║
+║▒▄▀▄▀▓║▒▓▒▒░▓▓▓▒║▒▓▓░▒▓▓║
+╚╦════╦╩═══╦═════╩═══╦═══╝
+ ║    ║    ║         ║
+ ╵    ╵    ╵         ╵
+'''
+color = '''
+       a    a       a
+       ooooooooooo
+oooooooobbbbbbbbbooooooooo
+obebbebobbbobbbbbobbbbbbbo
+obboobbobbbbobbbbobbbobbbo
+obbbbbbobbbbbbbbbobbbbbbbo
+oooooooooooooooooooooooooo
+ o    o    o         o
+ o    o    o         o
+'''
+
+# Harden: legs tucked in, the stones standing up.
+[frames.tuck]
+art = '''
+            ◦       ·
+       ╔═════════╗
+╔══════╣▓▓░▒▓▓▓▒▓╠═══════╗
+║▓◉▒▓◉░║▓▓▒╲▓░▒▓▓║▓▓▒▓▓░▒║
+║░░▪▪░▒║░▒▓▓╲▒▓▓░║░▒▓⌬▓▒▓║
+║▒▄▀▄▀▓║▒▓▒▒░▓▓▓▒║▒▓▓░▒▓▓║
+╚╩════╩╩═══╩═════╩═══╩═══╝
+'''
+color = '''
+            a       o
+       ooooooooooo
+oooooooobbbbbbbbbooooooooo
+obebbebobbbobbbbbobbbbbbbo
+obboobbobbbbobbbbobbbobbbo
+obbbbbbobbbbbbbbbobbbbbbbo
+oooooooooooooooooooooooooo
+'''
+
+[frames.harden]
+art = '''
+       ▲ ▲ ▲ ▲ ▲ ▲ ▲ ▲ ▲ ▲
+       ╔═════════╗
+╔══════╣▓▓░▒▓▓▓▒▓╠═══════╗
+║▓◉▒▓◉░║▓▓▒╲▓░▒▓▓║▓▓▒▓▓░▒║
+║░░▪▪░▒║░▒▓▓╲▒▓▓░║░▒▓⌬▓▒▓║
+║▒▄▀▄▀▓║▒▓▒▒░▓▓▓▒║▒▓▓░▒▓▓║
+╚╩════╩╩═══╩═════╩═══╩═══╝
+'''
+color = '''
+       a a a a a a a a a a
+       ooooooooooo
+oooooooobbbbbbbbbooooooooo
+obebbebobbbobbbbbobbbbbbbo
+obboobbobbbbobbbbobbbobbbo
+obbbbbbobbbbbbbbbobbbbbbbo
+oooooooooooooooooooooooooo
+'''
+
+# Dying: the legs fold, the cairn slumps and is rubble.
+[frames.slump]
+art = '''
+       ╔═════════╗
+╔══════╣▓▓░▒▓▓▓▒▓╠═══════╗
+║▓×▒▓×░║▓▓▒╲▓░▒▓▓║▓▓▒▓▓░▒║
+║░░▪▪░▒║░▒▓▓╲▒▓▓░║░▒▓⌬▓▒▓║
+║▒▄▀▄▀▓║▒▓▒▒░▓▓▓▒║▒▓▓░▒▓▓║
+╚══╩═══╩═══╩═════╩═══╩═══╝
+'''
+color = '''
+       ooooooooooo
+oooooooobbbbbbbbbooooooooo
+obebbebobbbbbbbbbobbbbbbbo
+obbaabbobbbbbbbbbobbbabbbo
+obbbbbbobbbbbbbbbobbbbbbbo
+oooooooooooooooooooooooooo
+'''
+
+[frames.heap]
+art = '''
+╔══════╣▓▓░▒▓▓▓▒▓╠═══════╗
+║▓×▒▓×░║▓▓▒╲▓░▒▓▓║▓▓▒▓▓░▒║
+╚══════╩═════════╩═══════╝
+'''
+color = '''
+oooooooobbbbbbbbbooooooooo
+obebbebobbbbbbbbbobbbbbbbo
+oooooooooooooooooooooooooo
+'''
+
+[frames.rubble]
+art = '''
+  ░▒░     ▒░▒▒░     ░▒░▒
+ ▒▓▒░▒·░▒▓▒▒░▒░·▒▓▒░▒▒░░
+'''
+color = '''
+  bbb     bbbbb     bbbb
+ bbbbbabbbbbbbbabbbbbbbb
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1400 }, { frame = "step", ms = 900 } ]
+
+[animations.windup]
+steps = [ { frame = "rear", ms = 150, dy = -1 }, { frame = "rear", ms = 110 } ]
+
+[animations.attack]
+steps = [
+  { frame = "strike", ms = 80, dx = -2 },
+  { frame = "strike", ms = 120, dx = -4, hit = true },
+  { frame = "idle", ms = 120, dx = -1 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 90, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 50 } ]
+
+# Harden: it squats and the spikes rise.
+[animations.block]
+steps = [
+  { frame = "tuck", ms = 140 },
+  { frame = "harden", ms = 160, dy = -1 },
+  { frame = "harden", ms = 200 },
+  { frame = "idle", ms = 90 },
+]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 110, dx = 2 },
+  { frame = "slump", ms = 170, dx = 1 },
+  { frame = "heap", ms = 220 },
+  { frame = "rubble", ms = 200 },
+]

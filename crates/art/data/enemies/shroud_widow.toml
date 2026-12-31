@@ -33,3 +33,256 @@ o obabbbbbo
  obbbbbbbbbbbbbbo
  ooooo oooo ooooo
 '''
+
+# The shroud shifts, the wisps drift past.
+[frames.sway]
+art = '''
+  ╔═══════╗
+◌ ║◉░◉▒▓░▒║
+◦ ║░▼▒▓░▓▒║
+  ║·░·░▒▒▓║
+ ╔╩═══════╩═════╗
+ ║▓░╱▒▓░▓▒▓░▒▒▓░║
+ ║░▓▒▓░╱▒▓░▓▒▓░▒║
+ ║▒▒▓░▓▒⌬░▒▒╱░▓▒║
+ ║▒▓░╱▒▓░▓▒▓░╱▒▓║
+ ║▓░▓▒▓░▒▒▓░▓▒▓░║
+ ╚═══╴ ╶══╴ ╶═══╝
+'''
+color = '''
+  ooooooooo
+a oebebbbbo
+a obabbbbbo
+  oobobbbbo
+ oooooooooooooooo
+ obbobbbbbbbbbbbo
+ obbbbbobbbbbbbbo
+ obbbbbbobbbobbbo
+ obbbobbbbbbbobbo
+ obbbbbbbbbbbbbbo
+ ooooo oooo ooooo
+'''
+
+# Rearing up, the hem lifted off the ground.
+[frames.rear]
+art = '''
+╲ ╔═══════╗ ╱
+◦ ║◉░◉▒▓░▒║
+◌ ║░▼▒▓░▓▒║
+  ║·░·░▒▒▓║
+ ╔╩═══════╩═════╗
+ ║▓░╱▒▓░▓▒▓░▒▒▓░║
+ ║░▓▒▓░╱▒▓░▓▒▓░▒║
+ ║▒▒▓░▓▒⌬░▒▒╱░▓▒║
+ ║▒▓░╱▒▓░▓▒▓░╱▒▓║
+ ║▓░▓▒▓░▒▒▓░▓▒▓░║
+ ╚═╴   ╶══╴   ╶═╝
+'''
+color = '''
+b ooooooooo b
+a oebebbbbo
+o obabbbbbo
+  oobobbbbo
+ oooooooooooooooo
+ obbobbbbbbbbbbbo
+ obbbbbobbbbbbbbo
+ obbbbbbobbbobbbo
+ obbbobbbbbbbobbo
+ obbbbbbbbbbbbbbo
+ ooo   oooo   ooo
+'''
+
+# The fangs out.
+[frames.strike]
+art = '''
+  ╔═══════╗
+◦ ║◉░◉▒▓░▒║
+╱▼║▼▼▒▓░▓▒║
+╲▼║·▼·░▒▒▓║
+ ╔╩═══════╩═════╗
+ ║▓░╱▒▓░▓▒▓░▒▒▓░║
+ ║░▓▒▓░╱▒▓░▓▒▓░▒║
+ ║▒▒▓░▓▒⌬░▒▒╱░▓▒║
+ ║▒▓░╱▒▓░▓▒▓░╱▒▓║
+ ║▓░▓▒▓░▒▒▓░▓▒▓░║
+ ╚═══╴ ╶══╴ ╶═══╝
+'''
+color = '''
+  ooooooooo
+a oebebbbbo
+baoaabbbbbo
+baooaobbbbo
+ oooooooooooooooo
+ obbobbbbbbbbbbbo
+ obbbbbobbbbbbbbo
+ obbbbbbobbbobbbo
+ obbbobbbbbbbobbo
+ obbbbbbbbbbbbbbo
+ ooooo oooo ooooo
+'''
+
+# Struck: the eyes shut.
+[frames.flinch]
+art = '''
+✦ ╔═══════╗ ✦
+◦ ║─░─▒▓░▒║
+◌ ║░▼▒▓░▓▒║
+  ║·░·░▒▒▓║
+ ╔╩═══════╩═════╗
+ ║▓░╱▒▓░▓▒▓░▒▒▓░║
+ ║░▓▒▓░╱▒▓░▓▒▓░▒║
+ ║▒▒▓░▓▒⌬░▒▒╱░▓▒║
+ ║▒▓░╱▒▓░▓▒▓░╱▒▓║
+ ║▓░▓▒▓░▒▒▓░▓▒▓░║
+ ╚═══╴ ╶══╴ ╶═══╝
+'''
+color = '''
+a ooooooooo a
+a oebebbbbo
+o obabbbbbo
+  oobobbbbo
+ oooooooooooooooo
+ obbobbbbbbbbbbbo
+ obbbbbobbbbbbbbo
+ obbbbbbobbbobbbo
+ obbbobbbbbbbobbo
+ obbbbbbbbbbbbbbo
+ ooooo oooo ooooo
+'''
+
+# Spinning web: threads shot toward you.
+[frames.web_a]
+art = '''
+╲ ╔═══════╗ ╱
+╌╳║◉░◉▒▓░▒║
+╌╌║░▼▒▓░▓▒║
+╌╳║·░·░▒▒▓║
+ ╔╩═══════╩═════╗
+ ║▓░╱▒▓░▓▒▓░▒▒▓░║
+ ║░▓▒▓░╱▒▓░▓▒▓░▒║
+ ║▒▒▓░▓▒⌬░▒▒╱░▓▒║
+ ║▒▓░╱▒▓░▓▒▓░╱▒▓║
+ ║▓░▓▒▓░▒▒▓░▓▒▓░║
+ ╚═╴   ╶══╴   ╶═╝
+'''
+color = '''
+b ooooooooo b
+aooebebbbbo
+aaobabbbbbo
+aooobobbbbo
+ oooooooooooooooo
+ obbobbbbbbbbbbbo
+ obbbbbobbbbbbbbo
+ obbbbbbobbbobbbo
+ obbbobbbbbbbobbo
+ obbbbbbbbbbbbbbo
+ ooo   oooo   ooo
+'''
+
+[frames.web_b]
+art = '''
+╱ ╔═══════╗ ╲
+╳╌║◉░◉▒▓░▒║
+╳╳║░▼▒▓░▓▒║
+╳╌║·░·░▒▒▓║
+ ╔╩═══════╩═════╗
+ ║▓░╱▒▓░▓▒▓░▒▒▓░║
+ ║░▓▒▓░╱▒▓░▓▒▓░▒║
+ ║▒▒▓░▓▒⌬░▒▒╱░▓▒║
+ ║▒▓░╱▒▓░▓▒▓░╱▒▓║
+ ║▓░▓▒▓░▒▒▓░▓▒▓░║
+ ╚═╴   ╶══╴   ╶═╝
+'''
+color = '''
+b ooooooooo b
+oaoebebbbbo
+ooobabbbbbo
+oaoobobbbbo
+ oooooooooooooooo
+ obbobbbbbbbbbbbo
+ obbbbbobbbbbbbbo
+ obbbbbbobbbobbbo
+ obbbobbbbbbbobbo
+ obbbbbbbbbbbbbbo
+ ooo   oooo   ooo
+'''
+
+# Dying: the shroud sinks and settles, and is only threads.
+[frames.slump]
+art = '''
+  ╔═══════╗
+  ║×░×▒▓░▒║
+ ╔╩═══════╩═════╗
+ ║▓░╱▒▓░▓▒▓░▒▒▓░║
+ ║▒▒▓░▓▒⌬░▒▒╱░▓▒║
+ ║▒▓░╱▒▓░▓▒▓░╱▒▓║
+ ╚═══╴ ╶══╴ ╶═══╝
+'''
+color = '''
+  ooooooooo
+  oebebbbbo
+ oooooooooooooooo
+ obbbbbbbbbbbbbbo
+ obbbbbbabbbbbbbo
+ obbbbbbbbbbbbbbo
+ ooooo oooo ooooo
+'''
+
+[frames.heap]
+art = '''
+  ║×░×▒▓░▒║
+ ║▒▓░╱▒▓░▓▒▓░╱▒▓║
+ ╚═══╴ ╶══╴ ╶═══╝
+'''
+color = '''
+  oebebbbbo
+ obbbbbbbbbbbbbbo
+ ooooo oooo ooooo
+'''
+
+[frames.threads]
+art = '''
+ ╌╳╌  ·   ╌╳╌  ·
+  ·  ╱  ╲   ·  ╱
+'''
+color = '''
+ aoa  a   aoa  a
+  a  b  b   a  b
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1300 }, { frame = "sway", ms = 800 } ]
+
+[animations.windup]
+steps = [ { frame = "rear", ms = 120, dy = -1 }, { frame = "rear", ms = 70 } ]
+
+[animations.attack]
+steps = [
+  { frame = "strike", ms = 60, dx = -2 },
+  { frame = "strike", ms = 90, dx = -5, hit = true },
+  { frame = "rear", ms = 90, dx = -1 },
+  { frame = "strike", ms = 90, dx = -5, hit = true },
+  { frame = "idle", ms = 100, dx = -2 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 90, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 50 } ]
+
+# Spin Web: threads cast at you.
+[animations.debuff]
+steps = [
+  { frame = "web_a", ms = 120, dy = -1 },
+  { frame = "web_b", ms = 120 },
+  { frame = "web_a", ms = 120 },
+  { frame = "web_b", ms = 120 },
+  { frame = "idle", ms = 80 },
+]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 110, dx = 2 },
+  { frame = "slump", ms = 160, dx = 1 },
+  { frame = "heap", ms = 200 },
+  { frame = "threads", ms = 180 },
+]

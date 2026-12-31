@@ -31,3 +31,240 @@ color = '''
    o       o  o       o
    o       o  o      bb
 '''
+
+# The sores weep, the tail twitches.
+[frames.twitch]
+art = '''
+       ╔═════════╗
+       ║▒░╱▓▒░▓▓▒║
+       ║░▓▓▒◦▒▓▒░║
+ ╔═════╣▒▓▒░▓▓▒◦▒║
+ ║◉░◉░░║▓▒░▒▓▒░▓▓║╲
+ ║▓▓▓▓▓║▒░▓▓▒╲▒▓▒║ ╲
+ ║▒▓▒▓▒║░▒▓▒░▓▓▒░║  ╲
+ ╚═╦═══╩═══╦══╦══╝   ╲
+   ║       ║  ║       ╲
+   ╵       ╵  ╵      ░▒
+'''
+color = '''
+       ooooooooooo
+       obbobbbbbbo
+       obbbbabbbbo
+ ooooooobbbbbbbabo
+ oebebbobbbbbbbbboo
+ obbbbbobbbbbobbbo o
+ obbbbbobbbbbbbbbo  o
+ ooooooooooooooooo   o
+   o       o  o       o
+   o       o  o      bb
+'''
+
+# Claws raised over its head.
+[frames.raise]
+art = '''
+       ╔═════════╗
+       ║▒░╱▓▒░▓▓▒║
+╱╲╱╲╱╲ ║░▓▓▒○▒▓▒░║
+ ╔═════╣▒▓▒░▓▓▒○▒║
+ ║◉░◉░░║▓▒░▒▓▒░▓▓║╲
+ ║▓▓▓▓▓║▒░▓▓▒╲▒▓▒║ ╲
+ ║▒▓▒▓▒║░▒▓▒░▓▓▒░║  ╲
+ ╚═╦═══╩═══╦══╦══╝   ╲
+   ║       ║  ║       ╲
+   ╵       ╵  ╵      ▒▒
+'''
+color = '''
+       ooooooooooo
+       obbobbbbbbo
+bbbbbb obbbbobbbbo
+ ooooooobbbbbbbobo
+ oebebbobbbbbbbbboo
+ obbbbbobbbbbobbbo o
+ obbbbbobbbbbbbbbo  o
+ ooooooooooooooooo   o
+   o       o  o       o
+   o       o  o      bb
+'''
+
+# The claws raking down.
+[frames.rake]
+art = '''
+       ╔═════════╗
+       ║▒░╱▓▒░▓▓▒║
+✦      ║░▓▓▒○▒▓▒░║
+╲╔═════╣▒▓▒░▓▓▒○▒║
+╲║◉░◉░░║▓▒░▒▓▒░▓▓║╲
+╲║▓▓▓▓▓║▒░▓▓▒╲▒▓▒║ ╲
+ ║▒▓▒▓▒║░▒▓▒░▓▓▒░║  ╲
+ ╚═╦═══╩═══╦══╦══╝   ╲
+   ║       ║  ║       ╲
+   ╵       ╵  ╵      ▒▒
+'''
+color = '''
+       ooooooooooo
+       obbobbbbbbo
+a      obbbbobbbbo
+booooooobbbbbbbobo
+boebebbobbbbbbbbboo
+bobbbbbobbbbbobbbo o
+ obbbbbobbbbbbbbbo  o
+ ooooooooooooooooo   o
+   o       o  o       o
+   o       o  o      bb
+'''
+
+# Struck: eyes shut, grit flying.
+[frames.flinch]
+art = '''
+✦   ✦  ╔═════════╗
+       ║▒░╱▓▒░▓▓▒║
+       ║░▓▓▒○▒▓▒░║
+ ╔═════╣▒▓▒░▓▓▒○▒║
+ ║─░─░░║▓▒░▒▓▒░▓▓║╲
+ ║▓▓▓▓▓║▒░▓▓▒╲▒▓▒║ ╲
+ ║▒▓▒▓▒║░▒▓▒░▓▓▒░║  ╲
+ ╚═╦═══╩═══╦══╦══╝   ╲
+   ║       ║  ║       ╲
+   ╵       ╵  ╵      ▒▒
+'''
+color = '''
+a   a  ooooooooooo
+       obbobbbbbbo
+       obbbbobbbbo
+ ooooooobbbbbbbobo
+ oebebbobbbbbbbbboo
+ obbbbbobbbbbobbbo o
+ obbbbbobbbbbbbbbo  o
+ ooooooooooooooooo   o
+   o       o  o       o
+   o       o  o      bb
+'''
+
+# Gorge: the jaws working.
+[frames.gorge_a]
+art = '''
+       ╔═════════╗
+       ║▒░╱▓▒░▓▓▒║
+       ║░▓▓▒○▒▓▒░║
+ ╔═════╣▒▓▒░▓▓▒○▒║
+ ║◉░◉░░║▓▒░▒▓▒░▓▓║╲
+ ║▀▄▀▄▀║▒░▓▓▒╲▒▓▒║ ╲
+ ║░░░░░║░▒▓▒░▓▓▒░║  ╲
+ ╚═╦═══╩═══╦══╦══╝   ╲
+   ║       ║  ║       ╲
+   ╵       ╵  ╵      ▒▒
+'''
+color = '''
+       ooooooooooo
+       obbobbbbbbo
+       obbbbobbbbo
+ ooooooobbbbbbbobo
+ oebebbobbbbbbbbboo
+ obbbbbobbbbbobbbo o
+ obbbbbobbbbbbbbbo  o
+ ooooooooooooooooo   o
+   o       o  o       o
+   o       o  o      bb
+'''
+
+[frames.gorge_b]
+art = '''
+       ╔═════════╗
+       ║▒░╱▓▒░▓▓▒║
+       ║░▓▓▒○▒▓▒░║
+ ╔═════╣▒▓▒░▓▓▒○▒║
+ ║◉░◉░░║▓▒░▒▓▒░▓▓║╲
+ ║▄▀▄▀▄║▒░▓▓▒╲▒▓▒║ ╲
+ ║▒▒▒▒▒║░▒▓▒░▓▓▒░║  ╲
+ ╚═╦═══╩═══╦══╦══╝   ╲
+   ║       ║  ║       ╲
+   ╵       ╵  ╵      ▒▒
+'''
+color = '''
+       ooooooooooo
+       obbobbbbbbo
+       obbbbobbbbo
+ ooooooobbbbbbbobo
+ oebebbobbbbbbbbboo
+ obbbbbobbbbbobbbo o
+ obbbbbobbbbbbbbbo  o
+ ooooooooooooooooo   o
+   o       o  o       o
+   o       o  o      bb
+'''
+
+# Dying: the ghoul slumps into the gravel.
+[frames.slump]
+art = '''
+       ╔═════════╗
+ ╔═════╣▒▓▒░▓▓▒○▒▒▒║
+ ║×░×░░║▓▒░▒▓▒░▓▓▒║╲
+ ║▓▓▓▓▓║▒░▓▓▒╲▒▓▒║ ╲
+ ║▒▓▒▓▒║░▒▓▒░▓▓▒░║  ╲
+ ╚═╩═════╩═══╩══╩══╝ ▒▒
+'''
+color = '''
+       ooooooooooo
+ ooooooobbbbbbbabbbo
+ oebebbobbbbbbbbbbob
+ obbbbbobbbbbbbbbo b
+ obbbbbobbbbbbbbbo  b
+ ooooooooooooooooooo bb
+'''
+
+[frames.heap]
+art = '''
+ ╔═════╣▒▓▒░▓▓▒○▒▒▒║
+ ║×░×░░║▓▒░▒▓▒░▓▓▒║╲
+ ╚═╩═════╩═══╩══╩══╝ ▒▒
+'''
+color = '''
+ ooooooobbbbbbbabbbo
+ oebebbobbbbbbbbbbob
+ ooooooooooooooooooo bb
+'''
+
+[frames.gravel]
+art = '''
+  ░▒░  ·   ░░▒░    ·
+ ▒▓▒░▒░▒·░▒▓▒░▒▒░░▒░
+'''
+color = '''
+  bbb  a   bbbb    a
+ bbbbbbbabbbbbbbbbbb
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1300 }, { frame = "twitch", ms = 800 } ]
+
+[animations.windup]
+steps = [ { frame = "raise", ms = 130, dy = -1 }, { frame = "raise", ms = 80, dx = 1 } ]
+
+[animations.attack]
+steps = [
+  { frame = "rake", ms = 70, dx = -2 },
+  { frame = "rake", ms = 110, dx = -5, hit = true },
+  { frame = "idle", ms = 100, dx = -2 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 90, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 50 } ]
+
+# Gorge: it eats and swells.
+[animations.block]
+steps = [
+  { frame = "gorge_a", ms = 110 },
+  { frame = "gorge_b", ms = 110 },
+  { frame = "gorge_a", ms = 110 },
+  { frame = "gorge_b", ms = 110, dy = -1 },
+  { frame = "idle", ms = 90 },
+]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 110, dx = 2 },
+  { frame = "slump", ms = 160, dx = 1 },
+  { frame = "heap", ms = 200 },
+  { frame = "gravel", ms = 180 },
+]

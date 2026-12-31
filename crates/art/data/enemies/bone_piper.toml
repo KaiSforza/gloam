@@ -33,3 +33,257 @@ bobbboooooo
     oooooo ooooo
       o       o
 '''
+
+# The tune drifts.
+[frames.drift]
+art = '''
+◦    ╔════╗
+·    ║◉░░◉║
+   ◌ ║░▼▼░║
+▀·▀▀▀╚╦╦╦╦╝
+      ║║║║
+    ╔═╩╩╩╩═════╗
+    ║▒▒░▓▒▓░▓▒▒║
+    ║▓░▓▒⌬░▓▒▓░║
+    ║░▓▒▓░▓▒▒░▓║
+    ╚═╦══╴ ╶══╦╝
+      ╵       ╵
+'''
+color = '''
+a    oooooo
+o    oebbeo
+   a obaabo
+bobbboooooo
+      oooo
+    oooooooooooo
+    obbbbbbbbbbo
+    obbbbobbbbbo
+    obbbbbbbbbbo
+    oooooo ooooo
+      o       o
+'''
+
+# Drawing breath: the pipe up, the cheeks full.
+[frames.inhale]
+art = '''
+ ◦   ╔════╗
+·    ║◉░░◉║
+▀·▀▀▀║▒▲▲▒║
+     ╚╦╦╦╦╝
+      ║║║║
+    ╔═╩╩╩╩═════╗
+    ║▒▒░▓▒▓░▓▒▒║
+    ║▓░▓▒⌬░▓▒▓░║
+    ║░▓▒▓░▓▒▒░▓║
+    ╚═╦══╴ ╶══╦╝
+      ╵       ╵
+'''
+color = '''
+ a   oooooo
+o    oebbeo
+babbbobaabo
+     oooooo
+      oooo
+    oooooooooooo
+    obbbbbbbbbbo
+    obbbbobbbbbo
+    obbbbbbbbbbo
+    oooooo ooooo
+      o       o
+'''
+
+# Shriek: the note blasted out.
+[frames.shriek]
+art = '''
+◌  ◦ ╔════╗
+◦ ✦  ║◉░░◉║
+✦ ◌◦ ║▒◯◯▒║
+▀▀·▀▀╚╦╦╦╦╝
+      ║║║║
+    ╔═╩╩╩╩═════╗
+    ║▒▒░▓▒▓░▓▒▒║
+    ║▓░▓▒⌬░▓▒▓░║
+    ║░▓▒▓░▓▒▒░▓║
+    ╚═╦══╴ ╶══╦╝
+      ╵       ╵
+'''
+color = '''
+a  a oooooo
+a a  oebbeo
+a oa obaabo
+bbabboooooo
+      oooo
+    oooooooooooo
+    obbbbbbbbbbo
+    obbbbobbbbbo
+    obbbbbbbbbbo
+    oooooo ooooo
+      o       o
+'''
+
+# Struck: eyes shut, the pipe knocked askew.
+[frames.flinch]
+art = '''
+ ✦   ╔════╗ ✦
+·    ║─░░─║
+  ◌  ║░▼▼░║
+▀ ▀▀ ╚╦╦╦╦╝
+      ║║║║
+    ╔═╩╩╩╩═════╗
+    ║▒▒░▓▒▓░▓▒▒║
+    ║▓░▓▒⌬░▓▒▓░║
+    ║░▓▒▓░▓▒▒░▓║
+    ╚═╦══╴ ╶══╦╝
+      ╵       ╵
+'''
+color = '''
+ a   oooooo a
+o    oebbeo
+  o  obaabo
+b bb oooooo
+      oooo
+    oooooooooooo
+    obbbbbbbbbbo
+    obbbbobbbbbo
+    obbbbbbbbbbo
+    oooooo ooooo
+      o       o
+'''
+
+# Tune: notes around it, the bones glowing.
+[frames.tune_a]
+art = '''
+◌ ◦ ·╔════╗
+· ◌ ◦║◉░░◉║
+▀·▀▀▀║░▼▼░║
+     ╚╦╦╦╦╝
+      ║║║║
+    ╔═╩╩╩╩═════╗
+    ║▒▒░▓▒▓░▓▒▒║
+    ║▓░▓▒✦░▓▒▓░║
+    ║░▓▒▓░▓▒▒░▓║
+    ╚═╦══╴ ╶══╦╝
+      ╵       ╵
+'''
+color = '''
+a a aoooooo
+o a aoebbeo
+babbbobaabo
+     oooooo
+      oooo
+    oooooooooooo
+    obbbbbbbbbbo
+    obbbbabbbbbo
+    obbbbbbbbbbo
+    oooooo ooooo
+      o       o
+'''
+
+[frames.tune_b]
+art = '''
+◦ · ◌╔════╗
+◌ · ◦║◉░░◉║
+▀▀·▀▀║░▼▼░║
+     ╚╦╦╦╦╝
+      ║║║║
+    ╔═╩╩╩╩═════╗
+    ║░░▒▓░▓▒▓░░║
+    ║▓░▓▒⌬░▓▒▓░║
+    ║░▓▒▓░▓▒▒░▓║
+    ╚═╦══╴ ╶══╦╝
+      ╵       ╵
+'''
+color = '''
+a a aoooooo
+a a aoebbeo
+bbabbobaabo
+     oooooo
+      oooo
+    oooooooooooo
+    obbbbbbbbbbo
+    obbbbobbbbbo
+    obbbbbbbbbbo
+    oooooo ooooo
+      o       o
+'''
+
+# Dying: the pipe falls silent.
+[frames.slump]
+art = '''
+     ╔════╗
+     ║×░░×║
+     ╚╦╦╦╦╝
+    ╔═╩╩╩╩═════╗
+    ║▒▒░▓▒▓░▓▒▒║
+    ║▓░▓▒⌬░▓▒▓░║
+    ║░▓▒▓░▓▒▒░▓║
+    ╚═╦══╴ ╶══╦╝
+'''
+color = '''
+     oooooo
+     oebbeo
+     oooooo
+    oooooooooooo
+    obbbbbbbbbbo
+    obbbbabbbbbo
+    obbbbbbbbbbo
+    oooooo ooooo
+'''
+
+[frames.heap]
+art = '''
+    ╔═╩╩╩╩═════╗
+    ║░▓▒▓░▓▒▒░▓║
+▀·▀▀╚═╩══╴ ╶══╩╝
+'''
+color = '''
+    oooooooooooo
+    obbbbbbbbbbo
+babboooooo ooooo
+'''
+
+[frames.notes]
+art = '''
+ ◦  ·  ◌   ·
+▀·▀▀▀ ░▒░▒░░▒░
+'''
+color = '''
+ a  a  a   a
+babbb bbbbbbbb
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1100 }, { frame = "drift", ms = 800 } ]
+
+[animations.windup]
+steps = [ { frame = "inhale", ms = 130, dy = -1 }, { frame = "inhale", ms = 90 } ]
+
+[animations.attack]
+steps = [
+  { frame = "shriek", ms = 70, dx = -1 },
+  { frame = "shriek", ms = 120, dx = -3, hit = true },
+  { frame = "idle", ms = 100, dx = -1 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 90, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 50 } ]
+
+# Tune: it plays, the others grow bolder.
+[animations.block]
+steps = [
+  { frame = "inhale", ms = 110 },
+  { frame = "tune_a", ms = 140, dy = -1 },
+  { frame = "tune_b", ms = 140 },
+  { frame = "tune_a", ms = 140 },
+  { frame = "tune_b", ms = 140 },
+  { frame = "idle", ms = 90 },
+]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 110, dx = 2 },
+  { frame = "slump", ms = 160, dx = 1 },
+  { frame = "heap", ms = 200 },
+  { frame = "notes", ms = 180 },
+]

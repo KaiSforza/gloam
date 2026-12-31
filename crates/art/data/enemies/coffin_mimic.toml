@@ -31,3 +31,215 @@ bbbobbbbbbbbbbbbbobbbo
    ooooooooooooooooooo
       o   o     o  o
 '''
+
+# The tongue lolls, the teeth shift.
+[frames.loll]
+art = '''
+           ╔═════════╗
+           ╱▒▒▒▓▒▓▓░▒║
+   ▓▓◉▓▓◉ ╱ ▓▓░▒▓▒▓▒▓║
+   ▓▄▀▄▀▄╱  ▒▓▒▓▓░▒▓▒║
+   ╔═════════════════╣
+░▒▒║▒▓▓░▒▓▒▓▒▓▓░▒╲▒▓▒║
+   ║▓▒▓·▓▓░▒⌬▒▓▒▓▓░▒▓║
+   ║▓░▒▓▒▓▒▓▓░▒▓▒▓▒▓▓║
+   ╚══╦═══╦═════╦══╦═╝
+      ╵   ╵     ╵  ╵
+'''
+color = '''
+           ooooooooooo
+           obbbbbbbbbo
+   bbebbe o bbbbbbbbbo
+   bbbbbbo  bbbbbbbbbo
+   ooooooooooooooooooo
+bbbobbbbbbbbbbbbbobbbo
+   obbbobbbbobbbbbbbbo
+   obbbbbbbbbbbbbbbbbo
+   ooooooooooooooooooo
+      o   o     o  o
+'''
+
+# The head reared up, the mouth gaping.
+[frames.gape]
+art = '''
+   ▓▓◉▓▓◉  ╔═════════╗
+   ▓▄▀▄▀▄  ╱▒▓▒▓▒▓▓░▒║
+          ╱ ▓▓░▒▓▒▓▒▓║
+         ╱  ▒▓▒▓▓░▒▓▒║
+   ╔═════════════════╣
+▒▒▒║▒▓▓░▒▓▒▓▒▓▓░▒╲▒▓▒║
+   ║▓▒▓·▓▓░▒⌬▒▓▒▓▓░▒▓║
+   ║▓░▒▓▒▓▒▓▓░▒▓▒▓▒▓▓║
+   ╚══╦═══╦═════╦══╦═╝
+      ╵   ╵     ╵  ╵
+'''
+color = '''
+   bbebbe  ooooooooooo
+   bbbbbb  obbbbbbbbbo
+          o bbbbbbbbbo
+         o  bbbbbbbbbo
+   ooooooooooooooooooo
+bbbobbbbbbbbbbbbbobbbo
+   obbbobbbbobbbbbbbbo
+   obbbbbbbbbbbbbbbbbo
+   ooooooooooooooooooo
+      o   o     o  o
+'''
+
+# Snap: the teeth clamped.
+[frames.snap]
+art = '''
+           ╔═════════╗
+   ✦ ✦ ✦  ╱▒▓▒▓▒▓▓░▒║
+   ▓▓◉▓▓◉ ╱ ▓▓░▒▓▒▓▒▓║
+   ▀▀▀▀▀▀╱  ▒▓▒▓▓░▒▓▒║
+   ╔═════════════════╣
+▒▒▒║▒▓▓░▒▓▒▓▒▓▓░▒╲▒▓▒║
+   ║▓▒▓·▓▓░▒⌬▒▓▒▓▓░▒▓║
+   ║▓░▒▓▒▓▒▓▓░▒▓▒▓▒▓▓║
+   ╚══╦═══╦═════╦══╦═╝
+      ╵   ╵     ╵  ╵
+'''
+color = '''
+           ooooooooooo
+   a a a  bbbbbbbbbbo
+   bbebbe o bbbbbbbbbo
+   bbbbbbo  bbbbbbbbbo
+   ooooooooooooooooooo
+bbbobbbbbbbbbbbbbobbbo
+   obbbobbbbobbbbbbbbo
+   obbbbbbbbbbbbbbbbbo
+   ooooooooooooooooooo
+      o   o     o  o
+'''
+
+# Struck: eyes shut.
+[frames.flinch]
+art = '''
+✦  ·  ✦    ╔═════════╗
+           ╱▒▓▒▓▒▓▓░▒║
+   ▓▓─▓▓─ ╱ ▓▓░▒▓▒▓▒▓║
+   ▓▄▀▄▀▄╱  ▒▓▒▓▓░▒▓▒║
+   ╔═════════════════╣
+▒▒▒║▒▓▓░▒▓▒▓▒▓▓░▒╲▒▓▒║
+   ║▓▒▓·▓▓░▒⌬▒▓▒▓▓░▒▓║
+   ║▓░▒▓▒▓▒▓▓░▒▓▒▓▒▓▓║
+   ╚══╦═══╦═════╦══╦═╝
+      ╵   ╵     ╵  ╵
+'''
+color = '''
+a  a  a    ooooooooooo
+           obbbbbbbbbo
+   bbebbe o bbbbbbbbbo
+   bbbbbbo  bbbbbbbbbo
+   ooooooooooooooooooo
+bbbobbbbbbbbbbbbbobbbo
+   obbbobbbbobbbbbbbbo
+   obbbbbbbbbbbbbbbbbo
+   ooooooooooooooooooo
+      o   o     o  o
+'''
+
+# Lid Shut: the face hidden, the nails out.
+[frames.shut]
+art = '''
+   ▲ ▲ ▲ ▲ ╔═════════╗
+           ╱▒▓▒▓▒▓▓░▒║
+   ▓▓▓▓▓▓ ╱ ▓▓░▒▓▒▓▒▓║
+   ▓▀▀▀▀▀╱  ▒▓▒▓▓░▒▓▒║
+   ╔═════════════════╣
+▒▒▒║▒▓▓░▒▓▒▓▒▓▓░▒╲▒▓▒║
+   ║▓▒▓·▓▓░▒⌬▒▓▒▓▓░▒▓║
+   ║▓░▒▓▒▓▒▓▓░▒▓▒▓▒▓▓║
+   ╚══╦═══╦═════╦══╦═╝
+      ╵   ╵     ╵  ╵
+'''
+color = '''
+   a a a a ooooooooooo
+           obbbbbbbbbo
+   bbbbbb o bbbbbbbbbo
+   bbbbbbo  bbbbbbbbbo
+   ooooooooooooooooooo
+bbbobbbbbbbbbbbbbobbbo
+   obbbobbbbobbbbbbbbo
+   obbbbbbbbbbbbbbbbbo
+   ooooooooooooooooooo
+      o   o     o  o
+'''
+
+# Dying: the lid sags, the teeth go slack.
+[frames.slump]
+art = '''
+           ╔═════════╗
+   ▓▓×▓▓× ╱▒▓▒▓▒▓▓░▒║
+   ▀▀▀▀▀▀╱ ▓▓░▒▓▒▓▒▓║
+   ╔═════════════════╣
+▒▒▒║▒▓▓░▒▓▒▓▒▓▓░▒╲▒▓▒║
+   ║▓▒▓·▓▓░▒⌬▒▓▒▓▓░▒▓║
+   ╚═════╦═════╦═════╝
+'''
+color = '''
+           ooooooooooo
+   bbebbe bbbbbbbbbbo
+   bbbbbbb bbbbbbbbbo
+   ooooooooooooooooooo
+bbbobbbbbbbbbbbbbbbbbo
+   obbbabbbbabbbbbbbbo
+   ooooooooooooooooooo
+'''
+
+[frames.heap]
+art = '''
+   ▓▓×▓▓×═════════╗
+▒▒▒║▒▓▓░▒▓▒▓▒▓▓░▒╲▒▓▒║
+   ╚═════════════════╝
+'''
+color = '''
+   bbebbeoooooooooo
+bbbobbbbbbbbbbbbbbbbbo
+   ooooooooooooooooooo
+'''
+
+[frames.splinters]
+art = '''
+ ▒▒░  ╱  ·  ╲ ░▒▒
+ ═╱═╲ ░▒░ ·  ╱═╲═
+'''
+color = '''
+ bbb  b  a  b bbb
+ obob bbb a  bobo
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1200 }, { frame = "loll", ms = 700 } ]
+
+[animations.windup]
+steps = [ { frame = "gape", ms = 130, dy = -1 }, { frame = "gape", ms = 80, dx = 1 } ]
+
+[animations.attack]
+steps = [
+  { frame = "snap", ms = 60, dx = -3 },
+  { frame = "snap", ms = 100, dx = -6, hit = true },
+  { frame = "idle", ms = 100, dx = -2 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 90, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 50 } ]
+
+# Lid Shut: it slams closed and bristles.
+[animations.block]
+steps = [
+  { frame = "gape", ms = 110, dy = -1 },
+  { frame = "shut", ms = 120 },
+  { frame = "shut", ms = 220 },
+  { frame = "idle", ms = 90 },
+]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 110, dx = 2 },
+  { frame = "slump", ms = 160, dx = 1 },
+  { frame = "heap", ms = 220 },
+  { frame = "splinters", ms = 200 },
+]

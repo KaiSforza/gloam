@@ -33,3 +33,262 @@ oooooobbbbbbbbbbbbbbo a
      obbbbbbbbbbbbbbo
      oooo oooo oooooo
 '''
+
+# The lantern sways, the mourning drifts.
+[frames.sway]
+art = '''
+      ╔════╗
+      ║◉░░◉║
+      ║·▼▼·║
+      ╚╦╦╦╦╝
+       ║║║║
+     ╔═╩╩╩╩═════════╗
+╔════╣▓▓░▓▒▓░▒▓▓░▓▒▓║ ◦
+║▒◯░▒║▓░▒▓▓░▓▒▓░▒▓▓░║
+╚════╣░▓▒▓░▒▓▓░▓▒▓░▒║ ◌
+     ║▒▓▓░▓▒▓░▒▓▓░▓▒║
+     ╚══╴ ╶══╴ ╶════╝
+'''
+color = '''
+      oooooo
+      oebbeo
+      ooaaoo
+      oooooo
+       oooo
+     oooooooooooooooo
+oooooobbbbbbbbbbbbbbo a
+obobbobbbbbbbbbbbbbbo
+oooooobbbbbbbbbbbbbbo a
+     obbbbbbbbbbbbbbo
+     oooo oooo oooooo
+'''
+
+# The lantern lifted, the mouth opening.
+[frames.raise]
+art = '''
+      ╔════╗
+      ║◉░░◉║
+      ║·▼▼·║
+      ╚╦╦╦╦╝
+       ║║║║
+╔════╦═╩╩╩╩═════════╗
+║▒◯░▒╣▓▓░▓▒▓░▒▓▓░▓▒▓║ ◌
+╚════╣▓░▒▓▓░▓▒▓░▒▓▓░║
+     ║░▓▒▓░▒▓▓░▓▒▓░▒║ ◦
+     ║▒▓▓░▓▒▓░▒▓▓░▓▒║
+     ╚══╴ ╶══╴ ╶════╝
+'''
+color = '''
+      oooooo
+      oebbeo
+      ooaaoo
+      oooooo
+       oooo
+ooooooooooooooooooooo
+obabbobbbbbbbbbbbbbbo o
+oooooobbbbbbbbbbbbbbo
+     obbbbbbbbbbbbbbo a
+     obbbbbbbbbbbbbbo
+     oooo oooo oooooo
+'''
+
+# The lantern swung low and forward.
+[frames.strike]
+art = '''
+      ╔════╗
+      ║◉░░◉║
+      ║·▼▼·║
+      ╚╦╦╦╦╝
+       ║║║║
+     ╔═╩╩╩╩═════════╗
+     ║▓▓░▓▒▓░▒▓▓░▓▒▓║ ◌
+╔════╣▓░▒▓▓░▓▒▓░▒▓▓░║
+║▒◯░▒║░▓▒▓░▒▓▓░▓▒▓░▒║ ◦
+╚════╣▒▓▓░▓▒▓░▒▓▓░▓▒║
+✦ ·  ╚══╴ ╶══╴ ╶════╝
+'''
+color = '''
+      oooooo
+      oebbeo
+      ooaaoo
+      oooooo
+       oooo
+     oooooooooooooooo
+     obbbbbbbbbbbbbbo o
+oooooobbbbbbbbbbbbbbo
+obabbobbbbbbbbbbbbbbo a
+oooooobbbbbbbbbbbbbbo
+a a  oooo oooo oooooo
+'''
+
+# Struck: eyes shut.
+[frames.flinch]
+art = '''
+✦     ╔════╗ ✦
+      ║─░░─║
+      ║·▼▼·║
+      ╚╦╦╦╦╝
+       ║║║║
+     ╔═╩╩╩╩═════════╗
+╔════╣▓▓░▓▒▓░▒▓▓░▓▒▓║ ◌
+║▒◯░▒║▓░▒▓▓░▓▒▓░▒▓▓░║
+╚════╣░▓▒▓░▒▓▓░▓▒▓░▒║ ◦
+     ║▒▓▓░▓▒▓░▒▓▓░▓▒║
+     ╚══╴ ╶══╴ ╶════╝
+'''
+color = '''
+a     oooooo a
+      oebbeo
+      ooaaoo
+      oooooo
+       oooo
+     oooooooooooooooo
+oooooobbbbbbbbbbbbbbo o
+obobbobbbbbbbbbbbbbbo
+oooooobbbbbbbbbbbbbbo a
+     obbbbbbbbbbbbbbo
+     oooo oooo oooooo
+'''
+
+# Wail: the mouth wide, the sound rolling out.
+[frames.wail_a]
+art = '''
+◌ ◦   ╔════╗   ◦ ◌
+      ║◉░░◉║
+      ║·◯◯·║
+      ╚╦╦╦╦╝
+       ║║║║
+     ╔═╩╩╩╩═════════╗
+╔════╣▓▓░▓▒▓░▒▓▓░▓▒▓║ ◌
+║▒◯░▒║▓░▒▓▓░▓▒▓░▒▓▓░║
+╚════╣░▓▒▓░▒▓▓░▓▒▓░▒║ ◦
+     ║▒▓▓░▓▒▓░▒▓▓░▓▒║
+     ╚══╴ ╶══╴ ╶════╝
+'''
+color = '''
+a a   oooooo   a a
+      oebbeo
+      ooaaoo
+      oooooo
+       oooo
+     oooooooooooooooo
+oooooobbbbbbbbbbbbbbo o
+obobbobbbbbbbbbbbbbbo
+oooooobbbbbbbbbbbbbbo a
+     obbbbbbbbbbbbbbo
+     oooo oooo oooooo
+'''
+
+[frames.wail_b]
+art = '''
+ ◦ ◌  ╔════╗  ◌ ◦
+      ║◉░░◉║
+      ║·◯◯·║
+      ╚╦╦╦╦╝
+       ║║║║
+     ╔═╩╩╩╩═════════╗
+╔════╣▓▓░▓▒▓░▒▓▓░▓▒▓║ ◦
+║▒◯░▒║▓░▒▓▓░▓▒▓░▒▓▓░║
+╚════╣░▓▒▓░▒▓▓░▓▒▓░▒║ ◌
+     ║▒▓▓░▓▒▓░▒▓▓░▓▒║
+     ╚══╴ ╶══╴ ╶════╝
+'''
+color = '''
+ a a  oooooo  a a
+      oebbeo
+      ooaaoo
+      oooooo
+       oooo
+     oooooooooooooooo
+oooooobbbbbbbbbbbbbbo a
+obobbobbbbbbbbbbbbbbo
+oooooobbbbbbbbbbbbbbo a
+     obbbbbbbbbbbbbbo
+     oooo oooo oooooo
+'''
+
+# Dying: the wake is over.
+[frames.slump]
+art = '''
+      ╔════╗
+      ║×░░×║
+      ╚╦╦╦╦╝
+     ╔═╩╩╩╩═════════╗
+     ║▓▓░▓▒▓░▒▓▓░▓▒▓║
+╔════╣▓░▒▓▓░▓▒▓░▒▓▓░║
+║▒◯░▒║░▓▒▓░▒▓▓░▓▒▓░▒║
+╚════╣▒▓▓░▓▒▓░▒▓▓░▓▒║
+     ╚══╴ ╶══╴ ╶════╝
+'''
+color = '''
+      oooooo
+      oebbeo
+      oooooo
+     oooooooooooooooo
+     obbbbbbbbbbbbbbo
+oooooobbbbbbbbbbbbbbo
+obabbobbbbbbbbbbbbbbo
+oooooobbbbbbbbbbbbbbo
+     oooo oooo oooooo
+'''
+
+[frames.heap]
+art = '''
+     ╔═╩╩╩╩═════════╗
+╔════╣▓░▒▓▓░▓▒▓░▒▓▓░║
+║▒·░▒║░▓▒▓░▒▓▓░▓▒▓░▒║
+╚════╩══╴ ╶══╴ ╶════╝
+'''
+color = '''
+     oooooooooooooooo
+oooooobbbbbbbbbbbbbbo
+obabbobbbbbbbbbbbbbbo
+ooooooooo oooo oooooo
+'''
+
+[frames.lantern]
+art = '''
+ ╔════╗
+ ║▒·░▒║ ·  ░▒░  ◦
+ ╚════╝░▒▒░▒░░▒░▒░
+'''
+color = '''
+ oooooo
+ obabbo a  bbb  a
+ oooooobbbbbbbbbbb
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1300 }, { frame = "sway", ms = 900 } ]
+
+[animations.windup]
+steps = [ { frame = "raise", ms = 140, dy = -1 }, { frame = "raise", ms = 90, dx = 1 } ]
+
+[animations.attack]
+steps = [
+  { frame = "strike", ms = 80, dx = -2 },
+  { frame = "strike", ms = 120, dx = -5, hit = true },
+  { frame = "idle", ms = 110, dx = -2 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 90, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 50 } ]
+
+# Wail: it keens, you grow weak.
+[animations.debuff]
+steps = [
+  { frame = "wail_a", ms = 140, dy = -1 },
+  { frame = "wail_b", ms = 140 },
+  { frame = "wail_a", ms = 140 },
+  { frame = "wail_b", ms = 140 },
+  { frame = "idle", ms = 90 },
+]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 110, dx = 2 },
+  { frame = "slump", ms = 170, dx = 1 },
+  { frame = "heap", ms = 220 },
+  { frame = "lantern", ms = 200 },
+]

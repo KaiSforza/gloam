@@ -33,3 +33,270 @@ color = '''
  oooooooooooooo obbbo
    o bbbbb o    ooooo
 '''
+
+# Shifting its weight.
+[frames.breathe]
+art = '''
+  ╔════╗          ╷
+  ║◉░░◉║          ║
+  ║░▼▼╲║          ║
+  ╚╦╦╦╦╝          ║
+   ║║║║           ║
+ ╔═╩╩╩╩═══════╗   ║
+ ║▓▒░▓▒▓░▓▓▒░▓╠═══╣
+ ║▒░▓▓╱░▓▒▓░▓▓║ ╔═╩═╗
+ ║░▓▒▓░▓▓╱░▓▒▓║ ║▒▒▒║
+ ╚═╦═══════╦══╝ ║▒░▒║
+   ╵ ░░▒▒▒ ╵    ╚═══╝
+'''
+color = '''
+  oooooo          o
+  oebbeo          o
+  obaaoo          o
+  oooooo          o
+   oooo           o
+ oooooooooooooo   o
+ obbbbbbbbbbbbooooo
+ obbbbobbbbbbbo ooooo
+ obbbbbbbobbbbo obbbo
+ oooooooooooooo obbbo
+   o bbbbb o    ooooo
+'''
+
+# The spade tilted back over the shoulder.
+[frames.raise]
+art = '''
+  ╔════╗            ╷
+  ║◉░░◉║            ║
+  ║░▼▼╲║           ║
+  ╚╦╦╦╦╝           ║
+   ║║║║           ║
+ ╔═╩╩╩╩═══════╗   ║
+ ║▓▒░▓▒▓░▓▓▒░▓╠═══╣
+ ║▓░▓▓╱░▓▒▓░▓▓║ ╔═╩═╗
+ ║░▓▒▓░▓▓╱░▓▒▓║ ║▒▒▒║
+ ╚═╦═══════╦══╝ ║▒░▒║
+   ╵ ▒░▒░▒ ╵    ╚═══╝
+'''
+color = '''
+  oooooo            o
+  oebbeo            o
+  obaaoo           o
+  oooooo           o
+   oooo           o
+ oooooooooooooo   o
+ obbbbbbbbbbbbooooo
+ obbbbobbbbbbbo ooooo
+ obbbbbbbobbbbo obbbo
+ oooooooooooooo obbbo
+   o bbbbb o    ooooo
+'''
+
+# The spade swung forward and down.
+[frames.chop]
+art = '''
+  ╔════╗      ╷
+  ║◉░░◉║       ║
+  ║░▼▼╲║        ║
+  ╚╦╦╦╦╝        ║
+   ║║║║          ║
+ ╔═╩╩╩╩═══════╗   ║
+ ║▓▒░▓▒▓░▓▓▒░▓╠═══╣
+ ║▓░▓▓╱░▓▒▓░▓▓║ ╔═╩═╗
+ ║░▓▒▓░▓▓╱░▓▒▓║ ║▒▒▒║
+ ╚═╦═══════╦══╝ ║▒░▒║
+   ╵ ▒░▒░▒ ╵   ✦╚═══╝
+'''
+color = '''
+  oooooo      o
+  oebbeo       o
+  obaaoo        o
+  oooooo        o
+   oooo          o
+ oooooooooooooo   o
+ obbbbbbbbbbbbooooo
+ obbbbobbbbbbbo ooooo
+ obbbbbbbobbbbo obbbo
+ oooooooooooooo obbbo
+   o bbbbb o   aooooo
+'''
+
+# Struck: eyes shut and sparks.
+[frames.flinch]
+art = '''
+✦ ╔════╗ ✦        ╷
+  ║─░░─║          ║
+  ║░▼▼╲║          ║
+  ╚╦╦╦╦╝          ║
+   ║║║║           ║
+ ╔═╩╩╩╩═══════╗   ║
+ ║▓▒░▓▒▓░▓▓▒░▓╠═══╣
+ ║▓░▓▓╱░▓▒▓░▓▓║ ╔═╩═╗
+ ║░▓▒▓░▓▓╱░▓▒▓║ ║▒▒▒║
+ ╚═╦═══════╦══╝ ║▒░▒║
+   ╵ ▒░▒░▒ ╵    ╚═══╝
+'''
+color = '''
+a oooooo a        o
+  oebbeo          o
+  obaaoo          o
+  oooooo          o
+   oooo           o
+ oooooooooooooo   o
+ obbbbbbbbbbbbooooo
+ obbbbobbbbbbbo ooooo
+ obbbbbbbobbbbo obbbo
+ oooooooooooooo obbbo
+   o bbbbb o    ooooo
+'''
+
+# Bury: the spade driven in, the dirt flying.
+[frames.dig_a]
+art = '''
+  ╔════╗
+  ║◉░░◉║        ·  ░
+  ║░▼▼╲║      ░   ·
+  ╚╦╦╦╦╝     ▒   ░
+   ║║║║           ╷
+ ╔═╩╩╩╩═══════╗   ║
+ ║▓▒░▓▒▓░▓▓▒░▓╠═══╣
+ ║▓░▓▓╱░▓▒▓░▓▓║ ╔═╩═╗
+ ║░▓▒▓░▓▓╱░▓▒▓║ ║▒▒▒║
+ ╚═╦═══════╦══╝ ║▒░▒║
+   ╵ ▒░▒░▒ ╵   ░╚═══╝
+'''
+color = '''
+  oooooo
+  oebbeo        a  b
+  obaaoo      b   a
+  oooooo     b   b
+   oooo           o
+ oooooooooooooo   o
+ obbbbbbbbbbbbooooo
+ obbbbobbbbbbbo ooooo
+ obbbbbbbobbbbo obbbo
+ oooooooooooooo obbbo
+   o bbbbb o   booooo
+'''
+
+[frames.dig_b]
+art = '''
+  ╔════╗
+  ║◉░░◉║      ░   ·
+  ║░▼▼╲║        ▒  ░
+  ╚╦╦╦╦╝ ·       ▒
+   ║║║║           ╷
+ ╔═╩╩╩╩═══════╗   ║
+ ║▓▒░▓▒▓░▓▓▒░▓╠═══╣
+ ║▓░▓▓╱░▓▒▓░▓▓║ ╔═╩═╗
+ ║░▓▒▓░▓▓╱░▓▒▓║ ║▒▒▒║
+ ╚═╦═══════╦══╝ ║▒░▒║
+   ╵ ▒░▒░▒ ╵  ░▒╚═══╝
+'''
+color = '''
+  oooooo
+  oebbeo      b   a
+  obaaoo        b  b
+  oooooo a       b
+   oooo           o
+ oooooooooooooo   o
+ obbbbbbbbbbbbooooo
+ obbbbobbbbbbbo ooooo
+ obbbbbbbobbbbo obbbo
+ oooooooooooooo obbbo
+   o bbbbb o  bbooooo
+'''
+
+# Dying: it sags, the spade falls, and a mound is left.
+[frames.slump]
+art = '''
+  ╔════╗
+  ║×░░×║
+  ╚╦╦╦╦╝
+ ╔═╩╩╩╩═══════╗
+ ║▓▒░▓▒▓░▓▓▒░▓╠═══╗
+ ║▓░▓▓╱░▓▒▓░▓▓║
+ ║░▓▒▓░▓▓╱░▓▒▓║
+ ╚═╦═══════╦══╝
+   ╵ ▒░▒░▒ ╵
+'''
+color = '''
+  oooooo
+  oebbeo
+  oooooo
+ oooooooooooooo
+ obbbbbbbbbbbbooooo
+ obbbbbbbbbbbbo
+ obbbbbbbbbbbbo
+ oooooooooooooo
+   o bbbbb o
+'''
+
+[frames.heap]
+art = '''
+  ║×░░×║
+ ║▓░▓▓╱░▓▒▓░▓▓║
+ ╚═╩═══════╩══╝ ╔═══╗
+'''
+color = '''
+  oebbeo
+ obbbbbbbbbbbbo
+ oooooooooooooo ooooo
+'''
+
+[frames.mound]
+art = '''
+          ╷
+          ║
+  ·░▒░▒░▒░╩╗
+ ░▒▓▒▒░▒▓░░░
+'''
+color = '''
+          o
+          o
+  abbbbbbboo
+ bbbbbbbbbbb
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1200 }, { frame = "breathe", ms = 700 } ]
+
+[animations.windup]
+steps = [ { frame = "raise", ms = 150, dx = 1 }, { frame = "raise", ms = 100, dx = 2 } ]
+
+[animations.attack]
+steps = [
+  { frame = "chop", ms = 80, dx = -2 },
+  { frame = "chop", ms = 120, dx = -4, hit = true },
+  { frame = "idle", ms = 120, dx = -1 },
+]
+
+# Heave: the big swing.
+[animations.move_heave]
+steps = [
+  { frame = "chop", ms = 90, dx = -3 },
+  { frame = "chop", ms = 140, dx = -7, hit = true },
+  { frame = "idle", ms = 140, dx = -2 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 90, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 50 } ]
+
+# Bury: dirt thrown, junk into your discard.
+[animations.debuff]
+steps = [
+  { frame = "dig_a", ms = 120, dy = -1 },
+  { frame = "dig_b", ms = 120 },
+  { frame = "dig_a", ms = 120 },
+  { frame = "dig_b", ms = 120 },
+  { frame = "idle", ms = 80 },
+]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 110, dx = 2 },
+  { frame = "slump", ms = 170, dx = 1 },
+  { frame = "heap", ms = 220 },
+  { frame = "mound", ms = 200 },
+]

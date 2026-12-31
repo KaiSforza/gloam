@@ -33,3 +33,258 @@ oooobbbbbbbbo
    obbbbobbbo
    ooo ooo oo
 '''
+
+# The crown glints, the wisps drift.
+[frames.glint]
+art = '''
+    ▄▀▄▀▄▀
+    ╔════╗
+    ║◉░░◉║   
+    ║░▼▼░║
+    ╚╦╦╦╦╝   ◌ 
+     ║║║║
+   ╔═╩╩╩╩═══╗
+   ║▒░▓▒▒░▒▓║ ◦
+╶══╣░▒▓▒░▓▒▒║
+   ║▓▒▒░⌬▓▒░║
+   ╚═╴ ╶═╴ ╶╝
+'''
+color = '''
+    bbbbbb
+    oooooo
+    oebbeo
+    obaabo
+    oooooo   a
+     oooo
+   oooooooooo
+   obbbbbbbbo a
+oooobbbbbbbbo
+   obbbbobbbo
+   ooo ooo oo
+'''
+
+# The arm drawn up, the cold gathering.
+[frames.raise]
+art = '''
+    ▄▀▄▀▄▀
+    ╔════╗
+    ║◉░░◉║  ·
+    ║░▼▼░║
+    ╚╦╦╦╦╝    ◌
+     ║║║║
+   ╔═╩╩╩╩═══╗
+╶══╣▒░▓▒▒░▒▓║ ◦
+   ║░▒▓▒░▓▒▒║
+   ║▓▒▒░⌬▓▒░║
+   ╚═╴ ╶═╴ ╶╝
+'''
+color = '''
+    bbbbbb
+    oooooo
+    oebbeo  o
+    obaabo
+    oooooo    o
+     oooo
+   oooooooooo
+oooobbbbbbbbo a
+   obbbbbbbbo
+   obbbbobbbo
+   ooo ooo oo
+'''
+
+# The arm thrust out, draining.
+[frames.strike]
+art = '''
+    ▄▀▄▀▄▀
+    ╔════╗
+    ║◉░░◉║  ·
+    ║░▼▼░║
+    ╚╦╦╦╦╝    ◌
+     ║║║║
+   ╔═╩╩╩╩═══╗
+✦  ║▒░▓▒▒░▒▓║ ◦
+◂━━╣░▒▓▒░▓▒▒║
+✦  ║▓▒▒░⌬▓▒░║
+   ╚═╴ ╶═╴ ╶╝
+'''
+color = '''
+    bbbbbb
+    oooooo
+    oebbeo  o
+    obaabo
+    oooooo    o
+     oooo
+   oooooooooo
+a  obbbbbbbbo a
+oooobbbbbbbbo
+a  obbbbobbbo
+   ooo ooo oo
+'''
+
+# Struck: eyes shut.
+[frames.flinch]
+art = '''
+  ✦ ▄▀▄▀▄▀ ✦
+    ╔════╗
+    ║─░░─║  ·
+    ║░▼▼░║
+    ╚╦╦╦╦╝    ◌
+     ║║║║
+   ╔═╩╩╩╩═══╗
+   ║▒░▓▒▒░▒▓║ ◦
+╶══╣░▒▓▒░▓▒▒║
+   ║▓▒▒░⌬▓▒░║
+   ╚═╴ ╶═╴ ╶╝
+'''
+color = '''
+  a bbbbbb a
+    oooooo
+    oebbeo  o
+    obaabo
+    oooooo    o
+     oooo
+   oooooooooo
+   obbbbbbbbo a
+oooobbbbbbbbo
+   obbbbobbbo
+   ooo ooo oo
+'''
+
+# Grave Chill: a cold breath and frost.
+[frames.chill_a]
+art = '''
+    ▄▀▄▀▄▀
+    ╔════╗
+    ║◉░░◉║ ✦·✦
+    ║░▼▼░║ ·
+    ╚╦╦╦╦╝  ◌ ◦
+     ║║║║
+   ╔═╩╩╩╩═══╗
+   ║▒░▓▒▒░▒▓║ ◦
+◂━━╣░▒▓▒░▓▒▒║
+   ║▓▒▒░⌬▓▒░║
+   ╚═╴ ╶═╴ ╶╝
+'''
+color = '''
+    bbbbbb
+    oooooo
+    oebbeo aoa
+    obaabo a
+    oooooo  a a
+     oooo
+   oooooooooo
+   obbbbbbbbo a
+oooobbbbbbbbo
+   obbbbobbbo
+   ooo ooo oo
+'''
+
+[frames.chill_b]
+art = '''
+    ▄▀▄▀▄▀
+    ╔════╗
+    ║◉░░◉║ ·✦·
+    ║░▼▼░║  ✦
+    ╚╦╦╦╦╝ ◦ ◌
+     ║║║║
+   ╔═╩╩╩╩═══╗
+   ║▒░▓▒▒░▒▓║ ◌
+◂━━╣░▒▓▒░▓▒▒║
+   ║▓▒▒░⌬▓▒░║
+   ╚═╴ ╶═╴ ╶╝
+'''
+color = '''
+    bbbbbb
+    oooooo
+    oebbeo aaa
+    obaabo  a
+    oooooo a a
+     oooo
+   oooooooooo
+   obbbbbbbbo a
+oooobbbbbbbbo
+   obbbbobbbo
+   ooo ooo oo
+'''
+
+# Dying: the crown rolls, the wight folds.
+[frames.slump]
+art = '''
+    ▄▀▄▀▄▀
+    ╔════╗
+    ║×░░×║
+   ╔╩╩╩╩╩╩══╗
+   ║▒░▓▒▒░▒▓║
+╶══╣░▒▓▒░▓▒▒║
+   ║▓▒▒░⌬▓▒░║
+   ╚═╴ ╶═╴ ╶╝
+'''
+color = '''
+    bbbbbb
+    oooooo
+    oebbeo
+   oooooooooo
+   obbbbbbbbo
+oooobbbbbbbbo
+   obbbbabbbo
+   ooo ooo oo
+'''
+
+[frames.heap]
+art = '''
+   ▄▀▄▀▄▀
+╶══╣×░▒▓▒░▓▒▒║
+   ╚═╩═╩═══╝
+'''
+color = '''
+   bbbbbb
+ooooebbbbbbbbo
+   ooooooooo
+'''
+
+[frames.dust]
+art = '''
+    ▄▀▄▀▄▀   ·
+ ╶══ ░▒▒░▒░▒░ ◌
+  ░▒░▒▒░░▒░▒░
+'''
+color = '''
+    bbbbbb   a
+ ooo bbbbbbbb a
+  bbbbbbbbbbb
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1400 }, { frame = "glint", ms = 800 } ]
+
+[animations.windup]
+steps = [ { frame = "raise", ms = 150, dx = 1 }, { frame = "raise", ms = 100, dx = 2 } ]
+
+[animations.attack]
+steps = [
+  { frame = "strike", ms = 80, dx = -2 },
+  { frame = "strike", ms = 120, dx = -5, hit = true },
+  { frame = "idle", ms = 110, dx = -2 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 90, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 50 } ]
+
+# Grave Chill: the cold breath rolls out.
+[animations.debuff]
+steps = [
+  { frame = "chill_a", ms = 150, dy = -1 },
+  { frame = "chill_b", ms = 150 },
+  { frame = "chill_a", ms = 150 },
+  { frame = "chill_b", ms = 150 },
+  { frame = "idle", ms = 90 },
+]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 110, dx = 2 },
+  { frame = "slump", ms = 170, dx = 1 },
+  { frame = "heap", ms = 220 },
+  { frame = "dust", ms = 200 },
+]

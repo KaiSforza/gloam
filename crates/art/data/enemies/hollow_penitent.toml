@@ -31,3 +31,244 @@ color = '''
      obbbbbbo
      ooo oooo
 '''
+
+# The incense smoke rises.
+[frames.smoke]
+art = '''
+        ╱╲
+       ╱░▓╲
+      ╱◉░◉░╲
+     ╱▓▓▓▓▓▓╲
+     ║▒░▓░▒░║ ◌
+     ║░▓⌬▒░▓║ ◦
+     ║╌╌╌╌╌╌║ ╷
+     ║▒▒░▓░▒╠═╝
+     ║▒░▓▒▒░║
+     ╚═╴ ╶══╝
+'''
+color = '''
+        oo
+       obbo
+      oebebo
+     obbbbbbo
+     obbbbbbo a
+     obbobbbo a
+     oaaaaaao o
+     obbbbbbooo
+     obbbbbbo
+     ooo oooo
+'''
+
+# The censer raised.
+[frames.raise]
+art = '''
+        ╱╲
+       ╱░▓╲
+      ╱◉░◉░╲
+     ╱▓▓▓▓▓▓╲ ◌
+     ║▒░▓░▒░║ ╷
+     ║░▓⌬▒░▓╠═╝
+     ║╌╌╌╌╌╌║
+     ║▒▒░▓░▒║
+     ║▒░▓▒▒░║
+     ╚═╴ ╶══╝
+'''
+color = '''
+        oo
+       obbo
+      oebebo
+     obbbbbbo a
+     obbbbbbo o
+     obbobbbooo
+     oaaaaaao
+     obbbbbbo
+     obbbbbbo
+     ooo oooo
+'''
+
+# The censer swung down.
+[frames.strike]
+art = '''
+        ╱╲
+       ╱░▓╲
+      ╱◉░◉░╲
+     ╱▓▓▓▓▓▓╲
+     ║▒░▓░▒░║
+     ║░▓⌬▒░▓║
+     ║╌╌╌╌╌╌║
+   ✦ ║▒▒░▓░▒╠═╗
+     ║▒░▓▒▒░║ ║
+     ╚═╴ ╶══╝ ◌
+'''
+color = '''
+        oo
+       obbo
+      oebebo
+     obbbbbbo
+     obbbbbbo
+     obbobbbo
+     oaaaaaao
+   a obbbbbbooo
+     obbbbbbo o
+     ooo oooo a
+'''
+
+# Struck: eyes shut.
+[frames.flinch]
+art = '''
+    ✦   ╱╲  ✦
+       ╱░▓╲
+      ╱─░─░╲
+     ╱▓▓▓▓▓▓╲
+     ║▒░▓░▒░║
+     ║░▓⌬▒░▓║ ◌
+     ║╌╌╌╌╌╌║ ╷
+     ║▒▒░▓░▒╠═╝
+     ║▒░▓▒▒░║
+     ╚═╴ ╶══╝
+'''
+color = '''
+    a   oo  a
+       obbo
+      oebebo
+     obbbbbbo
+     obbbbbbo
+     obbobbbo o
+     oaaaaaao o
+     obbbbbbooo
+     obbbbbbo
+     ooo oooo
+'''
+
+# Vow: eyes closed, the signs glowing.
+[frames.vow_a]
+art = '''
+      ✦ ╱╲ ✦
+       ╱░▓╲
+      ╱─░─░╲
+     ╱▓▓▓▓▓▓╲
+     ║▒░▓░▒░║
+     ║░▓✦▒░▓║ ◌
+     ║╌╌╌╌╌╌║ ╷
+     ║▒▒░▓░▒╠═╝
+     ║▒░▓▒▒░║
+     ╚═╴ ╶══╝
+'''
+color = '''
+      a oo a
+       obbo
+      oebebo
+     obbbbbbo
+     obbbbbbo
+     obbabbbo o
+     oaaaaaao o
+     obbbbbbooo
+     obbbbbbo
+     ooo oooo
+'''
+
+[frames.vow_b]
+art = '''
+     ✦  ╱╲  ✦
+       ╱░▓╲
+      ╱─░─░╲
+     ╱▓▓▓▓▓▓╲
+     ║▒░▓░▒░║ ◌
+     ║░▓✦▒░▓║
+     ║━━━━━━║ ╷
+     ║▒▒░▓░▒╠═╝
+     ║▒░▓▒▒░║
+     ╚═╴ ╶══╝
+'''
+color = '''
+     a  oo  a
+       obbo
+      oebebo
+     obbbbbbo
+     obbbbbbo a
+     obbabbbo
+     oooooooo o
+     obbbbbbooo
+     obbbbbbo
+     ooo oooo
+'''
+
+# Dying: the robe folds to the floor.
+[frames.slump]
+art = '''
+       ╱░▓╲
+      ╱×░×░╲
+     ╱▓▓▓▓▓▓╲
+     ║▒░▓░▒░║
+     ║╌╌╌╌╌╌║ ╷
+     ║▒▒░▓░▒╠═╝
+     ╚═╴ ╶══╝
+'''
+color = '''
+       bbbb
+      bebebb
+     bbbbbbbb
+     obbbbbbo
+     oaaaaaao o
+     obbbbbbooo
+     ooo oooo
+'''
+
+[frames.heap]
+art = '''
+      ╱×░×░╲
+   ╱░▒▓▒░▒▓░╲ ╷
+   ╚═╴░▒░ ╶══╝◌
+'''
+color = '''
+      bebebb
+   bbbbbbbbbb o
+   ooobbb ooooa
+'''
+
+[frames.robe]
+art = '''
+        ╱╲  ·
+     ╱░▒▒░▒╲  ◌
+   ╱▒▓▒░▒▓▒▒╲ ╵
+'''
+color = '''
+        oo  a
+     bbbbbbb  a
+   bbbbbbbbbb o
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1200 }, { frame = "smoke", ms = 900 } ]
+
+[animations.windup]
+steps = [ { frame = "raise", ms = 160, dy = -1 }, { frame = "raise", ms = 110 } ]
+
+[animations.attack]
+steps = [
+  { frame = "strike", ms = 80, dx = -2 },
+  { frame = "strike", ms = 120, dx = -4, hit = true },
+  { frame = "idle", ms = 110, dx = -1 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 90, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 50 } ]
+
+# Vow: it prays and grows stronger.
+[animations.buff]
+steps = [
+  { frame = "vow_a", ms = 160, dy = -1 },
+  { frame = "vow_b", ms = 160 },
+  { frame = "vow_a", ms = 160, dy = -1 },
+  { frame = "vow_b", ms = 160 },
+  { frame = "idle", ms = 90 },
+]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 110, dx = 2 },
+  { frame = "slump", ms = 170, dx = 1 },
+  { frame = "heap", ms = 220 },
+  { frame = "robe", ms = 200 },
+]
