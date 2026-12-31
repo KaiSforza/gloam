@@ -149,6 +149,46 @@ Add `[frames.<name>]`. With no `art` it is `idle`; with `art` (and `color`, if i
 is drawn. Frames of one sprite may differ in size; none may be empty of glyphs unless it is
 `idle`'s copy. To play it, add an `[animations.<name>]` that lists it in `steps`.
 
+## Enemy animations
+
+An enemy sprite may define animations (see `[animations.<name>]` above) that the combat screen
+plays in place of its generic effects. Every one is optional: a sprite with only `idle` looks
+and moves as before. Names:
+
+| Animation     | Plays                                               | Replaces               |
+| ------------- | --------------------------------------------------- | ---------------------- |
+| `idle`        | looped while it stands (2-3 frames), each enemy     | the still `idle` frame |
+|               | out of step with the others                         |                        |
+| `windup`      | before an attack                                    | the step back          |
+| `attack`      | the strike; the hit lands up to 120 ms into it      | the lunge              |
+| `hit`         | when it loses HP                                    | the recoil             |
+| `block`       | a move that gains block                             | the pulse              |
+| `buff`        | a move that strengthens it                          | the pulse              |
+| `debuff`      | a move that weakens you                             | the pulse              |
+| `other`       | any other move                                      | the pulse              |
+| `move_<name>` | one move only: `move_` and its name in snake case   | the kind's animation   |
+|               | (`Howl` is `move_howl`); wins over all of the above |                        |
+| `death`       | when it dies                                        | the crumble            |
+| `spawn`       | when it is summoned mid-fight                       | the fade-in            |
+
+A step's `dx` moves the picture sideways by that many columns (negative is left, toward you;
+positive is right) and `dy` raises it (only negative values count: the ground does not move).
+Only the picture moves; the HP bar, the intent and the click area stay where they are. Steps
+are scaled by the Animation setting: *Fast* plays them quicker and *Off* shows only the `idle`
+frame. The flash of a hit, the floating move name and the debuff glow on you stay as they were.
+
+Every frame should be the same size as `idle` and carry its own `color` layer: copy idle's rows
+and adjust, or draw the art and run `nu scripts/sprite-color.nu <file>`, which gives every frame
+that has art and no layer one made by the glyph rule. A frame with art and no layer is coloured
+by glyph.
+
+### Previewing
+
+    cargo run -q -p gloam --example sprite_preview -- rot_hound
+
+prints every frame in the enemy's colours, then each animation's steps with their `ms`, `dx`
+and `dy`. `--only <frame>` shows one frame and `--no-color` prints no escape codes (for a file).
+
 ## What the build refuses
 
 The build stops and says which file, frame, row and column is wrong:

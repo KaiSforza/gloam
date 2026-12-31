@@ -29,3 +29,205 @@ oaobbbbbbbo
   oaoaaaoao
     o   o
 '''
+
+# The sparks flicker.
+[frames.flicker]
+art = '''
+ ⠔  ╻  ╻
+   ┏┻━━┻┓  ⠒
+   ┃◉░░◉┃
+   ┃░▒░▒┃
+  ┏┻━━━━┻━┓
+╺━┫▒░▓▒░░▒┃
+  ┃░▒░▓▒░░┣━━━╸·
+  ┗━┳━━━┳━┛
+    ╹   ╹
+'''
+color = '''
+ o  o  o
+   ooaaoo  o
+   oebbeo
+   obbbbo
+  ooaaaaoao
+oaobbbbbbbo
+  obbbbbbboaaaoo
+  oaoaaaoao
+    o   o
+'''
+
+# The wand raised.
+[frames.raise]
+art = '''
+ ⠒  ╻  ╻
+   ┏┻━━┻┓  ⠔
+   ┃◉░░◉┃
+   ┃░▒░▒┃
+  ┏┻━━━━┻━┓
+╺━┫▒░▓▒░░▒┃ ╷✦
+  ┃░▒░▓▒░░┣━╯
+  ┗━┳━━━┳━┛
+    ╹   ╹
+'''
+color = '''
+ o  o  o
+   ooaaoo  o
+   oebbeo
+   obbbbo
+  ooaaaaoao
+oaobbbbbbbo oo
+  obbbbbbboao
+  oaoaaaoao
+    o   o
+'''
+
+# The wand levelled and spitting.
+[frames.zap]
+art = '''
+ ⠒  ╻  ╻
+   ┏┻━━┻┓  ⠔
+   ┃◉░░◉┃
+   ┃░▒░▒┃
+  ┏┻━━━━┻━┓
+╺━┫▒░▓▒░░▒┃  ·  ·
+  ┃░▒░▓▒░░┣━━✦✦✦
+  ┗━┳━━━┳━┛  ·
+    ╹   ╹
+'''
+color = '''
+ o  o  o
+   ooaaoo  o
+   oebbeo
+   obbbbo
+  ooaaaaoao
+oaobbbbbbbo  o  o
+  obbbbbbboaaooo
+  oaoaaaoao  o
+    o   o
+'''
+
+# Struck: eyes shut.
+[frames.wince]
+art = '''
+ ⠒  ╻  ╻
+   ┏┻━━┻┓  ✦
+   ┃─░░─┃
+   ┃░▒░▒┃
+  ┏┻━━━━┻━┓
+╺━┫▒░▓▒░░▒┃
+  ┃░▒░▓▒░░┣━━━╸✦
+  ┗━┳━━━┳━┛
+    ╹   ╹
+'''
+color = '''
+ o  o  o
+   ooaaoo  o
+   oobboo
+   obbbbo
+  ooaaaaoao
+oaobbbbbbbo
+  obbbbbbboaaaoo
+  oaoaaaoao
+    o   o
+'''
+
+# Cackling: the mouth open, the sparks flying.
+[frames.cackle]
+art = '''
+✦⠒  ╻  ╻ ✦
+   ┏┻━━┻┓  ⠔
+   ┃◉░░◉┃
+   ┃░▼▲░┃
+  ┏┻━━━━┻━┓
+╺━┫▒░▓▒░░▒┃
+  ┃░▒░▓▒░░┣━━━╸✦
+  ┗━┳━━━┳━┛
+    ╹   ╹
+'''
+color = '''
+oo  o  o o
+   ooaaoo  o
+   oebbeo
+   obaabo
+  ooaaaaoao
+oaobbbbbbbo
+  obbbbbbboaaaoo
+  oaoaaaoao
+    o   o
+'''
+
+# Dying: it sinks, gutters and is only ash.
+[frames.slump]
+art = '''
+   ┏┻━━┻┓
+   ┃×░░×┃
+  ┏┻━━━━┻━┓
+╺━┫▒░▓▒░░▒┃
+  ┃░▒░▓▒░░┣━━━╸·
+  ┗━┳━━━┳━┛
+    ╹   ╹
+'''
+color = '''
+   ooaaoo
+   oobboo
+  ooaaaaoao
+oaobbbbbbbo
+  obbbbbbboaaaoo
+  oaoaaaoao
+    o   o
+'''
+
+[frames.smoulder]
+art = '''
+   ┏┻━━┻┓
+   ┃×░░×┃
+  ┗━┻━━━┻━┛
+'''
+color = '''
+   ooaaoo
+   oobboo
+  oaoaaaoao
+'''
+
+[frames.ash]
+art = '''
+   ⠒ ░░▒░░  ⠔
+ ·  ·   ·  ✦
+'''
+color = '''
+   o bbbbb  o
+ o  o   o  o
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1000 }, { frame = "flicker", ms = 600 } ]
+
+[animations.windup]
+steps = [ { frame = "raise", ms = 110, dy = -1 }, { frame = "raise", ms = 80 } ]
+
+[animations.attack]
+steps = [
+  { frame = "zap", ms = 90, dx = -2 },
+  { frame = "zap", ms = 130, dx = -4 },
+  { frame = "idle", ms = 100, dx = -1 },
+]
+
+[animations.hit]
+steps = [ { frame = "wince", ms = 90, dx = 2 }, { frame = "wince", ms = 90, dx = 1 }, { frame = "idle", ms = 50 } ]
+
+# Cackle: it makes itself stronger.
+[animations.buff]
+steps = [
+  { frame = "cackle", ms = 140, dy = -1 },
+  { frame = "cackle", ms = 140 },
+  { frame = "cackle", ms = 140, dy = -1 },
+  { frame = "idle", ms = 80 },
+]
+
+[animations.death]
+steps = [
+  { frame = "wince", ms = 110, dx = 2 },
+  { frame = "slump", ms = 150, dx = 1 },
+  { frame = "smoulder", ms = 200 },
+  { frame = "ash", ms = 180 },
+]

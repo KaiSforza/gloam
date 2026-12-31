@@ -33,3 +33,214 @@ a oooooooooooooooooooo
     o o        o o
     o o        o o
 '''
+
+# Breathing: the spines lie the other way and the belly lifts.
+[frames.breathe]
+art = '''
+   ╷   ╷   ╲╱  ╲╱  ╲╱  ·
+· ╭┴───┴─────────────╮
+  │╲░▒▒╱░▒░▒▒░▒░░▒▒░▒│ ◦
+  │░◉░◉▒░▒░░▒▒░▒░·▒░░│
+  │▼▲▼▲▼▲▼▒╌╌╌╌╌╌╌╌▒░│
+  │▲▼▲▼▲▼▲░╌╌╌╌╌╌╌╌╌▒│
+  │▒░░▒░▒▒░╌╌╌╌╌╌╌▒▒░│
+  │▒▒░▒░◦▒▒░▒░▒▒░░▒░▒│
+  ╰─┬─┬────────┬─┬───╯
+    │ │        │ │
+    ╵ ╵        ╵ ╵
+'''
+color = '''
+   o   o   oo  oo  oo  o
+o oooooooooooooooooooo
+  oobbbobbbbbbbbbbbbbo a
+  obebebbbbbbbbbbobbbo
+  oaaaaaaabaaaaaaaabbo
+  oaaaaaaabaaaaaaaaabo
+  obbbbbbbbaaaaaaabbbo
+  obbbbbabbbbbbbbbbbbo
+  oooooooooooooooooooo
+    o o        o o
+    o o        o o
+'''
+
+# Gathering itself: low, the legs folded under.
+[frames.crouch]
+art = '''
+   ╷   ╷   ╱╲  ╱╲  ╱╲  ◦
+◦ ╭┴───┴─────────────╮
+  │╲░▒▒╱░▒░▒▒░▒░░▒▒░▒│ ◌
+  │░◉░◉▒░▒░░▒▒░▒░·▒░░│
+  │▼▲▼▲▼▲▼▒╌╌╌╌╌╌╌╌▒░│
+  │▒▒░▒░◦▒▒░▒░▒▒░░▒░▒│
+  ╰─┬─┬────────┬─┬───╯
+    ╵ ╵        ╵ ╵
+'''
+color = '''
+   o   o   oo  oo  oo  a
+a oooooooooooooooooooo
+  oobbbobbbbbbbbbbbbbo o
+  obebebbbbbbbbbbobbbo
+  oaaaaaaabaaaaaaaabbo
+  obbbbbabbbbbbbbbbbbo
+  oooooooooooooooooooo
+    o o        o o
+'''
+
+# Springing: the spines streaming, the legs flung out behind.
+[frames.lunge]
+art = '''
+   ╷   ╷   ╌╌╌╌╌╌╌╌╌╌  ◦
+◦ ╭┴───┴─────────────╮
+  │╲░▒▒╱░▒░▒▒░▒░░▒▒░▒│ ◌
+  │░◉░◉▒░▒░░▒▒░▒░·▒░░│
+  │▼▲▼▲▼▲▼▒╌╌╌╌╌╌╌╌▒░│
+  │▲▼▲▼▲▼▲░╌╌╌╌╌╌╌╌╌▒│
+  │▒░░▒░▒▒░╌╌╌╌·╌╌╌▒▒│
+  │▒▒░▒░◦▒▒░▒░▒▒░░▒░▒│
+  ╰─┬─┬────────┬─┬───╯
+   ╱ ╱          ╲ ╲
+  ╱ ╱            ╲ ╲
+'''
+color = '''
+   o   o   aaaaaaaaaa  a
+a oooooooooooooooooooo
+  oobbbobbbbbbbbbbbbbo o
+  obebebbbbbbbbbbobbbo
+  oaaaaaaabaaaaaaaabbo
+  oaaaaaaabaaaaaaaaabo
+  obbbbbbbbaaaaoaaabbo
+  obbbbbabbbbbbbbbbbbo
+  oooooooooooooooooooo
+   o o          o o
+  o o            o o
+'''
+
+# Struck: eyes screwed shut, the spines up.
+[frames.flinch]
+art = '''
+   ╷   ╷   ╲╱  ╲╱  ╲╱  ✦
+◦ ╭┴───┴─────────────╮
+  │╲░▒▒╱░▒░▒▒░▒░░▒▒░▒│ ◌
+  │░─░─▒░▒░░▒▒░▒░·▒░░│
+  │▼▲▼▲▼▲▼▒╌╌╌╌╌╌╌╌▒░│
+  │▲▼▲▼▲▼▲░╌╌╌╌╌╌╌╌╌▒│
+  │▒░░▒░▒▒░╌╌╌╌·╌╌╌▒▒│
+  │▒▒░▒░◦▒▒░▒░▒▒░░▒░▒│
+  ╰─┬─┬────────┬─┬───╯
+    │ │        │ │
+    ╵ ╵        ╵ ╵
+'''
+color = '''
+   o   o   oo  oo  oo  o
+a oooooooooooooooooooo
+  oobbbobbbbbbbbbbbbbo o
+  obobobbbbbbbbbbobbbo
+  oaaaaaaabaaaaaaaabbo
+  oaaaaaaabaaaaaaaaabo
+  obbbbbbbbaaaaoaaabbo
+  obbbbbabbbbbbbbbbbbo
+  oooooooooooooooooooo
+    o o        o o
+    o o        o o
+'''
+
+# Howling: the sound goes out in front of it.
+[frames.howl]
+art = '''
+   ╷   ╷   ╱╲  ╱╲  ╱╲  ◦
+◦ ╭┴───┴─────────────╮
+◌ │╲░▒▒╱░▒░▒▒░▒░░▒▒░▒│ ◌
+◦ │░─░─▒░▒░░▒▒░▒░·▒░░│
+· │▼ ▲ ▼ ▼▒╌╌╌╌╌╌╌╌▒░│
+  │▲▼▲▼▲▼▲░╌╌╌╌╌╌╌╌╌▒│
+  │▒░░▒░▒▒░╌╌╌╌·╌╌╌▒▒│
+  │▒▒░▒░◦▒▒░▒░▒▒░░▒░▒│
+  ╰─┬─┬────────┬─┬───╯
+    │ │        │ │
+    ╵ ╵        ╵ ╵
+'''
+color = '''
+   o   o   oo  oo  oo  a
+a oooooooooooooooooooo
+o oobbbobbbbbbbbbbbbbo o
+a obobobbbbbbbbbbobbbo
+o oa a a abaaaaaaaabbo
+  oaaaaaaabaaaaaaaaabo
+  obbbbbbbbaaaaoaaabbo
+  obbbbbabbbbbbbbbbbbo
+  oooooooooooooooooooo
+    o o        o o
+    o o        o o
+'''
+
+# Dying: it sinks, then lies still, then is only ash.
+[frames.sag]
+art = '''
+   ╷   ╷   ╱╲  ╱╲  ╱╲
+  ╭┴───┴─────────────╮
+  │╲░▒▒╱░▒░▒▒░▒░░▒▒░▒│
+  │░×░×▒░▒░░▒▒░▒░·▒░░│
+  │▒▒░▒░◦▒▒░▒░▒▒░░▒░▒│
+  ╰─┬─┬────────┬─┬───╯
+     ╵ ╵      ╵ ╵
+'''
+color = '''
+   o   o   oo  oo  oo
+  oooooooooooooooooooo
+  oobbbobbbbbbbbbbbbbo
+  obobobbbbbbbbbbobbbo
+  obbbbbabbbbbbbbbbbbo
+  oooooooooooooooooooo
+     o o      o o
+'''
+
+[frames.heap]
+art = '''
+◦ ╭┴───┴─────────────╮
+  │░×░×▒░▒░░▒▒░▒░·▒░░│
+  ╰─┴─┴────────┴─┴───╯
+'''
+color = '''
+a oooooooooooooooooooo
+  obobobbbbbbbbbbobbbo
+  oooooooooooooooooooo
+'''
+
+[frames.ash]
+art = '''
+   ░▒░  ░▒░░  ░▒░
+  ·  ░   ·  ░    ·
+'''
+color = '''
+   bbb  bbbb  bbb
+  o  b   o  b    o
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1100 }, { frame = "breathe", ms = 700 } ]
+
+[animations.windup]
+steps = [ { frame = "crouch", ms = 90, dx = 1 }, { frame = "crouch", ms = 70, dx = 2 } ]
+
+[animations.attack]
+steps = [
+  { frame = "lunge", ms = 80, dx = -3 },
+  { frame = "lunge", ms = 120, dx = -6 },
+  { frame = "idle", ms = 100, dx = -2 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 90, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 60 } ]
+
+# Howl: a debuff.
+[animations.debuff]
+steps = [ { frame = "howl", ms = 150, dy = -1 }, { frame = "howl", ms = 200, dy = -1 }, { frame = "idle", ms = 80 } ]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 110, dx = 2 },
+  { frame = "sag", ms = 150, dx = 1 },
+  { frame = "heap", ms = 200 },
+  { frame = "ash", ms = 160 },
+]

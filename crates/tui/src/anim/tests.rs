@@ -1,5 +1,106 @@
 use super::*;
+use gloam_art::{Animation, Frame, Sprite, Step};
 use gloam_core::card::CardId;
+
+const fn frame(name: &'static str) -> Frame {
+    Frame {
+        name,
+        art: &["x"],
+        color: None,
+    }
+}
+
+const fn step(frame: &'static str, ms: u32, dx: i32, dy: i32) -> Step {
+    Step { frame, ms, dx, dy }
+}
+
+/// A sprite with only an idle frame: the old effects do everything.
+static PLAIN: Sprite = Sprite {
+    name: "plain",
+    width: 1,
+    height: 1,
+    palette: &[],
+    frames: &[frame("idle")],
+    animations: &[],
+};
+
+/// A sprite with every animation a combat plays.
+static ANIMATED: Sprite = Sprite {
+    name: "animated",
+    width: 1,
+    height: 1,
+    palette: &[],
+    frames: &[
+        frame("idle"),
+        frame("breathe"),
+        frame("crouch"),
+        frame("lunge"),
+        frame("flinch"),
+        frame("howl"),
+        frame("sag"),
+        frame("heap"),
+        frame("ash"),
+    ],
+    animations: &[
+        Animation {
+            name: "idle",
+            looped: true,
+            steps: &[step("idle", 1100, 0, 0), step("breathe", 700, 0, 0)],
+        },
+        Animation {
+            name: "windup",
+            looped: false,
+            steps: &[step("crouch", 90, 1, 0), step("crouch", 70, 2, 0)],
+        },
+        Animation {
+            name: "attack",
+            looped: false,
+            steps: &[
+                step("lunge", 80, -3, 0),
+                step("lunge", 120, -6, 0),
+                step("idle", 100, -2, 0),
+            ],
+        },
+        Animation {
+            name: "hit",
+            looped: false,
+            steps: &[
+                step("flinch", 90, 2, 0),
+                step("flinch", 90, 1, 0),
+                step("idle", 60, 0, 0),
+            ],
+        },
+        Animation {
+            name: "debuff",
+            looped: false,
+            steps: &[step("howl", 150, 0, -1), step("idle", 80, 0, 0)],
+        },
+        Animation {
+            name: "death",
+            looped: false,
+            steps: &[
+                step("flinch", 110, 2, 0),
+                step("sag", 150, 1, 0),
+                step("heap", 200, 0, 0),
+                step("ash", 160, 0, 0),
+            ],
+        },
+    ],
+};
+
+/// Put `sprite` in place of the real one for `kind` (in this test only).
+fn use_sprite(kind: EnemyKind, sprite: &'static Sprite) {
+    sprite_override::set(kind, sprite);
+}
+
+/// Every enemy that has no sprite of the test's own gets the plain one.
+fn plain_sprites() {
+    for kind in EnemyKind::ALL {
+        if sprite_override::get(kind).is_none() {
+            use_sprite(kind, &PLAIN);
+        }
+    }
+}
 
 fn card(uid: u32, id: CardId) -> Card {
     Card {
@@ -10,6 +111,7 @@ fn card(uid: u32, id: CardId) -> Card {
 }
 
 fn anchors() -> Anchors {
+    plain_sprites();
     Anchors {
         bounds: Rect::new(0, 0, 150, 40),
         hand_area: Rect::new(0, 23, 150, 16),
@@ -58,6 +160,7 @@ fn ctx<'a>(a: &'a Anchors, hand: &'a [Card], kinds: &'a [EnemyKind]) -> SchedCtx
 }
 
 fn live(speed: AnimSpeed) -> Anim {
+    plain_sprites();
     Anim::new(speed)
 }
 
@@ -1773,4 +1876,154 @@ fn a_status_shows_when_its_event_plays_not_when_the_turn_is_worked_out() {
     // With animations off it is just what it is.
     let off = Anim::default();
     assert_eq!(off.statuses(who, &real).get(Status::Poison), 3);
+}
+
+// ---- enemy sprite animations
+//
+// The tests do not depend on which real enemies have animations: every enemy is given a
+// sprite with only an idle frame (`plain_sprites`, which `live` and `anchors` call), and the
+// ones that need animations put `ANIMATED` in place of an enemy's (`use_sprite`).
+
+/// A Rot Hound (which has animations) beside a Mire Leech (which has only an idle frame).
+fn pilots() -> Anchors {
+    let mut an = anchors();
+    use_sprite(EnemyKind::RotHound, &ANIMATED);
+    an.enemies[0].kind = EnemyKind::RotHound;
+    an.enemies[1].kind = EnemyKind::MireLeech;
+    an
+}
+
+fn frame_of(a: &Anim, enemy: usize) -> &'static str {
+    a.enemy_pose(enemy, EnemyKind::RotHound).frame
+}
+
+fn act(enemy: usize, mv: EnemyMove) -> Event {
+    Event::EnemyActed { enemy, mv }
+}
+
+#[test]
+fn a_sprites_attack_steps_replace_the_lunge() {
+    use gloam_core::enemy::rot_hound;
+    let an = pilots();
+    let mut a = live(AnimSpeed::Normal);
+    a.schedule_combat(&[act(0, rot_hound::LUNGE)], &ctx(&an, &[], &[]));
+    assert!(
+        !a.effects
+            .iter()
+            .any(|e| e.fx == Fx::Lunge || e.fx == Fx::Windup),
+        "its own frames do the gathering and the striking"
+    );
+    a.tick(10, &an);
+    assert_eq!(frame_of(&a, 0), "crouch");
+    a.tick(300, &an);
+    let pose = a.enemy_pose(0, EnemyKind::RotHound);
+    assert_eq!(pose.frame, "lunge");
+    assert!(pose.dx < 0, "toward you");
+    a.tick(2000, &an);
+    assert!(!a.busy());
+    assert_ne!(frame_of(&a, 0), "lunge");
+}
+
+#[test]
+fn a_sprite_with_only_idle_keeps_the_old_effects() {
+    use gloam_core::enemy::mire_leech;
+    let an = pilots();
+    let mut a = live(AnimSpeed::Normal);
+    a.schedule_combat(&[act(1, mire_leech::BITE)], &ctx(&an, &[], &[]));
+    assert!(a.effects.iter().any(|e| e.fx == Fx::Windup));
+    assert!(a.effects.iter().any(|e| e.fx == Fx::Lunge));
+    assert!(a.plays.is_empty());
+    assert_eq!(a.enemy_pose(1, EnemyKind::MireLeech), EnemyPose::IDLE);
+}
+
+#[test]
+fn a_move_that_is_not_a_strike_plays_its_kinds_animation_not_the_pulse() {
+    use gloam_core::enemy::rot_hound;
+    let an = pilots();
+    let mut a = live(AnimSpeed::Normal);
+    a.schedule_combat(&[act(0, rot_hound::HOWL)], &ctx(&an, &[], &[]));
+    assert!(!a.effects.iter().any(|e| e.fx == Fx::Pulse));
+    a.tick(20, &an);
+    assert_eq!(frame_of(&a, 0), "howl");
+}
+
+#[test]
+fn a_hit_plays_the_sprites_flinch_not_the_recoil() {
+    let an = pilots();
+    let mut a = live(AnimSpeed::Normal);
+    a.schedule_combat(
+        &[Event::Damage {
+            target: Combatant::Enemy(0),
+            amount: 4,
+            blocked: 0,
+            hp_loss: 4,
+            hp_left: 10,
+        }],
+        &ctx(&an, &[], &[]),
+    );
+    assert!(!a.effects.iter().any(|e| e.fx == Fx::Recoil));
+    a.tick(20, &an);
+    assert_eq!(frame_of(&a, 0), "flinch");
+}
+
+#[test]
+fn with_animations_off_a_sprite_shows_only_its_idle_frame() {
+    use gloam_core::enemy::rot_hound;
+    let an = pilots();
+    let mut a = live(AnimSpeed::Off);
+    a.schedule_combat(&[act(0, rot_hound::LUNGE)], &ctx(&an, &[], &[]));
+    a.tick(5000, &an);
+    assert_eq!(a.enemy_pose(0, EnemyKind::RotHound), EnemyPose::IDLE);
+    assert!(a.plays.is_empty());
+}
+
+#[test]
+fn fast_plays_a_sprites_animation_in_less_time() {
+    use gloam_core::enemy::rot_hound;
+    let an = pilots();
+    let total = |speed| {
+        let mut a = live(speed);
+        a.schedule_combat(&[act(0, rot_hound::LUNGE)], &ctx(&an, &[], &[]));
+        a.plays.iter().map(|p| p.end() - p.start).sum::<u64>()
+    };
+    assert!(total(AnimSpeed::Fast) < total(AnimSpeed::Normal));
+}
+
+#[test]
+fn a_sprites_death_replaces_the_crumble() {
+    let an = pilots();
+    let mut a = live(AnimSpeed::Normal);
+    a.schedule_combat(&[Event::EnemyDied { enemy: 0 }], &ctx(&an, &[], &[]));
+    match a.slot(0) {
+        SlotView::Death { kind, pose } => {
+            assert_eq!(kind, EnemyKind::RotHound);
+            assert_eq!(pose.frame, "flinch");
+        }
+        other => panic!("{other:?}"),
+    }
+    a.tick(400, &an);
+    match a.slot(0) {
+        SlotView::Death { pose, .. } => assert_ne!(pose.frame, "flinch"),
+        other => panic!("{other:?}"),
+    }
+    a.tick(3000, &an);
+    assert_eq!(a.slot(0), SlotView::Normal);
+    // One with no `death` animation still crumbles.
+    a.schedule_combat(&[Event::EnemyDied { enemy: 1 }], &ctx(&an, &[], &[]));
+    assert!(matches!(a.slot(1), SlotView::Ghost { .. }));
+}
+
+#[test]
+fn each_enemy_animates_on_its_own() {
+    use gloam_core::enemy::rot_hound;
+    let mut an = pilots();
+    an.enemies[1].kind = EnemyKind::RotHound;
+    let mut a = live(AnimSpeed::Normal);
+    a.schedule_combat(&[act(0, rot_hound::LUNGE)], &ctx(&an, &[], &[]));
+    a.tick(10, &an);
+    assert_eq!(frame_of(&a, 0), "crouch");
+    assert!(
+        matches!(frame_of(&a, 1), "idle" | "breathe"),
+        "the other one just breathes"
+    );
 }

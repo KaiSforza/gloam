@@ -418,6 +418,145 @@ pub struct Effect {
     pub dur: Ms,
 }
 
+/// What an enemy's sprite shows right now: which of its frames, and how far the picture is
+/// moved (columns to the right, rows down; negative is left and up).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct EnemyPose {
+    pub frame: &'static str,
+    pub dx: i16,
+    pub dy: i16,
+}
+
+impl EnemyPose {
+    /// Standing there: the `idle` frame, unmoved.
+    pub const IDLE: EnemyPose = EnemyPose {
+        frame: gloam_art::IDLE,
+        dx: 0,
+        dy: 0,
+    };
+}
+
+/// One step of a played sprite animation, its time already scaled by the speed setting.
+#[derive(Clone, Copy, Debug)]
+struct PlayStep {
+    frame: &'static str,
+    dur: Ms,
+    dx: i32,
+    dy: i32,
+}
+
+/// An enemy's sprite animation being played from `start`.
+#[derive(Clone, Debug)]
+struct Play {
+    enemy: usize,
+    start: Ms,
+    steps: Vec<PlayStep>,
+}
+
+impl Play {
+    fn end(&self) -> Ms {
+        self.start + self.steps.iter().map(|s| s.dur).sum::<Ms>()
+    }
+
+    /// The step shown `now`, while it plays.
+    fn at(&self, now: Ms) -> Option<EnemyPose> {
+        if now < self.start {
+            return None;
+        }
+        let mut t = self.start;
+        for s in &self.steps {
+            t += s.dur;
+            if now < t {
+                return Some(pose_of(s.frame, s.dx, s.dy));
+            }
+        }
+        None
+    }
+}
+
+fn pose_of(frame: &'static str, dx: i32, dy: i32) -> EnemyPose {
+    EnemyPose {
+        frame,
+        dx: dx.clamp(-99, 99) as i16,
+        dy: dy.clamp(-99, 99) as i16,
+    }
+}
+
+/// The step an animation is at after `ms` milliseconds as written (looping if it is
+/// asked to and it has run out).
+fn animation_at(anim: &gloam_art::Animation, ms: u64) -> EnemyPose {
+    let total: u64 = anim.steps.iter().map(|s| s.ms as u64).sum();
+    let mut left = if anim.looped && total > 0 {
+        ms % total
+    } else {
+        ms.min(total.saturating_sub(1))
+    };
+    for s in anim.steps {
+        if left < s.ms as u64 {
+            return pose_of(s.frame, s.dx, s.dy);
+        }
+        left -= s.ms as u64;
+    }
+    EnemyPose::IDLE
+}
+
+/// An enemy move's name as a sprite animation name: `move_` and the name in snake case.
+/// The sprite of an enemy kind. Tests may put their own in its place (see `use_sprite`), so
+/// they do not depend on which enemies have been given animations.
+fn sprite_of(kind: EnemyKind) -> &'static gloam_art::Sprite {
+    #[cfg(test)]
+    if let Some(sprite) = sprite_override::get(kind) {
+        return sprite;
+    }
+    crate::art::enemy_sprite(kind)
+}
+
+#[cfg(test)]
+pub(crate) mod sprite_override {
+    use gloam_art::Sprite;
+    use gloam_core::enemy::EnemyKind;
+    use std::cell::RefCell;
+
+    // One per test thread, and every test runs in its own.
+    thread_local! {
+        static SPRITES: RefCell<Vec<(EnemyKind, &'static Sprite)>> = const { RefCell::new(Vec::new()) };
+    }
+
+    pub fn get(kind: EnemyKind) -> Option<&'static Sprite> {
+        SPRITES.with(|s| {
+            s.borrow()
+                .iter()
+                .rev()
+                .find(|(k, _)| *k == kind)
+                .map(|(_, s)| *s)
+        })
+    }
+
+    pub fn set(kind: EnemyKind, sprite: &'static Sprite) {
+        SPRITES.with(|s| s.borrow_mut().push((kind, sprite)));
+    }
+}
+
+/// The kind of the enemy in a slot: as the combat has it now, else as it was last drawn.
+fn enemy_kind(ctx: &SchedCtx<'_>, enemy: usize) -> Option<EnemyKind> {
+    ctx.kinds
+        .get(enemy)
+        .copied()
+        .or_else(|| ctx.anchors.enemies.get(enemy).map(|e| e.kind))
+}
+
+fn move_animation(mv: EnemyMove) -> String {
+    let mut name = String::from("move_");
+    for c in mv.name().chars() {
+        if c.is_ascii_alphanumeric() {
+            name.push(c.to_ascii_lowercase());
+        } else if !name.ends_with('_') {
+            name.push('_');
+        }
+    }
+    name.trim_end_matches('_').to_string()
+}
+
 /// A number moving smoothly from one value to another.
 #[derive(Clone, Copy, Debug)]
 pub struct Tween {
@@ -474,23 +613,22 @@ struct IntentStep {
 #[derive(Clone, Copy, Debug)]
 enum SlotStep {
     /// Still the old enemy, alive on screen.
-    Prior {
-        at: Ms,
-        kind: EnemyKind,
-    },
+    Prior { at: Ms, kind: EnemyKind },
     Dying {
         at: Ms,
         dur: Ms,
         kind: EnemyKind,
         exit: Exit,
+        /// The sprite's own `death` animation plays, not the crumbling.
+        sprite: bool,
     },
     /// An empty slot.
-    Hidden {
-        at: Ms,
-    },
+    Hidden { at: Ms },
     Appearing {
         at: Ms,
         dur: Ms,
+        /// The sprite's own `spawn` animation plays, not the fade-in.
+        sprite: bool,
     },
 }
 
@@ -517,6 +655,9 @@ pub enum SlotView {
         dissolve: f32,
         exit: Exit,
     },
+    /// The enemy that is dying, in its sprite's own `death` animation: this frame, this far
+    /// moved. (Its panel shows nothing else.)
+    Death { kind: EnemyKind, pose: EnemyPose },
     /// Nothing there yet.
     Vacant,
     /// The new enemy fading in.
@@ -578,6 +719,8 @@ pub struct Anim {
     flights: Vec<Flight>,
     floaters: Vec<Floater>,
     effects: Vec<Effect>,
+    /// The enemies' sprite animations (`windup`, `attack`, `hit`...) being played.
+    plays: Vec<Play>,
     hp: HashMap<Combatant, Vec<Tween>>,
     /// Block as it is shown: it grows, soaks up hits and wears off over time, instead
     /// of jumping to what it is once the whole turn has been worked out.
@@ -726,6 +869,7 @@ impl Anim {
         self.flights.clear();
         self.floaters.clear();
         self.effects.clear();
+        self.plays.clear();
         self.hp.clear();
         self.block.clear();
         self.statuses.clear();
@@ -814,6 +958,40 @@ impl Anim {
     fn push_floater(&mut self, f: Floater) {
         self.end = self.end.max(f.start + f.dur);
         self.floaters.push(f);
+    }
+
+    /// The first of the animations `names` that the enemy's sprite defines, its steps with
+    /// their times scaled by the speed setting (none when animations are off).
+    fn sprite_steps(&self, kind: EnemyKind, names: &[&str]) -> Option<Vec<PlayStep>> {
+        if !self.enabled() {
+            return None;
+        }
+        let sprite = sprite_of(kind);
+        let anim = names.iter().find_map(|name| sprite.animation(name))?;
+        Some(
+            anim.steps
+                .iter()
+                .map(|s| PlayStep {
+                    frame: s.frame,
+                    dur: self.s(s.ms as Ms),
+                    dx: s.dx,
+                    dy: s.dy,
+                })
+                .collect(),
+        )
+    }
+
+    /// Play `steps` on an enemy from `start`; how long they take.
+    fn play(&mut self, enemy: usize, start: Ms, steps: Vec<PlayStep>) -> Ms {
+        let play = Play {
+            enemy,
+            start,
+            steps,
+        };
+        let dur = play.end() - start;
+        self.end = self.end.max(play.end());
+        self.plays.push(play);
+        dur
     }
 
     fn push_effect(&mut self, e: Effect) {
@@ -1234,16 +1412,27 @@ impl Anim {
                     });
                     if *hp_loss > 0 {
                         // You shudder; an enemy is knocked back and settles.
-                        let (fx, dur) = match target {
-                            Combatant::Player => (Fx::Shake, dur),
-                            Combatant::Enemy(_) => (Fx::Recoil, self.s(RECOIL_MS)),
+                        // A sprite that has a `hit` animation flinches in it instead.
+                        let flinch = match target {
+                            Combatant::Enemy(i) => enemy_kind(ctx, *i)
+                                .and_then(|k| self.sprite_steps(k, &["hit"]))
+                                .map(|steps| (*i, steps)),
+                            Combatant::Player => None,
                         };
-                        self.push_effect(Effect {
-                            who: *target,
-                            fx,
-                            start: t,
-                            dur,
-                        });
+                        if let Some((i, steps)) = flinch {
+                            self.play(i, t, steps);
+                        } else {
+                            let (fx, dur) = match target {
+                                Combatant::Player => (Fx::Shake, dur),
+                                Combatant::Enemy(_) => (Fx::Recoil, self.s(RECOIL_MS)),
+                            };
+                            self.push_effect(Effect {
+                                who: *target,
+                                fx,
+                                start: t,
+                                dur,
+                            });
+                        }
                         if *target == Combatant::Player {
                             self.push_effect(Effect {
                                 who: *target,
@@ -1361,16 +1550,35 @@ impl Anim {
                     // An enemy's Block is gone when its own turn comes round.
                     self.block_to(who, 0.0, t, 250);
                     let kind = MoveKind::of(*mv);
+                    // What the enemy's sprite has to show for this move, if anything: the
+                    // move's own animation first, then the one of its kind.
+                    let sprite = enemy_kind(ctx, *enemy);
+                    let own = move_animation(*mv);
+                    let own_steps = sprite.and_then(|k| self.sprite_steps(k, &[own.as_str()]));
                     if kind != MoveKind::Attack {
                         // Not a strike: it rises where it stands and glows in the colour
                         // of what it does; what it does shows as the glow peaks.
                         let dur = self.s(MOVE_PULSE_MS);
-                        self.push_effect(Effect {
-                            who,
-                            fx: Fx::Pulse,
-                            start: t,
-                            dur,
+                        let steps = own_steps.or_else(|| {
+                            let name = match kind {
+                                MoveKind::Block => "block",
+                                MoveKind::Buff => "buff",
+                                MoveKind::Debuff => "debuff",
+                                _ => "other",
+                            };
+                            sprite.and_then(|k| self.sprite_steps(k, &[name]))
                         });
+                        match steps {
+                            Some(steps) => {
+                                self.play(*enemy, t, steps);
+                            }
+                            None => self.push_effect(Effect {
+                                who,
+                                fx: Fx::Pulse,
+                                start: t,
+                                dur,
+                            }),
+                        }
                         self.push_effect(Effect {
                             who,
                             fx: Fx::Flash(kind.color()),
@@ -1392,23 +1600,49 @@ impl Anim {
                         t += self.s(MOVE_PULSE_EFFECT_MS);
                         continue;
                     }
-                    // It gathers itself, then strikes; the hit lands as it reaches you.
-                    let windup = self.s(WINDUP_MS);
-                    self.push_effect(Effect {
-                        who,
-                        fx: Fx::Windup,
-                        start: t,
-                        dur: windup,
-                    });
-                    let dur = self.s(LUNGE_MS);
-                    self.push_effect(Effect {
-                        who,
-                        fx: Fx::Lunge,
-                        start: t + windup,
-                        dur,
-                    });
+                    // It gathers itself, then strikes; the hit lands as it reaches you. A
+                    // sprite that has a `windup` or an `attack` animation plays it in place
+                    // of the step back and the lunge; the hit lands as much into it.
+                    let (windup, hit_after) = if let Some(steps) = own_steps {
+                        let total = self.play(*enemy, t, steps);
+                        let lands = self.s(WINDUP_MS + HIT_AFTER_LUNGE_MS);
+                        (total.min(lands), 0)
+                    } else {
+                        let windup_steps = sprite.and_then(|k| self.sprite_steps(k, &["windup"]));
+                        let attack_steps = sprite.and_then(|k| self.sprite_steps(k, &["attack"]));
+                        let windup = match windup_steps {
+                            Some(steps) => self.play(*enemy, t, steps),
+                            None => {
+                                let windup = self.s(WINDUP_MS);
+                                self.push_effect(Effect {
+                                    who,
+                                    fx: Fx::Windup,
+                                    start: t,
+                                    dur: windup,
+                                });
+                                windup
+                            }
+                        };
+                        let hit_after = match attack_steps {
+                            Some(steps) => {
+                                let total = self.play(*enemy, t + windup, steps);
+                                total.min(self.s(HIT_AFTER_LUNGE_MS))
+                            }
+                            None => {
+                                let dur = self.s(LUNGE_MS);
+                                self.push_effect(Effect {
+                                    who,
+                                    fx: Fx::Lunge,
+                                    start: t + windup,
+                                    dur,
+                                });
+                                self.s(HIT_AFTER_LUNGE_MS)
+                            }
+                        };
+                        (windup, hit_after)
+                    };
                     self.float(mv.name(), theme::DIM, Anchor::Enemy(*enemy), t, 650);
-                    t += windup + self.s(HIT_AFTER_LUNGE_MS);
+                    t += windup + hit_after;
                 }
                 Event::EnemyIntent { enemy, mv } => {
                     let from = self
@@ -1438,7 +1672,15 @@ impl Anim {
                             Event::EnemyFled { .. } => (Exit::Flees, death::FLEE_MS),
                             _ => (Exit::Dies, death::duration_ms(kind)),
                         };
-                        let dur = self.s(ms);
+                        // A sprite with a `death` animation dies in that, not by crumbling.
+                        let own = (exit == Exit::Dies)
+                            .then(|| self.sprite_steps(kind, &["death"]))
+                            .flatten();
+                        let sprite = own.is_some();
+                        let dur = match own {
+                            Some(steps) => steps.iter().map(|s| s.dur).sum(),
+                            None => self.s(ms),
+                        };
                         let now = self.now;
                         let steps = self.slots.entry(*enemy).or_default();
                         if steps.is_empty() {
@@ -1449,6 +1691,7 @@ impl Anim {
                             dur,
                             kind,
                             exit,
+                            sprite,
                         });
                         self.end = self.end.max(t + dur);
                     }
@@ -1456,7 +1699,14 @@ impl Anim {
                 }
                 Event::EnemySpawned { enemy, .. } => {
                     let now = self.now;
-                    let appear = self.s(400);
+                    // A sprite with a `spawn` animation appears in that, not by fading in.
+                    let own =
+                        enemy_kind(ctx, *enemy).and_then(|k| self.sprite_steps(k, &["spawn"]));
+                    let sprite = own.is_some();
+                    let appear = match &own {
+                        Some(steps) => steps.iter().map(|s| s.dur).sum(),
+                        None => self.s(400),
+                    };
                     let steps = self.slots.entry(*enemy).or_default();
                     let gone_at = steps
                         .iter()
@@ -1474,7 +1724,11 @@ impl Anim {
                     steps.push(SlotStep::Appearing {
                         at: start,
                         dur: appear,
+                        sprite,
                     });
+                    if let Some(own) = own {
+                        self.play(*enemy, start, own);
+                    }
                     self.end = self.end.max(start + appear);
                     t += self.s(100);
                 }
@@ -1722,8 +1976,19 @@ impl Anim {
                 dur,
                 kind,
                 exit,
+                sprite,
             } => {
-                if now < at + dur {
+                if now < at + dur && sprite {
+                    let p = (now - at) as f32 / dur.max(1) as f32;
+                    let anim = sprite_of(kind).animation("death");
+                    SlotView::Death {
+                        kind,
+                        pose: anim.map_or(EnemyPose::IDLE, |a| {
+                            let total: u64 = a.steps.iter().map(|s| s.ms as u64).sum();
+                            animation_at(a, (p * total as f32) as u64)
+                        }),
+                    }
+                } else if now < at + dur {
                     SlotView::Ghost {
                         kind,
                         dissolve: (now - at) as f32 / dur.max(1) as f32,
@@ -1734,10 +1999,15 @@ impl Anim {
                 }
             }
             SlotStep::Hidden { .. } => SlotView::Vacant,
-            SlotStep::Appearing { at, dur } => {
+            SlotStep::Appearing { at, dur, sprite } => {
                 if now < at + dur {
                     SlotView::Appearing {
-                        dissolve: 1.0 - (now - at) as f32 / dur.max(1) as f32,
+                        // Its own `spawn` animation does the appearing.
+                        dissolve: if sprite {
+                            0.0
+                        } else {
+                            1.0 - (now - at) as f32 / dur.max(1) as f32
+                        },
                     }
                 } else {
                     SlotView::Normal
@@ -1866,6 +2136,32 @@ impl Anim {
             }
         });
         usize::from(acting)
+    }
+
+    /// What an enemy's sprite shows right now: the step of the animation it is playing
+    /// (`windup`, `attack`, `hit`...), else its `idle` animation if it has one (each enemy
+    /// out of step), else the `idle` frame. With animations off it is always the `idle` frame.
+    pub fn enemy_pose(&self, enemy: usize, kind: EnemyKind) -> EnemyPose {
+        if !self.enabled() {
+            return EnemyPose::IDLE;
+        }
+        let playing = self
+            .plays
+            .iter()
+            .filter(|p| p.enemy == enemy)
+            .filter_map(|p| p.at(self.now).map(|pose| (p.start, pose)))
+            .max_by_key(|(start, _)| *start);
+        if let Some((_, pose)) = playing {
+            return pose;
+        }
+        let Some(idle) = sprite_of(kind).animation(gloam_art::IDLE) else {
+            return EnemyPose::IDLE;
+        };
+        let total: u64 = idle.steps.iter().map(|s| s.ms as u64).sum();
+        let scaled = ((total as f32 * self.speed.scale()).round() as u64).max(1);
+        let offset = (enemy as u64 + 1) * 700;
+        let at = (self.idle_ms + offset) % scaled;
+        animation_at(idle, (at as f32 / self.speed.scale().max(0.01)) as u64)
     }
 
     /// Its eyes are shut: an idle blink every few seconds, each one out of step.

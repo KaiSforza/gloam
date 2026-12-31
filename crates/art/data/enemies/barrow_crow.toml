@@ -29,3 +29,198 @@ obbobeboooooooooo
    oooooooooooooo
    oooooooooooooo
 '''
+
+# Ruffling its feathers.
+[frames.ruffle]
+art = '''
+         ·
+   ╔═══╗
+◂▓▓║░◉░╚════════╗
+   ║▓▓▒▓▓╱╲╱╲▓▒▓║╲▓
+   ║░·▓▓▓▒╲╱╲╱▓▓║▓╲╲
+   ║▒▓▓░▒▓▓▓▒▓▓░║ ▓╲
+   ╚═══╦═══╦════╝  ╲╲
+   ╔═══╩═══╩════╗
+   ╚════════════╝
+'''
+color = '''
+         o
+   ooooo
+obbobeboooooooooo
+   obbbbboooobbboob
+   obobbbboooobboboo
+   obbbbbbbbbbbbo bo
+   oooooooooooooo  oo
+   oooooooooooooo
+   oooooooooooooo
+'''
+
+# Head thrown back, the feathers up.
+[frames.rear]
+art = '''
+      ╲╱╲╱ ◦
+◂▓▓╔═══╗
+   ║░◉░╚════════╗
+   ║▓▓▒▓▓╲╲╲╲▓▒▓║▓╲
+   ║░·▓▓▓▒╲╲╲╲▓▓║╲▓╲
+   ║▒▓▓░▒▓▓▓▒▓▓░║ ╲▓
+   ╚═══╦═══╦════╝  ╲╲
+   ╔═══╩═══╩════╗
+   ╚════════════╝
+'''
+color = '''
+      oooo a
+obbooooo
+   obeboooooooooo
+   obbbbboooobbbobo
+   obobbbboooobboobo
+   obbbbbbbbbbbbo ob
+   oooooooooooooo  oo
+   oooooooooooooo
+   oooooooooooooo
+'''
+
+# The beak thrust out.
+[frames.strike]
+art = '''
+         ◦
+   ╔═══╗
+◂▓▓▓║░◉░╚═══════╗
+   ║▓▓▒▓▓╲╲╲╲▓▒▓║▓╲
+   ║░·▓▓▓▒╲╲╲╲▓▓║╲▓╲
+   ║▒▓▓░▒▓▓▓▒▓▓░║ ╲▓
+   ╚═══╦═══╦════╝  ╲╲
+   ╔═══╩═══╩════╗
+   ╚════════════╝
+'''
+color = '''
+         a
+   ooooo
+obbbobebooooooooo
+   obbbbboooobbbobo
+   obobbbboooobboobo
+   obbbbbbbbbbbbo ob
+   oooooooooooooo  oo
+   oooooooooooooo
+   oooooooooooooo
+'''
+
+# Struck: an eye shut and feathers flying.
+[frames.flinch]
+art = '''
+    ✦  ·  ✦
+   ╔═══╗
+◂▓▓║░─░╚════════╗
+   ║▓▓▒▓▓╲╲╲╲▓▒▓║▓╲
+   ║░·▓▓▓▒╲╲╲╲▓▓║╲▓╲
+   ║▒▓▓░▒▓▓▓▒▓▓░║ ╲▓
+   ╚═══╦═══╦════╝  ╲╲
+   ╔═══╩═══╩════╗
+   ╚════════════╝
+'''
+color = '''
+    o  o  o
+   ooooo
+obboboboooooooooo
+   obbbbboooobbbobo
+   obobbbboooobboobo
+   obbbbbbbbbbbbo ob
+   oooooooooooooo  oo
+   oooooooooooooo
+   oooooooooooooo
+'''
+
+# Cawing: the beak open, the sound going out.
+[frames.caw]
+art = '''
+◌  ◦  ◌   ◦
+◂▓▓╔═══╗
+◂▓▓║░◉░╚════════╗
+   ║▓▓▒▓▓╲╲╲╲▓▒▓║▓╲
+   ║░·▓▓▓▒╲╲╲╲▓▓║╲▓╲
+   ║▒▓▓░▒▓▓▓▒▓▓░║ ╲▓
+   ╚═══╦═══╦════╝  ╲╲
+   ╔═══╩═══╩════╗
+   ╚════════════╝
+'''
+color = '''
+o  a  o   a
+obbooooo
+obbobeboooooooooo
+   obbbbboooobbbobo
+   obobbbboooobboobo
+   obbbbbbbbbbbbo ob
+   oooooooooooooo  oo
+   oooooooooooooo
+   oooooooooooooo
+'''
+
+# Dying: it sinks, lies still, and is only feathers.
+[frames.slump]
+art = '''
+   ╔═══╗
+◂▓▓║░×░╚════════╗
+   ║▓▓▒▓▓╲╲╲╲▓▒▓║▓╲
+   ╚═══╦═══╦════╝  ╲╲
+   ╔═══╩═══╩════╗
+   ╚════════════╝
+'''
+color = '''
+   ooooo
+obboboboooooooooo
+   obbbbboooobbbobo
+   oooooooooooooo  oo
+   oooooooooooooo
+   oooooooooooooo
+'''
+
+[frames.heap]
+art = '''
+◂▓▓║░×░╚════════╗
+   ╔═══╩═══╩════╗
+   ╚════════════╝
+'''
+color = '''
+obboboboooooooooo
+   oooooooooooooo
+   oooooooooooooo
+'''
+
+[frames.feathers]
+art = '''
+   ·  ╱  ·   ╲    ·
+ ╲   ·    ╱   ·
+'''
+color = '''
+   o  o  o   o    o
+ o   o    o   o
+'''
+
+[animations.idle]
+loop = true
+steps = [ { frame = "idle", ms = 1300 }, { frame = "ruffle", ms = 500 } ]
+
+[animations.windup]
+steps = [ { frame = "rear", ms = 120, dx = 1 }, { frame = "rear", ms = 70, dx = 2 } ]
+
+[animations.attack]
+steps = [
+  { frame = "strike", ms = 70, dx = -2 },
+  { frame = "strike", ms = 110, dx = -5 },
+  { frame = "idle", ms = 100, dx = -2 },
+]
+
+[animations.hit]
+steps = [ { frame = "flinch", ms = 90, dx = 2 }, { frame = "flinch", ms = 90, dx = 1 }, { frame = "idle", ms = 50 } ]
+
+# Caw: a debuff.
+[animations.debuff]
+steps = [ { frame = "caw", ms = 140, dy = -1 }, { frame = "caw", ms = 200 }, { frame = "idle", ms = 80 } ]
+
+[animations.death]
+steps = [
+  { frame = "flinch", ms = 110, dx = 2 },
+  { frame = "slump", ms = 160, dx = 1 },
+  { frame = "heap", ms = 200 },
+  { frame = "feathers", ms = 180 },
+]

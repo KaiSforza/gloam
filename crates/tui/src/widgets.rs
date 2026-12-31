@@ -652,8 +652,12 @@ fn part_of_glyph(c: char) -> Part {
 pub fn enemy_lines(art: &[&str], kind: EnemyKind, tone: Tone) -> Vec<Line<'static>> {
     let pal = enemy_palette(kind);
     let sprite = crate::art::enemy_sprite(kind);
-    let idle = sprite.idle();
-    let layer = idle.color.filter(|_| art == idle.art);
+    // A frame's own picture is coloured by its colour layer.
+    let layer = sprite
+        .frames
+        .iter()
+        .find(|frame| frame.art == art)
+        .and_then(|frame| frame.color);
     let width = art.iter().map(|l| l.chars().count()).max().unwrap_or(0);
     let rows = art.len().max(1) as f32;
     art.iter()

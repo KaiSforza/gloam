@@ -1,7 +1,7 @@
 //! The combat screen: enemies on top, you on the left, your hand below.
 
 use crate::anim::death::{self, Exit, flee_hop, flee_shift};
-use crate::anim::{Anchors, Anim, EnemySnap, SlotView, dissolve as dissolve_art};
+use crate::anim::{Anchors, Anim, EnemyPose, EnemySnap, SlotView, dissolve as dissolve_art};
 use crate::app::{Hit, HitRegion};
 use crate::art::Pose;
 use crate::icons;
@@ -159,7 +159,7 @@ fn draw_stage(
         let view = anim.slot(i);
         let intent = anim.intent(i, c.enemies[i].intent);
         let shown_kind = match view {
-            SlotView::Ghost { kind, .. } => kind,
+            SlotView::Ghost { kind, .. } | SlotView::Death { kind, .. } => kind,
             _ => c.enemies[i].kind,
         };
         anchors.enemies.push(EnemySnap {
@@ -185,6 +185,7 @@ fn draw_stage(
                 pulse_ms: anim.enabled().then(|| anim.now()),
                 hurts: through.get(i).copied().unwrap_or(false),
                 lift: anim.lift(who),
+                pose: anim.enemy_pose(i, shown_kind),
                 blink: anim.blink(who),
                 stage_right: area.right(),
             },
@@ -625,6 +626,8 @@ struct EnemyView<'a> {
     hurts: bool,
     /// Rows the picture is raised (a hop).
     lift: usize,
+    /// Which frame of its sprite it shows, and how far that is moved.
+    pose: EnemyPose,
     /// Its eyes are shut.
     blink: bool,
     /// The right edge of the stage: where an enemy that runs away runs to.
@@ -639,9 +642,16 @@ fn dying_art(kind: EnemyKind, p: f32, tone: Tone) -> Vec<Line<'static>> {
     enemy_lines(&refs, kind, tone)
 }
 
-/// Art with part of it crumbled away (or none, when the dissolve is 0), in its colours.
-fn crumbled_art(kind: EnemyKind, dissolve: f32, tone: Tone, blink: bool) -> Vec<Line<'static>> {
-    let art = enemy_art(kind);
+/// A frame of its sprite with part of it crumbled away (or none, when the dissolve is 0),
+/// in its colours.
+fn crumbled_art(
+    kind: EnemyKind,
+    frame: &str,
+    dissolve: f32,
+    tone: Tone,
+    blink: bool,
+) -> Vec<Line<'static>> {
+    let art = crate::art::enemy_sprite(kind).frame(frame).art;
     let shut: Vec<String>;
     let art = if blink {
         shut = art.iter().map(|l| l.replace(EYE, "─")).collect();
@@ -655,6 +665,37 @@ fn crumbled_art(kind: EnemyKind, dissolve: f32, tone: Tone, blink: bool) -> Vec<
     let lines = dissolve_art(&art, dissolve);
     let refs: Vec<&str> = lines.iter().map(String::as_str).collect();
     enemy_lines(&refs, kind, tone)
+}
+
+/// The top of an enemy's panel: `head` above its picture, which stands on the ground line,
+/// raised `-pose.dy` rows (a hop; a negative `dy` only) and moved `pose.dx` columns. A picture
+/// that moves sideways is drawn over whatever is beside it, so it comes back as a rect and
+/// its lines to draw after the panel (the panel has blank rows where it was).
+fn place(
+    head: Vec<Line<'static>>,
+    art: Vec<Line<'static>>,
+    w: u16,
+    pose: EnemyPose,
+    rect: Rect,
+    bounds: Rect,
+) -> (Vec<Line<'static>>, Option<(Rect, Vec<Line<'static>>)>) {
+    let lift = (-pose.dy).max(0) as usize;
+    if pose.dx == 0 {
+        return (stack(head, center_block(art, w), lift), None);
+    }
+    let widest = art.iter().map(|l| l.width()).max().unwrap_or(0) as u16;
+    let rows = art.len() as u16;
+    let used = head.len() + art.len();
+    let room = TOP_H.saturating_sub(used);
+    let top = room - lift.min(room) + head.len();
+    let blank = vec![Line::raw(""); art.len()];
+    let lines = stack(head, blank, lift);
+    let x = (rect.x as i32 + (w.saturating_sub(widest) / 2) as i32 + pose.dx as i32).clamp(
+        bounds.x as i32,
+        bounds.right().saturating_sub(widest) as i32,
+    );
+    let at = Rect::new(x as u16, rect.y + top as u16, widest, rows).intersection(bounds);
+    (lines, Some((at, art)))
 }
 
 fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
@@ -689,10 +730,24 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
                         rect.height,
                     );
                     let run = flee_shift(dissolve, wide.width);
-                    let art = indent(center_block(crumbled_art(kind, 0.0, tone, false), w), run);
+                    let art = indent(
+                        center_block(crumbled_art(kind, gloam_art::IDLE, 0.0, tone, false), w),
+                        run,
+                    );
                     let hop = usize::from(flee_hop(dissolve));
                     f.render_widget(Paragraph::new(stack(Vec::new(), art, hop)), wide);
                 }
+            }
+            return;
+        }
+        // An enemy that dies in its sprite's own `death` animation.
+        SlotView::Death { kind, pose } => {
+            let tone = v.flash.map_or(Tone::Normal, Tone::Flash);
+            let art = crumbled_art(kind, pose.frame, 0.0, tone, false);
+            let (lines, overlay) = place(Vec::new(), art, w, pose, rect, f.area());
+            f.render_widget(Paragraph::new(lines), rect);
+            if let Some((at, lines)) = overlay {
+                f.render_widget(Paragraph::new(lines), at);
             }
             return;
         }
@@ -728,11 +783,18 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
         intent_line(c, i, v.intent, v.pulse_ms, v.hurts)
     };
     let head = vec![marker, intent];
-    let art = center_block(
-        crumbled_art(standing.unwrap_or(e.kind), veil, tone, v.blink),
-        w,
+    let art = crumbled_art(
+        standing.unwrap_or(e.kind),
+        v.pose.frame,
+        veil,
+        tone,
+        v.blink,
     );
-    let mut lines = stack(head, art, v.lift);
+    let pose = EnemyPose {
+        dy: v.pose.dy - v.lift as i16,
+        ..v.pose
+    };
+    let (mut lines, overlay) = place(head, art, w, pose, rect, f.area());
     // What the aimed attack would take off after Block soaks some of it.
     let doomed = v.preview.map_or(0, |(shown, _, hits)| {
         damage_through_block(shown, hits, v.block)
@@ -747,6 +809,9 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
         lines.push(l.alignment(Alignment::Center));
     }
     f.render_widget(Paragraph::new(lines), rect);
+    if let Some((at, lines)) = overlay {
+        f.render_widget(Paragraph::new(lines), at);
+    }
 }
 
 // ---- log, hand, bottom bar ----------------------------------------------
