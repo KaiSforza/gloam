@@ -117,6 +117,24 @@ fn too_small_terminals_get_a_message() {
 }
 
 #[test]
+fn input_is_ignored_while_the_terminal_is_too_small() {
+    let mut app = App::new(seed());
+    let before = render(&mut app);
+    render_at(&mut app, 100, 30);
+    key(&mut app, KeyCode::Enter);
+    ch(&mut app, 'x');
+    click(&mut app, 10, 10);
+    let after = render(&mut app);
+    assert_eq!(before, after);
+    // Ctrl-C still reaches the app.
+    app.handle_event(&Event::Key(KeyEvent::new(
+        KeyCode::Char('c'),
+        KeyModifiers::CONTROL,
+    )));
+    assert!(app.confirm_quit);
+}
+
+#[test]
 fn the_top_bar_shows_the_seed() {
     let mut app = App::new(seed());
     let text = render(&mut app);

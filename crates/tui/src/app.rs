@@ -275,6 +275,8 @@ pub struct App {
     pub tip_delay: TipDelay,
     /// The options menu, with its highlighted row, while it is open.
     pub options: Option<usize>,
+    /// Set by the last draw: the terminal is smaller than the game needs, so input is ignored.
+    pub(crate) too_small: bool,
 }
 
 impl App {
@@ -311,6 +313,7 @@ impl App {
             hover: None,
             tip_delay: TipDelay::default(),
             options: None,
+            too_small: false,
         }
     }
 
@@ -1260,6 +1263,15 @@ impl App {
     // ---- input ----------------------------------------------------------
 
     pub fn handle_event(&mut self, event: &Event) {
+        // Behind the "Terminal too small" notice nothing may react, but Ctrl-C still quits
+        // and the quit dialog (drawn over the notice) still works.
+        if self.too_small && !self.confirm_quit {
+            let ctrl_c = matches!(event, Event::Key(k)
+                if k.modifiers.contains(KeyModifiers::CONTROL) && k.code == KeyCode::Char('c'));
+            if !ctrl_c {
+                return;
+            }
+        }
         if self.upgrade_pop_input(event) {
             return;
         }

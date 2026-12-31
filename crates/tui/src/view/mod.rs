@@ -96,7 +96,8 @@ fn draw_version(f: &mut Frame, screen: Screen, seed: &str) {
 fn draw_screen(app: &mut App, f: &mut Frame) {
     app.hits.clear();
     let area = f.area();
-    if area.width < MIN_WIDTH || area.height < MIN_HEIGHT {
+    app.too_small = area.width < MIN_WIDTH || area.height < MIN_HEIGHT;
+    if app.too_small {
         draw_too_small(f, area, app.session.can_quit);
         if app.confirm_quit {
             draw_confirm(f, area, app);
