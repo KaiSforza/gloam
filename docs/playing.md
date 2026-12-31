@@ -123,7 +123,8 @@ In the sandbox, set `XDG_CACHE_HOME` and `CARGO_HOME` to a writable temp dir fir
 
 ## Controls
 
-Keyboard and mouse both work everywhere.
+Keyboard and mouse both work nearly everywhere. The details of an enemy, a relic or a
+status show only when the mouse rests on it (`crates/tui/src/view/mod.rs:504`).
 
 | Where     | Keyboard                               | Mouse                           |
 | --------- | -------------------------------------- | ------------------------------- |
@@ -201,7 +202,7 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
   gear) lists them.
 - **Relics:** the top bar shows one icon per relic. Rest the mouse on one to read it.
 - **Version:** the game's version and the short hash of the commit it was built from
-  (`v0.3.0 1952aed`) sit in the top right corner of every screen, just under the top
+  (`v0.4.0 1952aed`) sit in the top right corner of every screen, just under the top
   bar buttons. Include it when you report a problem.
 - **Characters** have no frame; only cards do. Above each is its intent as solid colored
   badges: the damage of an attack (`3x2` for two hits), a shield if it will block, an up
@@ -324,12 +325,13 @@ back. They are only lost when you enter the next room.
 ## Placeholders and known gaps
 
 - **Animations** move cards, numbers and enemies; see [animations]. Any key skips them.
-- **All art is placeholder**, drawn with box-drawing and block characters.
+- **All art is drawn**, with box-drawing and block characters (`crates/art/data`).
 - **110 cards exist** (see [cards]), including 11 gray cards that only shops, some
   relics and events give.
 - Bosses offer 90–110 gold and a choice of three rare cards. Enter the next act to
   heal fully and choose one of the ancient's [relics].
-- Gold has no use outside shops. There are no random events or potions.
+- Gold is spent at shops and in some events. There are 13 random events (see [events]).
+  There are no potions.
 - The run is won after the third boss, which drops no rewards; see [scoring]. There
   is no way to go on past it (yet).
 - Fonts differ: if the map icons or art look uneven, it is likely your font's
@@ -339,3 +341,4 @@ back. They are only lost when you enter the next room.
 [relics]: relics.md
 [scoring]: scoring.md
 [animations]: animations.md
+[events]: events.md

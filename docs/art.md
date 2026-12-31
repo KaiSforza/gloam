@@ -71,7 +71,8 @@ steps = [ { frame = "strike", ms = 120 }, { frame = "idle", ms = 90, dx = -6, dy
 * The size of a sprite is the box that holds all its frames (`width`, `height`).
 * `[animations.<name>]` names a sequence: `loop`, and `steps` of `frame`, `ms` (above 0) and an
   offset `dx`, `dy` in cells (both default to 0). Animation names are free-form. The animator
-  does not use them yet; the format declares them for the animations to come.
+  plays an enemy's animations (`windup`, `attack`, `hit`, `idle`...) and reads their hit
+  markers (`crates/tui/src/anim.rs:446-455`).
 
 ## The API
 

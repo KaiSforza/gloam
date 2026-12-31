@@ -1,4 +1,4 @@
-# The Witch — character draft
+# The Witch — character reference (built)
 
 The Witch raises a mushroom that stands between her and the enemy. A healthy
 mushroom buys her time and makes some of her attacks and defenses stronger.

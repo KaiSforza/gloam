@@ -1,6 +1,3 @@
-
-
-
 # Gloam: Enemies
 
 Act 1 is the Mire, act 2 the Barrow and act 3 the Ashfall (see Acts below). The tables up

@@ -1,12 +1,15 @@
 # Gloam: Design Notes
 
+> Historical; see the [docs index][index] for what is built.
+
 A deck-building roguelike for the terminal. Original game; it shares a genre with
 other deckbuilders but not their names, text or art. For local testing only.
 
 ## Scope
 
 - One mode: a standard run. No custom or timed modes, no multiplayer (yet).
-- One character: **The Haunter**. Chosen for a varied set of effects to test.
+- Three characters now (`crates/core/src/character/mod.rs:35`): the Haunter, the Keeper
+  and the Witch. This note began with the Haunter alone.
 - Keyboard and mouse controls, colors, animations, ASCII card art (placeholder
   art first, real art last).
 - Anything beyond this list is asked about before it is added.
@@ -116,7 +119,8 @@ are renormalised over what remains.
 2. Headless combat engine, first enemies and groups. Done.
 3. Relics, ancients, run state, rewards. Done.
 4. Map, rest sites, shops ([map][map]). Done in the engine. Elite and boss enemies
-   are in too. Random events: five so far ([events]).
+   are in too. Random events: 13 now
+   (`crates/core/src/event_room/mod.rs:50-76`, [events]).
 5. TUI: combat, map, menus, keyboard, mouse, colors, UI tests. Done, but static:
    no animations yet.
 6. Animation layer driven by the event log. Next.
@@ -137,4 +141,5 @@ are renormalised over what remains.
 [relics]: relics.md
 
 [events]: events.md
+[index]: README.md
 [ancients]: ancients.md

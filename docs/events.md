@@ -42,7 +42,7 @@ Rolls use the `Events` stream, keyed by act and room, so a seed always plays the
 
 | Event                 | Kind   | Choices                                                |
 | --------------------- | ------ | ------------------------------------------------------ |
-| The Knucklebone Hag   | Gamble | 40 gold for 50% to win 120. 15% HP for 40% at a relic. |
+| The Knucklebone Hag   | Gamble | 40 gold for 50% to win 120. 15% HP for a relic.        |
 | The Wick Shrine       | Shrine | 8% HP: upgrade a card. 50 gold: remove a card.         |
 | The Mirror Pool       | Shrine | Transform a card (free), or drink to heal 25%.         |
 | The Pale Tithe        | Curse  | A relic and a Doubt, or 150 gold and an Ache.          |
@@ -94,7 +94,7 @@ All of them are unplayable, so they are dead draws that thin your hand. The rest
 
 ## Adding an event
 
-Add a variant to `EventId` in `crates/core/src/event_room.rs`, give it a name, a story
+Add a variant to `EventId` in `crates/core/src/event_room/mod.rs`, give it a name, a story
 and its options (data, no code), and add it to `EventId::ALL`. A test checks that every
 event has text, a way out, and a description for each option.
 

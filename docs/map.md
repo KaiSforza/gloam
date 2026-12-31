@@ -113,18 +113,19 @@ its price), a crossed-out box for card removal, and a wonky cash register.
 - **Buying:** Enter (or a click) buys. A bought item leaves a dashed SOLD slot. Leave
   is the button at the bottom right.
 - **Saved runs:** the total is kept in the run's stats (`spent`). Saves from before it
-  existed are not offered by Continue run (the save version is 2).
+  existed are not offered by Continue run (the save version is 8,
+  `crates/middle/src/save.rs:13`).
 
 Each card in a shop or card reward has a 25% chance of being offered already upgraded.
 
 Relics use the same rarity weights as elite drops (common 50, uncommon 33, rare 17).
 
-## Not built yet
+## Also built
 
-- Which enemy groups appear at which node. Elite and boss enemies do not exist yet;
-  `Run` only tracks the room, and the caller picks the fight.
-- Treasure rooms. More events (see [events]).
+Elite and boss enemies and treasure rooms exist: see `NodeKind::{Elite, Treasure, Boss}`
+(`crates/core/src/map.rs:37-44`) and [enemies]. Events are in [events].
 
 [cards]: cards.md
+[enemies]: enemies.md
 [events]: events.md
 [harness]: harness.md

@@ -1,4 +1,4 @@
-# Relic ideas
+# Relic design notes (built, except Reliquary Key)
 
 Numbers are first guesses and none are balanced. "Revision" is what changed after each
 round of notes; "Notes" is for you.

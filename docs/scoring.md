@@ -199,6 +199,6 @@ WHERE kind = 'fight' ORDER BY hp_lost DESC LIMIT 10;
   is queued to be saved.
 - `crates/middle/src/save.rs`, `storage.rs`: `RunSummary`, `SavedRun`, the `Storage`
   trait and the `Effect`s a session queues.
-- `crates/tui/src/store.rs`: the database (schema, saving, the best list).
-- `crates/tui/src/app.rs`: the victory screen.
+- `crates/store/src/lib.rs`: the database (schema, saving, the best list).
+- `crates/tui/src/view/menu.rs`: the victory screen (`Screen::Victory`, line 295).
 - `crates/tui/src/main.rs`: opening the database and carrying out the effects.
