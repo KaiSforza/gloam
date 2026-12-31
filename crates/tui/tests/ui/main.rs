@@ -1,0 +1,23 @@
+//! UI tests: render screens into an in-memory terminal, drive them with
+//! keyboard and mouse events, and fuzz with random input.
+
+mod animation;
+mod common;
+mod events;
+mod events_more;
+mod fuzz;
+mod history;
+mod incense;
+mod keyboard;
+mod library_anim;
+mod menu_library;
+mod mouse;
+mod piles;
+mod pin;
+mod previews;
+mod quick_play;
+mod render;
+mod run_end;
+mod shop;
+mod tooltips;
+mod upgrade_popup;
