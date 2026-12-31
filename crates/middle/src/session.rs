@@ -450,20 +450,22 @@ impl Session {
     }
 
     fn do_command(&mut self, cmd: Command) -> Vec<GameEvent> {
-        self.apply_rewards(cmd)
-            .or_else(|| self.apply_shop(cmd))
-            .or_else(|| self.apply_event(cmd))
-            .or_else(|| self.apply_pick(cmd))
-            .or_else(|| self.apply_quick(cmd))
-            .or_else(|| self.apply_map(cmd))
-            .or_else(|| self.apply_menu(cmd))
-            .or_else(|| self.apply_tip(cmd))
-            .or_else(|| self.apply_overlay(cmd))
-            .or_else(|| self.apply_history(cmd))
-            .or_else(|| self.apply_library(cmd))
-            .or_else(|| self.apply_combat(cmd))
-            .or_else(|| self.apply_upkeep(cmd))
-            .unwrap_or_default()
+        match owner(&cmd) {
+            Handler::Rewards => self.apply_rewards(cmd),
+            Handler::Shop => self.apply_shop(cmd),
+            Handler::Event => self.apply_event(cmd),
+            Handler::Pick => self.apply_pick(cmd),
+            Handler::Quick => self.apply_quick(cmd),
+            Handler::Map => self.apply_map(cmd),
+            Handler::Menu => self.apply_menu(cmd),
+            Handler::Tip => self.apply_tip(cmd),
+            Handler::Overlay => self.apply_overlay(cmd),
+            Handler::History => self.apply_history(cmd),
+            Handler::Library => self.apply_library(cmd),
+            Handler::Combat => self.apply_combat(cmd),
+            Handler::Upkeep => self.apply_upkeep(cmd),
+        }
+        .unwrap_or_default()
     }
 
     /// Hand the finished fight back to the run.
@@ -476,5 +478,105 @@ impl Session {
                 self.combat = Some(ui);
             }
         }
+    }
+}
+
+/// The `apply_*` function that does a command.
+#[derive(Clone, Copy)]
+enum Handler {
+    Rewards,
+    Shop,
+    Event,
+    Pick,
+    Quick,
+    Map,
+    Menu,
+    Tip,
+    Overlay,
+    History,
+    Library,
+    Combat,
+    Upkeep,
+}
+
+/// Who does `cmd`. No wildcard arm: a new [`Command`] must be given a handler here.
+fn owner(cmd: &Command) -> Handler {
+    use Command as C;
+    match cmd {
+        C::Boon(_)
+        | C::Gold
+        | C::RewardCards
+        | C::CloseCards
+        | C::RewardGoldInstead
+        | C::RewardCard(_)
+        | C::RewardIncense
+        | C::RewardRelic
+        | C::Proceed
+        | C::ReviewRewards
+        | C::CloseSpoils => Handler::Rewards,
+        C::RestHeal
+        | C::BuyCard(_)
+        | C::BuyRelic(_)
+        | C::BuyIncense(_)
+        | C::BuyGray(_)
+        | C::Leave
+        | C::Register => Handler::Shop,
+        C::EventOption(_) => Handler::Event,
+        C::RestUpgrade | C::ShopRemoval | C::Pick(_) | C::BackFromPick => Handler::Pick,
+        C::PoolToggle(_) | C::PoolConfirm | C::TakeOffer(_) => Handler::Quick,
+        C::PeekRoom(_) | C::EnterNode(_) | C::ReturnToRoom | C::GoBack | C::NextAct => Handler::Map,
+        C::Quit
+        | C::QuitGame
+        | C::StartRun
+        | C::QuickPlay
+        | C::Continue
+        | C::BackToMenu
+        | C::FinishRun
+        | C::OpenSettings
+        | C::CloseSettings
+        | C::StepSetting(_)
+        | C::PickCharacter(_)
+        | C::RandomSeed
+        | C::EditSeed
+        | C::SeedChar(_)
+        | C::SeedBackspace
+        | C::CancelSeedEdit
+        | C::CommitSeed
+        | C::Begin
+        | C::CloseScreen
+        | C::AnswerNewRun(_)
+        | C::OpenLibrary
+        | C::OpenHistory => Handler::Menu,
+        C::Look(_) | C::Tip(_) | C::OpenIncense(_) | C::CloseIncense | C::IncenseRow(..) => {
+            Handler::Tip
+        }
+        C::OpenViewer(_)
+        | C::OpenPile(_)
+        | C::CloseViewer
+        | C::ViewerTab(_)
+        | C::ViewerSort(_)
+        | C::ViewerUpgrades
+        | C::ScrollLog(_)
+        | C::WheelGrid(_) => Handler::Overlay,
+        C::HistoryChip(_)
+        | C::HistoryRow(_)
+        | C::HistoryMove(_)
+        | C::HistoryClear
+        | C::SearchChar(_)
+        | C::SearchBackspace
+        | C::SearchDone
+        | C::SearchCancel => Handler::History,
+        C::LibraryTab(_)
+        | C::LibraryMove(_)
+        | C::LibrarySelect(_)
+        | C::LibraryScroll(_)
+        | C::LibraryFilter(_)
+        | C::LibraryClearFilters
+        | C::LibraryUpgraded
+        | C::LibraryFocus(_)
+        | C::LibraryFilterMove(_)
+        | C::LibraryFilterLook(_) => Handler::Library,
+        C::Combat(_) => Handler::Combat,
+        C::LeaveFight | C::DropIncense(_) | C::BurnIncense(_) => Handler::Upkeep,
     }
 }
