@@ -55,7 +55,10 @@ Fast plays everything at half the duration. The setting is not saved between run
 | Energy orbs           | Change when the card that spent them lands.                  |
 | Enemy turn            | One enemy at a time, with a breath between them: it steps    |
 |                       | back and rises, lunges, its move is named, the hit lands     |
-|                       | mid-lunge, then its next intent appears.                     |
+|                       | mid-lunge. No intent shows from End Turn until your next     |
+|                       | turn begins (always shown with animations off).              |
+| Enemy non-attack move | No lunge: it rises in place and glows (blue Block, gold      |
+|                       | buff, purple debuff, which also glows on you).               |
 | Your attacks          | You swing toward the enemy as the card flies, and rise.      |
 | Your skills, powers   | A Skill does nothing to you. A Power makes you glow briefly  |
 |                       | as it reaches you.                                           |

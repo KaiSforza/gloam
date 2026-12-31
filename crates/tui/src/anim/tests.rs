@@ -678,6 +678,144 @@ fn intents_change_when_the_enemy_has_acted() {
     );
 }
 
+fn enemy_turn() -> [Event; 4] {
+    [
+        Event::EnemyActed {
+            enemy: 0,
+            mv: gloam_core::enemy::mire_leech::BITE,
+        },
+        Event::EnemyIntent {
+            enemy: 0,
+            mv: gloam_core::enemy::mire_leech::LATCH,
+        },
+        Event::TurnStarted { turn: 2 },
+        Event::EnergyChanged { energy: 3 },
+    ]
+}
+
+#[test]
+fn intents_are_hidden_from_end_turn_until_the_next_turn_starts() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    assert!(!a.intents_hidden());
+    a.schedule_combat(&enemy_turn(), &ctx(&an, &[], &[]));
+    assert!(a.intents_hidden(), "from the moment the turn ends");
+    a.tick(100, &an);
+    assert!(a.intents_hidden(), "chosen already, but not shown yet");
+    let (_, to) = a.intents_hidden[0];
+    a.tick(to - a.now(), &an);
+    assert!(!a.intents_hidden(), "the new turn has begun");
+    a.finish_all();
+    assert!(!a.intents_hidden());
+}
+
+#[test]
+fn intents_are_never_hidden_with_animations_off() {
+    let mut a = live(AnimSpeed::Off);
+    let an = anchors();
+    a.schedule_combat(&enemy_turn(), &ctx(&an, &[], &[]));
+    assert!(!a.intents_hidden());
+}
+
+#[test]
+fn a_turn_with_no_enemy_phase_hides_nothing() {
+    let mut a = live(AnimSpeed::Normal);
+    let an = anchors();
+    a.schedule_combat(&[Event::TurnStarted { turn: 2 }], &ctx(&an, &[], &[]));
+    assert!(!a.intents_hidden());
+}
+
+#[test]
+fn a_move_that_is_not_an_attack_pulses_in_place_instead_of_lunging() {
+    use gloam_core::enemy::{bog_wisp, mire_leech};
+    assert_eq!(MoveKind::of(mire_leech::BITE), MoveKind::Attack);
+    assert_eq!(MoveKind::of(bog_wisp::FLICKER), MoveKind::Block);
+    let who = Combatant::Enemy(0);
+    let an = anchors();
+    let mut a = live(AnimSpeed::Normal);
+    a.schedule_combat(
+        &[Event::EnemyActed {
+            enemy: 0,
+            mv: bog_wisp::FLICKER,
+        }],
+        &ctx(&an, &[], &[]),
+    );
+    assert!(a.effects.iter().any(|e| e.fx == Fx::Pulse && e.who == who));
+    assert!(
+        a.effects
+            .iter()
+            .any(|e| e.fx == Fx::Flash(theme::BLOCK) && e.who == who),
+        "steel for block"
+    );
+    assert!(
+        !a.effects
+            .iter()
+            .any(|e| e.fx == Fx::Lunge || e.fx == Fx::Windup)
+    );
+    a.tick(100, &an);
+    assert_eq!(a.lift(who), 1, "it rises");
+    assert_eq!(a.nudge(who), 0, "and stays where it stands");
+    assert_eq!(a.flash(who), Some(theme::BLOCK));
+    a.tick(600, &an);
+    assert_eq!(a.lift(who), 0);
+}
+
+#[test]
+fn a_debuff_glows_purple_on_you_and_an_attack_still_lunges() {
+    use gloam_core::enemy::{charred_zealot, mire_leech, smoke_drake};
+    let an = anchors();
+    let mut a = live(AnimSpeed::Normal);
+    a.schedule_combat(
+        &[Event::EnemyActed {
+            enemy: 0,
+            mv: smoke_drake::SMOG,
+        }],
+        &ctx(&an, &[], &[]),
+    );
+    assert_eq!(MoveKind::of(smoke_drake::SMOG), MoveKind::Debuff);
+    assert_eq!(MoveKind::of(charred_zealot::FERVOR), MoveKind::Buff);
+    assert_eq!(
+        MoveKind::of(mire_leech::LATCH),
+        MoveKind::Attack,
+        "hits too"
+    );
+    assert!(a.effects.iter().any(|e| e.fx == Fx::Pulse));
+    assert!(
+        a.effects
+            .iter()
+            .any(|e| e.fx == Fx::Flash(theme::POWER) && e.who == Combatant::Player)
+    );
+    let mut b = live(AnimSpeed::Normal);
+    b.schedule_combat(
+        &[Event::EnemyActed {
+            enemy: 0,
+            mv: mire_leech::BITE,
+        }],
+        &ctx(&an, &[], &[]),
+    );
+    assert!(b.effects.iter().any(|e| e.fx == Fx::Lunge));
+    assert!(!b.effects.iter().any(|e| e.fx == Fx::Pulse));
+}
+
+#[test]
+fn the_move_pulse_is_none_when_off_and_quicker_when_fast() {
+    use gloam_core::enemy::bog_wisp;
+    let an = anchors();
+    let dur = |speed| {
+        let mut a = live(speed);
+        a.schedule_combat(
+            &[Event::EnemyActed {
+                enemy: 0,
+                mv: bog_wisp::FLICKER,
+            }],
+            &ctx(&an, &[], &[]),
+        );
+        a.effects.iter().find(|e| e.fx == Fx::Pulse).map(|e| e.dur)
+    };
+    assert_eq!(dur(AnimSpeed::Off), None);
+    assert!(dur(AnimSpeed::Fast) < dur(AnimSpeed::Normal));
+}
+
 #[test]
 fn a_dying_enemy_dissolves_and_then_a_new_one_appears() {
     let mut a = live(AnimSpeed::Normal);

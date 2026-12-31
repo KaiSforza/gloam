@@ -4087,6 +4087,53 @@ fn settle(app: &mut App) {
     panic!("never settled");
 }
 
+/// Some intent icon is on screen.
+fn shows_intent(text: &str) -> bool {
+    use gloam_tui::icons::{INTENT_ATTACK, INTENT_BLOCK, INTENT_BUFF, INTENT_DEBUFF};
+    [INTENT_ATTACK, INTENT_BLOCK, INTENT_BUFF, INTENT_DEBUFF]
+        .iter()
+        .any(|&i| text.contains(i))
+}
+
+#[test]
+fn intents_are_hidden_while_the_enemies_act_and_back_when_your_turn_begins() {
+    use gloam_core::combat::Phase;
+    use gloam_core::enemy::EnemyKind;
+    let mut app = animated_fight(&[EnemyKind::MireLeech]);
+    settle(&mut app);
+    assert!(shows_intent(&render(&mut app)), "shown on your own turn");
+    ch(&mut app, 'e');
+    app.tick(30);
+    assert!(app.animating());
+    assert!(app.anim.intents_hidden());
+    assert!(
+        !shows_intent(&render(&mut app)),
+        "gone once you end the turn"
+    );
+    // Still gone while the enemy is mid-attack.
+    app.tick(300);
+    assert!(app.animating());
+    assert!(!shows_intent(&render(&mut app)), "gone while it acts");
+    settle(&mut app);
+    let c = &app.session.combat.as_ref().unwrap().combat;
+    assert!(c.phase == Phase::PlayerTurn && c.enemies[0].is_alive());
+    assert!(!app.anim.intents_hidden());
+    assert!(shows_intent(&render(&mut app)), "back for your next turn");
+}
+
+#[test]
+fn with_animations_off_the_intent_is_there_at_once_on_the_new_turn() {
+    use gloam_core::combat::Phase;
+    use gloam_core::enemy::EnemyKind;
+    let mut app = fight_against(&[EnemyKind::MireLeech]);
+    assert!(!app.anim.enabled());
+    ch(&mut app, 'e');
+    assert!(!app.anim.intents_hidden());
+    let c = &app.session.combat.as_ref().unwrap().combat;
+    assert!(c.phase == Phase::PlayerTurn);
+    assert!(shows_intent(&render(&mut app)));
+}
+
 #[test]
 fn animations_are_off_unless_asked_for() {
     assert_eq!(App::new(seed()).anim.speed(), AnimSpeed::Off);

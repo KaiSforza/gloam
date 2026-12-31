@@ -175,6 +175,7 @@ fn draw_stage(
                 block: anim.block(who, c.enemies[i].block),
                 statuses: anim.statuses(who, &c.enemies[i].statuses),
                 intent,
+                intent_hidden: anim.intents_hidden(),
                 flash: anim.flash(who),
                 targeted,
                 preview: ui.target_preview(i),
@@ -608,6 +609,8 @@ struct EnemyView<'a> {
     /// Its statuses as the animation has got to them.
     statuses: Statuses,
     intent: EnemyMove,
+    /// The enemies are taking their turn: show no intent until yours begins.
+    intent_hidden: bool,
     flash: Option<Color>,
     targeted: bool,
     preview: Option<(i32, i32, u32)>,
@@ -716,7 +719,12 @@ fn draw_enemy(f: &mut Frame, rect: Rect, v: EnemyView) {
     } else {
         Line::raw("")
     };
-    let head = vec![marker, intent_line(c, i, v.intent, v.pulse_ms, v.hurts)];
+    let intent = if v.intent_hidden {
+        Line::raw("")
+    } else {
+        intent_line(c, i, v.intent, v.pulse_ms, v.hurts)
+    };
+    let head = vec![marker, intent];
     let art = center_block(
         crumbled_art(standing.unwrap_or(e.kind), veil, tone, v.blink),
         w,

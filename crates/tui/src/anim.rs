@@ -15,6 +15,7 @@ use crate::icons;
 use crate::theme;
 use death::Exit;
 use gloam_core::card::{Card, CardRef, CardTarget};
+use gloam_core::effect::{CustomIntent, Effect as MoveEffect};
 use gloam_core::enemy::{EnemyKind, EnemyMove};
 use gloam_core::event::{Combatant, Event};
 use gloam_core::status::{Status, Statuses};
@@ -340,6 +341,73 @@ pub enum Fx {
     Recoil,
     /// The picture changes to another pose of the character for a moment.
     Pose(Pose),
+    /// An enemy making a move that is not an attack: it rises in place and settles,
+    /// with no lunge.
+    Pulse,
+}
+
+/// What an enemy's move is for, as far as how it is shown goes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MoveKind {
+    /// It hits something: the wind-up and lunge.
+    Attack,
+    /// It gains Block.
+    Block,
+    /// It strengthens itself, its allies, or brings in help.
+    Buff,
+    /// It harms you without a hit: a debuff, junk cards, a stolen card.
+    Debuff,
+    /// Anything else.
+    Other,
+}
+
+impl MoveKind {
+    pub fn of(mv: EnemyMove) -> MoveKind {
+        let effects = mv.effects();
+        let has = |f: fn(&MoveEffect) -> bool| effects.iter().any(f);
+        if has(|e| {
+            matches!(
+                e,
+                MoveEffect::Damage { .. }
+                    | MoveEffect::DamageFromStatus { .. }
+                    | MoveEffect::MushAttack { .. }
+            )
+        }) {
+            MoveKind::Attack
+        } else if has(|e| {
+            matches!(
+                e,
+                MoveEffect::Apply { .. }
+                    | MoveEffect::AddToDiscard { .. }
+                    | MoveEffect::DrawLess(_)
+                    | MoveEffect::TakeDamage(_)
+                    | MoveEffect::LoseHp(_)
+            ) || matches!(e, MoveEffect::Custom(c, _) if c.intent == CustomIntent::Steal)
+        }) {
+            MoveKind::Debuff
+        } else if has(|e| matches!(e, MoveEffect::Block(_))) {
+            MoveKind::Block
+        } else if has(|e| {
+            matches!(
+                e,
+                MoveEffect::ApplySelf { .. } | MoveEffect::ApplyAllies { .. }
+            ) || matches!(e, MoveEffect::Custom(c, _) if c.intent == CustomIntent::Summon)
+        }) {
+            MoveKind::Buff
+        } else {
+            MoveKind::Other
+        }
+    }
+
+    /// The colour its pulse glows.
+    fn color(self) -> Color {
+        match self {
+            MoveKind::Attack | MoveKind::Other => theme::TEXT,
+            MoveKind::Block => theme::BLOCK,
+            MoveKind::Buff => theme::GOLD,
+            MoveKind::Debuff => theme::POWER,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -479,6 +547,10 @@ const WINDUP_MS: Ms = 110;
 const LUNGE_MS: Ms = 300;
 const HIT_AFTER_LUNGE_MS: Ms = 120;
 const ENEMY_GAP_MS: Ms = 200;
+/// A move that is not an attack: how long the pulse takes, and how far into it what the
+/// move does shows.
+const MOVE_PULSE_MS: Ms = 360;
+const MOVE_PULSE_EFFECT_MS: Ms = 160;
 /// How long a hit knocks its target back.
 const RECOIL_MS: Ms = 260;
 /// A character's idle blink: eyes shut for a moment every so often, never on a beat. Time
@@ -519,6 +591,9 @@ pub struct Anim {
     energy: Vec<Tween>,
     last_energy: Option<f32>,
     intents: HashMap<usize, Vec<IntentStep>>,
+    /// When no intent is shown: from the moment you end your turn until the next one
+    /// begins, so a fresh intent does not appear as an enemy is still acting.
+    intents_hidden: Vec<(Ms, Ms)>,
     slots: HashMap<usize, Vec<SlotStep>>,
     /// Smoothed x of each hand card, so the rest slide when one leaves.
     hand_x: HashMap<u32, f32>,
@@ -656,6 +731,7 @@ impl Anim {
         self.statuses.clear();
         self.energy.clear();
         self.intents.clear();
+        self.intents_hidden.clear();
         self.slots.clear();
         self.transition = None;
         self.intro = None;
@@ -800,6 +876,11 @@ impl Anim {
         let mut t = self.now.max(self.cursor);
         let mut exhausted_by_play: HashSet<u32> = HashSet::new();
         let mut enemy_acted = false;
+        // The enemies' phase: no intents until the next turn starts.
+        let mut hide_from = events
+            .iter()
+            .any(|e| matches!(e, Event::EnemyActed { .. } | Event::EnemyIntent { .. }))
+            .then_some(t);
         let anchors = ctx.anchors;
         // What is shown in the middle of the screen before it goes: the cards made in this
         // batch (except by a played card, which put them straight in the hand) and the
@@ -840,6 +921,9 @@ impl Anim {
         for (i, ev) in events.iter().enumerate() {
             match ev {
                 Event::TurnStarted { turn } => {
+                    if let Some(from) = hide_from.take() {
+                        self.intents_hidden.push((from, t));
+                    }
                     if *turn == 1 {
                         // A new fight starts with nothing.
                         self.last_block.clear();
@@ -1278,6 +1362,38 @@ impl Anim {
                     let who = Combatant::Enemy(*enemy);
                     // An enemy's Block is gone when its own turn comes round.
                     self.block_to(who, 0.0, t, 250);
+                    let kind = MoveKind::of(*mv);
+                    if kind != MoveKind::Attack {
+                        // Not a strike: it rises where it stands and glows in the colour
+                        // of what it does; what it does shows as the glow peaks.
+                        let dur = self.s(MOVE_PULSE_MS);
+                        self.push_effect(Effect {
+                            who,
+                            fx: Fx::Pulse,
+                            start: t,
+                            dur,
+                        });
+                        self.push_effect(Effect {
+                            who,
+                            fx: Fx::Flash(kind.color()),
+                            start: t,
+                            dur,
+                        });
+                        if kind == MoveKind::Debuff {
+                            // You are the one it is aimed at.
+                            let at = t + self.s(MOVE_PULSE_EFFECT_MS);
+                            let dur = self.s(240);
+                            self.push_effect(Effect {
+                                who: Combatant::Player,
+                                fx: Fx::Flash(theme::POWER),
+                                start: at,
+                                dur,
+                            });
+                        }
+                        self.float(mv.name(), theme::DIM, Anchor::Enemy(*enemy), t, 650);
+                        t += self.s(MOVE_PULSE_EFFECT_MS);
+                        continue;
+                    }
                     // It gathers itself, then strikes; the hit lands as it reaches you.
                     let windup = self.s(WINDUP_MS);
                     self.push_effect(Effect {
@@ -1434,6 +1550,10 @@ impl Anim {
                 Event::Victory | Event::Defeat => {}
             }
         }
+        // No new turn followed (the fight ended): they stay hidden to the end.
+        if let Some(from) = hide_from {
+            self.intents_hidden.push((from, t.max(from + 1)));
+        }
         // Whatever else changed quietly ends up where it really is.
         self.block_to(Combatant::Player, ctx.player_block as f32, t, 250);
         for (i, b) in ctx.enemy_blocks.iter().enumerate() {
@@ -1575,6 +1695,16 @@ impl Anim {
         }
     }
 
+    /// No enemy shows its intent right now: you have ended your turn and the next one has
+    /// not begun. Never with animations off (the new turn is simply there).
+    pub fn intents_hidden(&self) -> bool {
+        self.enabled()
+            && self
+                .intents_hidden
+                .iter()
+                .any(|&(from, to)| from <= self.now && self.now < to)
+    }
+
     pub fn slot(&self, enemy: usize) -> SlotView {
         let Some(steps) = self.slots.get(&enemy).filter(|_| self.enabled()) else {
             return SlotView::Normal;
@@ -1649,7 +1779,7 @@ impl Anim {
                 Fx::Recoil => {
                     dx += (3.0 * (1.0 - p)).round() as i16;
                 }
-                Fx::Flash(_) | Fx::Pose(_) => {}
+                Fx::Flash(_) | Fx::Pose(_) | Fx::Pulse => {}
             }
         }
         dx
@@ -1732,6 +1862,8 @@ impl Anim {
             match e.fx {
                 Fx::Windup => true,
                 Fx::Swing => p < 0.5,
+                // Up for the middle of the pulse.
+                Fx::Pulse => (0.15..0.75).contains(&p),
                 _ => false,
             }
         });
