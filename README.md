@@ -26,10 +26,14 @@ nix develop --command cargo run -p gloam    # or, from a dev shell
 
 | Option               | What it does                                        |
 | -------------------- | --------------------------------------------------- |
-| `--seed SEED`        | Fills in the seed for the new run, like `K7QM-X2PA` |
+| `-s`, `--seed SEED`  | Fills in the seed for the new run, like `K7QM-X2PA` |
 | `-a`, `--animations` | `off`, `fast` or `normal`                           |
 | `--no-animations`    | The same as `--animations off`                      |
 | `--db PATH`          | Where runs and the save are kept (`gloam.db`)       |
+| `-h`, `--help`       | Prints the options and exits                        |
+
+To run every test, including the harness tests that drive the terminal game, use
+`nix develop -c cargo t` (an alias in `.cargo/config.toml`).
 
 The same seed gives the same map and the same draws, so a run can be replayed. The seed
 is always in the top bar and is printed when you quit.

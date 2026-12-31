@@ -10,6 +10,19 @@ name = "gloam_harness"
 name = "gloam-play"
 path = "src/main.rs"
 
+# These need the terminal game, so a plain `cargo test` lists them as skipped.
+[[test]]
+name = "play_tui"
+required-features = ["tui"]
+
+[[test]]
+name = "golden_tui"
+required-features = ["tui"]
+
+[[test]]
+name = "parity"
+required-features = ["tui"]
+
 [features]
 # The terminal's own game, driven by key presses (the parity oracle). Off by default: it
 # brings the terminal libraries and the score database with it.
