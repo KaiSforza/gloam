@@ -35,25 +35,41 @@ impl SavedRun {
 pub struct RunSummary {
     pub id: i64,
     /// Seconds since the Unix epoch.
+    #[serde(default)]
     pub finished_at: i64,
     pub seed: String,
+    #[serde(default)]
     pub won: bool,
+    #[serde(default)]
     pub score: i64,
+    #[serde(default)]
     pub secs: u64,
+    #[serde(default)]
     pub act: u32,
+    #[serde(default)]
     pub rooms: u32,
+    #[serde(default)]
     pub enemies: u32,
+    #[serde(default)]
     pub elites: u32,
+    #[serde(default)]
     pub bosses: u32,
+    #[serde(default)]
     pub hp: i32,
+    #[serde(default)]
     pub max_hp: i32,
+    #[serde(default)]
     pub gold: i32,
     /// How the run was played.
+    #[serde(default)]
     pub mode: RunMode,
     /// The score breakdown: label, detail, points.
+    #[serde(default)]
     pub lines: Vec<(String, String, i64)>,
     /// The final deck: card name, upgraded.
+    #[serde(default)]
     pub deck: Vec<(String, bool)>,
+    #[serde(default)]
     pub relics: Vec<String>,
     /// What the run's log holds. Runs kept before logs existed have none (`entries` is 0).
     #[serde(default)]
@@ -66,6 +82,7 @@ pub const BRIEF_TOP_CARDS: usize = 3;
 /// A run's log in a few numbers, kept with its summary so the history list needs not load
 /// the log itself (see [`RunLog`] and `Storage::run_log`).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct LogBrief {
     /// How many entries the log has: 0 for a run with no log.
     pub entries: usize,
@@ -81,7 +98,6 @@ pub struct LogBrief {
     pub kept: bool,
     /// How big the kept log is where the store counts its room (the browser's text, in
     /// bytes); 0 if it does not say.
-    #[serde(default)]
     pub bytes: usize,
 }
 

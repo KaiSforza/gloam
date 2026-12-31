@@ -13,8 +13,8 @@ fn failed(e: wasm_bindgen::JsValue) -> StorageError {
 }
 
 impl KeyValue for WebKv {
-    fn get(&self, key: &str) -> Option<String> {
-        self.0.get_item(key).ok().flatten()
+    fn get(&self, key: &str) -> Result<Option<String>, StorageError> {
+        self.0.get_item(key).map_err(failed)
     }
 
     fn set(&mut self, key: &str, value: &str) -> Result<(), StorageError> {

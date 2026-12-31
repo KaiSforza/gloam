@@ -17,23 +17,39 @@ disk (`file://`), where a browser will not load a module or fetch a file.
 ## Saves
 
 The run in progress (so the menu offers Continue) and the run history live in the browser's
-`localStorage`, under `gloam.run` and `gloam.history` (JSON; the history keeps the newest 200
-runs, and the best scores are worked out from it). They are written after every input and
+`localStorage`, under `gloam.run` and `gloam.history` (JSON; the history keeps the newest 500
+runs, and the best scores are worked out from it; the terminal build's SQLite history is not
+capped). They are written after every input and
 when the page is hidden or closed, since a phone can kill a tab in the background.
 
 A finished run's log (every decision) is kept apart, under `gloam.log.<id>`, packed: the
 entries as bytes, deflated, in base64, which is 1.5 to 3 KB for a whole run (the same log is
-20 to 30 KB as JSON). The logs of all 200 runs the history holds fit in about 0.5 MB; they
-are kept newest first while they total 1.5 MB of text at most, and the older ones are let
+20 to 30 KB as JSON). The logs of all 500 runs the history holds come to about 1.5 MB at 3 KB
+each at most; they are kept newest first while they total 1.5 MB of text at most, and the older ones are let
 go of (the run keeps its numbers and shows as not replayable), so the 5 MB `localStorage`
-allows are not outgrown. A log the browser has no room for is dropped the same way and the
+allows are not outgrown (history of 500 runs about 1 MB, a copy of it as below another 1 MB,
+logs 1.5 MB at most). A log the browser has no room for is dropped the same way and the
 run is kept without it. Logs written as JSON by older versions are still read. The run in
 progress keeps its log as JSON, as before.
 
 They belong to one browser and one origin: `file://` pages and `http://localhost:8000` are
 separate origins with separate saves, and clearing the site's data clears them. Without
 `localStorage` (blocked by the browser) the game still runs, but keeps nothing. A save from
-another save version, or damaged text, is ignored. The `persist` browser test (see
+another save version, or damaged text, is ignored.
+
+Unreadable saves are not thrown away, though. Before the first write over a `gloam.history` or
+`gloam.run` whose text cannot be read (damaged, or of another version), the text is copied to
+`gloam.history.bak` or `gloam.run.bak`, but only if that key is empty, so the first copy
+survives. The game says nothing about it. A key that cannot be read at all (the browser
+throws) is not written over. To get a copy back: open the developer tools, Application (or
+Storage), Local Storage, this site. Copy the value of the `.bak` key, and paste it as the value
+of the key without `.bak` (the run history of the new runs since then is replaced), then
+reload. A copy of a run in progress is only readable by the version that wrote it. Delete the
+`.bak` key afterwards, or it will keep the old text and no newer copy is made. The logs
+`gloam.log.<id>` of the old history stay where they are; new runs continue after the highest
+id the old history names, when it can be read.
+
+The `persist` browser test (see
 [Testing](#testing)) plays into a run, reloads (Continue must be offered), plays until the run
 ends, reloads again and opens the run history.
 

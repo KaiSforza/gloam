@@ -14,7 +14,11 @@
 //!   past that are let go of (marked as not replayable in the history), so the 5 MB the
 //!   browser allows are not outgrown.
 //!
-//! Missing or damaged data reads as empty.
+//! Missing or damaged data reads as empty. Damaged data is never thrown away unseen: before
+//! the first write over an unreadable [`HISTORY_KEY`] or [`RUN_KEY`], its text is copied to
+//! [`HISTORY_BACKUP_KEY`] or [`RUN_BACKUP_KEY`] (only if that key is empty; nothing says so
+//! in the game, see `docs/web.md`). A key that cannot be read at all (an error, not a
+//! missing key) is never written over.
 
 use crate::save::{LogBrief, RunLog, RunSummary, SAVE_VERSION, SavedRun};
 use crate::storage::{Storage, StorageError};
@@ -30,14 +34,21 @@ pub const LOG_KEY: &str = "gloam.log";
 /// The most the kept logs may come to, in bytes of text: the newest runs keep theirs while they
 /// fit. A packed log is 2 to 3 KB, so this is all of the [`MAX_RUNS`] runs and more.
 pub const LOG_BUDGET: usize = 1_500_000;
+/// Where the text of an unreadable [`HISTORY_KEY`] is copied before it is replaced.
+pub const HISTORY_BACKUP_KEY: &str = "gloam.history.bak";
+/// Where the text of an unreadable [`RUN_KEY`] is copied before it is replaced.
+pub const RUN_BACKUP_KEY: &str = "gloam.run.bak";
 /// The layout of the history.
 pub const HISTORY_VERSION: u32 = 1;
-/// How many finished runs are kept; the oldest go first.
-pub const MAX_RUNS: usize = 200;
+/// How many finished runs the browser keeps; the oldest go first. (The SQLite store of the
+/// terminal build keeps every run.)
+pub const MAX_RUNS: usize = 500;
 
 /// Somewhere to keep text under names.
 pub trait KeyValue {
-    fn get(&self, key: &str) -> Option<String>;
+    /// The text under `key`: `Ok(None)` if there is none, an error if it cannot be read
+    /// (which is not the same, and must not lead to a write).
+    fn get(&self, key: &str) -> Result<Option<String>, StorageError>;
     fn set(&mut self, key: &str, value: &str) -> Result<(), StorageError>;
     fn remove(&mut self, key: &str) -> Result<(), StorageError>;
     /// Seconds since the Unix epoch (0 if unknown).
@@ -52,12 +63,34 @@ struct History {
     runs: Vec<RunSummary>,
 }
 
-/// Decode the history text; anything unreadable is no history.
-pub fn decode_history(text: &str) -> Vec<RunSummary> {
-    match serde_json::from_str::<History>(text) {
-        Ok(h) if h.version == HISTORY_VERSION => h.runs,
-        _ => Vec::new(),
+/// The history text could not be read: damaged, or of another layout.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Undecodable;
+
+/// Decode the history text. Empty text is no history; damaged text or another version is
+/// [`Undecodable`].
+pub fn decode_history(text: &str) -> Result<Vec<RunSummary>, Undecodable> {
+    if text.trim().is_empty() {
+        return Ok(Vec::new());
     }
+    match serde_json::from_str::<History>(text) {
+        Ok(h) if h.version == HISTORY_VERSION => Ok(h.runs),
+        _ => Err(Undecodable),
+    }
+}
+
+/// The highest run id that unreadable history text names, as far as it can be told.
+fn highest_id(text: &str) -> i64 {
+    let Ok(value) = serde_json::from_str::<serde_json::Value>(text) else {
+        return 0;
+    };
+    value["runs"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|r| r["id"].as_i64())
+        .max()
+        .unwrap_or(0)
 }
 
 /// Encode the history (oldest first), keeping the newest [`MAX_RUNS`].
@@ -145,6 +178,8 @@ pub fn decode_log(text: &str) -> Option<RunLog> {
 pub struct JsonStorage<K: KeyValue> {
     kv: K,
     log_budget: usize,
+    /// The run in progress was looked at before it was first written over this session.
+    run_checked: bool,
 }
 
 impl<K: KeyValue> JsonStorage<K> {
@@ -152,6 +187,7 @@ impl<K: KeyValue> JsonStorage<K> {
         JsonStorage {
             kv,
             log_budget: LOG_BUDGET,
+            run_checked: false,
         }
     }
 
@@ -166,18 +202,49 @@ impl<K: KeyValue> JsonStorage<K> {
         &self.kv
     }
 
-    fn history(&self) -> Vec<RunSummary> {
-        self.kv
-            .get(HISTORY_KEY)
-            .map(|t| decode_history(&t))
-            .unwrap_or_default()
+    /// The history as it reads; unreadable text reads as empty, a failed read is an error.
+    fn history(&self) -> Result<Vec<RunSummary>, StorageError> {
+        Ok(match self.kv.get(HISTORY_KEY)? {
+            Some(text) => decode_history(&text).unwrap_or_default(),
+            None => Vec::new(),
+        })
+    }
+
+    /// Copy `text` to `backup` unless something is kept there already. A failure is ignored:
+    /// what is being kept goes on whether or not the copy could be made.
+    fn back_up(&mut self, backup: &str, text: &str) {
+        let empty = match self.kv.get(backup) {
+            Ok(kept) => kept.is_none_or(|b| b.is_empty()),
+            Err(_) => false,
+        };
+        if empty {
+            let _ = self.kv.set(backup, text);
+        }
     }
 }
 
 impl<K: KeyValue> Storage for JsonStorage<K> {
     fn record(&mut self, run: &RunRecord) -> Result<i64, StorageError> {
-        let mut runs = self.history();
-        let id = runs.iter().map(|r| r.id).max().unwrap_or(0) + 1;
+        // A history that cannot be read is replaced (after a copy), but one that cannot be
+        // fetched is not: the error ends the write.
+        let mut floor = 0;
+        let mut runs = match self.kv.get(HISTORY_KEY)? {
+            None => Vec::new(),
+            Some(text) => match decode_history(&text) {
+                Ok(runs) => runs,
+                Err(Undecodable) => {
+                    self.back_up(HISTORY_BACKUP_KEY, &text);
+                    // The logs of the runs lost from the list are still there: ids must
+                    // not reach them, so that a restored history shows its own logs.
+                    floor = highest_id(&text);
+                    if let Ok(Some(old)) = self.kv.get(HISTORY_BACKUP_KEY) {
+                        floor = floor.max(highest_id(&old));
+                    }
+                    Vec::new()
+                }
+            },
+        };
+        let id = runs.iter().map(|r| r.id).max().unwrap_or(0).max(floor) + 1;
         let mut summary = summarize(id, self.kv.now_secs(), run);
         // The log first: a history that says a log is there must not be a lie.
         if summary.log.entries > 0 {
@@ -204,7 +271,10 @@ impl<K: KeyValue> Storage for JsonStorage<K> {
         let mut total = 0;
         for run in runs.iter_mut().rev().filter(|r| r.log.kept) {
             let size = match run.log.bytes {
-                0 => self.kv.get(&log_key(run.id)).map_or(0, |t| t.len()),
+                0 => match self.kv.get(&log_key(run.id)) {
+                    Ok(Some(t)) => t.len(),
+                    _ => 0,
+                },
                 n => n,
             };
             total += size;
@@ -221,11 +291,21 @@ impl<K: KeyValue> Storage for JsonStorage<K> {
 
     fn save_run(&mut self, saved: &SavedRun) -> Result<(), StorageError> {
         let text = serde_json::to_string(saved).map_err(|e| StorageError(e.to_string()))?;
+        // Once per session, before the first write: what is there and cannot be read is
+        // copied aside. (Later writes replace what this session wrote.)
+        if !self.run_checked {
+            if let Some(old) = self.kv.get(RUN_KEY)?
+                && decode_run(&old).is_none()
+            {
+                self.back_up(RUN_BACKUP_KEY, &old);
+            }
+            self.run_checked = true;
+        }
         self.kv.set(RUN_KEY, &text)
     }
 
     fn load_run(&self) -> Result<Option<SavedRun>, StorageError> {
-        Ok(self.kv.get(RUN_KEY).and_then(|t| decode_run(&t)))
+        Ok(self.kv.get(RUN_KEY)?.and_then(|t| decode_run(&t)))
     }
 
     fn clear_run(&mut self) -> Result<(), StorageError> {
@@ -233,7 +313,7 @@ impl<K: KeyValue> Storage for JsonStorage<K> {
     }
 
     fn best(&self, n: usize) -> Result<Vec<ScoreEntry>, StorageError> {
-        let mut runs = self.history();
+        let mut runs = self.history()?;
         runs.sort_by_key(|r| (std::cmp::Reverse(r.score), r.secs, r.id));
         Ok(runs
             .into_iter()
@@ -251,17 +331,17 @@ impl<K: KeyValue> Storage for JsonStorage<K> {
     }
 
     fn runs(&self) -> Result<Vec<RunSummary>, StorageError> {
-        let mut runs = self.history();
+        let mut runs = self.history()?;
         runs.reverse();
         Ok(runs)
     }
 
     fn count(&self) -> Result<i64, StorageError> {
-        Ok(self.history().len() as i64)
+        Ok(self.history()?.len() as i64)
     }
 
     fn run_log(&self, id: i64) -> Result<Option<RunLog>, StorageError> {
-        Ok(self.kv.get(&log_key(id)).and_then(|t| decode_log(&t)))
+        Ok(self.kv.get(&log_key(id))?.and_then(|t| decode_log(&t)))
     }
 }
 

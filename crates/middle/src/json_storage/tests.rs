@@ -1,13 +1,13 @@
 use super::*;
-use gloam_core::run::Run;
+use gloam_core::run::{Run, RunMode};
 use std::collections::HashMap;
 
 #[derive(Default)]
 struct Map(HashMap<String, String>);
 
 impl KeyValue for Map {
-    fn get(&self, key: &str) -> Option<String> {
-        self.0.get(key).cloned()
+    fn get(&self, key: &str) -> Result<Option<String>, StorageError> {
+        Ok(self.0.get(key).cloned())
     }
     fn set(&mut self, key: &str, value: &str) -> Result<(), StorageError> {
         self.0.insert(key.into(), value.into());
@@ -44,7 +44,7 @@ fn a_saved_run_comes_back() {
 fn another_version_or_damage_reads_as_nothing() {
     let mut s = JsonStorage::new(Map::default());
     s.save_run(&SavedRun::new(a_run(1), 1)).unwrap();
-    let text = s.kv().get(RUN_KEY).unwrap();
+    let text = s.kv().get(RUN_KEY).unwrap().unwrap();
     let old = text.replacen(&format!("\"version\":{SAVE_VERSION}"), "\"version\":1", 1);
     assert_ne!(old, text);
     s.kv.set(RUN_KEY, &old).unwrap();
@@ -108,8 +108,14 @@ fn a_finished_runs_log_is_kept_under_its_own_key() {
     assert!(runs[0].log.kept && runs[0].log.replayable);
     assert_eq!(runs[0].log.entries, rec.log.len());
     // The list itself carries no log, only the numbers.
-    assert!(!s.kv().get(HISTORY_KEY).unwrap().contains("\"fight\""));
-    assert!(s.kv().get(&format!("{LOG_KEY}.{id}")).is_some());
+    assert!(
+        !s.kv()
+            .get(HISTORY_KEY)
+            .unwrap()
+            .unwrap()
+            .contains("\"fight\"")
+    );
+    assert!(s.kv().get(&format!("{LOG_KEY}.{id}")).unwrap().is_some());
     // A run with no log has none.
     let mut bare = a_run(1).record(5);
     bare.log.clear();
@@ -159,8 +165,8 @@ fn a_log_that_is_bigger_than_the_whole_budget_is_not_kept() {
 
 #[test]
 fn the_default_budget_keeps_the_logs_of_every_run_the_history_holds() {
-    // A log of a long run is a few kilobytes of text, and the budget is far past 200 of them.
-    const { assert!(LOG_BUDGET / MAX_RUNS >= 7000) };
+    // A packed log of a long run is 2 to 3 KB of text, and the budget holds that for every run.
+    const { assert!(LOG_BUDGET / MAX_RUNS >= 3000) };
     let mut s = JsonStorage::new(Map::default());
     for rooms in 0..(MAX_RUNS as u32 + 5) {
         s.record(&a_run_with_a_log(rooms)).unwrap();
@@ -228,7 +234,7 @@ fn a_history_from_before_logs_still_reads() {
     let mut s = JsonStorage::new(Map::default());
     s.record(&a_run(4).record(5)).unwrap();
     // Take the log brief out of the stored text, as an older version wrote it.
-    let text = s.kv().get(HISTORY_KEY).unwrap();
+    let text = s.kv().get(HISTORY_KEY).unwrap().unwrap();
     let mut value: serde_json::Value = serde_json::from_str(&text).unwrap();
     value["runs"][0]
         .as_object_mut()
@@ -247,7 +253,7 @@ fn a_history_from_before_logs_still_reads() {
 fn a_log_that_does_not_fit_leaves_the_run_kept_without_it() {
     struct Full(Map);
     impl KeyValue for Full {
-        fn get(&self, key: &str) -> Option<String> {
+        fn get(&self, key: &str) -> Result<Option<String>, StorageError> {
             self.0.get(key)
         }
         fn set(&mut self, key: &str, value: &str) -> Result<(), StorageError> {
@@ -265,4 +271,250 @@ fn a_log_that_does_not_fit_leaves_the_run_kept_without_it() {
     assert_eq!(s.count().unwrap(), 1);
     assert!(s.run_log(id).unwrap().is_none());
     assert!(!s.runs().unwrap()[0].log.kept);
+}
+
+#[test]
+fn history_text_that_is_empty_is_no_history_and_damage_is_not() {
+    assert_eq!(decode_history(""), Ok(Vec::new()));
+    assert_eq!(decode_history("  \n"), Ok(Vec::new()));
+    assert_eq!(decode_history("[[["), Err(Undecodable));
+    assert_eq!(
+        decode_history("{\"version\":2,\"runs\":[]}"),
+        Err(Undecodable)
+    );
+    assert_eq!(
+        decode_history("{\"version\":1,\"runs\":[]}"),
+        Ok(Vec::new())
+    );
+}
+
+#[test]
+fn a_damaged_history_is_copied_aside_before_the_first_write() {
+    let mut s = JsonStorage::new(Map::default());
+    s.kv.set(HISTORY_KEY, "{garbage").unwrap();
+    assert_eq!(s.count().unwrap(), 0);
+    // Reading it does not touch it.
+    assert_eq!(s.kv().get(HISTORY_BACKUP_KEY).unwrap(), None);
+    s.record(&a_run(1).record(5)).unwrap();
+    let bak = s.kv().get(HISTORY_BACKUP_KEY).unwrap();
+    assert_eq!(bak.as_deref(), Some("{garbage"));
+    assert_eq!(s.count().unwrap(), 1);
+    // Another version is unreadable too, but the first copy stays.
+    s.kv.set(HISTORY_KEY, "{\"version\":2,\"runs\":[]}")
+        .unwrap();
+    s.record(&a_run(1).record(5)).unwrap();
+    let bak = s.kv().get(HISTORY_BACKUP_KEY).unwrap();
+    assert_eq!(bak.as_deref(), Some("{garbage"));
+    assert_eq!(s.count().unwrap(), 1);
+}
+
+#[test]
+fn a_history_that_reads_is_not_copied_and_a_missing_one_is_no_damage() {
+    let mut s = JsonStorage::new(Map::default());
+    s.record(&a_run(1).record(5)).unwrap();
+    s.record(&a_run(2).record(5)).unwrap();
+    assert_eq!(s.kv().get(HISTORY_BACKUP_KEY).unwrap(), None);
+    assert_eq!(s.kv().get(RUN_BACKUP_KEY).unwrap(), None);
+}
+
+#[test]
+fn a_failed_backup_does_not_stop_the_run_being_kept() {
+    struct NoBackup(Map);
+    impl KeyValue for NoBackup {
+        fn get(&self, key: &str) -> Result<Option<String>, StorageError> {
+            self.0.get(key)
+        }
+        fn set(&mut self, key: &str, value: &str) -> Result<(), StorageError> {
+            if key.ends_with(".bak") {
+                return Err(StorageError("quota".into()));
+            }
+            self.0.set(key, value)
+        }
+        fn remove(&mut self, key: &str) -> Result<(), StorageError> {
+            self.0.remove(key)
+        }
+    }
+    let mut s = JsonStorage::new(NoBackup(Map::default()));
+    s.kv.0.set(HISTORY_KEY, "{garbage").unwrap();
+    s.kv.0.set(RUN_KEY, "{garbage").unwrap();
+    s.record(&a_run(1).record(5)).unwrap();
+    s.save_run(&SavedRun::new(a_run(1), 1)).unwrap();
+    assert_eq!(s.count().unwrap(), 1);
+    assert!(s.load_run().unwrap().is_some());
+}
+
+#[test]
+fn a_read_error_is_never_written_over() {
+    struct Broken(Map, &'static str);
+    impl KeyValue for Broken {
+        fn get(&self, key: &str) -> Result<Option<String>, StorageError> {
+            if key == self.1 {
+                return Err(StorageError("denied".into()));
+            }
+            self.0.get(key)
+        }
+        fn set(&mut self, key: &str, value: &str) -> Result<(), StorageError> {
+            self.0.set(key, value)
+        }
+        fn remove(&mut self, key: &str) -> Result<(), StorageError> {
+            self.0.remove(key)
+        }
+    }
+    let good = {
+        let mut s = JsonStorage::new(Map::default());
+        s.record(&a_run(1).record(5)).unwrap();
+        s.kv().0[HISTORY_KEY].clone()
+    };
+    let mut s = JsonStorage::new(Broken(Map::default(), HISTORY_KEY));
+    s.kv.0.set(HISTORY_KEY, &good).unwrap();
+    assert!(s.record(&a_run(2).record(5)).is_err());
+    assert!(s.count().is_err() && s.runs().is_err() && s.best(3).is_err());
+    assert_eq!(s.kv().0.0[HISTORY_KEY], good);
+    assert!(!s.kv().0.0.contains_key(HISTORY_BACKUP_KEY));
+    // The same for the run in progress, and for a log.
+    let mut s = JsonStorage::new(Broken(Map::default(), RUN_KEY));
+    s.kv.0.set(RUN_KEY, "{garbage").unwrap();
+    assert!(s.save_run(&SavedRun::new(a_run(1), 1)).is_err());
+    assert!(s.load_run().is_err());
+    assert_eq!(s.kv().0.0[RUN_KEY], "{garbage");
+    assert!(!s.kv().0.0.contains_key(RUN_BACKUP_KEY));
+    let s = JsonStorage::new(Broken(Map::default(), "gloam.log.3"));
+    assert!(s.run_log(3).is_err());
+}
+
+#[test]
+fn new_ids_stay_clear_of_the_logs_of_an_unreadable_history() {
+    let mut s = JsonStorage::new(Map::default());
+    for _ in 0..3 {
+        s.record(&a_run_with_a_log(1)).unwrap();
+    }
+    let text = s.kv().get(HISTORY_KEY).unwrap().unwrap();
+    let log_3 = s.kv().get("gloam.log.3").unwrap().unwrap();
+    // Another version: unreadable, but the ids can still be told.
+    let other = text.replacen("\"version\":1", "\"version\":9", 1);
+    s.kv.set(HISTORY_KEY, &other).unwrap();
+    let id = s.record(&a_run_with_a_log(1)).unwrap();
+    assert_eq!(id, 4);
+    assert_eq!(s.kv().get("gloam.log.3").unwrap().unwrap(), log_3);
+    assert_eq!(s.kv().get(HISTORY_BACKUP_KEY).unwrap(), Some(other));
+}
+
+#[test]
+fn a_damaged_or_foreign_autosave_is_copied_aside_before_it_is_replaced() {
+    for old in ["{not json", "{\"version\":1,\"run\":{},\"run_ms\":0}"] {
+        let mut s = JsonStorage::new(Map::default());
+        s.kv.set(RUN_KEY, old).unwrap();
+        // Reading it does not touch it, and nothing is lost by asking twice.
+        assert!(s.load_run().unwrap().is_none());
+        assert_eq!(s.kv().get(RUN_BACKUP_KEY).unwrap(), None);
+        s.save_run(&SavedRun::new(a_run(1), 1)).unwrap();
+        assert_eq!(s.kv().get(RUN_BACKUP_KEY).unwrap().as_deref(), Some(old));
+        assert!(s.load_run().unwrap().is_some());
+        // Later saves leave the first copy alone.
+        s.save_run(&SavedRun::new(a_run(2), 2)).unwrap();
+        assert_eq!(s.kv().get(RUN_BACKUP_KEY).unwrap().as_deref(), Some(old));
+    }
+    // A copy that is there is not replaced by a later damage.
+    let mut s = JsonStorage::new(Map::default());
+    s.kv.set(RUN_BACKUP_KEY, "first").unwrap();
+    s.kv.set(RUN_KEY, "{second").unwrap();
+    s.save_run(&SavedRun::new(a_run(1), 1)).unwrap();
+    assert_eq!(
+        s.kv().get(RUN_BACKUP_KEY).unwrap().as_deref(),
+        Some("first")
+    );
+}
+
+#[test]
+fn a_good_or_missing_autosave_is_not_copied() {
+    let mut s = JsonStorage::new(Map::default());
+    s.save_run(&SavedRun::new(a_run(1), 1)).unwrap();
+    s.save_run(&SavedRun::new(a_run(2), 2)).unwrap();
+    // A new session over the same text: it reads, so there is nothing to keep apart.
+    let mut s2 = JsonStorage::new(Map(s.kv().0.clone()));
+    s2.save_run(&SavedRun::new(a_run(3), 3)).unwrap();
+    assert!(!s2.kv().0.contains_key(RUN_BACKUP_KEY));
+    assert!(!s.kv().0.contains_key(RUN_BACKUP_KEY));
+}
+
+#[test]
+fn a_log_that_cannot_be_read_stays_where_it_is() {
+    let mut s = JsonStorage::new(Map::default());
+    let id = s.record(&a_run_with_a_log(1)).unwrap();
+    let key = format!("{LOG_KEY}.{id}");
+    s.kv.set(&key, "2:Nobody:!!").unwrap();
+    assert!(s.run_log(id).unwrap().is_none());
+    s.record(&a_run_with_a_log(2)).unwrap();
+    assert_eq!(s.kv().get(&key).unwrap().as_deref(), Some("2:Nobody:!!"));
+}
+
+/// A history that sets every field to a value of its own.
+fn fixture_history() -> Vec<RunSummary> {
+    vec![RunSummary {
+        id: 7,
+        finished_at: 1_700_000_000,
+        seed: "K7QM-X2PA".into(),
+        won: true,
+        score: 1234,
+        secs: 987,
+        act: 3,
+        rooms: 40,
+        enemies: 20,
+        elites: 5,
+        bosses: 3,
+        hp: 33,
+        max_hp: 80,
+        gold: 99,
+        mode: RunMode::Quick,
+        lines: vec![("Rooms".into(), "40 x 10".into(), 400)],
+        deck: vec![("Strike".into(), true), ("Defend".into(), false)],
+        relics: vec!["Ember Ring".into()],
+        log: crate::save::LogBrief {
+            entries: 12,
+            fights: 3,
+            turns: 14,
+            cards_played: 50,
+            top_cards: vec![("Strike".into(), 9)],
+            replayable: true,
+            kept: true,
+            bytes: 2500,
+        },
+    }]
+}
+
+/// What `encode_history` wrote for [`fixture_history`] when the layout was version 1. If
+/// this test fails, the stored layout changed: older stored histories must still read
+/// (give the new field a `#[serde(default)]`), then update the string.
+const STORED_HISTORY: &str = r#"{"version":1,"runs":[{"id":7,"finished_at":1700000000,"seed":"K7QM-X2PA","won":true,"score":1234,"secs":987,"act":3,"rooms":40,"enemies":20,"elites":5,"bosses":3,"hp":33,"max_hp":80,"gold":99,"mode":"Quick","lines":[["Rooms","40 x 10",400]],"deck":[["Strike",true],["Defend",false]],"relics":["Ember Ring"],"log":{"entries":12,"fights":3,"turns":14,"cards_played":50,"top_cards":[["Strike",9]],"replayable":true,"kept":true,"bytes":2500}}]}"#;
+
+#[test]
+fn the_stored_layout_of_the_history_is_pinned() {
+    assert_eq!(encode_history(&fixture_history()).unwrap(), STORED_HISTORY);
+}
+
+#[test]
+fn a_stored_history_still_decodes() {
+    assert_eq!(decode_history(STORED_HISTORY), Ok(fixture_history()));
+    let mut s = JsonStorage::new(Map::default());
+    s.kv.set(HISTORY_KEY, STORED_HISTORY).unwrap();
+    assert_eq!(s.runs().unwrap(), fixture_history());
+    // It keeps reading when only the required fields are there, or a field is added.
+    let bare = r#"{"version":1,"runs":[{"id":2,"seed":"K7QM-X2PA"}]}"#;
+    let runs = decode_history(bare).unwrap();
+    assert_eq!((runs[0].id, runs[0].score, runs[0].log.entries), (2, 0, 0));
+    let more = STORED_HISTORY.replacen("\"id\":7,", "\"id\":7,\"future\":[1],", 1);
+    assert_ne!(more, STORED_HISTORY);
+    assert_eq!(decode_history(&more), Ok(fixture_history()));
+    let brief = r#"{"version":1,"runs":[{"id":2,"seed":"S","log":{"entries":4}}]}"#;
+    assert_eq!(decode_history(brief).unwrap()[0].log.entries, 4);
+}
+
+#[test]
+fn a_full_history_and_its_logs_fit_the_browser() {
+    // Three times a summary with a deck and relics is room to spare for a real run's.
+    // History, its copy, the logs and a run in progress (whose JSON log is up to ~0.2 MB)
+    // all stay far below the 5 MB the browser allows.
+    let one = serde_json::to_string(&fixture_history()[0]).unwrap().len();
+    let all = (one * 3) * MAX_RUNS;
+    assert!(all * 2 + LOG_BUDGET + 200_000 < 4_000_000, "{all}");
 }
