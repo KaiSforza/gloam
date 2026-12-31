@@ -177,41 +177,28 @@ fn sold_slot(f: &mut Frame, rect: Rect, selected: bool) {
     );
 }
 
-pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
-    let Some(Room::Shop(shop)) = app.session.run.room.clone() else {
-        return;
-    };
-    let entries = app.session.entries();
-    let cursor = app.cursor.min(entries.len().saturating_sub(1));
-    let gold = app.session.run.gold;
-    let st = Stage {
-        fr: centered(area, W, H.min(area.height)),
-    };
+/// What each region needs: the stage, the session's entries, the cursor, the shop and the hit
+/// regions found so far.
+struct Ctx<'a> {
+    st: &'a Stage,
+    entries: &'a [gloam_middle::entry::Entry],
+    cursor: usize,
+    shop: &'a Shop,
+    regions: Vec<(Rect, usize)>,
+}
 
-    f.render_widget(Clear, st.fr);
-    let block = Block::bordered()
-        .border_type(BorderType::Rounded)
-        .border_style(fg(theme::ACCENT))
-        .title(Line::from(vec![
-            Span::styled(
-                format!(" {}", icons::room(NodeKind::Shop)),
-                bold(super::map::kind_color(NodeKind::Shop)),
-            ),
-            Span::styled(" The Peddler ", bold(theme::TEXT)),
-        ]));
-    f.render_widget(block, st.fr);
-
-    // The stock: real cards, with the price under each.
-    let mut regions: Vec<(Rect, usize)> = Vec::new();
-    for (i, item) in shop.cards.iter().enumerate() {
+/// The stock: real cards, with the price under each.
+fn draw_wares(f: &mut Frame, cx: &mut Ctx) {
+    let st = cx.st;
+    for (i, item) in cx.shop.cards.iter().enumerate() {
         let x = CARDS_X + i as u16 * CARD_STEP;
-        let idx = index_of(&entries, Command::BuyCard(i));
+        let idx = index_of(cx.entries, Command::BuyCard(i));
         let rect = st.rect(x, TOP, CARD_W, CARD_H);
-        let selected = idx == cursor;
+        let selected = idx == cx.cursor;
         if item.sold {
             sold_slot(f, rect, selected);
         } else {
-            let affordable = open(&entries, idx);
+            let affordable = open(cx.entries, idx);
             draw_card(
                 f,
                 rect,
@@ -224,40 +211,52 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
             );
             st.price(f, x, TOP + CARD_H, CARD_W, Price::of(item), affordable);
         }
-        regions.push((st.rect(x, TOP, CARD_W, CARD_H + 1), idx));
+        cx.regions.push((st.rect(x, TOP, CARD_W, CARD_H + 1), idx));
     }
+}
 
-    // The relics, to the right: an icon, then its name, then its price.
-    for (j, item) in shop.relics.iter().enumerate() {
+/// The relics, to the right: an icon, then its name, then its price.
+fn draw_relics(f: &mut Frame, cx: &mut Ctx) {
+    let st = cx.st;
+    for (j, item) in cx.shop.relics.iter().enumerate() {
         let x = RELICS_X + j as u16 * (TILE_W + 1);
-        let idx = index_of(&entries, Command::BuyRelic(j));
+        let idx = index_of(cx.entries, Command::BuyRelic(j));
         let rect = st.rect(x, TOP, TILE_W, TILE_H);
         if item.sold {
-            sold_slot(f, rect, idx == cursor);
+            sold_slot(f, rect, idx == cx.cursor);
         } else {
             // Like the cards, what can't be paid for is grayed out.
-            let affordable = open(&entries, idx);
+            let affordable = open(cx.entries, idx);
             let (color, name) = if affordable {
                 (theme::ACCENT, bold(theme::TEXT))
             } else {
                 (theme::DIM, fg(theme::DIM))
             };
-            tile(f, rect, Some(icons::relic(item.item)), color, idx == cursor);
+            tile(
+                f,
+                rect,
+                Some(icons::relic(item.item)),
+                color,
+                idx == cx.cursor,
+            );
             st.centered(f, x, TOP + TILE_H, TILE_W, item.item.name(), name);
             st.price(f, x, TOP + TILE_H + 1, TILE_W, Price::of(item), affordable);
         }
-        regions.push((st.rect(x, TOP, TILE_W, SLOT_H), idx));
+        cx.regions.push((st.rect(x, TOP, TILE_W, SLOT_H), idx));
     }
+}
 
-    // The incense, under the cards: the same sort of tile.
-    for (j, item) in shop.incense.iter().enumerate() {
+/// The incense, under the cards: the same sort of tile.
+fn draw_incense(f: &mut Frame, cx: &mut Ctx) {
+    let st = cx.st;
+    for (j, item) in cx.shop.incense.iter().enumerate() {
         let x = INCENSE_X + j as u16 * (TILE_W + 1);
-        let idx = index_of(&entries, Command::BuyIncense(j));
+        let idx = index_of(cx.entries, Command::BuyIncense(j));
         let rect = st.rect(x, INCENSE_Y, TILE_W, TILE_H);
         if item.sold {
-            sold_slot(f, rect, idx == cursor);
+            sold_slot(f, rect, idx == cx.cursor);
         } else {
-            let affordable = open(&entries, idx);
+            let affordable = open(cx.entries, idx);
             let (color, name) = if affordable {
                 (theme::incense_color(item.item), bold(theme::TEXT))
             } else {
@@ -268,7 +267,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
                 rect,
                 Some(icons::incense(item.item)),
                 color,
-                idx == cursor,
+                idx == cx.cursor,
             );
             st.centered(f, x, INCENSE_Y + TILE_H, TILE_W, item.item.name(), name);
             st.price(
@@ -280,34 +279,42 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
                 affordable,
             );
         }
-        regions.push((st.rect(x, INCENSE_Y, TILE_W, SLOT_H), idx));
+        cx.regions
+            .push((st.rect(x, INCENSE_Y, TILE_W, SLOT_H), idx));
     }
+}
 
-    // The gray cards, on the row below the cards, beside the incense: small tiles.
-    let gray_w = gray_tile_w(shop.gray.len());
-    for (j, item) in shop.gray.iter().enumerate() {
+/// The gray cards, on the row below the cards, beside the incense: small tiles.
+fn draw_gray_shelf(f: &mut Frame, cx: &mut Ctx) {
+    let st = cx.st;
+    let gray_w = gray_tile_w(cx.shop.gray.len());
+    for (j, item) in cx.shop.gray.iter().enumerate() {
         let x = gray_x(j, gray_w);
-        let idx = index_of(&entries, Command::BuyGray(j));
+        let idx = index_of(cx.entries, Command::BuyGray(j));
         let rect = st.rect(x, GRAY_Y, gray_w, TILE_H);
         if item.sold {
-            sold_slot(f, rect, idx == cursor);
+            sold_slot(f, rect, idx == cx.cursor);
         } else {
-            let affordable = open(&entries, idx);
-            draw_gray_tile(f, rect, item.item, affordable, idx == cursor);
+            let affordable = open(cx.entries, idx);
+            draw_gray_tile(f, rect, item.item, affordable, idx == cx.cursor);
             st.price(f, x, GRAY_Y + TILE_H, gray_w, Price::of(item), affordable);
         }
-        regions.push((st.rect(x, GRAY_Y, gray_w, TILE_H + 1), idx));
+        cx.regions
+            .push((st.rect(x, GRAY_Y, gray_w, TILE_H + 1), idx));
     }
+}
 
-    // Card removal: a box with a cross through it.
-    let idx = index_of(&entries, Command::ShopRemoval);
-    let can = open(&entries, idx);
+/// Card removal: a box with a cross through it.
+fn draw_removal(f: &mut Frame, cx: &mut Ctx) {
+    let st = cx.st;
+    let idx = index_of(cx.entries, Command::ShopRemoval);
+    let can = open(cx.entries, idx);
     let rect = st.rect(REMOVAL_X, REMOVAL_Y, TILE_W, TILE_H);
-    if shop.removal_used {
-        sold_slot(f, rect, idx == cursor);
+    if cx.shop.removal_used {
+        sold_slot(f, rect, idx == cx.cursor);
     } else {
         let color = if can { theme::TEXT } else { theme::DIM };
-        tile(f, rect, None, color, idx == cursor);
+        tile(f, rect, None, color, idx == cx.cursor);
         st.centered(
             f,
             REMOVAL_X,
@@ -321,18 +328,16 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
             REMOVAL_X,
             REMOVAL_Y + TILE_H + 1,
             TILE_W,
-            Price::plain(shop.removal_price),
+            Price::plain(cx.shop.removal_price),
             can,
         );
     }
-    regions.push((st.rect(REMOVAL_X, REMOVAL_Y, TILE_W, SLOT_H), idx));
+    cx.regions
+        .push((st.rect(REMOVAL_X, REMOVAL_Y, TILE_W, SLOT_H), idx));
+}
 
-    // The register.
-    let reg = index_of(&entries, Command::Register);
-    draw_register(f, &st, app.session.run.stats.spent, reg == cursor);
-    regions.push((st.rect(REGISTER_X, REGISTER_Y, REGISTER_W, REGISTER_H), reg));
-
-    // The floor, and the player on it.
+/// The floor, the player on it and their gold.
+fn draw_floor(f: &mut Frame, st: &Stage, app: &App) {
     st.text(f, 1, FLOOR_Y, &"▔".repeat(W as usize - 2), fg(theme::DIM));
     for (i, l) in [
         "╭──────────────╮",
@@ -362,13 +367,16 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         3,
         FLOOR_Y + 1,
         18,
-        &format!("{} {gold} gold", icons::GOLD),
+        &format!("{} {} gold", icons::GOLD, app.session.run.gold),
         bold(theme::GOLD),
     );
+}
 
-    // Leaving, and the keys.
-    let leave = index_of(&entries, Command::Leave);
-    let leave_style = if leave == cursor {
+/// Leaving, and the keys.
+fn draw_leave(f: &mut Frame, cx: &mut Ctx) {
+    let st = cx.st;
+    let leave = index_of(cx.entries, Command::Leave);
+    let leave_style = if leave == cx.cursor {
         Style::new()
             .fg(ratatui::style::Color::Black)
             .bg(theme::SELECT)
@@ -381,7 +389,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         Paragraph::new(Line::styled("  Leave ▸   ", leave_style)),
         leave_rect,
     );
-    regions.push((leave_rect, leave));
+    cx.regions.push((leave_rect, leave));
     st.text(
         f,
         3,
@@ -389,83 +397,137 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
         "←/→ choose   Enter buy   d deck",
         fg(theme::DIM),
     );
+}
 
-    for (rect, i) in regions {
+/// What the thing looked at is.
+fn draw_tooltip(f: &mut Frame, cx: &Ctx, run: &Run) {
+    let st = cx.st;
+    let shop = cx.shop;
+    let gold = run.gold;
+    let Some(e) = cx.entries.get(cx.cursor) else {
+        return;
+    };
+    let bounds = Rect::new(0, 1, f.area().width, f.area().height.saturating_sub(1));
+    match e.choice {
+        Command::BuyCard(i) => {
+            if let Some(item) = shop.cards.get(i).filter(|it| !it.sold) {
+                let x = CARDS_X + i as u16 * CARD_STEP;
+                let anchor = st.rect(x, TOP, CARD_W, CARD_H + 1);
+                draw_card_tooltip(f, bounds, anchor, TipSide::Beside, item.item);
+            }
+        }
+        Command::BuyRelic(j) => {
+            if let Some(item) = shop.relics.get(j).filter(|it| !it.sold) {
+                let x = RELICS_X + j as u16 * (TILE_W + 1);
+                let mut lines = relic_tooltip_lines(item.item, (TIP_W - 4) as usize);
+                lines.push(Line::raw(""));
+                lines.extend(price_lines(Price::of(item), gold));
+                draw_info_tooltip(
+                    f,
+                    bounds,
+                    st.rect(x, TOP, TILE_W, SLOT_H),
+                    TipSide::Beside,
+                    &format!("{} {}", icons::relic(item.item), item.item.name()),
+                    theme::ACCENT,
+                    lines,
+                );
+            }
+        }
+        Command::BuyIncense(j) => {
+            if let Some(item) = shop.incense.get(j).filter(|it| !it.sold) {
+                let x = INCENSE_X + j as u16 * (TILE_W + 1);
+                let mut lines = incense_tooltip_lines(item.item, (TIP_W - 4) as usize);
+                lines.pop();
+                lines.push(Line::raw(""));
+                lines.extend(price_lines(Price::of(item), gold));
+                draw_info_tooltip(
+                    f,
+                    bounds,
+                    st.rect(x, INCENSE_Y, TILE_W, SLOT_H),
+                    TipSide::Beside,
+                    &format!("{} {}", icons::incense(item.item), item.item.name()),
+                    theme::incense_color(item.item),
+                    lines,
+                );
+            }
+        }
+        Command::BuyGray(j) => {
+            if let Some(item) = shop.gray.get(j).filter(|it| !it.sold) {
+                let w = gray_tile_w(shop.gray.len());
+                let anchor = st.rect(gray_x(j, w), GRAY_Y, w, TILE_H + 1);
+                draw_card_tooltip(f, bounds, anchor, TipSide::Beside, item.item);
+            }
+        }
+        Command::ShopRemoval => {
+            draw_info_tooltip(
+                f,
+                bounds,
+                st.rect(REMOVAL_X, REMOVAL_Y, TILE_W, SLOT_H),
+                TipSide::Beside,
+                "Remove a card",
+                theme::TEXT,
+                removal_lines(run, shop),
+            );
+        }
+        Command::Register => draw_receipt(f, st, run, shop),
+        _ => {}
+    }
+}
+
+pub fn draw(f: &mut Frame, area: Rect, app: &mut App) {
+    let Some(Room::Shop(shop)) = app.session.run.room.clone() else {
+        return;
+    };
+    let entries = app.session.entries();
+    let cursor = app.cursor.min(entries.len().saturating_sub(1));
+    let st = Stage {
+        fr: centered(area, W, H.min(area.height)),
+    };
+
+    f.render_widget(Clear, st.fr);
+    let block = Block::bordered()
+        .border_type(BorderType::Rounded)
+        .border_style(fg(theme::ACCENT))
+        .title(Line::from(vec![
+            Span::styled(
+                format!(" {}", icons::room(NodeKind::Shop)),
+                bold(super::map::kind_color(NodeKind::Shop)),
+            ),
+            Span::styled(" The Peddler ", bold(theme::TEXT)),
+        ]));
+    f.render_widget(block, st.fr);
+
+    let mut cx = Ctx {
+        st: &st,
+        entries: &entries,
+        cursor,
+        shop: &shop,
+        regions: Vec::new(),
+    };
+    draw_wares(f, &mut cx);
+    draw_relics(f, &mut cx);
+    draw_incense(f, &mut cx);
+    draw_gray_shelf(f, &mut cx);
+    draw_removal(f, &mut cx);
+
+    // The register.
+    let reg = index_of(&entries, Command::Register);
+    draw_register(f, &st, app.session.run.stats.spent, reg == cursor);
+    cx.regions
+        .push((st.rect(REGISTER_X, REGISTER_Y, REGISTER_W, REGISTER_H), reg));
+
+    draw_floor(f, &st, app);
+    draw_leave(f, &mut cx);
+
+    for (rect, i) in std::mem::take(&mut cx.regions) {
         app.hits.push(HitRegion {
             rect,
             hit: Hit::Choice(i),
         });
     }
 
-    // What the thing looked at is.
-    if app.tip_ready(cursor)
-        && let Some(e) = entries.get(cursor)
-    {
-        let bounds = Rect::new(0, 1, f.area().width, f.area().height.saturating_sub(1));
-        match e.choice {
-            Command::BuyCard(i) => {
-                if let Some(item) = shop.cards.get(i).filter(|it| !it.sold) {
-                    let x = CARDS_X + i as u16 * CARD_STEP;
-                    let anchor = st.rect(x, TOP, CARD_W, CARD_H + 1);
-                    draw_card_tooltip(f, bounds, anchor, TipSide::Beside, item.item);
-                }
-            }
-            Command::BuyRelic(j) => {
-                if let Some(item) = shop.relics.get(j).filter(|it| !it.sold) {
-                    let x = RELICS_X + j as u16 * (TILE_W + 1);
-                    let mut lines = relic_tooltip_lines(item.item, (TIP_W - 4) as usize);
-                    lines.push(Line::raw(""));
-                    lines.extend(price_lines(Price::of(item), gold));
-                    draw_info_tooltip(
-                        f,
-                        bounds,
-                        st.rect(x, TOP, TILE_W, SLOT_H),
-                        TipSide::Beside,
-                        &format!("{} {}", icons::relic(item.item), item.item.name()),
-                        theme::ACCENT,
-                        lines,
-                    );
-                }
-            }
-            Command::BuyIncense(j) => {
-                if let Some(item) = shop.incense.get(j).filter(|it| !it.sold) {
-                    let x = INCENSE_X + j as u16 * (TILE_W + 1);
-                    let mut lines = incense_tooltip_lines(item.item, (TIP_W - 4) as usize);
-                    lines.pop();
-                    lines.push(Line::raw(""));
-                    lines.extend(price_lines(Price::of(item), gold));
-                    draw_info_tooltip(
-                        f,
-                        bounds,
-                        st.rect(x, INCENSE_Y, TILE_W, SLOT_H),
-                        TipSide::Beside,
-                        &format!("{} {}", icons::incense(item.item), item.item.name()),
-                        theme::incense_color(item.item),
-                        lines,
-                    );
-                }
-            }
-            Command::BuyGray(j) => {
-                if let Some(item) = shop.gray.get(j).filter(|it| !it.sold) {
-                    let w = gray_tile_w(shop.gray.len());
-                    let anchor = st.rect(gray_x(j, w), GRAY_Y, w, TILE_H + 1);
-                    draw_card_tooltip(f, bounds, anchor, TipSide::Beside, item.item);
-                }
-            }
-            Command::ShopRemoval => {
-                draw_info_tooltip(
-                    f,
-                    bounds,
-                    st.rect(REMOVAL_X, REMOVAL_Y, TILE_W, SLOT_H),
-                    TipSide::Beside,
-                    "Remove a card",
-                    theme::TEXT,
-                    removal_lines(&app.session.run, &shop),
-                );
-            }
-            Command::Register => draw_receipt(f, &st, &app.session.run, &shop),
-            _ => {}
-        }
+    if app.tip_ready(cursor) {
+        draw_tooltip(f, &cx, &app.session.run);
     }
 }
 
