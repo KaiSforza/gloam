@@ -359,7 +359,7 @@ fn the_memory_storage_keeps_a_finished_runs_log() {
 
 use gloam_core::score::{RunRecord, ScoreEntry};
 use gloam_middle::save::{RunLog, RunSummary};
-use gloam_middle::storage::{MAX_PENDING, MAX_TRIES, StorageError, keep_effects};
+use gloam_middle::storage::{MAX_PENDING, MAX_TRIES, StorageError, keep_effects, keep_session};
 
 /// A storage that refuses a number of calls of each kind, or all of them.
 #[derive(Default)]
@@ -612,4 +612,30 @@ fn a_storage_error_is_a_one_line_notice() {
     let mut s = on_the_map();
     s.note_storage_error("disk full\nsecond line");
     assert_eq!(s.notice.as_deref(), Some("Storage error: disk full"));
+}
+
+#[test]
+fn keeping_a_session_sets_the_history_and_the_notice() {
+    let mut s = on_the_map();
+    s.history_wanted = true;
+    let mut st = Flaky {
+        fail_runs: 1,
+        ..Flaky::default()
+    };
+    let mut kept = Kept::default();
+    keep_session(&mut s, Some(&mut st), &mut kept);
+    assert_eq!(s.notice.as_deref(), Some("Storage error: locked"));
+    assert!(
+        s.history.rows.is_empty(),
+        "a failed read leaves the history"
+    );
+    st.fail_runs = 0;
+    s.history_wanted = true;
+    s.notice = None;
+    keep_session(&mut s, Some(&mut st), &mut kept);
+    assert!(s.notice.is_none() && !s.history_wanted);
+    // No storage: an asked-for history is empty and nothing is said.
+    s.history_wanted = true;
+    keep_session(&mut s, None, &mut kept);
+    assert!(!s.history_wanted && s.history.rows.is_empty() && s.notice.is_none());
 }

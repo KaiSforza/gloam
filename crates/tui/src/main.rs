@@ -1,5 +1,5 @@
 use gloam_core::seed::Seed;
-use gloam_middle::storage::{Done, Effect, Kept, keep_effects};
+use gloam_middle::storage::{Kept, keep_session};
 use gloam_store::{self as store, Store, StoreError};
 use gloam_tui::anim::AnimSpeed;
 use gloam_tui::app::App;
@@ -76,30 +76,6 @@ fn parse_args() -> Result<Args, String> {
     })
 }
 
-/// Do what the app has asked to be kept since last time: finished runs, the run in
-/// progress (an unchanged one is not rewritten), and the run history. A failure to save
-/// must never interrupt the game: it is tried again with the next save, and said once in
-/// the notice line.
-fn save_runs(app: &mut App, store: &mut Option<Store>, kept: &mut Kept) {
-    let effects = app.session.take_effects();
-    let done = match store.as_mut() {
-        Some(s) => keep_effects(s, effects, kept),
-        None => Done {
-            history: effects
-                .iter()
-                .any(|e| matches!(e, Effect::LoadHistory))
-                .then(Vec::new),
-            error: None,
-        },
-    };
-    if let Some(rows) = done.history {
-        app.set_history(rows);
-    }
-    if let Some(error) = done.error {
-        app.session.note_storage_error(&error);
-    }
-}
-
 fn run(
     terminal: &mut ratatui::DefaultTerminal,
     app: &mut App,
@@ -114,7 +90,7 @@ fn run(
         if event::poll(Duration::from_millis(wait))? {
             let ev = event::read()?;
             app.handle_event(&ev);
-            save_runs(app, store, kept);
+            keep_session(&mut app.session, store.as_mut().map(|s| s as _), kept);
         }
         let now = Instant::now();
         app.tick(now.duration_since(last).as_millis() as u64);
@@ -251,7 +227,7 @@ fn main() -> ExitCode {
     app.session.on_exit();
     // The time played is kept even if nothing else changed.
     kept.forget();
-    save_runs(&mut app, &mut store, &mut kept);
+    keep_session(&mut app.session, store.as_mut().map(|s| s as _), &mut kept);
     if app.session.run_started {
         println!("Seed: {}", app.session.run.seed);
     }

@@ -1,7 +1,9 @@
 //! Where runs are kept, and what the session asks to have kept. No database here:
 //! `gloam-tui` keeps them in SQLite; [`MemoryStorage`] keeps them in memory.
 
-use crate::save::{LogBrief, RunLog, RunSummary, SAVE_VERSION, SavedRun};
+use crate::json_storage::summarize;
+use crate::save::{RunLog, RunSummary, SAVE_VERSION, SavedRun};
+use crate::session::Session;
 use gloam_core::score::{RunRecord, ScoreEntry};
 use std::collections::VecDeque;
 
@@ -208,6 +210,30 @@ pub fn keep_effects(storage: &mut dyn Storage, effects: Vec<Effect>, kept: &mut 
     Done { history, error }
 }
 
+/// [`keep_effects`] for what `session` has asked to have kept since last time, then the
+/// history it was given back and the failure (said once) in its notice line. With no
+/// `storage` nothing is kept, and an asked-for history is empty. A failure never interrupts
+/// the game: the next save tries again.
+pub fn keep_session(session: &mut Session, storage: Option<&mut dyn Storage>, kept: &mut Kept) {
+    let effects = session.take_effects();
+    let done = match storage {
+        Some(s) => keep_effects(s, effects, kept),
+        None => Done {
+            history: effects
+                .iter()
+                .any(|e| matches!(e, Effect::LoadHistory))
+                .then(Vec::new),
+            error: None,
+        },
+    };
+    if let Some(rows) = done.history {
+        session.set_history(rows);
+    }
+    if let Some(error) = done.error {
+        session.note_storage_error(&error);
+    }
+}
+
 /// A [`Storage`] that keeps everything in memory.
 #[derive(Clone, Debug, Default)]
 pub struct MemoryStorage {
@@ -258,39 +284,7 @@ impl Storage for MemoryStorage {
             .records
             .iter()
             .rev()
-            .map(|(id, r)| RunSummary {
-                id: *id,
-                finished_at: 0,
-                seed: r.entry.seed.clone(),
-                won: r.entry.won,
-                score: r.entry.score,
-                secs: r.entry.secs,
-                act: r.act,
-                rooms: r.stats.rooms,
-                enemies: r.stats.enemies,
-                elites: r.stats.elites,
-                bosses: r.stats.bosses,
-                hp: r.hp,
-                max_hp: r.max_hp,
-                gold: r.gold,
-                mode: r.mode,
-                lines: r
-                    .score
-                    .lines
-                    .iter()
-                    .map(|l| (l.label.to_string(), l.detail.clone(), l.points))
-                    .collect(),
-                deck: r
-                    .deck
-                    .iter()
-                    .map(|(_, name, up)| (name.clone(), *up))
-                    .collect(),
-                relics: r.relics.clone(),
-                log: LogBrief::of(&r.log, r.replayable),
-                rules: r.rules.clone(),
-                rules_rev: r.rules_rev,
-            })
-            .map(RunSummary::for_this_build)
+            .map(|(id, r)| RunSummary::for_this_build(summarize(*id, 0, r)))
             .collect())
     }
 

@@ -40,7 +40,7 @@ pub fn open() -> Option<LocalStorage> {
     Some(JsonStorage::new(WebKv(storage)))
 }
 
-use gloam_middle::storage::{Done, Effect, Kept, keep_effects};
+use gloam_middle::storage::{Kept, keep_session};
 use gloam_tui::app::App;
 
 /// What the page keeps between visits, and what was last written.
@@ -66,23 +66,11 @@ impl Saves {
     /// Do what the app asked to have kept since last time. A failure never interrupts the
     /// game: the next save tries again.
     pub fn flush(&mut self, app: &mut App) {
-        let effects = app.session.take_effects();
-        let done = match self.storage.as_mut() {
-            Some(s) => keep_effects(s, effects, &mut self.kept),
-            None => Done {
-                history: effects
-                    .iter()
-                    .any(|e| matches!(e, Effect::LoadHistory))
-                    .then(Vec::new),
-                error: None,
-            },
-        };
-        if let Some(rows) = done.history {
-            app.set_history(rows);
-        }
-        if let Some(error) = done.error {
-            app.session.note_storage_error(&error);
-        }
+        keep_session(
+            &mut app.session,
+            self.storage.as_mut().map(|s| s as _),
+            &mut self.kept,
+        );
     }
 
     /// The page is going away or out of sight (a phone may kill it there): keep a win and
