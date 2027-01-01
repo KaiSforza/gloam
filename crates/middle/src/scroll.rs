@@ -30,6 +30,8 @@ pub struct Scroll {
     row_h: usize,
     /// The item last brought into view by [`Scroll::sync`] (or pointed at: [`Scroll::look`]).
     looked: usize,
+    /// The key last brought into view by [`Scroll::follow`].
+    followed: Option<usize>,
 }
 
 impl Scroll {
@@ -122,6 +124,16 @@ impl Scroll {
     pub fn sync(&mut self, selected: usize) {
         if selected != self.looked {
             self.reveal_item(selected);
+        }
+    }
+
+    /// Keep rows `top..top + height` in view, but only when `key` (what they show) changed
+    /// since the last call, so a wheel scroll can leave them out of sight. For content
+    /// that is not a grid of items, such as the map.
+    pub fn follow(&mut self, key: usize, top: usize, height: usize) {
+        if self.followed != Some(key) {
+            self.reveal(top, height);
+            self.followed = Some(key);
         }
     }
 
@@ -275,6 +287,29 @@ mod tests {
         s.reveal_item(9);
         assert_eq!((s.offset, s.visible_items(5)), (0, 0..0));
         assert_eq!(s.page_items(), 1);
+    }
+
+    #[test]
+    fn following_a_new_key_reveals_it_once() {
+        let mut s = Scroll::default();
+        s.report(10, 100, 1, 1);
+        s.follow(5, 50, 3);
+        assert_eq!(s.offset, 43);
+        s.by(-20);
+        s.follow(5, 50, 3);
+        assert_eq!(s.offset, 23, "the same key again leaves a scroll alone");
+        s.follow(6, 0, 3);
+        assert_eq!(s.offset, 0);
+    }
+
+    #[test]
+    fn reset_forgets_the_followed_key() {
+        let mut s = Scroll::default();
+        s.report(10, 100, 1, 1);
+        s.follow(1, 50, 3);
+        s.reset();
+        s.follow(1, 50, 3);
+        assert_eq!(s.offset, 43);
     }
 
     #[test]

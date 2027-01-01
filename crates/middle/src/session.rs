@@ -120,6 +120,8 @@ pub struct Ui {
     pub pick_preview: Option<usize>,
     /// The room of the map being looked at, if any.
     pub map_peek: Option<gloam_core::map::NodeId>,
+    /// How the map is scrolled, by text rows (the map screen and the map viewer).
+    pub map_scroll: crate::scroll::Scroll,
     /// What the pointer rests on (besides a card), to be told what it is.
     pub tip: Option<Tip>,
     /// The entry of the menu being looked at, which shows what it gives or takes.
@@ -144,6 +146,7 @@ impl Default for Ui {
             pick_grid: crate::scroll::Scroll::default(),
             pick_preview: None,
             map_peek: None,
+            map_scroll: crate::scroll::Scroll::default(),
             tip: None,
             look: None,
             viewer: Viewer::default(),
