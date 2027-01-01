@@ -24,4 +24,5 @@ mod render;
 mod run_end;
 mod shop;
 mod tooltips;
+mod top_bar;
 mod upgrade_popup;

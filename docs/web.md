@@ -105,6 +105,9 @@ The map is built for a finger: each room is a 7x3-cell box, no two boxes meet, a
 scrolls (a swipe, the wheel, PgUp/PgDn) instead of squeezing onto the screen. With Confirm
 choices on, the first tap on a room chooses it and a second goes in. The relics, which the top
 bar explains only to a resting mouse, open in a window of their own with a tap on the bar.
+When the page's main pointer is coarse (`matchMedia("(pointer: coarse)")`), the game starts
+with the Top bar option on Large: two-row buttons, when the grid has a row over the minimum,
+which a phone's has.
 
 A page cannot close itself, so the browser build has no Quit: `App::set_can_quit(false)` takes
 it off the title, the options and the leave dialog (which then offers only Menu or No).

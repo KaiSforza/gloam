@@ -278,13 +278,17 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
 - **You:** rest the mouse on your own panel to see your HP, Block and every buff,
   debuff and power, with what each one does.
 - **Options (`o`, `?` or the gear):** animation speed, tooltip delay (Short 0.3 s,
-  Normal 0.6 s, Long 1 s), Confirm choices (Off or On), Scrolling (Smooth or Rows), and
+  Normal 0.6 s, Long 1 s), Confirm choices (Off or On), Scrolling (Smooth or Rows), Top bar
+  (Normal or Large), and
   shortcuts to the main menu (the run stays saved) or to quit (both ask first). In a
   fight it also lists the keys.
   Not saved yet.
 - **Scrolling:** Smooth (the default) scrolls card grids (deck, piles, deck picks, the
   library's cards) by text rows, three a wheel tick, cutting cards off at the edges; Rows
   scrolls a whole row of cards at a time.
+- **Top bar:** Large makes the top bar two rows tall (the spare row above its words), its
+  buttons filled in and its icons a cell further apart, for a finger. It needs a row more than the 40-row minimum, and on a
+  screen without one the bar stays one row. The browser starts on Large on a touch screen.
 - **Confirm choices:** with it On, a card that needs no target waits like an aimed one: the
   first click or Enter lifts it, and a second click on it (or on the bar above the enemies),
   Enter or Space plays it. Esc, a right click or Cancel puts it back. Off by default.

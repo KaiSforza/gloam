@@ -19,6 +19,8 @@ pub const ACCENT: Color = Color::Rgb(154, 124, 232);
 pub const SELECT: Color = Color::Rgb(255, 232, 130);
 /// Pointing at a room you cannot pick yet: a cool look-ahead, not a choice.
 pub const PEEK: Color = Color::Rgb(120, 200, 235);
+/// Behind a top-bar button when the bar is Large (two rows): the target a finger aims at.
+pub const BAR_BUTTON: Color = Color::Rgb(44, 44, 62);
 /// Behind the chosen room's box on the map: dim, so the paths through it still show.
 pub const MAP_BOX: Color = Color::Rgb(46, 52, 78);
 /// Status cards (Burn).

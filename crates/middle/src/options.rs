@@ -24,16 +24,23 @@ pub const SETTINGS: [Setting; SETTING_COUNT] = [
         name: "Scrolling",
         values: &["Smooth", "Rows"],
     },
+    Setting {
+        name: "Top bar",
+        values: &["Normal", "Large"],
+    },
 ];
 
 /// How many options there are.
-pub const SETTING_COUNT: usize = 4;
+pub const SETTING_COUNT: usize = 5;
 
 /// The place of "Confirm choices" in [`SETTINGS`].
 pub const CONFIRM_CARDS: usize = 2;
 
 /// The place of "Scrolling" in [`SETTINGS`].
 pub const SCROLLING: usize = 3;
+
+/// The place of "Top bar" in [`SETTINGS`]: Large makes its buttons two rows tall.
+pub const TOP_BAR: usize = 4;
 
 /// What each option is set to (an index into its values), and whether they are showing.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -46,7 +53,7 @@ impl Default for Options {
     fn default() -> Options {
         Options {
             open: false,
-            at: [2, 1, 0, 0],
+            at: [2, 1, 0, 0, 0],
         }
     }
 }
@@ -61,6 +68,19 @@ impl Options {
     /// at a time.
     pub fn scroll_smooth(&self) -> bool {
         self.at[SCROLLING] == 0
+    }
+
+    /// Whether the top bar's buttons are two rows tall, for a finger (when there is room).
+    pub fn large_bar(&self) -> bool {
+        self.at[TOP_BAR] == 1
+    }
+
+    /// Set option `i` to value `v` (its last value if `v` is past it): a front end's
+    /// default, such as Large on a touch screen.
+    pub fn set(&mut self, i: usize, v: usize) {
+        if let Some(s) = SETTINGS.get(i) {
+            self.at[i] = v.min(s.values.len() - 1);
+        }
     }
 
     /// The value of option `i`, in words.
@@ -89,6 +109,21 @@ mod tests {
         o.step(1);
         assert_eq!(o.value(1), "Long");
         o.step(7);
+    }
+
+    #[test]
+    fn the_top_bar_option_starts_normal_and_toggles() {
+        let mut o = Options::default();
+        assert_eq!(SETTINGS[TOP_BAR].name, "Top bar");
+        assert_eq!(o.value(TOP_BAR), "Normal");
+        assert!(!o.large_bar());
+        o.step(TOP_BAR);
+        assert_eq!(o.value(TOP_BAR), "Large");
+        assert!(o.large_bar());
+        o.set(TOP_BAR, 0);
+        assert!(!o.large_bar());
+        o.set(TOP_BAR, 9);
+        assert_eq!(o.value(TOP_BAR), "Large", "set clamps to the last value");
     }
 
     #[test]

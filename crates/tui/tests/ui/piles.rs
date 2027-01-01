@@ -298,6 +298,7 @@ pub(crate) fn the_options_menu_leads_to_abandoning_and_quitting_through_the_dial
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Down); // past Top bar
     key(&mut app, KeyCode::Enter); // Abandon run
     assert!(app.options.is_none() && app.confirm_quit);
     assert_eq!(app.confirm_sel, ConfirmSel::Menu);
@@ -309,6 +310,7 @@ pub(crate) fn the_options_menu_leads_to_abandoning_and_quitting_through_the_dial
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Down);
     key(&mut app, KeyCode::Down);
+    key(&mut app, KeyCode::Down); // past Top bar
     key(&mut app, KeyCode::Enter); // Quit game
     assert!(app.confirm_quit);
     assert_eq!(app.confirm_sel, ConfirmSel::Yes);

@@ -102,8 +102,8 @@ pub(crate) fn settings_open_from_the_menu_with_the_mouse() {
     render(&mut app);
     click_hit(&mut app, Hit::OptRow(0));
     assert_eq!(app.anim.speed(), AnimSpeed::Fast);
-    // Only the four settings are rows.
-    assert_eq!(app.option_rows(), 4);
+    // Only the five settings are rows.
+    assert_eq!(app.option_rows(), 5);
     click(&mut app, 2, 2);
     assert!(app.options.is_none());
 }

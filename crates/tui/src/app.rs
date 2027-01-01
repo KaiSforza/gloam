@@ -82,13 +82,14 @@ pub struct IncenseMenu {
 }
 
 /// The rows of the options menu.
-pub const OPTION_ROWS: usize = 6;
+pub const OPTION_ROWS: usize = 7;
 pub const OPT_ANIM: usize = 0;
 pub const OPT_TIPS: usize = 1;
 pub const OPT_CONFIRM: usize = 2;
 pub const OPT_SCROLL: usize = 3;
-pub const OPT_ABANDON: usize = 4;
-pub const OPT_QUIT: usize = 5;
+pub const OPT_BAR: usize = 4;
+pub const OPT_ABANDON: usize = 5;
+pub const OPT_QUIT: usize = 6;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TipSource {
@@ -1844,6 +1845,11 @@ impl App {
                 let _ = self
                     .session
                     .apply(Command::StepSetting(gloam_middle::options::SCROLLING));
+            }
+            OPT_BAR => {
+                let _ = self
+                    .session
+                    .apply(Command::StepSetting(gloam_middle::options::TOP_BAR));
             }
             OPT_QUIT if !self.session.can_quit => {}
             OPT_ABANDON | OPT_QUIT => {

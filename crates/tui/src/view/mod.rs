@@ -38,7 +38,7 @@ use crate::widgets::{
 use crate::{MIN_HEIGHT, MIN_WIDTH};
 use gloam_core::card::CardRef;
 use gloam_core::run::{Run, RunMode};
-use gloam_middle::options::{CONFIRM_CARDS, SCROLLING, SETTINGS};
+use gloam_middle::options::{CONFIRM_CARDS, SCROLLING, SETTINGS, TOP_BAR};
 use gloam_middle::session::{Mode, Screen};
 use gloam_middle::text::PileKind;
 use gloam_middle::text::enemy_label;
@@ -51,7 +51,13 @@ use ratatui::widgets::{Block, BorderType, Clear, Paragraph};
 
 pub fn draw(app: &mut App, f: &mut Frame) {
     draw_screen(app, f);
-    draw_version(f, app.session.screen(), &app.session.run.seed.to_string());
+    let bar_h = top_bar_height(app, f.area());
+    draw_version(
+        f,
+        app.session.screen(),
+        bar_h,
+        &app.session.run.seed.to_string(),
+    );
     finish_frame(app, f);
     // Over the screen and its wipe, and not part of the frame the next wipe starts from.
     // The quit dialog, which is the one thing that still works, stays on top of it.
@@ -67,7 +73,7 @@ pub fn draw(app: &mut App, f: &mut Frame) {
 /// The version and commit, small and dim, in the top right just under the top bar
 /// buttons, on every screen. Under it, grayed out, the run's seed (on the screens that
 /// have a top bar, that is, in a run).
-fn draw_version(f: &mut Frame, screen: Screen, seed: &str) {
+fn draw_version(f: &mut Frame, screen: Screen, bar_h: u16, seed: &str) {
     let area = f.area();
     if area.width < MIN_WIDTH || area.height < MIN_HEIGHT {
         return;
@@ -82,7 +88,7 @@ fn draw_version(f: &mut Frame, screen: Screen, seed: &str) {
     // One column in from the edge, so a frame's corner there survives.
     let r = Rect::new(
         area.right().saturating_sub(w + 1),
-        area.y + u16::from(bar),
+        area.y + if bar { bar_h } else { 0 },
         w,
         1,
     );
@@ -130,7 +136,8 @@ fn draw_screen(app: &mut App, f: &mut Frame) {
         }
         return;
     }
-    let [top, body] = Layout::vertical([Constraint::Length(1), Constraint::Min(0)]).areas(area);
+    let bar_h = top_bar_height(app, area);
+    let [top, body] = Layout::vertical([Constraint::Length(bar_h), Constraint::Min(0)]).areas(area);
     backdrop::draw(
         f,
         body,
@@ -277,11 +284,35 @@ fn draw_too_small(f: &mut Frame, area: Rect, can_quit: bool) {
     f.render_widget(Paragraph::new(text).centered(), r);
 }
 
+/// How tall the top bar is: two rows with the Top bar option on Large, when the screen has a
+/// row to spare over the minimum (so Large never makes a screen too small); else one.
+pub fn top_bar_height(app: &App, area: Rect) -> u16 {
+    if app.session.options.large_bar() && area.height > MIN_HEIGHT {
+        2
+    } else {
+        1
+    }
+}
+
 fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
     let held = app.incense_held();
     let mut hits: Vec<HitRegion> = Vec::new();
     let run: &Run = &app.session.run;
     let floor = app.session.floor_shown();
+    // Large: the buttons fill both rows on a background of their own, and the icons sit a
+    // cell further apart, so each is a target a finger can find.
+    let large = area.height > 1;
+    // The words sit on the bar's last row, next to the screen; the spare row is above them.
+    let text_row = Rect::new(area.x, area.bottom().saturating_sub(1), area.width, 1);
+    let icon_w: u16 = if large { 3 } else { 2 };
+    let icon = |glyph: char| format!("{glyph}{}", " ".repeat(icon_w as usize - 1));
+    let button = |style: Style| {
+        if large && style.bg.is_none() {
+            style.bg(theme::BAR_BUTTON)
+        } else {
+            style
+        }
+    };
     // In a fight, the fight's HP (as the animation has got to it): the run only learns
     // it when the fight is over.
     let hp = match (app.session.screen(), app.session.combat.as_ref()) {
@@ -308,18 +339,15 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
                 } else {
                     theme::incense_color(*id)
                 };
-                spans.push(Span::styled(
-                    format!("{} ", icons::incense(*id)),
-                    bold(color),
-                ));
+                spans.push(Span::styled(icon(icons::incense(*id)), bold(color)));
                 hits.push(HitRegion {
-                    rect: Rect::new(slot_x, area.y, 2, 1),
+                    rect: Rect::new(slot_x, area.y, icon_w, area.height),
                     hit: Hit::Incense(slot),
                 });
             }
-            None => spans.push(Span::styled("◌ ", fg(theme::DIM))),
+            None => spans.push(Span::styled(icon('◌'), fg(theme::DIM))),
         }
-        slot_x += 2;
+        slot_x += icon_w;
     }
     spans.extend([
         sep(),
@@ -362,14 +390,14 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
     for span in &spans {
         let text = span.content.as_ref();
         let w = text.chars().count() as u16;
-        let here = Rect::new(x, area.y, w, 1);
+        let here = Rect::new(x, text_row.y, w, 1);
         if text.starts_with("Gold ") {
             app.anchors.gold = here;
         } else if text.starts_with("Relics") {
             app.anchors.relics = here;
             // The word opens the relics window, like the icons after it.
             app.hits.push(HitRegion {
-                rect: here,
+                rect: Rect::new(x, area.y, w, area.height),
                 hit: Hit::RelicsLabel,
             });
         }
@@ -378,17 +406,14 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
     // One icon per relic; the mouse resting on one says what it does.
     let mut relic_x = x;
     for (i, r) in run.relics.iter().enumerate() {
-        spans.push(Span::styled(
-            format!("{} ", icons::relic(*r)),
-            fg(theme::ACCENT),
-        ));
+        spans.push(Span::styled(icon(icons::relic(*r)), fg(theme::ACCENT)));
         app.hits.push(HitRegion {
-            rect: Rect::new(relic_x, area.y, 2, 1),
+            rect: Rect::new(relic_x, area.y, icon_w, area.height),
             hit: Hit::Relic(i),
         });
-        relic_x += 2;
+        relic_x += icon_w;
     }
-    f.render_widget(Paragraph::new(Line::from(spans)), area);
+    f.render_widget(Paragraph::new(Line::from(spans)), text_row);
     app.hits.extend(hits);
 
     // The deck count and the options gear, at the right edge.
@@ -396,31 +421,42 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
     let deck = format!(" {} Deck {} ", icons::DECK, run.deck.len());
     let gear_w = gear.chars().count() as u16;
     let deck_w = deck.chars().count() as u16;
-    let gear_rect = Rect::new(area.right().saturating_sub(gear_w), area.y, gear_w, 1);
-    let deck_rect = Rect::new(gear_rect.x.saturating_sub(deck_w + 1), area.y, deck_w, 1);
+    let h = area.height;
+    let gear_rect = Rect::new(area.right().saturating_sub(gear_w), area.y, gear_w, h);
+    let deck_rect = Rect::new(gear_rect.x.saturating_sub(deck_w + 1), area.y, deck_w, h);
     let map = format!(" {} Map ", icons::MAP);
     let map_w = map.chars().count() as u16;
-    let map_rect = Rect::new(deck_rect.x.saturating_sub(map_w + 1), area.y, map_w, 1);
+    let map_rect = Rect::new(deck_rect.x.saturating_sub(map_w + 1), area.y, map_w, h);
     let map_style = if app.session.ui.viewer.open == Some(crate::app::Overlay::Map) {
         Style::new().fg(Color::Black).bg(theme::SELECT)
     } else {
         fg(theme::TEXT)
     };
-    f.render_widget(Paragraph::new(Line::styled(map, map_style)), map_rect);
+    let draw_button = |f: &mut Frame, rect: Rect, label: String, style: Style| {
+        let style = button(style);
+        // The label on the last row, like the words beside it.
+        let mut lines = vec![Line::raw(""); rect.height.saturating_sub(1) as usize];
+        lines.push(Line::styled(label, style));
+        f.render_widget(
+            Paragraph::new(lines).style(Style::new().bg(style.bg.unwrap_or_default())),
+            rect,
+        );
+    };
+    draw_button(f, map_rect, map, map_style);
     // The leftmost of the buttons.
     let mut bar_left = map_rect.x;
     // The combat log, in a fight, beside the map.
     if app.session.combat.is_some() && app.session.screen() == Screen::Combat {
         let log = format!(" {} Log ", icons::LOG);
         let log_w = log.chars().count() as u16;
-        let log_rect = Rect::new(map_rect.x.saturating_sub(log_w + 1), area.y, log_w, 1);
+        let log_rect = Rect::new(map_rect.x.saturating_sub(log_w + 1), area.y, log_w, h);
         bar_left = log_rect.x;
         let log_style = if app.session.ui.viewer.open == Some(crate::app::Overlay::Log) {
             Style::new().fg(Color::Black).bg(theme::SELECT)
         } else {
             fg(theme::TEXT)
         };
-        f.render_widget(Paragraph::new(Line::styled(log, log_style)), log_rect);
+        draw_button(f, log_rect, log, log_style);
         app.hits.push(HitRegion {
             rect: log_rect,
             hit: Hit::Log,
@@ -435,16 +471,15 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
     if app.can_cancel() {
         let label = " Cancel ";
         let w = label.chars().count() as u16;
-        let cancel_rect = Rect::new(bar_left.saturating_sub(w + 1), area.y, w, 1);
-        f.render_widget(
-            Paragraph::new(Line::styled(
-                label,
-                Style::new()
-                    .fg(Color::Black)
-                    .bg(theme::BAD)
-                    .add_modifier(Modifier::BOLD),
-            )),
+        let cancel_rect = Rect::new(bar_left.saturating_sub(w + 1), area.y, w, h);
+        draw_button(
+            f,
             cancel_rect,
+            label.to_string(),
+            Style::new()
+                .fg(Color::Black)
+                .bg(theme::BAD)
+                .add_modifier(Modifier::BOLD),
         );
         app.hits.push(HitRegion {
             rect: cancel_rect,
@@ -456,12 +491,9 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
     } else {
         bold(theme::ACCENT)
     };
-    f.render_widget(
-        Paragraph::new(Line::styled(deck, fg(theme::TEXT))),
-        deck_rect,
-    );
-    f.render_widget(Paragraph::new(Line::styled(gear, gear_style)), gear_rect);
-    app.anchors.deck = deck_rect;
+    draw_button(f, deck_rect, deck, fg(theme::TEXT));
+    draw_button(f, gear_rect, gear, gear_style);
+    app.anchors.deck = Rect::new(deck_rect.x, text_row.y, deck_rect.width, 1);
     app.hits.push(HitRegion {
         rect: deck_rect,
         hit: Hit::Deck,
@@ -477,7 +509,13 @@ fn draw_hover(f: &mut Frame, app: &App) {
     let Some(target) = app.hover_ready() else {
         return;
     };
-    let bounds = Rect::new(0, 1, f.area().width, f.area().height.saturating_sub(1));
+    let bar_h = top_bar_height(app, f.area());
+    let bounds = Rect::new(
+        0,
+        bar_h,
+        f.area().width,
+        f.area().height.saturating_sub(bar_h),
+    );
     let width = (TIP_W - 4) as usize;
     match target {
         HoverTarget::Player => {
@@ -729,6 +767,10 @@ fn draw_options(f: &mut Frame, area: Rect, app: &mut App) {
         (
             SETTINGS[SCROLLING].name,
             format!("◂ {} ▸", app.session.options.value(SCROLLING)),
+        ),
+        (
+            SETTINGS[TOP_BAR].name,
+            format!("◂ {} ▸", app.session.options.value(TOP_BAR)),
         ),
         ("Main menu", String::new()),
         ("Quit game", String::new()),

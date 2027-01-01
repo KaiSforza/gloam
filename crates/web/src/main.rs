@@ -181,6 +181,13 @@ fn main() -> io::Result<()> {
     }
 }
 
+/// Whether the page's main pointer is a finger (a touch screen), not a mouse.
+fn coarse_pointer() -> bool {
+    web_sys::window()
+        .and_then(|w| w.match_media("(pointer: coarse)").ok().flatten())
+        .is_some_and(|m| m.matches())
+}
+
 fn run<B>(backend: B) -> io::Result<()>
 where
     B: ratzilla::ratatui::backend::Backend + ratzilla::WebEventHandler + 'static,
@@ -192,6 +199,11 @@ where
     // The app starts with animation off (which is what tests want); the terminal's own main
     // turns it on, and so must this.
     game.set_anim_speed(AnimSpeed::Normal);
+    // On a phone or tablet the top bar's buttons are two rows tall, for a finger (the option
+    // is still the player's to change).
+    if coarse_pointer() {
+        game.session.options.set(gloam_middle::options::TOP_BAR, 1);
+    }
     let saves = Rc::new(RefCell::new(storage::Saves::new(&mut game)));
     let app = Rc::new(RefCell::new(game));
     leave_hooks(&app, &saves);
