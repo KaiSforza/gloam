@@ -379,6 +379,11 @@ pub fn pages() -> Vec<GuideEntry> {
                 .bullet("Combat: Left and Right or 1-9 select a card, Enter, Space or Up play it.")
                 .bullet("Aiming: Left and Right pick an enemy, Enter confirms, Esc cancels.")
                 .bullet("e ends the turn. p shows the piles. c opens the combat log.")
+                .bullet(
+                    "i inspects in a fight: Tab or Right and Left step through you, the enemies, \
+                     your relics and incense, each explained as if the mouse rested on it. \
+                     Esc leaves; no card is played meanwhile.",
+                )
                 .bullet("F1 to F3 open your incense. o or ? opens the options. q asks to quit."),
         ),
         entry(

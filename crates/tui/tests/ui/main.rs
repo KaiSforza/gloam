@@ -8,6 +8,7 @@ mod events_more;
 mod fuzz;
 mod history;
 mod incense;
+mod inspect;
 mod keyboard;
 mod library_anim;
 mod menu_library;

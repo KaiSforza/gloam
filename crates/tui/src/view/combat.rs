@@ -892,6 +892,7 @@ pub(super) fn key_lines(can_quit: bool) -> Vec<(&'static str, &'static str)> {
         ("e", "end your turn"),
         ("F1-F3", "use an incense"),
         ("c", "the combat log"),
+        ("i", "inspect"),
         ("d", "your deck"),
         ("m", "the map"),
         ("p", "the piles"),

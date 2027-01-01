@@ -275,6 +275,9 @@ pub struct App {
     pub tip: Option<TipState>,
     /// An enemy or relic the mouse is resting on, and since when.
     pub hover: Option<(HoverTarget, u64)>,
+    /// What the keyboard is inspecting in a fight (`i`): its explanation shows at once, and
+    /// keys do not play cards until Esc. View only: the session never hears of it.
+    pub inspect: Option<HoverTarget>,
     /// How long explanations take to appear.
     pub tip_delay: TipDelay,
     /// The options menu, with its highlighted row, while it is open.
@@ -317,6 +320,7 @@ impl App {
             clock: 0,
             tip: None,
             hover: None,
+            inspect: None,
             tip_delay: TipDelay::default(),
             options: None,
             too_small: false,
@@ -363,6 +367,7 @@ impl App {
         self.tip
             .is_some_and(|t| t.index == index && self.clock >= t.since + self.tip_delay.ms())
             && self.hover.is_none()
+            && self.inspect.is_none()
             && !self.menus_open()
     }
 
@@ -469,8 +474,81 @@ impl App {
 
     /// The enemy or relic that has been looked at long enough to explain.
     pub fn hover_ready(&self) -> Option<HoverTarget> {
+        if let Some(target) = self.inspect {
+            return (!self.menus_open()).then_some(target);
+        }
         let (target, since) = self.hover?;
         (self.clock >= since + self.tip_delay.ms() && !self.menus_open()).then_some(target)
+    }
+
+    /// Whether the keyboard may inspect now: a fight that waits for a card, with no aim, no
+    /// confirmation and no incense offer open.
+    fn can_inspect(&self) -> bool {
+        self.session.mode == Mode::Run
+            && self.session.screen() == Screen::Combat
+            && self.session.combat.as_ref().is_some_and(|ui| {
+                ui.input_open()
+                    && ui.offered().is_none()
+                    && ui.targeting.is_none()
+                    && ui.confirming.is_none()
+            })
+    }
+
+    /// What `i` cycles through, in order: you, Mush, each living enemy, the relics, the
+    /// incense.
+    fn inspect_targets(&self) -> Vec<HoverTarget> {
+        let Some(ui) = self.session.combat.as_ref() else {
+            return Vec::new();
+        };
+        let mut out = vec![HoverTarget::Player];
+        if ui.combat.mush().is_some() {
+            out.push(HoverTarget::Mush);
+        }
+        out.extend(
+            ui.combat
+                .enemies
+                .iter()
+                .enumerate()
+                .filter(|(_, e)| e.is_alive())
+                .map(|(i, _)| HoverTarget::Enemy(i)),
+        );
+        out.extend((0..self.session.run.relics.len()).map(HoverTarget::Relic));
+        out.extend(
+            self.incense_held()
+                .iter()
+                .enumerate()
+                .filter(|(_, held)| held.is_some())
+                .map(|(i, _)| HoverTarget::Incense(i)),
+        );
+        out
+    }
+
+    /// Move the inspected thing by `delta` places, wrapping round.
+    fn step_inspect(&mut self, delta: i32) {
+        let targets = self.inspect_targets();
+        let n = targets.len() as i32;
+        let at = self
+            .inspect
+            .and_then(|t| targets.iter().position(|x| *x == t));
+        self.inspect = match at {
+            Some(i) if n > 0 => Some(targets[(i as i32 + delta).rem_euclid(n) as usize]),
+            _ => targets.first().copied(),
+        };
+    }
+
+    /// Keys while inspecting: they move along the list or leave, and do nothing else, so a
+    /// card is never played by accident.
+    fn on_inspect_key(&mut self, code: KeyCode) {
+        match code {
+            KeyCode::Tab | KeyCode::Right | KeyCode::Down | KeyCode::Char('l' | 'j') => {
+                self.step_inspect(1)
+            }
+            KeyCode::BackTab | KeyCode::Left | KeyCode::Up | KeyCode::Char('h' | 'k') => {
+                self.step_inspect(-1)
+            }
+            KeyCode::Esc | KeyCode::Char('i') => self.inspect = None,
+            _ => {}
+        }
     }
 
     fn hover_target_at(&self, x: u16, y: u16) -> Option<HoverTarget> {
@@ -1335,12 +1413,20 @@ impl App {
                 return;
             }
         }
+        // Reaching for the mouse ends inspecting.
+        if matches!(event, Event::Mouse(m) if matches!(m.kind, MouseEventKind::Down(MouseButton::Left)))
+        {
+            self.inspect = None;
+        }
         match event {
             Event::Key(k) if k.kind == KeyEventKind::Press => self.on_key(*k),
             Event::Mouse(m) => self.on_mouse(*m),
             _ => {}
         }
         self.start_fight_if_due();
+        if self.inspect.is_some() && !self.can_inspect() {
+            self.inspect = None;
+        }
         self.session.after_input();
         self.update_tip(event);
         self.flush_anim();
@@ -1402,7 +1488,17 @@ impl App {
             }
             return;
         }
+        // Inspecting takes every key (Esc leaves): nothing is played or opened by accident.
+        if self.inspect.is_some() {
+            self.on_inspect_key(key.code);
+            return;
+        }
         match key.code {
+            KeyCode::Char('i') if self.can_inspect() => {
+                self.hover = None;
+                self.step_inspect(1);
+                return;
+            }
             KeyCode::Char('q') => {
                 self.ask_to_quit();
                 return;
@@ -1680,6 +1776,7 @@ impl App {
     pub fn can_cancel(&self) -> bool {
         self.session.mode == Mode::Run
             && (self.confirm_quit
+                || self.inspect.is_some()
                 || self.options.is_some()
                 || self.incense_menu.is_some()
                 || self.session.ui.viewer.open.is_some()
@@ -1699,6 +1796,8 @@ impl App {
     fn cancel(&mut self) {
         if self.confirm_quit {
             self.confirm_quit = false;
+        } else if self.inspect.is_some() {
+            self.inspect = None;
         } else if self.options.is_some() {
             self.options = None;
         } else if self.incense_menu.is_some() {

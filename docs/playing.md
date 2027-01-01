@@ -135,7 +135,7 @@ In the sandbox, set `XDG_CACHE_HOME` and `CARGO_HOME` to a writable temp dir fir
 ## Controls
 
 Keyboard and mouse both work nearly everywhere. The details of an enemy, a relic or a
-status show only when the mouse rests on it (`crates/tui/src/view/mod.rs:504`).
+status show when the mouse rests on it, or in a fight when you press `i` (see below).
 
 | Where     | Keyboard                               | Mouse                           |
 | --------- | -------------------------------------- | ------------------------------- |
@@ -153,6 +153,7 @@ status show only when the mouse rests on it (`crates/tui/src/view/mod.rs:504`).
 | Combat    | Left/Right or `1`-`9` select a card    | Hover selects, click plays      |
 |           | Enter, Space or Up play it             | Wheel changes the selection     |
 |           | `e` end turn                           | Click the End Turn button       |
+|           | `i` inspect, Tab/arrows step, Esc ends | Rest the pointer on a thing     |
 | Targeting | Left/Right pick enemy, Enter confirm   | Hover or click an enemy         |
 |           | Esc cancel                             | Right-click, or Cancel, cancels |
 | Confirm   | Enter or Space plays, Esc cancels      | Click the card or the bar again |
@@ -169,6 +170,13 @@ different keys. `c` (or the Log button, top right) opens the combat log, which i
 otherwise: everything said this fight (the last 1000 lines), newest at the bottom.
 Up/Down, PgUp/PgDn or the wheel scroll back, Home goes to the oldest line and End to the
 newest. Esc, `c` or a click closes it.
+
+`i` in a fight inspects without the mouse: it shows what the pointer would show, at once,
+for you, then each living enemy (name, HP, Block, intent in words, what each status means),
+your relics and your incense. Tab, Right, Down, `l` and `j` go to the next; BackTab, Left,
+Up, `h` and `k` to the previous; both wrap. While inspecting every key is taken, so no card
+is played; Esc or `i` leaves, and so does a click. `i` does nothing while aiming, confirming
+a card or choosing from an incense offer, or outside a fight.
 
 Both are grids of cards, like the library: arrows or the mouse move, the highlighted
 card is explained beside the grid, every card is shown (five Cuts are five cards), `u`
