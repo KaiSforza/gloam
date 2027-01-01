@@ -243,7 +243,7 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
   gear) lists them.
 - **Relics:** the top bar shows one icon per relic. Rest the mouse on one to read it.
 - **Version:** the game's version and the short hash of the commit it was built from
-  (`v0.6.1 1952aed`) sit in the top right corner of every screen, just under the top
+  (`v0.6.2 1952aed`) sit in the top right corner of every screen, just under the top
   bar buttons. Include it when you report a problem. A build made with `cargo` and no
   `GLOAM_REV` set shows `dev` in place of the hash; `gloam --version` prints the same.
 - **Characters** have no frame; only cards do. Above each is its intent as solid colored
