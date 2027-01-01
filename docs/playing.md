@@ -30,14 +30,13 @@ A tag `vX.Y.Z` (it must equal the version in `Cargo.toml`) makes the release wor
 | ----------------------------------------------- | ---------------------- |
 | `gloam-X.Y.Z-x86_64-unknown-linux-musl.tar.gz`  | Linux on x86_64        |
 | `gloam-X.Y.Z-aarch64-unknown-linux-musl.tar.gz` | Linux on aarch64       |
-| `gloam-X.Y.Z-aarch64-apple-darwin.tar.gz`       | macOS on Apple silicon |
 
 Unpack it and run `gloam`; it needs a Nerd Font in the terminal, like any build. Every push to
 `main` keeps the same archives as workflow artifacts too.
 
-- **Linux:** `nix build .#gloam-release` (`nix/release.nix`), linked statically with musl.
-- **macOS:** `nix build .#gloam-release` too. Its store dylibs (libiconv) are pointed at the
-  same Apple libraries in `/usr/lib`, and the binary is signed again, so it needs no Nix.
+- **Built:** `nix build .#gloam-release` (`nix/release.nix`), linked statically with musl.
+- **macOS:** not published for now. `nix build .#gloam-release` still builds it on a Mac (its
+  store dylibs pointed at the same Apple libraries in `/usr/lib`, then signed again).
 - **Checked:** `.github/scripts/package.nu` fails the job if a binary mentions `/nix/store`, is
   not static (Linux) or links outside the system (macOS), or does not run `gloam --version`.
 
