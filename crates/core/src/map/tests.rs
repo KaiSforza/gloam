@@ -344,3 +344,12 @@ fn lookup_by_position() {
     assert_eq!(m.at(n.floor, n.col), Some(id));
     assert_eq!(m.at(0, WIDTH + 1), None);
 }
+
+#[test]
+fn get_is_none_outside_the_map() {
+    let m = map(1);
+    assert!(m.get(0).is_some());
+    assert!(m.get(m.boss()).is_some());
+    assert!(m.get(m.boss() + 1).is_none());
+    assert!(m.get(usize::MAX).is_none());
+}

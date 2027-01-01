@@ -278,7 +278,7 @@ impl Anim {
                     );
                     st.t += self.s(100);
                 }
-                Event::Victory | Event::Defeat => {}
+                Event::Misfire { .. } | Event::Victory | Event::Defeat => {}
             }
         }
         self.sched_finish(st);

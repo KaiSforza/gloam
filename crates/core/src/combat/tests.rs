@@ -5326,3 +5326,39 @@ fn hitting_a_dead_enemy_does_not_kill_it_again() {
         "and its death triggers (Tally) do not run twice"
     );
 }
+
+#[test]
+#[cfg(debug_assertions)]
+#[should_panic(expected = "only an enemy move can do that")]
+fn a_misplaced_effect_panics_in_debug() {
+    let mut c = fight(&[LEECH]);
+    c.run_effect(
+        Combatant::Player,
+        Effect::ApplyAllies {
+            status: Status::Strength,
+            amount: 1,
+        },
+        &[],
+    );
+}
+
+#[test]
+fn a_misplaced_effect_is_seen_in_release() {
+    if cfg!(debug_assertions) {
+        return;
+    }
+    let mut c = fight(&[LEECH]);
+    c.take_events();
+    c.run_effect(
+        Combatant::Player,
+        Effect::ApplyAllies {
+            status: Status::Strength,
+            amount: 1,
+        },
+        &[],
+    );
+    assert!(matches!(
+        c.take_events().as_slice(),
+        [Event::Misfire { .. }]
+    ));
+}

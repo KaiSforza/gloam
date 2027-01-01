@@ -1839,3 +1839,12 @@ fn validate_asks_for_no_more_than_safe_indexing() {
     r.position = Some(99_999);
     assert!(r.validate().unwrap_err().contains("99999"));
 }
+
+#[test]
+fn a_position_outside_the_map_does_not_panic() {
+    let mut r = Run::new("K7QM-X2PA".parse().unwrap());
+    r.position = Some(usize::MAX);
+    assert!(r.available_nodes().is_empty());
+    r.log(HistoryEntry::new(HistoryKind::Room, "x"));
+    assert_eq!(r.history.last().map(|h| h.floor), Some(0));
+}

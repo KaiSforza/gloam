@@ -140,6 +140,11 @@ pub enum Event {
     RelicTriggered {
         relic: RelicId,
     },
+    /// An effect ran where it cannot (a bug in a card or move). Debug builds panic instead;
+    /// a release build says so here. Never stored: events are not part of a run log.
+    Misfire {
+        what: &'static str,
+    },
     Victory,
     Defeat,
 }

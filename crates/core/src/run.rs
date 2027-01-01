@@ -449,7 +449,8 @@ impl Run {
         entry.act = self.act;
         entry.floor = self
             .position
-            .map_or(0, |p| self.map.node(p).floor as u32 + 1);
+            .and_then(|p| self.map.get(p))
+            .map_or(0, |n| n.floor as u32 + 1);
         self.history.push(entry);
     }
 
@@ -485,7 +486,7 @@ impl Run {
         }
         match self.position {
             None => self.map.start_nodes(),
-            Some(p) => self.map.node(p).next.clone(),
+            Some(p) => self.map.get(p).map_or_else(Vec::new, |n| n.next.clone()),
         }
     }
 
@@ -544,7 +545,9 @@ impl Run {
         // Heading on forfeits anything left unclaimed, and the way back.
         self.rewards = None;
         self.left_room = None;
-        let kind = self.map.node(id).kind;
+        let Some(kind) = self.map.get(id).map(|n| n.kind) else {
+            return Err(RunError::NotAvailable);
+        };
         self.position = Some(id);
         self.visited.push(id);
         self.stats.rooms += 1;
@@ -1180,7 +1183,10 @@ impl Run {
         let mut rng = self
             .seed
             .stream_n(Stream::Encounters, keys::ROOM_FIGHT + self.fights);
-        let floor = self.position.map_or(usize::MAX, |p| self.map.node(p).floor);
+        let floor = self
+            .position
+            .and_then(|p| self.map.get(p))
+            .map_or(usize::MAX, |n| n.floor);
         let (ancient, easy) = (self.ancient, floor < EASY_FLOORS);
         let (kind, encounter) = match self.room {
             Some(Room::Fight) => {

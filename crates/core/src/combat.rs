@@ -1441,11 +1441,18 @@ impl Combat {
                 }
             }
             Effect::Custom(custom, arg) => (custom.run)(self, Combatant::Enemy(i), &[], arg),
-            other => debug_assert!(false, "an enemy move cannot do {other:?}"),
+            other => self.misfire("an enemy move cannot do that", &other),
         }
     }
 
     // ---- effects --------------------------------------------------------
+
+    /// An effect ran for someone who cannot do it. Debug builds panic; a release build
+    /// logs an [`Event::Misfire`] so it is not a silent no-op.
+    fn misfire(&mut self, what: &'static str, effect: &Effect) {
+        debug_assert!(false, "{what}: {effect:?}");
+        self.events.push(Event::Misfire { what });
+    }
 
     /// Run a card's effect (you act).
     fn resolve_effect(&mut self, effect: Effect, targets: &[usize]) {
@@ -1460,7 +1467,7 @@ impl Combat {
         match effect {
             Effect::Custom(custom, arg) => (custom.run)(self, source, targets, arg),
             Effect::ApplyAllies { .. } | Effect::AddToDiscard { .. } => {
-                debug_assert!(false, "only an enemy move can do {effect:?}")
+                self.misfire("only an enemy move can do that", &effect)
             }
             Effect::MushAttack {
                 amount,

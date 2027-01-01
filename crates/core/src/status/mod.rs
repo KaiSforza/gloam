@@ -347,9 +347,9 @@ impl Statuses {
         self.0.get(&status).copied().unwrap_or(0)
     }
 
-    /// Adds `delta` stacks and returns the new total.
+    /// Adds `delta` stacks and returns the new total. The total stops at the `i32` limits.
     pub fn add(&mut self, status: Status, delta: i32) -> i32 {
-        let total = self.get(status) + delta;
+        let total = self.get(status).saturating_add(delta);
         if total == 0 {
             self.0.remove(&status);
         } else {

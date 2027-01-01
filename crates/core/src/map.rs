@@ -253,6 +253,11 @@ impl Map {
         &self.nodes[id]
     }
 
+    /// The node, or `None` for an id outside the map (one read from a save or input).
+    pub fn get(&self, id: NodeId) -> Option<&Node> {
+        self.nodes.get(id)
+    }
+
     pub fn floor_nodes(&self, floor: usize) -> Vec<NodeId> {
         self.nodes
             .iter()

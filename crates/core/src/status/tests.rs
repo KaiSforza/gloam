@@ -115,3 +115,14 @@ fn every_variant_is_in_all_once() {
         "a variant is missing or doubled in ALL"
     );
 }
+
+#[test]
+fn stacks_saturate_instead_of_overflowing() {
+    let mut s = Statuses::default();
+    s.add(Status::Strength, i32::MAX);
+    assert_eq!(s.add(Status::Strength, 5), i32::MAX);
+    assert_eq!(s.get(Status::Strength), i32::MAX);
+    let mut s = Statuses::default();
+    s.add(Status::Strength, i32::MIN);
+    assert_eq!(s.add(Status::Strength, -5), i32::MIN);
+}

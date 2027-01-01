@@ -244,3 +244,38 @@ fn no_two_key_spans_overlap_within_a_stream() {
         }
     }
 }
+
+#[test]
+fn below_zero_returns_zero_without_drawing() {
+    if cfg!(debug_assertions) {
+        return; // a debug build panics; see below_zero_panics_in_debug
+    }
+    let mut a = Seed::from_bits(7).stream(Stream::Map);
+    let mut b = a.clone();
+    assert_eq!(a.below(0), 0);
+    assert_eq!(a.below(1000), b.below(1000));
+}
+
+#[test]
+#[cfg(debug_assertions)]
+#[should_panic(expected = "Rng::below(0)")]
+fn below_zero_panics_in_debug() {
+    Seed::from_bits(7).stream(Stream::Map).below(0);
+}
+
+#[test]
+#[cfg(debug_assertions)]
+#[should_panic(expected = "Rng::range")]
+fn reversed_range_panics_in_debug() {
+    Seed::from_bits(7).stream(Stream::Map).range(5, 1);
+}
+
+#[test]
+fn reversed_range_swaps_in_release() {
+    if cfg!(debug_assertions) {
+        return;
+    }
+    let mut a = Seed::from_bits(7).stream(Stream::Map);
+    let mut b = a.clone();
+    assert_eq!(a.range(5, 1), b.range(1, 5));
+}

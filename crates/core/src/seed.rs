@@ -202,18 +202,25 @@ pub mod keys {
 pub struct Rng(ChaCha8Rng);
 
 impl Rng {
-    /// Uniform in `0..n`. Panics if `n == 0`.
+    /// Uniform in `0..n`. `n == 0` panics in a debug build; a release build returns 0
+    /// without drawing, so no stream moves.
     ///
     /// What it returns for a seed is part of the game: `golden_values` in `seed/tests.rs`
     /// guards it (with `rand` pinned in `Cargo.toml`).
     pub fn below(&mut self, n: u32) -> u32 {
+        debug_assert!(n > 0, "Rng::below(0)");
+        if n == 0 {
+            return 0;
+        }
         self.0.gen_range(0..n)
     }
 
-    /// Uniform in `lo..=hi`.
+    /// Uniform in `lo..=hi`. `lo > hi` panics in a debug build; a release build swaps them.
     ///
     /// Guarded like [`Rng::below`], by `golden_values` in `seed/tests.rs`.
     pub fn range(&mut self, lo: i32, hi: i32) -> i32 {
+        debug_assert!(lo <= hi, "Rng::range({lo}, {hi})");
+        let (lo, hi) = if lo <= hi { (lo, hi) } else { (hi, lo) };
         self.0.gen_range(lo..=hi)
     }
 

@@ -353,6 +353,7 @@ pub fn describe(kinds: &[EnemyKind], event: &Event) -> Option<String> {
         },
         Event::IncenseDiscarded { id, .. } => format!("You discard {}.", id.name()),
         Event::Healed { amount } => format!("You heal {amount} HP."),
+        Event::Misfire { what } => format!("Something misfires: {what}."),
         Event::Victory => "Victory!".to_string(),
         Event::Defeat => "You are defeated.".to_string(),
         Event::CardDrawn { .. } | Event::EnergyChanged { .. } | Event::EnemyIntent { .. } => {
