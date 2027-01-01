@@ -35,9 +35,9 @@ A tag `vX.Y.Z` (it must equal the version in `Cargo.toml`) makes the release wor
 Unpack it and run `gloam`; it needs a Nerd Font in the terminal, like any build. Every push to
 `main` keeps the same archives as workflow artifacts too.
 
-- **Linux:** `nix build .#gloam-static` (`nix/release.nix`), linked statically with musl.
-- **macOS:** `cargo build --release -p gloam` in the dev shell. nixpkgs' Apple SDK resolves to
-  the system's libraries, so the binary links only `/usr/lib` and `/System`.
+- **Linux:** `nix build .#gloam-release` (`nix/release.nix`), linked statically with musl.
+- **macOS:** `nix build .#gloam-release` too. Its store dylibs (libiconv) are pointed at the
+  same Apple libraries in `/usr/lib`, and the binary is signed again, so it needs no Nix.
 - **Checked:** `.github/scripts/package.nu` fails the job if a binary mentions `/nix/store`, is
   not static (Linux) or links outside the system (macOS), or does not run `gloam --version`.
 
