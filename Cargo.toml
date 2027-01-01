@@ -24,7 +24,7 @@ rusqlite = { version = "0.32", features = ["bundled"] }
 [profile.dev]
 opt-level = 1
 
-# The browser build only (flake.nix builds gloam-web with `--profile web`): small, not fast
+# The browser build only (nix/web.nix builds gloam-web with `--profile web`): small, not fast
 # to compile. A panic aborts; crates/web installs a hook that reports it first.
 [profile.web]
 inherits = "release"

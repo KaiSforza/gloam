@@ -55,8 +55,8 @@ If you have read this file, start your first reply in a new session with
 
 ## Tools
 
-- The tools you have are in `flake.nix`: use `nix develop -c <command>`. The dev shell has
-  the Rust toolchain, `nu` and `python3`.
+- The tools you have are in the dev shell (`nix/shells.nix`): use `nix develop -c <command>`.
+  It has the Rust toolchain, `nu` and `python3`. `flake.nix` only lists the parts in `nix/`.
 - A missing command: try `comma <cmd>`. If that fails, find the package with
   `nix locate <cmd>` and ask the owner to install it. Use `flox` to add or remove packages.
 - Never use `uvx`, `pipx` or any other environment manager or runner besides `nix`, `flox`
@@ -175,7 +175,7 @@ Change these only as part of a task that names them:
 - The `play_text` output format: bots and goldens parse it.
 - `crates/art/data/**/*.toml` (hand-drawn art) and the private-use glyphs in
   `crates/tui/src/icons.rs`. The game requires a Nerd Font; do not add ASCII fallbacks.
-- The `ratzilla` git rev in `crates/web/Cargo.toml` (its hash in `flake.nix` moves with it)
+- The `ratzilla` git rev in `crates/web/Cargo.toml` (its hash in `nix/checks.nix` moves with it)
   and `flake.lock`.
 - The design drafts `docs/ancients/*.md`, `docs/biomes.md` and `docs/relic-counters.md`,
   and `docs/balance`, `docs/superpowers` and `docs/review`.
