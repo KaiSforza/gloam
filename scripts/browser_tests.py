@@ -2,7 +2,7 @@
 
     GLOAM_SITE=$(nix build .#gloam-web --print-out-paths) python3 -I scripts/browser_tests.py [TEST ...]
 
-With no TEST every test runs. Tests: smoke, dom, webgl, pwa, keys, persist (`--list` names
+With no TEST every test runs. Tests: smoke, dom, webgl, pwa, keys, persist, touch (`--list` names
 them). The site directory is served by a small threaded static server on 127.0.0.1, because
 the service worker and localStorage tests need an http origin. One line per test, `ok` or
 `FAIL`, and a non-zero exit if any failed; screenshots of failures go to $GLOAM_ARTIFACTS
@@ -133,6 +133,44 @@ def test_pwa(ctx):
     ctx.no_errors(ignore=BENIGN)
 
 
+def test_touch(ctx):
+    """On a phone: a tap clicks, a swipe scrolls (and clicks nothing)."""
+    # A phone held sideways, as the page asks for.
+    page = ctx.page(width=844, height=390, touch=True)
+    ctx.open(page, "?dom")
+    at = ctx.text_at(page, "Start run")
+    ctx.require("the menu shows Start run", at is not None)
+    before = ctx.text(page)
+    page.touchscreen.tap(*at)
+    ctx.require("a tap on Start run opens character select", ctx.changed(page, before))
+    ctx.wait_text(page, "Quick Play", present=False)
+    select = ctx.settled(page)
+    ctx.screenshot(page, "touch-select")
+
+    # The selected character is named twice: on its card and over the panel below.
+    def selected(text):
+        names = [n for n in ("The Haunter", "The Keeper", "The Witch") if text.count(n) >= 2]
+        return names[0] if len(names) == 1 else None
+
+    ctx.require("the Haunter is selected first", selected(select) == "The Haunter", str(selected(select)))
+
+    # A short drag up (one tick: crates/web/src/touch.rs, TICK_Y is 32 px) moves the
+    # selection by one, as a wheel notch does; a drag down moves it back.
+    mid = page.viewport_size["width"] / 2
+    ctx.swipe(page, (mid, 250), (mid, 200))
+    ctx.check("a swipe up changes what is shown", ctx.changed(page, select))
+    swiped = ctx.settled(page)
+    ctx.screenshot(page, "touch-swiped")
+    ctx.check("a swipe up selects the next character", selected(swiped) == "The Keeper", str(selected(swiped)))
+    ctx.check("the swipe clicked nothing (still character select)", "Begin" in swiped and "Quick Play" not in swiped)
+
+    ctx.swipe(page, (mid, 200), (mid, 250))
+    ctx.check("a swipe down changes it again", ctx.changed(page, swiped))
+    back = ctx.settled(page)
+    ctx.check("a swipe down selects the Haunter again", selected(back) == "The Haunter", str(selected(back)))
+    ctx.no_errors(ignore=BENIGN)
+
+
 TESTS = {
     "smoke": test_smoke,
     "dom": test_dom,
@@ -140,6 +178,7 @@ TESTS = {
     "pwa": test_pwa,
     "keys": test_keys,
     "persist": test_persist,
+    "touch": test_touch,
 }
 
 

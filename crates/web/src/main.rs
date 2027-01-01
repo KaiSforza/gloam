@@ -4,6 +4,7 @@
 //! see [`storage`].
 
 mod storage;
+mod touch;
 mod wheel;
 
 use gloam_core::seed::Seed;
@@ -199,6 +200,7 @@ where
     let dirty = Rc::new(Cell::new(true));
     redraw_hooks(&dirty);
     wheel::hook(&app, &saves, &size, &dirty);
+    touch::hook(&app, &saves, &size, &dirty);
     let mut terminal = Terminal::new(backend)?;
     terminal.on_key_event({
         let (app, saves, dirty) = (app.clone(), saves.clone(), dirty.clone());

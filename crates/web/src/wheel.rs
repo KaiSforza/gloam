@@ -29,7 +29,12 @@ impl Axis {
     /// Add `delta` pixels (positive is down or right); the ticks it makes (negative: the
     /// other way).
     pub fn add(&mut self, delta: f64) -> i32 {
-        if !delta.is_finite() {
+        self.add_by(delta, TICK_PX)
+    }
+
+    /// [`Axis::add`], with one tick every `tick` pixels (a swipe's ticks are smaller).
+    pub fn add_by(&mut self, delta: f64, tick: f64) -> i32 {
+        if !delta.is_finite() || !tick.is_finite() || tick <= 0.0 {
             return 0;
         }
         // Turning back does not first pay off what was left going the other way.
@@ -37,11 +42,11 @@ impl Axis {
             self.0 = 0.0;
         }
         self.0 += delta;
-        let whole = (self.0 / TICK_PX).trunc() as i32;
+        let whole = (self.0 / tick).trunc() as i32;
         let ticks = whole.clamp(-MAX_TICKS, MAX_TICKS);
         // What a clamped swipe has over is dropped, not stored up for later.
         self.0 = if ticks == whole {
-            self.0 - f64::from(ticks) * TICK_PX
+            self.0 - f64::from(ticks) * tick
         } else {
             0.0
         };
@@ -71,6 +76,61 @@ pub fn cell_at(
     let col = ((x - left) / width * f64::from(cols)).floor().max(0.0) as u16;
     let row = ((y - top) / height * f64::from(rows)).floor().max(0.0) as u16;
     (col.min(cols - 1), row.min(rows - 1))
+}
+
+/// Hand the game `ticks` (across, down; negative is left or up) of scrolling at `cell`, then
+/// save what it changed. The wheel and a swipe both end here.
+pub fn scroll(
+    app: &Rc<RefCell<App>>,
+    saves: &Rc<RefCell<Saves>>,
+    (column, row): (u16, u16),
+    modifiers: KeyModifiers,
+    (ticks_x, ticks_y): (i32, i32),
+) {
+    let Ok(mut app) = app.try_borrow_mut() else {
+        return;
+    };
+    let mut send = |kind: MouseEventKind, times: i32| {
+        for _ in 0..times {
+            app.handle_event(&Event::Mouse(MouseEvent {
+                kind,
+                column,
+                row,
+                modifiers,
+            }));
+        }
+    };
+    let down = ticks_y.signum() > 0;
+    send(
+        if down {
+            MouseEventKind::ScrollDown
+        } else {
+            MouseEventKind::ScrollUp
+        },
+        ticks_y.abs(),
+    );
+    let right = ticks_x.signum() > 0;
+    send(
+        if right {
+            MouseEventKind::ScrollRight
+        } else {
+            MouseEventKind::ScrollLeft
+        },
+        ticks_x.abs(),
+    );
+    if let Ok(mut saves) = saves.try_borrow_mut() {
+        saves.flush(&mut app);
+    }
+}
+
+/// The grid's box on the page: left, top, width, height.
+pub fn grid_box(window: &web_sys::Window) -> (f64, f64, f64, f64) {
+    window
+        .document()
+        .and_then(|d| d.get_element_by_id("term"))
+        .map(|t| t.get_bounding_client_rect())
+        .map(|r| (r.left(), r.top(), r.width(), r.height()))
+        .unwrap_or((0.0, 0.0, 1.0, 1.0))
 }
 
 /// Listen for the wheel on the page. `size` is the grid's columns and rows, kept up to date by
@@ -103,16 +163,9 @@ pub fn hook(
         let mode = e.delta_mode();
         let ticks_y = y.add(pixels(e.delta_y(), mode, page));
         let ticks_x = x.add(pixels(e.delta_x(), mode, page));
-        let rect = window
-            .document()
-            .and_then(|d| d.get_element_by_id("term"))
-            .map(|t| t.get_bounding_client_rect());
-        let (left, top, width, height) = rect
-            .map(|r| (r.left(), r.top(), r.width(), r.height()))
-            .unwrap_or((0.0, 0.0, 1.0, 1.0));
         let (column, row) = cell_at(
             (f64::from(e.client_x()), f64::from(e.client_y())),
-            (left, top, width, height),
+            grid_box(&window),
             size.get(),
         );
         let mut modifiers = KeyModifiers::NONE;
@@ -122,40 +175,7 @@ pub fn hook(
         if e.alt_key() {
             modifiers |= KeyModifiers::ALT;
         }
-        let Ok(mut app) = app.try_borrow_mut() else {
-            return;
-        };
-        let mut send = |kind: MouseEventKind, times: i32| {
-            for _ in 0..times {
-                app.handle_event(&Event::Mouse(MouseEvent {
-                    kind,
-                    column,
-                    row,
-                    modifiers,
-                }));
-            }
-        };
-        let down = ticks_y.signum() > 0;
-        send(
-            if down {
-                MouseEventKind::ScrollDown
-            } else {
-                MouseEventKind::ScrollUp
-            },
-            ticks_y.abs(),
-        );
-        let right = ticks_x.signum() > 0;
-        send(
-            if right {
-                MouseEventKind::ScrollRight
-            } else {
-                MouseEventKind::ScrollLeft
-            },
-            ticks_x.abs(),
-        );
-        if let Ok(mut saves) = saves.try_borrow_mut() {
-            saves.flush(&mut app);
-        }
+        scroll(&app, &saves, (column, row), modifiers, (ticks_x, ticks_y));
     });
     let options = web_sys::AddEventListenerOptions::new();
     options.set_passive(false);
@@ -202,6 +222,14 @@ mod tests {
         assert_eq!(a.add(-20.0), 0);
         assert_eq!(a.add(-80.0), -1);
         assert_eq!(a.add(f64::NAN), 0);
+    }
+
+    #[test]
+    fn a_smaller_tick_gives_more_ticks() {
+        let mut a = Axis::default();
+        assert_eq!(a.add_by(25.0, 10.0), 2);
+        assert_eq!(a.add_by(5.0, 10.0), 1, "the 5 kept from before counts");
+        assert_eq!(a.add_by(10.0, 0.0), 0, "no tick size, no ticks");
     }
 
     #[test]
