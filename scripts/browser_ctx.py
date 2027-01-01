@@ -113,6 +113,20 @@ class Ctx:
             arg=[needle, present],
         )
 
+    def settled(self, page, gap=300, tries=40):
+        """Wait until the game's text stops changing (a wipe or other animation is over).
+
+        Returns the settled text: two reads `gap` ms apart are equal.
+        """
+        last = self.text(page)
+        for _ in range(tries):
+            page.wait_for_timeout(gap)
+            now = self.text(page)
+            if now == last:
+                return now
+            last = now
+        raise Failure("the screen never settled")
+
     def press(self, page, key):
         """Press a key; True if what the game shows changed within a moment."""
         before = self.text(page)

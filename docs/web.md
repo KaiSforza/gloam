@@ -69,7 +69,8 @@ the game), Backspace, the arrows, PageUp/PageDown, Home/End, space, Enter, F1-F4
 and every printable key (`/` and `'` open quick find in Firefox). Escape is left alone, and
 so are F5, F11 and F12 (reload, fullscreen, devtools). A key held with Ctrl, Alt or Meta is
 the browser's (Ctrl+R, Ctrl+L, Ctrl+W, Ctrl+Shift+I, copy and paste); Shift alone is the
-game's.
+game's. The game itself ignores any key with Ctrl or Alt held (Ctrl-C alone is taken), in the
+terminal too, so Ctrl+E never ends a turn.
 
 The scroll wheel is the game's too: the page never scrolls, and Ctrl+wheel still zooms.
 Ratzilla has no wheel events, so `crates/web/src/wheel.rs` listens itself and gives the game

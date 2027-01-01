@@ -238,6 +238,9 @@ fn main() -> ExitCode {
     let mut store = store;
     if let Some(s) = &store {
         app.session.load(s);
+    } else {
+        // The warning on stderr is gone behind the screen: say it in the game too.
+        app.session.notice = Some(gloam_middle::text::unsaved_notice().to_string());
     }
     let mut kept = Kept::default();
     let result = run(&mut terminal, &mut app, &mut store, &mut kept);

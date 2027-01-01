@@ -55,7 +55,10 @@ impl Saves {
         let storage = open();
         match &storage {
             Some(s) => app.session.load(s),
-            None => web_sys::console::warn_1(&"no localStorage: nothing will be saved".into()),
+            None => {
+                web_sys::console::warn_1(&"no localStorage: nothing will be saved".into());
+                app.session.notice = Some(gloam_middle::text::unsaved_notice().to_string());
+            }
         }
         Saves {
             storage,
@@ -83,6 +86,8 @@ impl Saves {
     pub fn leave(&mut self, app: &mut App) {
         app.session.on_exit();
         self.kept.forget();
+        // What failed is tried once more, whatever the time (as the terminal's exit does).
+        self.kept.retry_now();
         self.flush(app);
     }
 }

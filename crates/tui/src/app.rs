@@ -1377,6 +1377,14 @@ impl App {
     // ---- input ----------------------------------------------------------
 
     pub fn handle_event(&mut self, event: &Event) {
+        // A key held with Ctrl or Alt is not the game's (Ctrl+E is not E): only Ctrl-C counts.
+        if let Event::Key(k) = event
+            && (k.modifiers.contains(KeyModifiers::CONTROL)
+                || k.modifiers.contains(KeyModifiers::ALT))
+            && !(k.modifiers.contains(KeyModifiers::CONTROL) && k.code == KeyCode::Char('c'))
+        {
+            return;
+        }
         // Behind the "Terminal too small" notice nothing may react, but Ctrl-C still quits
         // and the quit dialog (drawn over the notice) still works.
         if self.too_small && !self.confirm_quit {

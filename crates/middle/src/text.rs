@@ -97,6 +97,11 @@ pub fn panic_text(info: &str) -> String {
     format!("Gloam stopped: {info}")
 }
 
+/// The notice shown when saves cannot be opened at all: nothing will be kept.
+pub fn unsaved_notice() -> &'static str {
+    "Saves unavailable: this run will not be saved."
+}
+
 /// A floor of the map as the screens count it: from 1.
 pub fn shown_floor(floor: usize) -> usize {
     floor + 1

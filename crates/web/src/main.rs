@@ -146,6 +146,11 @@ fn webgl() -> Option<io::Result<WebGl2Backend>> {
 /// message (the console has it, but few look there).
 fn show_panics() {
     std::panic::set_hook(Box::new(|info| {
+        // Later events panic again on the borrowed `RefCell`: keep the first message.
+        thread_local!(static SHOWN: Cell<bool> = const { Cell::new(false) });
+        if SHOWN.replace(true) {
+            return;
+        }
         let message = gloam_middle::text::panic_text(&info.to_string());
         web_sys::console::error_1(&message.clone().into());
         let Some(document) = web_sys::window().and_then(|w| w.document()) else {

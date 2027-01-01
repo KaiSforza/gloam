@@ -50,6 +50,29 @@ pub(crate) fn keyboard_plays_a_whole_fight_turn() {
 }
 
 #[test]
+pub(crate) fn keys_held_with_ctrl_or_alt_are_not_the_games() {
+    for mods in [
+        KeyModifiers::CONTROL,
+        KeyModifiers::ALT,
+        KeyModifiers::CONTROL | KeyModifiers::ALT,
+    ] {
+        let mut app = App::new(seed());
+        into_fight(&mut app);
+        let turn = app.session.combat.as_ref().unwrap().combat.turn;
+        let hand = app.session.combat.as_ref().unwrap().combat.hand.len();
+        let energy = app.session.combat.as_ref().unwrap().combat.player.energy;
+        for code in [KeyCode::Char('e'), KeyCode::Enter, KeyCode::Char('1')] {
+            app.handle_event(&Event::Key(KeyEvent::new(code, mods)));
+        }
+        let ui = app.session.combat.as_ref().unwrap();
+        assert_eq!(ui.combat.turn, turn, "{mods:?} ended the turn");
+        assert_eq!(ui.combat.hand.len(), hand, "{mods:?} played a card");
+        assert_eq!(ui.combat.player.energy, energy);
+        assert_eq!(ui.selected, 0, "{mods:?} moved the cursor");
+    }
+}
+
+#[test]
 pub(crate) fn escape_cancels_targeting() {
     let mut app = App::new(seed());
     into_fight(&mut app);

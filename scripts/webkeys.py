@@ -127,8 +127,8 @@ def test_keys(ctx):
     ctx.wheel(page, 100)
     page.keyboard.press("Enter")
     ctx.wait_text(page, "Quick Play", present=False)
+    shown = ctx.settled(page)  # (the menu-to-library wipe is still on screen until then)
     ctx.screenshot(page, "library")
-    shown = ctx.text(page)
     # Shift+Tab goes back a tab in the library, Tab forward: both reach the game.
     ctx.check("Tab reaches the game (library)", ctx.press(page, "Tab"))
     tabbed = ctx.text(page)
