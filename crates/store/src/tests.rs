@@ -28,19 +28,33 @@ fn a_run_is_saved_with_all_its_parts() {
         q("SELECT COUNT(*) FROM score_lines") as usize,
         rec.score.lines.len()
     );
+    // The `history` table is kept for old databases but no longer written.
+    assert!(!rec.history.is_empty());
+    assert_eq!(q("SELECT COUNT(*) FROM history"), 0);
     assert_eq!(
-        q("SELECT COUNT(*) FROM history") as usize,
-        rec.history.len()
+        q(&format!("SELECT COUNT(*) FROM deck WHERE run_id = {id}")) as usize,
+        rec.deck.len()
     );
-    assert_eq!(
-        q(&format!("SELECT COUNT(*) FROM history WHERE run_id = {id}")),
-        1
-    );
-    let kind: String = store
+}
+
+#[test]
+fn two_stores_on_one_file_can_both_write() {
+    let dir = scratch("two");
+    let path = dir.join("two.db");
+    let mut a = Store::open(&path).unwrap();
+    let mut b = Store::open(&path).unwrap();
+    a.save(&a_run().record(60)).unwrap();
+    b.save(&a_run().record(70)).unwrap();
+    a.save(&a_run().record(80)).unwrap();
+    assert_eq!(a.count().unwrap(), 3);
+    assert_eq!(b.count().unwrap(), 3);
+    let mode: String = a
         .conn()
-        .query_row("SELECT kind FROM history", [], |r| r.get(0))
+        .pragma_query_value(None, "journal_mode", |r| r.get(0))
         .unwrap();
-    assert_eq!(kind, "room");
+    assert_eq!(mode, "wal");
+    drop((a, b));
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 #[test]

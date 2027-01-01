@@ -92,7 +92,7 @@ Look at it with any SQLite tool, for example `sqlite3 gloam.db`:
 | `run_log`              | finished run's log     | character, log JSON, its numbers                |
 | `deck`                 | card in the final deck | card id, name, upgraded                         |
 | `relics`               | relic held at the end  | name                                            |
-| `history`              | thing that happened    | act, floor, kind, name, n1-n4, note             |
+| `history`              | (old rows only)        | act, floor, kind, name, n1-n4, note             |
 | `saved_run_backup`     | (one row at most)      | the first saved run this version could not read |
 | `saved_run_backup_why` | (one row at most)      | why that run was set aside (`SELECT why ...`)   |
 
@@ -163,8 +163,19 @@ keeps `2:<character>:<base64>` under `gloam.log.<id>` (old JSON entries are stil
 `Storage::run_log(id)` loads one finished run's whole log, and
 `gloam_middle::history::log_lines` turns it into text, for a viewer to come.
 
+## Files beside the database
+
+The database runs in WAL mode (`journal_mode = WAL`, `synchronous = NORMAL`), with a busy
+timeout of 2 seconds, so a second copy of the game on the same file waits instead of
+failing. While it is open, `gloam.db-wal` and `gloam.db-shm` sit next to `gloam.db`; they
+are emptied and removed when the last copy closes. Keep or move all three together (the
+game does so when it puts an old file aside). A file from a newer Gloam is refused before
+the mode is changed.
+
 ## History
 
+The `history` table is no longer written: new runs leave it empty, and the run log holds the
+same story. The table stays so that old databases open, and their rows can still be queried.
 `history` is the room-by-room log, in order. What the numbers mean depends on `kind`:
 
 | kind            | name      | n1        | n2       | n3    | n4    | note        |

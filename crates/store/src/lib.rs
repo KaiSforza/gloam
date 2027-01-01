@@ -304,7 +304,10 @@ impl Store {
     /// transaction, so an interrupted upgrade leaves the old file as it was.
     /// A database from a newer build is refused and not written to.
     fn init(mut db: Connection) -> Result<Store, StoreError> {
-        // Not changeable inside a transaction.
+        // Not changeable inside a transaction, so before the migrations. A second copy
+        // waits up to 2 s for a lock instead of failing (set first: the journal mode
+        // change itself may need a lock).
+        db.busy_timeout(std::time::Duration::from_millis(2000))?;
         db.pragma_update(None, "foreign_keys", true)?;
         let read = |db: &Connection| -> rusqlite::Result<i32> {
             db.pragma_query_value(None, "user_version", |r| r.get(0))
@@ -317,6 +320,11 @@ impl Store {
         if seen > VERSION {
             return Err(newer(seen));
         }
+        // After the newer-file refusal, which must leave the file byte for byte as it was.
+        // WAL keeps `-wal` and `-shm` files beside the database; an in-memory database
+        // answers "memory" and stays as it is.
+        db.pragma_update_and_check(None, "journal_mode", "WAL", |_| Ok(()))?;
+        db.pragma_update(None, "synchronous", "NORMAL")?;
         if seen < VERSION {
             let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
             // Another copy may have upgraded the file since the first look.
@@ -401,25 +409,8 @@ impl Store {
             for (i, name) in run.relics.iter().enumerate() {
                 stmt.execute(params![id, i, name])?;
             }
-            let mut stmt = tx.prepare(
-                "INSERT INTO history (run_id, seq, act, floor, kind, name, n1, n2, n3, n4, note)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
-            )?;
-            for (i, e) in run.history.iter().enumerate() {
-                stmt.execute(params![
-                    id,
-                    i,
-                    e.act,
-                    e.floor,
-                    e.kind.as_str(),
-                    e.name,
-                    e.n1,
-                    e.n2,
-                    e.n3,
-                    e.n4,
-                    e.note
-                ])?;
-            }
+            // The `history` table is no longer written (nothing reads it; the run log holds
+            // the same story). It stays in the schema so old databases open.
         }
         if !run.log.is_empty() {
             let brief = LogBrief::of(&run.log, run.replayable);
@@ -573,7 +564,8 @@ impl Store {
     }
 
     /// Every finished run with its score breakdown, deck and relics, newest
-    /// first.
+    /// first. (`RunSummary` and the `Storage` trait carry the parts, so this still reads
+    /// them for every run; a lazy list needs a trait change in `middle`.)
     pub fn runs(&self) -> rusqlite::Result<Vec<RunSummary>> {
         let mut stmt = self.db.prepare(
             "SELECT id, finished_at, seed, won, score, secs, act, rooms, enemies,
