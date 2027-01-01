@@ -19,8 +19,8 @@ defaults:
     shell: nix develop -c nu {0}
 
 jobs:
-  # The game from the flake (`nix build .#gloam-release`, nix/release.nix), each on a runner of
-  # its own system: static musl on Linux, the system libraries only on macOS.
+  # The game from the flake (`nix build .#gloam-release`, nix/release.nix): static musl, each
+  # on a runner of its own architecture. (No macOS build for now.)
   build:
     strategy:
       fail-fast: false
@@ -30,8 +30,6 @@ jobs:
             triple: x86_64-unknown-linux-musl
           - runner: ubuntu-24.04-arm
             triple: aarch64-unknown-linux-musl
-          - runner: macos-latest
-            triple: aarch64-apple-darwin
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
