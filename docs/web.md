@@ -21,6 +21,12 @@ both. Nothing is read from the environment.
 `index.html` has the wasm and its glue inside it, so it also runs when opened straight from the
 disk (`file://`), where a browser will not load a module or fetch a file.
 
+## GitHub Pages
+
+`.github/workflows/pages.yml` builds `gloam-web` on every push to `main` and deploys it, as it
+is, to GitHub Pages (https://kaisforza.github.io/gloam/). Every path in the page is relative, so
+it works under `/gloam/`. Once, in the repository's settings: Pages, Source, GitHub Actions.
+
 ## Saves
 
 The run in progress (so the menu offers Continue) and the run history live in the browser's

@@ -21,6 +21,28 @@ leave it out for a random one. The seed is always shown in the top bar and print
 when you quit, so you can replay the same run. A seed is 8 characters (`K7QM-X2PA`);
 case and the dash don't matter.
 
+### Releases
+
+A tag `vX.Y.Z` (it must equal the version in `Cargo.toml`) makes the release workflow publish a
+[GitHub release][releases] with one archive per platform, and `SHA256SUMS`. None needs Nix:
+
+| Archive                                         | For                    |
+| ----------------------------------------------- | ---------------------- |
+| `gloam-X.Y.Z-x86_64-unknown-linux-musl.tar.gz`  | Linux on x86_64        |
+| `gloam-X.Y.Z-aarch64-unknown-linux-musl.tar.gz` | Linux on aarch64       |
+| `gloam-X.Y.Z-aarch64-apple-darwin.tar.gz`       | macOS on Apple silicon |
+
+Unpack it and run `gloam`; it needs a Nerd Font in the terminal, like any build. Every push to
+`main` keeps the same archives as workflow artifacts too.
+
+- **Linux:** `nix build .#gloam-static` (`nix/release.nix`), linked statically with musl.
+- **macOS:** `cargo build --release -p gloam` in the dev shell. nixpkgs' Apple SDK resolves to
+  the system's libraries, so the binary links only `/usr/lib` and `/System`.
+- **Checked:** `.github/scripts/package.nu` fails the job if a binary mentions `/nix/store`, is
+  not static (Linux) or links outside the system (macOS), or does not run `gloam --version`.
+
+[releases]: https://github.com/KaiSforza/gloam/releases
+
 ### Without colour
 
 Set `NO_COLOR` to any non-empty value (see [no-color.org][no-color]) and the terminal game

@@ -21,6 +21,7 @@
   #   browser-tests.nix  the browser tests, as a command and a check (Linux)
   #   checks.nix         tests, clippy, cargo deny and rustfmt
   #   shells.nix         the default, gui and web development shells
+  #   release.nix        the game as a static musl binary (Linux), for the release workflow
   outputs = inputs@{ flake-parts, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = [
@@ -36,6 +37,7 @@
         ./nix/browser-tests.nix
         ./nix/checks.nix
         ./nix/shells.nix
+        ./nix/release.nix
       ];
     };
 }
