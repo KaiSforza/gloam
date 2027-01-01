@@ -1,0 +1,214 @@
+{
+  "runs": [
+    {
+      "act": 1,
+      "bosses": 0,
+      "deck": [
+        [
+          "Cut",
+          false
+        ],
+        [
+          "Cut",
+          false
+        ],
+        [
+          "Cut",
+          false
+        ],
+        [
+          "Cut",
+          false
+        ],
+        [
+          "Cut",
+          false
+        ],
+        [
+          "Shroud",
+          false
+        ],
+        [
+          "Shroud",
+          false
+        ],
+        [
+          "Shroud",
+          false
+        ],
+        [
+          "Shroud",
+          false
+        ],
+        [
+          "Shroud",
+          false
+        ],
+        [
+          "Fade",
+          false
+        ],
+        [
+          "Sting",
+          false
+        ]
+      ],
+      "elites": 0,
+      "enemies": 0,
+      "finished_at": 1700000000,
+      "gold": 99,
+      "hp": 70,
+      "id": 1,
+      "lines": [
+        [
+          "Rooms climbed",
+          "2 x 10",
+          20
+        ],
+        [
+          "Enemies killed",
+          "0 x 3",
+          0
+        ],
+        [
+          "Elites killed",
+          "0 x 30",
+          0
+        ],
+        [
+          "Bosses killed",
+          "0 x 100",
+          0
+        ]
+      ],
+      "log": {
+        "bytes": 0,
+        "cards_played": 0,
+        "entries": 0,
+        "fights": 0,
+        "kept": false,
+        "replayable": false,
+        "top_cards": [],
+        "turns": 0
+      },
+      "max_hp": 70,
+      "mode": "Normal",
+      "relics": [
+        "Pale Wick"
+      ],
+      "rooms": 2,
+      "rules": "0.4.0",
+      "rules_rev": 2,
+      "score": 20,
+      "secs": 10,
+      "seed": "3JTR-5BWM",
+      "won": false
+    },
+    {
+      "act": 1,
+      "bosses": 0,
+      "deck": [
+        [
+          "Cut",
+          false
+        ],
+        [
+          "Cut",
+          false
+        ],
+        [
+          "Cut",
+          false
+        ],
+        [
+          "Cut",
+          false
+        ],
+        [
+          "Cut",
+          false
+        ],
+        [
+          "Shroud",
+          false
+        ],
+        [
+          "Shroud",
+          false
+        ],
+        [
+          "Shroud",
+          false
+        ],
+        [
+          "Shroud",
+          false
+        ],
+        [
+          "Shroud",
+          false
+        ],
+        [
+          "Fade",
+          false
+        ],
+        [
+          "Sting",
+          false
+        ]
+      ],
+      "elites": 0,
+      "enemies": 0,
+      "finished_at": 1700000900,
+      "gold": 99,
+      "hp": 70,
+      "id": 2,
+      "lines": [
+        [
+          "Rooms climbed",
+          "7 x 10",
+          70
+        ],
+        [
+          "Enemies killed",
+          "0 x 3",
+          0
+        ],
+        [
+          "Elites killed",
+          "0 x 30",
+          0
+        ],
+        [
+          "Bosses killed",
+          "0 x 100",
+          0
+        ]
+      ],
+      "log": {
+        "bytes": 0,
+        "cards_played": 0,
+        "entries": 0,
+        "fights": 0,
+        "kept": false,
+        "replayable": false,
+        "top_cards": [],
+        "turns": 0
+      },
+      "max_hp": 70,
+      "mode": "Normal",
+      "relics": [
+        "Pale Wick"
+      ],
+      "rooms": 7,
+      "rules": "0.4.0",
+      "rules_rev": 2,
+      "score": 70,
+      "secs": 20,
+      "seed": "9ZZZ-1111",
+      "won": false
+    }
+  ],
+  "version": 1,
+  "_note": "Frozen: a stored format. If the test that reads this fails, bump HISTORY_VERSION or add an alias; do not regenerate. (Written by a scratch test from seed K7QM-X2PA, one fight in.)"
+}

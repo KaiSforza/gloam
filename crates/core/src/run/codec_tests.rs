@@ -112,6 +112,37 @@ fn a_log_from_before_pin_still_reads_and_is_written_byte_for_byte() {
     assert_eq!(unpack(&pack(&want)).unwrap(), want);
 }
 
+/// A log that names a card, an encounter and an incense, as its codec wrote it when this
+/// fixture was made. If this fails, a name or a tag changed: bump `CODEC_VERSION` or add an
+/// alias; do not regenerate.
+fn named_log() -> Vec<LogEntry> {
+    vec![
+        LogEntry::Fight {
+            k: RoomKind::Elite,
+            e: Some(EncounterId::LeechPair),
+            a: vec![
+                Act::Play(0, CardId::Cut, None),
+                Act::Burn(1, IncenseId::Stone, None),
+                Act::EndTurn,
+            ],
+            t: 1,
+        },
+        LogEntry::RestUpgrade(2, CardId::Shroud),
+    ]
+}
+
+const NAMED_LOG_BYTES: [u8; 46] = [
+    1, 4, 9, 76, 101, 101, 99, 104, 80, 97, 105, 114, 3, 67, 117, 116, 5, 83, 116, 111, 110, 101,
+    6, 83, 104, 114, 111, 117, 100, 2, 27, 1, 1, 0, 1, 3, 0, 0, 1, 2, 1, 2, 7, 7, 2, 3,
+];
+
+#[test]
+fn a_log_that_names_things_is_its_frozen_bytes() {
+    let log = named_log();
+    assert_eq!(encode(&log), NAMED_LOG_BYTES, "{:?}", encode(&log));
+    assert_eq!(decode(&NAMED_LOG_BYTES).unwrap(), log);
+}
+
 #[test]
 fn the_acts_of_pin_are_their_own_bytes_and_unknown_ones_are_refused() {
     let log = vec![LogEntry::Fight {
