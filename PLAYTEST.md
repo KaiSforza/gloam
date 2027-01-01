@@ -60,9 +60,16 @@ The commands inside `send` are the harness's: see CORE.md and the harness doc. W
 write `GP do FILE 'cmd'`, you write `playtest send 'cmd'`; `GP show FILE` is
 `playtest show` and `GP result FILE` is `playtest result`. Never run two calls at once.
 
+- **One `playtest` command per shell call.** A call prints only its last pipeline, so in
+  `playtest rules; playtest new SEED` the rules are lost. To run two, `print` the first.
+- **`end anyway` is the normal way to end a turn.** `end` refuses while you can still play
+  a card, which, with junk cards in hand, is almost every turn.
+- **A stopped or paused batch is not an error.** `send` then reports
+  `gloam-play exited with 1` after the `!` line. Read the screen and resend the rest.
+
 ### Your first game, step by step
 
-1. `playtest rules`, then `playtest new SEED` with your first seed.
+1. `playtest rules` in one call, then `playtest new SEED` with your first seed in the next.
 2. Read the Ancient screen. Send the controller your `PLAN:` message with your one free
    question (CORE.md section 6), then pick.
 3. On the map: `map`, then `node N`. In a fight: read every intent, add up the damage
@@ -76,8 +83,10 @@ write `GP do FILE 'cmd'`, you write `playtest send 'cmd'`; `GP show FILE` is
 ### The mistakes runners make most
 
 - **A batched `choose N` after the screen changed.** Reward lines renumber when one is
-  taken; shop lines do not. Use the words (`choose gold`, `choose card`, `choose leave`,
-  `buy gray N`) or send one `choose` per call.
+  taken. Shop lines keep their numbers (a sold line stays), but the harness still pauses a
+  numbered `choose` after any change. Use the words (`choose gold`, `choose card`,
+  `choose leave`, `buy gray N`) or send one `choose` per call. On a card list, `Back` is
+  the way out; `choose leave` exists only on the reward list.
 - **Playing hand cards low to high in one batch.** The hand renumbers after every play.
   Play from the highest number down, or one card per call.
 - **Arriving at an act 2 elite or boss low on HP.** Most losses are in act 2, after

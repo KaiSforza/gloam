@@ -26,10 +26,10 @@ Witch-only relics, including her starter.
 - **Growth.** Like the Witch, Mush gains the same amount of current and max
   HP, so his missing HP stays the same. Seed Bed takes him from **5/5 to
   7/7** or from **1/5 to 3/7**. If he is absent, a growth card brings him
-  back with current and max HP equal to its growth amount: Seed Bed brings
-  him back at **2/2**. Growth does not trigger healing effects. The
-  starter relic grows Mush by **1 at the start of each turn after turn
-  one**, so a dead Mush is back at **1/1**.
+  back with current and max HP equal to its growth amount, but never below
+  **3/3** after turn one: Seed Bed brings him back at **3/3**. Growth does
+  not trigger healing effects. The starter relic grows Mush by **1 at the
+  start of each turn after turn one**, so a dead Mush is back at **3/3**.
 - **Tending.** Healing cannot exceed max HP.
 - **Coming back.** At 0 HP Mush is gone until something grows him again.
   Growth cards use their stated amount: Root Stitch and Last Spore
@@ -201,7 +201,7 @@ and sacrifice cards that already have it.
 | ------------- | -------- | ----------------------------------------------- |
 | Tin Terrarium | Starter  | Combat start: Grow Mush 5. At the start of each |
 |               |          | later turn, Grow Mush 1, so a dead Mush returns |
-|               |          | at 1/1.                                         |
+|               |          | at 3/3 (the least a replant can be).            |
 | Dew Vial      | Common   | Whenever the mushroom appears, gain 3 Block.    |
 | Cork Waterer  | Common   | At turn start, heal the mushroom for 3 if it    |
 |               |          | lost HP to an attack on the last enemy turn.    |
@@ -269,7 +269,7 @@ the field.
 ### Mushroom growth
 
 Draft stage thresholds use **max HP**, so a wounded mushroom keeps its
-silhouette. Dim the cap when it is hurt. Seed Bed's 2/2 regrowth starts at
+silhouette. Dim the cap when it is hurt. Seed Bed's 3/3 regrowth starts at
 Button. Keep the roots on the same
 ground line. The growth animation can unfold the cap in place; reserve
 the forward snap for card-directed attacks.
