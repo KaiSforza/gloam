@@ -51,10 +51,9 @@ macro_rules! replay_game {
     };
 }
 
-// Two real gaps, found by this test: these games end inside a fight, and the replay of the
-// log counts one fight fewer (`fights`: played 4, replayed 3). Un-ignore once it agrees.
+// The haunter and breath games end inside a fight, which the log does not hold until it ends;
+// `Run::replay` starts that fight again so `fights` agrees.
 replay_game!(
-    #[ignore = "replay loses the open fight's count"]
     haunter_log_replays,
     "haunter",
     "haunter",
@@ -70,7 +69,6 @@ replay_game!(
 );
 replay_game!(witch_log_replays, "witch", "witch", "normal", "4NP5-QR6S");
 replay_game!(
-    #[ignore = "replay loses the open fight's count"]
     breath_log_replays,
     "breath",
     "keeper",

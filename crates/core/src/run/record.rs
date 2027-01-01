@@ -370,7 +370,14 @@ impl Run {
     ) -> Result<Run, ReplayError> {
         let mut replayer = Replayer::new(seed, character, mode, log);
         while replayer.step()?.is_some() {}
-        Ok(replayer.run)
+        let mut run = replayer.run;
+        // A fight is logged only when it ends, so a log that stops at a fight's node leaves the
+        // fight unlogged. The played run had already started it (counting it in `fights`), so
+        // start it here too and drop the combat: the run then matches the one that was played.
+        if matches!(log.last(), Some(LogEntry::Node(_))) {
+            let _ = run.start_room_combat();
+        }
+        Ok(run)
     }
 
     /// Quick Play: take the pool cards at `picks` and close the pool.
