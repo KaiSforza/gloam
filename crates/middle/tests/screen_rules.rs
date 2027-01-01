@@ -301,6 +301,44 @@ fn after_input_scores_a_death_and_queues_the_save() {
     assert!(matches!(s.take_effects().as_slice(), [Effect::SaveRun(_)]));
 }
 
+#[test]
+fn after_input_with_nothing_changed_queues_one_save() {
+    let mut s = on_the_map();
+    let mut saves = 0;
+    for _ in 0..100 {
+        s.after_input();
+        saves += s
+            .take_effects()
+            .iter()
+            .filter(|e| matches!(e, Effect::SaveRun(_)))
+            .count();
+    }
+    assert_eq!(saves, 1);
+}
+
+#[test]
+fn a_command_that_changes_the_run_queues_a_save_and_a_look_does_not() {
+    let mut s = on_the_map();
+    s.after_input();
+    s.take_effects();
+    // Only view state moves: no save.
+    s.apply(Command::Tip(None));
+    s.apply(Command::Look(Some(0)));
+    s.apply(Command::ScrollLog(1));
+    s.apply(Command::WheelGrid(1));
+    s.after_input();
+    assert!(s.take_effects().is_empty());
+    // The run moves: a save.
+    let node = s.available_nodes()[0];
+    s.apply(Command::EnterNode(node));
+    s.after_input();
+    assert!(
+        s.take_effects()
+            .iter()
+            .any(|e| matches!(e, Effect::SaveRun(_)))
+    );
+}
+
 // ---- the new-run dialog ----
 
 #[test]

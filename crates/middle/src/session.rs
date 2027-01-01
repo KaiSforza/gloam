@@ -209,6 +209,11 @@ pub struct Session {
     pub run_started: bool,
     /// A fight or a pick began (see [`Session::take_top`]).
     top: bool,
+    /// Counts what may have changed the run or the screen (not view state): a command that
+    /// gave events, moved the screen or is not a look, a run begun, left or loaded.
+    changes: u64,
+    /// What `changes` was when [`Session::after_input`] last queued the saved run.
+    queued_at: Option<u64>,
 }
 
 impl Session {
@@ -245,7 +250,14 @@ impl Session {
             history_wanted: false,
             run_started: false,
             top: false,
+            changes: 0,
+            queued_at: None,
         }
+    }
+
+    /// Note that what is saved may have changed.
+    pub(super) fn touch(&mut self) {
+        self.changes = self.changes.wrapping_add(1);
     }
 
     pub fn screen(&self) -> Screen {
@@ -345,6 +357,7 @@ impl Session {
     /// Play `run`, which has been going for `run_ms` already. Any saved run
     /// is replaced by it.
     fn begin(&mut self, run: Run, run_ms: u64) {
+        self.touch();
         self.resume = None;
         self.checkpoint = None;
         self.run_ms = run_ms;
@@ -367,6 +380,7 @@ impl Session {
     /// again; one that is over (won or lost) has nothing to resume, so its save goes. The
     /// seed stays in the seed field, so Start replays it; press `r` there for a new one.
     pub fn back_to_menu(&mut self) {
+        self.touch();
         self.menu.seed = self.run.seed;
         self.menu.editing = None;
         if self.mode == Mode::Run && !matches!(self.screen(), Screen::GameOver | Screen::Victory) {
@@ -428,6 +442,7 @@ impl Session {
     pub fn apply(&mut self, cmd: Command) -> Vec<GameEvent> {
         let fight = matches!(cmd, Command::Combat(_));
         let picking = self.picking;
+        let screen = self.screen();
         let mut events = self.do_command(cmd);
         // Whatever the command upgraded outside a fight, once, after its own event.
         let upgraded = self.run.take_upgraded();
@@ -450,6 +465,9 @@ impl Session {
         // A fight (or a pick) that is now due starts without the caller asking.
         if self.sync() {
             self.top = true;
+        }
+        if !events.is_empty() || self.screen() != screen || !view_only(&cmd) {
+            self.touch();
         }
         // A new pick starts at the top of its grid.
         if self.picking != picking {
@@ -485,6 +503,7 @@ impl Session {
 
     /// Hand the finished fight back to the run.
     pub fn finish_fight(&mut self) {
+        self.touch();
         if let Some(ui) = self.combat.take() {
             if ui.is_over() {
                 self.debt_paid = self.run.finish_combat(&ui.combat, ui.kind);
@@ -493,6 +512,103 @@ impl Session {
                 self.combat = Some(ui);
             }
         }
+    }
+}
+
+/// A command that only moves what is shown or looked at (a tooltip, a scroll, a hover, a
+/// viewer, the history or library screens). It never touches the run, so it does not ask for
+/// a save unless it gives events or moves the screen. No wildcard arm: a new command must say.
+fn view_only(cmd: &Command) -> bool {
+    use Command as C;
+    match cmd {
+        C::Look(_)
+        | C::Tip(_)
+        | C::OpenIncense(_)
+        | C::CloseIncense
+        | C::PeekRoom(_)
+        | C::OpenViewer(_)
+        | C::OpenPile(_)
+        | C::CloseViewer
+        | C::ViewerTab(_)
+        | C::ViewerSort(_)
+        | C::ViewerUpgrades
+        | C::ScrollLog(_)
+        | C::WheelGrid(_)
+        | C::HistoryChip(_)
+        | C::HistoryRow(_)
+        | C::HistoryMove(_)
+        | C::HistoryClear
+        | C::SearchChar(_)
+        | C::SearchBackspace
+        | C::SearchDone
+        | C::SearchCancel
+        | C::LibraryTab(_)
+        | C::LibraryMove(_)
+        | C::LibrarySelect(_)
+        | C::LibraryScroll(_)
+        | C::LibraryFilter(_)
+        | C::LibraryClearFilters
+        | C::LibraryUpgraded
+        | C::LibraryFocus(_)
+        | C::LibraryFilterMove(_)
+        | C::LibraryFilterLook(_) => true,
+        C::Boon(_)
+        | C::Gold
+        | C::RewardCards
+        | C::CloseCards
+        | C::RewardGoldInstead
+        | C::RewardCard(_)
+        | C::RewardIncense
+        | C::RewardRelic
+        | C::Proceed
+        | C::ReviewRewards
+        | C::CloseSpoils
+        | C::RestHeal
+        | C::BuyCard(_)
+        | C::BuyRelic(_)
+        | C::BuyIncense(_)
+        | C::BuyGray(_)
+        | C::Leave
+        | C::Register
+        | C::EventOption(_)
+        | C::RestUpgrade
+        | C::ShopRemoval
+        | C::Pick(_)
+        | C::BackFromPick
+        | C::PoolToggle(_)
+        | C::PoolConfirm
+        | C::TakeOffer(_)
+        | C::EnterNode(_)
+        | C::ReturnToRoom
+        | C::GoBack
+        | C::NextAct
+        | C::Quit
+        | C::QuitGame
+        | C::StartRun
+        | C::QuickPlay
+        | C::Continue
+        | C::BackToMenu
+        | C::FinishRun
+        | C::OpenSettings
+        | C::CloseSettings
+        | C::StepSetting(_)
+        | C::PickCharacter(_)
+        | C::RandomSeed
+        | C::EditSeed
+        | C::SeedChar(_)
+        | C::SeedBackspace
+        | C::CancelSeedEdit
+        | C::CommitSeed
+        | C::Begin
+        | C::CloseScreen
+        | C::AnswerNewRun(_)
+        | C::OpenLibrary
+        | C::OpenHistory
+        | C::IncenseRow(..)
+        | C::Combat(_)
+        | C::LeaveFight
+        | C::DropIncense(_)
+        | C::BurnIncense(_) => false,
     }
 }
 

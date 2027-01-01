@@ -64,7 +64,10 @@ impl Session {
     /// the run in progress.
     pub fn after_input(&mut self) {
         self.record_if_ended();
-        self.queue_save();
+        // Nothing that is saved changed since the last time: nothing to snapshot.
+        if self.queued_at != Some(self.changes) {
+            self.queue_save();
+        }
     }
 
     /// Close a screen of its own (the library, the history, the start-run dialog) and show

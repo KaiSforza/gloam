@@ -25,6 +25,7 @@ impl Session {
             return;
         }
         self.recorded = true;
+        self.touch();
         let record = self.run.record(self.run_ms / 1000);
         self.add_score(record.entry.clone());
         self.unsaved.push(record);
@@ -55,6 +56,7 @@ impl Session {
     /// Note that the saved run should follow the one being played, or go
     /// when it is over.
     pub fn queue_save(&mut self) {
+        self.queued_at = Some(self.changes);
         if self.mode != Mode::Run {
             return;
         }
@@ -73,6 +75,7 @@ impl Session {
 
     /// The run was abandoned (or is over): its save goes, if there is one.
     pub(super) fn forget_saved_run(&mut self) {
+        self.touch();
         if std::mem::take(&mut self.saved_on_disk) {
             self.pending_save = Some(SaveOp::Clear);
         }
@@ -142,6 +145,7 @@ impl Session {
         for entry in storage.best(BEST_RUNS).unwrap_or_default() {
             self.add_score(entry);
         }
+        self.touch();
         self.resume = storage.load_run().ok().flatten();
         self.saved_on_disk = self.resume.is_some();
         // A run of another save version is left behind (and copied aside before it is
