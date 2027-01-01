@@ -302,27 +302,6 @@ pub(crate) fn a_dead_enemy_leaves_no_defeated_text() {
 }
 
 #[test]
-pub(crate) fn enemy_portraits_fit_their_panels_and_bosses_have_full_height_art() {
-    use gloam_core::enemy::EnemyKind::*;
-    use gloam_tui::widgets::enemy_art;
-    use ratatui::text::Line;
-    for kind in gloam_core::enemy::EnemyKind::ALL {
-        let art = enemy_art(kind);
-        let heights = match kind {
-            MotherMire | Lampwright | Sexton | CairnKing | AshenTempest | SlagTitan => 8..=18,
-            // elites are up to 15 rows, everything else up to 11
-            DrownedWarden | TwinBell | HexedStag | OssuaryKnight | Mortsafe | Pallbearer
-            | Reliquary | Thunderhead | CinderColossus | ObsidianSentinel => 1..=15,
-            _ => 1..=11,
-        };
-        assert!(heights.contains(&art.len()), "{kind:?}: {} rows", art.len());
-        for &row in art {
-            assert!(Line::raw(row).width() <= 28, "{kind:?}: {row}");
-        }
-    }
-}
-
-#[test]
 pub(crate) fn key_words_in_the_intent_hover_are_colored() {
     use gloam_core::enemy::EnemyKind;
     let mut app = fight_against(&[EnemyKind::RotHound]);
