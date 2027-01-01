@@ -233,6 +233,8 @@ fn main() -> ExitCode {
 
     let mut app = App::main_menu(args.seed.unwrap_or_else(Seed::random));
     app.set_anim_speed(args.speed);
+    // Read once: any non-empty NO_COLOR turns the colours off (no-color.org).
+    app.no_color = gloam_tui::theme::no_color_requested(std::env::var_os("NO_COLOR").as_deref());
     let mut store = store;
     if let Some(s) = &store {
         app.session.load(s);

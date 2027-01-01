@@ -21,6 +21,17 @@ leave it out for a random one. The seed is always shown in the top bar and print
 when you quit, so you can replay the same run. A seed is 8 characters (`K7QM-X2PA`);
 case and the dash don't matter.
 
+### Without colour
+
+Set `NO_COLOR` to any non-empty value (see [no-color.org][no-color]) and the terminal game
+uses no colours at all: every colour is the terminal's default. Bold, dim, italic and
+reversed text carry the meaning instead: the selection and the cost badges are reversed,
+grayed-out things are dim, higher numbers are bold and lower ones italic, and the rarity
+letter tells common from uncommon and rare. It is read once, at start. The browser version
+ignores it. The game still needs a font with its icon glyphs.
+
+[no-color]: https://no-color.org
+
 ## Main menu
 
 | Entry        | What it does                                                         |
@@ -257,7 +268,11 @@ the same dialog with only Menu and No.
   would remove flashes.
 - **Numbers change with statuses.** Damage and Block on a card use your Strength, Weak,
   Dexterity and Frail, and the enemy's Vulnerable while you aim. A number higher than
-  the printed one is green; a lower one is red.
+  the printed one is green and bold; a lower one is red and italic. The text itself does not
+  change, so the difference reads without colour too.
+- **Rarity** is a diamond and a letter on the bottom edge of a card: `◆ C` common, `◆ U`
+  uncommon, `◆ R` rare (colours: grey, blue, gold). Starter, special, status and curse cards
+  have none.
 - **Debt** is gold you owe, shown as a gold coin with the amount. It does nothing while
   the fight lasts. When you win, it is paid first from the gold the fight gives, then from
   your purse (never below 0 gold); what is left is forgiven. It never costs HP, is not

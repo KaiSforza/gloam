@@ -129,8 +129,8 @@ fn draw_tile(f: &mut Frame, rect: Rect, card: CardRef, on: bool, cursor: bool, o
     if on {
         bottom_left.push(Span::styled(" ✔ taken ", bold(theme::GOOD)));
     }
-    if let Some(gem) = theme::rarity_color(card.id.rarity()) {
-        bottom_left.push(Span::styled(" ◆ ", fg(gem)));
+    if let Some(gem) = crate::widgets::rarity_gem(card.id) {
+        bottom_left.push(gem);
     }
     let block = Block::bordered()
         .border_type(if on {

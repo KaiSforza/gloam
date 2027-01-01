@@ -279,6 +279,89 @@ fn art_fits() {
 }
 
 #[test]
+fn the_rarity_gem_carries_a_letter_and_only_common_uncommon_and_rare_have_one() {
+    use gloam_core::card::CardRarity;
+    let mut seen = Vec::new();
+    for id in CardId::ALL {
+        let text = rarity_gem(id).map(|s| s.content.to_string());
+        let want = match id.rarity() {
+            CardRarity::Common => Some(" ◆ C "),
+            CardRarity::Uncommon => Some(" ◆ U "),
+            CardRarity::Rare => Some(" ◆ R "),
+            _ => None,
+        };
+        assert_eq!(text.as_deref(), want, "{id:?}");
+        seen.push(text);
+    }
+    for letter in ["C", "U", "R"] {
+        assert!(
+            seen.iter().flatten().any(|t| t.contains(letter)),
+            "{letter}"
+        );
+    }
+    assert!(seen.iter().any(Option::is_none));
+}
+
+#[test]
+fn the_rarity_gem_fits_beside_the_kind_label_on_a_card() {
+    use ratatui::{Terminal, backend::TestBackend};
+    let mut terminal = Terminal::new(TestBackend::new(CARD_W, CARD_H)).unwrap();
+    for id in CardId::ALL {
+        if rarity_gem(id).is_none() {
+            continue;
+        }
+        let card = CardRef {
+            id,
+            upgraded: false,
+            innate: false,
+        };
+        terminal
+            .draw(|f| {
+                draw_card(
+                    f,
+                    f.area(),
+                    card,
+                    CardLook {
+                        selected: false,
+                        playable: true,
+                    },
+                    &plain_segments(card),
+                );
+            })
+            .unwrap();
+        let buffer = terminal.backend().buffer();
+        let bottom: String = (0..CARD_W)
+            .map(|x| buffer[(x, CARD_H - 1)].symbol())
+            .collect();
+        let kind = kind_label(card.def().kind);
+        assert!(
+            bottom.contains(" ◆ ") && bottom.contains(&format!(" {kind} ")),
+            "{id:?}: {bottom}"
+        );
+    }
+}
+
+#[test]
+fn modified_numbers_are_bold_when_up_italic_when_down_and_the_text_is_the_same() {
+    let base = Style::new();
+    let segs = [
+        Segment::Number { shown: 9, base: 6 },
+        Segment::Number { shown: 4, base: 6 },
+        Segment::Number { shown: 6, base: 6 },
+    ];
+    let spans = segment_spans(&segs, base, true);
+    let text: Vec<&str> = spans.iter().map(|s| s.content.as_ref()).collect();
+    assert_eq!(text, ["9", "4", "6"]);
+    assert_eq!(spans[0].style.fg, Some(theme::GOOD));
+    assert!(spans[0].style.add_modifier.contains(Modifier::BOLD));
+    assert!(!spans[0].style.add_modifier.contains(Modifier::ITALIC));
+    assert_eq!(spans[1].style.fg, Some(theme::BAD));
+    assert!(spans[1].style.add_modifier.contains(Modifier::ITALIC));
+    assert!(!spans[1].style.add_modifier.contains(Modifier::BOLD));
+    assert_eq!(spans[2].style, base);
+}
+
+#[test]
 fn card_names_fit_the_title() {
     for id in CardId::ALL {
         let def = id.def();

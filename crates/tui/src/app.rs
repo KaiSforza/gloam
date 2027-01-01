@@ -281,6 +281,8 @@ pub struct App {
     pub options: Option<usize>,
     /// Set by the last draw: the terminal is smaller than the game needs, so input is ignored.
     pub(crate) too_small: bool,
+    /// Draw with no colours (`NO_COLOR`): set once at startup by the terminal front end.
+    pub no_color: bool,
 }
 
 impl App {
@@ -318,6 +320,7 @@ impl App {
             tip_delay: TipDelay::default(),
             options: None,
             too_small: false,
+            no_color: false,
         }
     }
 

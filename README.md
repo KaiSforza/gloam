@@ -32,6 +32,9 @@ nix develop --command cargo run -p gloam    # or, from a dev shell
 | `--db PATH`          | Where runs and the save are kept (`gloam.db`)       |
 | `-h`, `--help`       | Prints the options and exits                        |
 
+Setting `NO_COLOR` (any non-empty value) turns the colours off; bold, dim, italic and
+reversed text carry the meaning instead. See [Playing Gloam][playing].
+
 To run every test, including the harness tests that drive the terminal game, use
 `nix develop -c cargo t` (an alias in `.cargo/config.toml`).
 

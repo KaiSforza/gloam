@@ -412,10 +412,10 @@ pub struct CardLook {
     pub playable: bool,
 }
 
-/// Rules text with adjusted numbers colored: green when the real value is
-/// higher than the printed one, red when lower, and game words (Weak,
-/// Exhaust, ...) highlighted. With `colorize` off (an unplayable card)
-/// everything uses `base`.
+/// Rules text with adjusted numbers colored: green and bold when the real value is
+/// higher than the printed one, red and italic when lower (so it reads without colour),
+/// and game words (Weak, Exhaust, ...) highlighted. With `colorize` off (an unplayable
+/// card) everything uses `base`.
 pub fn segment_spans(segs: &[Segment], base: Style, colorize: bool) -> Vec<Span<'static>> {
     segs.iter()
         .map(|s| match s {
@@ -433,12 +433,19 @@ pub fn segment_spans(segs: &[Segment], base: Style, colorize: bool) -> Vec<Span<
                 } else if shown > printed {
                     bold(theme::GOOD)
                 } else {
-                    bold(theme::BAD)
+                    fg(theme::BAD).add_modifier(Modifier::ITALIC)
                 };
                 Span::styled(shown.to_string(), style)
             }
         })
         .collect()
+}
+
+/// The rarity mark on a card's bottom border: ` ◆ R `. Starter and special cards have none.
+pub fn rarity_gem(id: CardId) -> Option<Span<'static>> {
+    let color = theme::rarity_color(id.rarity())?;
+    let letter = theme::rarity_letter(id.rarity())?;
+    Some(Span::styled(format!(" ◆ {letter} "), fg(color)))
 }
 
 /// The rules text of a card with no statuses in play.
@@ -528,8 +535,8 @@ pub fn render_card_with_later(
     };
     let kind = kind_label(def.kind);
     let mut bottom_left = Vec::new();
-    if let Some(gem) = theme::rarity_color(id.rarity()) {
-        bottom_left.push(Span::styled(" ◆ ", fg(gem)));
+    if let Some(gem) = rarity_gem(id) {
+        bottom_left.push(gem);
     }
     let mut block = Block::bordered()
         .border_type(BorderType::Rounded)

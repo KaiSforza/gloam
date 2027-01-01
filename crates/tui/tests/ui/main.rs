@@ -12,6 +12,7 @@ mod keyboard;
 mod library_anim;
 mod menu_library;
 mod mouse;
+mod no_color;
 mod piles;
 mod pin;
 mod previews;

@@ -58,6 +58,9 @@ pub fn draw(app: &mut App, f: &mut Frame) {
     if area.width >= MIN_WIDTH && area.height >= MIN_HEIGHT && !app.confirm_quit {
         upgrade::draw(f, area, app);
     }
+    if app.no_color {
+        theme::strip_colors(f.buffer_mut());
+    }
 }
 
 /// The version and commit, small and dim, in the top right just under the top bar

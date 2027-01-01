@@ -138,6 +138,40 @@ pub fn rarity_color(rarity: gloam_core::card::CardRarity) -> Option<Color> {
     }
 }
 
+/// The letter beside a card's rarity gem (C, U, R), so rarity reads without colour.
+pub fn rarity_letter(rarity: gloam_core::card::CardRarity) -> Option<char> {
+    use gloam_core::card::CardRarity::*;
+    match rarity {
+        Common => Some('C'),
+        Uncommon => Some('U'),
+        Rare => Some('R'),
+        Starter | Special | Status | Curse => None,
+    }
+}
+
+/// Whether the environment value of `NO_COLOR` asks for no colour: any non-empty value
+/// (<https://no-color.org>).
+pub fn no_color_requested(value: Option<&std::ffi::OsStr>) -> bool {
+    value.is_some_and(|v| !v.is_empty())
+}
+
+/// Turn a finished frame into one with no colours (`NO_COLOR`). Every fg and bg becomes the
+/// terminal default. What colour said is kept by modifiers: a filled highlight (black text
+/// on a coloured background: the selection, cost badges) is reversed, and dim text is dim.
+pub fn strip_colors(buf: &mut ratatui::buffer::Buffer) {
+    let dim_fg = [DIM, CURSE_GRAY];
+    for cell in &mut buf.content {
+        let filled = cell.bg != Color::Reset && cell.fg == Color::Black;
+        if filled {
+            cell.modifier.insert(Modifier::REVERSED);
+        } else if dim_fg.contains(&cell.fg) {
+            cell.modifier.insert(Modifier::DIM);
+        }
+        cell.fg = Color::Reset;
+        cell.bg = Color::Reset;
+    }
+}
+
 pub fn relic_rarity_color(rarity: gloam_core::relic::Rarity) -> Color {
     use gloam_core::relic::Rarity::*;
     match rarity {
