@@ -53,7 +53,8 @@ own module. `spec()` is checked by the compiler; `ALL` is not, so a test must co
 ## Goldens
 
 The golden transcripts are `crates/harness/tests/golden/*.txt`; the effects log is
-`crates/tui/tests/effects.txt`. Regenerate only with `nu scripts/golden.nu`, and read the
+`crates/tui/tests/effects.txt`. Regenerate the transcripts only with `nu scripts/golden.nu`
+and the effects log only with `GLOAM_RECORD=1 cargo test -p gloam --test effects`. Read the
 diff: do not accept it blindly. If a change should not move a golden and one moves, the
 change is wrong. Say in the change description what moved and why.
 

@@ -2,9 +2,12 @@
 //!
 //! The files are in `fixtures/`. They were written once, by a scratch test (seed `K7QM-X2PA`,
 //! a run one fight in; a history of two lost runs), and must not be regenerated to make a
-//! failure go away: a failure here means a stored format changed. Bump `SAVE_VERSION` (or
-//! `HISTORY_VERSION`), or add a serde alias for the old name. Names may be added to
-//! `id_names.txt`, never removed.
+//! failure go away. Two rules: the frozen text must still decode, and every value in it
+//! must still come out of the encoder unchanged. A new field with `#[serde(default)]` is
+//! fine (old saves stay readable; the encoder writes one more key, which is ignored here).
+//! A failure means a field was renamed, removed or changed: add a serde alias for the old
+//! name, or (if old saves cannot be read) bump `SAVE_VERSION` or `HISTORY_VERSION`.
+//! Names may be added to `id_names.txt`, never removed.
 
 use gloam_core::card::CardId;
 use gloam_core::character::Character;
@@ -28,24 +31,53 @@ fn without_note(text: &str) -> Value {
 }
 
 #[test]
-fn the_frozen_save_decodes_and_encodes_to_the_same_json() {
+fn the_frozen_save_decodes_and_keeps_every_value_when_encoded() {
     let saved = SavedRun::read(SAVE).expect("the frozen save is still readable");
     assert_eq!(
         saved.version, SAVE_VERSION,
         "a new SAVE_VERSION needs a new fixture"
     );
-    assert_eq!(serde_json::to_value(&saved).unwrap(), without_note(SAVE));
+    let again = serde_json::to_value(&saved).unwrap();
+    assert!(
+        is_subset(&without_note(SAVE), &again),
+        "a stored value changed or went missing: alias the old name, do not regenerate"
+    );
 }
 
 #[test]
-fn the_frozen_history_decodes_and_encodes_to_the_same_json() {
+fn the_frozen_history_decodes_and_keeps_every_value_when_encoded() {
     let runs = decode_history(HISTORY).expect("the frozen history is still readable");
     assert_eq!(runs.len(), 2);
     assert_eq!((runs[0].id, runs[1].id), (1, 2));
     // Stamps ride along in the summaries.
     assert!(runs.iter().all(|r| !r.rules.is_empty() && r.rules_rev >= 1));
     let again: Value = serde_json::from_str(&encode_history(&runs).unwrap()).unwrap();
-    assert_eq!(again, without_note(HISTORY));
+    assert!(is_subset(&without_note(HISTORY), &again));
+}
+
+/// Whether everything in `old` is in `new` with the same value: objects may have more keys,
+/// arrays and scalars must be equal (objects inside arrays follow the same rule).
+fn is_subset(old: &Value, new: &Value) -> bool {
+    match (old, new) {
+        (Value::Object(o), Value::Object(n)) => o
+            .iter()
+            .all(|(k, v)| n.get(k).is_some_and(|nv| is_subset(v, nv))),
+        (Value::Array(o), Value::Array(n)) => {
+            o.len() == n.len() && o.iter().zip(n).all(|(a, b)| is_subset(a, b))
+        }
+        _ => old == new,
+    }
+}
+
+#[test]
+fn the_subset_rule_allows_new_keys_and_nothing_else() {
+    let old: Value = serde_json::from_str(r#"{"a":1,"b":[{"c":2}]}"#).unwrap();
+    let with_new_key: Value = serde_json::from_str(r#"{"a":1,"b":[{"c":2,"d":3}],"e":0}"#).unwrap();
+    let changed: Value = serde_json::from_str(r#"{"a":1,"b":[{"c":3}]}"#).unwrap();
+    let renamed: Value = serde_json::from_str(r#"{"a":1,"b":[{"x":2}]}"#).unwrap();
+    assert!(is_subset(&old, &with_new_key));
+    assert!(!is_subset(&old, &changed));
+    assert!(!is_subset(&old, &renamed));
 }
 
 /// Every `<kind> <name>` of the file is still a name of that kind.

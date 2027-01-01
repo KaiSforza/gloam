@@ -6,6 +6,8 @@ edition.workspace = true
 [dependencies]
 rand = { workspace = true }
 rand_chacha = { workspace = true }
+# Pinned only; see the workspace Cargo.toml.
+rand_core = { workspace = true }
 serde = { workspace = true }
 miniz_oxide = { version = "0.9", default-features = false, features = ["with-alloc"] }
 

@@ -172,6 +172,10 @@ are emptied and removed when the last copy closes. Keep or move all three togeth
 game does so when it puts an old file aside). A file from a newer Gloam is refused before
 the mode is changed.
 
+`synchronous = NORMAL` can lose the last few writes on a power cut (the file is never
+corrupted). WAL does not work on a network file system; SQLite then keeps its old mode and
+the game goes on without saying so.
+
 ## History
 
 The `history` table is no longer written: new runs leave it empty, and the run log holds the

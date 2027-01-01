@@ -306,7 +306,8 @@ impl Store {
     fn init(mut db: Connection) -> Result<Store, StoreError> {
         // Not changeable inside a transaction, so before the migrations. A second copy
         // waits up to 2 s for a lock instead of failing (set first: the journal mode
-        // change itself may need a lock).
+        // change itself may need a lock). `rusqlite` already waits 5 s by default; 2 s is
+        // deliberately shorter, so a stuck game does not hang for long.
         db.busy_timeout(std::time::Duration::from_millis(2000))?;
         db.pragma_update(None, "foreign_keys", true)?;
         let read = |db: &Connection| -> rusqlite::Result<i32> {
@@ -564,8 +565,8 @@ impl Store {
     }
 
     /// Every finished run with its score breakdown, deck and relics, newest
-    /// first. (`RunSummary` and the `Storage` trait carry the parts, so this still reads
-    /// them for every run; a lazy list needs a trait change in `middle`.)
+    /// first. (`RunSummary` and the `Storage` trait carry the parts, so this reads them
+    /// for every run; the list is not lazy. That would need a trait change in `middle`.)
     pub fn runs(&self) -> rusqlite::Result<Vec<RunSummary>> {
         let mut stmt = self.db.prepare(
             "SELECT id, finished_at, seed, won, score, secs, act, rooms, enemies,

@@ -7,8 +7,9 @@
 //! `relics`, `fights`, `rolls`, `log`), so a one-field change to a run is a one-line diff.
 //! The test does not cover every field of a run; `crates/middle/tests` holds the format
 //! fixtures. To re-record after an intended change, run
-//! `GLOAM_RECORD=1 cargo test -p gloam --features gloam-harness/tui --test effects`, read
-//! the diff of `effects.txt` and keep it only if it is what you meant.
+//! `GLOAM_RECORD=1 cargo test -p gloam --test effects` (no feature is needed; it rewrites
+//! `effects.txt`, and with nothing changed it writes the same bytes), read the diff of
+//! `effects.txt` and keep it only if it is what you meant.
 
 use gloam_core::seed::Seed;
 use gloam_middle::session::Screen;

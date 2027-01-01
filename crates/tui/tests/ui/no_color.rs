@@ -45,18 +45,25 @@ fn a_shop_frame_with_no_color_has_no_colors() {
 
 #[test]
 fn the_selected_card_stays_visible_with_no_color() {
+    // Bold text is everywhere, so count only what `strip_colors` adds for a filled
+    // highlight: the reversed cells. The coloured frame has none of them (its highlight is
+    // a colour), the stripped one must have some (the selected card and the badges).
+    fn reversed(app: &mut App) -> usize {
+        let mut terminal = Terminal::new(TestBackend::new(W, H)).unwrap();
+        terminal.draw(|f| view::draw(app, f)).unwrap();
+        let buf = terminal.backend().buffer();
+        let is_reversed = |c: &&ratatui::buffer::Cell| c.modifier.contains(Modifier::REVERSED);
+        buf.content.iter().filter(is_reversed).count()
+    }
     let mut app = App::new(seed());
     into_fight(&mut app);
+    let before = reversed(&mut app);
     app.no_color = true;
-    let mut terminal = Terminal::new(TestBackend::new(W, H)).unwrap();
-    terminal.draw(|f| view::draw(&mut app, f)).unwrap();
-    let buf = terminal.backend().buffer();
-    let bold_cells = buf
-        .content
-        .iter()
-        .filter(|c| c.modifier.contains(Modifier::BOLD) || c.modifier.contains(Modifier::REVERSED))
-        .count();
-    assert!(bold_cells > 0);
+    let after = reversed(&mut app);
+    assert!(
+        after > before,
+        "the highlight must become reversed: {before} -> {after}"
+    );
 }
 
 #[test]

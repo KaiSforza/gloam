@@ -10,10 +10,12 @@ version = "0.4.0"
 edition = "2024"
 
 [workspace.dependencies]
-# Seeds depend on these exact versions (`gen_range` and `seed_from_u64` decide every roll):
+# Seeds depend on these exact versions (`gen_range` of rand, `seed_from_u64` of rand_core):
 # see `golden_values` in crates/core/src/seed/tests.rs. Move them only on purpose.
+# rand_core is not used by name: it is listed so that it is pinned like the other two.
 rand = "=0.8.8"
 rand_chacha = "=0.3.1"
+rand_core = "=0.6.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 rusqlite = { version = "0.32", features = ["bundled"] }

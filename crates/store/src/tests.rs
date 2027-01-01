@@ -53,6 +53,28 @@ fn two_stores_on_one_file_can_both_write() {
         .pragma_query_value(None, "journal_mode", |r| r.get(0))
         .unwrap();
     assert_eq!(mode, "wal");
+
+    // A reader with a transaction open does not block a writer in WAL mode. In rollback
+    // mode the commit needs the reader gone, and with no wait it fails at once.
+    a.conn().busy_timeout(std::time::Duration::ZERO).unwrap();
+    b.conn().execute_batch("BEGIN").unwrap();
+    assert_eq!(b.count().unwrap(), 3);
+    a.save(&a_run().record(90))
+        .expect("a writer is not blocked by an open reader");
+    assert_eq!(b.count().unwrap(), 3, "the reader keeps its snapshot");
+    b.conn().execute_batch("COMMIT").unwrap();
+    assert_eq!(b.count().unwrap(), 4);
+
+    // A writer that finds the file locked by another writer waits for it.
+    a.conn().execute_batch("BEGIN IMMEDIATE").unwrap();
+    let waiter = std::thread::spawn(move || {
+        b.save(&a_run().record(100)).unwrap();
+        b
+    });
+    std::thread::sleep(std::time::Duration::from_millis(150));
+    a.conn().execute_batch("COMMIT").unwrap();
+    let b = waiter.join().expect("the second writer waited and saved");
+    assert_eq!(a.count().unwrap(), 5);
     drop((a, b));
     let _ = std::fs::remove_dir_all(&dir);
 }
