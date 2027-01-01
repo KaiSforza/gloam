@@ -156,7 +156,7 @@ fn replayed(g: &Game, boost: i32) -> gloam_core::run::Run {
         .unwrap_or_else(|e| panic!("{e}\n{}", g.view()))
         .is_some()
     {}
-    replayer.run
+    replayer.finish()
 }
 
 fn same_run(a: &gloam_core::run::Run, b: &gloam_core::run::Run, who: &str) {

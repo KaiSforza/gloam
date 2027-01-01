@@ -222,6 +222,19 @@ impl<'a> Replayer<'a> {
         self.next
     }
 
+    /// The run once every entry has been played (call it after [`Replayer::step`] gave
+    /// `Ok(None)`); this is what [`Run::replay`] returns. `run` itself, read before this,
+    /// differs in one case: a fight is logged only when it ends, so a log that stops at a
+    /// fight's node leaves that fight unlogged, though the played run had already started it
+    /// (counting it in `fights`). So it is started here and the combat dropped: the run then
+    /// matches the one that was played, and what a session holds after Continue.
+    pub fn finish(mut self) -> Run {
+        if matches!(self.log.last(), Some(LogEntry::Node(_))) {
+            let _ = self.run.start_room_combat();
+        }
+        self.run
+    }
+
     /// Play the next entry. `Ok(None)` at the end of the log.
     pub fn step(&mut self) -> Result<Option<&'a LogEntry>, ReplayError> {
         let Some(entry) = self.log.get(self.next) else {
@@ -370,14 +383,7 @@ impl Run {
     ) -> Result<Run, ReplayError> {
         let mut replayer = Replayer::new(seed, character, mode, log);
         while replayer.step()?.is_some() {}
-        let mut run = replayer.run;
-        // A fight is logged only when it ends, so a log that stops at a fight's node leaves the
-        // fight unlogged. The played run had already started it (counting it in `fights`), so
-        // start it here too and drop the combat: the run then matches the one that was played.
-        if matches!(log.last(), Some(LogEntry::Node(_))) {
-            let _ = run.start_room_combat();
-        }
-        Ok(run)
+        Ok(replayer.finish())
     }
 
     /// Quick Play: take the pool cards at `picks` and close the pool.

@@ -504,6 +504,34 @@ fn a_failed_history_write_leaves_no_log_key_behind() {
 }
 
 #[test]
+fn a_write_that_needs_no_more_room_does_not_let_go_of_old_logs() {
+    struct NoHistory(Map);
+    impl KeyValue for NoHistory {
+        fn get(&self, key: &str) -> Result<Option<String>, StorageError> {
+            self.0.get(key)
+        }
+        fn set(&mut self, key: &str, value: &str) -> Result<(), StorageError> {
+            if key == HISTORY_KEY {
+                return Err(StorageError("denied".into()));
+            }
+            self.0.set(key, value)
+        }
+        fn remove(&mut self, key: &str) -> Result<(), StorageError> {
+            self.0.remove(key)
+        }
+    }
+    let mut s = JsonStorage::new(NoHistory(Map::default()));
+    // A long unreadable history that the new one would shrink: room is not the trouble.
+    let old = format!("{{trunc\"id\":3{}", " ".repeat(20_000));
+    s.kv.0.0.insert(HISTORY_KEY.into(), old);
+    s.kv.0.0.insert("gloam.log.1".into(), "x".into());
+    s.kv.0.0.insert("gloam.log.2".into(), "x".into());
+    assert!(s.record(&a_run(1).record(5)).is_err());
+    assert!(s.kv().0.0.contains_key("gloam.log.1"));
+    assert!(s.kv().0.0.contains_key("gloam.log.2"));
+}
+
+#[test]
 fn an_id_never_walks_into_an_old_log_on_any_record() {
     let mut s = JsonStorage::new(Map::default());
     s.kv.0.insert(HISTORY_KEY.into(), "{trunc".into());

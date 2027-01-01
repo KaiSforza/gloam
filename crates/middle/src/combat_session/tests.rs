@@ -57,6 +57,18 @@ fn a_card_a_relic_made_exhausting_says_so_in_its_text() {
 }
 
 #[test]
+fn a_write_through_the_session_drops_the_saved_preview() {
+    let mut u = ui(&[LEECH]);
+    let before = u.combat.preview();
+    assert!(std::sync::Arc::ptr_eq(&before, &u.combat.preview()));
+    // No `combat_mut()`, no `touch()`: writing through the field says it itself.
+    u.combat.player.block = 99;
+    let after = u.combat.preview();
+    assert!(!std::sync::Arc::ptr_eq(&before, &after));
+    assert_ne!(*before, *after, "99 Block soaks what the Leech deals");
+}
+
+#[test]
 fn labels_disambiguate_duplicates() {
     let u = ui(&[LEECH, EnemyKind::BogWisp, LEECH]);
     assert_eq!(enemy_label(&u.combat, 0), "Mire Leech A");

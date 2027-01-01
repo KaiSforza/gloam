@@ -239,11 +239,18 @@ impl<K: KeyValue> JsonStorage<K> {
     }
 
     /// Write the history; if there is no room, let go of the logs of runs that are no longer in
-    /// it (ids below the oldest run's), oldest first, and try again.
+    /// it (ids below the oldest run's), oldest first, and try again. A text no longer than
+    /// the one it replaces needs no more room: a failure then is not about room, and no
+    /// log is let go of for it.
     fn write_history(&mut self, runs: &[RunSummary], text: &str) -> Result<(), StorageError> {
         let Err(first) = self.kv.set(HISTORY_KEY, text) else {
             return Ok(());
         };
+        if let Ok(Some(old)) = self.kv.get(HISTORY_KEY)
+            && text.len() <= old.len()
+        {
+            return Err(first);
+        }
         let below = runs.first().map_or(0, |r| r.id);
         for id in 1..below {
             if matches!(self.kv.get(&log_key(id)), Ok(Some(_))) {

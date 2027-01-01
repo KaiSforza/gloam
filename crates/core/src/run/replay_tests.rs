@@ -242,6 +242,40 @@ fn a_won_run_replays_too() {
 }
 
 #[test]
+fn a_log_that_stops_at_a_node_has_started_that_fight_and_only_a_fight() {
+    let mut fights = 0;
+    let mut others = 0;
+    for n in 1..=3u64 {
+        let seed = Seed::from_bits(n * 7919);
+        let run = bot(seed, Character::Haunter, RunMode::Normal, true);
+        for (i, entry) in run.log.iter().enumerate() {
+            if !matches!(entry, LogEntry::Node(_)) {
+                continue;
+            }
+            let prefix = &run.log[..=i];
+            let mut replayer = Replayer::new(seed, Character::Haunter, RunMode::Normal, prefix);
+            while replayer.step().unwrap().is_some() {}
+            let fight_open = matches!(
+                replayer.run.room,
+                Some(Room::Fight | Room::Elite | Room::Boss)
+            );
+            let stepped = replayer.run.clone();
+            let finished = replayer.finish();
+            let replayed = Run::replay(seed, Character::Haunter, RunMode::Normal, prefix).unwrap();
+            same(&finished, &replayed);
+            if fight_open {
+                assert_eq!(finished.fights, stepped.fights + 1, "seed {n}, entry {i}");
+                fights += 1;
+            } else {
+                same(&stepped, &finished);
+                others += 1;
+            }
+        }
+    }
+    assert!(fights > 0 && others > 0, "{fights} fights, {others} others");
+}
+
+#[test]
 fn the_log_survives_a_save_and_an_old_save_has_none() {
     let seed = Seed::from_bits(5);
     let run = bot(seed, Character::Haunter, RunMode::Normal, true);

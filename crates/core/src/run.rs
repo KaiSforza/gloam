@@ -542,12 +542,13 @@ impl Run {
         if !self.available_nodes().contains(&id) {
             return Err(RunError::NotAvailable);
         }
-        // Heading on forfeits anything left unclaimed, and the way back.
-        self.rewards = None;
-        self.left_room = None;
+        // (Looked up before anything is written: on an error nothing changes.)
         let Some(kind) = self.map.get(id).map(|n| n.kind) else {
             return Err(RunError::NotAvailable);
         };
+        // Heading on forfeits anything left unclaimed, and the way back.
+        self.rewards = None;
+        self.left_room = None;
         self.position = Some(id);
         self.visited.push(id);
         self.stats.rooms += 1;

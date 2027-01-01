@@ -82,6 +82,9 @@ pub struct Kept {
     pending: VecDeque<(RunRecord, u8)>,
     /// The saved run could not be cleared: try again.
     clear_pending: bool,
+    /// The last save of the run in progress failed: it is asked for again once the retry
+    /// time has passed (not on every key press).
+    save_failed: bool,
     /// The error text last handed out, so the same one is not shown again and again.
     reported: Option<String>,
     /// What the last attempt failed with, while something is still not kept.
@@ -146,6 +149,10 @@ impl Kept {
 
     fn retry_due(&self) -> bool {
         (!self.pending.is_empty() || self.clear_pending) && self.since_retry >= RETRY_MS
+    }
+
+    fn save_retry_due(&self) -> bool {
+        self.save_failed && self.since_retry >= RETRY_MS
     }
 }
 
@@ -260,16 +267,22 @@ pub fn keep_effects(storage: &mut dyn Storage, effects: Vec<Effect>, kept: &mut 
                     match storage.save_run(&saved) {
                         Ok(()) => {
                             kept.state = state;
+                            kept.save_failed = false;
                             // A newer save stands in for the clearing.
                             kept.clear_pending = false;
                         }
-                        Err(e) => error = Some(e.to_string()),
+                        Err(e) => {
+                            kept.save_failed = true;
+                            kept.since_retry = 0;
+                            error = Some(e.to_string());
+                        }
                     }
                 }
             }
             Effect::ClearRun => match storage.clear_run() {
                 Ok(()) => {
                     kept.state = None;
+                    kept.save_failed = false;
                     kept.clear_pending = false;
                 }
                 Err(e) => {
@@ -305,6 +318,13 @@ pub fn keep_effects(storage: &mut dyn Storage, effects: Vec<Effect>, kept: &mut 
 /// (once the notice is gone) every [`RENOTICE_MS`] while it goes on. With no `storage`
 /// nothing is kept, and an asked-for history is empty. A failure never interrupts the game.
 pub fn keep_session(session: &mut Session, storage: Option<&mut dyn Storage>, kept: &mut Kept) {
+    // A save that failed is asked for again on the timer, whatever the player did since.
+    if storage.is_some() && kept.save_retry_due() {
+        session.queue_save();
+        if session.pending_save().is_none() {
+            kept.save_failed = false; // nothing is in progress: nothing to save
+        }
+    }
     let effects = session.take_effects();
     let done = match storage {
         Some(s) => keep_effects(s, effects, kept),

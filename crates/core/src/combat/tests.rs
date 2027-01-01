@@ -5377,10 +5377,8 @@ fn a_misplaced_effect_panics_in_debug() {
 }
 
 #[test]
+#[cfg(not(debug_assertions))] // runs under `cargo test --release` only
 fn a_misplaced_effect_is_seen_in_release() {
-    if cfg!(debug_assertions) {
-        return;
-    }
     let mut c = fight(&[LEECH]);
     c.take_events();
     c.run_effect(

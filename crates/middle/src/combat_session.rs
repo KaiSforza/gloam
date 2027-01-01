@@ -61,9 +61,29 @@ pub struct Targeting {
     pub incense: Option<usize>,
 }
 
+/// The fight, as a [`CombatSession`] holds it. Reading goes straight to the [`Combat`];
+/// taking it mutably says first (`touch`) that a saved preview may be stale, so a write to
+/// one of its public fields cannot skip that.
+#[derive(Clone, Debug)]
+pub struct Watched(Combat);
+
+impl std::ops::Deref for Watched {
+    type Target = Combat;
+    fn deref(&self) -> &Combat {
+        &self.0
+    }
+}
+
+impl std::ops::DerefMut for Watched {
+    fn deref_mut(&mut self) -> &mut Combat {
+        self.0.touch();
+        &mut self.0
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct CombatSession {
-    pub combat: Combat,
+    pub combat: Watched,
     pub kind: RoomKind,
     pub encounter: EncounterId,
     pub selected: usize,
@@ -92,17 +112,16 @@ pub struct CombatSession {
 }
 
 impl CombatSession {
-    /// The fight, to write to its public fields (a test sets one up this way): its saved
-    /// preview is then stale, so this says so first.
+    /// The fight, to write to its public fields (a test sets one up this way); writing
+    /// through `ui.combat` does the same, and says the saved preview may be stale.
     pub fn combat_mut(&mut self) -> &mut Combat {
-        self.combat.touch();
         &mut self.combat
     }
 
     pub fn new(mut combat: Combat, kind: RoomKind, encounter: EncounterId) -> CombatSession {
         let opening = combat.take_events();
         let mut ui = CombatSession {
-            combat,
+            combat: Watched(combat),
             kind,
             encounter,
             selected: 0,

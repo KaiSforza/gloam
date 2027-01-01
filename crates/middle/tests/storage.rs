@@ -397,6 +397,7 @@ struct Flaky {
     fail_clear: u32,
     always: bool,
     record_calls: u32,
+    save_calls: u32,
 }
 
 impl Flaky {
@@ -416,6 +417,7 @@ impl Storage for Flaky {
         self.inner.record(r)
     }
     fn save_run(&mut self, s: &SavedRun) -> Result<(), StorageError> {
+        self.save_calls += 1;
         Flaky::refuse(&mut self.fail_save, self.always)?;
         self.inner.save_run(s)
     }
@@ -723,6 +725,38 @@ fn a_failed_save_is_tried_again_and_the_same_error_is_said_once() {
     assert_eq!(a.error.as_deref(), Some("disk full"));
     assert!(b.error.is_none(), "the same text is not said twice");
     assert!(c.error.is_none() && st.inner.load_run().unwrap().is_some());
+}
+
+#[test]
+fn a_failed_save_is_retried_by_the_timer_not_by_every_key() {
+    let mut st = Flaky {
+        fail_save: 1,
+        ..Flaky::default()
+    };
+    let mut kept = Kept::default();
+    let mut s = on_the_map();
+    s.queue_save();
+    keep_session(&mut s, Some(&mut st), &mut kept);
+    assert_eq!(
+        (st.save_calls, st.inner.load_run().unwrap().is_some()),
+        (1, false)
+    );
+    // Key presses that change nothing saved do not write again, and time has not passed.
+    for _ in 0..3 {
+        s.after_input();
+        keep_session(&mut s, Some(&mut st), &mut kept);
+    }
+    assert_eq!(st.save_calls, 1, "no save on every key press");
+    // Once the retry time has passed the save follows, even with no command.
+    kept.tick(RETRY_MS);
+    s.after_input();
+    keep_session(&mut s, Some(&mut st), &mut kept);
+    assert_eq!(st.save_calls, 2);
+    assert!(st.inner.load_run().unwrap().is_some());
+    // And it is done: no more tries.
+    kept.tick(RETRY_MS);
+    keep_session(&mut s, Some(&mut st), &mut kept);
+    assert_eq!(st.save_calls, 2);
 }
 
 #[test]

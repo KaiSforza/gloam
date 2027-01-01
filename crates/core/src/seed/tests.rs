@@ -245,11 +245,12 @@ fn no_two_key_spans_overlap_within_a_stream() {
     }
 }
 
+// The release-only tests exist only in a build without debug assertions (`cargo test
+// --release`, which `nix flake check` runs): in a debug build they would pass by doing
+// nothing, so they are left out and the panics are tested instead.
 #[test]
+#[cfg(not(debug_assertions))]
 fn below_zero_returns_zero_without_drawing() {
-    if cfg!(debug_assertions) {
-        return; // a debug build panics; see below_zero_panics_in_debug
-    }
     let mut a = Seed::from_bits(7).stream(Stream::Map);
     let mut b = a.clone();
     assert_eq!(a.below(0), 0);
@@ -271,10 +272,8 @@ fn reversed_range_panics_in_debug() {
 }
 
 #[test]
+#[cfg(not(debug_assertions))]
 fn reversed_range_swaps_in_release() {
-    if cfg!(debug_assertions) {
-        return;
-    }
     let mut a = Seed::from_bits(7).stream(Stream::Map);
     let mut b = a.clone();
     assert_eq!(a.range(5, 1), b.range(1, 5));
