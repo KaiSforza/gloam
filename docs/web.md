@@ -101,6 +101,11 @@ px up or down and 48 across, whatever the grid's size: on a phone a row is only 
 A tap is still a click, and a swipe never is: mouse events in the 400 ms after a swipe that
 scrolled are dropped. The `touch` browser test checks both on a phone-sized page.
 
+The map is built for a finger: each room is a 7x3-cell box, no two boxes meet, and the map
+scrolls (a swipe, the wheel, PgUp/PgDn) instead of squeezing onto the screen. With Confirm
+choices on, the first tap on a room chooses it and a second goes in. The relics, which the top
+bar explains only to a resting mouse, open in a window of their own with a tap on the bar.
+
 A page cannot close itself, so the browser build has no Quit: `App::set_can_quit(false)` takes
 it off the title, the options and the leave dialog (which then offers only Menu or No).
 

@@ -26,10 +26,10 @@ case and the dash don't matter.
 A tag `vX.Y.Z` (it must equal the version in `Cargo.toml`) makes the release workflow publish a
 [GitHub release][releases] with one archive per platform, and `SHA256SUMS`. None needs Nix:
 
-| Archive                                         | For                    |
-| ----------------------------------------------- | ---------------------- |
-| `gloam-X.Y.Z-x86_64-unknown-linux-musl.tar.gz`  | Linux on x86_64        |
-| `gloam-X.Y.Z-aarch64-unknown-linux-musl.tar.gz` | Linux on aarch64       |
+| Archive                                         | For              |
+| ----------------------------------------------- | ---------------- |
+| `gloam-X.Y.Z-x86_64-unknown-linux-musl.tar.gz`  | Linux on x86_64  |
+| `gloam-X.Y.Z-aarch64-unknown-linux-musl.tar.gz` | Linux on aarch64 |
 
 Unpack it and run `gloam`; it needs a Nerd Font in the terminal, like any build. Every push to
 `main` keeps the same archives as workflow artifacts too.
@@ -162,6 +162,7 @@ status show when the mouse rests on it, or in a fight when you press `i` (see be
 | Where     | Keyboard                               | Mouse                           |
 | --------- | -------------------------------------- | ------------------------------- |
 | Anywhere  | `d` deck, `m` map, `q` or Ctrl-C quit  | Click empty space to close it   |
+|           | `R` your relics                        | Click or tap a relic, top bar   |
 | Options   | `o` or `?`, then arrows and Enter      | Click the gear, top right       |
 | Map view  | `m` shows the map (to look at)         | Click Map, top right            |
 | Combat    | `p` draw, discard and exhaust piles    | Click a pile, or the deck count |
@@ -169,7 +170,8 @@ status show when the mouse rests on it, or in a fight when you press `i` (see be
 |           | `u` (in a viewer) show all upgraded    |                                 |
 | Menus     | Arrows or hjkl move, `1`-`9` jump      | Hover highlights, click chooses |
 |           | Enter or Space choose, Esc go back     | Right-click goes back           |
-| Map       | Left/Right pick a path, Enter go       | Click an open node              |
+| Map       | Left/Right pick a path, Enter go       | Click or tap an open room       |
+|           | PgUp/PgDn scroll the map               | Wheel or swipe scrolls it       |
 |           | `r` go back for skipped rewards        | Click "[r] go back for them"    |
 |           | `r` go back into a room you left       | Click "[r] go back in"          |
 | Combat    | Left/Right or `1`-`9` select a card    | Hover selects, click plays      |
@@ -186,6 +188,10 @@ status show when the mouse rests on it, or in a fight when you press `i` (see be
 `d` shows your whole deck, and `m` (or the Map button, top right) lays the act map over
 whatever you are doing, even in a fight: it is only for looking. Point at any room with
 the mouse, clickable or not, and the way to it from where you stand lights up.
+The map is taller than the screen: it opens on where you stand (or the first floor) and
+follows the room you choose, and PgUp/PgDn, the wheel or a swipe scroll it, there and in
+the map view. Each room is a box of 7 by 3 cells, lit for the one you choose, and a click
+or tap anywhere in it takes that room.
 `p` shows what is in
 this fight's draw, discard and exhaust piles. They are different things, so they have
 different keys. `c` (or the Log button, top right) opens the combat log, which is hidden
@@ -242,6 +248,8 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
 - **Keys** are not written on the combat screen. The options menu (`o`, `?` or the
   gear) lists them.
 - **Relics:** the top bar shows one icon per relic. Rest the mouse on one to read it.
+  `R`, or a click or tap on an icon or the word Relics, opens the relics window: every
+  relic you carry with its icon, name and text. It scrolls when long; Esc closes it.
 - **Version:** the game's version and the short hash of the commit it was built from
   (`v0.6.2 1952aed`) sit in the top right corner of every screen, just under the top
   bar buttons. Include it when you report a problem. A build made with `cargo` and no
@@ -270,19 +278,21 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
 - **You:** rest the mouse on your own panel to see your HP, Block and every buff,
   debuff and power, with what each one does.
 - **Options (`o`, `?` or the gear):** animation speed, tooltip delay (Short 0.3 s,
-  Normal 0.6 s, Long 1 s), Confirm cards (Off or On), Scrolling (Smooth or Rows), and
+  Normal 0.6 s, Long 1 s), Confirm choices (Off or On), Scrolling (Smooth or Rows), and
   shortcuts to the main menu (the run stays saved) or to quit (both ask first). In a
   fight it also lists the keys.
   Not saved yet.
 - **Scrolling:** Smooth (the default) scrolls card grids (deck, piles, deck picks, the
   library's cards) by text rows, three a wheel tick, cutting cards off at the edges; Rows
   scrolls a whole row of cards at a time.
-- **Confirm cards:** with it On, a card that needs no target waits like an aimed one: the
+- **Confirm choices:** with it On, a card that needs no target waits like an aimed one: the
   first click or Enter lifts it, and a second click on it (or on the bar above the enemies),
   Enter or Space plays it. Esc, a right click or Cancel puts it back. Off by default.
   A card that works on you (block, a power) lights you up in green: click yourself to play
   it. An attack on every enemy waits too: each living enemy lights up with the damage it
-  will take, and a click on any of them plays it.
+  will take, and a click on any of them plays it. On the map, the first click or tap on a
+  room chooses it and lights its box, and a second on it (or on "[Enter] go in" beside the
+  map) goes in; the keys are unchanged.
 - **Cancel:** a button in the top bar, shown only while something can be backed out of (an
   aim, a waiting card, a viewer, the options, the quit question, a deck pick). It does what
   Esc and a right click do, for screens that have neither.
