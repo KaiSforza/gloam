@@ -21,3 +21,13 @@ rusqlite = { version = "0.32", features = ["bundled"] }
 # Tests draw whole screens thousands of times, which takes minutes unoptimized.
 [profile.dev]
 opt-level = 1
+
+# The browser build only (flake.nix builds gloam-web with `--profile web`): small, not fast
+# to compile. A panic aborts; crates/web installs a hook that reports it first.
+[profile.web]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

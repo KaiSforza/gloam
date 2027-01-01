@@ -107,6 +107,23 @@ The shell is the default one with a Rust that can target `wasm32`, `trunk`, `was
 and `binaryen`. `crates/web` is a member of the root workspace; `nix build` builds it with
 naersk for `wasm32-unknown-unknown`, then bundles it with `wasm-bindgen`.
 
+### Size
+
+`nix build` compiles the wasm with `[profile.web]` in the root `Cargo.toml` (`opt-level = "s"`,
+LTO, one codegen unit, stripped, `panic = "abort"`; `crates/web` installs a panic hook that
+reports before the abort). The profile applies to the browser build only. The wasm after
+`wasm-bindgen`, which the page inlines as base64:
+
+| Build                          |     Bytes | Change |
+| ------------------------------ | --------: | -----: |
+| `release` (before)             | 4,793,947 |      - |
+| `web` profile (now)            | 3,116,669 |   -35% |
+| `web` + `wasm-opt -Os` (tried) | 3,008,837 |   -37% |
+
+`wasm-opt -Os --all-features` saved only 3% more, and with it the page never started (all 6
+browser tests timed out), so the build does not run it. Try again with a newer binaryen, or
+with an explicit feature list, if the last 100 KB matter.
+
 To see it in a browser without one: `scripts/webshot.py` opens a page with Playwright, presses
 keys and takes screenshots.
 

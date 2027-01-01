@@ -105,7 +105,11 @@
             pname = "gloam-web";
             inherit version src root;
             copyBins = false;
+            # The `web` profile (Cargo.toml) replaces `--release`.
+            release = false;
             cargoBuildOptions = opts: opts ++ [
+              "--profile"
+              "web"
               "--package"
               "gloam-web"
               "--target"
@@ -117,7 +121,7 @@
               # to install: the wasm is taken from the target directory.
               installPhase = ''
                 mkdir -p $out/lib
-                cp target/wasm32-unknown-unknown/release/gloam-web.wasm $out/lib/
+                cp target/wasm32-unknown-unknown/web/gloam-web.wasm $out/lib/
               '';
             };
             doCheck = false;
@@ -150,6 +154,7 @@
                   done
                   wasm-bindgen --target no-modules --no-typescript --out-dir glue --out-name gloam \
                     ${gloam-web-wasm}/lib/gloam-web.wasm
+                  # No wasm-opt: it saved 3% and the page then never started (docs/web.md).
                   {
                     echo '<style>'
                     echo "@font-face { font-family: GloamMono; font-weight: 400; src: url(data:font/woff2;base64,$(base64 -w0 font-Regular.woff2)) format('woff2'); }"
