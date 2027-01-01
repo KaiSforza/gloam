@@ -117,7 +117,7 @@ pub(crate) fn clicking_a_card_plays_it() {
     {
         // Make card 0 a Shroud so it needs no target.
         let ui = app.session.combat.as_mut().unwrap();
-        ui.combat.hand[0].id = gloam_core::card::CardId::Shroud;
+        ui.combat_mut().hand[0].id = gloam_core::card::CardId::Shroud;
     }
     render(&mut app);
     click_hit(&mut app, Hit::Card(0));
@@ -202,7 +202,7 @@ pub(crate) fn clicking_a_card_then_an_enemy_attacks_it() {
     into_fight(&mut app);
     {
         let ui = app.session.combat.as_mut().unwrap();
-        ui.combat.hand[0].id = gloam_core::card::CardId::Cut;
+        ui.combat_mut().hand[0].id = gloam_core::card::CardId::Cut;
         if ui.combat.enemies.len() < 2 {
             return;
         }
@@ -225,7 +225,7 @@ pub(crate) fn right_click_cancels_targeting() {
     into_fight(&mut app);
     {
         let ui = app.session.combat.as_mut().unwrap();
-        ui.combat.hand[0].id = gloam_core::card::CardId::Cut;
+        ui.combat_mut().hand[0].id = gloam_core::card::CardId::Cut;
         if ui.combat.enemies.len() < 2 {
             return;
         }

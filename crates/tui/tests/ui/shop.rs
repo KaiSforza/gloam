@@ -243,7 +243,7 @@ pub(crate) fn resting_the_mouse_on_a_shops_gray_card_shows_the_card_and_its_pric
 pub(crate) fn held_incense_keep_their_own_color_in_the_top_bar() {
     use gloam_core::incense::IncenseId;
     let mut app = into_a_fight_app();
-    app.session.combat.as_mut().unwrap().combat.incense =
+    app.session.combat.as_mut().unwrap().combat_mut().incense =
         [Some(IncenseId::Stone), Some(IncenseId::Hex), None];
     let buf = render_buf(&mut app);
     for id in [IncenseId::Stone, IncenseId::Hex] {
@@ -544,7 +544,7 @@ pub(crate) fn discarding_is_loudly_not_playing() {
     into_fight(&mut app);
     let (x, y) = hand_corner(&mut app, 1);
     assert_ne!(fg_at(&mut app, x, y), theme::BAD);
-    app.session.combat.as_mut().unwrap().combat.phase = Phase::Discarding { count: 1 };
+    app.session.combat.as_mut().unwrap().combat_mut().phase = Phase::Discarding { count: 1 };
     let text = render(&mut app);
     assert!(
         text.contains("DISCARD") && text.contains("not a play"),
@@ -563,7 +563,7 @@ pub(crate) fn aiming_a_card_dims_the_rest_of_the_hand() {
     into_fight(&mut app);
     {
         let ui = app.session.combat.as_mut().unwrap();
-        ui.combat.hand[0].id = gloam_core::card::CardId::Cut;
+        ui.combat_mut().hand[0].id = gloam_core::card::CardId::Cut;
         ui.select(0);
     }
     key(&mut app, KeyCode::Enter);

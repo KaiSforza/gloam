@@ -318,7 +318,7 @@ pub(crate) fn an_attack_on_every_enemy_waits_shows_each_hit_and_any_enemy_click_
     use gloam_core::status::Status;
     let mut app = confirm_fight(true, &[CardId::EmberRain]);
     {
-        let c = &mut app.session.combat.as_mut().unwrap().combat;
+        let c = app.session.combat.as_mut().unwrap().combat_mut();
         c.player.energy = 3;
         c.enemies[1].statuses.add(Status::Vulnerable, 2);
     }
@@ -346,11 +346,23 @@ pub(crate) fn an_attack_on_every_enemy_waits_shows_each_hit_and_any_enemy_click_
 pub(crate) fn an_attack_on_every_enemy_plays_at_once_with_the_option_off_and_cancel_keeps_it() {
     use gloam_core::card::CardId;
     let mut app = confirm_fight(false, &[CardId::EmberRain]);
-    app.session.combat.as_mut().unwrap().combat.player.energy = 3;
+    app.session
+        .combat
+        .as_mut()
+        .unwrap()
+        .combat_mut()
+        .player
+        .energy = 3;
     click_hit(&mut app, Hit::Card(0));
     assert_eq!((hand_len(&app), confirming(&app)), (0, None));
     let mut app = confirm_fight(true, &[CardId::EmberRain]);
-    app.session.combat.as_mut().unwrap().combat.player.energy = 3;
+    app.session
+        .combat
+        .as_mut()
+        .unwrap()
+        .combat_mut()
+        .player
+        .energy = 3;
     click_hit(&mut app, Hit::Card(0));
     assert_eq!(confirming(&app), Some(0));
     render(&mut app);
@@ -363,7 +375,7 @@ pub(crate) fn a_dead_enemy_is_not_lit_or_clickable_while_an_attack_on_all_waits(
     use gloam_core::card::CardId;
     let mut app = confirm_fight(true, &[CardId::EmberRain]);
     {
-        let c = &mut app.session.combat.as_mut().unwrap().combat;
+        let c = app.session.combat.as_mut().unwrap().combat_mut();
         c.player.energy = 3;
         c.enemies[0].hp = 0;
     }
@@ -449,7 +461,7 @@ pub(crate) fn debt_in_a_lost_fight_is_not_paid_and_says_nothing() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     {
-        let c = &mut app.session.combat.as_mut().unwrap().combat;
+        let c = app.session.combat.as_mut().unwrap().combat_mut();
         c.player.statuses.add(Status::Debt, 50);
         c.phase = Phase::Lost;
     }

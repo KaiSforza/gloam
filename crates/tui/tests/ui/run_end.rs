@@ -194,7 +194,7 @@ pub(crate) fn block_turns_the_whole_health_bar_blue_with_the_amount_inside() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     {
-        let p = &mut app.session.combat.as_mut().unwrap().combat.player;
+        let p = &mut app.session.combat.as_mut().unwrap().combat_mut().player;
         p.hp = p.max_hp / 2;
         p.block = 7;
     }
@@ -206,7 +206,13 @@ pub(crate) fn block_turns_the_whole_health_bar_blue_with_the_amount_inside() {
     assert!(count_fg(&buf, "█", theme::BLOCK) > 0);
     assert!(text.contains(" 7 "), "the amount is inside the bar\n{text}");
     // And without block it is the normal color again.
-    app.session.combat.as_mut().unwrap().combat.player.block = 0;
+    app.session
+        .combat
+        .as_mut()
+        .unwrap()
+        .combat_mut()
+        .player
+        .block = 0;
     let buf = render_buf(&mut app);
     assert!(count_fg(&buf, "░", theme::HP) > 0);
     assert_eq!(count_fg(&buf, "░", theme::BLOCK), 0);
@@ -218,7 +224,7 @@ pub(crate) fn intents_show_the_damage_number_and_nothing_more() {
     use gloam_tui::icons::INTENT_ATTACK;
     let mut app = fight_against(&[EnemyKind::HollowPilgrim, EnemyKind::RotHound]);
     {
-        let c = &mut app.session.combat.as_mut().unwrap().combat;
+        let c = app.session.combat.as_mut().unwrap().combat_mut();
         c.enemies[0].intent = gloam_core::enemy::hollow_pilgrim::STRIKE; // 4
         c.enemies[1].intent = gloam_core::enemy::rot_hound::LUNGE; // 3 x2
     }
@@ -267,7 +273,7 @@ pub(crate) fn a_card_that_creates_cards_shows_a_ghost_of_them_in_its_hover() {
 pub(crate) fn hovering_an_enemy_says_what_it_intends_in_words() {
     use gloam_core::enemy::EnemyKind;
     let mut app = fight_against(&[EnemyKind::RotHound]);
-    app.session.combat.as_mut().unwrap().combat.enemies[0].intent =
+    app.session.combat.as_mut().unwrap().combat_mut().enemies[0].intent =
         gloam_core::enemy::rot_hound::LUNGE; // 3 x2
     hover(&mut app, Hit::Enemy(0));
     app.tick(700);
@@ -295,7 +301,7 @@ pub(crate) fn a_dead_enemy_leaves_no_defeated_text() {
         gloam_core::enemy::EnemyKind::HollowPilgrim,
         gloam_core::enemy::EnemyKind::RotHound,
     ]);
-    app.session.combat.as_mut().unwrap().combat.enemies[0].hp = 0;
+    app.session.combat.as_mut().unwrap().combat_mut().enemies[0].hp = 0;
     settle(&mut app);
     let text = render(&mut app);
     assert!(!text.contains("defeated"), "{text}");
@@ -305,7 +311,7 @@ pub(crate) fn a_dead_enemy_leaves_no_defeated_text() {
 pub(crate) fn key_words_in_the_intent_hover_are_colored() {
     use gloam_core::enemy::EnemyKind;
     let mut app = fight_against(&[EnemyKind::RotHound]);
-    app.session.combat.as_mut().unwrap().combat.enemies[0].intent =
+    app.session.combat.as_mut().unwrap().combat_mut().enemies[0].intent =
         gloam_core::enemy::rot_hound::LUNGE;
     hover(&mut app, Hit::Enemy(0));
     app.tick(700);
@@ -314,7 +320,7 @@ pub(crate) fn key_words_in_the_intent_hover_are_colored() {
     assert!(count_fg(&buf, "m", theme::ATTACK) >= 1);
 
     let mut app = fight_against(&[EnemyKind::BogWisp]);
-    app.session.combat.as_mut().unwrap().combat.enemies[0].intent =
+    app.session.combat.as_mut().unwrap().combat_mut().enemies[0].intent =
         gloam_core::enemy::bog_wisp::FLICKER;
     hover(&mut app, Hit::Enemy(0));
     app.tick(700);
@@ -427,7 +433,7 @@ pub(crate) fn intents_are_solid_badges_that_dim_when_your_block_soaks_them_up() 
     use gloam_tui::icons::INTENT_ATTACK;
     use ratatui::style::Color;
     let mut app = fight_against(&[EnemyKind::RotHound]);
-    app.session.combat.as_mut().unwrap().combat.enemies[0].intent =
+    app.session.combat.as_mut().unwrap().combat_mut().enemies[0].intent =
         gloam_core::enemy::rot_hound::LUNGE; // 3 x2
     let badge_bg = |app: &mut App| -> Color {
         let buf = render_buf(app);
@@ -444,7 +450,13 @@ pub(crate) fn intents_are_solid_badges_that_dim_when_your_block_soaks_them_up() 
     let hurting = badge_bg(&mut app);
     assert_ne!(hurting, Color::Reset, "a solid block");
     // Block that covers all six damage mutes it.
-    app.session.combat.as_mut().unwrap().combat.player.block = 20;
+    app.session
+        .combat
+        .as_mut()
+        .unwrap()
+        .combat_mut()
+        .player
+        .block = 20;
     let soaked = badge_bg(&mut app);
     let Color::Rgb(r1, ..) = hurting else {
         panic!("{hurting:?}")
@@ -462,7 +474,7 @@ pub(crate) fn block_dims_only_the_attacks_it_actually_soaks_up() {
     use ratatui::style::Color;
     let mut app = fight_against(&[EnemyKind::RotHound, EnemyKind::RotHound]);
     {
-        let c = &mut app.session.combat.as_mut().unwrap().combat;
+        let c = app.session.combat.as_mut().unwrap().combat_mut();
         c.enemies[0].intent = gloam_core::enemy::rot_hound::LUNGE; // 3 x 2 = 6
         c.enemies[1].intent = gloam_core::enemy::rot_hound::LUNGE;
         c.player.block = 6; // exactly the first one
@@ -494,7 +506,7 @@ pub(crate) fn a_stunned_enemy_shows_that_as_its_intent_not_its_next_move() {
     use gloam_tui::icons::INTENT_ATTACK;
     let mut app = fight_against(&[EnemyKind::RotHound]);
     {
-        let e = &mut app.session.combat.as_mut().unwrap().combat.enemies[0];
+        let e = &mut app.session.combat.as_mut().unwrap().combat_mut().enemies[0];
         e.intent = gloam_core::enemy::rot_hound::LUNGE;
         e.statuses.add(Status::Stunned, 1);
     }
@@ -520,7 +532,7 @@ pub(crate) fn a_minion_wears_a_minion_label_with_a_hover() {
     let before = render(&mut app);
     assert!(!before.contains("Minion"), "{before}");
     {
-        let e = &mut app.session.combat.as_mut().unwrap().combat.enemies[0];
+        let e = &mut app.session.combat.as_mut().unwrap().combat_mut().enemies[0];
         e.minion = true;
         e.statuses.add(Status::Minion, 1);
     }
@@ -577,7 +589,7 @@ pub(crate) fn the_saved_run_follows_the_run_and_goes_when_it_ends() {
     into_fight(&mut app);
     assert!(matches!(app.session.pending_save(), Some(SaveOp::Write(_))));
     // Dying clears it.
-    app.session.combat.as_mut().unwrap().combat.phase = Phase::Lost;
+    app.session.combat.as_mut().unwrap().combat_mut().phase = Phase::Lost;
     key(&mut app, KeyCode::Enter);
     assert_eq!(app.session.screen(), Screen::GameOver);
     assert!(matches!(app.session.pending_save(), Some(SaveOp::Clear)));

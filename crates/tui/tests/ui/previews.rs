@@ -72,7 +72,7 @@ pub(crate) fn count_fg(buf: &Buffer, symbol: &str, color: Color) -> usize {
 
 pub(crate) fn set_hand(app: &mut App, cards: &[gloam_core::card::CardId]) {
     let ui = app.session.combat.as_mut().unwrap();
-    ui.combat.hand = cards
+    ui.combat_mut().hand = cards
         .iter()
         .enumerate()
         .map(|(i, &id)| gloam_core::card::Card {

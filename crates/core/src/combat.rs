@@ -14,6 +14,7 @@ use crate::relic::{Relic, RelicId};
 use crate::seed::{Rng, Seed, Stream};
 use crate::status::{Status, Statuses};
 use std::mem;
+use std::sync::{Arc, Mutex, PoisonError};
 
 pub const HAND_SIZE: u32 = 5;
 /// The statuses that last a number of turns and lose a stack as their side's turn ends.
@@ -161,6 +162,45 @@ pub struct EnemyPreview {
     pub hurts: bool,
 }
 
+/// Everything a screen foretells about the fight as it stands, found once per state (see
+/// [`Combat::preview`]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Preview {
+    /// What each enemy is foreseen to do (see [`Combat::enemy_turn_preview`]).
+    pub enemies: Vec<Option<EnemyPreview>>,
+    /// For each enemy, whether its attack gets past your Block
+    /// (see [`Combat::attacks_getting_through`]).
+    pub through: Vec<bool>,
+    /// For each card of the hand, what it costs once another card has been played this turn
+    /// (see [`Combat::cost_after_a_play`]).
+    pub cost_later: Vec<i32>,
+}
+
+/// The last [`Preview`], with the [`Combat::rev`] it was made for. Not part of the fight:
+/// a copy of the fight keeps it, and it is never saved.
+#[derive(Debug, Default)]
+struct PreviewCache(Mutex<Option<(u32, Arc<Preview>)>>);
+
+impl PreviewCache {
+    fn get(&self, rev: u32) -> Option<Arc<Preview>> {
+        let slot = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        slot.as_ref()
+            .filter(|(r, _)| *r == rev)
+            .map(|(_, p)| p.clone())
+    }
+
+    fn set(&self, rev: u32, preview: Arc<Preview>) {
+        *self.0.lock().unwrap_or_else(PoisonError::into_inner) = Some((rev, preview));
+    }
+}
+
+impl Clone for PreviewCache {
+    fn clone(&self) -> Self {
+        let slot = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        PreviewCache(Mutex::new(slot.clone()))
+    }
+}
+
 mod incense;
 mod mush;
 mod relic_fx;
@@ -263,6 +303,10 @@ pub struct Combat {
     /// The enemy Second Breath was played on, for an incense that is thrown.
     incense_target: Option<usize>,
     pub(crate) events: Vec<Event>,
+    /// Counts every change to the fight: a [`Preview`] made at another count is stale.
+    /// Bumped by [`Combat::apply`], [`Combat::cut_cost`] and [`Combat::touch`].
+    rev: u32,
+    preview_cache: PreviewCache,
 }
 
 /// The statuses an enemy of this kind starts a fight with (a Ward, for the ones that begin
@@ -527,6 +571,8 @@ impl Combat {
             offer_is_free: false,
             incense_target: None,
             events: Vec::new(),
+            rev: 0,
+            preview_cache: PreviewCache::default(),
         };
         c.each_relic(|r, c| r.on_combat_start(c));
         if c.player.hp <= 0 && c.check_end() {
@@ -637,17 +683,67 @@ impl Combat {
     /// that gets cheaper with every play counts that play. The same as [`Combat::cost_of`]
     /// when nothing depends on it.
     pub fn cost_after_a_play(&self, card: &Card) -> i32 {
+        self.after_a_play().cost_of(card)
+    }
+
+    /// A copy of the fight as it is once one more card has been played this turn.
+    fn after_a_play(&self) -> Combat {
         let mut next = self.clone();
         next.cards_played += 1;
         let first_light = next.player.statuses.get(Status::FirstLight);
         next.player.statuses.add(Status::FirstLight, -first_light);
         next.next_card_cut = 0;
-        next.cost_of(card)
+        next
     }
 
     /// Make the card with this uid cost less until the end of the turn or the combat.
     pub fn cut_cost(&mut self, uid: u32, amount: i32, until: CostUntil) {
+        self.touch();
         self.cost_cuts.push(CostCut { uid, amount, until });
+    }
+
+    /// Say that the fight has changed, so that [`Combat::preview`] looks again. Every
+    /// method that changes the fight does this itself; it is only for code (mostly tests)
+    /// that writes to a public field directly.
+    pub fn touch(&mut self) {
+        self.rev = self.rev.wrapping_add(1);
+    }
+
+    /// What the screen foretells about the fight as it stands: the enemy turn played out,
+    /// which attacks get through, and what each card of the hand will cost after a play.
+    /// Found once per state, then handed out again until the fight changes. (A debug build
+    /// checks every saved preview it hands out against a fresh one.)
+    pub fn preview(&self) -> Arc<Preview> {
+        if let Some(saved) = self.preview_cache.get(self.rev) {
+            #[cfg(debug_assertions)]
+            assert_eq!(
+                *saved,
+                self.compute_preview(),
+                "stale combat preview: a public field changed without `Combat::touch`"
+            );
+            return saved;
+        }
+        let fresh = Arc::new(self.compute_preview());
+        self.preview_cache.set(self.rev, fresh.clone());
+        fresh
+    }
+
+    /// [`Combat::preview`], worked out from scratch: two copies of the fight, one for
+    /// the enemy turn and one for the cost of the next card.
+    fn compute_preview(&self) -> Preview {
+        let cost_later = if self.hand.is_empty() {
+            Vec::new()
+        } else {
+            let next = self.after_a_play();
+            self.hand.iter().map(|c| next.cost_of(c)).collect()
+        };
+        let enemies = self.play_enemy_turn_out();
+        let through = self.work_out_attacks_getting_through(&enemies);
+        Preview {
+            enemies,
+            through,
+            cost_later,
+        }
     }
 
     pub fn living_enemies(&self) -> Vec<usize> {
@@ -666,6 +762,10 @@ impl Combat {
     /// What every enemy is foreseen to do if you end your turn now (see [`EnemyPreview`]).
     /// Only while it is your turn to play; otherwise nothing is foreseen.
     pub fn enemy_turn_preview(&self) -> Vec<Option<EnemyPreview>> {
+        self.preview().enemies.clone()
+    }
+
+    fn play_enemy_turn_out(&self) -> Vec<Option<EnemyPreview>> {
         let none = vec![None; self.enemies.len()];
         if self.phase != Phase::PlayerTurn {
             return none;
@@ -681,7 +781,7 @@ impl Combat {
     pub fn intent_shown(&self, enemy: usize, mv: EnemyMove) -> Intent {
         let mut intent = self.intent_for(enemy, mv);
         if mv == self.enemies[enemy].intent
-            && let Some(Some(p)) = self.enemy_turn_preview().get(enemy)
+            && let Some(Some(p)) = self.preview().enemies.get(enemy)
         {
             intent.attack = p.attack;
         }
@@ -736,13 +836,13 @@ impl Combat {
     /// so with 5 Block and two 5-damage attacks only the second gets through.
     /// Enemies that are stunned or dead don't attack.
     pub fn attacks_getting_through(&self) -> Vec<bool> {
+        self.preview().through.clone()
+    }
+
+    fn work_out_attacks_getting_through(&self, turn: &[Option<EnemyPreview>]) -> Vec<bool> {
         // On your turn, play their turn out on a copy and see.
         if self.phase == Phase::PlayerTurn {
-            return self
-                .enemy_turn_preview()
-                .into_iter()
-                .map(|p| p.is_some_and(|p| p.hurts))
-                .collect();
+            return turn.iter().map(|p| p.is_some_and(|p| p.hurts)).collect();
         }
         // What you will have when they act: the Block you have, plus what Murk adds as
         // your turn ends.
@@ -772,6 +872,7 @@ impl Combat {
 
     /// Perform an action. On error nothing changes.
     pub fn apply(&mut self, action: Action) -> Result<Vec<Event>, ActionError> {
+        self.touch();
         let act = crate::run::Act::of(self, action);
         match action {
             Action::PlayCard { hand_index, target } => self.play_card(hand_index, target)?,

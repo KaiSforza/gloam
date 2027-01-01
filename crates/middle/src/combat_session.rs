@@ -92,6 +92,13 @@ pub struct CombatSession {
 }
 
 impl CombatSession {
+    /// The fight, to write to its public fields (a test sets one up this way): its saved
+    /// preview is then stale, so this says so first.
+    pub fn combat_mut(&mut self) -> &mut Combat {
+        self.combat.touch();
+        &mut self.combat
+    }
+
     pub fn new(mut combat: Combat, kind: RoomKind, encounter: EncounterId) -> CombatSession {
         let opening = combat.take_events();
         let mut ui = CombatSession {

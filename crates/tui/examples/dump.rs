@@ -373,7 +373,7 @@ fn main() {
                 .player
                 .statuses
                 .add(gloam_core::status::Status::Strength, 1);
-            ui.combat.hand[0].id = gloam_core::card::CardId::Cut;
+            ui.combat_mut().hand[0].id = gloam_core::card::CardId::Cut;
             ui.select(0);
         }
         press(&mut app, KeyCode::Enter);

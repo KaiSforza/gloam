@@ -254,13 +254,14 @@ pub fn combat_text(
         out.push(enemy_text(c, i, e));
     }
     out.push("Hand:".into());
+    let preview = c.preview();
     for (i, card) in c.hand.iter().enumerate() {
         let def = card.def();
         let cost = if def.x_cost || def.unplayable {
             def.cost_label()
         } else {
             let now = c.cost_of(card);
-            let later = c.cost_after_a_play(card);
+            let later = preview.cost_later.get(i).copied().unwrap_or(now);
             // A discount that goes once another card is played (the first card of the turn
             // costs less) would be easy to plan on: say what it costs after that too.
             if later == now {

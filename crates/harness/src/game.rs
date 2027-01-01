@@ -134,7 +134,12 @@ impl<B: Backend> Game<B> {
 
     /// The game, to change what it holds (a test sets a fight up this way).
     pub fn session_mut(&mut self) -> &mut Session {
-        self.backend.session_mut()
+        let session = self.backend.session_mut();
+        // The caller may write to the fight's public fields: its saved preview is then stale.
+        if let Some(ui) = session.combat.as_mut() {
+            ui.combat.touch();
+        }
+        session
     }
 
     /// What the screen's lines are now (see `Session::lines_key`).

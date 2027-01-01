@@ -206,8 +206,8 @@ pub(crate) fn playing_a_card_sends_it_to_its_target_and_shows_the_hit_landing() 
     use gloam_core::event::Combatant;
     let mut app = animated_fight(&[gloam_core::enemy::EnemyKind::MireLeech]);
     settle(&mut app);
-    app.session.combat.as_mut().unwrap().combat.enemies[0].hp = 90;
-    app.session.combat.as_mut().unwrap().combat.enemies[0].max_hp = 90;
+    app.session.combat.as_mut().unwrap().combat_mut().enemies[0].hp = 90;
+    app.session.combat.as_mut().unwrap().combat_mut().enemies[0].max_hp = 90;
     set_hand(&mut app, &[CardId::Cut]);
     render(&mut app);
     key(&mut app, KeyCode::Enter); // aim
@@ -239,7 +239,7 @@ pub(crate) fn the_played_card_ends_up_in_the_discard_pile() {
     use gloam_core::card::CardId;
     let mut app = animated_fight(&[gloam_core::enemy::EnemyKind::MireLeech]);
     settle(&mut app);
-    app.session.combat.as_mut().unwrap().combat.enemies[0].hp = 90;
+    app.session.combat.as_mut().unwrap().combat_mut().enemies[0].hp = 90;
     set_hand(&mut app, &[CardId::Cut]);
     render(&mut app);
     key(&mut app, KeyCode::Enter);
@@ -254,7 +254,7 @@ pub(crate) fn any_key_skips_the_animation_but_the_mouse_moving_does_not() {
     use gloam_core::card::CardId;
     let mut app = animated_fight(&[gloam_core::enemy::EnemyKind::MireLeech]);
     settle(&mut app);
-    app.session.combat.as_mut().unwrap().combat.enemies[0].hp = 90;
+    app.session.combat.as_mut().unwrap().combat_mut().enemies[0].hp = 90;
     set_hand(&mut app, &[CardId::Cut, CardId::Shroud]);
     render(&mut app);
     key(&mut app, KeyCode::Enter);
@@ -272,7 +272,7 @@ pub(crate) fn a_click_also_skips() {
     use gloam_core::card::CardId;
     let mut app = animated_fight(&[gloam_core::enemy::EnemyKind::MireLeech]);
     settle(&mut app);
-    app.session.combat.as_mut().unwrap().combat.enemies[0].hp = 90;
+    app.session.combat.as_mut().unwrap().combat_mut().enemies[0].hp = 90;
     set_hand(&mut app, &[CardId::Cut]);
     render(&mut app);
     key(&mut app, KeyCode::Enter);
@@ -291,7 +291,7 @@ pub(crate) fn skipping_never_changes_the_outcome() {
         app.set_anim_speed(speed);
         mouse(&mut app, MouseEventKind::Moved, 0, 0);
         render(&mut app);
-        app.session.combat.as_mut().unwrap().combat.enemies[0].hp = 90;
+        app.session.combat.as_mut().unwrap().combat_mut().enemies[0].hp = 90;
         set_hand(&mut app, &[CardId::Cut, CardId::Cut, CardId::Shroud]);
         for _ in 0..2 {
             key(&mut app, KeyCode::Enter);
@@ -316,7 +316,7 @@ pub(crate) fn the_end_turn_plays_the_enemy_moves_one_after_another() {
     let mut app = animated_fight(&[EnemyKind::MireLeech, EnemyKind::MireLeech]);
     settle(&mut app);
     {
-        let c = &mut app.session.combat.as_mut().unwrap().combat;
+        let c = app.session.combat.as_mut().unwrap().combat_mut();
         c.enemies[0].intent = gloam_core::enemy::mire_leech::BITE;
         c.enemies[1].intent = gloam_core::enemy::mire_leech::BITE;
     }
@@ -346,7 +346,7 @@ pub(crate) fn the_victory_banner_waits_for_the_fight_to_finish_playing() {
     use gloam_core::card::CardId;
     let mut app = animated_fight(&[gloam_core::enemy::EnemyKind::MireLeech]);
     settle(&mut app);
-    app.session.combat.as_mut().unwrap().combat.enemies[0].hp = 1;
+    app.session.combat.as_mut().unwrap().combat_mut().enemies[0].hp = 1;
     set_hand(&mut app, &[CardId::Cut]);
     render(&mut app);
     key(&mut app, KeyCode::Enter);
@@ -365,7 +365,7 @@ pub(crate) fn a_dying_enemy_crumbles_before_it_is_gone() {
     use gloam_core::enemy::EnemyKind;
     let mut app = animated_fight(&[EnemyKind::SporeCluster, EnemyKind::MireLeech]);
     settle(&mut app);
-    app.session.combat.as_mut().unwrap().combat.enemies[0].hp = 1;
+    app.session.combat.as_mut().unwrap().combat_mut().enemies[0].hp = 1;
     set_hand(&mut app, &[CardId::Cut]);
     render(&mut app);
     key(&mut app, KeyCode::Enter);
@@ -394,7 +394,7 @@ pub(crate) fn an_enemy_that_will_die_to_thorns_keeps_its_bar_until_it_does() {
     let mut app = animated_fight(&[EnemyKind::MireLeech, EnemyKind::MireLeech]);
     settle(&mut app);
     {
-        let c = &mut app.session.combat.as_mut().unwrap().combat;
+        let c = app.session.combat.as_mut().unwrap().combat_mut();
         c.enemies[0].hp = 1;
         c.enemies[0].max_hp = 41;
         c.enemies[0].intent = gloam_core::enemy::mire_leech::BITE;
@@ -527,7 +527,7 @@ pub(crate) fn random_play_with_animations_and_time_never_panics() {
         for speed in [AnimSpeed::Fast, AnimSpeed::Normal] {
             let mut app = fight_against(enc.enemies());
             app.set_anim_speed(speed);
-            app.session.combat.as_mut().unwrap().combat.player.hp = 500;
+            app.session.combat.as_mut().unwrap().combat_mut().player.hp = 500;
             for _ in 0..250 {
                 if app.session.screen() != Screen::Combat {
                     break;

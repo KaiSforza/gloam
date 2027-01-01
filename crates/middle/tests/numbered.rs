@@ -451,6 +451,7 @@ fn a_changed_plan_is_told_from_one_that_stayed() {
     c.enemies[0]
         .statuses
         .add(gloam_core::status::Status::Strength, 10);
+    c.touch();
     let (big, small) = intents_moved(&before, &intents(c));
     assert_eq!(big.len(), 1, "{big:?}");
     assert!(small.is_empty());

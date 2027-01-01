@@ -982,6 +982,7 @@ fn draw_hand(
     let picking = matches!(c.phase, Phase::PickingCard { .. });
     let keeping = matches!(c.phase, Phase::Keeping { .. });
     let mut tip: Option<(Rect, CardRef)> = None;
+    let preview = c.preview();
     // Back to front, so the card in front wins where two meet (and the last mouse area
     // pushed is the first found).
     for &i in &laid.back_to_front {
@@ -1009,6 +1010,7 @@ fn draw_hand(
         // A card still flying in from the draw pile isn't there yet.
         let arrived = !anim.hidden(card.uid);
         if arrived {
+            let now = c.cost_of(card);
             let whole = Rect::new(0, 0, CARD_W, CARD_H);
             let mut scratch = Buffer::empty(whole);
             render_card_with_later(
@@ -1017,8 +1019,8 @@ fn draw_hand(
                 card.card_ref(),
                 CardLook { selected, playable },
                 &ui.card_segments(i),
-                Some(c.cost_of(card)),
-                Some(c.cost_after_a_play(card)),
+                Some(now),
+                Some(preview.cost_later.get(i).copied().unwrap_or(now)),
             );
             blit(f.buffer_mut(), &scratch, x, top, slot.shown);
             // A discard is a different thing to do with a card: red frames.

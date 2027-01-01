@@ -401,7 +401,7 @@ pub(crate) fn energy_on_its_way_shows_as_a_status() {
     let mut app = fight_against(&[gloam_core::enemy::EnemyKind::MireLeech]);
     let glyph = gloam_tui::icons::status_glyphs(Status::Energized);
     assert!(!render(&mut app).contains(&glyph));
-    let p = &mut app.session.combat.as_mut().unwrap().combat.player;
+    let p = &mut app.session.combat.as_mut().unwrap().combat_mut().player;
     p.statuses.add(Status::Energized, 2);
     let text = render(&mut app);
     assert!(text.contains(&format!("{glyph} 2")), "{text}");
@@ -444,7 +444,7 @@ pub(crate) fn the_piles_show_cut_costs() {
     let mut app = fight_against(&[gloam_core::enemy::EnemyKind::MireLeech]);
     render(&mut app);
     {
-        let c = &mut app.session.combat.as_mut().unwrap().combat;
+        let c = app.session.combat.as_mut().unwrap().combat_mut();
         let at = c
             .hand
             .iter()
@@ -571,7 +571,7 @@ pub(crate) fn deep_roots_shows_as_a_status_with_its_uses_until_it_saves_mush() {
     click_hit(&mut app, Hit::CharBegin);
     into_fight(&mut app);
     set_hand(&mut app, &[CardId::DeepRoots]);
-    app.session.combat.as_mut().unwrap().combat.hand[0].upgraded = true;
+    app.session.combat.as_mut().unwrap().combat_mut().hand[0].upgraded = true;
     key(&mut app, KeyCode::Enter);
     settle(&mut app);
     let glyph = gloam_tui::icons::status_glyphs(Status::DeepRoots);
@@ -592,7 +592,7 @@ pub(crate) fn deep_roots_shows_as_a_status_with_its_uses_until_it_saves_mush() {
         .enemies
         .truncate(1);
     for left in [1, 0] {
-        let c = &mut app.session.combat.as_mut().unwrap().combat;
+        let c = app.session.combat.as_mut().unwrap().combat_mut();
         c.enemies[0].intent = gloam_core::enemy::mire_leech::BITE;
         ch(&mut app, 'e');
         settle(&mut app);

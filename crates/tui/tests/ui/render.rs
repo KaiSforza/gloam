@@ -114,7 +114,7 @@ pub(crate) fn a_full_hand_of_ten_fits_without_overlap() {
     {
         let ui = app.session.combat.as_mut().unwrap();
         let card = ui.combat.hand[0];
-        ui.combat.hand = vec![card; 10];
+        ui.combat_mut().hand = vec![card; 10];
     }
     render(&mut app);
     let mut rects: Vec<_> = app
@@ -271,7 +271,13 @@ pub(crate) fn playing_a_card_closes_the_gap_by_sliding_the_rest_to_the_center() 
     let mut app = animated_fight(&[EnemyKind::MireLeech]);
     settle(&mut app);
     set_hand(&mut app, &[CardId::Cut; 5]);
-    app.session.combat.as_mut().unwrap().combat.player.energy = 3;
+    app.session
+        .combat
+        .as_mut()
+        .unwrap()
+        .combat_mut()
+        .player
+        .energy = 3;
     app.session.combat.as_mut().unwrap().select(1);
     // Let the hand settle where it is, so there is a position to slide from.
     render(&mut app);
@@ -534,7 +540,7 @@ pub(crate) fn aiming_an_incense_lowers_the_hand_too() {
     let mut app = App::new(seed());
     into_fight(&mut app);
     set_hand(&mut app, &[CardId::Cut; 5]);
-    app.session.combat.as_mut().unwrap().combat.incense[0] = Some(IncenseId::Needle);
+    app.session.combat.as_mut().unwrap().combat_mut().incense[0] = Some(IncenseId::Needle);
     app.session.combat.as_mut().unwrap().select(2);
     render(&mut app);
     let before = app

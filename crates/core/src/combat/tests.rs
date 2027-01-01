@@ -914,8 +914,10 @@ fn intent_reflects_current_statuses() {
     c.enemies[0].intent = crate::enemy::mire_leech::BITE;
     assert_eq!(c.intent(0).attack, Some((5, 1)));
     c.player.statuses.add(Status::Vulnerable, 1);
+    c.touch();
     assert_eq!(c.intent(0).attack, Some((7, 1)));
     c.enemies[0].intent = crate::enemy::mire_leech::LATCH;
+    c.touch();
     assert!(c.intent(0).debuff);
 }
 
@@ -3683,14 +3685,18 @@ fn block_is_used_up_by_the_enemies_in_order() {
     c.player.block = 0;
     assert_eq!(c.attacks_getting_through(), vec![true, true, false]);
     c.player.block = 6;
+    c.touch();
     assert_eq!(c.attacks_getting_through(), vec![false, true, false]);
     c.player.block = 11;
+    c.touch();
     assert_eq!(c.attacks_getting_through(), vec![false, true, false]);
     c.player.block = 12;
+    c.touch();
     assert_eq!(c.attacks_getting_through(), vec![false, false, false]);
     // A stunned enemy doesn't attack, so it doesn't use any Block.
     c.player.block = 6;
     c.enemies[0].statuses.add(Status::Stunned, 1);
+    c.touch();
     assert_eq!(c.attacks_getting_through(), vec![false, false, false]);
 }
 
@@ -4224,7 +4230,35 @@ fn murk_counts_towards_what_the_intents_say_gets_through() {
         "Murk adds the last 2"
     );
     c.player.block = total - 3;
+    c.touch();
     assert_eq!(c.attacks_getting_through(), vec![true]);
+}
+
+#[test]
+fn the_preview_is_kept_until_the_fight_changes() {
+    let mut c = fight(&[LEECH]);
+    let first = c.preview();
+    assert!(
+        std::sync::Arc::ptr_eq(&first, &c.preview()),
+        "worked out once"
+    );
+    assert!(
+        std::sync::Arc::ptr_eq(&first, &c.clone().preview()),
+        "and kept by a copy"
+    );
+    let end = c.apply(Action::EndTurn);
+    assert!(end.is_ok());
+    assert!(
+        !std::sync::Arc::ptr_eq(&first, &c.preview()),
+        "an action looks again"
+    );
+    let again = c.preview();
+    c.cut_cost(c.hand[0].uid, 1, CostUntil::EndOfTurn);
+    assert!(
+        !std::sync::Arc::ptr_eq(&again, &c.preview()),
+        "a cost cut does too"
+    );
+    assert_eq!(c.preview().cost_later.len(), c.hand.len());
 }
 
 #[test]
