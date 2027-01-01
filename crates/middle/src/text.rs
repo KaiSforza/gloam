@@ -92,6 +92,11 @@ pub enum PileKind {
     Exhaust,
 }
 
+/// What the page says when the game panics, given the panic's own description.
+pub fn panic_text(info: &str) -> String {
+    format!("Gloam stopped: {info}")
+}
+
 /// A floor of the map as the screens count it: from 1.
 pub fn shown_floor(floor: usize) -> usize {
     floor + 1

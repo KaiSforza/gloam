@@ -25,7 +25,7 @@ def main [file: path] {
 def wrap-line [line: string, width: int]: nothing -> list<string> {
   let lead = ($line | parse --regex '^(?<lead>\s*(?:[-*]\s(?:\[.\]\s)?|\d+\.\s)?)' | get 0.lead)
   let lead_len = ($lead | str length -g)
-  let indent = (1..$lead_len | each { ' ' } | str join)
+  let indent = ('' | fill --width $lead_len)
   let words = ($line | str substring $lead_len.. | split row ' ')
   let done = (
     $words

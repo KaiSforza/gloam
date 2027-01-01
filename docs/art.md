@@ -180,8 +180,8 @@ frame. The flash of a hit, the floating move name and the debuff glow on you sta
 
 Every frame should be the same size as `idle` and carry its own `color` layer: copy idle's rows
 and adjust, or draw the art and run `nu scripts/enemy-frame-color.nu <file>`, which gives every
-frame that has art and no layer one made from idle's layer and the glyph rule. A frame with art and no layer is coloured
-by glyph.
+frame that has art and no layer one made from idle's layer and the glyph rule. A frame with
+art and no layer is coloured by glyph.
 
 ### Hit markers
 

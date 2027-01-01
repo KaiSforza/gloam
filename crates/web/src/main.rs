@@ -25,7 +25,7 @@ use std::cell::{Cell, RefCell};
 use std::io;
 use std::rc::Rc;
 
-/// The longest an idle page goes without drawing, as the terminal'"'"'s own loop (100 ms).
+/// The longest an idle page goes without drawing, as the terminal's own loop (100 ms).
 const IDLE_REDRAW_MS: u64 = 100;
 
 fn now_ms() -> f64 {
@@ -146,7 +146,7 @@ fn webgl() -> Option<io::Result<WebGl2Backend>> {
 /// message (the console has it, but few look there).
 fn show_panics() {
     std::panic::set_hook(Box::new(|info| {
-        let message = format!("Gloam stopped: {info}");
+        let message = gloam_middle::text::panic_text(&info.to_string());
         web_sys::console::error_1(&message.clone().into());
         let Some(document) = web_sys::window().and_then(|w| w.document()) else {
             return;

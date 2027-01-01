@@ -177,6 +177,8 @@
                   cp ${./crates/web/manifest.webmanifest} $out/manifest.webmanifest
                   # The worker names its cache after the revision, so a new build replaces the old.
                   sed 's/^const REV = "dev"/const REV = "${rev}"/' ${./crates/web/sw.js} > $out/sw.js
+                  # If sw.js is reworded the sed does nothing; fail the build instead of caching as dev.
+                  grep -q 'const REV = "${rev}"' $out/sw.js
                   cp ${./crates/web/icon.svg} $out/icon.svg
                   for s in 180 192 512; do
                     rsvg-convert -w $s -h $s ${./crates/web/icon.svg} -o $out/icon-$s.png

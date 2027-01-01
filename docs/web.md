@@ -25,14 +25,14 @@ when the page is hidden or closed, since a phone can kill a tab in the backgroun
 A finished run's log (every decision) is kept apart, under `gloam.log.<id>`, packed: the
 entries as bytes, deflated, in base64, which is 1.5 to 3 KB for a whole run (the same log is
 20 to 30 KB as JSON). The logs of all 500 runs the history holds come to about 1.5 MB at 3 KB
-each at most; they are kept newest first while they total 1.5 MB of text at most, and the older ones are let
-go of (the run keeps its numbers and shows as not replayable), so the 5 MB `localStorage`
-allows are not outgrown (history of 500 runs about 0.8 MB, from a 40-card, 12-relic run's
+each at most; they are kept newest first while they total 1.5 MB of text at most, and the
+older ones are let go of (the run keeps its numbers and shows as not replayable), so the 5 MB
+`localStorage` allows are not outgrown (history of 500 runs about 0.8 MB, from a 40-card, 12-relic run's
 summary of 1.6 KB; a copy of it as below another 0.8 MB; logs 1.5 MB at most; the logs of a
 replaced history, as below, up to 1.5 MB more; the run in progress 0.2 MB at most: 4.8 MB in
 all, counting a character as a byte). If a write fails for room, the logs of runs below the
-oldest one in the history are removed, oldest first, until it fits. A log the browser has no room for is dropped the same way and the
-run is kept without it. Logs written as JSON by older versions are still read. The run in
+oldest one in the history are removed, oldest first, until it fits. A log the browser has no
+room for is dropped the same way and the run is kept without it. Logs written as JSON by older versions are still read. The run in
 progress keeps its log as JSON, as before.
 
 They belong to one browser and one origin: `file://` pages and `http://localhost:8000` are
@@ -46,8 +46,8 @@ Unreadable saves are not thrown away, though. Before the first write over a `glo
 survives. If the copy cannot be made (no room), nothing is written over the text: the write
 fails and the game keeps the run to try again. Beside a copy of the run in progress the reason it
 was set aside is written to `gloam.run.bak.why` (plain text such as `refused: ...`; only when
-that copy was made now, never for an older one). The game shows nothing else about it. A key that cannot be read at all (the browser
-throws) is not written over. To get a copy back: open the developer tools, Application (or
+that copy was made now, never for an older one). The game shows nothing else about it. A key
+that cannot be read at all (the browser throws) is not written over. To get a copy back: open the developer tools, Application (or
 Storage), Local Storage, this site. Copy the value of the `.bak` key, and paste it as the value
 of the key without `.bak` (the run history of the new runs since then is replaced), then
 reload. A copy of a run in progress is only readable by the version that wrote it. Delete the

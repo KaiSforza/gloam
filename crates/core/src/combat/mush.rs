@@ -258,7 +258,7 @@ impl Combat {
             return;
         }
         let mut thorns = self.enemies[enemy].statuses.get(Status::Thorns);
-        // Your Block takes the bite first, like it does for an enemy'"'"'s hit.
+        // Your Block takes the bite first, like it does for an enemy's hit.
         let blocked = thorns.min(self.player.block);
         if blocked > 0 && self.mush.is_some() {
             self.hit(Combatant::Player, blocked, false);

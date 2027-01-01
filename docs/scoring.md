@@ -85,16 +85,16 @@ overwritten) and starts a new database.
 
 Look at it with any SQLite tool, for example `sqlite3 gloam.db`:
 
-| Table                  | One row per            | Holds                                           |
-| ---------------------- | ---------------------- | ----------------------------------------------- |
-| `runs`                 | finished run           | seed, outcome, score, time, totals              |
-| `score_lines`          | score breakdown line   | label, detail, points                           |
-| `run_log`              | finished run's log     | character, log JSON, its numbers                |
-| `deck`                 | card in the final deck | card id, name, upgraded                         |
-| `relics`               | relic held at the end  | name                                            |
-| `history`              | (old rows only)        | act, floor, kind, name, n1-n4, note             |
-| `saved_run_backup`     | (one row at most)      | the first saved run this version could not read |
-| `saved_run_backup_why` | (one row at most)      | why that run was set aside (`SELECT why ...`)   |
+| Table                  | One row per            | Holds                                         |
+| ---------------------- | ---------------------- | --------------------------------------------- |
+| `runs`                 | finished run           | seed, outcome, score, time, totals            |
+| `score_lines`          | score breakdown line   | label, detail, points                         |
+| `run_log`              | finished run's log     | character, log JSON, its numbers              |
+| `deck`                 | card in the final deck | card id, name, upgraded                       |
+| `relics`               | relic held at the end  | name                                          |
+| `history`              | (old rows only)        | act, floor, kind, name, n1-n4, note           |
+| `saved_run_backup`     | (one row at most)      | the first run this version could not read     |
+| `saved_run_backup_why` | (one row at most)      | why that run was set aside (`SELECT why ...`) |
 
 Everything but `runs` points back to it with `run_id`, and `ord` or `seq` keeps order.
 `saved_run_backup` is made when first needed, not by a migration. If the saved run in progress
@@ -211,5 +211,5 @@ WHERE kind = 'fight' ORDER BY hp_lost DESC LIMIT 10;
 - `crates/middle/src/save.rs`, `storage.rs`: `RunSummary`, `SavedRun`, the `Storage`
   trait and the `Effect`s a session queues.
 - `crates/store/src/lib.rs`: the database (schema, saving, the best list).
-- `crates/tui/src/view/menu.rs`: the victory screen (`Screen::Victory`, line 295).
+- `crates/tui/src/view/menu.rs`: the screens, victory among them (`draw`).
 - `crates/tui/src/main.rs`: opening the database and carrying out the effects.

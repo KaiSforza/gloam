@@ -83,7 +83,8 @@ takes it:
 - `Session::take_effects() -> Vec<Effect>`: `Record` (a finished run for the score
   list), then `SaveRun` or `ClearRun`, then `LoadHistory`.
 - `trait Storage` (`middle/src/storage.rs`) is what a store offers: `record`,
-  `save_run`, `load_run`, `clear_run`, `best`, `runs`, `count`, `run_log`.
+  `save_run`, `load_run`, `clear_run`, `best`, `runs`, `count`, `run_log`, and `run_from_other_version` (false unless a store
+  overrides it).
 - `keep_session(session, storage, &mut Kept)` carries them out (`keep_effects` for a bare
   list): a failed finished run is held (at most 20, 60 timed retries) and tried again every
   3 s of the time the front end reports with `Kept::tick`; a failure shows once in the red
@@ -123,8 +124,8 @@ role such as `Good` or `Gold`), not a colour. The tui maps each `Tone` to a colo
 `theme.rs`; the harness drops them.
 
 All glyphs live in `tui` and the art data in `art`, none in `core`, `middle` or
-`harness`. An `Entry` that leads with an icon names it as an `IconKind` (a relic, an incense, the deck, gold,
-resting, upgrading, removing); `Entry::full_title` takes the front end's lookup
+`harness`. An `Entry` that leads with an icon names it as an `IconKind` (a relic, an
+incense, the deck, gold, resting, upgrading, removing); `Entry::full_title` takes the front end's lookup
 (`tui::icons::entry_icon`) and puts the character before the words. The harness text has
 the words only: an AI player gets nothing from a private-use glyph. A test
 (`middle/tests/no_glyphs.rs`) fails if a private-use character or a symbol other than a
