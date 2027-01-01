@@ -474,12 +474,13 @@ pub(crate) fn a_hit_flashes_the_whole_figure_one_colour_and_the_unchosen_are_dim
 pub(crate) fn the_map_uses_box_drawing_for_its_lines() {
     let mut app = App::new(seed());
     take_first_boon(&mut app);
-    let text = render(&mut app);
+    // Tall enough for the whole map, which scrolls on a 40-row screen.
+    let text = render_at(&mut app, W, 80);
     // Only the map block (left of the side panel, below the top bar).
     let map: String = text
         .lines()
         .skip(1)
-        .map(|l| l.chars().take(62).collect::<String>())
+        .map(|l| l.chars().take(MAP_COLS).collect::<String>())
         .collect::<Vec<_>>()
         .join("\n");
     for bad in ['/', '\\', '|', '[', ']'] {
@@ -495,11 +496,14 @@ pub(crate) fn the_map_uses_box_drawing_for_its_lines() {
     assert!(map.contains(cells), "boss icon {cells:?}\n{map}");
 }
 
+/// The map's frame, with its borders: 71 columns of map inside.
+const MAP_COLS: usize = 73;
+
 #[test]
 pub(crate) fn the_boss_is_a_wide_icon_and_the_ancient_stands_at_the_foot_of_the_map() {
     let mut app = App::new(seed());
     take_first_boon(&mut app);
-    let text = render(&mut app);
+    let text = render_at(&mut app, W, 80);
     let boss = app.session.run.map.boss();
     let region = app
         .hits
@@ -507,30 +511,31 @@ pub(crate) fn the_boss_is_a_wide_icon_and_the_ancient_stands_at_the_foot_of_the_
         .find(|h| h.hit == Hit::MapNode(boss))
         .expect("the boss can be pointed at")
         .rect;
-    assert_eq!((region.width, region.height), (7, 1));
+    // Its icon and a cell either side, a row above and below: a box to tap.
+    assert_eq!((region.width, region.height), (9, 3));
 
     // The emblem is whole, inside the frame, and linked to the first rooms.
-    let rows: Vec<&str> = text.lines().take(40).collect();
+    let rows: Vec<&str> = text.lines().collect();
     let emblem = gloam_tui::art::emblem(app.session.run.ancient);
     let top = emblem[0].0.trim();
     let at = rows
         .iter()
-        .position(|r| r.chars().take(62).collect::<String>().contains(top))
+        .position(|r| r.chars().take(MAP_COLS).collect::<String>().contains(top))
         .unwrap_or_else(|| panic!("no emblem\n{text}"));
-    // Five rows, the last just above the frame.
-    assert_eq!(at, 34, "the emblem fills the last rows");
+    // Below the fifteenth floor: the top bar, the frame, then 63 rows of map.
+    assert_eq!(at, 2 + 63, "the emblem is at the foot of the map");
     for (i, (cells, _)) in emblem.iter().enumerate() {
-        let row: String = rows[at + i].chars().take(62).collect();
+        let row: String = rows[at + i].chars().take(MAP_COLS).collect();
         assert!(row.contains(cells.trim()), "emblem row {i}: {row}");
     }
     // A line runs up from it to the first rooms.
-    let link: String = rows[33].chars().take(62).collect();
+    let link: String = rows[at - 1].chars().take(MAP_COLS).collect();
     assert!(
         link.contains('┴') || link.contains('│') || link.contains('┬'),
         "{link}"
     );
     // The map's frame closes on the last row of the screen.
-    assert!(rows[39].starts_with('╰'), "{}", rows[39]);
+    assert!(rows[79].starts_with('╰'), "{}", rows[79]);
 }
 
 #[test]

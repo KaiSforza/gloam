@@ -1583,6 +1583,9 @@ impl App {
         if open == Some(Overlay::Log) {
             return self.on_log_key(code);
         }
+        if open == Some(Overlay::Map) {
+            return self.on_map_viewer_key(code);
+        }
         let len = self.overlay_len() as i32;
         let cols = LIB_COLS as i32;
         let tab = self.session.ui.viewer.tab;
@@ -1609,6 +1612,32 @@ impl App {
             KeyCode::Char(c @ '1'..='3') if open == Some(Overlay::Piles) => {
                 self.overlay_set_tab(c as usize - '1' as usize)
             }
+            _ => return false,
+        }
+        true
+    }
+
+    /// Scroll the map: a wheel tick of rows (smooth scrolling), or a floor.
+    fn scroll_map(&mut self, ticks: i32) {
+        let scroll = &mut self.session.ui.map_scroll;
+        if self.session.options.scroll_smooth() {
+            scroll.wheel(ticks);
+        } else {
+            scroll.by(ticks * crate::view::map::FLOOR_ROWS as i32);
+        }
+    }
+
+    /// Scroll the map viewer: a floor, or a page. True if the key was used.
+    fn on_map_viewer_key(&mut self, code: KeyCode) -> bool {
+        let floor = crate::view::map::FLOOR_ROWS as i32;
+        let scroll = &mut self.session.ui.map_scroll;
+        match code {
+            KeyCode::Up | KeyCode::Char('k') => scroll.by(-floor),
+            KeyCode::Down | KeyCode::Char('j') => scroll.by(floor),
+            KeyCode::PageUp => scroll.page(-1),
+            KeyCode::PageDown => scroll.page(1),
+            KeyCode::Home => scroll.to_start(),
+            KeyCode::End => scroll.to_end(),
             _ => return false,
         }
         true
@@ -1643,6 +1672,19 @@ impl App {
                 -3
             };
             let _ = self.session.apply(Command::ScrollLog(by));
+            return;
+        }
+        if self.session.ui.viewer.open == Some(Overlay::Map)
+            && matches!(
+                m.kind,
+                MouseEventKind::ScrollUp | MouseEventKind::ScrollDown
+            )
+        {
+            self.scroll_map(if m.kind == MouseEventKind::ScrollUp {
+                -1
+            } else {
+                1
+            });
             return;
         }
         match m.kind {
@@ -1978,6 +2020,8 @@ impl App {
                 self.cursor = n.min(len.saturating_sub(1));
             }
             KeyCode::Enter | KeyCode::Char(' ') => self.enter_cursor_node(),
+            KeyCode::PageUp => self.session.ui.map_scroll.page(-1),
+            KeyCode::PageDown => self.session.ui.map_scroll.page(1),
             // Go back for rewards you skipped, or into the room you left.
             KeyCode::Char('r') => self.go_back(),
             _ => {}
@@ -2301,10 +2345,8 @@ impl App {
                     self.combat_command(cmd);
                 }
             }
-            Screen::Map => {
-                let len = self.session.available_nodes().len();
-                self.move_cursor(delta, len);
-            }
+            // The wheel (or a swipe) moves the map, not the choice: ←/→ do that.
+            Screen::Map => self.scroll_map(delta),
             _ if self.session.picking.is_some() => {
                 if self.session.upgrade_preview().is_none() {
                     if self.session.options.scroll_smooth() {

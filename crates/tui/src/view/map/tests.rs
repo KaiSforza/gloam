@@ -117,3 +117,91 @@ fn tokens_are_box_drawing_not_ascii_brackets() {
         }
     }
 }
+
+fn seeded(n: u64) -> Map {
+    use gloam_core::seed::{Seed, Stream};
+    Map::generate(&mut Seed::from_bits(n).stream(Stream::Map))
+}
+
+#[test]
+fn room_boxes_never_overlap() {
+    for n in 0..200 {
+        let map = seeded(n);
+        let boxes: Vec<Rect> = (0..map.nodes.len()).map(|id| node_box(&map, id)).collect();
+        for (a, ra) in boxes.iter().enumerate() {
+            for (b, rb) in boxes.iter().enumerate().skip(a + 1) {
+                assert!(
+                    ra.intersection(*rb).is_empty(),
+                    "seed {n}: rooms {a} {ra:?} and {b} {rb:?} overlap"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_box_is_centered_on_its_token() {
+    let map = seeded(7);
+    for id in 0..map.nodes.len() {
+        let (x, y) = node_pos(&map, id);
+        let want = if map.node(id).kind == NodeKind::Boss {
+            Rect::new(x - 3, y - 1, 9, 3)
+        } else {
+            Rect::new(x - 2, y - 1, 7, 3)
+        };
+        assert_eq!(node_box(&map, id), want, "room {id}");
+    }
+}
+
+#[test]
+fn every_box_is_inside_the_map() {
+    for n in 0..50 {
+        let map = seeded(n);
+        let rows = content_rows(map.floor_count());
+        for id in 0..map.nodes.len() {
+            let r = node_box(&map, id);
+            assert!(
+                r.right() <= MAP_W && r.bottom() <= rows,
+                "seed {n} room {id}: {r:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn content_rows_of_fifteen_floors() {
+    assert_eq!(content_rows(15), 63 + crate::view::emblem::H);
+}
+
+#[test]
+fn an_edge_is_three_rows_tall() {
+    use gloam_core::map::Node;
+    let room = |floor, next: Vec<usize>| Node {
+        floor,
+        col: 0,
+        kind: NodeKind::Fight,
+        next,
+    };
+    let map = Map {
+        nodes: vec![
+            room(0, vec![1]),
+            room(1, vec![2]),
+            Node {
+                floor: 2,
+                col: 3,
+                kind: NodeKind::Boss,
+                next: vec![],
+            },
+        ],
+    };
+    let (x, y) = node_pos(&map, 0);
+    let rows = edge_rows(&map, |_, _| 0);
+    for dy in 1..=3 {
+        let row = rows.get(&(y - dy)).expect("a connector row");
+        assert_eq!(
+            row.get(&(x + 1)).map(|c| box_char(c.0)),
+            Some('│'),
+            "row y-{dy}"
+        );
+    }
+}

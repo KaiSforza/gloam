@@ -1,0 +1,178 @@
+//! The map is bigger than the screen: it scrolls, follows the cursor, and every room is a
+//! box of cells that answers a tap only where it shows.
+
+use crate::common::*;
+use ratatui::layout::Rect;
+
+/// Draw at `w`x`h` and keep the cells.
+fn draw_at(app: &mut App, w: u16, h: u16) -> Buffer {
+    let mut terminal = Terminal::new(TestBackend::new(w, h)).unwrap();
+    terminal.draw(|f| view::draw(app, f)).unwrap();
+    terminal.backend().buffer().clone()
+}
+
+/// The inside of the map's frame: from the `╭` on the left to the `╰` under it.
+fn map_inner(buf: &Buffer) -> Rect {
+    let area = buf.area;
+    let top = (0..area.height)
+        .find(|&y| buf[(0, y)].symbol() == "╭")
+        .expect("the map's frame");
+    let bottom = (top..area.height)
+        .find(|&y| buf[(0, y)].symbol() == "╰")
+        .expect("the frame's foot");
+    let right = (1..area.width)
+        .find(|&x| buf[(x, top)].symbol() == "╮")
+        .expect("the frame's corner");
+    Rect::new(1, top + 1, right - 1, bottom - top - 1)
+}
+
+fn on_map() -> App {
+    let mut app = App::new(seed());
+    take_first_boon(&mut app);
+    assert_eq!(app.session.screen(), Screen::Map);
+    app
+}
+
+fn region(app: &App, hit: Hit) -> Option<Rect> {
+    app.hits.iter().rev().find(|h| h.hit == hit).map(|h| h.rect)
+}
+
+#[test]
+fn the_start_rooms_show_when_the_act_begins() {
+    let mut app = on_map();
+    let buf = draw_at(&mut app, W, H);
+    let inner = map_inner(&buf);
+    let n = app.session.available_nodes().len();
+    assert!(n > 0);
+    for i in 0..n {
+        let r = region(&app, Hit::Node(i)).unwrap_or_else(|| panic!("room {i} has no box"));
+        assert_eq!((r.width, r.height), (7, 3), "a whole box for room {i}");
+        assert!(inner.contains(r.as_position()), "{r:?} inside {inner:?}");
+    }
+}
+
+#[test]
+fn the_wheel_scrolls_the_map_not_the_cursor() {
+    let mut app = on_map();
+    let buf = draw_at(&mut app, W, H);
+    let inner = map_inner(&buf);
+    let before = app.session.ui.map_scroll.offset;
+    assert!(before > 0, "the first floor is at the foot of a tall map");
+    let cursor = app.cursor;
+    mouse(&mut app, MouseEventKind::ScrollUp, inner.x + 5, inner.y + 5);
+    assert!(app.session.ui.map_scroll.offset < before);
+    assert_eq!(app.cursor, cursor);
+    draw_at(&mut app, W, H);
+    assert!(
+        app.session.ui.map_scroll.offset < before,
+        "drawing again does not undo the scroll"
+    );
+}
+
+#[test]
+fn page_up_scrolls_a_viewport() {
+    let mut app = on_map();
+    let buf = draw_at(&mut app, W, H);
+    let inner = map_inner(&buf);
+    let before = app.session.ui.map_scroll.offset;
+    assert!(before > 0, "it starts scrolled down to the first floor");
+    key(&mut app, KeyCode::PageUp);
+    let moved = before - app.session.ui.map_scroll.offset;
+    assert_eq!(moved, before.min(inner.height as usize));
+    key(&mut app, KeyCode::PageDown);
+    assert_eq!(app.session.ui.map_scroll.offset, before);
+}
+
+#[test]
+fn a_room_half_in_view_is_clickable_only_where_it_shows() {
+    let mut app = on_map();
+    let buf = draw_at(&mut app, W, H);
+    let inner = map_inner(&buf);
+    let map = app.session.run.map.clone();
+    let boss = map.boss();
+    // Scroll so the top of the map is just off the frame: the boss's box (rows 0..3) loses
+    // its first row, and nothing above it is left.
+    app.session.ui.map_scroll.offset = 1;
+    draw_at(&mut app, W, H);
+    let r = region(&app, Hit::MapNode(boss)).expect("the boss still shows");
+    assert_eq!((r.y, r.height), (inner.y, 2));
+    // Scrolled further, the boss is gone and has no region at all.
+    app.session.ui.map_scroll.offset = 3;
+    draw_at(&mut app, W, H);
+    assert_eq!(region(&app, Hit::MapNode(boss)), None);
+}
+
+#[test]
+fn a_tall_terminal_shows_the_whole_map() {
+    let mut app = on_map();
+    let buf = draw_at(&mut app, W, 80);
+    let inner = map_inner(&buf);
+    let scroll = app.session.ui.map_scroll;
+    assert_eq!((scroll.offset, scroll.max_offset()), (0, 0));
+    // No scroll bar: the frame's right edge is the plain border all the way down.
+    for y in inner.y..inner.bottom() {
+        assert_eq!(buf[(inner.right(), y)].symbol(), "│", "row {y}");
+    }
+    mouse(
+        &mut app,
+        MouseEventKind::ScrollDown,
+        inner.x + 5,
+        inner.y + 5,
+    );
+    assert_eq!(app.session.ui.map_scroll.offset, 0);
+}
+
+#[test]
+fn a_long_map_has_a_scroll_bar() {
+    let mut app = on_map();
+    let buf = draw_at(&mut app, W, H);
+    let inner = map_inner(&buf);
+    let edge: String = (inner.y..inner.bottom())
+        .map(|y| buf[(inner.right(), y)].symbol().to_string())
+        .collect();
+    assert_ne!(
+        edge,
+        "│".repeat(inner.height as usize),
+        "a bar on the right edge"
+    );
+}
+
+#[test]
+fn a_new_act_follows_its_start_rooms() {
+    let mut app = on_map();
+    draw_at(&mut app, W, H);
+    app.session.ui.map_scroll.offset = 0;
+    draw_at(&mut app, W, H);
+    // The next act: a new map, not set out on yet.
+    let run = &mut app.session.run;
+    run.act = 2;
+    run.map = gloam_core::map::Map::generate(
+        &mut Seed::from_bits(99).stream(gloam_core::seed::Stream::Map),
+    );
+    run.position = None;
+    run.visited.clear();
+    app.cursor = 0;
+    let buf = draw_at(&mut app, W, H);
+    let inner = map_inner(&buf);
+    for i in 0..app.session.available_nodes().len() {
+        let r = region(&app, Hit::Node(i)).unwrap_or_else(|| panic!("act 2 room {i}"));
+        assert_eq!(r.height, 3, "room {i} whole");
+        assert!(inner.contains(r.as_position()));
+    }
+}
+
+#[test]
+fn the_cursor_room_is_lit_across_its_box() {
+    let mut app = on_map();
+    let buf = draw_at(&mut app, W, H);
+    let r = region(&app, Hit::Node(app.cursor)).expect("the cursor room");
+    let (tx, ty) = (r.x + 2, r.y + 1);
+    for y in r.y..r.bottom() {
+        for x in r.x..r.right() {
+            if y == ty && (tx..tx + 3).contains(&x) {
+                continue; // the token itself keeps the selection color
+            }
+            assert_eq!(buf[(x, y)].bg, theme::MAP_BOX, "cell {x},{y}");
+        }
+    }
+}

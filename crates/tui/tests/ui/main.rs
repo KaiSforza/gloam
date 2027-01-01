@@ -11,6 +11,7 @@ mod incense;
 mod inspect;
 mod keyboard;
 mod library_anim;
+mod map_scroll;
 mod menu_library;
 mod mouse;
 mod no_color;

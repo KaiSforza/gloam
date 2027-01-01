@@ -15,6 +15,9 @@ pub const DIMMED_ROOMS: &str = "Dimmed rooms are behind you.";
 
 pub const CHOOSE_PATH: &str = "Choose your path";
 
+/// Under the map's keys: it is taller than the screen.
+pub const SCROLL_HINT: &str = "PgUp/PgDn, the wheel or a swipe: scroll the map";
+
 pub fn under_the_eye(ancient: &str) -> String {
     format!("Under the eye of {ancient}")
 }
