@@ -4,6 +4,7 @@
 
 pub mod map;
 
+pub mod fight;
 pub mod history;
 pub mod library;
 pub mod new_run;

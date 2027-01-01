@@ -35,10 +35,43 @@ fn sources(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
+/// The source with every `#[cfg(test)] mod name { .. }` block blanked (its newlines are
+/// kept, so lines still count). The block ends at the first `}` in column 0, which is
+/// where rustfmt puts it. A `#[cfg(test)] mod name;` holds nothing here, and any other
+/// item under `#[cfg(test)]` is still scanned.
+fn without_test_modules(src: &str) -> String {
+    const ATTR: &str = "#[cfg(test)]";
+    let mut out = String::new();
+    let mut rest = src;
+    while let Some(at) = rest.find(ATTR) {
+        let (before, after) = rest.split_at(at);
+        out.push_str(before);
+        let body = &after[ATTR.len()..];
+        let item = body.trim_start();
+        let is_block = item.starts_with("mod ")
+            && item
+                .find(['{', ';'])
+                .is_some_and(|i| item[i..].starts_with('{'));
+        if is_block {
+            let open = body.find('{').unwrap();
+            let end = body[open..]
+                .find("\n}")
+                .map_or(body.len(), |e| open + e + 2);
+            out.extend(body[..end].chars().filter(|&c| c == '\n'));
+            rest = &body[end..];
+        } else {
+            out.push_str(ATTR);
+            rest = body;
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
 /// The string literals of some Rust source with their 1-based lines: comments, char
-/// literals and everything from `#[cfg(test)]` on are left out.
+/// literals and `#[cfg(test)]` modules are left out.
 fn literals(src: &str) -> Vec<(usize, String)> {
-    let src = src.split("#[cfg(test)]").next().unwrap();
+    let src = without_test_modules(src);
     let chars: Vec<char> = src.chars().collect();
     let (mut found, mut line, mut i) = (Vec::new(), 1, 0);
     while i < chars.len() {
@@ -108,6 +141,12 @@ fn the_scanner_reads_literals_and_counts_words() {
     assert_eq!(
         literals(src),
         [(1, "one two".to_string()), (2, "a b\"c d e".to_string())]
+    );
+    // A test module in the middle hides only itself; the code after it is still read.
+    let mid = "let a = \"w x y z\";\n#[cfg(test)]\nmod t {\n    let b = \"p q r s\";\n}\nlet c = \"m n o p\";\n#[cfg(test)]\nmod tests;\n";
+    assert_eq!(
+        literals(mid),
+        [(1, "w x y z".to_string()), (6, "m n o p".to_string())]
     );
     assert_eq!(words("Take up to {POOL_PICKS} ({} selected)"), 4);
     assert_eq!(words("{a} {b}   {c}"), 0);

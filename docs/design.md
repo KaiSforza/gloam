@@ -47,19 +47,19 @@ other deckbuilders but not their names, text or art. For local testing only.
 
 ## Combat rules (current)
 
-| Rule            | Value                                                                                                |
-| --------------- | ---------------------------------------------------------------------------------------------------- |
-| Energy per turn | 3 (Haunter), 2 (Keeper), plus relics                                                                 |
-| Cards drawn     | 5, hand cap 10                                                                                       |
-| Block           | Clears at the start of its owner's turn                                                              |
-| Attack damage   | (base + Str), x0.75 if Weak, x1.5 if target Vulnerable                                               |
-| Block gained    | (base + Dexterity), x0.75 if Frail                                                                   |
-| Weak/Vuln/Frail | Lose 1 stack when their side's turn ends (enemies together)                                          |
-| Debt            | Gold owed. Paid when the fight is won: its gold first, then the purse; the rest is forgiven          |
-| Poison          | Lose HP = stacks at turn start (ignores block), then -1. All enemies tick, in order, before any acts |
-| Discard effects | The player chooses; must be the last effect on a card                                                |
-| Played cards    | Go to discard, or to exhaust if the card exhausts                                                    |
-| Empty draw pile | Discard pile is shuffled into it                                                                     |
+| Rule            | Value                                                                          |
+| --------------- | ------------------------------------------------------------------------------ |
+| Energy per turn | 3 (Haunter), 2 (Keeper), plus relics                                           |
+| Cards drawn     | 5, hand cap 10                                                                 |
+| Block           | Clears at the start of its owner's turn                                        |
+| Attack damage   | (base + Str), x0.75 if Weak, x1.5 if target Vulnerable                         |
+| Block gained    | (base + Dexterity), x0.75 if Frail                                             |
+| Weak/Vuln/Frail | Lose 1 stack when their side's turn ends (enemies together)                    |
+| Debt            | Gold owed. Paid on a win: its gold first, then the purse; the rest is forgiven |
+| Poison          | Lose HP = stacks at turn start (ignores block), then -1; all tick first        |
+| Discard effects | The player chooses; must be the last effect on a card                          |
+| Played cards    | Go to discard, or to exhaust if the card exhausts                              |
+| Empty draw pile | Discard pile is shuffled into it                                               |
 
 ## Haunter cards (current)
 

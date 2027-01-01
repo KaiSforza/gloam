@@ -6,10 +6,9 @@
 # crates/harness/tests/golden/cases.rs has the same games and seeds (keep the two tables
 # the same). Read the diff of every file it changes.
 #
-# Build first (`cargo build -p gloam-harness`, or `nix build .#gloam-play`), then
-#   nu scripts/golden.nu              # uses target/debug/gloam-play
-#   nu scripts/golden.nu --bin PATH   # uses another gloam-play
-# and run the golden tests right after.
+#   nix develop -c nu scripts/golden.nu   # builds target/debug/gloam-play, then uses it
+#   nu scripts/golden.nu --bin PATH       # uses another gloam-play, built by you
+# Run the golden tests right after.
 
 # Seeds are spelled as the game spells them (L reads as 1), so `new` prints no note.
 const GAMES = [
@@ -32,10 +31,20 @@ def play [bin: string, args: list<string>]: nothing -> string {
     $r.stdout
 }
 
-def main [--bin: path = "target/debug/gloam-play"] {
-    let bin = ($bin | path expand)
+def main [--bin: path] {
+    let root = ($env.FILE_PWD | path dirname)
+    # Without --bin, build the current tree first: a stale binary would write old goldens.
+    let bin = if $bin == null {
+        let r = (cd $root; ^cargo build -p gloam-harness --bin gloam-play | complete)
+        if $r.exit_code != 0 {
+            error make { msg: $"cargo build failed: ($r.stderr)" }
+        }
+        $root | path join target debug gloam-play
+    } else {
+        $bin | path expand
+    }
     if not ($bin | path exists) {
-        error make { msg: $"($bin) is not built: run cargo build -p gloam-harness" }
+        error make { msg: $"($bin) does not exist" }
     }
     let dir = ($env.FILE_PWD | path dirname | path join crates harness tests golden)
     let tmp = (mktemp --directory)

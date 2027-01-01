@@ -278,6 +278,8 @@
             clippy = naersk'.buildPackage {
               inherit src;
               mode = "clippy";
+              # As the gate in AGENTS.md: test code, and the harness's terminal backend.
+              cargoBuildOptions = opts: opts ++ [ "--all-targets" "--features" "gloam-harness/tui" ];
             };
             # Dependency rules (deny.toml): one registry, one git source, duplicates reported.
             # The sources come from the lock file, so nothing is fetched at check time.

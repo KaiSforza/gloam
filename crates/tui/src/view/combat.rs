@@ -22,6 +22,7 @@ use gloam_core::run::Run;
 use gloam_core::status::{Status, Statuses};
 use gloam_middle::combat_session::{CombatSession, PromptKind, damage_through_block};
 use gloam_middle::text::fight_banner;
+use gloam_middle::text::screens::fight as screens;
 use ratatui::Frame;
 use ratatui::buffer::Buffer;
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
@@ -888,7 +889,7 @@ fn draw_offers(f: &mut Frame, stage: Rect, ui: &CombatSession, hits: &mut Vec<Hi
 pub(super) fn key_lines(can_quit: bool) -> Vec<(&'static str, &'static str)> {
     vec![
         ("←/→  1-9", "select a card"),
-        ("Enter", "play it, or aim it"),
+        ("Enter", screens::PLAY_OR_AIM),
         ("e", "end your turn"),
         ("F1-F3", "use an incense"),
         ("c", "the combat log"),
@@ -908,21 +909,15 @@ fn mode_bar(ui: &CombatSession) -> Option<(String, Color)> {
     // What is asked is the session's; the keys that answer it are this screen's.
     let (hint, color) = match p.kind {
         PromptKind::Aiming | PromptKind::Throwing => (
-            ": click an enemy, or ←/→ and Enter.   Esc cancels",
+            format!("{}←/→{}", screens::AIM_BEFORE, screens::AIM_AFTER),
             theme::SELECT,
         ),
-        PromptKind::Confirming => (
-            ": click the card or here, or Enter plays.   Esc cancels",
-            theme::SELECT,
-        ),
-        PromptKind::Discarding => ("   ←/→ select, Enter discards", theme::BAD),
-        PromptKind::PickingIncense => ("   F1-F3 or click an incense", theme::SELECT),
-        PromptKind::PickingCard => ("   ←/→ select, Enter picks", theme::SELECT),
-        PromptKind::Choosing => ("   ←/→ select, Enter takes", theme::SELECT),
-        PromptKind::Keeping => (
-            "   ←/→ select, Enter marks or unmarks, e or Done finishes",
-            theme::SELECT,
-        ),
+        PromptKind::Confirming => (screens::CONFIRM.to_string(), theme::SELECT),
+        PromptKind::Discarding => ("   ←/→ select, Enter discards".to_string(), theme::BAD),
+        PromptKind::PickingIncense => (screens::INCENSE.to_string(), theme::SELECT),
+        PromptKind::PickingCard => ("   ←/→ select, Enter picks".to_string(), theme::SELECT),
+        PromptKind::Choosing => ("   ←/→ select, Enter takes".to_string(), theme::SELECT),
+        PromptKind::Keeping => (format!("   ←/→{}", screens::KEEP_AFTER), theme::SELECT),
     };
     Some((format!("  {}   {}{hint}  ", p.tag, p.text), color))
 }

@@ -66,7 +66,7 @@ is always in the top bar and is printed when you quit.
 ## Controls
 
 Keyboard and mouse both work everywhere. The options menu (`o`, `?` or the gear, top
-right) lists the keys for the screen you are on.
+right) lists the keys of a fight.
 
 | Where    | Keyboard                              | Mouse                          |
 | -------- | ------------------------------------- | ------------------------------ |

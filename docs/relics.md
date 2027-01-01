@@ -154,7 +154,8 @@ the live list. Ideas not yet built are in [relic-ideas][ideas].
 ## Who offers the ancients
 
 - **Lamplighter:** gifts Orrin's Taper and Oil Purse. Bargains: Pedlar's Coin (50
-  gold), Burning Wick, Beacon Lens, Merchant's Lamp, Haggler's Lamp. Built-in price: Tithe Chest,
+  gold), Burning Wick, Beacon Lens, Merchant's Lamp, Haggler's Lamp. Built-in price: Tithe
+  Chest,
   Overfull Satchel.
 - **Gravewarden:** gifts Warden's Keyring, Barrow Dust and the Crucible. Bargains:
   Brazier Coal, Sexton's Spade, Blood Ledger, Grave Wax, Reaper's Tally, Grave-robber's
@@ -228,8 +229,9 @@ the live list. Ideas not yet built are in [relic-ideas][ideas].
 - **Oil Purse, Merchant's Lamp and Mender's Ash** pay after every won fight: normal,
   elite and boss.
 - **The gray relics** (see "Gray cards" in [cards][cards]): **Pedlar's Coin** (a 50 gold
-  bargain) opens a choice of 3 gray cards as soon as you take it. **Grave-robber's Hook** queues a choice
-  of 3 behind the card reward of every elite fight (after Wide Loom's second one).
+  bargain) opens a choice of 3 gray cards as soon as you take it. **Grave-robber's Hook**
+  queues a choice of 3 behind the card reward of every elite fight (after Wide Loom's
+  second one).
   **Haggler's Lamp** makes each shop you enter have 4 gray cards for 40% less.
   **Bone Chime** adds a random gray card to your hand as each fight starts, for that
   fight only (a full hand sends it to the discard pile) and takes 1 card off every

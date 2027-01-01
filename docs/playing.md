@@ -13,7 +13,7 @@ Or build it with the flake (a release build, via naersk) and run that:
 ```sh
 nix run . -- --seed K7QM-X2PA
 nix build               # the binary lands in ./result/bin/gloam
-nix flake check         # builds it, runs the tests and clippy
+nix flake check         # builds it; runs fmt, deny, clippy, tests, browser tests
 ```
 
 The game opens on the main menu. `--seed` only fills in the start-run dialog's seed;
@@ -57,9 +57,10 @@ Only one run is kept. A fight in progress is saved as it was when it began: Cont
 starts that fight again, with the same draws. Dying, winning or abandoning a run
 clears the save, and Start new run replaces it.
 
-Quitting a run (`q`) offers **Yes** (save and leave the game), **Menu** (abandon the run
-and its save, and go back to the main menu) and **No**. The abandoned run's seed stays in
-the seed field, so Start replays it. The game-over screen also leads back to the menu.
+Quitting a run (`q`) offers **Yes** (save and leave the game), **Menu** (leave the run
+saved and go back to the main menu; Continue picks it up again) and **No**. The run's seed
+stays in the seed field, so Start replays it. Only Start new run, a death or a win
+replaces or clears the save. The game-over screen also leads back to the menu.
 
 ### Library
 
@@ -249,7 +250,8 @@ Icons are Nerd Font glyphs and assume a patched *Mono* font.
   debuff and power, with what each one does.
 - **Options (`o`, `?` or the gear):** animation speed, tooltip delay (Short 0.3 s,
   Normal 0.6 s, Long 1 s), Confirm cards (Off or On), Scrolling (Smooth or Rows), and
-  shortcuts to abandon the run or quit (both ask first). In a fight it also lists the keys.
+  shortcuts to the main menu (the run stays saved) or to quit (both ask first). In a
+  fight it also lists the keys.
   Not saved yet.
 - **Scrolling:** Smooth (the default) scrolls card grids (deck, piles, deck picks, the
   library's cards) by text rows, three a wheel tick, cutting cards off at the edges; Rows
