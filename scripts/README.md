@@ -26,6 +26,11 @@ source of truth: no script generates it. One entry per script:
   Usage: `nu scripts/balance_runs.nu --bin PATH --dir DIR`
 - `playtest_status.nu`: One line per playtest game.
   Usage: `nu scripts/playtest_status.nu --bin PATH --dir DIR --icons F --rarities F`
+- `playtest/`: The playtest module: `playtest` commands over `gloam-play`, and
+  `playtest runner` to make one module per runner (see [PLAYTEST.md][playtest]).
+  Usage: `overlay use -p ./scripts/playtest`, then `playtest`
+- `playtest/test.nu`: Check the playtest module in fresh shells before runners use it.
+  Usage: `nu scripts/playtest/test.nu result/bin/gloam-play`
 - `browser_tests.py`: The browser tests (`nix flake check` runs them).
   Usage: `GLOAM_SITE=<site> python3 -I scripts/browser_tests.py [TEST...]`
 - `browser_ctx.py`: Shared server, browser and checks for the tests.
@@ -37,4 +42,5 @@ source of truth: no script generates it. One entry per script:
 - `webshot.py`: Screenshots of the browser build after key presses.
   Usage: `python3 scripts/webshot.py URL OUT_PREFIX [KEY...]`
 
+[playtest]: ../PLAYTEST.md
 [web]: ../docs/web.md
