@@ -176,3 +176,99 @@ fn the_cursor_room_is_lit_across_its_box() {
         }
     }
 }
+
+// ---- confirm mode ------------------------------------------------------------------
+
+use gloam_middle::options::CONFIRM_CARDS;
+use gloam_middle::text::screens::map as words;
+
+fn tap_room(app: &mut App, i: usize) {
+    draw_at(app, W, H);
+    click_hit(app, Hit::Node(i));
+}
+
+fn confirming() -> App {
+    let mut app = on_map();
+    let _ = app.session.apply(Command::StepSetting(CONFIRM_CARDS));
+    assert!(app.session.options.confirm_cards());
+    assert!(
+        app.session.available_nodes().len() >= 2,
+        "two rooms to pick from"
+    );
+    app
+}
+
+#[test]
+fn with_confirm_off_one_tap_enters_the_room() {
+    let mut app = on_map();
+    tap_room(&mut app, 0);
+    assert_ne!(app.session.screen(), Screen::Map);
+}
+
+#[test]
+fn with_confirm_on_the_first_tap_selects_and_the_second_enters() {
+    let mut app = confirming();
+    let room = app.session.available_nodes()[1];
+    tap_room(&mut app, 1);
+    assert_eq!(app.session.screen(), Screen::Map);
+    assert_eq!(app.cursor, 1);
+    assert_eq!(app.map_armed.map(|(_, id)| id), Some(room));
+    let text = render(&mut app);
+    assert!(text.contains(words::TAP_AGAIN), "{text}");
+    tap_room(&mut app, 1);
+    assert_ne!(app.session.screen(), Screen::Map);
+    assert_eq!(app.session.run.position, Some(room));
+}
+
+#[test]
+fn a_tap_on_another_room_moves_the_selection() {
+    let mut app = confirming();
+    tap_room(&mut app, 0);
+    tap_room(&mut app, 1);
+    assert_eq!(
+        app.session.screen(),
+        Screen::Map,
+        "a first tap on the other room"
+    );
+    assert_eq!(app.cursor, 1);
+    tap_room(&mut app, 1);
+    assert_ne!(app.session.screen(), Screen::Map);
+}
+
+#[test]
+fn go_enters_the_selected_room() {
+    let mut app = confirming();
+    let room = app.session.available_nodes()[1];
+    tap_room(&mut app, 1);
+    draw_at(&mut app, W, H);
+    click_hit(&mut app, Hit::MapGo);
+    assert_eq!(app.session.run.position, Some(room));
+}
+
+#[test]
+fn an_old_selection_never_enters_by_itself() {
+    let mut app = confirming();
+    tap_room(&mut app, 0);
+    // The keys move the choice away: the room tapped before is a first tap again.
+    key(&mut app, KeyCode::Right);
+    assert_eq!(app.map_armed, None);
+    tap_room(&mut app, 0);
+    assert_eq!(app.session.screen(), Screen::Map);
+    // A selection made before you moved on is not one on the next floor.
+    let room = app.session.available_nodes()[0];
+    app.map_armed = Some((app.session.run.position, room));
+    let run = &mut app.session.run;
+    run.position = Some(room);
+    run.visited.push(room);
+    app.cursor = 0;
+    let next = app.session.available_nodes();
+    assert!(!next.is_empty());
+    let text = render(&mut app);
+    assert!(!text.contains(words::TAP_AGAIN), "no stale prompt\n{text}");
+    tap_room(&mut app, 0);
+    assert_eq!(
+        app.session.run.position,
+        Some(room),
+        "a first tap: nothing entered"
+    );
+}

@@ -10,6 +10,7 @@ use crate::upgrade::UpgradePop;
 use gloam_core::card::CardRef;
 use gloam_core::enemy::EnemyKind;
 use gloam_core::incense::{IncenseId, SLOTS};
+use gloam_core::map::NodeId;
 use gloam_core::relic::RelicId;
 use gloam_core::score::Score;
 use gloam_core::seed::Seed;
@@ -139,6 +140,8 @@ pub enum Hit {
     Rewards,
     /// A relic in the top bar.
     Relic(usize),
+    /// The line that goes into the room a tap chose (Confirm choices).
+    MapGo,
     /// An incense slot in the top bar.
     Incense(usize),
     /// A row of the incense menu.
@@ -243,6 +246,9 @@ pub struct App {
     pub cursor: usize,
     /// The map room the pointer is over.
     pub map_hover: Option<usize>,
+    /// With Confirm choices on: the room tapped once, and where you stood then. A second
+    /// tap on it goes in; once you have moved on it counts for nothing.
+    pub map_armed: Option<(Option<NodeId>, NodeId)>,
     /// The highlighted card of the deck / piles viewer (which one is open, and its
     /// sort, pile and scroll, are the session's `viewer`).
     pub overlay_cursor: usize,
@@ -310,6 +316,7 @@ impl App {
             hits: Vec::new(),
             lib_ui: LibraryUi::default(),
             map_hover: None,
+            map_armed: None,
             anim: Anim::default(),
             anchors: Anchors::default(),
             prev_frame: None,
@@ -1354,6 +1361,7 @@ impl App {
     // ---- map ------------------------------------------------------------
 
     fn enter_cursor_node(&mut self) {
+        self.map_armed = None;
         let nodes = self.session.available_nodes();
         let Some(&id) = nodes.get(self.cursor) else {
             return;
@@ -1364,6 +1372,16 @@ impl App {
             }
             self.on_game_event(event, None);
         }
+    }
+
+    /// The room a tap chose, while it still waits for the second: on the map, from where
+    /// you stand now, and still a room you can enter.
+    pub fn armed_room(&self) -> Option<NodeId> {
+        let (from, room) = self.map_armed?;
+        (self.session.screen() == Screen::Map
+            && from == self.session.run.position
+            && self.session.available_nodes().contains(&room))
+        .then_some(room)
     }
 
     fn move_cursor(&mut self, delta: i32, len: usize) {
@@ -2002,6 +2020,10 @@ impl App {
 
     fn on_map_key(&mut self, code: KeyCode) {
         let len = self.session.available_nodes().len();
+        // A key choosing a room takes over from a tap waiting to be confirmed.
+        if !matches!(code, KeyCode::PageUp | KeyCode::PageDown) {
+            self.map_armed = None;
+        }
         match code {
             KeyCode::Left | KeyCode::Up | KeyCode::Char('h') | KeyCode::Char('k') => {
                 self.move_cursor(-1, len)
@@ -2486,8 +2508,29 @@ impl App {
                 }
             }
             Hit::Node(i) => {
+                let room = self.session.available_nodes().get(i).copied();
                 self.cursor = i;
-                self.enter_cursor_node();
+                // With Confirm choices on, the first tap chooses the room and the second goes in.
+                if self.session.options.confirm_cards()
+                    && room.is_some()
+                    && self.armed_room() != room
+                {
+                    self.map_armed = room.map(|r| (self.session.run.position, r));
+                } else {
+                    self.enter_cursor_node();
+                }
+            }
+            Hit::MapGo => {
+                if let Some(room) = self.armed_room()
+                    && let Some(i) = self
+                        .session
+                        .available_nodes()
+                        .iter()
+                        .position(|&n| n == room)
+                {
+                    self.cursor = i;
+                    self.enter_cursor_node();
+                }
             }
         }
     }

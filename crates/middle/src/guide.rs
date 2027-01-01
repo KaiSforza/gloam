@@ -401,11 +401,12 @@ pub fn pages() -> Vec<GuideEntry> {
                      do, for screens that have neither.",
                 )
                 .p(
-                    "The Confirm cards option (in the options menu, off by default) makes \
+                    "The Confirm choices option (in the options menu, off by default) makes \
                      every card wait: the first click lifts it, a second click, Enter or \
                      Space plays it, Esc or Cancel puts it back. A card that works on you \
                      lights you up: click yourself to play it. An attack on every enemy \
-                     lights each enemy with its damage: click any of them.",
+                     lights each enemy with its damage: click any of them. On the map, \
+                     the first click or tap on a room chooses it and a second goes in.",
                 ),
         ),
     ]

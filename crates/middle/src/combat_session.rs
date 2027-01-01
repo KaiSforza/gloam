@@ -16,7 +16,7 @@ const LOG_LIMIT: usize = 1000;
 pub enum PromptKind {
     /// A card is being aimed at an enemy.
     Aiming,
-    /// A card that needs no target waits for the player to confirm it ("Confirm cards").
+    /// A card that needs no target waits for the player to confirm it ("Confirm choices").
     Confirming,
     /// An incense is being thrown at an enemy.
     Throwing,
@@ -92,7 +92,7 @@ pub struct CombatSession {
     /// moving the selection or playing a card from the hand sets it.
     pub focused: bool,
     pub targeting: Option<Targeting>,
-    /// Whether every card that is played waits to be confirmed (the "Confirm cards"
+    /// Whether every card that is played waits to be confirmed (the "Confirm choices"
     /// option). The session sets it before each command.
     pub confirm_cards: bool,
     /// The hand index of a card that needs no target and waits to be confirmed. Cards

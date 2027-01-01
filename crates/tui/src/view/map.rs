@@ -496,6 +496,15 @@ fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
     ));
     lines.push(Line::styled(screens::SCROLL_HINT, fg(theme::DIM)));
 
+    // A room tapped once (Confirm choices) waits for a second tap, or this line.
+    let mut go_row = None;
+    if app.armed_room().is_some() {
+        lines.push(Line::raw(""));
+        lines.push(Line::styled(screens::TAP_AGAIN, bold(theme::SELECT)));
+        go_row = Some(lines.len());
+        lines.push(Line::styled(screens::GO_IN, bold(theme::SELECT)));
+    }
+
     // Skipped rewards can be reopened until the next room is entered.
     let mut rewards_row = None;
     if let Some(rw) = &run.rewards {
@@ -568,6 +577,12 @@ fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
         app.hits.push(HitRegion {
             rect: Rect::new(r.x, r.y + row as u16, r.width, 1),
             hit: Hit::Rewards,
+        });
+    }
+    if let Some(row) = go_row {
+        app.hits.push(HitRegion {
+            rect: Rect::new(r.x, r.y + row as u16, r.width, 1),
+            hit: Hit::MapGo,
         });
     }
     if let Some(row) = return_row {

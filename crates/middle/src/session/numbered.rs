@@ -451,7 +451,7 @@ impl Session {
             return Ok(());
         };
         self.apply(Command::Combat(CombatCommand::Play(index)));
-        // With "Confirm cards" on, the card now waits for a confirmation: a driver that
+        // With "Confirm choices" on, the card now waits for a confirmation: a driver that
         // plays a numbered card means it, so it is confirmed here, as an aim is let go.
         if self
             .combat

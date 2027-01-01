@@ -236,9 +236,9 @@ pub(crate) fn right_click_cancels_targeting() {
     assert!(app.session.combat.as_ref().unwrap().targeting.is_none());
 }
 
-// ---- the Cancel button and the "Confirm cards" option ---------------------------
+// ---- the Cancel button and the "Confirm choices" option ---------------------------
 
-/// A fight with `cards` in hand and "Confirm cards" as given.
+/// A fight with `cards` in hand and "Confirm choices" as given.
 pub(crate) fn confirm_fight(confirm: bool, cards: &[gloam_core::card::CardId]) -> App {
     let mut app = App::new(seed());
     into_fight(&mut app);
@@ -389,7 +389,7 @@ pub(crate) fn the_options_menu_toggles_confirm_cards() {
     into_fight(&mut app);
     ch(&mut app, 'o');
     let text = render(&mut app);
-    assert!(text.contains("Confirm cards"), "{text}");
+    assert!(text.contains("Confirm choices"), "{text}");
     assert_eq!(app.session.options.value(2), "Off");
     click_hit(&mut app, Hit::OptRow(2));
     assert_eq!(app.session.options.value(2), "On");

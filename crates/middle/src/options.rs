@@ -17,7 +17,7 @@ pub const SETTINGS: [Setting; SETTING_COUNT] = [
         values: &["Short", "Normal", "Long"],
     },
     Setting {
-        name: "Confirm cards",
+        name: "Confirm choices",
         values: &["Off", "On"],
     },
     Setting {
@@ -29,7 +29,7 @@ pub const SETTINGS: [Setting; SETTING_COUNT] = [
 /// How many options there are.
 pub const SETTING_COUNT: usize = 4;
 
-/// The place of "Confirm cards" in [`SETTINGS`].
+/// The place of "Confirm choices" in [`SETTINGS`].
 pub const CONFIRM_CARDS: usize = 2;
 
 /// The place of "Scrolling" in [`SETTINGS`].
@@ -94,7 +94,7 @@ mod tests {
     #[test]
     fn confirm_cards_starts_off_and_toggles() {
         let mut o = Options::default();
-        assert_eq!(SETTINGS[CONFIRM_CARDS].name, "Confirm cards");
+        assert_eq!(SETTINGS[CONFIRM_CARDS].name, "Confirm choices");
         assert_eq!(o.value(CONFIRM_CARDS), "Off");
         assert!(!o.confirm_cards());
         o.step(CONFIRM_CARDS);

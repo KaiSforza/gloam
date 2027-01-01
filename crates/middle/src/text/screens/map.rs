@@ -15,6 +15,12 @@ pub const DIMMED_ROOMS: &str = "Dimmed rooms are behind you.";
 
 pub const CHOOSE_PATH: &str = "Choose your path";
 
+/// With Confirm choices on, a room tapped once waits for a second tap.
+pub const TAP_AGAIN: &str = "Tap the room again to go in.";
+
+/// The line under it that goes in (a click, or Enter).
+pub const GO_IN: &str = "  [Enter] go in  ";
+
 /// Under the map's keys: it is taller than the screen.
 pub const SCROLL_HINT: &str = "PgUp/PgDn, the wheel or a swipe: scroll the map";
 
