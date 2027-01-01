@@ -21,6 +21,7 @@ mod new_run;
 mod overlay;
 mod picker;
 mod quick_pool;
+pub mod relics;
 mod shop;
 mod title;
 mod upgrade;
@@ -167,6 +168,7 @@ fn draw_screen(app: &mut App, f: &mut Frame) {
     match app.session.ui.viewer.open {
         Some(crate::app::Overlay::Map) => map::draw_overlay(f, body, app),
         Some(crate::app::Overlay::Log) => overlay::draw_log(f, body, app),
+        Some(crate::app::Overlay::Relics) => relics::draw(f, body, app),
         Some(which) => overlay::draw(f, body, app, which),
         None => {}
     }
@@ -365,6 +367,11 @@ fn draw_top_bar(f: &mut Frame, area: Rect, app: &mut App) {
             app.anchors.gold = here;
         } else if text.starts_with("Relics") {
             app.anchors.relics = here;
+            // The word opens the relics window, like the icons after it.
+            app.hits.push(HitRegion {
+                rect: here,
+                hit: Hit::RelicsLabel,
+            });
         }
         x += w;
     }

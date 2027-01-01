@@ -15,6 +15,16 @@ pub const DIMMED_ROOMS: &str = "Dimmed rooms are behind you.";
 
 pub const CHOOSE_PATH: &str = "Choose your path";
 
+/// The map's keys, after the arrows the front end draws. `quit`: the last key leaves the
+/// game (not just the run).
+pub fn keys(quit: bool) -> &'static str {
+    if quit {
+        "choose   Enter go   d deck   R relics   q quit"
+    } else {
+        "choose   Enter go   d deck   R relics   q menu"
+    }
+}
+
 /// With Confirm choices on, a room tapped once waits for a second tap.
 pub const TAP_AGAIN: &str = "Tap the room again to go in.";
 

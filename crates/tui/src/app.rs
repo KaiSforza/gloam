@@ -142,6 +142,8 @@ pub enum Hit {
     Relic(usize),
     /// The line that goes into the room a tap chose (Confirm choices).
     MapGo,
+    /// The word "Relics" in the top bar: it opens the relics window.
+    RelicsLabel,
     /// An incense slot in the top bar.
     Incense(usize),
     /// A row of the incense menu.
@@ -1507,6 +1509,7 @@ impl App {
                     | KeyCode::Char('d')
                     | KeyCode::Char('p')
                     | KeyCode::Char('m')
+                    | KeyCode::Char('R')
                     | KeyCode::Char('c')
                     | KeyCode::Char(' ')
             ) {
@@ -1549,6 +1552,11 @@ impl App {
             }
             KeyCode::Char('m') => {
                 self.open_overlay(Overlay::Map);
+                return;
+            }
+            // R = your relics (r is going back, on the map).
+            KeyCode::Char('R') => {
+                self.open_overlay(Overlay::Relics);
                 return;
             }
             // c = the combat log, scrolled back from the newest line.
@@ -1603,6 +1611,9 @@ impl App {
         }
         if open == Some(Overlay::Map) {
             return self.on_map_viewer_key(code);
+        }
+        if open == Some(Overlay::Relics) {
+            return self.on_relics_key(code);
         }
         let len = self.overlay_len() as i32;
         let cols = LIB_COLS as i32;
@@ -1661,6 +1672,21 @@ impl App {
         true
     }
 
+    /// Scroll the relics window: a row, or a page. True if the key was used.
+    fn on_relics_key(&mut self, code: KeyCode) -> bool {
+        let scroll = &mut self.session.ui.viewer.grid;
+        match code {
+            KeyCode::Up | KeyCode::Char('k') => scroll.by(-1),
+            KeyCode::Down | KeyCode::Char('j') => scroll.by(1),
+            KeyCode::PageUp => scroll.page(-1),
+            KeyCode::PageDown => scroll.page(1),
+            KeyCode::Home => scroll.to_start(),
+            KeyCode::End => scroll.to_end(),
+            _ => return false,
+        }
+        true
+    }
+
     /// Scroll the combat log. True if the key was used. (The middle clamps the far end.)
     fn on_log_key(&mut self, code: KeyCode) -> bool {
         const PAGE: i32 = 10;
@@ -1703,6 +1729,20 @@ impl App {
             } else {
                 1
             });
+            return;
+        }
+        if self.session.ui.viewer.open == Some(Overlay::Relics)
+            && matches!(
+                m.kind,
+                MouseEventKind::ScrollUp | MouseEventKind::ScrollDown
+            )
+        {
+            let ticks = if m.kind == MouseEventKind::ScrollUp {
+                -1
+            } else {
+                1
+            };
+            self.session.ui.viewer.grid.wheel(ticks);
             return;
         }
         match m.kind {
@@ -2469,7 +2509,9 @@ impl App {
             Hit::Return => self.return_to_room(),
             Hit::Options => self.open_options(),
             Hit::Incense(i) => self.open_incense_menu(i),
-            Hit::Relic(_) | Hit::OptRow(_) | Hit::IncenseRow(_) | Hit::Mush | Hit::MapNode(_) => {}
+            // A relic, or the word before them: the relics window, where a finger can read them.
+            Hit::Relic(_) | Hit::RelicsLabel => self.open_overlay(Overlay::Relics),
+            Hit::OptRow(_) | Hit::IncenseRow(_) | Hit::Mush | Hit::MapNode(_) => {}
             Hit::Rewards => {
                 let _ = self.session.apply(Command::ReviewRewards);
             }

@@ -11,6 +11,7 @@ pub mod new_run;
 pub mod overlay;
 pub mod picker;
 pub mod quick_pool;
+pub mod relics;
 pub mod shop;
 pub mod title;
 pub mod too_small;

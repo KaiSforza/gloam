@@ -19,6 +19,7 @@ mod piles;
 mod pin;
 mod previews;
 mod quick_play;
+mod relics_window;
 mod render;
 mod run_end;
 mod shop;

@@ -487,11 +487,7 @@ fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
     }
     lines.push(Line::raw(""));
     lines.push(Line::styled(
-        if can_quit {
-            "←/→ choose   Enter go   d deck   q quit"
-        } else {
-            "←/→ choose   Enter go   d deck   q menu"
-        },
+        format!("←/→ {}", screens::keys(can_quit)),
         fg(theme::DIM),
     ));
     lines.push(Line::styled(screens::SCROLL_HINT, fg(theme::DIM)));
@@ -546,19 +542,6 @@ fn draw_side(f: &mut Frame, area: Rect, app: &mut App) {
             Span::styled(token(kind, false), bold(kind_color(kind))),
             Span::styled(format!(" {}", kind.name()), fg(theme::TEXT)),
         ]));
-    }
-    lines.push(Line::raw(""));
-    lines.push(Line::styled("Relics", bold(theme::TEXT)));
-    for r in &run.relics {
-        let (what, price) = r.split_description();
-        let mut spans = vec![
-            Span::styled(format!("{}: ", r.name()), bold(theme::ACCENT)),
-            Span::styled(what.to_string(), fg(theme::DIM)),
-        ];
-        if let Some(price) = price {
-            spans.push(Span::styled(format!(" {price}"), fg(theme::BAD)));
-        }
-        lines.push(Line::from(spans));
     }
     lines.push(Line::raw(""));
     lines.push(Line::styled(

@@ -16,6 +16,8 @@ pub enum Overlay {
     Log,
     /// The map of the act, to look at.
     Map,
+    /// The relics you carry, with what they do.
+    Relics,
 }
 
 /// The state of the viewers.
@@ -51,7 +53,7 @@ impl Session {
                 .as_ref()
                 .map(|ui| ui.pile_view(v.tab))
                 .unwrap_or_default(),
-            Some(Overlay::Log) | Some(Overlay::Map) | None => Vec::new(),
+            Some(Overlay::Log) | Some(Overlay::Map) | Some(Overlay::Relics) | None => Vec::new(),
         };
         if v.upgrades {
             show_upgraded(&mut items);

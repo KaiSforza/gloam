@@ -20,7 +20,7 @@ pub fn draw(f: &mut Frame, area: Rect, app: &mut App, which: Overlay) {
     f.render_widget(Clear, area);
     let preview = app.session.ui.viewer.upgrades;
     let title = match which {
-        Overlay::Deck | Overlay::Map | Overlay::Log => {
+        Overlay::Deck | Overlay::Map | Overlay::Log | Overlay::Relics => {
             format!(" {} ", screens::deck_title(app.session.run.deck.len()))
         }
         Overlay::Piles => format!(" {} ", screens::PILES_TITLE),
