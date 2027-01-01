@@ -13,7 +13,7 @@ impl Relic for MasonsChisel {
         "Mason's Chisel"
     }
     fn description(&self) -> &'static str {
-        "On pickup, upgrade 2 random Skills in your deck."
+        "Upon pickup, upgrade 2 random Skills in your deck."
     }
     fn rarity(&self) -> Rarity {
         Rarity::Common

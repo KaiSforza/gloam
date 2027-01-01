@@ -11,14 +11,14 @@ use gloam_middle::entry::IconKind;
 use ratatui::style::Color;
 
 pub const DRAW: char = '\u{f0c5}'; // files-o
-pub const DISCARD: char = '󰄠'; // nf-md-tray_arrow_down
-pub const EXHAUST: char = '󰈸'; // nf-md-fire
+pub const DISCARD: char = '\u{f0120}'; // nf-md-tray_arrow_down
+pub const EXHAUST: char = '\u{f0238}'; // nf-md-fire
 /// What an enemy means to do.
-pub const INTENT_ATTACK: char = '󰓥'; // nf-md-sword
-pub const INTENT_BLOCK: char = ''; // shield
-pub const INTENT_DEBUFF: char = ''; // arrow-down
-pub const INTENT_STUNNED: char = ''; // debian swirl, nf-linux-debian
-pub const INTENT_BUFF: char = ''; // arrow-up
+pub const INTENT_ATTACK: char = '\u{f04e5}'; // nf-md-sword
+pub const INTENT_BLOCK: char = '\u{f132}'; // shield
+pub const INTENT_DEBUFF: char = '\u{f063}'; // arrow-down
+pub const INTENT_STUNNED: char = '\u{f306}'; // debian swirl, nf-linux-debian
+pub const INTENT_BUFF: char = '\u{f062}'; // arrow-up
 /// What leads a menu entry's title: the deck, gold, resting, upgrading, removing, and a
 /// relic for sale.
 pub const DECK: char = '\u{f24d}'; // clone
@@ -27,20 +27,20 @@ pub const HEAL: char = '\u{f004}'; // heart
 pub const UPGRADE: char = '\u{f062}'; // arrow-up
 pub const REMOVE: char = '\u{f1f8}'; // trash
 pub const STAR: char = '\u{f005}'; // star
-pub const MAP: char = ''; // map
-pub const LOG: char = ''; // file-text-o
-pub const GEAR: char = ''; // cog = '\u{f013}'; // cog
+pub const MAP: char = '\u{f279}'; // map
+pub const LOG: char = '\u{f0f6}'; // file-text-o
+pub const GEAR: char = '\u{f013}'; // cog
 
 /// The glyph for a kind of room.
 pub fn room(kind: NodeKind) -> char {
     match kind {
-        NodeKind::Fight => '󰞇',        // nf-md-sword_cross
-        NodeKind::Elite => '',        // nf-fa-dragon
-        NodeKind::Rest => '󰻝',         // nf-md-campfire
-        NodeKind::Shop => '󱃁',         // nf-md-storefront_outline
-        NodeKind::Event => '\u{f059}', // nf-fa-question_circle
-        NodeKind::Treasure => '󰜦',     // nf-md-treasure_chest
-        NodeKind::Boss => '',         // nf-fa-crown
+        NodeKind::Fight => '\u{f0787}',    // nf-md-sword_cross
+        NodeKind::Elite => '\u{eef8}',     // nf-fa-dragon
+        NodeKind::Rest => '\u{f0edd}',     // nf-md-campfire
+        NodeKind::Shop => '\u{f10c1}',     // nf-md-storefront_outline
+        NodeKind::Event => '\u{f059}',     // nf-fa-question_circle
+        NodeKind::Treasure => '\u{f0726}', // nf-md-treasure_chest
+        NodeKind::Boss => '\u{edeb}',      // nf-fa-crown
     }
 }
 
@@ -68,7 +68,7 @@ pub fn entry_icon(kind: IconKind) -> char {
     }
 }
 
-const X: char = ''; // times
+const X: char = '\u{f00d}'; // times
 
 /// The glyphs for a status, each with its color. A crossed-out icon
 /// such as Weak uses a grey base and a red cross.

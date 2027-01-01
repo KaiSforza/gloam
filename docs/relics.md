@@ -30,15 +30,15 @@ the live list. Ideas not yet built are in [relic-ideas][ideas].
 | Cork Waterer        | common   | Witch   | Turn start: heal Mush 3 if an attack cost   |
 |                     |          |         | him HP last turn                            |
 | Dew Vial            | common   | Witch   | Whenever Mush appears: gain 3 Block         |
-| Gilded Tooth        | common   | any     | On pickup: gain 80 gold                     |
-| Heartwood           | common   | any     | On pickup: gain 7 max HP                    |
+| Gilded Tooth        | common   | any     | Upon pickup: gain 80 gold                   |
+| Heartwood           | common   | any     | Upon pickup: gain 7 max HP                  |
 | Marrow Bead         | common   | any     | After winning a fight: heal 4 HP            |
-| Mason's Chisel      | common   | any     | On pickup: upgrade 2 random Skills          |
+| Mason's Chisel      | common   | any     | Upon pickup: upgrade 2 random Skills        |
 | Mortuary Bell       | common   | any     | Status cards you draw are exhausted at once |
 | Mourning Veil       | common   | any     | End of your turn: gain 2 Block              |
 | Quiet Bell          | common   | any     | When your discard is reshuffled: gain 4     |
 |                     |          |         | Block                                       |
-| Smith's Anvil       | common   | any     | On pickup: upgrade 2 random Attacks         |
+| Smith's Anvil       | common   | any     | Upon pickup: upgrade 2 random Attacks       |
 | Soot Lens           | common   | Keeper  | Cards that cost 3 or more cost 1 less       |
 | Thrifty Scribe      | common   | any     | A card reward has one more choice: 25 gold  |
 |                     |          |         | instead of a card                           |
@@ -112,7 +112,7 @@ the live list. Ideas not yet built are in [relic-ideas][ideas].
 | Burning Wick        | ancient  | any     | Start of combat: +2 Strength. 20% HP        |
 | Chalice of Rot      | ancient  | any     | Combat start: 6 Poison to ALL enemies. No   |
 |                     |          |         | rest healing                                |
-| Crucible            | ancient  | any     | On pickup: your starter relic becomes its   |
+| Crucible            | ancient  | any     | Upon pickup: your starter relic becomes its |
 |                     |          |         | awakened form                               |
 | Fogbank             | ancient  | any     | Start of your turn: 1 Poison to ALL         |
 |                     |          |         | enemies. 8% max HP                          |

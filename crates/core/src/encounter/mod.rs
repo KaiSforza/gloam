@@ -106,6 +106,8 @@ pub enum EncounterId {
     BarrowWatch,
     OssuaryKnightEnc,
     MortsafeEnc,
+    // Not the Gravewarden's, but kept here so the ids do not move: `ShadeAndWisp` is a
+    // Lamplighter fight and `GolemAndImp` an Ashweather one (see `normals`).
     ShadeAndWisp,
     GolemAndImp,
     Pallbearers,

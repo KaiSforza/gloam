@@ -129,8 +129,8 @@ pub enum CardKind {
     Power,
     /// Junk that enemies put in your deck (shown as "Status").
     StatusCard,
-    /// Junk you take on by choice (an event's bargain). It stays until you
-    /// pay to remove it.
+    /// Junk that stays in the deck until you pay to remove it. Mostly taken on by choice
+    /// (an event's bargain); some enemies also add Haze, Gnaw and Doubt.
     Curse,
 }
 
@@ -728,7 +728,7 @@ pub enum CardRarity {
     Special,
     /// Junk that enemies put in your deck, like Burn; never offered.
     Status,
-    /// Junk you take on by choice in an event; never offered.
+    /// Junk you take on in an event, or that some enemies add; never offered.
     Curse,
 }
 
@@ -820,7 +820,7 @@ pub enum CardId {
     // Junk added by enemies.
     /// Unplayable; hurts if it is still in your hand at the end of your turn.
     Burn,
-    // Curses taken on in events.
+    // Curses: taken on in events; some enemies also add Doubt, Gnaw and Haze.
     /// Unplayable, and does nothing: a dead card.
     Doubt,
     /// Unplayable; hurts if it is still in your hand at the end of your turn.

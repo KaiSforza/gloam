@@ -12,7 +12,7 @@ impl Relic for Crucible {
         "Crucible"
     }
     fn description(&self) -> &'static str {
-        "On pickup, your starter relic becomes its awakened form."
+        "Upon pickup, your starter relic becomes its awakened form."
     }
     fn rarity(&self) -> Rarity {
         Rarity::Ancient

@@ -13,7 +13,7 @@ impl Relic for SmithsAnvil {
         "Smith's Anvil"
     }
     fn description(&self) -> &'static str {
-        "On pickup, upgrade 2 random Attacks in your deck."
+        "Upon pickup, upgrade 2 random Attacks in your deck."
     }
     fn rarity(&self) -> Rarity {
         Rarity::Common

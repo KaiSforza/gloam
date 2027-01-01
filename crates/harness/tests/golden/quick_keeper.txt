@@ -2491,7 +2491,7 @@ Do: choose N, deck, relics
 > choose 1
 == Ancient  The Keeper · seed 5MNP-2XYZ · act 2 · HP 85/85 · 20 cards · relics: Keeper's Lantern, Orrin's Taper, Ash Ledger, Heartwood, Quiet Bell · incense: [Hex Incense | Grace Incense | -]
  1. [Gift] Crucible — Your Keeper's Lantern becomes Beacon Lantern: The first card you play each turn costs 2 less.
-      Crucible: On pickup, your starter relic becomes its awakened form.
+      Crucible: Upon pickup, your starter relic becomes its awakened form.
  2. [Bargain] Blood Ledger — Whenever an enemy dies, gain 1 Energized. Lose 17 HP.
       Blood Ledger: Whenever an enemy dies, gain 1 Energized.
  3. [Bargain] Brazier Coal — Gain 1 Energy each turn. Lose 8 max HP.

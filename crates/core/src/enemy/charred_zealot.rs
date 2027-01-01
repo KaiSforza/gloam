@@ -15,7 +15,7 @@ impl EnemySpec for CharredZealot {
         "Charred Zealot"
     }
     fn blurb(&self) -> &'static str {
-        "Works itself into a fervour that grows its Strength every turn, then smites."
+        "Works itself into a fervor that grows its Strength every turn, then smites."
     }
     fn hp_range(&self) -> (i32, i32) {
         (48, 54)
