@@ -61,21 +61,3 @@ jobs:
         run: cargo clippy -p gloam-web --no-default-features --target wasm32-unknown-unknown -- -D warnings
       - name: Build the page
         run: nix build .#gloam-web --no-link -L
-
-  # Everything the flake checks, as a release would see it: fmt, cargo deny, clippy, the tests in
-  # release mode, the three packages and the browser tests. Slow, and it overlaps the jobs above.
-  flake:
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - name: Check out
-        # actions/checkout v7.0.1
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: Nix
-        uses: ./.github/actions/nix
-        with:
-          cachix-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
-      - name: Flake check
-        run: nix flake check -L
