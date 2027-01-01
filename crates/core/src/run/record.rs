@@ -227,9 +227,15 @@ impl<'a> Replayer<'a> {
     /// differs in one case: a fight is logged only when it ends, so a log that stops at a
     /// fight's node leaves that fight unlogged, though the played run had already started it
     /// (counting it in `fights`). So it is started here and the combat dropped: the run then
-    /// matches the one that was played, and what a session holds after Continue.
+    /// matches the one that was played, and what a session holds after Continue. A fight
+    /// opens from a node, or from an event option (Lamp in the Reeds); both end the log on
+    /// `Node`, `Event` or `EventPick`, and `start_room_combat` refuses (writing nothing) when
+    /// the room is not a fight room.
     pub fn finish(mut self) -> Run {
-        if matches!(self.log.last(), Some(LogEntry::Node(_))) {
+        if matches!(
+            self.log.last(),
+            Some(LogEntry::Node(_) | LogEntry::Event(_) | LogEntry::EventPick(..))
+        ) {
             let _ = self.run.start_room_combat();
         }
         self.run

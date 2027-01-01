@@ -551,7 +551,12 @@ fn view_only(cmd: &Command) -> bool {
         | C::LibraryUpgraded
         | C::LibraryFocus(_)
         | C::LibraryFilterMove(_)
-        | C::LibraryFilterLook(_) => true,
+        | C::LibraryFilterLook(_)
+        // A fight's input works on the fight, which is not in the run until `LeaveFight`
+        // (`finish_fight` bumps the counter itself): the save of a fight in progress is the
+        // checkpoint taken before it, which no fight command can change. What a command
+        // does that is seen (events) or moves the screen still asks for a save.
+        | C::Combat(_) => true,
         C::Boon(_)
         | C::Gold
         | C::RewardCards
@@ -605,7 +610,6 @@ fn view_only(cmd: &Command) -> bool {
         | C::OpenLibrary
         | C::OpenHistory
         | C::IncenseRow(..)
-        | C::Combat(_)
         | C::LeaveFight
         | C::DropIncense(_)
         | C::BurnIncense(_) => false,

@@ -73,6 +73,19 @@ impl Session {
         }
     }
 
+    /// Ask again for the run waiting behind the menu to be kept, when a save of it failed
+    /// (see [`keep_session`](crate::storage::keep_session)). `queue_save` cannot: it does
+    /// nothing outside a run. Does nothing in a run or with no run waiting.
+    pub fn queue_resume_save(&mut self) {
+        if self.mode == Mode::Run {
+            return;
+        }
+        if let Some(saved) = &self.resume {
+            self.pending_save = Some(SaveOp::Write(Box::new(saved.clone())));
+            self.saved_on_disk = true;
+        }
+    }
+
     /// The run was abandoned (or is over): its save goes, if there is one.
     pub(super) fn forget_saved_run(&mut self) {
         self.touch();

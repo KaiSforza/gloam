@@ -121,6 +121,13 @@ pub enum RunError {
     ShopFull,
 }
 
+/// Bounds [`Run::validate`] puts on numbers read from a save.
+const LIMIT_HP: i32 = 1_000_000;
+const LIMIT_GOLD: i32 = 10_000_000;
+const LIMIT_COUNT: u32 = 1_000_000;
+/// Floor and column of a map node (a real map is 15 by 7, with the boss above).
+const LIMIT_MAP: usize = 64;
+
 /// The room the player is currently in, until it is finished.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Room {
@@ -392,7 +399,50 @@ impl Run {
         if !(1..=MAX_ACT).contains(&self.act) {
             return Err(format!("act {} is outside 1..={MAX_ACT}", self.act));
         }
+        // Numbers: far above anything a played run reaches (a whole run ends with under a
+        // thousand gold, a few hundred max HP and a few hundred fights), far below an
+        // overflow of the arithmetic done on them.
+        if self.max_hp > LIMIT_HP {
+            return Err(format!("max hp {} is above {LIMIT_HP}", self.max_hp));
+        }
+        if !(0..=LIMIT_GOLD).contains(&self.gold) {
+            return Err(format!("gold {} is outside 0..={LIMIT_GOLD}", self.gold));
+        }
+        for (name, n) in [
+            ("fights", self.fights),
+            ("rolls", self.rolls),
+            ("removals", self.removals),
+        ] {
+            if n > LIMIT_COUNT {
+                return Err(format!("{name} {n} is above {LIMIT_COUNT}"));
+            }
+        }
+        if let Some((i, _)) = self
+            .map
+            .nodes
+            .iter()
+            .enumerate()
+            .find(|(_, n)| n.floor > LIMIT_MAP || n.col > LIMIT_MAP)
+        {
+            return Err(format!("room {i} is placed outside the map grid"));
+        }
+        if Seed::from_bits(self.seed.bits()) != self.seed {
+            return Err("the seed has more than 40 bits".into());
+        }
         for room in [&self.room, &self.left_room].into_iter().flatten() {
+            if let Room::Shop(shop) = room {
+                let prices = shop
+                    .cards
+                    .iter()
+                    .chain(&shop.gray)
+                    .map(|i| i.price)
+                    .chain(shop.relics.iter().map(|i| i.price))
+                    .chain(shop.incense.iter().map(|i| i.price))
+                    .chain([shop.removal_price]);
+                if prices.into_iter().any(|p| !(0..=LIMIT_GOLD).contains(&p)) {
+                    return Err("a shop price is outside 0..=the gold limit".into());
+                }
+            }
             if let Room::QuickShop(shop) = room
                 && (shop.taken > shop.offers.len()
                     || shop.offers.iter().filter(|o| o.taken).count() > shop.taken)
@@ -920,7 +970,9 @@ impl Run {
                 }
             }
             OfferKind::RandomUpgrade => {
-                if self.upgrade_random_cards(None, 1, None) == 0 {
+                // Refused before the roll is taken: a refused offer is not logged, so it
+                // must not move `rolls`, or a replay of the log keys later rolls differently.
+                if !self.has_upgradable_card() || self.upgrade_random_cards(None, 1, None) == 0 {
                     return Err(RunError::Unavailable);
                 }
             }

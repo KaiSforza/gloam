@@ -709,6 +709,29 @@ fn a_saved_run_stands_in_for_a_failed_clear() {
 }
 
 #[test]
+fn a_save_that_failed_is_tried_again_from_the_main_menu_too() {
+    let mut st = Flaky {
+        fail_save: 2,
+        ..Flaky::default()
+    };
+    let mut kept = Kept::default();
+    let mut s = on_the_map();
+    s.queue_save();
+    keep_session(&mut s, Some(&mut st), &mut kept);
+    s.back_to_menu();
+    keep_session(&mut s, Some(&mut st), &mut kept);
+    assert_eq!(s.mode, Mode::Menu);
+    assert!(st.inner.load_run().unwrap().is_none(), "both writes failed");
+    kept.tick(RETRY_MS);
+    keep_session(&mut s, Some(&mut st), &mut kept);
+    assert!(
+        st.inner.load_run().unwrap().is_some(),
+        "written from the menu"
+    );
+    assert!(kept.report().is_empty(), "{:?}", kept.report());
+}
+
+#[test]
 fn a_failed_save_is_tried_again_and_the_same_error_is_said_once() {
     let mut st = Flaky {
         fail_save: 2,

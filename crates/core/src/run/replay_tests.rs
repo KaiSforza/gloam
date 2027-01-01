@@ -276,6 +276,41 @@ fn a_log_that_stops_at_a_node_has_started_that_fight_and_only_a_fight() {
 }
 
 #[test]
+fn a_log_that_stops_at_an_event_fight_has_started_that_fight() {
+    use crate::event_room::{EventId, EventRoom};
+    let seed = Seed::from_bits(11);
+    let in_the_reeds = |r: &mut Run| {
+        r.offers.clear();
+        r.room = Some(Room::Event(EventRoom {
+            id: EventId::LampInTheReeds,
+            result: None,
+        }));
+    };
+    // The run as it was played: the option, then the fight started and not yet logged.
+    let mut played = Run::new(seed);
+    in_the_reeds(&mut played);
+    played.event_choose(0).unwrap();
+    played.start_room_combat().unwrap();
+    // Its log, replayed from the same room.
+    let log = [LogEntry::Event(0)];
+    let mut replayer = Replayer::new(seed, Character::Haunter, RunMode::Normal, &log);
+    in_the_reeds(&mut replayer.run);
+    while replayer.step().unwrap().is_some() {}
+    let stepped = replayer.run.fights;
+    let finished = replayer.finish();
+    assert_eq!(finished.fights, stepped + 1);
+    assert_eq!(finished.fights, played.fights);
+    assert_eq!(finished.room, played.room);
+    // An option that starts no fight starts none here.
+    let log = [LogEntry::Event(1)];
+    let mut replayer = Replayer::new(seed, Character::Haunter, RunMode::Normal, &log);
+    in_the_reeds(&mut replayer.run);
+    while replayer.step().unwrap().is_some() {}
+    let stepped = replayer.run.fights;
+    assert_eq!(replayer.finish().fights, stepped);
+}
+
+#[test]
 fn the_log_survives_a_save_and_an_old_save_has_none() {
     let seed = Seed::from_bits(5);
     let run = bot(seed, Character::Haunter, RunMode::Normal, true);

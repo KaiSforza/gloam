@@ -225,7 +225,12 @@ fn an_upgrade_with_nothing_to_upgrade_is_not_spent() {
     for c in &mut r.deck {
         c.upgraded = true;
     }
+    let rolls = r.rolls;
     assert_eq!(r.take_offer(0, None), Err(RunError::Unavailable));
+    assert_eq!(
+        r.rolls, rolls,
+        "a refusal is not logged, so it takes no roll"
+    );
     assert_eq!(shop(&r).taken, 0);
     assert!(!shop(&r).offers[0].taken);
 }

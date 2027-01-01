@@ -12,7 +12,7 @@ use gloam_core::score::score_for;
 use gloam_core::seed::Seed;
 use gloam_middle::cards::show_upgraded;
 use gloam_middle::combat_session::damage_through_block;
-use gloam_middle::command::Command;
+use gloam_middle::command::{CombatCommand, Command};
 use gloam_middle::history::{HistoryView, is_seed_char};
 use gloam_middle::library::CardFilter;
 use gloam_middle::session::{IncenseAct, IncenseTry, Mode, Pick, PickCancel, Screen, Session};
@@ -331,6 +331,48 @@ fn a_command_that_changes_the_run_queues_a_save_and_a_look_does_not() {
     // The run moves: a save.
     let node = s.available_nodes()[0];
     s.apply(Command::EnterNode(node));
+    s.after_input();
+    assert!(
+        s.take_effects()
+            .iter()
+            .any(|e| matches!(e, Effect::SaveRun(_)))
+    );
+}
+
+#[test]
+fn a_fight_command_that_gives_nothing_queues_no_save_but_the_end_of_the_fight_does() {
+    let mut s = in_a_fight();
+    s.after_input();
+    s.take_effects();
+    // Looks inside the fight: the saved run is the checkpoint, which they cannot change.
+    for c in [
+        CombatCommand::HoverCard(0),
+        CombatCommand::HoverAway,
+        CombatCommand::Select(1),
+        CombatCommand::MoveSelection(1),
+        CombatCommand::CancelTargeting,
+        CombatCommand::MoveTarget(1),
+    ] {
+        let events = s.apply(Command::Combat(c));
+        s.after_input();
+        assert!(
+            events.is_empty() && s.take_effects().is_empty(),
+            "{c:?}: {events:?}"
+        );
+    }
+    // What the fight does is seen as events, and those still ask for a save.
+    let events = s.apply(Command::Combat(CombatCommand::EndTurn));
+    s.after_input();
+    assert!(!events.is_empty());
+    assert!(
+        s.take_effects()
+            .iter()
+            .any(|e| matches!(e, Effect::SaveRun(_)))
+    );
+    // Leaving a won fight hands the result to the run: a save of the run as it is now.
+    let ui = s.combat.as_mut().expect("still fighting");
+    ui.combat.phase = Phase::Won;
+    s.apply(Command::LeaveFight);
     s.after_input();
     assert!(
         s.take_effects()

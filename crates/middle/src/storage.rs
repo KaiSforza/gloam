@@ -322,6 +322,10 @@ pub fn keep_session(session: &mut Session, storage: Option<&mut dyn Storage>, ke
     if storage.is_some() && kept.save_retry_due() {
         session.queue_save();
         if session.pending_save().is_none() {
+            // At the menu the run that waits there is the one to keep.
+            session.queue_resume_save();
+        }
+        if session.pending_save().is_none() {
             kept.save_failed = false; // nothing is in progress: nothing to save
         }
     }

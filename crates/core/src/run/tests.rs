@@ -1821,6 +1821,49 @@ fn a_run_that_does_not_hold_together_is_refused_without_panicking() {
 }
 
 #[test]
+fn validate_bounds_the_numbers_of_a_save() {
+    let mut r = ready();
+    let first = r.available_nodes()[0];
+    r.enter_node(first).unwrap();
+    assert_eq!(r.validate(), Ok(()));
+    type Edit = (&'static str, fn(&mut Run));
+    let edits: [Edit; 9] = [
+        ("max hp", |r| r.max_hp = i32::MAX),
+        ("gold over", |r| r.gold = i32::MAX),
+        ("gold under", |r| r.gold = -1),
+        ("fights", |r| r.fights = u32::MAX),
+        ("rolls", |r| r.rolls = u32::MAX),
+        ("removals", |r| r.removals = u32::MAX),
+        ("floor", |r| r.map.nodes[0].floor = usize::MAX),
+        ("col", |r| r.map.nodes[0].col = usize::MAX),
+        ("seed", |r| {
+            r.seed = serde_json::from_str(&(1u64 << 40).to_string()).unwrap()
+        }),
+    ];
+    edits.iter().for_each(|(what, edit)| {
+        let mut bad = r.clone();
+        edit(&mut bad);
+        assert!(bad.validate().is_err(), "{what}");
+    });
+    // A negative shop price.
+    let mut bad = r.clone();
+    let mut rng = bad.seed.stream(Stream::Rewards);
+    bad.room = Some(Room::Shop(Shop::roll(
+        bad.character,
+        &bad.relics,
+        0,
+        0,
+        0,
+        &mut rng,
+    )));
+    assert_eq!(bad.validate(), Ok(()));
+    if let Some(Room::Shop(s)) = &mut bad.room {
+        s.removal_price = -5;
+    }
+    assert!(bad.validate().is_err());
+}
+
+#[test]
 fn validate_asks_for_no_more_than_safe_indexing() {
     let mut r = ready();
     let first = r.available_nodes()[0];
