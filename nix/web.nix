@@ -6,7 +6,7 @@
 
   perSystem = { pkgs, system, common, ... }:
     let
-      inherit (common) src root version rev;
+      inherit (common) src root version rev stableDeps;
 
       # A Rust that can target wasm32, and a naersk that builds with it.
       wasmRust = (import inputs.nixpkgs {
@@ -24,6 +24,7 @@
       gloam-web-wasm = naerskWasm.buildPackage {
         pname = "gloam-web";
         inherit version src root;
+        overrideDeps = stableDeps "gloam-web";
         copyBins = false;
         # The `web` profile (Cargo.toml) replaces `--release`.
         release = false;

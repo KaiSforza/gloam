@@ -5,18 +5,20 @@
 
   perSystem = { pkgs, common, ... }:
     let
-      inherit (common) naersk src;
+      inherit (common) naersk src root stableDeps;
     in
     {
       checks = {
         # The harness's terminal backend is on here, so that the parity test runs.
         tests = naersk.buildPackage {
-          inherit src;
+          inherit src root;
+          overrideDeps = stableDeps "gloam-tests";
           mode = "test";
           cargoTestOptions = opts: opts ++ [ "--features" "gloam-harness/tui" ];
         };
         clippy = naersk.buildPackage {
-          inherit src;
+          inherit src root;
+          overrideDeps = stableDeps "gloam-clippy";
           mode = "clippy";
           # As the gate in AGENTS.md: test code, and the harness's terminal backend.
           cargoBuildOptions = opts: opts ++ [ "--all-targets" "--features" "gloam-harness/tui" ];

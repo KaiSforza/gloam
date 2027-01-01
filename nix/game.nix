@@ -4,12 +4,13 @@
 
   perSystem = { common, ... }:
     let
-      inherit (common) naersk src root version rev tui;
+      inherit (common) naersk src root version rev tui stableDeps;
 
       # The game: only `bin/gloam`.
       gloam = naersk.buildPackage {
         name = tui.package.name;
         inherit version src root;
+        overrideDeps = stableDeps "gloam";
         # The sandbox has no repository, so the game is told its commit here.
         # Only this build gets it, so a new commit never rebuilds the
         # dependencies.
@@ -26,6 +27,7 @@
       gloam-play = naersk.buildPackage {
         name = "gloam-play";
         inherit version src root;
+        overrideDeps = stableDeps "gloam-play";
         cargoBuildOptions = opts: opts ++ [ "--package" "gloam-harness" ];
         meta.mainProgram = "gloam-play";
       };

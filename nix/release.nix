@@ -14,7 +14,7 @@
 
   perSystem = { pkgs, system, common, ... }:
     let
-      inherit (common) naersk src root version rev tui;
+      inherit (common) naersk src root version rev tui stableDeps;
       inherit (pkgs) lib;
       isLinux = pkgs.stdenv.hostPlatform.isLinux;
 
@@ -40,6 +40,7 @@
       common' = {
         name = "${tui.package.name}-release";
         inherit version src root;
+        overrideDeps = stableDeps "gloam-release";
         overrideMain = _: {
           GLOAM_REV = rev;
           # A release binary runs without Nix: it may not name anything in the store.
