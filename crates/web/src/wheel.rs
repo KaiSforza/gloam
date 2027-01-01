@@ -75,17 +75,23 @@ pub fn cell_at(
 
 /// Listen for the wheel on the page. `size` is the grid's columns and rows, kept up to date by
 /// the drawing.
-pub fn hook(app: &Rc<RefCell<App>>, saves: &Rc<RefCell<Saves>>, size: &Rc<Cell<(u16, u16)>>) {
+pub fn hook(
+    app: &Rc<RefCell<App>>,
+    saves: &Rc<RefCell<Saves>>,
+    size: &Rc<Cell<(u16, u16)>>,
+    dirty: &Rc<Cell<bool>>,
+) {
     let Some(window) = web_sys::window() else {
         return;
     };
-    let (app, saves, size) = (app.clone(), saves.clone(), size.clone());
+    let (app, saves, size, dirty) = (app.clone(), saves.clone(), size.clone(), dirty.clone());
     let (mut y, mut x) = (Axis::default(), Axis::default());
     let closure = Closure::<dyn FnMut(web_sys::WheelEvent)>::new(move |e: web_sys::WheelEvent| {
         // Ctrl+wheel zooms the page: the browser's.
         if e.ctrl_key() {
             return;
         }
+        dirty.set(true);
         let Some(window) = web_sys::window() else {
             return;
         };

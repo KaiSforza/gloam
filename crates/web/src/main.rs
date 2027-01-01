@@ -18,11 +18,15 @@ use ratzilla::event::{
     KeyCode, KeyEvent as WebKey, MouseButton as WebButton, MouseEvent as WebMouse,
     MouseEventKind as WebKind,
 };
+use ratzilla::ratatui::buffer::Buffer;
 use ratzilla::ratatui::style::Color;
 use ratzilla::{DomBackend, WebGl2Backend, WebRenderer, ratatui::Terminal};
 use std::cell::{Cell, RefCell};
 use std::io;
 use std::rc::Rc;
+
+/// The longest an idle page goes without drawing, as the terminal'"'"'s own loop (100 ms).
+const IDLE_REDRAW_MS: u64 = 100;
 
 fn now_ms() -> f64 {
     web_sys::window()
@@ -187,11 +191,14 @@ where
     leave_hooks(&app, &saves);
     // The grid's size, as drawn last, for finding the cell under the wheel.
     let size = Rc::new(Cell::new((0u16, 0u16)));
-    wheel::hook(&app, &saves, &size);
+    let dirty = Rc::new(Cell::new(true));
+    redraw_hooks(&dirty);
+    wheel::hook(&app, &saves, &size, &dirty);
     let mut terminal = Terminal::new(backend)?;
     terminal.on_key_event({
-        let (app, saves) = (app.clone(), saves.clone());
+        let (app, saves, dirty) = (app.clone(), saves.clone(), dirty.clone());
         move |event| {
+            dirty.set(true);
             if let Some(event) = key(event) {
                 let mut app = app.borrow_mut();
                 app.handle_event(&event);
@@ -200,8 +207,9 @@ where
         }
     })?;
     terminal.on_mouse_event({
-        let (app, saves) = (app.clone(), saves.clone());
+        let (app, saves, dirty) = (app.clone(), saves.clone(), dirty.clone());
         move |event| {
+            dirty.set(true);
             if let Some(event) = mouse(event) {
                 let mut app = app.borrow_mut();
                 app.handle_event(&event);
@@ -210,19 +218,73 @@ where
         }
     })?;
     let last = RefCell::new(now_ms());
+    // The last frame drawn (after the glyph pass): an idle frame is this, copied back, which
+    // the backend then finds unchanged.
+    let shown: RefCell<Option<Buffer>> = RefCell::new(None);
+    // Milliseconds since the last real draw: the ambient motion (the title, the backdrop, the
+    // flame) is not "animating", and the terminal redraws it ten times a second, so does this.
+    let waited = Cell::new(0u64);
     terminal.draw_web(move |frame| {
         let now = now_ms();
         let dt = (now - last.replace(now)).max(0.0) as u64;
         let mut app = app.borrow_mut();
         app.tick(dt);
         let mut saves = saves.borrow_mut();
+        // The timed retries of a failed save run even when nothing is drawn; a failure shows
+        // in the notice line, so a changed notice is a reason to draw.
+        let notice = app.session.notice.clone();
         saves.tick(dt);
         saves.flush(&mut app);
-        size.set((frame.area().width, frame.area().height));
+        let mut shown = shown.borrow_mut();
+        let input = dirty.replace(false);
+        let area = frame.area();
+        size.set((area.width, area.height));
+        let same_size = shown.as_ref().is_some_and(|b| b.area == area);
+        // A long gap means the page was hidden (no frames while it was): show it afresh.
+        waited.set(waited.get() + dt);
+        let idle = same_size
+            && waited.get() < IDLE_REDRAW_MS
+            && !input
+            && dt < 1000
+            && notice == app.session.notice
+            && !app.animating()
+            && app.flourish.is_none()
+            && !tip_pending(&app);
+        if idle && let Some(buf) = shown.as_ref() {
+            frame.buffer_mut().clone_from(buf);
+            return;
+        }
+        waited.set(0);
         view::draw(&mut app, frame);
         use_covered_glyphs(frame.buffer_mut());
+        *shown = Some(frame.buffer_mut().clone());
     });
     Ok(())
+}
+
+/// A tooltip is about to come up (or just did): the clock alone changes the screen.
+fn tip_pending(app: &App) -> bool {
+    let waiting = |since: u64| app.clock < since + app.tip_delay.ms() + 250;
+    app.tip.is_some_and(|t| waiting(t.since)) || app.hover.is_some_and(|(_, since)| waiting(since))
+}
+
+/// Draw again after the window resizes or the page comes back into view.
+fn redraw_hooks(dirty: &Rc<Cell<bool>>) {
+    use wasm_bindgen::JsCast;
+    use wasm_bindgen::closure::Closure;
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let mark = {
+        let dirty = dirty.clone();
+        Closure::<dyn FnMut()>::new(move || dirty.set(true))
+    };
+    let _ = window.add_event_listener_with_callback("resize", mark.as_ref().unchecked_ref());
+    if let Some(document) = window.document() {
+        let _ = document
+            .add_event_listener_with_callback("visibilitychange", mark.as_ref().unchecked_ref());
+    }
+    mark.forget();
 }
 
 /// Save when the page goes out of sight or away: a phone can kill a tab in the background
