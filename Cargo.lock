@@ -576,7 +576,7 @@ dependencies = [
 
 [[package]]
 name = "gloam"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "gloam-art",
  "gloam-core",
@@ -589,7 +589,7 @@ dependencies = [
 
 [[package]]
 name = "gloam-art"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "serde",
  "toml",
@@ -598,11 +598,11 @@ dependencies = [
 
 [[package]]
 name = "gloam-browser-tests"
-version = "0.4.0"
+version = "0.5.0"
 
 [[package]]
 name = "gloam-core"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "miniz_oxide",
  "rand",
@@ -614,7 +614,7 @@ dependencies = [
 
 [[package]]
 name = "gloam-harness"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "gloam",
  "gloam-core",
@@ -625,7 +625,7 @@ dependencies = [
 
 [[package]]
 name = "gloam-middle"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "gloam-core",
  "serde",
@@ -634,7 +634,7 @@ dependencies = [
 
 [[package]]
 name = "gloam-store"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "gloam-core",
  "gloam-middle",
@@ -645,7 +645,7 @@ dependencies = [
 
 [[package]]
 name = "gloam-web"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "critical-section",
  "getrandom 0.2.17",
