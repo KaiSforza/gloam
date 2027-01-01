@@ -6,10 +6,17 @@ the result into the page.
 
 ## Play it
 
-```sh
-nix build .#gloam-web        # result/index.html is the whole game, in one file
-nix run .#gloam-web          # or serve it at http://localhost:8000
+```nu
+nix build .#gloam-web                           # result/index.html is the whole game, in one file
+nix run .#gloam-web                             # or serve it at http://127.0.0.1:8000
+nix run .#gloam-web -- 9000 --host 192.168.1.5  # another port, or another address to listen on
 ```
+
+`nix run .#gloam-web` is a Nushell script over [Ferron][ferron]'s `ferron serve`, which logs
+each request to stdout. It takes the port as its one argument (default 8000) and the address to
+listen on as `--host` (default `127.0.0.1`, this machine only). `--host` must be an IP address:
+Ferron does not look names up, so `localhost` fails. `nix run .#gloam-web -- --help` lists
+both. Nothing is read from the environment.
 
 `index.html` has the wasm and its glue inside it, so it also runs when opened straight from the
 disk (`file://`), where a browser will not load a module or fetch a file.
@@ -209,4 +216,5 @@ builds for a browser.
 Ratzilla is taken from its main branch (a pinned commit) because release 0.3.1 sizes the
 terminal from the window, not from the font, so the game never knew how much room it had.
 
+[ferron]: https://ferron.sh
 [ratzilla]: https://github.com/ratatui/ratzilla

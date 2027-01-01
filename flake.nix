@@ -203,11 +203,13 @@
           # `nix run .#gloam-browser-tests [-- TEST ...]`, against the site this flake builds
           # (or GLOAM_SITE). What `cargo test -- --ignored` runs when it has no browser of
           # its own.
-          gloam-browser-tests = pkgs.writeShellScriptBin "gloam-browser-tests" ''
-            export PLAYWRIGHT_BROWSERS_PATH=${browserEnv.browsers}
-            export PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=true
-            export GLOAM_SITE="''${GLOAM_SITE:-${gloam-web}}"
-            exec ${browserEnv.python}/bin/python3 -I ${./scripts}/browser_tests.py "$@"
+          gloam-browser-tests = pkgs.writers.writeNuBin "gloam-browser-tests" ''
+            def --wrapped main [...args: string]: nothing -> nothing {
+              $env.PLAYWRIGHT_BROWSERS_PATH = "${browserEnv.browsers}"
+              $env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "true"
+              $env.GLOAM_SITE = $env.GLOAM_SITE? | default "${gloam-web}"
+              exec ${browserEnv.python}/bin/python3 -I ${./scripts}/browser_tests.py ...$args
+            }
           '';
           # The same, as a check: nothing leaves the sandbox (the server is on loopback).
           web-browser = pkgs.runCommand "gloam-web-browser-test"
@@ -245,24 +247,20 @@
               type = "app";
               program = "${gloam-play}/bin/gloam-play";
             };
-            # The game in a browser: `nix run .#gloam-web [-- PORT]` (default 8000), on this
-            # machine only. (busybox's httpd: a few hundred KB, no interpreter.)
+            # The game in a browser: `nix run .#gloam-web [-- PORT] [--host IP]` (default
+            # 127.0.0.1:8000). A Nushell wrapper over `ferron serve`, which logs to stdout.
             gloam-web = {
               type = "app";
-              program = toString (pkgs.writeShellScript "gloam-web" ''
-                port="''${1:-''${PORT:-8000}}"
-                echo "Gloam: http://localhost:$port"
-                exec ${pkgs.busybox}/bin/busybox httpd -f -p "127.0.0.1:$port" -h ${gloam-web}
-              '');
-            };
-            gloam-web-ts = {
-              type = "app";
-              program = toString (pkgs.writeShellScript "gloam-web" ''
-                port="''${1:-''${PORT:-8000}}"
-                # The address to listen on: GLOAM_WEB_HOST (default 127.0.0.1, this machine only).
-                host="''${GLOAM_WEB_HOST:-127.0.0.1}"
-                echo "Gloam: http://$host:$port"
-                exec ${pkgs.busybox}/bin/busybox httpd -f -p "$host:$port" -h ${gloam-web}
+              program = toString (pkgs.writers.writeNu "gloam-web" ''
+                # Serve the game on HOST:PORT, logging each request to stdout.
+                def main [
+                  port: int = 8000 # the port to serve on
+                  --host: string = "127.0.0.1" # the IP address to listen on
+                ]: nothing -> nothing {
+                  print $"Gloam: http://($host):($port)"
+                  # A list, so that `exec` reads none of ferron's flags as its own.
+                  exec ...[${pkgs.ferron}/bin/ferron serve -l $host -p $port -r ${gloam-web}]
+                }
               '');
             };
           };
