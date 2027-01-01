@@ -68,8 +68,10 @@ class Ctx:
 
     # -- pages -------------------------------------------------------------------------
 
-    def page(self, width=1500, height=900):
-        page = self.browser.new_page(viewport={"width": width, "height": height})
+    def page(self, width=1500, height=900, touch=False):
+        """A new page; `touch` makes it a phone's (a touch screen, mobile viewport)."""
+        extra = {"has_touch": True, "is_mobile": True} if touch else {}
+        page = self.browser.new_page(viewport={"width": width, "height": height}, **extra)
         page.set_default_timeout(TIMEOUT)
         page.on("pageerror", lambda e: self.errors.append(f"pageerror: {e}"))
         page.on(
@@ -148,6 +150,45 @@ class Ctx:
         before = self.text(page)
         page.mouse.wheel(0, dy)
         return self.changed(page, before)
+
+    @staticmethod
+    def text_at(page, needle):
+        """The page point (x, y) at the middle of the first `needle` the game shows."""
+        return page.evaluate(
+            """(n) => {
+                // The grid splits its text into many small nodes: join them, and keep where
+                // each character came from. (Its spaces are no-break spaces.)
+                const chars = [];
+                let all = '';
+                const walk = document.createTreeWalker(document.getElementById('term'), NodeFilter.SHOW_TEXT);
+                for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+                    for (let i = 0; i < t.data.length; i++) chars.push([t, i]);
+                    all += t.data.replace(/\\u00a0/g, ' ');
+                }
+                const at = all.indexOf(n);
+                if (at < 0) return null;
+                const [first, i] = chars[at];
+                const [last, j] = chars[at + n.length - 1];
+                const r = document.createRange();
+                r.setStart(first, i);
+                r.setEnd(last, j + 1);
+                const b = r.getBoundingClientRect();
+                return [b.left + b.width / 2, b.top + b.height / 2];
+            }""",
+            needle,
+        )
+
+    @staticmethod
+    def swipe(page, start, end, steps=12):
+        """Drag one finger from `start` to `end` (page points), as a touch screen does."""
+        cdp = page.context.new_cdp_session(page)
+        (x0, y0), (x1, y1) = start, end
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x0, "y": y0}]})
+        for i in range(1, steps + 1):
+            x, y = x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x, "y": y}]})
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        cdp.detach()
 
     # -- checks ------------------------------------------------------------------------
 

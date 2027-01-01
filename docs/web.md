@@ -93,6 +93,14 @@ of a trackpad add up to one tick per 100 px, and one event gives at most five ti
 game's lists, menus and viewers take the wheel as they take Up and Down. The `keys` browser
 test checks the keys and the wheel.
 
+On a touch screen a swipe scrolls. The page gives every touch to the game (`touch-action:
+none`), so the browser neither scrolls nor sends a wheel; `crates/web/src/touch.rs` follows one
+finger with pointer events and gives the game the same scroll events, at the cell where the
+finger went down. The content follows the finger (drag up to scroll down), one tick per 32 CSS
+px up or down and 48 across, whatever the grid's size: on a phone a row is only a few pixels.
+A tap is still a click, and a swipe never is: mouse events in the 400 ms after a swipe that
+scrolled are dropped. The `touch` browser test checks both on a phone-sized page.
+
 A page cannot close itself, so the browser build has no Quit: `App::set_can_quit(false)` takes
 it off the title, the options and the leave dialog (which then offers only Menu or No).
 
@@ -106,7 +114,8 @@ DOM backend (one element per run of cells), and `?dom` on the URL asks for that.
 
 The page is a PWA: `nix build .#gloam-web` puts a manifest, a service worker and icons next to
 `index.html`. Served over HTTPS (or from `localhost`), the browser offers to install it, and it
-then opens fullscreen and works offline. On Android Chrome, the first touch also asks for
+then opens fullscreen and works offline. Tap to click and swipe to scroll (see above). On
+Android Chrome, the first touch also asks for
 fullscreen. iPhone Safari has no fullscreen API: use Share, then Add to Home Screen. From
 `file://` the page plays but is not installable and has no offline copy.
 
@@ -154,6 +163,7 @@ Its tests, one line each in the output:
 | `pwa`     | manifest and icons are served, the service worker registers over http        |
 | `keys`    | Tab keeps the focus; the game's keys and the wheel are the game's; F5 is not |
 | `persist` | a run in progress and the run history survive a reload                       |
+| `touch`   | on a phone-sized touch page, a tap clicks and a swipe scrolls (clicks not)   |
 
 The script serves the site directory from a small server of its own on `127.0.0.1` (the service
 worker and `localStorage` need an http origin), so it needs nothing running. Screenshots of
