@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A newer run of the same branch or pull request replaces the older one; main is never cancelled,
+# so its runs always finish and save their caches.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # Every step is Nushell, inside the repository's dev shell (`nix develop`).
+    # Each step is one command: a failing command ends the script with its exit code.
+    shell: nix develop -c nu {0}
+
+jobs:
+  # The gate from AGENTS.md, built with the dev shell's cargo: fast feedback on what broke.
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        # actions/checkout v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Nix
+        uses: ./.github/actions/nix
+        with:
+          cachix-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --features gloam-harness/tui -- -D warnings
+      - name: Test
+        run: cargo t
+
+  # The browser build, which the gate does not cover.
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        # actions/checkout v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Nix
+        uses: ./.github/actions/nix
+        with:
+          cachix-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      - name: Clippy for wasm
+        shell: nix develop .#web -c nu {0}
+        run: cargo clippy -p gloam-web --no-default-features --target wasm32-unknown-unknown -- -D warnings
+      - name: Build the page
+        run: nix build .#gloam-web --no-link -L
+
+  # Everything the flake checks, as a release would see it: fmt, cargo deny, clippy, the tests in
+  # release mode, the three packages and the browser tests. Slow, and it overlaps the jobs above.
+  flake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out
+        # actions/checkout v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Nix
+        uses: ./.github/actions/nix
+        with:
+          cachix-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      - name: Flake check
+        run: nix flake check -L

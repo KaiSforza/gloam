@@ -1,0 +1,35 @@
+name: Nix with Cachix
+description: Installs Nix and, unless told not to, uses the `gloam` Cachix cache (it pushes when given a token).
+
+inputs:
+  cachix-token:
+    description: >-
+      The Cachix auth token (secrets.CACHIX_AUTH_TOKEN). Empty, as in a pull request from a fork,
+      the cache is only read.
+    required: false
+    default: ''
+  cache:
+    description: Set to 'false' for a job that builds nothing worth caching.
+    required: false
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - name: Install Nix
+      # cachix/install-nix-action v32.1.1
+      uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c
+      with:
+        # The token only lifts the API rate limit on fetching `github:` flake inputs.
+        github_access_token: ${{ github.token }}
+        extra_nix_config: |
+          experimental-features = nix-command flakes
+
+    - name: Use the Cachix cache
+      if: inputs.cache == 'true'
+      # cachix/cachix-action v18.0.0
+      uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
+      with:
+        name: gloam
+        authToken: ${{ inputs.cachix-token }}
+        skipPush: ${{ inputs.cachix-token == '' }}
