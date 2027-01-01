@@ -2,7 +2,8 @@
 # Gives every frame of an ENEMY sprite file that has art and no `color` a colour layer: a cell
 # whose glyph is the same as idle's cell at the same place takes idle's letter, any other cell
 # is coloured by glyph (eyes `e`, shades and ╱╲ `b`, dots and sparks `a`, the rest `o`). Run it
-# after drawing frames, preview, then fix single cells by hand.
+# after drawing frames, preview, then fix single cells by hand. (This replaces the older
+# sprite-color.nu and boss-color.nu, which are deleted.)
 #
 # Usage: nu scripts/enemy-frame-color.nu crates/art/data/enemies/shroud_widow.toml
 def main [file: path] {

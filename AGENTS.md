@@ -78,7 +78,7 @@ Change these only as part of a task that names them:
 ## Markdown
 
 Lines at most 100 columns (except URLs), reference-style links, aligned table rows.
-`scripts/md-align.nu` and `scripts/mdtable.nu` help with tables.
+`scripts/mdtable.nu` aligns tables and `scripts/wrapmd.nu` wraps prose.
 
 ## Version control
 

@@ -4,7 +4,7 @@
 # is meant to alter the game's output; the tests crates/harness/tests/golden.rs (headless)
 # and golden_tui.rs (the terminal's backend) compare against these files, and
 # crates/harness/tests/golden/cases.rs has the same games and seeds (keep the two tables
-# the same). Check a re-recording of the glyph change with scripts/golden-strip-check.nu.
+# the same). Read the diff of every file it changes.
 #
 # Build first (`cargo build -p gloam-harness`, or `nix build .#gloam-play`), then
 #   nu scripts/golden.nu              # uses target/debug/gloam-play

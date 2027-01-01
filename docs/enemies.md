@@ -320,4 +320,4 @@ Nothing takes more than a second and a half.
   does the same.
 
 The same enemy always dies the same way: the frames are made from the art and the
-progress, with a fixed scatter. `scripts/enemy-art/death.nu` draws them as a mock-up.
+progress, with a fixed scatter. The mock-up script that drew them is deleted.

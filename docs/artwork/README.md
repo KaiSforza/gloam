@@ -9,7 +9,7 @@ Some proposals are still mockups.
 - [Cards][cards] — Haunter and Keeper cards, statuses, and curses.
 - [Enemies][enemies] — portraits by act and eye studies.
 - [Enemy redesign][redesign] — bigger enemies turned towards you, one look for each place;
-  mock-ups only, drawn by the scripts in `scripts/enemy-art/`.
+  mock-ups only, drawn by scripts that are since deleted (the TOML art is the source).
 - [Ancients][ancients] — portrait close-ups and full scenes.
 - [The Witch and Mush][witch] — the Witch portrait, Mush’s growth stages, and card
   sketches. See the [Witch design notes][witch-design] for gameplay details.
