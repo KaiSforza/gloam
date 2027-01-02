@@ -10,7 +10,7 @@ target-web/
 crates/web/dist/
 export-emails-test/
 .superpowers/
-gloam.db
+gloam.db*
 .cargo-home/
 /docs/balance/
 __pycache__/
