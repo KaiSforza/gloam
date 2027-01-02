@@ -137,6 +137,22 @@ impl Scroll {
         }
     }
 
+    /// Put content row `bottom` at the foot of the viewport (or as near as the content
+    /// allows), but only when `key` changed since the last call, like [`Scroll::follow`]:
+    /// what lies above `bottom` shows, such as the map's floors ahead of where you stand.
+    pub fn anchor(&mut self, key: usize, bottom: usize) {
+        if self.followed != Some(key) {
+            self.offset = bottom.saturating_sub(self.view).min(self.max_offset());
+            self.followed = Some(key);
+        }
+    }
+
+    /// Forget the key last followed, so the next [`Scroll::follow`] or [`Scroll::anchor`]
+    /// scrolls again.
+    pub fn unfollow(&mut self) {
+        self.followed = None;
+    }
+
     /// Note that `selected` is pointed at (by the mouse): it is not scrolled into view.
     pub fn look(&mut self, selected: usize) {
         self.looked = selected;

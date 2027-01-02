@@ -272,3 +272,174 @@ fn an_old_selection_never_enters_by_itself() {
         "a first tap: nothing entered"
     );
 }
+
+// ---- review fixes: the viewer's own scroll, what the map follows, stale selections ----
+
+/// Walk `floors` floors up the map by hand, always taking the first room on offer.
+fn walk(app: &mut App, floors: usize) {
+    (0..floors).for_each(|_| {
+        let next = app.session.available_nodes()[0];
+        let run = &mut app.session.run;
+        run.position = Some(next);
+        run.visited.push(next);
+    });
+    app.cursor = 0;
+}
+
+fn shows_whole(app: &App, hit: Hit) -> bool {
+    region(app, hit).is_some_and(|r| r.height == 3)
+}
+
+#[test]
+fn the_map_viewer_scrolls_over_the_map_screen() {
+    let mut app = on_map();
+    // The cursor off the first room: the map screen under the viewer follows it, the
+    // viewer follows where you stand.
+    key(&mut app, KeyCode::Right);
+    draw_at(&mut app, W, H);
+    ch(&mut app, 'm');
+    assert!(
+        app.session.ui.viewer.open.is_some(),
+        "the map viewer is open"
+    );
+    draw_at(&mut app, W, H);
+    let boss = app.session.run.map.boss();
+    assert_eq!(
+        region(&app, Hit::MapNode(boss)),
+        None,
+        "the boss starts out of view"
+    );
+    key(&mut app, KeyCode::Home);
+    draw_at(&mut app, W, H);
+    draw_at(&mut app, W, H);
+    assert!(
+        region(&app, Hit::MapNode(boss)).is_some(),
+        "Home shows the boss"
+    );
+}
+
+#[test]
+fn the_map_viewer_reopens_on_where_you_stand() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    let here = app.session.run.position.expect("in a room");
+    ch(&mut app, 'm');
+    draw_at(&mut app, W, H);
+    key(&mut app, KeyCode::Home);
+    draw_at(&mut app, W, H);
+    key(&mut app, KeyCode::Esc);
+    ch(&mut app, 'm');
+    draw_at(&mut app, W, H);
+    assert!(
+        region(&app, Hit::MapNode(here)).is_some(),
+        "the room you are in shows"
+    );
+}
+
+#[test]
+fn a_smaller_screen_follows_the_rooms_again() {
+    let mut app = on_map();
+    draw_at(&mut app, W, 80);
+    draw_at(&mut app, W, H);
+    (0..app.session.available_nodes().len())
+        .for_each(|i| assert!(shows_whole(&app, Hit::Node(i)), "room {i} after a resize"));
+}
+
+#[test]
+fn the_floors_ahead_show_all_the_way_up() {
+    let mut app = on_map();
+    draw_at(&mut app, W, H);
+    (1..12).for_each(|n| {
+        walk(&mut app, 1);
+        let buf = draw_at(&mut app, W, H);
+        let inner = map_inner(&buf);
+        let map = &app.session.run.map;
+        let floor = map.node(app.session.run.position.unwrap()).floor;
+        // Five floors up from where you stand (or the top of the map) are in view.
+        let ahead = (floor + 5).min(map.floor_count() - 1);
+        map.floor_nodes(ahead).into_iter().for_each(|id| {
+            let r = region(&app, Hit::MapNode(id)).or_else(|| {
+                let i = app
+                    .session
+                    .available_nodes()
+                    .iter()
+                    .position(|&a| a == id)?;
+                region(&app, Hit::Node(i))
+            });
+            assert!(
+                r.is_some_and(|r| inner.contains(r.as_position())),
+                "step {n}: floor {ahead}"
+            );
+        });
+    });
+}
+
+#[test]
+fn pointing_at_a_room_does_not_scroll_the_map() {
+    let mut app = on_map();
+    let buf = draw_at(&mut app, W, H);
+    let inner = map_inner(&buf);
+    mouse(&mut app, MouseEventKind::ScrollUp, inner.x + 5, inner.y + 5);
+    draw_at(&mut app, W, H);
+    let before = app.session.ui.map_scroll.offset;
+    let last = app.session.available_nodes().len() - 1;
+    let (x, y) = center_of(&app, Hit::Node(last));
+    mouse(&mut app, MouseEventKind::Moved, x, y);
+    draw_at(&mut app, W, H);
+    assert_eq!(app.session.ui.map_scroll.offset, before);
+}
+
+#[test]
+fn a_trip_to_the_rewards_forgets_the_selection() {
+    let mut app = App::new(seed());
+    into_fight(&mut app);
+    crate::previews::win_the_fight(&mut app);
+    key(&mut app, KeyCode::Esc);
+    assert_eq!(app.session.screen(), Screen::Map);
+    let _ = app.session.apply(Command::StepSetting(CONFIRM_CARDS));
+    tap_room(&mut app, 0);
+    assert!(app.armed_room().is_some());
+    render(&mut app);
+    click_hit(&mut app, Hit::Rewards);
+    assert_eq!(app.session.screen(), Screen::Rewards);
+    key(&mut app, KeyCode::Esc);
+    assert_eq!(app.session.screen(), Screen::Map);
+    tap_room(&mut app, 0);
+    assert_eq!(app.session.screen(), Screen::Map, "a first tap again");
+}
+
+#[test]
+fn pointing_at_another_room_keeps_the_selection_where_it_is() {
+    let mut app = confirming();
+    let room = app.session.available_nodes()[0];
+    tap_room(&mut app, 0);
+    let (x, y) = center_of(&app, Hit::Node(1));
+    mouse(&mut app, MouseEventKind::Moved, x, y);
+    assert_eq!(app.cursor, 0, "the cursor stays on the chosen room");
+    draw_at(&mut app, W, H);
+    click_hit(&mut app, Hit::MapGo);
+    assert_eq!(app.session.run.position, Some(room));
+}
+
+#[test]
+fn a_new_run_forgets_the_selection() {
+    let mut app = confirming();
+    tap_room(&mut app, 0);
+    app.back_to_menu();
+    app.start_run();
+    take_first_boon(&mut app);
+    let text = render(&mut app);
+    assert!(!text.contains(words::TAP_AGAIN), "{text}");
+    tap_room(&mut app, 0);
+    assert_eq!(app.session.screen(), Screen::Map, "a first tap again");
+}
+
+#[test]
+fn switching_confirm_off_drops_the_selection() {
+    let mut app = confirming();
+    tap_room(&mut app, 0);
+    let _ = app.session.apply(Command::StepSetting(CONFIRM_CARDS));
+    let text = render(&mut app);
+    assert!(!text.contains(words::TAP_AGAIN), "{text}");
+    assert_eq!(app.armed_room(), None);
+}

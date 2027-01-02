@@ -280,28 +280,30 @@ fn draw_map(f: &mut Frame, area: Rect, app: &mut App, interactive: bool) {
     } else {
         theme::PEEK
     };
-    // The map is taller than most screens. It shows the room the cursor is on (or where you
-    // stand) whenever that changes, and the wheel, a swipe or the page keys move it between.
-    let scroll = &mut app.session.ui.map_scroll;
+    // The map is taller than most screens. Whenever where you stand changes (or the
+    // screen's height, or the viewer opens), it scrolls to put that room at the foot, so the
+    // floors ahead show; before setting out, the ancient's emblem the first rooms grow from.
+    // The wheel, a swipe or the page keys move it between. The viewer has its own scroll, so
+    // the map screen under it does not pull it back every frame.
+    let scroll = if interactive {
+        &mut app.session.ui.map_scroll
+    } else {
+        &mut app.session.ui.viewer.grid
+    };
     scroll.report(
         inner.height as usize,
         content_rows(map.floor_count()) as usize,
         1,
         1,
     );
-    let followed = cursor_node
-        .or(run.position)
-        .or_else(|| map.start_nodes().first().copied());
-    if let Some(id) = followed {
-        let b = node_box(map, id);
-        // Before setting out, down to the ancient's emblem the first rooms grow from.
-        let height = if run.position.is_none() {
-            content_rows(map.floor_count()) - b.y
-        } else {
-            b.height
-        };
-        scroll.follow(run.act as usize * 256 + id, b.y as usize, height as usize);
-    }
+    let foot = match run.position {
+        Some(id) => node_box(map, id).bottom(),
+        None => content_rows(map.floor_count()),
+    };
+    // What the view is anchored to: the screen's height, the act and where you stand.
+    let key = (inner.height as usize * 16 + run.act as usize) * 65536
+        + run.position.map_or(0, |id| id + 1);
+    scroll.anchor(key, foot as usize);
     if scroll.max_offset() > 0 {
         let mut bar = ScrollbarState::new(scroll.max_offset()).position(scroll.offset);
         f.render_stateful_widget(

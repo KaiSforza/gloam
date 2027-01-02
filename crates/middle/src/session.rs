@@ -371,6 +371,8 @@ impl Session {
         self.debt_paid = None;
         self.picking = None;
         self.ui.pick_preview = None;
+        // A new run's map, not where the last one was left.
+        self.ui.map_scroll = crate::scroll::Scroll::default();
         self.rewards_open = self.run.rewards.is_some();
         self.quick_selected.clear();
         self.notice = None;

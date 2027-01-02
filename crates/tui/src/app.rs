@@ -819,6 +819,7 @@ impl App {
     /// A run begins: nothing of the last one's screens stays open.
     fn begin_ui(&mut self) {
         self.cursor = 0;
+        self.map_armed = None;
         self.close_overlay();
         self.confirm_quit = false;
         self.confirm_sel = ConfirmSel::No;
@@ -837,6 +838,7 @@ impl App {
 
     /// The run is over: nothing of its screens stays open, and its save goes.
     fn leave_run_ui(&mut self) {
+        self.map_armed = None;
         self.close_overlay();
         self.confirm_quit = false;
         self.confirm_sel = ConfirmSel::No;
@@ -1381,9 +1383,12 @@ impl App {
     /// you stand now, and still a room you can enter.
     pub fn armed_room(&self) -> Option<NodeId> {
         let (from, room) = self.map_armed?;
-        (self.session.screen() == Screen::Map
+        let nodes = self.session.available_nodes();
+        (self.session.mode == Mode::Run
+            && self.session.screen() == Screen::Map
+            && self.session.options.confirm_cards()
             && from == self.session.run.position
-            && self.session.available_nodes().contains(&room))
+            && nodes.get(self.cursor) == Some(&room))
         .then_some(room)
     }
 
@@ -1398,6 +1403,11 @@ impl App {
     // ---- input ----------------------------------------------------------
 
     pub fn handle_event(&mut self, event: &Event) {
+        // A tap waiting to be confirmed lasts only while it is still the choice on the map:
+        // leaving the map (for the rewards, the menu, a new run) or the option forgets it.
+        if self.armed_room().is_none() {
+            self.map_armed = None;
+        }
         // A key held with Ctrl or Alt is not the game's (Ctrl+E is not E): only Ctrl-C counts.
         if let Event::Key(k) = event
             && (k.modifiers.contains(KeyModifiers::CONTROL)
@@ -1647,10 +1657,21 @@ impl App {
         true
     }
 
+    /// The scroll of the map being shown: the viewer's own when it is open.
+    fn map_scroll_mut(&mut self) -> &mut gloam_middle::scroll::Scroll {
+        let ui = &mut self.session.ui;
+        if ui.viewer.open == Some(Overlay::Map) {
+            &mut ui.viewer.grid
+        } else {
+            &mut ui.map_scroll
+        }
+    }
+
     /// Scroll the map: a wheel tick of rows (smooth scrolling), or a floor.
     fn scroll_map(&mut self, ticks: i32) {
-        let scroll = &mut self.session.ui.map_scroll;
-        if self.session.options.scroll_smooth() {
+        let smooth = self.session.options.scroll_smooth();
+        let scroll = self.map_scroll_mut();
+        if smooth {
             scroll.wheel(ticks);
         } else {
             scroll.by(ticks * crate::view::map::FLOOR_ROWS as i32);
@@ -1660,7 +1681,7 @@ impl App {
     /// Scroll the map viewer: a floor, or a page. True if the key was used.
     fn on_map_viewer_key(&mut self, code: KeyCode) -> bool {
         let floor = crate::view::map::FLOOR_ROWS as i32;
-        let scroll = &mut self.session.ui.map_scroll;
+        let scroll = self.map_scroll_mut();
         match code {
             KeyCode::Up | KeyCode::Char('k') => scroll.by(-floor),
             KeyCode::Down | KeyCode::Char('j') => scroll.by(floor),
@@ -2069,6 +2090,8 @@ impl App {
         // A key choosing a room takes over from a tap waiting to be confirmed.
         if !matches!(code, KeyCode::PageUp | KeyCode::PageDown) {
             self.map_armed = None;
+            // And the map scrolls back to where you stand, with the rooms on offer above it.
+            self.session.ui.map_scroll.unfollow();
         }
         match code {
             KeyCode::Left | KeyCode::Up | KeyCode::Char('h') | KeyCode::Char('k') => {
@@ -2446,6 +2469,9 @@ impl App {
             Some(Hit::Card(i)) => self.combat_command(CombatCommand::HoverCard(i)),
             Some(Hit::Enemy(i)) => self.combat_command(CombatCommand::Target(i)),
             Some(Hit::Offer(i)) => self.combat_command(CombatCommand::HoverOffer(i)),
+            // While a tapped room waits for its second tap, the pointer on its way to "go
+            // in" does not move the choice.
+            Some(Hit::Node(_)) if self.armed_room().is_some() => {}
             Some(Hit::Choice(i)) | Some(Hit::Node(i)) | Some(Hit::PoolCard(i)) => {
                 self.cursor = i;
                 // Pointing at a card that is cut off does not scroll it into view.

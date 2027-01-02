@@ -188,9 +188,9 @@ status show when the mouse rests on it, or in a fight when you press `i` (see be
 `d` shows your whole deck, and `m` (or the Map button, top right) lays the act map over
 whatever you are doing, even in a fight: it is only for looking. Point at any room with
 the mouse, clickable or not, and the way to it from where you stand lights up.
-The map is taller than the screen: it opens on where you stand (or the first floor) and
-follows the room you choose, and PgUp/PgDn, the wheel or a swipe scroll it, there and in
-the map view. Each room is a box of 7 by 3 cells, lit for the one you choose, and a click
+The map is taller than the screen: it keeps the room you stand in (or, before you set out,
+the first floor) near the foot, so the floors ahead show, and PgUp/PgDn, the wheel or a
+swipe scroll it, there and in the map view. Each room is a box of 7 by 3 cells, lit for the one you choose, and a click
 or tap anywhere in it takes that room.
 `p` shows what is in
 this fight's draw, discard and exhaust piles. They are different things, so they have
